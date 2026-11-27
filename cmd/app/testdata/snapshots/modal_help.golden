@@ -10,8 +10,8 @@
  │              :context|:contexts|:ctx|:argocd [name]                                            │ 
  │                                                                                                │ 
  │ APPS VIEW     s  sync •  t  terminate •  R  rollback •  r  resources •  d  diff •  K  open in  │ 
- │ k9s •  Ctrl+D  delete                                                                          │ 
- │              :diff [app] • :sync [app] • :rollback [app] • :delete [app]                       │ 
+ │ k9s •  Ctrl+S  sync policy •  Ctrl+D  delete                                                   │ 
+ │              :diff [app] • :sync [app] • :syncpolicy [app] • :rollback [app] • :delete [app]   │ 
  │              :refresh [app] • :refresh! [app] (hard) • :terminate                              │ 
  │              :sort health|sync asc|desc                                                        │ 
  │              :resources [app] • :up • :all                                                     │ 

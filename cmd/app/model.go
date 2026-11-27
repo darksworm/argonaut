@@ -1081,6 +1081,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
+	case model.SyncPolicyCompletedMsg:
+		return m.applySyncPolicyCompleted(msg)
+
+	case model.SyncPolicyErrorMsg:
+		return m.applySyncPolicyError(msg)
+
 	case model.TerminateCompletedMsg:
 		// The modal can be dismissed while the request is in flight, so a
 		// completion only touches a modal still waiting on this same app.

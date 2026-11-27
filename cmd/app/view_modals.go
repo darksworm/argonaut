@@ -49,9 +49,9 @@ func (m *Model) renderHelpModal() string {
 
 	// APPS VIEW - hotkeys and commands specific to apps view
 	appsView := strings.Join([]string{
-		keycap("s"), " sync ", bullet(), " ", keycap("t"), " terminate ", bullet(), " ", keycap("R"), " rollback ", bullet(), " ", keycap("r"), " resources ", bullet(), " ", keycap("d"), " diff ", bullet(), " ", keycap("K"), " open in k9s ", bullet(), " ", keycap("Ctrl+D"), " delete",
+		keycap("s"), " sync ", bullet(), " ", keycap("t"), " terminate ", bullet(), " ", keycap("R"), " rollback ", bullet(), " ", keycap("r"), " resources ", bullet(), " ", keycap("d"), " diff ", bullet(), " ", keycap("K"), " open in k9s ", bullet(), " ", keycap("Ctrl+S"), " sync policy ", bullet(), " ", keycap("Ctrl+D"), " delete",
 		"\n",
-		mono(":diff"), " [app] ", bullet(), " ", mono(":sync"), " [app] ", bullet(), " ", mono(":rollback"), " [app] ", bullet(), " ", mono(":delete"), " [app]",
+		mono(":diff"), " [app] ", bullet(), " ", mono(":sync"), " [app] ", bullet(), " ", mono(":syncpolicy"), " [app] ", bullet(), " ", mono(":rollback"), " [app] ", bullet(), " ", mono(":delete"), " [app]",
 		"\n",
 		mono(":refresh"), " [app] ", bullet(), " ", mono(":refresh!"), " [app] (hard) ", bullet(), " ", mono(":terminate"),
 		"\n",
@@ -740,6 +740,7 @@ type syncOption struct {
 	Key    string
 	Label  string
 	On     bool
+	Mixed  bool   // selected apps disagree, so the row shows Mixed instead of On or Off
 	Clause string // dim consequence text, shown beside the value only when on
 	Danger bool   // destructive when on, so On reads in Danger rather than Warning
 	Info   bool   // on, but with no effect on the cluster
@@ -763,7 +764,11 @@ func renderSyncOptions(opts []syncOption, innerWidth int) string {
 	lines := make([]string, 0, len(opts))
 	for _, o := range opts {
 		value, valueStyle := "Off", dim
-		if o.On {
+		switch {
+		case o.Mixed:
+			value = "Mixed"
+			valueStyle = lipgloss.NewStyle().Foreground(yellowBright)
+		case o.On:
 			value = "On"
 			valueStyle = lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
 			switch {
@@ -783,7 +788,7 @@ func renderSyncOptions(opts []syncOption, innerWidth int) string {
 
 		// The clause is dropped rather than wrapped when the row cannot hold
 		// both: a consequence on its own line reads as another option.
-		if o.On && o.Clause != "" && optionValueCol+len(value)+2+len(o.Clause) <= innerWidth {
+		if o.On && !o.Mixed && o.Clause != "" && optionValueCol+len(value)+2+len(o.Clause) <= innerWidth {
 			line += "  " + dim.Render(o.Clause)
 		}
 		lines = append(lines, line)
@@ -862,6 +867,73 @@ func (m *Model) renderTerminateLoadingModal() string {
 	wrapper := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(outOfSyncColor).
+		Padding(1, 2).
+		// border(2) + horizontal padding(4), or the message wraps mid-word
+		Width(max(32, lipgloss.Width(content)+6))
+	outer := lipgloss.NewStyle().Padding(1, 1)
+	return outer.Render(wrapper.Render(content))
+}
+
+// renderSyncPolicyConfirmModal shows auto-sync, prune, and self heal.
+func (m *Model) renderSyncPolicyConfirmModal() string {
+	st := m.state.Modals.SyncPolicy
+	if st == nil {
+		return ""
+	}
+
+	half := m.state.Terminal.Cols / 2
+	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
+	innerWidth := max(0, modalWidth-6)
+
+	subject := fmt.Sprintf("%d application(s)", len(st.Targets))
+	if len(st.Targets) == 1 {
+		subject = st.Targets[0].AppName
+	}
+	titleLine := statusStyle.Render("Sync policy ") +
+		lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject) +
+		statusStyle.Render("?")
+
+	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
+	active := lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true).Padding(0, 2)
+	inactive := lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG).Padding(0, 2)
+	saveBtn := inactive.Render("Save")
+	cancelBtn := inactive.Render("Cancel")
+	if st.ConfirmSelected == 0 {
+		saveBtn = active.Render("Save")
+	}
+	if st.ConfirmSelected == 1 {
+		cancelBtn = active.Render("Cancel")
+	}
+
+	wrapper := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(syncedColor).
+		Padding(1, 2).
+		Width(modalWidth)
+	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
+
+	aux := renderSyncOptions([]syncOption{
+		{Key: "a", Label: "Auto-sync", On: st.Enabled, Mixed: st.EnabledMixed},
+		{Key: "p", Label: "Prune", On: st.Prune, Mixed: st.PruneMixed, Danger: true},
+		{Key: "s", Label: "Self heal", On: st.SelfHeal, Mixed: st.SelfHealMixed},
+	}, innerWidth)
+
+	buttons := lipgloss.JoinHorizontal(lipgloss.Center, saveBtn, strings.Repeat(" ", 4), cancelBtn)
+	body := strings.Join([]string{center.Render(titleLine), "", aux, "", center.Render(buttons)}, "\n")
+	if st.Error != "" {
+		body += "\n\n" + center.Render(lipgloss.NewStyle().Foreground(outOfSyncColor).Render("Error: "+st.Error))
+	}
+
+	outer := lipgloss.NewStyle().Padding(1, 1)
+	return outer.Render(wrapper.Render(body))
+}
+
+// renderSyncPolicyLoadingModal shows the patch in flight.
+func (m *Model) renderSyncPolicyLoadingModal() string {
+	content := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Updating sync policy..."))
+	wrapper := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(syncedColor).
 		Padding(1, 2).
 		// border(2) + horizontal padding(4), or the message wraps mid-word
 		Width(max(32, lipgloss.Width(content)+6))

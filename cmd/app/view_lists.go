@@ -132,7 +132,7 @@ func (m *Model) renderListHeader() string {
 	if m.state.Navigation.View == model.ViewApps {
 		// Responsive widths matching row rendering
 		contentWidth := m.contentInnerWidth()
-		nameWidth, syncWidth, healthWidth := calculateColumnWidths(contentWidth)
+		nameWidth, syncWidth, healthWidth, syncPolicyWidth := calculateColumnWidths(contentWidth)
 
 		// Get sort indicator for the active column
 		sortIndicator := m.state.UI.Sort.Direction.Indicator()
@@ -181,15 +181,22 @@ func (m *Model) renderListHeader() string {
 				healthHeader = headerStyle.Render("H ")
 			}
 		}
+		var syncPolicyHeader string
+		if syncPolicyWidth >= 8 {
+			syncPolicyHeader = headerStyle.Render("AutoSync")
+		} else {
+			syncPolicyHeader = headerStyle.Render("A ")
+		}
 
 		nameCell := padRight(clipAnsiToWidth(nameHeader, nameWidth), nameWidth)
-		// Align headers with content: sync and health cells use padLeft (right-aligned)
+		// Align headers with content: status cells use padLeft (right-aligned)
 		syncCell := padLeft(clipAnsiToWidth(syncHeader, syncWidth), syncWidth)
 		healthCell := padLeft(clipAnsiToWidth(healthHeader, healthWidth), healthWidth)
+		syncPolicyCell := padLeft(clipAnsiToWidth(syncPolicyHeader, syncPolicyWidth), syncPolicyWidth)
 
-		header := fmt.Sprintf("%s %s %s", nameCell, syncCell, healthCell)
+		header := fmt.Sprintf("%s %s %s %s", nameCell, syncCell, healthCell, syncPolicyCell)
 		// Use same width calculation as rows to ensure perfect alignment
-		fullRowWidth := nameWidth + syncWidth + healthWidth + 2 // +2 for separators
+		fullRowWidth := nameWidth + syncWidth + healthWidth + syncPolicyWidth + 3 // +3 for separators
 		headerWidth := lipgloss.Width(header)
 		if headerWidth < fullRowWidth {
 			header = padRight(header, fullRowWidth)
@@ -229,7 +236,7 @@ func (m *Model) renderAppRow(app model.App, isCursor bool) string {
 	healthIcon := m.getHealthIcon(app.Health)
 
 	contentWidth := m.contentInnerWidth() // Match header/content inner width
-	nameWidth, syncWidth, healthWidth := calculateColumnWidths(contentWidth)
+	nameWidth, syncWidth, healthWidth, syncPolicyWidth := calculateColumnWidths(contentWidth)
 
 	// Generate text based on available width (either full text or icons only)
 	// Colored status strings with icons (as before)
@@ -239,7 +246,9 @@ func (m *Model) renderAppRow(app model.App, isCursor bool) string {
 	// Truncate app name with ellipsis if it's too long
 	truncatedName := truncateWithEllipsis(app.Name, nameWidth)
 
-	var nameCell, syncCell, healthCell string
+	syncPolicyText := syncPolicyColumnText(app.AutoSyncEnabled, syncPolicyWidth >= 9)
+
+	var nameCell, syncCell, healthCell, syncPolicyCell string
 	// Build cells with clipping to assigned widths to prevent wrapping
 	nameCell = padRight(truncateWithEllipsis(truncatedName, nameWidth), nameWidth)
 
@@ -251,26 +260,35 @@ func (m *Model) renderAppRow(app model.App, isCursor bool) string {
 		if lipgloss.Width(healthText) > healthWidth {
 			healthText = clipAnsiToWidth(healthText, healthWidth)
 		}
+		if lipgloss.Width(syncPolicyText) > syncPolicyWidth {
+			syncPolicyText = clipAnsiToWidth(syncPolicyText, syncPolicyWidth)
+		}
 		syncCell = padLeft(syncText, syncWidth)
 		healthCell = padLeft(healthText, healthWidth)
+		syncPolicyCell = padLeft(syncPolicyText, syncPolicyWidth)
 	} else {
 		// Inactive row: apply color styles to sync/health then clip if needed
 		syncStyled := m.getColorForStatus(app.Sync).Render(syncText)
 		healthStyled := m.getColorForStatus(app.Health).Render(healthText)
+		syncPolicyStyled := syncPolicyColumnStyle(app.AutoSyncEnabled).Render(syncPolicyText)
 		if lipgloss.Width(syncStyled) > syncWidth {
 			syncStyled = clipAnsiToWidth(syncStyled, syncWidth)
 		}
 		if lipgloss.Width(healthStyled) > healthWidth {
 			healthStyled = clipAnsiToWidth(healthStyled, healthWidth)
 		}
+		if lipgloss.Width(syncPolicyStyled) > syncPolicyWidth {
+			syncPolicyStyled = clipAnsiToWidth(syncPolicyStyled, syncPolicyWidth)
+		}
 		syncCell = padLeft(syncStyled, syncWidth)
 		healthCell = padLeft(healthStyled, healthWidth)
+		syncPolicyCell = padLeft(syncPolicyStyled, syncPolicyWidth)
 	}
 
-	row := fmt.Sprintf("%s %s %s", nameCell, syncCell, healthCell)
+	row := fmt.Sprintf("%s %s %s %s", nameCell, syncCell, healthCell, syncPolicyCell)
 
 	// Ensure row is exactly the content width to avoid wrapping
-	fullRowWidth := nameWidth + syncWidth + healthWidth + 2 // +2 for separators
+	fullRowWidth := nameWidth + syncWidth + healthWidth + syncPolicyWidth + 3 // +3 for separators
 	if lipgloss.Width(row) < fullRowWidth {
 		row = padRight(row, fullRowWidth)
 	} else if lipgloss.Width(row) > fullRowWidth {

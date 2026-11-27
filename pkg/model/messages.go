@@ -261,6 +261,19 @@ type TerminateCompletedMsg struct {
 	SwitchEpoch int
 }
 
+// SyncPolicyCompletedMsg is sent when the save patched all AppActionTargets.
+type SyncPolicyCompletedMsg struct {
+	Targets     []AppActionTarget
+	SwitchEpoch int
+}
+
+// SyncPolicyErrorMsg is sent when the save did not patch every target.
+type SyncPolicyErrorMsg struct {
+	Targets     []AppActionTarget
+	Error       string
+	SwitchEpoch int
+}
+
 // ResourceActionsLoadedMsg is sent when available resource actions have loaded
 type ResourceActionsLoadedMsg struct {
 	Target      ResourceActionTarget

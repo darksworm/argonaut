@@ -48,6 +48,7 @@ const (
 	ModeDefaultViewWarning    Mode = "default-view-warning"
 	ModeResourceAction        Mode = "resource-action"
 	ModeConfirmTerminate      Mode = "confirm-terminate"
+	ModeConfirmSyncPolicy     Mode = "confirm-sync-policy"
 )
 
 // SyncOpSummary summarizes an application's last sync operation for the
@@ -91,16 +92,19 @@ type SyncStatusDetails struct {
 
 // App represents an ArgoCD application
 type App struct {
-	Name           string         `json:"name"`
-	Sync           string         `json:"sync"`
-	Health         string         `json:"health"`
-	SyncOp         *SyncOpSummary `json:"syncOp,omitempty"`
-	Project        *string        `json:"project,omitempty"`
-	ClusterID      *string        `json:"clusterId,omitempty"`
-	ClusterLabel   *string        `json:"clusterLabel,omitempty"`
-	Namespace      *string        `json:"namespace,omitempty"`
-	AppNamespace   *string        `json:"appNamespace,omitempty"`
-	ApplicationSet *string        `json:"applicationSet,omitempty"`
+	Name             string         `json:"name"`
+	Sync             string         `json:"sync"`
+	Health           string         `json:"health"`
+	SyncOp           *SyncOpSummary `json:"syncOp,omitempty"`
+	Project          *string        `json:"project,omitempty"`
+	ClusterID        *string        `json:"clusterId,omitempty"`
+	ClusterLabel     *string        `json:"clusterLabel,omitempty"`
+	Namespace        *string        `json:"namespace,omitempty"`
+	AppNamespace     *string        `json:"appNamespace,omitempty"`
+	ApplicationSet   *string        `json:"applicationSet,omitempty"`
+	AutoSyncEnabled  bool           `json:"autoSyncEnabled,omitempty"`
+	AutoSyncPrune    bool           `json:"autoSyncPrune,omitempty"`
+	AutoSyncSelfHeal bool           `json:"autoSyncSelfHeal,omitempty"`
 }
 
 // SortKey returns the values used for semantic ordering of apps.
@@ -341,6 +345,27 @@ type ResourceActionTarget struct {
 	Kind         string  `json:"kind"`
 	Namespace    string  `json:"namespace"`
 	Name         string  `json:"name"`
+}
+
+// AppActionTarget identifies an ArgoCD app on which a custom action is to be performed
+type AppActionTarget struct {
+	AppName      string  `json:"appName"`
+	AppNamespace *string `json:"appNamespace,omitempty"`
+}
+
+// SyncPolicyState holds the state for the sync-policy-operation confirmation.
+// A mixed flag means the selected apps disagree, so the control shows mixed.
+type SyncPolicyState struct {
+	Targets         []AppActionTarget `json:"targets"`
+	Enabled         bool              `json:"enabled"`
+	Prune           bool              `json:"prune"`
+	SelfHeal        bool              `json:"selfHeal"`
+	EnabledMixed    bool              `json:"enabledMixed,omitempty"`
+	PruneMixed      bool              `json:"pruneMixed,omitempty"`
+	SelfHealMixed   bool              `json:"selfHealMixed,omitempty"`
+	ConfirmSelected int               `json:"confirmSelected"` // 0 = Save, 1 = Cancel
+	Loading         bool              `json:"loading"`
+	Error           string            `json:"error"`
 }
 
 // TerminateState holds the state for the terminate-operation confirmation.

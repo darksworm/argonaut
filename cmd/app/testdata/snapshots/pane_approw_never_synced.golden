@@ -7,7 +7,7 @@
 │   Successfully assigned demo/web-6f7d9b-x4k2m  │
 │   to node-2                                    │
 │                                                │
-│                                                │
-│                                                │
-│                                                │
-╰────────────────────────────────────────────────╯
+│ SYNC POLICY                                    │
+│ AutoSync      Enabled                          │
+│ Prune         Off                              │
+╰───────────────────────────────── ▼ more below ─╯
