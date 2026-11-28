@@ -69,6 +69,10 @@ type Model struct {
 	// starts at zero, so a late completion cannot close the new one
 	syncPolicySaveSeq int
 
+	// Last SaveSeq written into the apps list for each app and namespace.
+	// A later completion from an older save must not overwrite a newer one
+	syncPolicyAppliedSeq map[syncPolicyAppKey]int
+
 	// LoadSeq of the pane load a watch-triggered refresh tick is in flight
 	// for (0 = none); absorbs the rest of the watch burst into that one
 	// tick. Scoped to the load so a retarget lets the new load arm its own
@@ -324,6 +328,11 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case model.SetAPIVersionMsg:
+		if msg.SwitchEpoch != m.switchEpoch || m.state.Server == nil || msg.Server != m.state.Server {
+			cblog.With("component", "model").Debug("SetAPIVersionMsg: ignoring stale version",
+				"msg_epoch", msg.SwitchEpoch, "current_epoch", m.switchEpoch)
+			return m, nil
+		}
 		m.state.APIVersion = msg.Version
 		return m, nil
 
@@ -384,7 +393,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case model.SetServerMsg:
 		m.cleanupAppWatcher()
 		m.state.Server = msg.Server
-		// Also fetch API version and start watching
+		m.state.APIVersion = ""
 		return m, tea.Batch(m.startWatchingApplications(), m.fetchAPIVersion())
 
 	case watchStartedMsg:

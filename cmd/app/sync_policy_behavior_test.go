@@ -203,6 +203,85 @@ func TestApplySyncPolicy_StaleSaveLeavesTheNewDialog(t *testing.T) {
 	}
 }
 
+// TestApplySyncPolicy_OlderCompletionDoesNotOverwriteNewerListValues verifies
+// a later save that finishes first keeps its list values. An older completion
+// for another app still applies, so the sequence is per app, not global
+func TestApplySyncPolicy_OlderCompletionDoesNotOverwriteNewerListValues(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	ns := "prod"
+	web := model.AppActionTarget{AppName: "web", AppNamespace: &ns}
+	api := model.AppActionTarget{AppName: "api", AppNamespace: &ns}
+	m.state.Apps = []model.App{
+		{Name: "web", AppNamespace: &ns, AutoSyncEnabled: true},
+		{Name: "api", AppNamespace: &ns, AutoSyncEnabled: true},
+	}
+	m.switchEpoch = 1
+
+	m.applySyncPolicyCompleted(model.SyncPolicyCompletedMsg{
+		Targets:     []model.AppActionTarget{web},
+		Applied:     []model.SyncPolicyApplied{{Target: web, Enabled: false, Prune: true}},
+		SaveSeq:     2,
+		SwitchEpoch: 1,
+	})
+	m.applySyncPolicyCompleted(model.SyncPolicyCompletedMsg{
+		Targets: []model.AppActionTarget{web, api},
+		Applied: []model.SyncPolicyApplied{
+			{Target: web, Enabled: true, Prune: false},
+			{Target: api, Enabled: false, Prune: true},
+		},
+		SaveSeq:     1,
+		SwitchEpoch: 1,
+	})
+
+	if m.state.Apps[0].AutoSyncEnabled || !m.state.Apps[0].AutoSyncPrune {
+		t.Fatal("web should keep the newer save")
+	}
+	if m.state.Apps[1].AutoSyncEnabled || !m.state.Apps[1].AutoSyncPrune {
+		t.Fatal("api should still take the older save")
+	}
+}
+
+// TestApplySyncPolicyError_RemembersSuccessfulWrites verifies a partial save
+// still updates the apps that reached the server. The dialog stays open so
+// the failed targets can be retried
+func TestApplySyncPolicyError_RemembersSuccessfulWrites(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	ns := "prod"
+	web := model.AppActionTarget{AppName: "web", AppNamespace: &ns}
+	api := model.AppActionTarget{AppName: "api", AppNamespace: &ns}
+	m.state.Apps = []model.App{
+		{Name: "web", AppNamespace: &ns},
+		{Name: "api", AppNamespace: &ns},
+	}
+	m.switchEpoch = 1
+	openSyncPolicyForTest(m, &model.SyncPolicyState{
+		Targets: []model.AppActionTarget{web, api},
+		SaveSeq: 1,
+		Loading: true,
+	})
+
+	m.applySyncPolicyError(model.SyncPolicyErrorMsg{
+		Targets: []model.AppActionTarget{web, api},
+		Applied: []model.SyncPolicyApplied{{
+			Target: web, Enabled: true, Prune: true, SelfHeal: true,
+		}},
+		Error:       "Failed to update 1/2 applications: api: boom",
+		SaveSeq:     1,
+		SwitchEpoch: 1,
+	})
+
+	if !m.state.Apps[0].AutoSyncEnabled || !m.state.Apps[0].AutoSyncPrune || !m.state.Apps[0].AutoSyncSelfHeal {
+		t.Fatalf("web flags = %v %v %v", m.state.Apps[0].AutoSyncEnabled, m.state.Apps[0].AutoSyncPrune, m.state.Apps[0].AutoSyncSelfHeal)
+	}
+	if m.state.Apps[1].AutoSyncEnabled || m.state.Apps[1].AutoSyncPrune {
+		t.Fatal("api should stay unchanged")
+	}
+	st := m.state.Modals.SyncPolicy
+	if m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || st.Loading || st.Error == "" || len(st.Targets) != 2 {
+		t.Fatalf("dialog should stay open for retry, mode %s state %+v", m.state.Mode, st)
+	}
+}
+
 // TestApplySyncPolicy_RemembersValues checks the list flips before the watch
 // reports the same change back
 func TestApplySyncPolicy_RemembersValues(t *testing.T) {

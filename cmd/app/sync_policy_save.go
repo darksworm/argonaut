@@ -50,10 +50,10 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 		appService := api.NewApplicationService(server)
 
 		var failed []string
-		successCount := 0
+		var applied []model.SyncPolicyApplied
 		for _, write := range writes {
 			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal, serverVersion)
+			storedEnabled, storedPrune, storedSelfHeal, err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal, serverVersion)
 			cancel()
 			if err != nil {
 				errMsg := extractUserFriendlyError(err)
@@ -61,14 +61,20 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 				failed = append(failed, fmt.Sprintf("%s: %s", write.target.AppName, errMsg))
 				continue
 			}
-			successCount++
+			applied = append(applied, model.SyncPolicyApplied{
+				Target:   write.target,
+				Enabled:  storedEnabled,
+				Prune:    storedPrune,
+				SelfHeal: storedSelfHeal,
+			})
 		}
 
 		if len(failed) > 0 {
 			cblog.With("component", "sync-policy").Error("Sync policy update partially failed",
-				"failed", len(failed), "succeeded", successCount, "total", len(writes))
+				"failed", len(failed), "succeeded", len(applied), "total", len(writes))
 			return model.SyncPolicyErrorMsg{
 				Targets:     targets,
+				Applied:     applied,
 				Error:       fmt.Sprintf("Failed to update %d/%d applications: %s", len(failed), len(writes), strings.Join(failed, "; ")),
 				Version:     serverVersion,
 				SaveSeq:     saveSeq,
@@ -76,16 +82,7 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 			}
 		}
 
-		applied := make([]model.SyncPolicyApplied, len(writes))
-		for i, write := range writes {
-			applied[i] = model.SyncPolicyApplied{
-				Target:   write.target,
-				Enabled:  write.enabled,
-				Prune:    write.prune,
-				SelfHeal: write.selfHeal,
-			}
-		}
-		cblog.With("component", "sync-policy").Info("Sync policy update completed", "count", successCount)
+		cblog.With("component", "sync-policy").Info("Sync policy update completed", "count", len(applied))
 		return model.SyncPolicyCompletedMsg{Targets: targets, Applied: applied, Version: serverVersion, SaveSeq: saveSeq, SwitchEpoch: epoch}
 	}
 }
@@ -104,7 +101,7 @@ func (m *Model) applySyncPolicyCompleted(msg model.SyncPolicyCompletedMsg) (tea.
 	if msg.Version != "" {
 		m.state.APIVersion = msg.Version
 	}
-	m.rememberSyncPolicy(msg.Applied)
+	m.rememberSyncPolicy(msg.Applied, msg.SaveSeq)
 	status := syncPolicyStatus(msg.Targets)
 	m.statusService.Set(status)
 	if m.syncPolicyModalMatches(msg.Targets, msg.SaveSeq) {
@@ -113,10 +110,29 @@ func (m *Model) applySyncPolicyCompleted(msg model.SyncPolicyCompletedMsg) (tea.
 	return m, m.showFooterNotice(status)
 }
 
+// syncPolicyAppKey is one app in the list, by name and namespace
+type syncPolicyAppKey struct {
+	name      string
+	namespace string
+}
+
+// syncPolicyKey is the list-update identity for a confirmed target
+func syncPolicyKey(target model.AppActionTarget) syncPolicyAppKey {
+	ns := ""
+	if target.AppNamespace != nil {
+		ns = *target.AppNamespace
+	}
+	return syncPolicyAppKey{name: target.AppName, namespace: ns}
+}
+
 // rememberSyncPolicy copies a successful save onto the apps list
-func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied) {
+// A completion older than one already written for that app is skipped
+func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied, saveSeq int) {
 	if len(applied) == 0 {
 		return
+	}
+	if m.syncPolicyAppliedSeq == nil {
+		m.syncPolicyAppliedSeq = make(map[syncPolicyAppKey]int)
 	}
 	changed := false
 	for i := range m.state.Apps {
@@ -125,9 +141,14 @@ func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied) {
 			if app.Name != item.Target.AppName || !sameAppNamespace(app.AppNamespace, item.Target.AppNamespace) {
 				continue
 			}
+			key := syncPolicyKey(item.Target)
+			if prev := m.syncPolicyAppliedSeq[key]; prev > 0 && prev >= saveSeq {
+				continue
+			}
 			app.AutoSyncEnabled = item.Enabled
 			app.AutoSyncPrune = item.Prune
 			app.AutoSyncSelfHeal = item.SelfHeal
+			m.syncPolicyAppliedSeq[key] = saveSeq
 			changed = true
 		}
 	}
@@ -146,6 +167,7 @@ func (m *Model) applySyncPolicyError(msg model.SyncPolicyErrorMsg) (tea.Model, t
 	if msg.Version != "" {
 		m.state.APIVersion = msg.Version
 	}
+	m.rememberSyncPolicy(msg.Applied, msg.SaveSeq)
 	status := fmt.Sprintf("Sync policy failed: %s", msg.Error)
 	m.statusService.Set(status)
 	notice := m.showFooterNotice(status)

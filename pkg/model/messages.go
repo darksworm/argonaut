@@ -148,9 +148,11 @@ type SetTerminalSizeMsg struct {
 	Cols int
 }
 
-// SetAPIVersionMsg sets the API version
+// SetAPIVersionMsg sets the API version for the server it was fetched from
 type SetAPIVersionMsg struct {
-	Version string
+	Version     string
+	Server      *Server
+	SwitchEpoch int // Context switch epoch for stale message gating
 }
 
 // API Event Messages - correspond to ArgoApiService events
@@ -281,6 +283,7 @@ type SyncPolicyCompletedMsg struct {
 // SyncPolicyErrorMsg is sent when the save did not patch every target
 type SyncPolicyErrorMsg struct {
 	Targets     []AppActionTarget
+	Applied     []SyncPolicyApplied
 	Error       string
 	Version     string
 	SaveSeq     int

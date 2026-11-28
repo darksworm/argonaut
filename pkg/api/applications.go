@@ -1079,13 +1079,14 @@ func (s *ApplicationService) DisableAutoSync(ctx context.Context, name string, a
 
 // SetAutomatedSyncPolicy writes spec.syncPolicy.automated for one application
 // serverVersion decides whether enabled:false is safe to send. Servers before
-// 3.1 ignore that field and treat the automated object as on
-func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name string, appNamespace *string, enabled, prune, selfHeal bool, serverVersion string) error {
+// 3.1 ignore that field and treat the automated object as on. The returned
+// flags are what the server stores, which a pre-3.1 disable clears
+func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name string, appNamespace *string, enabled, prune, selfHeal bool, serverVersion string) (storedEnabled, storedPrune, storedSelfHeal bool, err error) {
 	endpoint := "/api/v1/applications/" + url.PathEscape(name)
 
 	patch, err := automatedSyncPolicyPatch(serverVersion, enabled, prune, selfHeal)
 	if err != nil {
-		return fmt.Errorf("failed to set automated sync policy for %s: %w", name, err)
+		return false, false, false, fmt.Errorf("failed to set automated sync policy for %s: %w", name, err)
 	}
 	body := map[string]interface{}{
 		"name":      name,
@@ -1097,9 +1098,10 @@ func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name st
 	}
 
 	if _, err := s.client.Patch(ctx, endpoint, body); err != nil {
-		return fmt.Errorf("failed to set automated sync policy for %s: %w", name, err)
+		return false, false, false, fmt.Errorf("failed to set automated sync policy for %s: %w", name, err)
 	}
-	return nil
+	storedEnabled, storedPrune, storedSelfHeal = storedAutomatedPolicy(serverVersion, enabled, prune, selfHeal)
+	return storedEnabled, storedPrune, storedSelfHeal, nil
 }
 
 // TerminateOperation cancels the application's in-flight operation.

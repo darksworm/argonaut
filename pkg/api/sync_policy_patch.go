@@ -23,6 +23,7 @@ func automatedSyncPolicyPatch(serverVersion string, enabled, prune, selfHeal boo
 			return "", fmt.Errorf("refusing to disable auto-sync: Argo CD version %q is unknown, and servers before 3.1 treat an automated policy object as enabled", serverVersion)
 		}
 		return marshalAutomatedPatch(map[string]any{
+			"enabled":  true,
 			"prune":    prune,
 			"selfHeal": selfHeal,
 		})
@@ -41,6 +42,16 @@ func automatedSyncPolicyPatch(serverVersion string, enabled, prune, selfHeal boo
 		"prune":    prune,
 		"selfHeal": selfHeal,
 	})
+}
+
+// storedAutomatedPolicy is the enabled, prune, and self heal the server keeps
+// after this save. A pre-3.1 disable clears the automated object, so all three are off
+func storedAutomatedPolicy(serverVersion string, enabled, prune, selfHeal bool) (bool, bool, bool) {
+	major, minor, ok := parseArgoVersion(serverVersion)
+	if ok && !argoSupportsAutomatedEnabled(major, minor) && !enabled {
+		return false, false, false
+	}
+	return enabled, prune, selfHeal
 }
 
 // marshalAutomatedPatch wraps the automated object in the spec.syncPolicy patch

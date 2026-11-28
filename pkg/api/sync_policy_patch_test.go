@@ -23,6 +23,10 @@ func TestAutomatedSyncPolicyPatch_ModernServerKeepsEnabledFalse(t *testing.T) {
 	if automated["enabled"] != false || automated["prune"] != true || automated["selfHeal"] != true {
 		t.Fatalf("automated = %#v, want enabled false with prune and self heal", automated)
 	}
+	enabled, prune, selfHeal := storedAutomatedPolicy("v3.1.0+5e4b3c1", false, true, true)
+	if enabled || !prune || !selfHeal {
+		t.Fatalf("stored = %v %v %v, want prune and self heal kept", enabled, prune, selfHeal)
+	}
 }
 
 // TestAutomatedSyncPolicyPatch_OldServerDisableNullsAutomated verifies a server
@@ -35,6 +39,10 @@ func TestAutomatedSyncPolicyPatch_OldServerDisableNullsAutomated(t *testing.T) {
 	}
 	if automated, present := syncPolicyObject(t, patch)["automated"]; !present || automated != nil {
 		t.Fatalf("automated = %#v (present=%v), want null", automated, present)
+	}
+	enabled, prune, selfHeal := storedAutomatedPolicy("v2.14.11", false, true, true)
+	if enabled || prune || selfHeal {
+		t.Fatalf("stored = %v %v %v, want all off after automated:null", enabled, prune, selfHeal)
 	}
 }
 
@@ -63,6 +71,20 @@ func TestAutomatedSyncPolicyPatch_UnknownVersionRefusesDisable(t *testing.T) {
 	}
 }
 
+// TestAutomatedSyncPolicyPatch_UnknownVersionEnableWritesEnabled verifies an
+// enable with no version still sends enabled:true. A merge patch that omits
+// the field would leave enabled:false in place on Argo CD 3.1 and newer
+func TestAutomatedSyncPolicyPatch_UnknownVersionEnableWritesEnabled(t *testing.T) {
+	patch, err := automatedSyncPolicyPatch("", true, true, false)
+	if err != nil {
+		t.Fatalf("patch: %v", err)
+	}
+	automated := automatedObject(t, patch)
+	if automated["enabled"] != true || automated["prune"] != true || automated["selfHeal"] != false {
+		t.Fatalf("automated = %#v, want enabled true", automated)
+	}
+}
+
 // TestSetAutomatedSyncPolicy_OldServerSendsNullAutomated verifies the HTTP body
 // for a disable on Argo CD 2.x nulls automated instead of sending enabled:false
 func TestSetAutomatedSyncPolicy_OldServerSendsNullAutomated(t *testing.T) {
@@ -74,8 +96,12 @@ func TestSetAutomatedSyncPolicy_OldServerSendsNullAutomated(t *testing.T) {
 	defer server.Close()
 
 	svc := NewApplicationService(&model.Server{BaseURL: server.URL, Token: "test-token"})
-	if err := svc.SetAutomatedSyncPolicy(context.Background(), "web", nil, false, false, false, "v2.14.0"); err != nil {
+	storedEnabled, storedPrune, storedSelfHeal, err := svc.SetAutomatedSyncPolicy(context.Background(), "web", nil, false, true, true, "v2.14.0")
+	if err != nil {
 		t.Fatalf("set policy: %v", err)
+	}
+	if storedEnabled || storedPrune || storedSelfHeal {
+		t.Fatalf("stored = %v %v %v, want all off after automated:null", storedEnabled, storedPrune, storedSelfHeal)
 	}
 	patch, _ := gotBody["patch"].(string)
 	if automated, present := syncPolicyObject(t, patch)["automated"]; !present || automated != nil {
@@ -95,7 +121,7 @@ func TestSetAutomatedSyncPolicy_SendsBoolsAndNamespace(t *testing.T) {
 
 	ns := "team-a"
 	svc := NewApplicationService(&model.Server{BaseURL: server.URL, Token: "test-token"})
-	if err := svc.SetAutomatedSyncPolicy(context.Background(), "web", &ns, true, false, true, "v3.1.2"); err != nil {
+	if _, _, _, err := svc.SetAutomatedSyncPolicy(context.Background(), "web", &ns, true, false, true, "v3.1.2"); err != nil {
 		t.Fatalf("set policy: %v", err)
 	}
 	if gotBody["appNamespace"] != ns || gotBody["patchType"] != "merge" {
@@ -116,7 +142,7 @@ func TestSetAutomatedSyncPolicy_WrapsServerError(t *testing.T) {
 	defer server.Close()
 
 	svc := NewApplicationService(&model.Server{BaseURL: server.URL, Token: "test-token"})
-	err := svc.SetAutomatedSyncPolicy(context.Background(), "web", nil, true, false, false, "v3.1.2")
+	_, _, _, err := svc.SetAutomatedSyncPolicy(context.Background(), "web", nil, true, false, false, "v3.1.2")
 	if err == nil || !strings.Contains(err.Error(), "failed to set automated sync policy for web") {
 		t.Fatalf("error = %v, want wrapped failure", err)
 	}
