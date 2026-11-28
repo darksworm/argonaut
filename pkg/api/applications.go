@@ -1077,14 +1077,16 @@ func (s *ApplicationService) DisableAutoSync(ctx context.Context, name string, a
 	return nil
 }
 
-// Write SyncPolicy to ArgoCD app
-func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name string, appNamespace *string, enabled, prune, selfHeal bool) error {
+// SetAutomatedSyncPolicy writes spec.syncPolicy.automated for one application.
+// serverVersion decides whether enabled:false is safe to send. Servers before
+// 3.1 ignore that field and treat the automated object as on.
+func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name string, appNamespace *string, enabled, prune, selfHeal bool, serverVersion string) error {
 	endpoint := "/api/v1/applications/" + url.PathEscape(name)
 
-	patch := fmt.Sprintf(
-		`{"spec":{"syncPolicy":{"automated":{"enabled":%t,"prune":%t,"selfHeal":%t}}}}`,
-		enabled, prune, selfHeal,
-	)
+	patch, err := automatedSyncPolicyPatch(serverVersion, enabled, prune, selfHeal)
+	if err != nil {
+		return fmt.Errorf("failed to set automated sync policy for %s: %w", name, err)
+	}
 	body := map[string]interface{}{
 		"name":      name,
 		"patch":     patch,

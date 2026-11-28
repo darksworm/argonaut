@@ -330,15 +330,16 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite) tea.Cmd {
 	}
 
 	server := m.state.Server
+	serverVersion := m.state.APIVersion
 	return func() tea.Msg {
-		cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(writes))
+		cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(writes), "version", serverVersion)
 		appService := api.NewApplicationService(server)
 
 		var failed []string
 		successCount := 0
 		for _, write := range writes {
 			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal)
+			err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal, serverVersion)
 			cancel()
 			if err != nil {
 				errMsg := extractUserFriendlyError(err)
