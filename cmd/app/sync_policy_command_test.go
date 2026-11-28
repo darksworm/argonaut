@@ -79,3 +79,44 @@ func TestSyncPolicyCommand_NamespaceQualifiedOpensThatApp(t *testing.T) {
 		t.Fatalf("expected the team-a app's policy, enabled %v prune %v", st.Enabled, st.Prune)
 	}
 }
+
+// TestSyncPolicySelection_DuplicateNameDoesNotOpen verifies a checked name that
+// matches two apps does not open the popup. Both rows look selected.
+func TestSyncPolicySelection_DuplicateNameDoesNotOpen(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	nsProd := "prod"
+	nsDev := "dev"
+	m.state.Apps = []model.App{
+		{Name: "web", AppNamespace: &nsProd},
+		{Name: "web", AppNamespace: &nsDev},
+	}
+	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
+
+	next, _ := m.handleSyncPolicy()
+	m = next.(*Model)
+
+	if m.state.Mode == model.ModeConfirmSyncPolicy || m.state.Modals.SyncPolicy != nil {
+		t.Fatal("ambiguous selection must not open the sync policy popup")
+	}
+	const want = "Multiple apps named web — clear the selection and edit that row"
+	if m.state.UI.FooterNotice != want {
+		t.Fatalf("footer notice %q, want %q", m.state.UI.FooterNotice, want)
+	}
+}
+
+// TestSyncPolicySelection_DistinctNamesOpen verifies several different app
+// names still open together.
+func TestSyncPolicySelection_DistinctNamesOpen(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	m.state.Apps = []model.App{{Name: "web"}, {Name: "api"}}
+	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
+	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "api")
+
+	next, _ := m.handleSyncPolicy()
+	m = next.(*Model)
+
+	st := m.state.Modals.SyncPolicy
+	if m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || len(st.Targets) != 2 {
+		t.Fatalf("expected two targets, mode %s state %+v", m.state.Mode, st)
+	}
+}

@@ -16,7 +16,12 @@ import (
 // handleSyncPolicy opens the sync-policy popup for the current app or
 // the multi-selection. The form starts from that app's current policy.
 func (m *Model) handleSyncPolicy() (tea.Model, tea.Cmd) {
-	return m.openSyncPolicy(m.appsForSyncPolicy())
+	apps, ambiguous := m.appsForSyncPolicy()
+	if ambiguous != "" {
+		status := "Multiple apps named " + ambiguous + " — clear the selection and edit that row"
+		return m, m.syncPolicyAmbiguousStatus(status)
+	}
+	return m.openSyncPolicy(apps)
 }
 
 // handleSyncPolicyCommand opens the popup for :syncpolicy [app].
@@ -116,7 +121,8 @@ func (m *Model) openSyncPolicy(apps []model.App) (tea.Model, tea.Cmd) {
 }
 
 // appsForSyncPolicy resolves which applications Ctrl+S refers to.
-func (m *Model) appsForSyncPolicy() []model.App {
+// The name result is set when a selected name matches more than one app.
+func (m *Model) appsForSyncPolicy() ([]model.App, string) {
 	if m.state.Navigation.View == model.ViewApps && len(m.state.Selections.SelectedApps) > 0 {
 		var apps []model.App
 		for i := range m.state.Apps {
@@ -125,21 +131,37 @@ func (m *Model) appsForSyncPolicy() []model.App {
 				apps = append(apps, app)
 			}
 		}
-		return apps
+		if name := duplicateAppName(apps); name != "" {
+			return nil, name
+		}
+		return apps, ""
 	}
 
 	name, appNamespace := m.syncPolicyTargetIdentity()
 	if name == "" {
-		return nil
+		return nil, ""
 	}
 	for i := range m.state.Apps {
 		app := m.state.Apps[i]
 		if app.Name != name || !sameAppNamespace(app.AppNamespace, appNamespace) {
 			continue
 		}
-		return []model.App{app}
+		return []model.App{app}, ""
 	}
-	return nil
+	return nil, ""
+}
+
+// duplicateAppName returns a name that appears more than once.
+// Selection is stored by name, so those apps cannot be told apart.
+func duplicateAppName(apps []model.App) string {
+	seen := make(map[string]int, len(apps))
+	for _, app := range apps {
+		seen[app.Name]++
+		if seen[app.Name] > 1 {
+			return app.Name
+		}
+	}
+	return ""
 }
 
 // syncPolicyTargetIdentity is the app under the cursor, or the app the tree shows.
