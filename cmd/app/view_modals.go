@@ -880,7 +880,7 @@ func (m *Model) renderTerminateLoadingModal() string {
 	return outer.Render(wrapper.Render(content))
 }
 
-// renderSyncPolicyConfirmModal shows auto-sync, prune, and self heal.
+// renderSyncPolicyConfirmModal shows auto-sync, prune, and self heal
 func (m *Model) renderSyncPolicyConfirmModal() string {
 	st := m.state.Modals.SyncPolicy
 	if st == nil {
@@ -934,7 +934,7 @@ func (m *Model) renderSyncPolicyConfirmModal() string {
 	return outer.Render(wrapper.Render(body))
 }
 
-// renderSyncPolicyLoadingModal shows the patch in flight.
+// renderSyncPolicyLoadingModal shows the patch in flight
 func (m *Model) renderSyncPolicyLoadingModal() string {
 	content := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Updating sync policy..."))
 	wrapper := lipgloss.NewStyle().

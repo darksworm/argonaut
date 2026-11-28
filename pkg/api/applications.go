@@ -62,7 +62,7 @@ type SyncPolicy struct {
 
 // AutomatedSyncPolicy mirrors spec.syncPolicy.automated. Enabled defaults to
 // true when the automated block is present and the field is absent (pre-3.1
-// servers). Prune and SelfHeal stay set when auto-sync itself is turned off.
+// servers). Prune and SelfHeal stay set when auto-sync itself is turned off
 type AutomatedSyncPolicy struct {
 	Enabled  *bool `json:"enabled,omitempty"`
 	Prune    bool  `json:"prune,omitempty"`
@@ -78,7 +78,7 @@ func (s *ApplicationSpec) AutoSyncEnabled() bool {
 	return enabled == nil || *enabled
 }
 
-// automatedPrune reports spec.syncPolicy.automated.prune. Absent means off.
+// automatedPrune reports spec.syncPolicy.automated.prune. Absent means off
 func automatedPrune(spec ApplicationSpec) bool {
 	if spec.SyncPolicy == nil || spec.SyncPolicy.Automated == nil {
 		return false
@@ -86,7 +86,7 @@ func automatedPrune(spec ApplicationSpec) bool {
 	return spec.SyncPolicy.Automated.Prune
 }
 
-// automatedSelfHeal reports spec.syncPolicy.automated.selfHeal. Absent means off.
+// automatedSelfHeal reports spec.syncPolicy.automated.selfHeal. Absent means off
 func automatedSelfHeal(spec ApplicationSpec) bool {
 	if spec.SyncPolicy == nil || spec.SyncPolicy.Automated == nil {
 		return false
@@ -1077,9 +1077,9 @@ func (s *ApplicationService) DisableAutoSync(ctx context.Context, name string, a
 	return nil
 }
 
-// SetAutomatedSyncPolicy writes spec.syncPolicy.automated for one application.
+// SetAutomatedSyncPolicy writes spec.syncPolicy.automated for one application
 // serverVersion decides whether enabled:false is safe to send. Servers before
-// 3.1 ignore that field and treat the automated object as on.
+// 3.1 ignore that field and treat the automated object as on
 func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name string, appNamespace *string, enabled, prune, selfHeal bool, serverVersion string) error {
 	endpoint := "/api/v1/applications/" + url.PathEscape(name)
 

@@ -6,8 +6,8 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestDirectSyncPolicy_OneAppOpensDialog verifies a, p, and h ask before saving.
-// The pressed control is already flipped. Nothing is written until y or Enter.
+// TestDirectSyncPolicy_OneAppOpensDialog verifies a, p, and h ask before saving
+// The pressed control is already flipped. Nothing is written until y or Enter
 func TestDirectSyncPolicy_OneAppOpensDialog(t *testing.T) {
 	app := model.App{
 		Name:             "web",
@@ -45,7 +45,7 @@ func TestDirectSyncPolicy_OneAppOpensDialog(t *testing.T) {
 }
 
 // TestDirectSyncPolicy_SeveralAppsOpenDialog verifies a selection of more
-// than one app opens the dialog instead of writing immediately.
+// than one app opens the dialog instead of writing immediately
 func TestDirectSyncPolicy_SeveralAppsOpenDialog(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	m.state.Apps = []model.App{{Name: "web"}, {Name: "api"}}
@@ -60,14 +60,14 @@ func TestDirectSyncPolicy_SeveralAppsOpenDialog(t *testing.T) {
 	}
 }
 
-// openSyncPolicyForTest puts the popup in front of the given controls.
+// openSyncPolicyForTest puts the popup in front of the given controls
 func openSyncPolicyForTest(m *Model, st *model.SyncPolicyState) {
 	m.state.Mode = model.ModeConfirmSyncPolicy
 	m.state.Modals.SyncPolicy = st
 }
 
 // TestConfirmSyncPolicyKeys_ToggleAndClose verifies a mixed control turns on,
-// a settled control flips, and Esc or Cancel leaves the popup.
+// a settled control flips, and Esc or Cancel leaves the popup
 func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	openSyncPolicyForTest(m, &model.SyncPolicyState{
@@ -103,7 +103,7 @@ func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 }
 
 // TestSyncPolicyWrites_MixedKeepsOwnValue verifies a mixed control stays per app
-// and a settled control is written to every target.
+// and a settled control is written to every target
 func TestSyncPolicyWrites_MixedKeepsOwnValue(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsWeb := "prod"
@@ -132,7 +132,7 @@ func TestSyncPolicyWrites_MixedKeepsOwnValue(t *testing.T) {
 }
 
 // TestApplySyncPolicy_EpochAndModal verifies a stale result is ignored, an error
-// keeps the popup open, and success closes it.
+// keeps the popup open, and success closes it
 func TestApplySyncPolicy_EpochAndModal(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "prod"
@@ -169,7 +169,7 @@ func TestApplySyncPolicy_EpochAndModal(t *testing.T) {
 }
 
 // TestApplySyncPolicy_RemembersValues checks the list flips before the watch
-// reports the same change back.
+// reports the same change back
 func TestApplySyncPolicy_RemembersValues(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "prod"

@@ -2060,7 +2060,7 @@ func (m *Model) handleTreeViewKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			// Open delete confirmation for selected resource(s)
 			return m.handleResourceDelete()
 		case "p":
-			// Confirm a prune change on the tree's app. a and s are already actions and sync.
+			// Confirm a prune change on the tree's app. a and s are already actions and sync
 			return m.handleSyncPolicy("prune")
 		case "ctrl+s":
 			// Open sync policy confirmation for selected app(s)
@@ -2151,13 +2151,13 @@ func (m *Model) handleNormalModeGlobalKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 		}
 		return m, nil
 	case "a":
-		// Confirm an auto-sync change. The dialog opens with that control flipped.
+		// Confirm an auto-sync change. The dialog opens with that control flipped
 		return m.handleSyncPolicy("enabled")
 	case "p":
-		// Confirm a prune change. The dialog opens with that control flipped.
+		// Confirm a prune change. The dialog opens with that control flipped
 		return m.handleSyncPolicy("prune")
 	case "h":
-		// Confirm a self-heal change. s is already sync.
+		// Confirm a self-heal change. s is already sync
 		return m.handleSyncPolicy("selfHeal")
 	case "esc":
 		return m.handleEscape()

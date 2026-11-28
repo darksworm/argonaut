@@ -8,7 +8,7 @@ import (
 )
 
 // TestRenderAppSyncPolicyLines_NilAndValues verifies an empty pane for a missing
-// app, and Enabled or Off for each control when the app is present.
+// app, and Enabled or Off for each control when the app is present
 func TestRenderAppSyncPolicyLines_NilAndValues(t *testing.T) {
 	if lines := renderAppSyncPolicyLines(nil, 40); lines != nil {
 		t.Fatalf("nil app = %#v, want no lines", lines)

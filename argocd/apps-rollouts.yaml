@@ -11,7 +11,7 @@ metadata:
   name: rollouts-demo
   namespace: argocd
 spec:
-  # Per-app auto-sync edits must survive the ApplicationSet reconcile.
+  # Per-app auto-sync edits must survive the ApplicationSet reconcile
   ignoreApplicationDifferences:
     - jsonPointers:
         - /spec/syncPolicy/automated

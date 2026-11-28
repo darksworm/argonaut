@@ -353,8 +353,8 @@ type AppActionTarget struct {
 	AppNamespace *string `json:"appNamespace,omitempty"`
 }
 
-// SyncPolicyState holds the state for the sync-policy-operation confirmation.
-// A mixed flag means the selected apps disagree, so the control shows mixed.
+// SyncPolicyState holds the state for the sync-policy-operation confirmation
+// A mixed flag means the selected apps disagree, so the control shows mixed
 type SyncPolicyState struct {
 	Targets         []AppActionTarget `json:"targets"`
 	Enabled         bool              `json:"enabled"`

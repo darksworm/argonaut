@@ -8,7 +8,7 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// renderAppSyncPolicyLines formats AutoSync, Prune, and Self heal as pane fields.
+// renderAppSyncPolicyLines formats AutoSync, Prune, and Self heal as pane fields
 func renderAppSyncPolicyLines(app *model.App, width int) []string {
 	if app == nil {
 		return nil

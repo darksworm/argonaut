@@ -63,8 +63,8 @@ func wrapAnsiToWidth(s string, width int) []string {
 	return lines
 }
 
-// calculateColumnWidths returns responsive column widths based on available space.
-// syncPolicyWidth is the SyncPolicy column, which shows whether automated sync is enabled.
+// calculateColumnWidths returns responsive column widths based on available space
+// syncPolicyWidth is the SyncPolicy column, which shows whether automated sync is enabled
 func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidth, syncPolicyWidth int) {
 	// Account for separators between the 4 columns (3 separators, 1 char each)
 	const sep = 3

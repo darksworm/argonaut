@@ -1,8 +1,8 @@
 // File: sync_policy_patch.go
-// Description: Builds the merge patch for spec.syncPolicy.automated.
+// Description: Builds the merge patch for spec.syncPolicy.automated
 // Argo CD 3.1 added automated.enabled. Older servers treat any automated
 // object as enabled and drop the unknown field, so enabled:false would turn
-// auto-sync on. Dependencies: none beyond the standard library.
+// auto-sync on. Dependencies: none beyond the standard library
 
 package api
 
@@ -13,9 +13,9 @@ import (
 	"strings"
 )
 
-// automatedSyncPolicyPatch builds the merge patch for one sync-policy save.
+// automatedSyncPolicyPatch builds the merge patch for one sync-policy save
 // 3.1 and newer can store enabled:false. Older servers treat any automated
-// object as on, so a disable clears it. An unknown version refuses that write.
+// object as on, so a disable clears it. An unknown version refuses that write
 func automatedSyncPolicyPatch(serverVersion string, enabled, prune, selfHeal bool) (string, error) {
 	major, minor, ok := parseArgoVersion(serverVersion)
 	if !ok {
@@ -43,8 +43,8 @@ func automatedSyncPolicyPatch(serverVersion string, enabled, prune, selfHeal boo
 	})
 }
 
-// marshalAutomatedPatch wraps the automated object in the spec.syncPolicy patch.
-// automated must already contain every field that should be written.
+// marshalAutomatedPatch wraps the automated object in the spec.syncPolicy patch
+// automated must already contain every field that should be written
 func marshalAutomatedPatch(automated map[string]any) (string, error) {
 	body, err := json.Marshal(map[string]any{
 		"spec": map[string]any{
@@ -60,14 +60,14 @@ func marshalAutomatedPatch(automated map[string]any) (string, error) {
 }
 
 // argoSupportsAutomatedEnabled reports whether this release understands
-// spec.syncPolicy.automated.enabled. That field shipped in Argo CD 3.1.
+// spec.syncPolicy.automated.enabled. That field shipped in Argo CD 3.1
 func argoSupportsAutomatedEnabled(major, minor int) bool {
 	return major > 3 || (major == 3 && minor >= 1)
 }
 
-// parseArgoVersion reads the numeric major and minor from an Argo CD version.
-// Accepts forms such as v3.1.0, v3.1.0+git, and v3.1.0-rc1.
-// Returns ok false when the string has no major.minor prefix.
+// parseArgoVersion reads the numeric major and minor from an Argo CD version
+// Accepts forms such as v3.1.0, v3.1.0+git, and v3.1.0-rc1
+// Returns ok false when the string has no major.minor prefix
 func parseArgoVersion(serverVersion string) (major, minor int, ok bool) {
 	version := strings.TrimSpace(serverVersion)
 	version, _, _ = strings.Cut(version, "+")

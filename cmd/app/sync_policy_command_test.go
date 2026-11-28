@@ -7,7 +7,7 @@ import (
 )
 
 // TestSyncPolicyCommand_OneMatchOpensThatApp verifies a unique typed name
-// still opens the popup for that app, including its namespace.
+// still opens the popup for that app, including its namespace
 func TestSyncPolicyCommand_OneMatchOpensThatApp(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "argocd"
@@ -29,7 +29,7 @@ func TestSyncPolicyCommand_OneMatchOpensThatApp(t *testing.T) {
 }
 
 // TestSyncPolicyCommand_DuplicateNameAsksForNamespace verifies two apps that
-// share a name do not open the popup. The status asks for namespace/name or a selection.
+// share a name do not open the popup. The status asks for namespace/name or a selection
 func TestSyncPolicyCommand_DuplicateNameAsksForNamespace(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsArgocd := "argocd"
@@ -55,7 +55,7 @@ func TestSyncPolicyCommand_DuplicateNameAsksForNamespace(t *testing.T) {
 }
 
 // TestSyncPolicyCommand_NamespaceQualifiedOpensThatApp verifies namespace/name
-// selects the app in that application namespace when names collide.
+// selects the app in that application namespace when names collide
 func TestSyncPolicyCommand_NamespaceQualifiedOpensThatApp(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsArgocd := "argocd"
@@ -81,7 +81,7 @@ func TestSyncPolicyCommand_NamespaceQualifiedOpensThatApp(t *testing.T) {
 }
 
 // TestSyncPolicySelection_DuplicateNameDoesNotOpen verifies a checked name that
-// matches two apps does not open the popup. Both rows look selected.
+// matches two apps does not open the popup. Both rows look selected
 func TestSyncPolicySelection_DuplicateNameDoesNotOpen(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsProd := "prod"
@@ -105,7 +105,7 @@ func TestSyncPolicySelection_DuplicateNameDoesNotOpen(t *testing.T) {
 }
 
 // TestSyncPolicySelection_DistinctNamesOpen verifies several different app
-// names still open together.
+// names still open together
 func TestSyncPolicySelection_DistinctNamesOpen(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	m.state.Apps = []model.App{{Name: "web"}, {Name: "api"}}
