@@ -1,0 +1,173 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+	cblog "github.com/charmbracelet/log"
+	"github.com/darksworm/argonaut/pkg/api"
+	appcontext "github.com/darksworm/argonaut/pkg/context"
+	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/services"
+)
+
+// syncPolicyCmd patches the automated sync policy for each confirmed app
+func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
+	epoch := m.switchEpoch
+	targets := make([]model.AppActionTarget, len(writes))
+	for i, write := range writes {
+		targets[i] = write.target
+	}
+	if m.state.Server == nil {
+		return func() tea.Msg {
+			return model.SyncPolicyErrorMsg{
+				Targets:     targets,
+				Error:       "No server configured",
+				SaveSeq:     saveSeq,
+				SwitchEpoch: epoch,
+			}
+		}
+	}
+
+	server := m.state.Server
+	serverVersion := m.state.APIVersion
+	return func() tea.Msg {
+		// Startup stores the server before the version request returns
+		if serverVersion == "" {
+			ctx, cancel := appcontext.WithAPITimeout(context.Background())
+			v, err := services.NewArgoApiService(server).GetAPIVersion(ctx, server)
+			cancel()
+			if err != nil {
+				cblog.With("component", "sync-policy").Warn("Argo CD version lookup failed", "err", err)
+			} else {
+				serverVersion = v
+			}
+		}
+		cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(writes), "version", serverVersion)
+		appService := api.NewApplicationService(server)
+
+		var failed []string
+		successCount := 0
+		for _, write := range writes {
+			ctx, cancel := appcontext.WithAPITimeout(context.Background())
+			err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal, serverVersion)
+			cancel()
+			if err != nil {
+				errMsg := extractUserFriendlyError(err)
+				cblog.With("component", "sync-policy").Error("Sync policy update failed", "app", write.target.AppName, "err", err, "userMsg", errMsg)
+				failed = append(failed, fmt.Sprintf("%s: %s", write.target.AppName, errMsg))
+				continue
+			}
+			successCount++
+		}
+
+		if len(failed) > 0 {
+			cblog.With("component", "sync-policy").Error("Sync policy update partially failed",
+				"failed", len(failed), "succeeded", successCount, "total", len(writes))
+			return model.SyncPolicyErrorMsg{
+				Targets:     targets,
+				Error:       fmt.Sprintf("Failed to update %d/%d applications: %s", len(failed), len(writes), strings.Join(failed, "; ")),
+				Version:     serverVersion,
+				SaveSeq:     saveSeq,
+				SwitchEpoch: epoch,
+			}
+		}
+
+		applied := make([]model.SyncPolicyApplied, len(writes))
+		for i, write := range writes {
+			applied[i] = model.SyncPolicyApplied{
+				Target:   write.target,
+				Enabled:  write.enabled,
+				Prune:    write.prune,
+				SelfHeal: write.selfHeal,
+			}
+		}
+		cblog.With("component", "sync-policy").Info("Sync policy update completed", "count", successCount)
+		return model.SyncPolicyCompletedMsg{Targets: targets, Applied: applied, Version: serverVersion, SaveSeq: saveSeq, SwitchEpoch: epoch}
+	}
+}
+
+// syncPolicyModalMatches reports whether this completion still belongs to the open dialog
+func (m *Model) syncPolicyModalMatches(targets []model.AppActionTarget, saveSeq int) bool {
+	st := m.state.Modals.SyncPolicy
+	return st != nil && m.state.Mode == model.ModeConfirmSyncPolicy && st.SaveSeq == saveSeq && slices.Equal(st.Targets, targets)
+}
+
+// applySyncPolicyCompleted closes the syncPolicy modal and shows the new values
+func (m *Model) applySyncPolicyCompleted(msg model.SyncPolicyCompletedMsg) (tea.Model, tea.Cmd) {
+	if msg.SwitchEpoch != m.switchEpoch {
+		return m, nil
+	}
+	if msg.Version != "" {
+		m.state.APIVersion = msg.Version
+	}
+	m.rememberSyncPolicy(msg.Applied)
+	status := syncPolicyStatus(msg.Targets)
+	m.statusService.Set(status)
+	if m.syncPolicyModalMatches(msg.Targets, msg.SaveSeq) {
+		m.closeSyncPolicyModal()
+	}
+	return m, m.showFooterNotice(status)
+}
+
+// rememberSyncPolicy copies a successful save onto the apps list
+func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied) {
+	if len(applied) == 0 {
+		return
+	}
+	changed := false
+	for i := range m.state.Apps {
+		app := &m.state.Apps[i]
+		for _, item := range applied {
+			if app.Name != item.Target.AppName || !sameAppNamespace(app.AppNamespace, item.Target.AppNamespace) {
+				continue
+			}
+			app.AutoSyncEnabled = item.Enabled
+			app.AutoSyncPrune = item.Prune
+			app.AutoSyncSelfHeal = item.SelfHeal
+			changed = true
+		}
+	}
+	if changed {
+		m.state.Index = model.BuildAppIndex(m.state.Apps)
+	}
+}
+
+// applySyncPolicyError keeps the modal open when it is still the one
+// that started this request, so the reason stays readable and the save can
+// be retried
+func (m *Model) applySyncPolicyError(msg model.SyncPolicyErrorMsg) (tea.Model, tea.Cmd) {
+	if msg.SwitchEpoch != m.switchEpoch {
+		return m, nil
+	}
+	if msg.Version != "" {
+		m.state.APIVersion = msg.Version
+	}
+	status := fmt.Sprintf("Sync policy failed: %s", msg.Error)
+	m.statusService.Set(status)
+	notice := m.showFooterNotice(status)
+	if !m.syncPolicyModalMatches(msg.Targets, msg.SaveSeq) {
+		return m, notice
+	}
+	st := m.state.Modals.SyncPolicy
+	st.Error = msg.Error
+	st.Loading = false
+	return m, notice
+}
+
+// closeSyncPolicyModal drops the modal so the next Ctrl+S starts clean
+func (m *Model) closeSyncPolicyModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.SyncPolicy = nil
+}
+
+// syncPolicyStatus is the status-line text after a successful save
+func syncPolicyStatus(targets []model.AppActionTarget) string {
+	if len(targets) == 1 {
+		return "Sync policy updated for " + targets[0].AppName
+	}
+	return fmt.Sprintf("Sync policy updated for %d app(s)", len(targets))
+}

@@ -274,6 +274,7 @@ type SyncPolicyCompletedMsg struct {
 	Targets     []AppActionTarget
 	Applied     []SyncPolicyApplied
 	Version     string
+	SaveSeq     int
 	SwitchEpoch int
 }
 
@@ -282,6 +283,7 @@ type SyncPolicyErrorMsg struct {
 	Targets     []AppActionTarget
 	Error       string
 	Version     string
+	SaveSeq     int
 	SwitchEpoch int
 }
 

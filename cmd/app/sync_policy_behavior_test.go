@@ -168,6 +168,41 @@ func TestApplySyncPolicy_EpochAndModal(t *testing.T) {
 	}
 }
 
+// TestApplySyncPolicy_StaleSaveLeavesTheNewDialog verifies a finished save from
+// an earlier dialog updates the list without closing the dialog now on screen
+func TestApplySyncPolicy_StaleSaveLeavesTheNewDialog(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	ns := "prod"
+	targets := []model.AppActionTarget{{AppName: "web", AppNamespace: &ns}}
+	m.state.Apps = []model.App{{Name: "web", AppNamespace: &ns, AutoSyncEnabled: true}}
+	m.switchEpoch = 1
+	openSyncPolicyForTest(m, &model.SyncPolicyState{Targets: targets, SaveSeq: 2, Loading: true})
+
+	m.applySyncPolicyError(model.SyncPolicyErrorMsg{
+		Targets: targets, Error: "old", SaveSeq: 1, SwitchEpoch: 1,
+	})
+	st := m.state.Modals.SyncPolicy
+	if st == nil || !st.Loading || st.Error != "" || m.state.Mode != model.ModeConfirmSyncPolicy {
+		t.Fatalf("stale error touched the new dialog: mode %s state %+v", m.state.Mode, st)
+	}
+
+	m.applySyncPolicyCompleted(model.SyncPolicyCompletedMsg{
+		Targets: targets,
+		Applied: []model.SyncPolicyApplied{{
+			Target: targets[0], Enabled: false, Prune: true,
+		}},
+		SaveSeq:     1,
+		SwitchEpoch: 1,
+	})
+	st = m.state.Modals.SyncPolicy
+	if m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || st.SaveSeq != 2 {
+		t.Fatalf("stale save closed the new dialog: mode %s state %+v", m.state.Mode, st)
+	}
+	if m.state.Apps[0].AutoSyncEnabled || !m.state.Apps[0].AutoSyncPrune {
+		t.Fatal("the finished save should still update the list")
+	}
+}
+
 // TestApplySyncPolicy_RemembersValues checks the list flips before the watch
 // reports the same change back
 func TestApplySyncPolicy_RemembersValues(t *testing.T) {

@@ -65,6 +65,10 @@ type Model struct {
 	// gates late completions (see EventsState.LoadSeq)
 	paneLoadSeq int
 
+	// syncPolicySaveSeq identifies each sync-policy save. A reopened dialog
+	// starts at zero, so a late completion cannot close the new one
+	syncPolicySaveSeq int
+
 	// LoadSeq of the pane load a watch-triggered refresh tick is in flight
 	// for (0 = none); absorbs the rest of the watch burst into that one
 	// tick. Scoped to the load so a retarget lets the new load arm its own

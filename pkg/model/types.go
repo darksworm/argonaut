@@ -347,7 +347,7 @@ type ResourceActionTarget struct {
 	Name         string  `json:"name"`
 }
 
-// AppActionTarget identifies an ArgoCD app on which a custom action is to be performed
+// AppActionTarget identifies an Argo CD app by name and namespace
 type AppActionTarget struct {
 	AppName      string  `json:"appName"`
 	AppNamespace *string `json:"appNamespace,omitempty"`
@@ -356,16 +356,19 @@ type AppActionTarget struct {
 // SyncPolicyState holds the state for the sync-policy-operation confirmation
 // A mixed flag means the selected apps disagree, so the control shows mixed
 type SyncPolicyState struct {
-	Targets         []AppActionTarget `json:"targets"`
-	Enabled         bool              `json:"enabled"`
-	Prune           bool              `json:"prune"`
-	SelfHeal        bool              `json:"selfHeal"`
-	EnabledMixed    bool              `json:"enabledMixed,omitempty"`
-	PruneMixed      bool              `json:"pruneMixed,omitempty"`
-	SelfHealMixed   bool              `json:"selfHealMixed,omitempty"`
-	ConfirmSelected int               `json:"confirmSelected"` // 0 = Save, 1 = Cancel
-	Loading         bool              `json:"loading"`
-	Error           string            `json:"error"`
+	Targets       []AppActionTarget `json:"targets"`
+	Enabled       bool              `json:"enabled"`
+	Prune         bool              `json:"prune"`
+	SelfHeal      bool              `json:"selfHeal"`
+	EnabledMixed  bool              `json:"enabledMixed,omitempty"`
+	PruneMixed    bool              `json:"pruneMixed,omitempty"`
+	SelfHealMixed bool              `json:"selfHealMixed,omitempty"`
+	// SaveSeq is the save this dialog started. A late completion from an
+	// earlier save must not close this one
+	SaveSeq         int    `json:"saveSeq,omitempty"`
+	ConfirmSelected int    `json:"confirmSelected"` // 0 = Save, 1 = Cancel
+	Loading         bool   `json:"loading"`
+	Error           string `json:"error"`
 }
 
 // TerminateState holds the state for the terminate-operation confirmation.

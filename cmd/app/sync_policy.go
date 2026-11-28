@@ -1,17 +1,11 @@
 package main
 
 import (
-	"context"
-	"fmt"
-	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	cblog "github.com/charmbracelet/log"
-	"github.com/darksworm/argonaut/pkg/api"
-	appcontext "github.com/darksworm/argonaut/pkg/context"
 	"github.com/darksworm/argonaut/pkg/model"
-	"github.com/darksworm/argonaut/pkg/services"
 )
 
 // handleSyncPolicy opens the sync-policy confirmation for the current app or selected apps
@@ -22,12 +16,10 @@ func (m *Model) handleSyncPolicy(which string) (tea.Model, tea.Cmd) {
 	apps, ambiguous := m.appsForSyncPolicy()
 	if ambiguous != "" {
 		status := "Multiple apps named " + ambiguous + " — clear the selection and edit that row"
-		return m, m.syncPolicyAmbiguousStatus(status)
+		return m, m.syncPolicyNotice(status)
 	}
 	if len(apps) == 0 {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "No application selected"}
-		}
+		return m, m.syncPolicyNotice("No application selected")
 	}
 	next, cmd := m.openSyncPolicy(apps)
 	if which == "" {
@@ -62,20 +54,18 @@ func (m *Model) handleSyncPolicyCommand(arg string) (tea.Model, tea.Cmd) {
 	matches := m.syncPolicyCommandMatches(arg)
 	switch len(matches) {
 	case 0:
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Unknown app: " + arg}
-		}
+		return m, m.syncPolicyNotice("Unknown app: " + arg)
 	case 1:
 		return m.openSyncPolicy(matches)
 	default:
 		status := "Multiple apps named " + matches[0].Name + " — pass namespace/name or select one"
-		return m, m.syncPolicyAmbiguousStatus(status)
+		return m, m.syncPolicyNotice(status)
 	}
 }
 
-// syncPolicyAmbiguousStatus shows the refusal in the footer and records it as a status
+// syncPolicyNotice shows a refusal in the footer and records it as a status
 // Status text alone stays in the log. The footer is what the user can act on
-func (m *Model) syncPolicyAmbiguousStatus(status string) tea.Cmd {
+func (m *Model) syncPolicyNotice(status string) tea.Cmd {
 	return tea.Batch(
 		m.showFooterNotice(status),
 		func() tea.Msg { return model.StatusChangeMsg{Status: status} },
@@ -120,9 +110,7 @@ func splitSyncPolicyTarget(arg string) (namespace, name string, qualified bool) 
 // openSyncPolicy shows the three controls for the given applications
 func (m *Model) openSyncPolicy(apps []model.App) (tea.Model, tea.Cmd) {
 	if len(apps) == 0 {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "No application selected"}
-		}
+		return m, m.syncPolicyNotice("No application selected")
 	}
 
 	flags := syncPolicyFlagsFrom(apps)
@@ -314,9 +302,11 @@ func (m *Model) executeSyncPolicy() (tea.Model, tea.Cmd) {
 	if st == nil || st.Loading || len(st.Targets) == 0 {
 		return m, nil
 	}
+	m.syncPolicySaveSeq++
+	st.SaveSeq = m.syncPolicySaveSeq
 	st.Loading = true
 	st.Error = ""
-	return m, m.syncPolicyCmd(m.syncPolicyWrites(st))
+	return m, m.syncPolicyCmd(m.syncPolicyWrites(st), st.SaveSeq)
 }
 
 // syncPolicyWrite is one app's resolved controls at the moment of save
@@ -360,155 +350,4 @@ func (m *Model) appByActionTarget(target model.AppActionTarget) *model.App {
 		}
 	}
 	return nil
-}
-
-// syncPolicyCmd patches the automated sync policy for each confirmed app
-func (m *Model) syncPolicyCmd(writes []syncPolicyWrite) tea.Cmd {
-	epoch := m.switchEpoch
-	targets := make([]model.AppActionTarget, len(writes))
-	for i, write := range writes {
-		targets[i] = write.target
-	}
-	if m.state.Server == nil {
-		return func() tea.Msg {
-			return model.SyncPolicyErrorMsg{
-				Targets:     targets,
-				Error:       "No server configured",
-				SwitchEpoch: epoch,
-			}
-		}
-	}
-
-	server := m.state.Server
-	serverVersion := m.state.APIVersion
-	return func() tea.Msg {
-		// Startup stores the server before the version request returns
-		if serverVersion == "" {
-			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			v, err := services.NewArgoApiService(server).GetAPIVersion(ctx, server)
-			cancel()
-			if err != nil {
-				cblog.With("component", "sync-policy").Warn("Argo CD version lookup failed", "err", err)
-			} else {
-				serverVersion = v
-			}
-		}
-		cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(writes), "version", serverVersion)
-		appService := api.NewApplicationService(server)
-
-		var failed []string
-		successCount := 0
-		for _, write := range writes {
-			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal, serverVersion)
-			cancel()
-			if err != nil {
-				errMsg := extractUserFriendlyError(err)
-				cblog.With("component", "sync-policy").Error("Sync policy update failed", "app", write.target.AppName, "err", err, "userMsg", errMsg)
-				failed = append(failed, fmt.Sprintf("%s: %s", write.target.AppName, errMsg))
-				continue
-			}
-			successCount++
-		}
-
-		if len(failed) > 0 {
-			cblog.With("component", "sync-policy").Error("Sync policy update partially failed",
-				"failed", len(failed), "succeeded", successCount, "total", len(writes))
-			return model.SyncPolicyErrorMsg{
-				Targets:     targets,
-				Error:       fmt.Sprintf("Failed to update %d/%d applications: %s", len(failed), len(writes), strings.Join(failed, "; ")),
-				Version:     serverVersion,
-				SwitchEpoch: epoch,
-			}
-		}
-
-		applied := make([]model.SyncPolicyApplied, len(writes))
-		for i, write := range writes {
-			applied[i] = model.SyncPolicyApplied{
-				Target:   write.target,
-				Enabled:  write.enabled,
-				Prune:    write.prune,
-				SelfHeal: write.selfHeal,
-			}
-		}
-		cblog.With("component", "sync-policy").Info("Sync policy update completed", "count", successCount)
-		return model.SyncPolicyCompletedMsg{Targets: targets, Applied: applied, Version: serverVersion, SwitchEpoch: epoch}
-	}
-}
-
-// applySyncPolicyCompleted closes the syncPolicy modal and shows the new values
-func (m *Model) applySyncPolicyCompleted(msg model.SyncPolicyCompletedMsg) (tea.Model, tea.Cmd) {
-	if msg.SwitchEpoch != m.switchEpoch {
-		return m, nil
-	}
-	if msg.Version != "" {
-		m.state.APIVersion = msg.Version
-	}
-	m.rememberSyncPolicy(msg.Applied)
-	status := syncPolicyStatus(msg.Targets)
-	m.statusService.Set(status)
-	st := m.state.Modals.SyncPolicy
-	if st != nil && m.state.Mode == model.ModeConfirmSyncPolicy && slices.Equal(st.Targets, msg.Targets) {
-		m.closeSyncPolicyModal()
-	}
-	return m, m.showFooterNotice(status)
-}
-
-// rememberSyncPolicy copies a successful save onto the apps list
-func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied) {
-	if len(applied) == 0 {
-		return
-	}
-	changed := false
-	for i := range m.state.Apps {
-		app := &m.state.Apps[i]
-		for _, item := range applied {
-			if app.Name != item.Target.AppName || !sameAppNamespace(app.AppNamespace, item.Target.AppNamespace) {
-				continue
-			}
-			app.AutoSyncEnabled = item.Enabled
-			app.AutoSyncPrune = item.Prune
-			app.AutoSyncSelfHeal = item.SelfHeal
-			changed = true
-		}
-	}
-	if changed {
-		m.state.Index = model.BuildAppIndex(m.state.Apps)
-	}
-}
-
-// applySyncPolicyError keeps the modal open when it is still the one
-// that started this request, so the reason stays readable and the save can
-// be retried
-func (m *Model) applySyncPolicyError(msg model.SyncPolicyErrorMsg) (tea.Model, tea.Cmd) {
-	if msg.SwitchEpoch != m.switchEpoch {
-		return m, nil
-	}
-	if msg.Version != "" {
-		m.state.APIVersion = msg.Version
-	}
-	status := fmt.Sprintf("Sync policy failed: %s", msg.Error)
-	m.statusService.Set(status)
-	notice := m.showFooterNotice(status)
-	st := m.state.Modals.SyncPolicy
-	if st == nil || m.state.Mode != model.ModeConfirmSyncPolicy || !slices.Equal(st.Targets, msg.Targets) {
-		return m, notice
-	}
-	st.Error = msg.Error
-	st.Loading = false
-	return m, notice
-}
-
-// closeSyncPolicyModal drops the modal so the next Ctrl+S starts clean
-func (m *Model) closeSyncPolicyModal() {
-	m.state.Mode = model.ModeNormal
-	m.state.Modals.SyncPolicy = nil
-}
-
-// syncPolicyStatus is the status-line text after a successful save
-func syncPolicyStatus(targets []model.AppActionTarget) string {
-	if len(targets) == 1 {
-		return "Sync policy updated for " + targets[0].AppName
-	}
-	return fmt.Sprintf("Sync policy updated for %d app(s)", len(targets))
 }
