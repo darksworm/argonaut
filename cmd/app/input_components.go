@@ -245,7 +245,9 @@ func (m *Model) validateCommand(input string) bool {
 				}
 			}
 			return false
-		case "app", "delete", "sync", "syncpolicy", "diff", "rollback", "resources":
+		case "syncpolicy":
+			return len(m.syncPolicyCommandMatches(arg)) > 0
+		case "app", "delete", "sync", "diff", "rollback", "resources":
 			for _, a := range m.state.Apps {
 				if strings.EqualFold(a.Name, arg) {
 					return true
@@ -654,7 +656,7 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 				if !existsIn(names, arg) {
 					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown project: " + arg} }
 				}
-			case "app", "delete", "syncpolicy":
+			case "app", "delete":
 				ok := false
 				for _, a := range m.state.Apps {
 					if strings.EqualFold(a.Name, arg) {
@@ -663,6 +665,10 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 					}
 				}
 				if !ok {
+					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
+				}
+			case "syncpolicy":
+				if len(m.syncPolicyCommandMatches(arg)) == 0 {
 					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
 				}
 			}

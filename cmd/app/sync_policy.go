@@ -20,19 +20,68 @@ func (m *Model) handleSyncPolicy() (tea.Model, tea.Cmd) {
 }
 
 // handleSyncPolicyCommand opens the popup for :syncpolicy [app].
-// An empty argument uses the same target as Ctrl+S.
+// An empty argument uses the same target as Ctrl+S. One name match opens that
+// app. Several matches stay closed and ask for namespace/name or a selection.
 func (m *Model) handleSyncPolicyCommand(arg string) (tea.Model, tea.Cmd) {
 	if arg == "" {
 		return m.handleSyncPolicy()
 	}
-	for i := range m.state.Apps {
-		if strings.EqualFold(m.state.Apps[i].Name, arg) {
-			return m.openSyncPolicy([]model.App{m.state.Apps[i]})
+	matches := m.syncPolicyCommandMatches(arg)
+	switch len(matches) {
+	case 0:
+		return m, func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Unknown app: " + arg}
 		}
+	case 1:
+		return m.openSyncPolicy(matches)
+	default:
+		status := "Multiple apps named " + matches[0].Name + " — pass namespace/name or select one"
+		return m, m.syncPolicyAmbiguousStatus(status)
 	}
-	return m, func() tea.Msg {
-		return model.StatusChangeMsg{Status: "Unknown app: " + arg}
+}
+
+// syncPolicyAmbiguousStatus shows the refusal in the footer and records it as a status.
+// Status text alone stays in the log. The footer is what the user can act on.
+func (m *Model) syncPolicyAmbiguousStatus(status string) tea.Cmd {
+	return tea.Batch(
+		m.showFooterNotice(status),
+		func() tea.Msg { return model.StatusChangeMsg{Status: status} },
+	)
+}
+
+// syncPolicyCommandMatches resolves a :syncpolicy argument against m.state.Apps.
+// A bare name matches every app with that name. namespace/name matches that pair.
+func (m *Model) syncPolicyCommandMatches(arg string) []model.App {
+	namespace, name, qualified := splitSyncPolicyTarget(arg)
+	var matches []model.App
+	for i := range m.state.Apps {
+		app := m.state.Apps[i]
+		if !strings.EqualFold(app.Name, name) {
+			continue
+		}
+		if qualified {
+			ns := ""
+			if app.AppNamespace != nil {
+				ns = *app.AppNamespace
+			}
+			if !strings.EqualFold(ns, namespace) {
+				continue
+			}
+		}
+		matches = append(matches, app)
 	}
+	return matches
+}
+
+// splitSyncPolicyTarget splits a :syncpolicy argument.
+// namespace/name is qualified. Any other text is a bare app name.
+// Returns the namespace, the app name, and whether a namespace was given.
+func splitSyncPolicyTarget(arg string) (namespace, name string, qualified bool) {
+	namespace, name, ok := strings.Cut(arg, "/")
+	if !ok || namespace == "" || name == "" || strings.Contains(name, "/") {
+		return "", arg, false
+	}
+	return namespace, name, true
 }
 
 // openSyncPolicy shows the three controls for the given applications.
@@ -68,50 +117,53 @@ func (m *Model) openSyncPolicy(apps []model.App) (tea.Model, tea.Cmd) {
 
 // appsForSyncPolicy resolves which applications Ctrl+S refers to.
 func (m *Model) appsForSyncPolicy() []model.App {
-	switch m.state.Navigation.View {
-	case model.ViewApps:
-		if len(m.state.Selections.SelectedApps) > 0 {
-			var apps []model.App
-			for _, app := range m.state.Apps {
-				if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
-					apps = append(apps, app)
-				}
-			}
-			return apps
-		}
-		if app, ok := m.cursorAppForSyncPolicy(); ok {
-			return []model.App{app}
-		}
-		return nil
-	case model.ViewTree:
-		info := m.state.UI.TreeApp
-		if info == nil || info.Name == "" {
-			return nil
-		}
+	if m.state.Navigation.View == model.ViewApps && len(m.state.Selections.SelectedApps) > 0 {
+		var apps []model.App
 		for i := range m.state.Apps {
 			app := m.state.Apps[i]
-			if app.Name == info.Name && sameAppNamespace(app.AppNamespace, info.AppNamespace) {
-				return []model.App{app}
+			if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
+				apps = append(apps, app)
 			}
 		}
-		return nil
-	default:
+		return apps
+	}
+
+	name, appNamespace := m.syncPolicyTargetIdentity()
+	if name == "" {
 		return nil
 	}
+	for i := range m.state.Apps {
+		app := m.state.Apps[i]
+		if app.Name != name || !sameAppNamespace(app.AppNamespace, appNamespace) {
+			continue
+		}
+		return []model.App{app}
+	}
+	return nil
 }
 
-// cursorAppForSyncPolicy is the apps-list row under the cursor.
-func (m *Model) cursorAppForSyncPolicy() (model.App, bool) {
-	if m.state.Navigation.View != model.ViewApps {
-		return model.App{}, false
+// syncPolicyTargetIdentity is the app under the cursor, or the app the tree shows.
+func (m *Model) syncPolicyTargetIdentity() (string, *string) {
+	switch m.state.Navigation.View {
+	case model.ViewApps:
+		visibleItems := m.getVisibleItemsForCurrentView()
+		idx := m.state.Navigation.SelectedIdx
+		if idx < 0 || idx >= len(visibleItems) {
+			return "", nil
+		}
+		app, ok := visibleItems[idx].(model.App)
+		if !ok {
+			return "", nil
+		}
+		return app.Name, app.AppNamespace
+	case model.ViewTree:
+		if m.state.UI.TreeApp == nil {
+			return "", nil
+		}
+		return m.state.UI.TreeApp.Name, m.state.UI.TreeApp.AppNamespace
+	default:
+		return "", nil
 	}
-	items := m.getVisibleItemsForCurrentView()
-	idx := m.state.Navigation.SelectedIdx
-	if idx < 0 || idx >= len(items) {
-		return model.App{}, false
-	}
-	app, ok := items[idx].(model.App)
-	return app, ok
 }
 
 // syncPolicyFlags is the starting state of the three controls.
