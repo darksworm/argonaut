@@ -192,7 +192,7 @@ These keys cover most daily work:
 | `:` | Open the command palette |
 | `Space` | Select several apps or resources |
 | `s` / `d` / `R` | Sync, diff, roll back |
-| `a` / `p` / `h` | Toggle auto-sync, prune, or self heal on the current app. Several selected apps open the sync policy dialog |
+| `a` / `p` / `h` | Open the sync policy dialog with auto-sync, prune, or self heal already flipped. `y` saves |
 | `Ctrl+S` | Sync policy dialog. `:syncpolicy [app]` opens the same popup |
 | `Ctrl+D` | Delete the selected app, or the selected resource in the tree |
 | `?` | Show every command and key binding |
