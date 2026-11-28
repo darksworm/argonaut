@@ -337,3 +337,30 @@ func TestConvertToApp_WithOtherOwnerReference(t *testing.T) {
 		t.Errorf("Expected ApplicationSet to be nil for app with non-ApplicationSet owner, got %v", *app.ApplicationSet)
 	}
 }
+
+// TestConvertToApp_AutomatedSyncPolicy copies enabled, prune, and selfHeal
+// onto the list app. No automated block means all three are off
+func TestConvertToApp_AutomatedSyncPolicy(t *testing.T) {
+	svc := &ApplicationService{}
+	enabled := true
+	app := svc.ConvertToApp(ArgoApplication{
+		Metadata: ApplicationMetadata{Name: "web"},
+		Spec: ApplicationSpec{
+			SyncPolicy: &SyncPolicy{
+				Automated: &AutomatedSyncPolicy{
+					Enabled:  &enabled,
+					Prune:    true,
+					SelfHeal: true,
+				},
+			},
+		},
+	})
+	if !app.AutoSyncEnabled || !app.AutoSyncPrune || !app.AutoSyncSelfHeal {
+		t.Fatalf("automated flags = %v %v %v, want all on", app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal)
+	}
+
+	app = svc.ConvertToApp(ArgoApplication{Metadata: ApplicationMetadata{Name: "web"}})
+	if app.AutoSyncEnabled || app.AutoSyncPrune || app.AutoSyncSelfHeal {
+		t.Fatalf("no automated block = %v %v %v, want all off", app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal)
+	}
+}
