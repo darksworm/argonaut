@@ -282,6 +282,37 @@ func TestApplySyncPolicyError_RemembersSuccessfulWrites(t *testing.T) {
 	}
 }
 
+// TestApplySyncPolicy_WatchAfterSaveKeepsObservedPolicy verifies a watch that
+// lands after the save was issued keeps its policy when the completion arrives
+func TestApplySyncPolicy_WatchAfterSaveKeepsObservedPolicy(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	ns := "prod"
+	web := model.AppActionTarget{AppName: "web", AppNamespace: &ns}
+	m.state.Apps = []model.App{{
+		Name: "web", AppNamespace: &ns, AutoSyncEnabled: true,
+	}}
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	m.switchEpoch = 1
+	m.recordSyncPolicyIssue(1, []model.AppActionTarget{web})
+
+	m.applyBatchAppUpdate(model.AppUpdatedMsg{App: model.App{
+		Name: "web", AppNamespace: &ns, AutoSyncEnabled: false,
+	}})
+	m.applySyncPolicyCompleted(model.SyncPolicyCompletedMsg{
+		Targets: []model.AppActionTarget{web},
+		Applied: []model.SyncPolicyApplied{{
+			Target: web, Enabled: false, Prune: true, SelfHeal: true,
+		}},
+		SaveSeq:     1,
+		SwitchEpoch: 1,
+	})
+
+	app := m.state.Apps[0]
+	if app.AutoSyncEnabled || app.AutoSyncPrune || app.AutoSyncSelfHeal {
+		t.Fatalf("watch policy overwritten: %v %v %v", app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal)
+	}
+}
+
 // TestApplySyncPolicy_RemembersValues checks the list flips before the watch
 // reports the same change back
 func TestApplySyncPolicy_RemembersValues(t *testing.T) {

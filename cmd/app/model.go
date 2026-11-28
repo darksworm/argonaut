@@ -73,6 +73,13 @@ type Model struct {
 	// A later completion from an older save must not overwrite a newer one
 	syncPolicyAppliedSeq map[syncPolicyAppKey]int
 
+	// Watch updates that changed an app's sync policy, per name and namespace
+	syncPolicyWatchSeq map[syncPolicyAppKey]int
+
+	// Watch count per app when that SaveSeq started. A later watch keeps its
+	// observed policy instead of the save's Applied values
+	syncPolicyIssuedAtWatch map[syncPolicyIssueKey]int
+
 	// LoadSeq of the pane load a watch-triggered refresh tick is in flight
 	// for (0 = none); absorbs the rest of the watch burst into that one
 	// tick. Scoped to the load so a retarget lets the new load arm its own
@@ -1634,8 +1641,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
 	found := false
+	var previous model.App
 	if idx := m.state.Index; idx != nil {
 		if i, ok := idx.NameToIndex[upd.App.Name]; ok && i < len(m.state.Apps) && m.state.Apps[i].Name == upd.App.Name {
+			previous = m.state.Apps[i]
 			m.state.Apps[i] = upd.App
 			found = true
 		}
@@ -1644,6 +1653,7 @@ func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
 		// Fallback to linear scan (index may be stale during in-batch mutations)
 		for i, a := range m.state.Apps {
 			if a.Name == upd.App.Name {
+				previous = a
 				m.state.Apps[i] = upd.App
 				found = true
 				break
@@ -1652,6 +1662,9 @@ func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
 	}
 	if !found {
 		m.state.Apps = append(m.state.Apps, upd.App)
+	}
+	if !found || autoSyncFieldsDiffer(previous, upd.App) {
+		m.noteSyncPolicyWatch(upd.App)
 	}
 	// Update tree view sync statuses
 	if m.treeView != nil && m.state.Navigation.View == model.ViewTree {

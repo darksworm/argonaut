@@ -304,6 +304,7 @@ func (m *Model) executeSyncPolicy() (tea.Model, tea.Cmd) {
 	}
 	m.syncPolicySaveSeq++
 	st.SaveSeq = m.syncPolicySaveSeq
+	m.recordSyncPolicyIssue(st.SaveSeq, st.Targets)
 	st.Loading = true
 	st.Error = ""
 	return m, m.syncPolicyCmd(m.syncPolicyWrites(st), st.SaveSeq)

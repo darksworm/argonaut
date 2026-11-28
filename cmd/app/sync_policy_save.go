@@ -127,6 +127,7 @@ func syncPolicyKey(target model.AppActionTarget) syncPolicyAppKey {
 
 // rememberSyncPolicy copies a successful save onto the apps list
 // A completion older than one already written for that app is skipped
+// A watch that observed the policy after this save started keeps those values
 func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied, saveSeq int) {
 	if len(applied) == 0 {
 		return
@@ -143,6 +144,10 @@ func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied, saveSeq in
 			}
 			key := syncPolicyKey(item.Target)
 			if prev := m.syncPolicyAppliedSeq[key]; prev > 0 && prev >= saveSeq {
+				continue
+			}
+			if m.syncPolicyWatchAfterSave(key, saveSeq) {
+				m.syncPolicyAppliedSeq[key] = saveSeq
 				continue
 			}
 			app.AutoSyncEnabled = item.Enabled
