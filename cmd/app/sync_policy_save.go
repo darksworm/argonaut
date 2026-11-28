@@ -1,3 +1,8 @@
+// File: sync_policy_save.go
+// Description: Runs a confirmed sync-policy save and applies the result
+// Version lookup happens under the target locks so a later save cannot write first
+// Dependencies: Bubble Tea, pkg/api, pkg/model, pkg/services
+
 package main
 
 import (
@@ -39,20 +44,21 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 	}
 	locks := m.syncPolicyLocks
 	return func() tea.Msg {
-		// Startup stores the server before the version request returns
-		if serverVersion == "" {
-			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			v, err := services.NewArgoApiService(server).GetAPIVersion(ctx, server)
-			cancel()
-			if err != nil {
-				cblog.With("component", "sync-policy").Warn("Argo CD version lookup failed", "err", err)
-			} else {
-				serverVersion = v
-			}
-		}
-		cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(writes), "version", serverVersion)
 		appService := api.NewApplicationService(server)
-		applied, failed := applySyncPolicyWrites(locks, writes, func(write syncPolicyWrite) (model.SyncPolicyApplied, error) {
+		applied, failed := applySyncPolicyWrites(locks, writes, func() {
+			// Startup stores the server before the version request returns
+			if serverVersion == "" {
+				ctx, cancel := appcontext.WithAPITimeout(context.Background())
+				v, err := services.NewArgoApiService(server).GetAPIVersion(ctx, server)
+				cancel()
+				if err != nil {
+					cblog.With("component", "sync-policy").Warn("Argo CD version lookup failed", "err", err)
+				} else {
+					serverVersion = v
+				}
+			}
+			cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(writes), "version", serverVersion)
+		}, func(write syncPolicyWrite) (model.SyncPolicyApplied, error) {
 			ctx, cancel := appcontext.WithAPITimeout(context.Background())
 			storedEnabled, storedPrune, storedSelfHeal, err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal, serverVersion)
 			cancel()
@@ -88,8 +94,10 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 }
 
 // applySyncPolicyWrites patches every target while holding those apps' locks
-// A later save that shares a target waits until this save has finished
-func applySyncPolicyWrites(locks *syncPolicyTargetLocks, writes []syncPolicyWrite, writeOne func(syncPolicyWrite) (model.SyncPolicyApplied, error)) (applied []model.SyncPolicyApplied, failed []string) {
+// prepare runs after the locks are taken, so a version lookup cannot let a
+// later save write first. A later save that shares a target waits until this
+// save has finished
+func applySyncPolicyWrites(locks *syncPolicyTargetLocks, writes []syncPolicyWrite, prepare func(), writeOne func(syncPolicyWrite) (model.SyncPolicyApplied, error)) (applied []model.SyncPolicyApplied, failed []string) {
 	if locks == nil {
 		locks = newSyncPolicyTargetLocks()
 	}
@@ -99,6 +107,9 @@ func applySyncPolicyWrites(locks *syncPolicyTargetLocks, writes []syncPolicyWrit
 	}
 	locks.lockAll(keys)
 	defer locks.unlockAll(keys)
+	if prepare != nil {
+		prepare()
+	}
 
 	for _, write := range writes {
 		item, err := writeOne(write)
