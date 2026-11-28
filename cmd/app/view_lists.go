@@ -182,8 +182,8 @@ func (m *Model) renderListHeader() string {
 			}
 		}
 		var syncPolicyHeader string
-		if syncPolicyWidth >= 8 {
-			syncPolicyHeader = headerStyle.Render("AutoSync")
+		if syncPolicyWidth >= 9 {
+			syncPolicyHeader = headerStyle.Render("AUTO-SYNC")
 		} else {
 			syncPolicyHeader = headerStyle.Render("A ")
 		}

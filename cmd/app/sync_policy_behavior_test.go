@@ -6,6 +6,60 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
+// TestDirectSyncPolicy_OneAppOpensDialog verifies a, p, and h ask before saving.
+// The pressed control is already flipped. Nothing is written until y or Enter.
+func TestDirectSyncPolicy_OneAppOpensDialog(t *testing.T) {
+	app := model.App{
+		Name:             "web",
+		AutoSyncEnabled:  false,
+		AutoSyncPrune:    true,
+		AutoSyncSelfHeal: false,
+	}
+
+	m := buildSyncTestModel(100, 30)
+	m.state.Apps = []model.App{app}
+	next, cmd := m.handleSyncPolicy("enabled")
+	m = next.(*Model)
+	st := m.state.Modals.SyncPolicy
+	if cmd != nil || m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || !st.Enabled || st.Prune != app.AutoSyncPrune {
+		t.Fatalf("a should confirm auto-sync on, mode %s state %+v", m.state.Mode, st)
+	}
+
+	m = buildSyncTestModel(100, 30)
+	m.state.Apps = []model.App{app}
+	next, cmd = m.handleNormalModeGlobalKeys(testKeyMsg("p"))
+	m = next.(*Model)
+	st = m.state.Modals.SyncPolicy
+	if cmd != nil || st == nil || st.Prune || st.Enabled != app.AutoSyncEnabled {
+		t.Fatalf("p should confirm prune off, state %+v", st)
+	}
+
+	m = buildSyncTestModel(100, 30)
+	m.state.Apps = []model.App{app}
+	next, cmd = m.handleNormalModeGlobalKeys(testKeyMsg("h"))
+	m = next.(*Model)
+	st = m.state.Modals.SyncPolicy
+	if cmd != nil || st == nil || !st.SelfHeal || st.Enabled {
+		t.Fatalf("h should confirm self heal on, state %+v", st)
+	}
+}
+
+// TestDirectSyncPolicy_SeveralAppsOpenDialog verifies a selection of more
+// than one app opens the dialog instead of writing immediately.
+func TestDirectSyncPolicy_SeveralAppsOpenDialog(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	m.state.Apps = []model.App{{Name: "web"}, {Name: "api"}}
+	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
+	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "api")
+
+	next, cmd := m.handleSyncPolicy("prune")
+	m = next.(*Model)
+	st := m.state.Modals.SyncPolicy
+	if cmd != nil || m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || len(st.Targets) != 2 || !st.Prune {
+		t.Fatalf("expected the dialog for two apps with prune on, mode %s state %+v cmd %v", m.state.Mode, st, cmd != nil)
+	}
+}
+
 // openSyncPolicyForTest puts the popup in front of the given controls.
 func openSyncPolicyForTest(m *Model, st *model.SyncPolicyState) {
 	m.state.Mode = model.ModeConfirmSyncPolicy
@@ -111,5 +165,37 @@ func TestApplySyncPolicy_EpochAndModal(t *testing.T) {
 	}
 	if m.statusService.GetCurrentStatus() != "Sync policy updated for web" {
 		t.Fatalf("status = %q", m.statusService.GetCurrentStatus())
+	}
+}
+
+// TestApplySyncPolicy_RemembersValues checks the list flips before the watch
+// reports the same change back.
+func TestApplySyncPolicy_RemembersValues(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	ns := "prod"
+	m.state.Apps = []model.App{{Name: "web", AppNamespace: &ns}}
+	m.switchEpoch = 1
+
+	m.applySyncPolicyCompleted(model.SyncPolicyCompletedMsg{
+		Targets: []model.AppActionTarget{{AppName: "web", AppNamespace: &ns}},
+		Applied: []model.SyncPolicyApplied{{
+			Target:   model.AppActionTarget{AppName: "web", AppNamespace: &ns},
+			Enabled:  false,
+			Prune:    true,
+			SelfHeal: true,
+		}},
+		Version:     "v3.6.3",
+		SwitchEpoch: 1,
+	})
+
+	app := m.state.Apps[0]
+	if app.AutoSyncEnabled || !app.AutoSyncPrune || !app.AutoSyncSelfHeal {
+		t.Fatalf("app flags = %v %v %v", app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal)
+	}
+	if m.state.APIVersion != "v3.6.3" {
+		t.Fatalf("version = %q", m.state.APIVersion)
+	}
+	if m.state.UI.FooterNotice == "" {
+		t.Fatal("the status bar stays on Ready, so the result has to be a footer notice")
 	}
 }

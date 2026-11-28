@@ -19,7 +19,7 @@ func TestRenderAppSyncPolicyLines_NilAndValues(t *testing.T) {
 		AutoSyncPrune:    false,
 		AutoSyncSelfHeal: true,
 	}, 40), "\n")
-	for _, want := range []string{"AutoSync", "Enabled", "Prune", "Off", "Self heal"} {
+	for _, want := range []string{"Auto-Sync", "Enabled", "Prune", "Off", "Self heal"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("pane %q, missing %q", text, want)
 		}

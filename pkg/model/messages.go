@@ -261,16 +261,27 @@ type TerminateCompletedMsg struct {
 	SwitchEpoch int
 }
 
-// SyncPolicyCompletedMsg is sent when the save patched all AppActionTargets.
+// SyncPolicyApplied is the auto-sync, prune, and self heal written for an app
+type SyncPolicyApplied struct {
+	Target   AppActionTarget
+	Enabled  bool
+	Prune    bool
+	SelfHeal bool
+}
+
+// SyncPolicyCompletedMsg is sent when the save patched all AppActionTargets
 type SyncPolicyCompletedMsg struct {
 	Targets     []AppActionTarget
+	Applied     []SyncPolicyApplied
+	Version     string
 	SwitchEpoch int
 }
 
-// SyncPolicyErrorMsg is sent when the save did not patch every target.
+// SyncPolicyErrorMsg is sent when the save did not patch every target
 type SyncPolicyErrorMsg struct {
 	Targets     []AppActionTarget
 	Error       string
+	Version     string
 	SwitchEpoch int
 }
 

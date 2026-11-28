@@ -92,7 +92,7 @@ func TestSyncPolicySelection_DuplicateNameDoesNotOpen(t *testing.T) {
 	}
 	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
 
-	next, _ := m.handleSyncPolicy()
+	next, _ := m.handleSyncPolicy("")
 	m = next.(*Model)
 
 	if m.state.Mode == model.ModeConfirmSyncPolicy || m.state.Modals.SyncPolicy != nil {
@@ -112,7 +112,7 @@ func TestSyncPolicySelection_DistinctNamesOpen(t *testing.T) {
 	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
 	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "api")
 
-	next, _ := m.handleSyncPolicy()
+	next, _ := m.handleSyncPolicy("")
 	m = next.(*Model)
 
 	st := m.state.Modals.SyncPolicy

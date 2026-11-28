@@ -1,5 +1,5 @@
 ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▲NAME                                                          SYNC          HEALTH   AutoSync │
+│ ▲NAME                                                          SYNC          HEALTH  AUTO-SYNC │
 │ app-a                                                      V Synced       V Healthy  V Enabled │
 │ app-b                                                   ^ OutOfSync      ! Degraded        Off │
 │ app-c                                                     ? Unknown   . Progressing        Off │

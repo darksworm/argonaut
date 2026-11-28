@@ -11,17 +11,45 @@ import (
 	"github.com/darksworm/argonaut/pkg/api"
 	appcontext "github.com/darksworm/argonaut/pkg/context"
 	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/services"
 )
 
-// handleSyncPolicy opens the sync-policy popup for the current app or
-// the multi-selection. The form starts from that app's current policy.
-func (m *Model) handleSyncPolicy() (tea.Model, tea.Cmd) {
+// handleSyncPolicy opens the sync-policy confirmation for the current app or selected apps
+func (m *Model) handleSyncPolicy(which string) (tea.Model, tea.Cmd) {
+	if which != "" && m.state.Navigation.View != model.ViewApps && m.state.Navigation.View != model.ViewTree {
+		return m, nil
+	}
 	apps, ambiguous := m.appsForSyncPolicy()
 	if ambiguous != "" {
 		status := "Multiple apps named " + ambiguous + " — clear the selection and edit that row"
 		return m, m.syncPolicyAmbiguousStatus(status)
 	}
-	return m.openSyncPolicy(apps)
+	if len(apps) == 0 {
+		return m, func() tea.Msg {
+			return model.StatusChangeMsg{Status: "No application selected"}
+		}
+	}
+	next, cmd := m.openSyncPolicy(apps)
+	if which == "" {
+		return next, cmd
+	}
+	m = next.(*Model)
+	st := m.state.Modals.SyncPolicy
+	if st == nil {
+		return m, cmd
+	}
+	switch which {
+	case "enabled":
+		st.Enabled, st.EnabledMixed = toggleSyncPolicyFlag(st.Enabled, st.EnabledMixed)
+	case "prune":
+		st.Prune, st.PruneMixed = toggleSyncPolicyFlag(st.Prune, st.PruneMixed)
+	case "selfHeal":
+		st.SelfHeal, st.SelfHealMixed = toggleSyncPolicyFlag(st.SelfHeal, st.SelfHealMixed)
+	default:
+		m.closeSyncPolicyModal()
+		return m, nil
+	}
+	return m, nil
 }
 
 // handleSyncPolicyCommand opens the popup for :syncpolicy [app].
@@ -29,7 +57,7 @@ func (m *Model) handleSyncPolicy() (tea.Model, tea.Cmd) {
 // app. Several matches stay closed and ask for namespace/name or a selection.
 func (m *Model) handleSyncPolicyCommand(arg string) (tea.Model, tea.Cmd) {
 	if arg == "" {
-		return m.handleSyncPolicy()
+		return m.handleSyncPolicy("")
 	}
 	matches := m.syncPolicyCommandMatches(arg)
 	switch len(matches) {
@@ -354,6 +382,17 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite) tea.Cmd {
 	server := m.state.Server
 	serverVersion := m.state.APIVersion
 	return func() tea.Msg {
+		// Startup stores the server before the version request returns.
+		if serverVersion == "" {
+			ctx, cancel := appcontext.WithAPITimeout(context.Background())
+			v, err := services.NewArgoApiService(server).GetAPIVersion(ctx, server)
+			cancel()
+			if err != nil {
+				cblog.With("component", "sync-policy").Warn("Argo CD version lookup failed", "err", err)
+			} else {
+				serverVersion = v
+			}
+		}
 		cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(writes), "version", serverVersion)
 		appService := api.NewApplicationService(server)
 
@@ -378,26 +417,64 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite) tea.Cmd {
 			return model.SyncPolicyErrorMsg{
 				Targets:     targets,
 				Error:       fmt.Sprintf("Failed to update %d/%d applications: %s", len(failed), len(writes), strings.Join(failed, "; ")),
+				Version:     serverVersion,
 				SwitchEpoch: epoch,
 			}
 		}
 
+		applied := make([]model.SyncPolicyApplied, len(writes))
+		for i, write := range writes {
+			applied[i] = model.SyncPolicyApplied{
+				Target:   write.target,
+				Enabled:  write.enabled,
+				Prune:    write.prune,
+				SelfHeal: write.selfHeal,
+			}
+		}
 		cblog.With("component", "sync-policy").Info("Sync policy update completed", "count", successCount)
-		return model.SyncPolicyCompletedMsg{Targets: targets, SwitchEpoch: epoch}
+		return model.SyncPolicyCompletedMsg{Targets: targets, Applied: applied, Version: serverVersion, SwitchEpoch: epoch}
 	}
 }
 
-// applySyncPolicyCompleted closes the syncPolicy modal
+// applySyncPolicyCompleted closes the syncPolicy modal and shows the new values.
 func (m *Model) applySyncPolicyCompleted(msg model.SyncPolicyCompletedMsg) (tea.Model, tea.Cmd) {
 	if msg.SwitchEpoch != m.switchEpoch {
 		return m, nil
 	}
-	m.statusService.Set(syncPolicyStatus(msg.Targets))
+	if msg.Version != "" {
+		m.state.APIVersion = msg.Version
+	}
+	m.rememberSyncPolicy(msg.Applied)
+	status := syncPolicyStatus(msg.Targets)
+	m.statusService.Set(status)
 	st := m.state.Modals.SyncPolicy
 	if st != nil && m.state.Mode == model.ModeConfirmSyncPolicy && slices.Equal(st.Targets, msg.Targets) {
 		m.closeSyncPolicyModal()
 	}
-	return m, nil
+	return m, m.showFooterNotice(status)
+}
+
+// rememberSyncPolicy copies a successful save onto the apps list
+func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied) {
+	if len(applied) == 0 {
+		return
+	}
+	changed := false
+	for i := range m.state.Apps {
+		app := &m.state.Apps[i]
+		for _, item := range applied {
+			if app.Name != item.Target.AppName || !sameAppNamespace(app.AppNamespace, item.Target.AppNamespace) {
+				continue
+			}
+			app.AutoSyncEnabled = item.Enabled
+			app.AutoSyncPrune = item.Prune
+			app.AutoSyncSelfHeal = item.SelfHeal
+			changed = true
+		}
+	}
+	if changed {
+		m.state.Index = model.BuildAppIndex(m.state.Apps)
+	}
 }
 
 // applySyncPolicyError keeps the modal open when it is still the one
@@ -407,14 +484,19 @@ func (m *Model) applySyncPolicyError(msg model.SyncPolicyErrorMsg) (tea.Model, t
 	if msg.SwitchEpoch != m.switchEpoch {
 		return m, nil
 	}
-	m.statusService.Set(fmt.Sprintf("Sync policy failed: %s", msg.Error))
+	if msg.Version != "" {
+		m.state.APIVersion = msg.Version
+	}
+	status := fmt.Sprintf("Sync policy failed: %s", msg.Error)
+	m.statusService.Set(status)
+	notice := m.showFooterNotice(status)
 	st := m.state.Modals.SyncPolicy
 	if st == nil || m.state.Mode != model.ModeConfirmSyncPolicy || !slices.Equal(st.Targets, msg.Targets) {
-		return m, nil
+		return m, notice
 	}
 	st.Error = msg.Error
 	st.Loading = false
-	return m, nil
+	return m, notice
 }
 
 // closeSyncPolicyModal drops the modal so the next Ctrl+S starts clean.

@@ -33,7 +33,7 @@ func renderAppSyncPolicyLines(app *model.App, width int) []string {
 			}
 		}
 	}
-	field("AutoSync", app.AutoSyncEnabled)
+	field("Auto-Sync", app.AutoSyncEnabled)
 	field("Prune", app.AutoSyncPrune)
 	field("Self heal", app.AutoSyncSelfHeal)
 	return lines
