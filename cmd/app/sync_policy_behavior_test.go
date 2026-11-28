@@ -100,6 +100,27 @@ func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 	if cmd != nil || m.state.Mode != model.ModeNormal || m.state.Modals.SyncPolicy != nil {
 		t.Fatal("cancel should close the popup without saving")
 	}
+
+	ns := "prod"
+	openSyncPolicyForTest(m, &model.SyncPolicyState{
+		Targets: []model.AppActionTarget{{AppName: "web", AppNamespace: &ns}},
+	})
+	next, cmd = m.handleConfirmSyncPolicyKeys(testKeyMsg("y"))
+	m = next.(*Model)
+	st = m.state.Modals.SyncPolicy
+	if cmd == nil || st == nil || !st.Loading || st.SaveSeq == 0 {
+		t.Fatalf("y should start the save, cmd %v state %+v", cmd != nil, st)
+	}
+	next, cmd = m.handleConfirmSyncPolicyKeys(testKeyMsg("a"))
+	m = next.(*Model)
+	if cmd != nil || m.state.Modals.SyncPolicy == nil || !m.state.Modals.SyncPolicy.Loading {
+		t.Fatal("keys other than esc should be ignored while loading")
+	}
+	next, _ = m.handleConfirmSyncPolicyKeys(testKeyMsg("esc"))
+	m = next.(*Model)
+	if m.state.Mode != model.ModeNormal || m.state.Modals.SyncPolicy != nil {
+		t.Fatal("esc should close the popup while the save is still in flight")
+	}
 }
 
 // TestSyncPolicyWrites_MixedKeepsOwnValue verifies a mixed control stays per app

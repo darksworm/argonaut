@@ -80,6 +80,9 @@ type Model struct {
 	// observed policy instead of the save's Applied values
 	syncPolicyIssuedAtWatch map[syncPolicyIssueKey]int
 
+	// Per-app write locks shared by in-flight sync-policy saves
+	syncPolicyLocks *syncPolicyTargetLocks
+
 	// LoadSeq of the pane load a watch-triggered refresh tick is in flight
 	// for (0 = none); absorbs the rest of the watch burst into that one
 	// tick. Scoped to the load so a retarget lets the new load arm its own

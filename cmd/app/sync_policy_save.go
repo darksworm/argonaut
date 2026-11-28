@@ -34,6 +34,10 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 
 	server := m.state.Server
 	serverVersion := m.state.APIVersion
+	if m.syncPolicyLocks == nil {
+		m.syncPolicyLocks = newSyncPolicyTargetLocks()
+	}
+	locks := m.syncPolicyLocks
 	return func() tea.Msg {
 		// Startup stores the server before the version request returns
 		if serverVersion == "" {
@@ -48,26 +52,22 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 		}
 		cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(writes), "version", serverVersion)
 		appService := api.NewApplicationService(server)
-
-		var failed []string
-		var applied []model.SyncPolicyApplied
-		for _, write := range writes {
+		applied, failed := applySyncPolicyWrites(locks, writes, func(write syncPolicyWrite) (model.SyncPolicyApplied, error) {
 			ctx, cancel := appcontext.WithAPITimeout(context.Background())
 			storedEnabled, storedPrune, storedSelfHeal, err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal, serverVersion)
 			cancel()
 			if err != nil {
 				errMsg := extractUserFriendlyError(err)
 				cblog.With("component", "sync-policy").Error("Sync policy update failed", "app", write.target.AppName, "err", err, "userMsg", errMsg)
-				failed = append(failed, fmt.Sprintf("%s: %s", write.target.AppName, errMsg))
-				continue
+				return model.SyncPolicyApplied{}, err
 			}
-			applied = append(applied, model.SyncPolicyApplied{
+			return model.SyncPolicyApplied{
 				Target:   write.target,
 				Enabled:  storedEnabled,
 				Prune:    storedPrune,
 				SelfHeal: storedSelfHeal,
-			})
-		}
+			}, nil
+		})
 
 		if len(failed) > 0 {
 			cblog.With("component", "sync-policy").Error("Sync policy update partially failed",
@@ -85,6 +85,30 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 		cblog.With("component", "sync-policy").Info("Sync policy update completed", "count", len(applied))
 		return model.SyncPolicyCompletedMsg{Targets: targets, Applied: applied, Version: serverVersion, SaveSeq: saveSeq, SwitchEpoch: epoch}
 	}
+}
+
+// applySyncPolicyWrites patches every target while holding those apps' locks
+// A later save that shares a target waits until this save has finished
+func applySyncPolicyWrites(locks *syncPolicyTargetLocks, writes []syncPolicyWrite, writeOne func(syncPolicyWrite) (model.SyncPolicyApplied, error)) (applied []model.SyncPolicyApplied, failed []string) {
+	if locks == nil {
+		locks = newSyncPolicyTargetLocks()
+	}
+	keys := make([]syncPolicyAppKey, 0, len(writes))
+	for _, write := range writes {
+		keys = append(keys, syncPolicyKey(write.target))
+	}
+	locks.lockAll(keys)
+	defer locks.unlockAll(keys)
+
+	for _, write := range writes {
+		item, err := writeOne(write)
+		if err != nil {
+			failed = append(failed, fmt.Sprintf("%s: %s", write.target.AppName, extractUserFriendlyError(err)))
+			continue
+		}
+		applied = append(applied, item)
+	}
+	return applied, failed
 }
 
 // syncPolicyModalMatches reports whether this completion still belongs to the open dialog
