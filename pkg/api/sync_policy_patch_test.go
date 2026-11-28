@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/darksworm/argonaut/pkg/model"
@@ -79,6 +80,45 @@ func TestSetAutomatedSyncPolicy_OldServerSendsNullAutomated(t *testing.T) {
 	patch, _ := gotBody["patch"].(string)
 	if automated, present := syncPolicyObject(t, patch)["automated"]; !present || automated != nil {
 		t.Fatalf("patch automated = %#v, want null", automated)
+	}
+}
+
+// TestSetAutomatedSyncPolicy_SendsBoolsAndNamespace verifies a 3.1 server gets
+// the three flags and the application namespace on the merge patch.
+func TestSetAutomatedSyncPolicy_SendsBoolsAndNamespace(t *testing.T) {
+	var gotBody map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewDecoder(r.Body).Decode(&gotBody)
+		w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+
+	ns := "team-a"
+	svc := NewApplicationService(&model.Server{BaseURL: server.URL, Token: "test-token"})
+	if err := svc.SetAutomatedSyncPolicy(context.Background(), "web", &ns, true, false, true, "v3.1.2"); err != nil {
+		t.Fatalf("set policy: %v", err)
+	}
+	if gotBody["appNamespace"] != ns || gotBody["patchType"] != "merge" {
+		t.Fatalf("body = %#v, want namespace and merge", gotBody)
+	}
+	automated := automatedObject(t, gotBody["patch"].(string))
+	if automated["enabled"] != true || automated["prune"] != false || automated["selfHeal"] != true {
+		t.Fatalf("automated = %#v", automated)
+	}
+}
+
+// TestSetAutomatedSyncPolicy_WrapsServerError verifies a failed patch keeps the
+// operation name in the error.
+func TestSetAutomatedSyncPolicy_WrapsServerError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "nope", http.StatusInternalServerError)
+	}))
+	defer server.Close()
+
+	svc := NewApplicationService(&model.Server{BaseURL: server.URL, Token: "test-token"})
+	err := svc.SetAutomatedSyncPolicy(context.Background(), "web", nil, true, false, false, "v3.1.2")
+	if err == nil || !strings.Contains(err.Error(), "failed to set automated sync policy for web") {
+		t.Fatalf("error = %v, want wrapped failure", err)
 	}
 }
 
