@@ -60,10 +60,13 @@ type SyncPolicy struct {
 	Automated *AutomatedSyncPolicy `json:"automated,omitempty"`
 }
 
-// AutomatedSyncPolicy mirrors spec.syncPolicy.automated; Enabled defaults to
-// true when the automated block is present (pre-3.1 servers have no field)
+// AutomatedSyncPolicy mirrors spec.syncPolicy.automated. Enabled defaults to
+// true when the automated block is present and the field is absent (pre-3.1
+// servers). Prune and SelfHeal stay set when auto-sync itself is turned off
 type AutomatedSyncPolicy struct {
-	Enabled *bool `json:"enabled,omitempty"`
+	Enabled  *bool `json:"enabled,omitempty"`
+	Prune    bool  `json:"prune,omitempty"`
+	SelfHeal bool  `json:"selfHeal,omitempty"`
 }
 
 // AutoSyncEnabled reports whether the automated sync policy is active
@@ -73,6 +76,22 @@ func (s *ApplicationSpec) AutoSyncEnabled() bool {
 	}
 	enabled := s.SyncPolicy.Automated.Enabled
 	return enabled == nil || *enabled
+}
+
+// automatedPrune reports spec.syncPolicy.automated.prune. Absent means off
+func automatedPrune(spec ApplicationSpec) bool {
+	if spec.SyncPolicy == nil || spec.SyncPolicy.Automated == nil {
+		return false
+	}
+	return spec.SyncPolicy.Automated.Prune
+}
+
+// automatedSelfHeal reports spec.syncPolicy.automated.selfHeal. Absent means off
+func automatedSelfHeal(spec ApplicationSpec) bool {
+	if spec.SyncPolicy == nil || spec.SyncPolicy.Automated == nil {
+		return false
+	}
+	return spec.SyncPolicy.Automated.SelfHeal
 }
 
 // SyncStatus holds the application's sync comparison state
@@ -567,9 +586,12 @@ type SyncOptions struct {
 // ConvertToApp converts an ArgoApplication to our model.App
 func (s *ApplicationService) ConvertToApp(argoApp ArgoApplication) model.App {
 	app := model.App{
-		Name:   argoApp.Metadata.Name,
-		Sync:   argoApp.Status.Sync.Status,
-		Health: argoApp.Status.Health.Status,
+		Name:             argoApp.Metadata.Name,
+		Sync:             argoApp.Status.Sync.Status,
+		Health:           argoApp.Status.Health.Status,
+		AutoSyncEnabled:  argoApp.Spec.AutoSyncEnabled(),
+		AutoSyncPrune:    automatedPrune(argoApp.Spec),
+		AutoSyncSelfHeal: automatedSelfHeal(argoApp.Spec),
 	}
 
 	// Set optional fields
@@ -1053,6 +1075,33 @@ func (s *ApplicationService) DisableAutoSync(ctx context.Context, name string, a
 	}
 
 	return nil
+}
+
+// SetAutomatedSyncPolicy writes spec.syncPolicy.automated for one application
+// serverVersion decides whether enabled:false is safe to send. Servers before
+// 3.1 ignore that field and treat the automated object as on. The returned
+// flags are what the server stores, which a pre-3.1 disable clears
+func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name string, appNamespace *string, enabled, prune, selfHeal bool, serverVersion string) (storedEnabled, storedPrune, storedSelfHeal bool, err error) {
+	endpoint := "/api/v1/applications/" + url.PathEscape(name)
+
+	patch, err := automatedSyncPolicyPatch(serverVersion, enabled, prune, selfHeal)
+	if err != nil {
+		return false, false, false, fmt.Errorf("failed to set automated sync policy for %s: %w", name, err)
+	}
+	body := map[string]interface{}{
+		"name":      name,
+		"patch":     patch,
+		"patchType": "merge",
+	}
+	if appNamespace != nil && *appNamespace != "" {
+		body["appNamespace"] = *appNamespace
+	}
+
+	if _, err := s.client.Patch(ctx, endpoint, body); err != nil {
+		return false, false, false, fmt.Errorf("failed to set automated sync policy for %s: %w", name, err)
+	}
+	storedEnabled, storedPrune, storedSelfHeal = storedAutomatedPolicy(serverVersion, enabled, prune, selfHeal)
+	return storedEnabled, storedPrune, storedSelfHeal, nil
 }
 
 // TerminateOperation cancels the application's in-flight operation.

@@ -1920,6 +1920,8 @@ func (m *Model) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleConfirmResourceSyncKeys(msg)
 	case model.ModeConfirmTerminate:
 		return m.handleConfirmTerminateKeys(msg)
+	case model.ModeConfirmSyncPolicy:
+		return m.handleConfirmSyncPolicyKeys(msg)
 	case model.ModeResourceAction:
 		return m.handleResourceActionKeys(msg)
 	case model.ModeDiff:
@@ -2057,6 +2059,12 @@ func (m *Model) handleTreeViewKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		case "ctrl+d":
 			// Open delete confirmation for selected resource(s)
 			return m.handleResourceDelete()
+		case "p":
+			// Confirm a prune change on the tree's app. a and s are already actions and sync
+			return m.handleSyncPolicy("prune")
+		case "ctrl+s":
+			// Open sync policy confirmation for selected app(s)
+			return m.handleSyncPolicy("")
 		case "s":
 			// Open sync confirmation for selected resource(s)
 			return m.handleResourceSync()
@@ -2135,10 +2143,22 @@ func (m *Model) handleNormalModeGlobalKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 		if m.state.Navigation.View == model.ViewApps {
 			return m.handleAppDelete()
 		}
-		if m.state.Navigation.View == model.ViewTree {
-			return m.handleResourceDelete()
+		return m, nil
+	case "ctrl+s":
+		// Sync policy dialog for the current app, or every selected app
+		if m.state.Navigation.View == model.ViewApps {
+			return m.handleSyncPolicy("")
 		}
 		return m, nil
+	case "a":
+		// Confirm an auto-sync change. The dialog opens with that control flipped
+		return m.handleSyncPolicy("enabled")
+	case "p":
+		// Confirm a prune change. The dialog opens with that control flipped
+		return m.handleSyncPolicy("prune")
+	case "h":
+		// Confirm a self-heal change. s is already sync
+		return m.handleSyncPolicy("selfHeal")
 	case "esc":
 		return m.handleEscape()
 	case "Z":

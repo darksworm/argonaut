@@ -784,7 +784,7 @@ func (m *Model) renderConfirmSyncModal() string {
 	}
 
 	aux := renderSyncOptions([]syncOption{
-		{Key: "p", Label: "Prune", On: m.state.Modals.ConfirmSyncPrune, Clause: "removes extras", Danger: true},
+		{Key: "p", Label: "Prune", On: m.state.Modals.ConfirmSyncPrune, Danger: true},
 		force,
 		{Key: "d", Label: "Dry run", On: m.state.Modals.ConfirmSyncDryRun, Clause: "validates only", Info: true},
 		{Key: "w", Label: "Watch", On: m.state.Modals.ConfirmSyncWatch},

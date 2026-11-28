@@ -192,13 +192,16 @@ These keys cover most daily work:
 | `:` | Open the command palette |
 | `Space` | Select several apps or resources |
 | `s` / `d` / `R` | Sync, diff, roll back |
+| `a` / `p` / `h` | Open the sync policy dialog with auto-sync, prune, or self heal already flipped. `y` saves |
+| `Ctrl+S` | Sync policy dialog. `:syncpolicy [app]` opens the same popup |
+| `Ctrl+D` | Delete the selected app, or the selected resource in the tree |
 | `?` | Show every command and key binding |
 
 ## ✨ Highlights
 
 - **Live app list** that updates as Argo CD state changes
 - **Scoped navigation**: clusters → namespaces → projects → apps, plus ApplicationSets
-- **Sync, diff, rollback and delete** with single keys or the `:` command palette
+- **Sync, sync policy, diff, rollback and delete** with single keys or the `:` command palette
 - **Resource tree** per app with health and sync status, beside a pane of Kubernetes events and the last sync operation
 - **Resource actions**, including Argo Rollouts actions and your own custom actions
 - **Diffs** formatted with `delta`, or opened in your own diff tool

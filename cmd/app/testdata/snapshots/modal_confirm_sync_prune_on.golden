@@ -3,7 +3,7 @@
  │                                                │ 
  │                 Sync demo-app?                 │ 
  │                                                │ 
- │    p  Prune     On  removes extras             │ 
+ │    p  Prune     On                             │ 
  │    f  Force     Off                            │ 
  │    d  Dry run   Off                            │ 
  │    w  Watch     On                             │ 
