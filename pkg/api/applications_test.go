@@ -2,6 +2,9 @@ package api
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -335,5 +338,17 @@ func TestConvertToApp_WithOtherOwnerReference(t *testing.T) {
 
 	if app.ApplicationSet != nil {
 		t.Errorf("Expected ApplicationSet to be nil for app with non-ApplicationSet owner, got %v", *app.ApplicationSet)
+	}
+}
+
+func TestIsStreamClosed(t *testing.T) {
+	wrapped := fmt.Errorf("read: %w", io.ErrUnexpectedEOF)
+	for _, err := range []error{io.EOF, io.ErrUnexpectedEOF, wrapped} {
+		if !isStreamClosed(err) {
+			t.Errorf("expected %v to be treated as stream closed", err)
+		}
+	}
+	if isStreamClosed(errors.New("boom")) || isStreamClosed(ErrEventTooLarge) {
+		t.Error("unrelated errors must not be treated as stream closed")
 	}
 }
