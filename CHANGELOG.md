@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.2](https://github.com/darksworm/argonaut/compare/v2.20.1...v2.20.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* fix(treeview): render OutOfSync status with Danger color ([#294](https://github.com/darksworm/argonaut/issues/294)) ([#295](https://github.com/darksworm/argonaut/issues/295)) ([705b409](https://github.com/darksworm/argonaut/commit/705b409bedabb83111610982dc69172cb622b0dc))
+
 ## [2.20.1](https://github.com/darksworm/argonaut/compare/v2.20.0...v2.20.1) (2026-12-11)
 
 
