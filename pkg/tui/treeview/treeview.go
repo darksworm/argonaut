@@ -236,7 +236,7 @@ func (v *TreeView) statusStyle(s string) lipgloss.Style {
 		return lipgloss.NewStyle().Foreground(v.palette.Success)
 	case "progressing", "pending":
 		return lipgloss.NewStyle().Foreground(v.palette.Progress)
-	case "degraded", "error", "crashloop":
+	case "degraded", "error", "crashloop", "outofsync":
 		return lipgloss.NewStyle().Foreground(v.palette.Danger)
 	default:
 		return lipgloss.NewStyle().Foreground(v.palette.Unknown)
