@@ -423,6 +423,15 @@ func (s *ApplicationService) SyncApplication(ctx context.Context, appName string
 	return nil
 }
 
+// isStreamClosed reports whether err means the SSE connection simply ended.
+// Besides a clean io.EOF this covers a body cut mid-chunk by the server or an
+// intermediary (idle/max-duration timeouts on a proxy or load balancer), which
+// Go surfaces as io.ErrUnexpectedEOF ("unexpected EOF"). These are expected for
+// long-lived streams and must trigger a reconnect, not an error modal.
+func isStreamClosed(err error) bool {
+	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF)
+}
+
 // WatchOptions configures the watch stream
 type WatchOptions struct {
 	ResourceVersion string   // Start watching from this version (avoids initial full dump)
@@ -486,8 +495,8 @@ func (s *ApplicationService) WatchApplicationsWithOptions(ctx context.Context, e
 		// Read next SSE event
 		eventData, err := sseReader.ReadEvent()
 		if err != nil {
-			if err == io.EOF {
-				// Stream ended normally
+			if isStreamClosed(err) {
+				// Stream ended (cleanly or cut by the server/proxy); the caller reconnects
 				cblog.With("component", "api").Debug("WatchApplications: stream ended normally")
 				return nil
 			}
@@ -879,8 +888,8 @@ func (s *ApplicationService) WatchResourceTree(ctx context.Context, appName, app
 		// Read next SSE event
 		eventData, err := sseReader.ReadEvent()
 		if err != nil {
-			if err == io.EOF {
-				// Stream ended normally
+			if isStreamClosed(err) {
+				// Stream ended (cleanly or cut by the server/proxy); the caller reconnects
 				cblog.With("component", "api").Debug("WatchResourceTree: stream ended normally", "app", appName)
 				return nil
 			}
