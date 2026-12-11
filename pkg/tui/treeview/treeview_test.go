@@ -1,6 +1,7 @@
 package treeview
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -839,6 +840,26 @@ func TestSetSortNameRestoresDefault(t *testing.T) {
 	}
 	if aaaLine >= bbbLine {
 		t.Errorf("expected aaa (%d) before bbb (%d) after name sort:\n%s", aaaLine, bbbLine, plain)
+	}
+}
+
+// TestStatusStyle_OutOfSyncUsesDangerColor verifies that OutOfSync is rendered
+// with the palette's Danger color in the resource tree, matching the
+// application list/search view and the Degraded status.
+func TestStatusStyle_OutOfSyncUsesDangerColor(t *testing.T) {
+	v := NewTreeView(80, 24)
+	v.ApplyTheme(theme.Default())
+
+	danger := fmt.Sprintf("%v", v.statusStyle("degraded").GetForeground())
+	if danger != fmt.Sprintf("%v", v.palette.Danger) {
+		t.Fatalf("degraded foreground = %v, want palette.Danger %v", danger, v.palette.Danger)
+	}
+
+	for _, status := range []string{"outofsync", "OutOfSync", "OUTOFSYNC"} {
+		got := fmt.Sprintf("%v", v.statusStyle(status).GetForeground())
+		if got != danger {
+			t.Errorf("statusStyle(%q) foreground = %v, want Danger %v (same as degraded)", status, got, danger)
+		}
 	}
 }
 
