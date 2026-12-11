@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.20.1](https://github.com/darksworm/argonaut/compare/v2.20.0...v2.20.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* treat unexpected EOF on SSE streams as a stream end and reconnect ([#293](https://github.com/darksworm/argonaut/issues/293)) ([8455553](https://github.com/darksworm/argonaut/commit/8455553ca0876b5fc0da18ce86d310902640e545))
+* update dependencies and build tools to current releases ([#288](https://github.com/darksworm/argonaut/issues/288)) ([5a1eca5](https://github.com/darksworm/argonaut/commit/5a1eca5b4b4c1a1bed5843337402dc95b1eabdfc))
+
 ## [2.20.0](https://github.com/darksworm/argonaut/compare/v2.19.0...v2.20.0) (2026-09-24)
 
 
