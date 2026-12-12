@@ -177,9 +177,12 @@ argocd login
 
 # Start Argonaut
 argonaut
+
+# Recommended: coloured side-by-side diffs
+brew install git-delta   # or apt/dnf/pacman install git-delta
 ```
 
-Argonaut reuses the session from the [Argo CD CLI](https://argo-cd.readthedocs.io/en/stable/cli_installation/), so that needs to be installed. Diffs need `git` and `less`. [Delta](https://dandavison.github.io/delta/installation.html) is optional and makes diffs look better.
+Argonaut reuses the session from the [Argo CD CLI](https://argo-cd.readthedocs.io/en/stable/cli_installation/), so that needs to be installed. Diffs need `git` and `less`. [Delta](https://dandavison.github.io/delta/installation.html) is optional and makes diffs much easier to read.
 
 These keys cover most daily work:
 
@@ -381,6 +384,7 @@ Settings for diff viewing and formatting.
 |--------|-------------|---------|
 | `viewer` | Interactive diff viewer command. Use `{left}` and `{right}` as placeholders for file paths. | (none) |
 | `formatter` | Non-interactive diff formatter piped through before display | (none, falls back to `delta` if installed) |
+| `delta_hint` | Show a short tip to install delta after a diff, in at most 3 sessions. `:delta-hint on\|off` changes it from the app. | `true` |
 
 **Examples:**
 
@@ -397,6 +401,8 @@ formatter = "delta --side-by-side --line-numbers"
 ```
 
 If no `viewer` is set, Argonaut shows diffs in `less -R`. If no `formatter` is set and [delta](https://dandavison.github.io/delta/) is installed, Argonaut uses delta automatically.
+
+If you use plain diffs and delta is not installed, Argonaut shows a tip in the status bar after a diff closes. The tip shows once per session, in at most 3 sessions. It never shows when you set a `viewer` or `formatter`. To turn it off, run `:delta-hint off` or set `delta_hint = false`. Argonaut counts the sessions in `delta_hint_shown`.
 
 #### `[events]`
 

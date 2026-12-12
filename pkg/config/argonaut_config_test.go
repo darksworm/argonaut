@@ -828,3 +828,49 @@ func TestSaveArgonautConfigWithDefaultViewComment(t *testing.T) {
 		t.Errorf("expected default_view to round-trip as clusters, got %q", loaded.DefaultView)
 	}
 }
+
+func TestIsDeltaHintEnabled(t *testing.T) {
+	tr, fa := true, false
+
+	tests := []struct {
+		name string
+		cfg  *ArgonautConfig
+		want bool
+	}{
+		{"nil config defaults to enabled", nil, true},
+		{"unset key defaults to enabled", &ArgonautConfig{}, true},
+		{"explicit true", &ArgonautConfig{Diff: DiffConfig{DeltaHint: &tr}}, true},
+		{"explicit false", &ArgonautConfig{Diff: DiffConfig{DeltaHint: &fa}}, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.cfg.IsDeltaHintEnabled(); got != tc.want {
+				t.Errorf("IsDeltaHintEnabled() = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestLoadDeltaHintSettingsFromToml(t *testing.T) {
+	tempDir := t.TempDir()
+	originalConfig := os.Getenv("ARGONAUT_CONFIG")
+	defer os.Setenv("ARGONAUT_CONFIG", originalConfig)
+
+	configPath := filepath.Join(tempDir, "test_config.toml")
+	os.Setenv("ARGONAUT_CONFIG", configPath)
+	toml := "[diff]\ndelta_hint = false\ndelta_hint_shown = 2\n"
+	if err := os.WriteFile(configPath, []byte(toml), 0o644); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+
+	loaded, err := LoadArgonautConfig()
+	if err != nil {
+		t.Fatalf("LoadArgonautConfig: %v", err)
+	}
+	if loaded.IsDeltaHintEnabled() {
+		t.Error("delta_hint = false should disable the hint")
+	}
+	if loaded.Diff.DeltaHintShown != 2 {
+		t.Errorf("DeltaHintShown = %d, want 2", loaded.Diff.DeltaHintShown)
+	}
+}

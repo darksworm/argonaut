@@ -122,6 +122,15 @@ func (m *Model) renderStatusLine() string {
 			rightText = fmt.Sprintf("%s • ", changelogCmd)
 		}
 		// If even that doesn't fit, rightText stays empty (removes notification entirely)
+	} else if m.deltaHintVisible() {
+		available := max(0, m.state.Terminal.Cols-2)
+		baseWidth := lipgloss.Width(leftText) + len("Ready") + 10
+		if position != "" {
+			baseWidth += len(position) + 3
+		}
+		if tip := deltaHintText(m.deltaHint, available-baseWidth-lipgloss.Width(" • ")); tip != "" {
+			rightText = tip + " • "
+		}
 	}
 
 	// Always show Ready, ignore status messages

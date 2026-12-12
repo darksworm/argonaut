@@ -38,6 +38,8 @@ aurs:
     git_url: ssh://aur@aur.archlinux.org/argonaut-bin.git
     provides: [argonaut]
     conflicts: [argonaut]
+    optdepends:
+      - "git-delta: coloured side-by-side diffs"
     skip_upload: false
     commit_msg_template: "upgpkg: {{ .ProjectName }} {{ .Version }}"
     package: |
@@ -54,6 +56,9 @@ nix:
   - name: argonaut
     ids: [go-archives]
     goamd64: v1
+    # delta formats diffs; the wrapper puts it on argonaut's PATH.
+    dependencies:
+      - name: delta
     repository:
       owner: darksworm
       name: nur-packages
@@ -74,6 +79,8 @@ nfpms:
     priority: optional
     provides: [argonaut]
     conflicts: [argonaut]
+    # apt and dnf install Recommends by default; apk ignores it.
+    recommends: [git-delta]
 
 homebrew_casks:
   - name: argonaut
@@ -97,6 +104,9 @@ homebrew_casks:
     caveats: |
       To get started:
         argonaut --help
+
+      For coloured side-by-side diffs, install delta (recommended):
+        brew install git-delta
 
 release:
   # Keep as draft; the workflow publishes after assets upload successfully.

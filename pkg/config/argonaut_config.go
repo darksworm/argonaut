@@ -52,6 +52,20 @@ type K9sConfig struct {
 type DiffConfig struct {
 	Viewer    string `toml:"viewer,omitempty"`    // External diff viewer command (e.g., "code --diff {left} {right}")
 	Formatter string `toml:"formatter,omitempty"` // Diff formatter command (e.g., "delta")
+	// DeltaHint controls the status-bar tip that suggests installing delta.
+	// Pointer so the zero value is "unset" (tip on) rather than "disabled".
+	DeltaHint *bool `toml:"delta_hint,omitempty"`
+	// DeltaHintShown counts the sessions in which the delta tip has shown.
+	DeltaHintShown int `toml:"delta_hint_shown,omitempty"`
+}
+
+// IsDeltaHintEnabled reports whether the delta install tip may show.
+// Defaults to true when the config key is omitted.
+func (c *ArgonautConfig) IsDeltaHintEnabled() bool {
+	if c == nil || c.Diff.DeltaHint == nil {
+		return true
+	}
+	return *c.Diff.DeltaHint
 }
 
 // PortForwardConfig holds settings for kubectl port-forward mode

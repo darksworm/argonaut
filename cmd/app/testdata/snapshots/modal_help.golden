@@ -22,9 +22,9 @@
  │              :refresh|:refresh! • :up                                                          │ 
  │                                                                                                │ 
  │ COMMANDS     :events on|off [always] • :q (to exit, google how to exit vim)                    │ 
+ │              diffs: plain (install delta for coloured diffs) • :delta-hint on|off              │ 
  │                                                                                                │ 
  │ Press ?, q or Esc to close                                                                     │ 
- │                                                                                                │ 
  │                                                                                                │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  <apps>                                                                                 Ready • 0/0 

@@ -188,8 +188,8 @@ func (m *Model) validateCommand(input string) bool {
 		return false
 	}
 
-	// :events needs its on|off flag
-	if canonical == "events" && len(parts) == 1 {
+	// :events and :delta-hint need their on|off flag
+	if (canonical == "events" || canonical == "delta-hint") && len(parts) == 1 {
 		return false
 	}
 
@@ -290,6 +290,8 @@ func (m *Model) validateCommand(input string) bool {
 				return false
 			}
 			return true
+		case "delta-hint":
+			return len(parts) == 2 && (strings.EqualFold(arg, "on") || strings.EqualFold(arg, "off"))
 		}
 	}
 
@@ -702,6 +704,8 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 		switch canonical {
 		case "events":
 			return m.handleEventsCommand(allArgs)
+		case "delta-hint":
+			return m.handleDeltaHintCommand(allArgs)
 		case "logs":
 			// Open logs using the configured log file (via ARGONAUT_LOG_FILE) with a sensible fallback.
 			// Reuse the view helper so behavior matches the Logs view.
