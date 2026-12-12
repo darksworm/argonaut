@@ -77,7 +77,14 @@ func TestDeltaInstallCommand(t *testing.T) {
 		{"Debian", installEnv{GOOS: "linux", OSID: "debian"}, "sudo apt install git-delta"},
 		{"Linux Mint via ID_LIKE", installEnv{GOOS: "linux", OSID: "linuxmint", OSIDLike: "ubuntu debian"}, "sudo apt install git-delta"},
 		{"Fedora", installEnv{GOOS: "linux", OSID: "fedora"}, "sudo dnf install git-delta"},
-		{"Rocky via ID_LIKE", installEnv{GOOS: "linux", OSID: "rocky", OSIDLike: "rhel centos fedora"}, "sudo dnf install git-delta"},
+		{"Rocky needs EPEL, so no command", installEnv{GOOS: "linux", OSID: "rocky", OSIDLike: "rhel centos fedora"}, ""},
+		{"RHEL needs EPEL, so no command", installEnv{GOOS: "linux", OSID: "rhel", OSIDLike: "fedora"}, ""},
+		{"Oracle Linux needs EPEL, so no command", installEnv{GOOS: "linux", OSID: "ol", OSIDLike: "fedora"}, ""},
+		{"Debian 12 has no git-delta", installEnv{GOOS: "linux", OSID: "debian", Codenames: []string{"bookworm"}}, ""},
+		{"Debian 13", installEnv{GOOS: "linux", OSID: "debian", Codenames: []string{"trixie"}}, "sudo apt install git-delta"},
+		{"Ubuntu 22.04 has no git-delta", installEnv{GOOS: "linux", OSID: "ubuntu", OSIDLike: "debian", Codenames: []string{"jammy"}}, ""},
+		{"Ubuntu 24.04", installEnv{GOOS: "linux", OSID: "ubuntu", OSIDLike: "debian", Codenames: []string{"noble"}}, "sudo apt install git-delta"},
+		{"Linux Mint 21 is based on jammy", installEnv{GOOS: "linux", OSID: "linuxmint", OSIDLike: "ubuntu debian", Codenames: []string{"vanessa", "jammy"}}, ""},
 		{"Arch", installEnv{GOOS: "linux", OSID: "arch"}, "sudo pacman -S git-delta"},
 		{"EndeavourOS via ID_LIKE", installEnv{GOOS: "linux", OSID: "endeavouros", OSIDLike: "arch"}, "sudo pacman -S git-delta"},
 		{"Alpine", installEnv{GOOS: "linux", OSID: "alpine"}, "sudo apk add delta"},
@@ -95,12 +102,14 @@ func TestDeltaInstallCommand(t *testing.T) {
 }
 
 func TestParseOSRelease(t *testing.T) {
-	content := "NAME=\"Linux Mint\"\nID=linuxmint\nID_LIKE=\"ubuntu debian\"\nVERSION_ID=\"22\"\n"
+	content := "NAME=\"Linux Mint\"\nID=linuxmint\nID_LIKE=\"ubuntu debian\"\nVERSION_ID=\"21.3\"\n" +
+		"VERSION_CODENAME=virginia\nUBUNTU_CODENAME=jammy\n"
 
-	id, idLike := parseOSRelease(content)
+	got := parseOSRelease(content)
 
-	if id != "linuxmint" || idLike != "ubuntu debian" {
-		t.Errorf("parseOSRelease() = %q, %q; want %q, %q", id, idLike, "linuxmint", "ubuntu debian")
+	want := installEnv{OSID: "linuxmint", OSIDLike: "ubuntu debian", Codenames: []string{"virginia", "jammy"}}
+	if got.OSID != want.OSID || got.OSIDLike != want.OSIDLike || strings.Join(got.Codenames, ",") != strings.Join(want.Codenames, ",") {
+		t.Errorf("parseOSRelease() = %+v, want %+v", got, want)
 	}
 }
 

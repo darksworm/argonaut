@@ -25,10 +25,11 @@ const (
 var (
 	deltaOnPath      = func() bool { _, ok := findDelta(); return ok }
 	detectInstallEnv = func() installEnv {
-		env := installEnv{GOOS: runtime.GOOS, HasBrew: inPath("brew"), HasNix: inPath("nix")}
+		var env installEnv
 		if data, err := os.ReadFile("/etc/os-release"); err == nil {
-			env.OSID, env.OSIDLike = parseOSRelease(string(data))
+			env = parseOSRelease(string(data))
 		}
+		env.GOOS, env.HasBrew, env.HasNix = runtime.GOOS, inPath("brew"), inPath("nix")
 		return env
 	}
 )
@@ -105,11 +106,19 @@ func shouldOfferDeltaHint(cfg *config.ArgonautConfig, deltaInstalled, shownThisS
 
 // installEnv describes the system for picking a delta install command.
 type installEnv struct {
-	GOOS     string
-	OSID     string // ID from /etc/os-release
-	OSIDLike string // ID_LIKE from /etc/os-release
-	HasBrew  bool
-	HasNix   bool
+	GOOS      string
+	OSID      string   // ID from /etc/os-release
+	OSIDLike  string   // ID_LIKE from /etc/os-release
+	Codenames []string // VERSION_CODENAME and UBUNTU_CODENAME from /etc/os-release
+	HasBrew   bool
+	HasNix    bool
+}
+
+// releasesWithoutGitDelta are Debian and Ubuntu releases whose archive has
+// no git-delta package (it arrived in Debian 13 and Ubuntu 23.10).
+var releasesWithoutGitDelta = map[string]bool{
+	"buster": true, "bullseye": true, "bookworm": true,
+	"bionic": true, "focal": true, "jammy": true,
 }
 
 // deltaInstallCommand returns the command that installs delta on this system,
@@ -121,13 +130,22 @@ func deltaInstallCommand(env installEnv) string {
 		}
 		return ""
 	}
+	if env.OSID == "fedora" {
+		return "sudo dnf install git-delta"
+	}
 	families := append([]string{env.OSID}, strings.Fields(env.OSIDLike)...)
 	for _, f := range families {
 		switch f {
 		case "debian", "ubuntu":
+			for _, codename := range env.Codenames {
+				if releasesWithoutGitDelta[codename] {
+					return ""
+				}
+			}
 			return "sudo apt install git-delta"
-		case "fedora", "rhel":
-			return "sudo dnf install git-delta"
+		case "rhel", "centos", "fedora":
+			// RHEL, its rebuilds and Oracle Linux ship git-delta only in EPEL.
+			return ""
 		case "arch":
 			return "sudo pacman -S git-delta"
 		case "alpine":
@@ -142,8 +160,10 @@ func deltaInstallCommand(env installEnv) string {
 	return ""
 }
 
-// parseOSRelease returns the ID and ID_LIKE values of an os-release file.
-func parseOSRelease(content string) (id, idLike string) {
+// parseOSRelease reads the fields of an os-release file that pick the
+// install command.
+func parseOSRelease(content string) installEnv {
+	var env installEnv
 	for _, line := range strings.Split(content, "\n") {
 		key, value, ok := strings.Cut(strings.TrimSpace(line), "=")
 		if !ok {
@@ -152,12 +172,16 @@ func parseOSRelease(content string) (id, idLike string) {
 		value = strings.Trim(value, `"'`)
 		switch key {
 		case "ID":
-			id = value
+			env.OSID = value
 		case "ID_LIKE":
-			idLike = value
+			env.OSIDLike = value
+		case "VERSION_CODENAME", "UBUNTU_CODENAME":
+			if value != "" {
+				env.Codenames = append(env.Codenames, value)
+			}
 		}
 	}
-	return id, idLike
+	return env
 }
 
 // handleDeltaHintCommand applies ":delta-hint on|off" to this session and
