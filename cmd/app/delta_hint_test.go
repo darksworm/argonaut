@@ -236,7 +236,7 @@ func TestDeltaHintCommand_OnReenablesAndResetsTheCount(t *testing.T) {
 	}
 	m.config = saved
 
-	m = runCommand(t, m, "delta-hint on")
+	runCommand(t, m, "delta-hint on")
 
 	got := loadSavedConfig(t)
 	if !got.IsDeltaHintEnabled() || got.Diff.DeltaHintShown != 0 {
