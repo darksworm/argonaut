@@ -1,6 +1,8 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"runtime"
 	"strings"
@@ -10,7 +12,6 @@ import (
 	"charm.land/lipgloss/v2"
 	cblog "github.com/charmbracelet/log"
 	"github.com/darksworm/argonaut/pkg/config"
-	"github.com/darksworm/argonaut/pkg/model"
 )
 
 const (
@@ -48,19 +49,19 @@ func (m *Model) maybeOfferDeltaHint() {
 	if upgradeShowing || whatsNewShowing {
 		return
 	}
+	installCmd := deltaInstallCommand(detectInstallEnv())
+	if deltaHintText(installCmd, m.deltaHintWidth()) == "" {
+		return // too narrow to show; keep the session for a later diff
+	}
 	m.deltaHintOffered = true
-	m.deltaHint = deltaInstallCommand(detectInstallEnv())
+	m.deltaHint = installCmd
 	m.deltaHintShownAt = time.Now()
 
-	// Count the session on disk; reload first so other settings are kept.
-	saved, err := config.LoadArgonautConfig()
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) {
+		c.Diff.DeltaHintShown++
+		cfg.Diff.DeltaHintShown = c.Diff.DeltaHintShown
+	})
 	if err != nil {
-		cblog.With("component", "diff").Warn("Could not load config for delta tip", "err", err)
-		return
-	}
-	saved.Diff.DeltaHintShown++
-	cfg.Diff.DeltaHintShown = saved.Diff.DeltaHintShown
-	if err := config.SaveArgonautConfig(saved); err != nil {
 		cblog.With("component", "diff").Warn("Could not save delta tip count", "err", err)
 	}
 }
@@ -70,8 +71,8 @@ func (m *Model) deltaHintVisible() bool {
 	return m.deltaHintOffered && time.Since(m.deltaHintShownAt) < deltaHintTimeout
 }
 
-// deltaHintText returns the tip for the given free width: with the install
-// command when it fits, a short form otherwise, or "" when nothing fits.
+// deltaHintText returns the longest tip that fits the given free width: with
+// the install command, then two shorter forms, or "" when nothing fits.
 func deltaHintText(installCmd string, width int) string {
 	const optOut = " • :delta-hint off"
 	if installCmd != "" {
@@ -80,9 +81,10 @@ func deltaHintText(installCmd string, width int) string {
 			return long
 		}
 	}
-	short := "Tip: install delta for coloured diffs" + optOut
-	if lipgloss.Width(short) <= width {
-		return short
+	for _, tip := range []string{"Tip: install delta for coloured diffs", "Tip: install delta"} {
+		if lipgloss.Width(tip+optOut) <= width {
+			return tip + optOut
+		}
 	}
 	return ""
 }
@@ -158,45 +160,51 @@ func parseOSRelease(content string) (id, idLike string) {
 	return id, idLike
 }
 
-// handleDeltaHintCommand applies ":delta-hint on|off" and saves it to config.
-// "on" also resets the session count, so the tip can show again.
+// handleDeltaHintCommand applies ":delta-hint on|off" to this session and
+// saves it to config. "on" also resets the session count, so the tip can
+// show again.
 func (m *Model) handleDeltaHintCommand(args string) (tea.Model, tea.Cmd) {
 	arg := strings.ToLower(strings.TrimSpace(args))
 	if arg != "on" && arg != "off" {
-		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Usage: :delta-hint on|off"} }
+		return m, m.showFooterNotice("Usage: :delta-hint on|off")
 	}
 	on := arg == "on"
 
-	saved, err := config.LoadArgonautConfig()
-	if err != nil {
-		cblog.Warn("Could not load config, using defaults", "err", err)
-		saved = config.GetDefaultConfig()
+	if m.config == nil {
+		m.config = config.GetDefaultConfig()
 	}
-	saved.Diff.DeltaHint = &on
+	m.config.Diff.DeltaHint = &on
 	if on {
-		saved.Diff.DeltaHintShown = 0
-	}
-	if m.config != nil {
-		m.config.Diff.DeltaHint = &on
-		m.config.Diff.DeltaHintShown = saved.Diff.DeltaHintShown
-	}
-	if !on {
+		m.config.Diff.DeltaHintShown = 0
+	} else {
 		m.deltaHintShownAt = time.Time{}
 	}
-	if err := config.SaveArgonautConfig(saved); err != nil {
-		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Could not save config: " + err.Error()} }
+
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) {
+		c.Diff.DeltaHint = &on
+		c.Diff.DeltaHintShown = m.config.Diff.DeltaHintShown
+	})
+	if err != nil {
+		cblog.With("component", "diff").Warn("Could not save delta_hint", "err", err)
+		if errors.Is(err, config.ErrUnreadableConfig) {
+			return m, m.showFooterNotice(unreadableConfigNotice("delta tip " + arg))
+		}
+		return m, m.showFooterNotice(fmt.Sprintf("Could not save config: set delta_hint = %v in %s", on, config.GetArgonautConfigPath()))
 	}
-	status := "Delta tip turned " + arg + " (saved to config)"
-	return m, func() tea.Msg { return model.StatusChangeMsg{Status: status} }
+	return m, m.showFooterNotice("Delta tip turned " + arg + " (saved to config)")
 }
+
+// maxDiffToolSummaryWidth keeps a long viewer or formatter command on one
+// line of the help screen.
+const maxDiffToolSummaryWidth = 50
 
 // diffToolSummary names the diff tool in use, for the help screen.
 func diffToolSummary(cfg *config.ArgonautConfig, deltaInstalled bool) string {
 	switch {
 	case cfg.GetDiffViewer() != "":
-		return "viewer: " + cfg.GetDiffViewer()
+		return shortenTo("viewer: "+cfg.GetDiffViewer(), maxDiffToolSummaryWidth)
 	case cfg.GetDiffFormatter() != "":
-		return "formatter: " + cfg.GetDiffFormatter()
+		return shortenTo("formatter: "+cfg.GetDiffFormatter(), maxDiffToolSummaryWidth)
 	case deltaInstalled:
 		return "delta"
 	default:
@@ -204,11 +212,27 @@ func diffToolSummary(cfg *config.ArgonautConfig, deltaInstalled bool) string {
 	}
 }
 
-// diffToolSummary names the diff tool this session uses.
-func (m *Model) diffToolSummary() string {
-	cfg := m.config
-	if cfg == nil {
-		cfg = config.GetDefaultConfig()
+// shortenTo cuts s to at most width cells, ending in "…" when cut.
+func shortenTo(s string, width int) string {
+	if lipgloss.Width(s) <= width {
+		return s
 	}
-	return diffToolSummary(cfg, deltaOnPath())
+	runes := []rune(s)
+	for len(runes) > 0 && lipgloss.Width(string(runes))+1 > width {
+		runes = runes[:len(runes)-1]
+	}
+	return string(runes) + "…"
+}
+
+// diffToolSummary names the diff tool this session uses. It is worked out
+// once per session, so the help screen does not search PATH on every frame.
+func (m *Model) diffToolSummary() string {
+	if m.diffToolLabel == "" {
+		cfg := m.config
+		if cfg == nil {
+			cfg = config.GetDefaultConfig()
+		}
+		m.diffToolLabel = diffToolSummary(cfg, deltaOnPath())
+	}
+	return m.diffToolLabel
 }

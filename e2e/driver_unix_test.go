@@ -97,6 +97,10 @@ type TUITestFramework struct {
 	// requestTimeout overrides the default "2s" request_timeout for E2E tests.
 	// Set before calling StartApp/StartAppArgs.
 	requestTimeout string
+
+	// deltaHint leaves the "install delta" tip on (it is off by default so
+	// status-bar assertions do not depend on delta being installed)
+	deltaHint bool
 }
 
 func NewTUITest(t *testing.T) *TUITestFramework {
@@ -224,12 +228,16 @@ copy_command = "tee ` + clipboardFile + `"
 [updates]
 # Disable the GitHub-API update check during e2e runs — it adds latency,
 # paints "New version available" in the status bar, and contends for CPU.
-check_enabled = false
+check_enabled = false`
+
+	if !tf.deltaHint {
+		testConfig += `
 
 [diff]
 # Keep the "install delta" tip out of status-bar assertions; it depends on
 # whether delta is installed on the machine running the tests.
 delta_hint = false`
+	}
 
 	return os.WriteFile(configPath, []byte(testConfig), 0600)
 }

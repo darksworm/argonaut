@@ -179,7 +179,7 @@ argocd login
 argonaut
 
 # Recommended: coloured side-by-side diffs
-brew install git-delta   # or apt/dnf/pacman install git-delta
+brew install git-delta   # or: apt install / dnf install / pacman -S git-delta
 ```
 
 Argonaut reuses the session from the [Argo CD CLI](https://argo-cd.readthedocs.io/en/stable/cli_installation/), so that needs to be installed. Diffs need `git` and `less`. [Delta](https://dandavison.github.io/delta/installation.html) is optional and makes diffs much easier to read.

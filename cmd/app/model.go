@@ -118,6 +118,7 @@ type Model struct {
 	deltaHint        string
 	deltaHintShownAt time.Time
 	deltaHintOffered bool
+	diffToolLabel    string // help-screen diff tool name, cached per session
 
 	// Tree view component
 	treeView *treeview.TreeView

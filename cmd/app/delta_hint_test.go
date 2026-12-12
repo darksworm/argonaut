@@ -1,12 +1,15 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"charm.land/lipgloss/v2"
 	"github.com/darksworm/argonaut/pkg/config"
+	"github.com/darksworm/argonaut/pkg/model"
 )
 
 // buildDeltaHintTestModel returns a model for a plain-diff Debian user
@@ -276,5 +279,144 @@ func TestDiffToolSummary(t *testing.T) {
 				t.Errorf("diffToolSummary() = %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+const brokenConfig = "# my settings\n[diff\nviewer = \"meld {left} {right}\"\n"
+
+func writeConfigFile(t *testing.T, content string) string {
+	t.Helper()
+	path := os.Getenv("ARGONAUT_CONFIG")
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestDeltaHintCommand_OffConfirmsInTheStatusBar(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 200)
+
+	m = runCommand(t, m, "delta-hint off")
+
+	if line := stripANSI(m.renderStatusLine()); !strings.Contains(line, "Delta tip turned off") {
+		t.Errorf("expected a visible confirmation, got %q", line)
+	}
+}
+
+func TestDeltaHintCommand_OffWithUnparsableConfigKeepsTheFile(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 200)
+	path := writeConfigFile(t, brokenConfig)
+	m.Update(pagerDoneMsg{Diff: true})
+
+	m = runCommand(t, m, "delta-hint off")
+
+	if got, _ := os.ReadFile(path); string(got) != brokenConfig {
+		t.Errorf("config file changed:\n%s", got)
+	}
+	line := stripANSI(m.renderStatusLine())
+	if strings.Contains(line, "git-delta") {
+		t.Errorf("expected the tip off for this session, got %q", line)
+	}
+	if !strings.Contains(line, "Could not read config") {
+		t.Errorf("expected a visible read error, got %q", line)
+	}
+}
+
+func TestDeltaHintCommand_OffWhenConfigIsReadOnlyNamesTheKey(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 200)
+	path := writeConfigFile(t, "[diff]\n")
+	if err := os.Chmod(path, 0o444); err != nil {
+		t.Fatal(err)
+	}
+	if f, err := os.OpenFile(path, os.O_WRONLY, 0); err == nil {
+		f.Close()
+		t.Skip("running as a user that can write read-only files")
+	}
+
+	m = runCommand(t, m, "delta-hint off")
+
+	if line := stripANSI(m.renderStatusLine()); !strings.Contains(line, "delta_hint = false") {
+		t.Errorf("expected the save error to name the key to set, got %q", line)
+	}
+}
+
+func TestDeltaHint_FitsAnEightyColumnTerminal(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 80)
+
+	m.Update(pagerDoneMsg{Diff: true})
+
+	if line := stripANSI(m.renderStatusLine()); !strings.Contains(line, "Tip: install delta • :delta-hint off") {
+		t.Errorf("expected the shortest tip at 80 columns, got %q", line)
+	}
+}
+
+func TestDeltaHint_TooNarrowToShowDoesNotUseUpASession(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 40)
+
+	m.Update(pagerDoneMsg{Diff: true})
+
+	if line := stripANSI(m.renderStatusLine()); strings.Contains(line, "delta") {
+		t.Errorf("expected no tip at 40 columns, got %q", line)
+	}
+	if got := loadSavedConfig(t).Diff.DeltaHintShown; got != 0 {
+		t.Errorf("saved delta_hint_shown = %d, want 0 (tip never shown)", got)
+	}
+
+	m.state.Terminal.Cols = 200
+	m.Update(pagerDoneMsg{Diff: true})
+
+	if line := stripANSI(m.renderStatusLine()); !strings.Contains(line, "git-delta") {
+		t.Errorf("expected the tip on a later diff in a wider terminal, got %q", line)
+	}
+}
+
+func TestDeltaHint_TreeViewCountsItsLongerLeftText(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 60)
+	m.state.Navigation.View = model.ViewTree
+
+	m.Update(pagerDoneMsg{Diff: true})
+
+	shown := strings.Contains(stripANSI(m.renderStatusLine()), "delta")
+	counted := loadSavedConfig(t).Diff.DeltaHintShown == 1
+	if shown != counted {
+		t.Errorf("tip shown=%v but session counted=%v; they must agree", shown, counted)
+	}
+}
+
+func TestDeltaHint_ReadOnlyConfigStillShowsTheTip(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 200)
+	path := writeConfigFile(t, "[diff]\n")
+	if err := os.Chmod(path, 0o444); err != nil {
+		t.Fatal(err)
+	}
+
+	m.Update(pagerDoneMsg{Diff: true})
+
+	if line := stripANSI(m.renderStatusLine()); !strings.Contains(line, "git-delta") {
+		t.Errorf("expected the tip although the count cannot be saved, got %q", line)
+	}
+}
+
+func TestHelpModal_LooksUpDeltaOncePerSession(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 100)
+	lookups := 0
+	deltaOnPath = func() bool { lookups++; return false }
+
+	m.renderHelpModal()
+	m.renderHelpModal()
+
+	if lookups != 1 {
+		t.Errorf("deltaOnPath called %d times, want 1", lookups)
+	}
+}
+
+func TestDiffToolSummary_ShortensALongCommand(t *testing.T) {
+	viewer := "code --diff {left} {right} --wait --new-window --disable-extensions --user-data-dir /tmp/x"
+	cfg := &config.ArgonautConfig{Diff: config.DiffConfig{Viewer: viewer}}
+
+	got := diffToolSummary(cfg, false)
+
+	if lipgloss.Width(got) > 50 || !strings.HasPrefix(got, "viewer: code --diff") || !strings.HasSuffix(got, "…") {
+		t.Errorf("diffToolSummary() = %q, want at most 50 cells ending in …", got)
 	}
 }
