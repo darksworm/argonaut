@@ -2,6 +2,9 @@ package api
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -362,5 +365,17 @@ func TestConvertToApp_AutomatedSyncPolicy(t *testing.T) {
 	app = svc.ConvertToApp(ArgoApplication{Metadata: ApplicationMetadata{Name: "web"}})
 	if app.AutoSyncEnabled || app.AutoSyncPrune || app.AutoSyncSelfHeal {
 		t.Fatalf("no automated block = %v %v %v, want all off", app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal)
+	}
+}
+
+func TestIsStreamClosed(t *testing.T) {
+	wrapped := fmt.Errorf("read: %w", io.ErrUnexpectedEOF)
+	for _, err := range []error{io.EOF, io.ErrUnexpectedEOF, wrapped} {
+		if !isStreamClosed(err) {
+			t.Errorf("expected %v to be treated as stream closed", err)
+		}
+	}
+	if isStreamClosed(errors.New("boom")) || isStreamClosed(ErrEventTooLarge) {
+		t.Error("unrelated errors must not be treated as stream closed")
 	}
 }
