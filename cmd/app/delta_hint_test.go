@@ -195,9 +195,13 @@ func TestDeltaHint_DisappearsAfterTimeout(t *testing.T) {
 }
 
 func TestOpenDiffPager_MarksTheResultAsADiff(t *testing.T) {
-	if !inPath("less") {
-		t.Skip("less not installed")
+	// A fake less that exits at once: real less would wait for a key when
+	// go test runs in a terminal.
+	binDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(binDir, "less"), []byte("#!/bin/sh\ncat >/dev/null\n"), 0o755); err != nil {
+		t.Fatal(err)
 	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	m := buildSyncTestModel(100, 30)
 
 	msg := m.openDiffPager("app - Live vs Desired", "-a\n+b\n")()
@@ -397,7 +401,7 @@ func TestDeltaHint_ReadOnlyConfigStillShowsTheTip(t *testing.T) {
 	}
 }
 
-func TestHelpModal_LooksUpDeltaOncePerSession(t *testing.T) {
+func TestHelpModal_LooksUpDeltaOncePerOpening(t *testing.T) {
 	m := buildDeltaHintTestModel(t, 100)
 	lookups := 0
 	deltaOnPath = func() bool { lookups++; return false }
@@ -418,5 +422,33 @@ func TestDiffToolSummary_ShortensALongCommand(t *testing.T) {
 
 	if lipgloss.Width(got) > 50 || !strings.HasPrefix(got, "viewer: code --diff") || !strings.HasSuffix(got, "…") {
 		t.Errorf("diffToolSummary() = %q, want at most 50 cells ending in …", got)
+	}
+}
+
+func TestDeltaHint_YieldsToAFooterNoticeWhenSpaceIsShort(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 80)
+	m.Update(pagerDoneMsg{Diff: true})
+
+	m.showFooterNotice("Delta tip turned on (saved to config)")
+
+	line := stripANSI(m.renderStatusLine())
+	for _, want := range []string{"Delta tip turned on (saved to config)", "Ready", "0/0"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("expected %q in the status line, got %q", want, line)
+		}
+	}
+}
+
+func TestHelpModal_NamesDeltaInstalledSinceHelpWasLastOpened(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 100)
+	m.handleShowHelp()
+	m.renderHelpModal()
+
+	deltaOnPath = func() bool { return true }
+	m.state.Mode = model.ModeNormal
+	m.handleShowHelp()
+
+	if out := stripANSI(m.renderHelpModal()); !strings.Contains(out, "diffs: delta") {
+		t.Errorf("expected help to name delta after it was installed, got:\n%s", out)
 	}
 }

@@ -50,3 +50,21 @@ func TestRewriteDeltaHeader_LeavesOutputWithoutHeaderUntouched(t *testing.T) {
 		t.Errorf("output changed:\ngot:  %q\nwant: %q", got, output)
 	}
 }
+
+func TestDefaultDeltaCommand_RunsTheDeltaThatWasFound(t *testing.T) {
+	got := defaultDeltaCommand("/nix/store/abc-delta/bin/delta", 120)
+
+	want := "'/nix/store/abc-delta/bin/delta' --side-by-side --line-numbers --navigate --paging=never --width=120"
+	if got != want {
+		t.Errorf("defaultDeltaCommand() = %q, want %q", got, want)
+	}
+}
+
+func TestDefaultDeltaCommand_OmitsWidthWhenUnknown(t *testing.T) {
+	got := defaultDeltaCommand("/usr/bin/delta", 0)
+
+	want := "'/usr/bin/delta' --side-by-side --line-numbers --navigate --paging=never"
+	if got != want {
+		t.Errorf("defaultDeltaCommand() = %q, want %q", got, want)
+	}
+}

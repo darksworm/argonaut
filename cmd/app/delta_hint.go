@@ -23,7 +23,7 @@ const (
 
 // Seams for tests: whether delta is installed, and what system this is.
 var (
-	deltaOnPath      = func() bool { return inPath("delta") }
+	deltaOnPath      = func() bool { _, ok := findDelta(); return ok }
 	detectInstallEnv = func() installEnv {
 		env := installEnv{GOOS: runtime.GOOS, HasBrew: inPath("brew"), HasNix: inPath("nix")}
 		if data, err := os.ReadFile("/etc/os-release"); err == nil {
@@ -224,8 +224,8 @@ func shortenTo(s string, width int) string {
 	return string(runes) + "…"
 }
 
-// diffToolSummary names the diff tool this session uses. It is worked out
-// once per session, so the help screen does not search PATH on every frame.
+// diffToolSummary names the diff tool in use. It is worked out once per
+// help opening (handleShowHelp clears it), not on every frame.
 func (m *Model) diffToolSummary() string {
 	if m.diffToolLabel == "" {
 		cfg := m.config

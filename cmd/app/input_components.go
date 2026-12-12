@@ -1139,9 +1139,7 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 			}
 			return m, nil
 		case "help":
-			// Show help modal
-			m.state.Mode = model.ModeHelp
-			return m, nil
+			return m.handleShowHelp()
 		case "theme":
 			return m.handleThemeCommand(arg)
 		case "sort":
@@ -1267,8 +1265,12 @@ func (m *Model) handleThemeCommand(arg string) (*Model, tea.Cmd) {
 		// Switch to theme selection mode
 		m.state.Mode = model.ModeTheme
 
-		// Set initial selection to current theme
+		// Set initial selection to the theme this session uses: it can differ
+		// from the file (--theme flag, or an unreadable file that was not saved)
 		currentTheme := argonautConfig.Appearance.Theme
+		if m.config != nil && m.config.Appearance.Theme != "" {
+			currentTheme = m.config.Appearance.Theme
+		}
 		if currentTheme == "" {
 			currentTheme = config.DefaultThemeName
 		}
@@ -1321,6 +1323,9 @@ func (m *Model) handleThemeCommand(arg string) (*Model, tea.Cmd) {
 	}
 
 	// Apply the new theme immediately
+	if m.config != nil {
+		m.config.Appearance.Theme = arg
+	}
 	palette := theme.FromConfig(argonautConfig)
 	applyTheme(palette)
 	m.applyThemeToModel()

@@ -187,6 +187,11 @@ func (m *Model) deltaHintWidth() int {
 	if position := m.statusPosition(); position != "" {
 		baseWidth += len(position) + 3
 	}
+	// A footer notice sits beside "Ready" and must stay visible. ("Copied!"
+	// fits in the estimate's spare room.)
+	if m.state.UI.FooterNotice != "" {
+		baseWidth += lipgloss.Width(m.state.UI.FooterNotice + " • ")
+	}
 	return available - baseWidth - lipgloss.Width(" • ")
 }
 
