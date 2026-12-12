@@ -148,9 +148,11 @@ type SetTerminalSizeMsg struct {
 	Cols int
 }
 
-// SetAPIVersionMsg sets the API version
+// SetAPIVersionMsg sets the API version for the server it was fetched from
 type SetAPIVersionMsg struct {
-	Version string
+	Version     string
+	Server      *Server
+	SwitchEpoch int // Context switch epoch for stale message gating
 }
 
 // API Event Messages - correspond to ArgoApiService events
@@ -258,6 +260,33 @@ type ResourceSyncErrorMsg struct {
 type TerminateCompletedMsg struct {
 	AppName     string
 	Error       string
+	SwitchEpoch int
+}
+
+// SyncPolicyApplied is the auto-sync, prune, and self heal written for an app
+type SyncPolicyApplied struct {
+	Target   AppActionTarget
+	Enabled  bool
+	Prune    bool
+	SelfHeal bool
+}
+
+// SyncPolicyCompletedMsg is sent when the save patched all AppActionTargets
+type SyncPolicyCompletedMsg struct {
+	Targets     []AppActionTarget
+	Applied     []SyncPolicyApplied
+	Version     string
+	SaveSeq     int
+	SwitchEpoch int
+}
+
+// SyncPolicyErrorMsg is sent when the save did not patch every target
+type SyncPolicyErrorMsg struct {
+	Targets     []AppActionTarget
+	Applied     []SyncPolicyApplied
+	Error       string
+	Version     string
+	SaveSeq     int
 	SwitchEpoch int
 }
 

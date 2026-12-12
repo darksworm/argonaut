@@ -214,10 +214,11 @@ func (m *Model) startWatchingApplicationsWithConfig(projects []string, generatio
 
 // fetchAPIVersion fetches the ArgoCD API version and updates state
 func (m *Model) fetchAPIVersion() tea.Cmd {
-	if m.state.Server == nil {
+	epoch := m.switchEpoch // capture at call time
+	server := m.state.Server
+	if server == nil {
 		return nil
 	}
-	server := m.state.Server // capture at call time
 	return func() tea.Msg {
 		ctx, cancel := appcontext.WithAPITimeout(context.Background())
 		defer cancel()
@@ -226,7 +227,7 @@ func (m *Model) fetchAPIVersion() tea.Cmd {
 		if err != nil {
 			return model.StatusChangeMsg{Status: "Version: unknown"}
 		}
-		return model.SetAPIVersionMsg{Version: v}
+		return model.SetAPIVersionMsg{Version: v, Server: server, SwitchEpoch: epoch}
 	}
 }
 

@@ -341,6 +341,41 @@ func TestConvertToApp_WithOtherOwnerReference(t *testing.T) {
 	}
 }
 
+func TestConvertToApp_AutomatedSyncPolicy(t *testing.T) {
+	svc := &ApplicationService{}
+	yes, no := true, false
+	cases := []struct {
+		name      string
+		automated *AutomatedSyncPolicy
+		enabled   bool
+		prune     bool
+		selfHeal  bool
+	}{
+		{"all on", &AutomatedSyncPolicy{Enabled: &yes, Prune: true, SelfHeal: true}, true, true, true},
+		{"prune only", &AutomatedSyncPolicy{Enabled: &yes, Prune: true, SelfHeal: false}, true, true, false},
+		{"selfHeal only", &AutomatedSyncPolicy{Enabled: &yes, Prune: false, SelfHeal: true}, true, false, true},
+		{"nil enabled defaults on", &AutomatedSyncPolicy{Enabled: nil, Prune: true, SelfHeal: true}, true, true, true},
+		{"disabled keeps prune and selfHeal", &AutomatedSyncPolicy{Enabled: &no, Prune: true, SelfHeal: true}, false, true, true},
+		{"no automated block", nil, false, false, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			spec := ApplicationSpec{}
+			if tc.automated != nil {
+				spec.SyncPolicy = &SyncPolicy{Automated: tc.automated}
+			}
+			app := svc.ConvertToApp(ArgoApplication{
+				Metadata: ApplicationMetadata{Name: "web"},
+				Spec:     spec,
+			})
+			if app.AutoSyncEnabled != tc.enabled || app.AutoSyncPrune != tc.prune || app.AutoSyncSelfHeal != tc.selfHeal {
+				t.Fatalf("flags = %v %v %v, want %v %v %v",
+					app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal, tc.enabled, tc.prune, tc.selfHeal)
+			}
+		})
+	}
+}
+
 func TestIsStreamClosed(t *testing.T) {
 	wrapped := fmt.Errorf("read: %w", io.ErrUnexpectedEOF)
 	for _, err := range []error{io.EOF, io.ErrUnexpectedEOF, wrapped} {

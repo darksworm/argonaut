@@ -72,6 +72,13 @@ func NewAutocompleteEngine() *AutocompleteEngine {
 			ArgType:     "app",
 		},
 		{
+			Command:     "syncpolicy",
+			Aliases:     []string{"syncpolicy"},
+			Description: "Edit auto-sync, prune, and self heal",
+			TakesArg:    true,
+			ArgType:     "app",
+		},
+		{
 			Command:     "diff",
 			Aliases:     []string{"diff", "d"},
 			Description: "Show diff for application",

@@ -64,25 +64,28 @@ func wrapAnsiToWidth(s string, width int) []string {
 }
 
 // calculateColumnWidths returns responsive column widths based on available space
-func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidth int) {
-	// Account for separators between the 3 columns (2 separators, 1 char each)
-	const sep = 2
+// syncPolicyWidth is the SyncPolicy column, which shows whether automated sync is enabled
+func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidth, syncPolicyWidth int) {
+	// Account for separators between the 4 columns (3 separators, 1 char each)
+	const sep = 3
 
 	if availableWidth < 45 {
 		// Very narrow: minimal widths (icons only)
-		syncWidth = 2   // Just icon
-		healthWidth = 2 // Just icon
+		syncWidth = 2       // Just icon
+		healthWidth = 2     // Just icon
+		syncPolicyWidth = 2 // Just icon
 		// Ensure minimum viable name width
-		nameWidth = max(1, availableWidth-syncWidth-healthWidth-sep)
+		nameWidth = max(1, availableWidth-syncWidth-healthWidth-syncPolicyWidth-sep)
 	} else {
 		// Wide: full widths
-		syncWidth = 12   // SYNC column
-		healthWidth = 15 // HEALTH column
-		nameWidth = max(10, availableWidth-syncWidth-healthWidth-sep)
+		syncWidth = 12       // SYNC column
+		healthWidth = 15     // HEALTH column
+		syncPolicyWidth = 10 // SyncPolicy column ("V Enabled" / "Off")
+		nameWidth = max(10, availableWidth-syncWidth-healthWidth-syncPolicyWidth-sep)
 	}
 
 	// Make sure columns exactly fill the available width including separators
-	totalUsed := nameWidth + syncWidth + healthWidth + sep
+	totalUsed := nameWidth + syncWidth + healthWidth + syncPolicyWidth + sep
 	if totalUsed < availableWidth {
 		nameWidth += (availableWidth - totalUsed)
 	} else if totalUsed > availableWidth {
@@ -90,5 +93,5 @@ func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidt
 		nameWidth = max(1, nameWidth-overflow)
 	}
 
-	return nameWidth, syncWidth, healthWidth
+	return nameWidth, syncWidth, healthWidth, syncPolicyWidth
 }

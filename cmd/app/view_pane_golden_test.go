@@ -20,7 +20,14 @@ func buildPaneGoldenModel(cols, rows int) *Model {
 	ns := "demo"
 	degraded := "Degraded"
 	healthy := "Healthy"
-	m.state.Apps = []model.App{{Name: "demo-app", Sync: "Synced", Health: "Degraded"}}
+	m.state.Apps = []model.App{{
+		Name:             "demo-app",
+		Sync:             "Synced",
+		Health:           "Degraded",
+		AutoSyncEnabled:  true,
+		AutoSyncPrune:    false,
+		AutoSyncSelfHeal: true,
+	}}
 	m.treeView.SetAppMeta("demo-app", "Degraded", "Synced")
 	m.treeView.UpsertAppTree("demo-app", &api.ResourceTree{Nodes: []api.ResourceNode{
 		{UID: "svc-1", Kind: "Service", Name: "web", Namespace: &ns, Health: &api.ResourceHealth{Status: &healthy}},

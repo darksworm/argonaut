@@ -45,6 +45,7 @@ func compareWithGolden(t *testing.T, name, got string) {
 
 func TestGolden_ListView_Apps(t *testing.T) {
 	m := buildTestModelWithApps(100, 30)
+	m.state.Apps[0].AutoSyncEnabled = true
 	content := m.renderListView(10)
 	plain := stripANSI(content)
 	compareWithGolden(t, "list_view_apps", plain)

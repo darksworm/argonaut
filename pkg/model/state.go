@@ -189,6 +189,8 @@ type ModalState struct {
 	ResourceAction *ResourceActionState `json:"resourceAction,omitempty"`
 	// Terminate-operation confirmation modal state
 	Terminate *TerminateState `json:"terminate,omitempty"`
+	// Sync policy confirmation: auto-sync, prune, and self heal
+	SyncPolicy *SyncPolicyState `json:"syncPolicy,omitempty"`
 	// Changelog loading modal state
 	ChangelogLoading bool `json:"changelogLoading"`
 	// K9s error modal state

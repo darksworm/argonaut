@@ -92,6 +92,13 @@ func (m *Model) activeOverlay() *overlaySpec {
 		}
 		return &overlaySpec{modal: modal, desaturate: true}
 	}
+	if m.state.Mode == model.ModeConfirmSyncPolicy {
+		modal := m.renderSyncPolicyConfirmModal()
+		if st := m.state.Modals.SyncPolicy; st != nil && st.Loading {
+			modal = m.renderSyncPolicyLoadingModal()
+		}
+		return &overlaySpec{modal: modal, desaturate: true}
+	}
 	if m.state.Mode == model.ModeConfirmResourceSync {
 		modal := m.renderResourceSyncConfirmModal()
 		if m.state.Modals.ResourceSyncLoading {
