@@ -6,7 +6,9 @@ ARG TARGETARCH
 RUN apk add --no-cache \
     ca-certificates \
     curl \
+    delta \
     git \
+    less \
   && curl -sSL -o /usr/local/bin/argocd https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-${TARGETARCH} \
   && chmod +x /usr/local/bin/argocd \
   && adduser -D -u 10001 appuser

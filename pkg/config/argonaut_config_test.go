@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -826,5 +827,102 @@ func TestSaveArgonautConfigWithDefaultViewComment(t *testing.T) {
 	}
 	if loaded.DefaultView != "clusters" {
 		t.Errorf("expected default_view to round-trip as clusters, got %q", loaded.DefaultView)
+	}
+}
+
+func TestIsDeltaHintEnabled(t *testing.T) {
+	tr, fa := true, false
+
+	tests := []struct {
+		name string
+		cfg  *ArgonautConfig
+		want bool
+	}{
+		{"nil config defaults to enabled", nil, true},
+		{"unset key defaults to enabled", &ArgonautConfig{}, true},
+		{"explicit true", &ArgonautConfig{Diff: DiffConfig{DeltaHint: &tr}}, true},
+		{"explicit false", &ArgonautConfig{Diff: DiffConfig{DeltaHint: &fa}}, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.cfg.IsDeltaHintEnabled(); got != tc.want {
+				t.Errorf("IsDeltaHintEnabled() = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestLoadDeltaHintSettingsFromToml(t *testing.T) {
+	tempDir := t.TempDir()
+	originalConfig := os.Getenv("ARGONAUT_CONFIG")
+	defer os.Setenv("ARGONAUT_CONFIG", originalConfig)
+
+	configPath := filepath.Join(tempDir, "test_config.toml")
+	os.Setenv("ARGONAUT_CONFIG", configPath)
+	toml := "[diff]\ndelta_hint = false\ndelta_hint_shown = 2\n"
+	if err := os.WriteFile(configPath, []byte(toml), 0o644); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+
+	loaded, err := LoadArgonautConfig()
+	if err != nil {
+		t.Fatalf("LoadArgonautConfig: %v", err)
+	}
+	if loaded.IsDeltaHintEnabled() {
+		t.Error("delta_hint = false should disable the hint")
+	}
+	if loaded.Diff.DeltaHintShown != 2 {
+		t.Errorf("DeltaHintShown = %d, want 2", loaded.Diff.DeltaHintShown)
+	}
+}
+
+func TestUpdateArgonautConfig_LeavesAnUnparsableFileUntouched(t *testing.T) {
+	configPath := filepath.Join(t.TempDir(), "config.toml")
+	t.Setenv("ARGONAUT_CONFIG", configPath)
+	broken := "# my settings\n[diff\nviewer = \"meld {left} {right}\"\n"
+	if err := os.WriteFile(configPath, []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	err := UpdateArgonautConfig(func(c *ArgonautConfig) { c.Appearance.Theme = "dracula" })
+
+	if !errors.Is(err, ErrUnreadableConfig) {
+		t.Errorf("expected ErrUnreadableConfig, got %v", err)
+	}
+	if got, _ := os.ReadFile(configPath); string(got) != broken {
+		t.Errorf("config file changed:\n%s", got)
+	}
+}
+
+func TestUpdateArgonautConfig_KeepsOtherSettings(t *testing.T) {
+	configPath := filepath.Join(t.TempDir(), "config.toml")
+	t.Setenv("ARGONAUT_CONFIG", configPath)
+	if err := os.WriteFile(configPath, []byte("[diff]\nviewer = \"meld {left} {right}\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := UpdateArgonautConfig(func(c *ArgonautConfig) { c.Appearance.Theme = "dracula" }); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := LoadArgonautConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Appearance.Theme != "dracula" || loaded.Diff.Viewer != "meld {left} {right}" {
+		t.Errorf("got theme %q viewer %q", loaded.Appearance.Theme, loaded.Diff.Viewer)
+	}
+}
+
+func TestUpdateArgonautConfig_CreatesAMissingFileFromDefaults(t *testing.T) {
+	t.Setenv("ARGONAUT_CONFIG", filepath.Join(t.TempDir(), "config.toml"))
+
+	if err := UpdateArgonautConfig(func(c *ArgonautConfig) { c.Diff.DeltaHintShown = 1 }); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, _ := LoadArgonautConfig()
+	if loaded.Diff.DeltaHintShown != 1 || loaded.Appearance.Theme != DefaultThemeName {
+		t.Errorf("got shown=%d theme=%q", loaded.Diff.DeltaHintShown, loaded.Appearance.Theme)
 	}
 }

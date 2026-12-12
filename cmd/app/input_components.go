@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -188,8 +189,8 @@ func (m *Model) validateCommand(input string) bool {
 		return false
 	}
 
-	// :events needs its on|off flag
-	if canonical == "events" && len(parts) == 1 {
+	// :events and :delta-hint need their on|off flag
+	if (canonical == "events" || canonical == "delta-hint") && len(parts) == 1 {
 		return false
 	}
 
@@ -290,6 +291,8 @@ func (m *Model) validateCommand(input string) bool {
 				return false
 			}
 			return true
+		case "delta-hint":
+			return len(parts) == 2 && (strings.EqualFold(arg, "on") || strings.EqualFold(arg, "off"))
 		}
 	}
 
@@ -702,6 +705,8 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 		switch canonical {
 		case "events":
 			return m.handleEventsCommand(allArgs)
+		case "delta-hint":
+			return m.handleDeltaHintCommand(allArgs)
 		case "logs":
 			// Open logs using the configured log file (via ARGONAUT_LOG_FILE) with a sensible fallback.
 			// Reuse the view helper so behavior matches the Logs view.
@@ -1212,22 +1217,24 @@ func (m *Model) handleEventsCommand(args string) (tea.Model, tea.Cmd) {
 	m.eventsAutoOpenOverride = &on
 
 	status := "Events pane " + fields[0]
+	var statusCmd tea.Cmd
 	if len(fields) == 2 {
-		argonautConfig, err := config.LoadArgonautConfig()
-		if err != nil {
-			cblog.Warn("Could not load config, using defaults", "err", err)
-			argonautConfig = config.GetDefaultConfig()
-		}
-		argonautConfig.Events.AutoOpen = &on
-		if err := config.SaveArgonautConfig(argonautConfig); err != nil {
+		err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Events.AutoOpen = &on })
+		switch {
+		case errors.Is(err, config.ErrUnreadableConfig):
+			cblog.Warn("Could not read config, not saving", "err", err)
+			statusCmd = m.showFooterNotice(unreadableConfigNotice("events pane " + fields[0]))
+		case err != nil:
 			return m, func() tea.Msg {
 				return model.StatusChangeMsg{Status: "Could not save config: " + err.Error()}
 			}
+		default:
+			status += " (saved to config)"
 		}
-		status += " (saved to config)"
 	}
-
-	statusCmd := func() tea.Msg { return model.StatusChangeMsg{Status: status} }
+	if statusCmd == nil {
+		statusCmd = func() tea.Msg { return model.StatusChangeMsg{Status: status} }
+	}
 	if !on {
 		m.closePane()
 		return m, statusCmd
@@ -1301,7 +1308,12 @@ func (m *Model) handleThemeCommand(arg string) (*Model, tea.Cmd) {
 	argonautConfig.Appearance.Theme = arg
 
 	// Save the updated config
-	if err := config.SaveArgonautConfig(argonautConfig); err != nil {
+	var notice tea.Cmd
+	err = config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Appearance.Theme = arg })
+	if errors.Is(err, config.ErrUnreadableConfig) {
+		cblog.Warn("Could not read config, not saving theme", "err", err)
+		notice = m.showFooterNotice(unreadableConfigNotice("theme " + arg))
+	} else if err != nil {
 		cblog.Error("Failed to save config", "err", err)
 		return m, func() tea.Msg {
 			return model.StatusChangeMsg{Status: "Failed to save theme configuration: " + err.Error()}
@@ -1313,7 +1325,7 @@ func (m *Model) handleThemeCommand(arg string) (*Model, tea.Cmd) {
 	applyTheme(palette)
 	m.applyThemeToModel()
 
-	return m, nil
+	return m, notice
 }
 
 // handleSortCommand handles the :sort command for sorting applications
@@ -1364,15 +1376,14 @@ func (m *Model) handleSortCommand(arg string) (*Model, tea.Cmd) {
 	}
 
 	// Persist to config
-	argonautConfig, err := config.LoadArgonautConfig()
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) {
+		c.Sort = config.SortConfig{Field: field, Direction: direction}
+	})
+	if errors.Is(err, config.ErrUnreadableConfig) {
+		cblog.Warn("Could not read config, not saving sort preference", "err", err)
+		return m, m.showFooterNotice(unreadableConfigNotice("sort " + field + " " + direction))
+	}
 	if err != nil {
-		argonautConfig = config.GetDefaultConfig()
-	}
-	argonautConfig.Sort = config.SortConfig{
-		Field:     field,
-		Direction: direction,
-	}
-	if err := config.SaveArgonautConfig(argonautConfig); err != nil {
 		cblog.Warn("Failed to save sort preference", "err", err)
 	}
 
@@ -1387,4 +1398,10 @@ func maxInt(a, b int) int {
 		return a
 	}
 	return b
+}
+
+// unreadableConfigNotice tells the user a setting applies to this session
+// only, because the config file could not be read and was left untouched.
+func unreadableConfigNotice(setting string) string {
+	return "Could not read config; " + setting + " for this session only"
 }

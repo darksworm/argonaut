@@ -503,3 +503,22 @@ func TestAppSetCommandAutocomplete_NoAppSets(t *testing.T) {
 		t.Errorf("Expected 0 suggestions when no apps have ApplicationSet, got %d: %v", len(suggestions), suggestions)
 	}
 }
+
+func TestDeltaHintCommandAutocomplete(t *testing.T) {
+	engine := NewAutocompleteEngine()
+	state := createTestState()
+
+	tests := []struct {
+		input    string
+		expected []string
+	}{
+		{":delta-hint ", []string{":delta-hint on", ":delta-hint off"}},
+		{":delta-hint of", []string{":delta-hint off"}},
+	}
+	for _, test := range tests {
+		suggestions := engine.GetCommandAutocomplete(test.input, state)
+		if !reflect.DeepEqual(suggestions, test.expected) {
+			t.Errorf("input %q: expected %v, got %v", test.input, test.expected, suggestions)
+		}
+	}
+}

@@ -107,6 +107,13 @@ func NewAutocompleteEngine() *AutocompleteEngine {
 			ArgType:     "events",
 		},
 		{
+			Command:     "delta-hint",
+			Aliases:     []string{"delta-hint"},
+			Description: "Tip to install delta for coloured diffs: on|off (saved to config)",
+			TakesArg:    true,
+			ArgType:     "on-off",
+		},
+		{
 			Command:     "logs",
 			Aliases:     []string{"logs", "log", "l"},
 			Description: "Show application logs",
@@ -280,7 +287,7 @@ func (e *AutocompleteEngine) GetCommandAutocomplete(input string, state *model.A
 			case "sort":
 				firstArgSuggestions = e.getSortSuggestions("")
 			case "events":
-				firstArgSuggestions = e.getEventsSuggestions("")
+				firstArgSuggestions = e.getOnOffSuggestions("")
 			}
 			for _, s := range firstArgSuggestions {
 				if strings.EqualFold(s, parts[1]) {
@@ -353,8 +360,8 @@ func (e *AutocompleteEngine) getArgumentSuggestions(command, argPrefix string, s
 		suggestions = e.getThemeSuggestions(argPrefix)
 	case "sort":
 		suggestions = e.getSortSuggestions(argPrefix)
-	case "events":
-		suggestions = e.getEventsSuggestions(argPrefix)
+	case "events", "on-off":
+		suggestions = e.getOnOffSuggestions(argPrefix)
 	case "argocd-context":
 		suggestions = e.getArgocdContextSuggestions(argPrefix, state)
 	}
@@ -557,8 +564,8 @@ func (e *AutocompleteEngine) getSortSuggestions(prefix string) []string {
 	return suggestions
 }
 
-// getEventsSuggestions returns the on/off options for the events command
-func (e *AutocompleteEngine) getEventsSuggestions(prefix string) []string {
+// getOnOffSuggestions returns the on/off options for :events and :delta-hint
+func (e *AutocompleteEngine) getOnOffSuggestions(prefix string) []string {
 	var suggestions []string
 	prefix = strings.ToLower(prefix)
 

@@ -12,7 +12,10 @@ import (
 )
 
 // pagerDoneMsg signals that an external pager has closed
-type pagerDoneMsg struct{ Err error }
+type pagerDoneMsg struct {
+	Err  error
+	Diff bool // the pager showed a diff (drives the delta tip)
+}
 type pauseRenderingMsg struct{}
 type resumeRenderingMsg struct{}
 
@@ -46,6 +49,20 @@ func (m *Model) openTextPager(title, text string) tea.Cmd {
 			return pagerDoneMsg{Err: err}
 		}
 		return pagerDoneMsg{Err: nil}
+	}
+}
+
+// openDiffPager is openTextPager for diffs: its pagerDoneMsg says it was a
+// diff, so the delta tip can follow it.
+func (m *Model) openDiffPager(title, text string) tea.Cmd {
+	pager := m.openTextPager(title, text)
+	return func() tea.Msg {
+		msg := pager()
+		if done, ok := msg.(pagerDoneMsg); ok {
+			done.Diff = true
+			return done
+		}
+		return msg
 	}
 }
 

@@ -1,0 +1,238 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"runtime"
+	"strings"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	cblog "github.com/charmbracelet/log"
+	"github.com/darksworm/argonaut/pkg/config"
+)
+
+const (
+	// deltaHintTimeout is how long the delta tip stays in the status bar.
+	deltaHintTimeout = 20 * time.Second
+	// maxDeltaHintSessions caps how many sessions ever show the delta tip.
+	maxDeltaHintSessions = 3
+)
+
+// Seams for tests: whether delta is installed, and what system this is.
+var (
+	deltaOnPath      = func() bool { return inPath("delta") }
+	detectInstallEnv = func() installEnv {
+		env := installEnv{GOOS: runtime.GOOS, HasBrew: inPath("brew"), HasNix: inPath("nix")}
+		if data, err := os.ReadFile("/etc/os-release"); err == nil {
+			env.OSID, env.OSIDLike = parseOSRelease(string(data))
+		}
+		return env
+	}
+)
+
+// maybeOfferDeltaHint shows the delta tip after a diff closes when the user
+// qualifies (see shouldOfferDeltaHint), and records the session in config.
+func (m *Model) maybeOfferDeltaHint() {
+	cfg := m.config
+	if cfg == nil {
+		cfg = config.GetDefaultConfig()
+	}
+	if !shouldOfferDeltaHint(cfg, deltaOnPath(), m.deltaHintOffered) {
+		return
+	}
+	// Upgrade and what's-new notices own the slot; wait for a later diff.
+	upgradeShowing := m.state.UI.IsVersionOutdated && m.shouldShowUpgradeNotification()
+	whatsNewShowing := m.state.UI.ShowWhatsNew && m.shouldShowWhatsNewNotification()
+	if upgradeShowing || whatsNewShowing {
+		return
+	}
+	installCmd := deltaInstallCommand(detectInstallEnv())
+	if deltaHintText(installCmd, m.deltaHintWidth()) == "" {
+		return // too narrow to show; keep the session for a later diff
+	}
+	m.deltaHintOffered = true
+	m.deltaHint = installCmd
+	m.deltaHintShownAt = time.Now()
+
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) {
+		c.Diff.DeltaHintShown++
+		cfg.Diff.DeltaHintShown = c.Diff.DeltaHintShown
+	})
+	if err != nil {
+		cblog.With("component", "diff").Warn("Could not save delta tip count", "err", err)
+	}
+}
+
+// deltaHintVisible reports whether the delta tip is on screen now.
+func (m *Model) deltaHintVisible() bool {
+	return m.deltaHintOffered && time.Since(m.deltaHintShownAt) < deltaHintTimeout
+}
+
+// deltaHintText returns the longest tip that fits the given free width: with
+// the install command, then two shorter forms, or "" when nothing fits.
+func deltaHintText(installCmd string, width int) string {
+	const optOut = " • :delta-hint off"
+	if installCmd != "" {
+		long := "Tip: coloured side-by-side diffs with delta: " + installCmd + optOut
+		if lipgloss.Width(long) <= width {
+			return long
+		}
+	}
+	for _, tip := range []string{"Tip: install delta for coloured diffs", "Tip: install delta"} {
+		if lipgloss.Width(tip+optOut) <= width {
+			return tip + optOut
+		}
+	}
+	return ""
+}
+
+// shouldOfferDeltaHint reports whether the "install delta" tip may show after
+// a diff closes. Users who chose their own diff tool, already have delta, or
+// turned the tip off never see it; everyone else sees it once per session in
+// at most maxDeltaHintSessions sessions.
+func shouldOfferDeltaHint(cfg *config.ArgonautConfig, deltaInstalled, shownThisSession bool) bool {
+	if deltaInstalled || shownThisSession || !cfg.IsDeltaHintEnabled() {
+		return false
+	}
+	if cfg.GetDiffViewer() != "" || cfg.GetDiffFormatter() != "" {
+		return false
+	}
+	return cfg.Diff.DeltaHintShown < maxDeltaHintSessions
+}
+
+// installEnv describes the system for picking a delta install command.
+type installEnv struct {
+	GOOS     string
+	OSID     string // ID from /etc/os-release
+	OSIDLike string // ID_LIKE from /etc/os-release
+	HasBrew  bool
+	HasNix   bool
+}
+
+// deltaInstallCommand returns the command that installs delta on this system,
+// or "" when it cannot tell (the tip then names delta without a command).
+func deltaInstallCommand(env installEnv) string {
+	if env.GOOS == "darwin" {
+		if env.HasBrew {
+			return "brew install git-delta"
+		}
+		return ""
+	}
+	families := append([]string{env.OSID}, strings.Fields(env.OSIDLike)...)
+	for _, f := range families {
+		switch f {
+		case "debian", "ubuntu":
+			return "sudo apt install git-delta"
+		case "fedora", "rhel":
+			return "sudo dnf install git-delta"
+		case "arch":
+			return "sudo pacman -S git-delta"
+		case "alpine":
+			return "sudo apk add delta"
+		case "nixos":
+			return "nix profile install nixpkgs#delta"
+		}
+	}
+	if env.HasNix {
+		return "nix profile install nixpkgs#delta"
+	}
+	return ""
+}
+
+// parseOSRelease returns the ID and ID_LIKE values of an os-release file.
+func parseOSRelease(content string) (id, idLike string) {
+	for _, line := range strings.Split(content, "\n") {
+		key, value, ok := strings.Cut(strings.TrimSpace(line), "=")
+		if !ok {
+			continue
+		}
+		value = strings.Trim(value, `"'`)
+		switch key {
+		case "ID":
+			id = value
+		case "ID_LIKE":
+			idLike = value
+		}
+	}
+	return id, idLike
+}
+
+// handleDeltaHintCommand applies ":delta-hint on|off" to this session and
+// saves it to config. "on" also resets the session count, so the tip can
+// show again.
+func (m *Model) handleDeltaHintCommand(args string) (tea.Model, tea.Cmd) {
+	arg := strings.ToLower(strings.TrimSpace(args))
+	if arg != "on" && arg != "off" {
+		return m, m.showFooterNotice("Usage: :delta-hint on|off")
+	}
+	on := arg == "on"
+
+	if m.config == nil {
+		m.config = config.GetDefaultConfig()
+	}
+	m.config.Diff.DeltaHint = &on
+	if on {
+		m.config.Diff.DeltaHintShown = 0
+	} else {
+		m.deltaHintShownAt = time.Time{}
+	}
+
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) {
+		c.Diff.DeltaHint = &on
+		c.Diff.DeltaHintShown = m.config.Diff.DeltaHintShown
+	})
+	if err != nil {
+		cblog.With("component", "diff").Warn("Could not save delta_hint", "err", err)
+		if errors.Is(err, config.ErrUnreadableConfig) {
+			return m, m.showFooterNotice(unreadableConfigNotice("delta tip " + arg))
+		}
+		return m, m.showFooterNotice(fmt.Sprintf("Could not save config: set delta_hint = %v in %s", on, config.GetArgonautConfigPath()))
+	}
+	return m, m.showFooterNotice("Delta tip turned " + arg + " (saved to config)")
+}
+
+// maxDiffToolSummaryWidth keeps a long viewer or formatter command on one
+// line of the help screen.
+const maxDiffToolSummaryWidth = 50
+
+// diffToolSummary names the diff tool in use, for the help screen.
+func diffToolSummary(cfg *config.ArgonautConfig, deltaInstalled bool) string {
+	switch {
+	case cfg.GetDiffViewer() != "":
+		return shortenTo("viewer: "+cfg.GetDiffViewer(), maxDiffToolSummaryWidth)
+	case cfg.GetDiffFormatter() != "":
+		return shortenTo("formatter: "+cfg.GetDiffFormatter(), maxDiffToolSummaryWidth)
+	case deltaInstalled:
+		return "delta"
+	default:
+		return "plain (install delta for coloured diffs)"
+	}
+}
+
+// shortenTo cuts s to at most width cells, ending in "…" when cut.
+func shortenTo(s string, width int) string {
+	if lipgloss.Width(s) <= width {
+		return s
+	}
+	runes := []rune(s)
+	for len(runes) > 0 && lipgloss.Width(string(runes))+1 > width {
+		runes = runes[:len(runes)-1]
+	}
+	return string(runes) + "…"
+}
+
+// diffToolSummary names the diff tool this session uses. It is worked out
+// once per session, so the help screen does not search PATH on every frame.
+func (m *Model) diffToolSummary() string {
+	if m.diffToolLabel == "" {
+		cfg := m.config
+		if cfg == nil {
+			cfg = config.GetDefaultConfig()
+		}
+		m.diffToolLabel = diffToolSummary(cfg, deltaOnPath())
+	}
+	return m.diffToolLabel
+}
