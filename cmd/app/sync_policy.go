@@ -8,11 +8,9 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// handleSyncPolicy opens the sync-policy confirmation for the current app or selected apps
-func (m *Model) handleSyncPolicy(which string) (tea.Model, tea.Cmd) {
-	if which != "" && m.state.Navigation.View != model.ViewApps && m.state.Navigation.View != model.ViewTree {
-		return m, nil
-	}
+// handleSyncPolicy opens the sync-policy confirmation for the current app or the selection.
+// An ambiguous or missing target stays closed and shows a footer notice.
+func (m *Model) handleSyncPolicy() (tea.Model, tea.Cmd) {
 	apps, ambiguous := m.appsForSyncPolicy()
 	if ambiguous != "" {
 		status := "Multiple apps named " + ambiguous + " — clear the selection and edit that row"
@@ -21,27 +19,7 @@ func (m *Model) handleSyncPolicy(which string) (tea.Model, tea.Cmd) {
 	if len(apps) == 0 {
 		return m, m.syncPolicyNotice("No application selected")
 	}
-	next, cmd := m.openSyncPolicy(apps)
-	if which == "" {
-		return next, cmd
-	}
-	m = next.(*Model)
-	st := m.state.Modals.SyncPolicy
-	if st == nil {
-		return m, cmd
-	}
-	switch which {
-	case "enabled":
-		st.Enabled, st.EnabledMixed = toggleSyncPolicyFlag(st.Enabled, st.EnabledMixed)
-	case "prune":
-		st.Prune, st.PruneMixed = toggleSyncPolicyFlag(st.Prune, st.PruneMixed)
-	case "selfHeal":
-		st.SelfHeal, st.SelfHealMixed = toggleSyncPolicyFlag(st.SelfHeal, st.SelfHealMixed)
-	default:
-		m.closeSyncPolicyModal()
-		return m, nil
-	}
-	return m, nil
+	return m.openSyncPolicy(apps)
 }
 
 // handleSyncPolicyCommand opens the popup for :syncpolicy [app]
@@ -49,7 +27,7 @@ func (m *Model) handleSyncPolicy(which string) (tea.Model, tea.Cmd) {
 // app. Several matches stay closed and ask for namespace/name or a selection
 func (m *Model) handleSyncPolicyCommand(arg string) (tea.Model, tea.Cmd) {
 	if arg == "" {
-		return m.handleSyncPolicy("")
+		return m.handleSyncPolicy()
 	}
 	matches := m.syncPolicyCommandMatches(arg)
 	switch len(matches) {
@@ -249,7 +227,6 @@ func toggleSyncPolicyFlag(value, mixed bool) (bool, bool) {
 }
 
 // handleConfirmSyncPolicyKeys drives the sync-policy popup
-// a, p and s toggle the three Argo CD controls. h and l move the buttons
 func (m *Model) handleConfirmSyncPolicyKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	st := m.state.Modals.SyncPolicy
 	if st == nil {
@@ -258,10 +235,6 @@ func (m *Model) handleConfirmSyncPolicyKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd)
 	}
 
 	if st.Loading {
-		switch msg.String() {
-		case "q", "esc", "ctrl+c":
-			m.closeSyncPolicyModal()
-		}
 		return m, nil
 	}
 

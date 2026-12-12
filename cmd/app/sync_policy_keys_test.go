@@ -54,29 +54,6 @@ func TestHandleKeyMsg_CtrlSOpensSyncPolicy(t *testing.T) {
 	}
 }
 
-// TestHandleKeyMsg_TreePAndCtrlS verifies p flips prune on the tree's app and
-// Ctrl+S opens the same dialog without flipping a control
-func TestHandleKeyMsg_TreePAndCtrlS(t *testing.T) {
-	m := buildEventsPaneTestModel()
-	m.state.Apps[0].AutoSyncPrune = false
-
-	next, _ := m.handleKeyMsg(testKeyMsg("p"))
-	m = next.(*Model)
-	st := m.state.Modals.SyncPolicy
-	if m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || !st.Prune || len(st.Targets) != 1 || st.Targets[0].AppName != "test-app" {
-		t.Fatalf("tree p = mode %s state %+v", m.state.Mode, st)
-	}
-
-	m = buildEventsPaneTestModel()
-	m.state.Apps[0].AutoSyncPrune = false
-	next, _ = m.handleKeyMsg(testKeyMsg("ctrl+s"))
-	m = next.(*Model)
-	st = m.state.Modals.SyncPolicy
-	if m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || st.Prune {
-		t.Fatalf("tree Ctrl+S should keep prune off, state %+v", st)
-	}
-}
-
 // TestHandleKeyMsg_CtrlDStillDeletes verifies Ctrl+D is still delete after
 // Ctrl+S took the sync-policy shortcut
 func TestHandleKeyMsg_CtrlDStillDeletes(t *testing.T) {

@@ -6,57 +6,19 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestDirectSyncPolicy_OneAppOpensDialog verifies a, p, and h ask before saving
-// The pressed control is already flipped. Nothing is written until y or Enter
-func TestDirectSyncPolicy_OneAppOpensDialog(t *testing.T) {
-	app := model.App{
-		Name:             "web",
-		AutoSyncEnabled:  false,
-		AutoSyncPrune:    true,
-		AutoSyncSelfHeal: false,
-	}
-
-	m := buildSyncTestModel(100, 30)
-	m.state.Apps = []model.App{app}
-	next, cmd := m.handleSyncPolicy("enabled")
-	m = next.(*Model)
-	st := m.state.Modals.SyncPolicy
-	if cmd != nil || m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || !st.Enabled || st.Prune != app.AutoSyncPrune {
-		t.Fatalf("a should confirm auto-sync on, mode %s state %+v", m.state.Mode, st)
-	}
-
-	m = buildSyncTestModel(100, 30)
-	m.state.Apps = []model.App{app}
-	next, cmd = m.handleNormalModeGlobalKeys(testKeyMsg("p"))
-	m = next.(*Model)
-	st = m.state.Modals.SyncPolicy
-	if cmd != nil || st == nil || st.Prune || st.Enabled != app.AutoSyncEnabled {
-		t.Fatalf("p should confirm prune off, state %+v", st)
-	}
-
-	m = buildSyncTestModel(100, 30)
-	m.state.Apps = []model.App{app}
-	next, cmd = m.handleNormalModeGlobalKeys(testKeyMsg("h"))
-	m = next.(*Model)
-	st = m.state.Modals.SyncPolicy
-	if cmd != nil || st == nil || !st.SelfHeal || st.Enabled {
-		t.Fatalf("h should confirm self heal on, state %+v", st)
-	}
-}
-
 // TestDirectSyncPolicy_SeveralAppsOpenDialog verifies a selection of more
-// than one app opens the dialog instead of writing immediately
+// than one app opens one dialog on the current values
 func TestDirectSyncPolicy_SeveralAppsOpenDialog(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	m.state.Apps = []model.App{{Name: "web"}, {Name: "api"}}
 	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
 	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "api")
 
-	next, cmd := m.handleSyncPolicy("prune")
+	next, cmd := m.handleSyncPolicy()
 	m = next.(*Model)
 	st := m.state.Modals.SyncPolicy
-	if cmd != nil || m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || len(st.Targets) != 2 || !st.Prune {
-		t.Fatalf("expected the dialog for two apps with prune on, mode %s state %+v cmd %v", m.state.Mode, st, cmd != nil)
+	if cmd != nil || m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || len(st.Targets) != 2 || st.Prune {
+		t.Fatalf("expected the dialog for two apps with prune off, mode %s state %+v cmd %v", m.state.Mode, st, cmd != nil)
 	}
 }
 
@@ -111,15 +73,13 @@ func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 	if cmd == nil || st == nil || !st.Loading || st.SaveSeq == 0 {
 		t.Fatalf("y should start the save, cmd %v state %+v", cmd != nil, st)
 	}
-	next, cmd = m.handleConfirmSyncPolicyKeys(testKeyMsg("a"))
-	m = next.(*Model)
-	if cmd != nil || m.state.Modals.SyncPolicy == nil || !m.state.Modals.SyncPolicy.Loading {
-		t.Fatal("keys other than esc should be ignored while loading")
-	}
-	next, _ = m.handleConfirmSyncPolicyKeys(testKeyMsg("esc"))
-	m = next.(*Model)
-	if m.state.Mode != model.ModeNormal || m.state.Modals.SyncPolicy != nil {
-		t.Fatal("esc should close the popup while the save is still in flight")
+	for _, key := range []string{"a", "esc", "q", "ctrl+c"} {
+		next, cmd = m.handleConfirmSyncPolicyKeys(testKeyMsg(key))
+		m = next.(*Model)
+		st = m.state.Modals.SyncPolicy
+		if cmd != nil || m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || !st.Loading {
+			t.Fatalf("%s should leave the save in flight, mode %s state %+v", key, m.state.Mode, st)
+		}
 	}
 }
 

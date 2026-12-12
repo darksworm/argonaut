@@ -10,7 +10,6 @@
  │              :context|:contexts|:ctx|:argocd [name]                                            │ 
  │                                                                                                │ 
  │ APPS VIEW     s  sync •  t  terminate •  R  rollback •  r  resources •  d  diff                │ 
- │               a  auto-sync •  p  prune •  h  self heal                                         │ 
  │               K  open in k9s •  Ctrl+S  sync policy •  Ctrl+D  delete                          │ 
  │              :diff [app] • :sync [app] • :syncpolicy [app] • :rollback [app] • :delete [app]   │ 
  │              :refresh [app] • :refresh! [app] (hard) • :terminate                              │ 
@@ -18,7 +17,7 @@
  │              :resources [app] • :up • :all                                                     │ 
  │                                                                                                │ 
  │ TREE VIEW    / filter • n/N next/prev match •  d  diff • K open in k9s                         │ 
- │               Space  select •  s  sync •  a  actions (Rollouts) •  p  prune •  Ctrl+D  delete  │ 
+ │               Space  select •  s  sync •  a  actions (Rollouts) •  Ctrl+D  delete              │ 
  │               e  toggle events •  t  terminate •  u / i  or  ⇧↓ / ⇧↑  scroll events            │ 
  │               Ctrl+S  sync policy                                                              │ 
  │              :refresh|:refresh! • :up                                                          │ 
