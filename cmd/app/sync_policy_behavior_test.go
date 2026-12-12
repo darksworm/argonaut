@@ -73,13 +73,24 @@ func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 	if cmd == nil || st == nil || !st.Loading || st.SaveSeq == 0 {
 		t.Fatalf("y should start the save, cmd %v state %+v", cmd != nil, st)
 	}
-	for _, key := range []string{"a", "esc", "q", "ctrl+c"} {
+	for _, key := range []string{"a", "esc", "q"} {
 		next, cmd = m.handleConfirmSyncPolicyKeys(testKeyMsg(key))
 		m = next.(*Model)
 		st = m.state.Modals.SyncPolicy
 		if cmd != nil || m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || !st.Loading {
 			t.Fatalf("%s should leave the save in flight, mode %s state %+v", key, m.state.Mode, st)
 		}
+	}
+
+	// Ctrl+C is intercepted by handleKeyMsg's global quit route before the
+	// modal dispatch, so it quits even while the save is in flight.
+	_, cmd = m.handleKeyMsg(testKeyMsg("ctrl+c"))
+	if cmd == nil {
+		t.Fatal("ctrl+c should quit through the global route")
+	}
+	msg := cmd()
+	if _, ok := msg.(model.QuitMsg); !ok {
+		t.Fatalf("ctrl+c cmd = %T, want QuitMsg", msg)
 	}
 }
 
