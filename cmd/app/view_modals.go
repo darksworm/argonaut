@@ -1420,7 +1420,7 @@ func (m *Model) helpDiffTool(bullet func() string) string {
 	switch summary := m.diffToolSummary(); summary {
 	case "plain":
 		return bold.Foreground(yellowBright).Render("plain") + " " + bullet() +
-			" install " + linkToDelta(bold.Foreground(cyanBright), "delta") + " for coloured diffs"
+			" install " + linkToDelta(bold.Underline(true).Foreground(cyanBright), "delta") + " for coloured diffs"
 	case "delta":
 		return linkToDelta(bold.Foreground(syncedColor), "delta")
 	default:

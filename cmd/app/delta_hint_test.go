@@ -505,8 +505,8 @@ func TestHelpModal_PlainDiffsNudgeTowardsDeltaAndStandOut(t *testing.T) {
 	if !strings.Contains(out, lipgloss.NewStyle().Bold(true).Foreground(yellowBright).Render("plain")) {
 		t.Error("expected plain in bold yellow")
 	}
-	if !strings.Contains(out, lipgloss.NewStyle().Bold(true).Foreground(cyanBright).Render("delta")) {
-		t.Error("expected delta in bold cyan")
+	if !strings.Contains(out, lipgloss.NewStyle().Bold(true).Underline(true).Foreground(cyanBright).Hyperlink(deltaInstallURL).Render("delta")) {
+		t.Error("expected delta in bold underlined cyan, linked to its install page")
 	}
 }
 
