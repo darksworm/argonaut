@@ -132,6 +132,12 @@ type Model struct {
 	program *tea.Program
 	inPager bool
 
+	// Delta install tip shown in the status bar after a diff (see delta_hint.go)
+	deltaHint        string
+	deltaHintShownAt time.Time
+	deltaHintOffered bool
+	diffToolLabel    string // help-screen diff tool name, cached per help opening
+
 	// Tree view component
 	treeView *treeview.TreeView
 
@@ -389,7 +395,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.Mode == model.ModeDiff && m.state.Diff != nil && len(m.state.Diff.Content) > 0 && !m.state.Diff.Loading {
 			title := m.state.Diff.Title
 			body := strings.Join(m.state.Diff.Content, "\n")
-			return m, m.openTextPager(title, body)
+			return m, m.openDiffPager(title, body)
 		}
 
 		return m, nil
@@ -840,7 +846,13 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.state.Diff != nil {
 			m.state.Diff.Loading = false
 		}
+		if msg.Diff {
+			return m, m.maybeOfferDeltaHint()
+		}
 		return m, nil
+
+	case deltaHintExpiredMsg:
+		return m, nil // redraw without the expired tip
 
 	case k9sDoneMsg:
 		// k9s exited - restore normal mode

@@ -26,6 +26,10 @@ func (m *Model) renderFullScreenView(header, content, status string, contentBord
 }
 
 func TestGolden_HelpModal(t *testing.T) {
+	origOnPath := deltaOnPath
+	t.Cleanup(func() { deltaOnPath = origOnPath })
+	deltaOnPath = func() bool { return false }
+
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeHelp
 	out := stripANSI(m.renderHelpModal())

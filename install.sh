@@ -91,3 +91,9 @@ else
 fi
 
 echo "Installed $BIN to $INSTALL_DIR"
+
+if ! command -v delta >/dev/null 2>&1; then
+  echo
+  echo "Recommended: install delta for coloured side-by-side diffs:"
+  echo "  https://dandavison.github.io/delta/installation.html"
+fi

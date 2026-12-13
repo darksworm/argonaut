@@ -2,6 +2,7 @@ package config
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -52,6 +53,20 @@ type K9sConfig struct {
 type DiffConfig struct {
 	Viewer    string `toml:"viewer,omitempty"`    // External diff viewer command (e.g., "code --diff {left} {right}")
 	Formatter string `toml:"formatter,omitempty"` // Diff formatter command (e.g., "delta")
+	// DeltaHint controls the status-bar tip that suggests installing delta.
+	// Pointer so the zero value is "unset" (tip on) rather than "disabled".
+	DeltaHint *bool `toml:"delta_hint,omitempty"`
+	// DeltaHintShown counts the sessions in which the delta tip has shown.
+	DeltaHintShown int `toml:"delta_hint_shown,omitempty"`
+}
+
+// IsDeltaHintEnabled reports whether the delta install tip may show.
+// Defaults to true when the config key is omitted.
+func (c *ArgonautConfig) IsDeltaHintEnabled() bool {
+	if c == nil || c.Diff.DeltaHint == nil {
+		return true
+	}
+	return *c.Diff.DeltaHint
 }
 
 // PortForwardConfig holds settings for kubectl port-forward mode
@@ -418,4 +433,21 @@ func (c *ArgonautConfig) GetRequestTimeout() time.Duration {
 	}
 
 	return duration
+}
+
+// ErrUnreadableConfig marks an UpdateArgonautConfig failure to read or parse
+// the existing config file (as opposed to a failure to write it).
+var ErrUnreadableConfig = errors.New("could not read config")
+
+// UpdateArgonautConfig loads the config file, applies mutate and saves it.
+// When the file exists but cannot be read or parsed, it returns an
+// ErrUnreadableConfig error and does not save, so a typo never replaces the
+// user's file with defaults.
+func UpdateArgonautConfig(mutate func(*ArgonautConfig)) error {
+	cfg, err := LoadArgonautConfig()
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrUnreadableConfig, err)
+	}
+	mutate(cfg)
+	return SaveArgonautConfig(cfg)
 }

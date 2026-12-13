@@ -259,3 +259,19 @@ func TestContextSwitchSameContextNoOp(t *testing.T) {
 		t.Errorf("expected StatusChangeMsg, got %T", msg)
 	}
 }
+
+// The delta tip shows once per application session; a context switch is not
+// a new session.
+func TestContextSwitch_KeepsTheDeltaTipSessionFlag(t *testing.T) {
+	m := NewModel(nil)
+	m.deltaHintOffered = true
+
+	result, _ := m.handleContextSwitchResult(model.ContextSwitchResultMsg{
+		Server:      &model.Server{BaseURL: "https://new.example.com"},
+		ContextName: "new-context",
+	})
+
+	if !result.(*Model).deltaHintOffered {
+		t.Error("deltaHintOffered not carried across the context switch")
+	}
+}

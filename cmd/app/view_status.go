@@ -12,56 +12,8 @@ import (
 
 // renderStatusLine - 1:1 mapping from MainLayout status Box
 func (m *Model) renderStatusLine() string {
-	visibleItems := m.getVisibleItems()
-
-	// Left side: view and filter info (matches MainLayout left Box)
-	leftText := fmt.Sprintf("<%s>", m.state.Navigation.View)
-	// Show ApplicationSet scope in the breadcrumb when filtering apps by ApplicationSet
-	if m.state.Navigation.View == model.ViewApps && len(m.state.Selections.ScopeApplicationSets) > 0 {
-		// Get ApplicationSet names sorted for deterministic display
-		appsetNames := make([]string, 0, len(m.state.Selections.ScopeApplicationSets))
-		for name := range m.state.Selections.ScopeApplicationSets {
-			appsetNames = append(appsetNames, name)
-		}
-		sort.Strings(appsetNames)
-		appsetName := appsetNames[0] // Use first name alphabetically
-		if m.state.UI.ActiveFilter != "" {
-			leftText = fmt.Sprintf("<apps in %s:%s>", appsetName, m.state.UI.ActiveFilter)
-		} else {
-			leftText = fmt.Sprintf("<apps in %s>", appsetName)
-		}
-	} else if m.state.UI.ActiveFilter != "" && m.state.Navigation.View == model.ViewApps {
-		leftText = fmt.Sprintf("<%s:%s>", m.state.Navigation.View, m.state.UI.ActiveFilter)
-	}
-	// Show tree filter info if active
-	if m.state.Navigation.View == model.ViewTree && m.treeView != nil && m.treeView.GetFilter() != "" {
-		matchCount := m.treeView.MatchCount()
-		currentMatch := m.treeView.CurrentMatchIndex()
-		if matchCount > 0 {
-			leftText = fmt.Sprintf("<%s> [%d/%d matches]", m.state.Navigation.View, currentMatch, matchCount)
-		} else {
-			leftText = fmt.Sprintf("<%s> [no matches]", m.state.Navigation.View)
-		}
-	}
-
-	// Right side: status and position (matches MainLayout right Box)
-	// For tree view, use treeView counts; otherwise use list counts.
-	position := ""
-	if m.state.Mode == model.ModeRollback && m.state.Rollback != nil {
-		position = fmt.Sprintf("%d/%d", min(m.state.Rollback.SelectedIdx+1, len(m.state.Rollback.Rows)), len(m.state.Rollback.Rows))
-	} else if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
-		total := m.treeView.VisibleCount()
-		if total > 0 {
-			position = fmt.Sprintf("%d/%d", m.treeView.SelectedIndex()+1, total)
-		}
-	} else {
-		// Keep old behavior for list views: show 0/0 when empty
-		if len(visibleItems) > 0 {
-			position = fmt.Sprintf("%d/%d", m.state.Navigation.SelectedIdx+1, len(visibleItems))
-		} else {
-			position = "0/0"
-		}
-	}
+	leftText := m.statusLeftText()
+	position := m.statusPosition()
 
 	// Build the right side text with upgrade notification or what's new notification
 	var rightText string
@@ -71,11 +23,7 @@ func (m *Model) renderStatusLine() string {
 		available := max(0, m.state.Terminal.Cols-2)
 
 		// Progressive text shortening based on available space
-		upgradeFG := ensureContrastingForeground(mutedBG, whiteBright)
-		upgradeCmd := lipgloss.NewStyle().
-			Background(mutedBG).
-			Foreground(upgradeFG).
-			Render(":upgrade")
+		upgradeCmd := commandChip(":upgrade")
 
 		// Calculate base width (left text + ready + position + spacing)
 		baseWidth := lipgloss.Width(leftText) + len("Ready") + 10 // rough estimate for spacing
@@ -100,11 +48,7 @@ func (m *Model) renderStatusLine() string {
 		available := max(0, m.state.Terminal.Cols-2)
 
 		// Progressive text shortening based on available space
-		changelogFG := ensureContrastingForeground(mutedBG, whiteBright)
-		changelogCmd := lipgloss.NewStyle().
-			Background(mutedBG).
-			Foreground(changelogFG).
-			Render(":changelog")
+		changelogCmd := commandChip(":changelog")
 
 		// Calculate base width (left text + ready + position + spacing)
 		baseWidth := lipgloss.Width(leftText) + len("Ready") + 10 // rough estimate for spacing
@@ -122,6 +66,10 @@ func (m *Model) renderStatusLine() string {
 			rightText = fmt.Sprintf("%s • ", changelogCmd)
 		}
 		// If even that doesn't fit, rightText stays empty (removes notification entirely)
+	} else if m.deltaHintVisible() {
+		if tip := deltaHintText(m.deltaHint, m.deltaHintWidth()); tip != "" {
+			rightText = styleDeltaHint(tip, m.deltaHint) + " • "
+		}
 	}
 
 	// Always show Ready, ignore status messages
@@ -166,6 +114,86 @@ func (m *Model) renderStatusLine() string {
 	}
 
 	return m.renderStatusBarLine(leftText, rightText+statusText)
+}
+
+// statusLeftText is the left side of the status line: view and filter info.
+func (m *Model) statusLeftText() string {
+	leftText := fmt.Sprintf("<%s>", m.state.Navigation.View)
+	// Show ApplicationSet scope in the breadcrumb when filtering apps by ApplicationSet
+	if m.state.Navigation.View == model.ViewApps && len(m.state.Selections.ScopeApplicationSets) > 0 {
+		// Get ApplicationSet names sorted for deterministic display
+		appsetNames := make([]string, 0, len(m.state.Selections.ScopeApplicationSets))
+		for name := range m.state.Selections.ScopeApplicationSets {
+			appsetNames = append(appsetNames, name)
+		}
+		sort.Strings(appsetNames)
+		appsetName := appsetNames[0] // Use first name alphabetically
+		if m.state.UI.ActiveFilter != "" {
+			leftText = fmt.Sprintf("<apps in %s:%s>", appsetName, m.state.UI.ActiveFilter)
+		} else {
+			leftText = fmt.Sprintf("<apps in %s>", appsetName)
+		}
+	} else if m.state.UI.ActiveFilter != "" && m.state.Navigation.View == model.ViewApps {
+		leftText = fmt.Sprintf("<%s:%s>", m.state.Navigation.View, m.state.UI.ActiveFilter)
+	}
+	// Show tree filter info if active
+	if m.state.Navigation.View == model.ViewTree && m.treeView != nil && m.treeView.GetFilter() != "" {
+		matchCount := m.treeView.MatchCount()
+		currentMatch := m.treeView.CurrentMatchIndex()
+		if matchCount > 0 {
+			leftText = fmt.Sprintf("<%s> [%d/%d matches]", m.state.Navigation.View, currentMatch, matchCount)
+		} else {
+			leftText = fmt.Sprintf("<%s> [no matches]", m.state.Navigation.View)
+		}
+	}
+	return leftText
+}
+
+// statusPosition is the cursor position shown on the right of the status line.
+func (m *Model) statusPosition() string {
+	// For tree view, use treeView counts; otherwise use list counts.
+	position := ""
+	if m.state.Mode == model.ModeRollback && m.state.Rollback != nil {
+		position = fmt.Sprintf("%d/%d", min(m.state.Rollback.SelectedIdx+1, len(m.state.Rollback.Rows)), len(m.state.Rollback.Rows))
+	} else if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
+		total := m.treeView.VisibleCount()
+		if total > 0 {
+			position = fmt.Sprintf("%d/%d", m.treeView.SelectedIndex()+1, total)
+		}
+	} else {
+		// Keep old behavior for list views: show 0/0 when empty
+		visibleItems := m.getVisibleItems()
+		if len(visibleItems) > 0 {
+			position = fmt.Sprintf("%d/%d", m.state.Navigation.SelectedIdx+1, len(visibleItems))
+		} else {
+			position = "0/0"
+		}
+	}
+	return position
+}
+
+// deltaHintWidth is the room the status line leaves for the delta tip.
+func (m *Model) deltaHintWidth() int {
+	available := max(0, m.state.Terminal.Cols-2)
+	baseWidth := lipgloss.Width(m.statusLeftText()) + len("Ready") + 10
+	if position := m.statusPosition(); position != "" {
+		baseWidth += len(position) + 3
+	}
+	// A footer notice sits beside "Ready" and must stay visible. ("Copied!"
+	// fits in the estimate's spare room.)
+	if m.state.UI.FooterNotice != "" {
+		baseWidth += lipgloss.Width(m.state.UI.FooterNotice + " • ")
+	}
+	return available - baseWidth - lipgloss.Width(" • ")
+}
+
+// commandChip renders a command or key the user can type, highlighted on the
+// muted background (":upgrade", ":changelog", the delta install command).
+func commandChip(text string) string {
+	return lipgloss.NewStyle().
+		Background(mutedBG).
+		Foreground(ensureContrastingForeground(mutedBG, whiteBright)).
+		Render(text)
 }
 
 // renderStatusBarLine lays out the status line's two sides with

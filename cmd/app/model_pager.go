@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -12,7 +13,10 @@ import (
 )
 
 // pagerDoneMsg signals that an external pager has closed
-type pagerDoneMsg struct{ Err error }
+type pagerDoneMsg struct {
+	Err  error
+	Diff bool // the pager showed a diff (drives the delta tip)
+}
 type pauseRenderingMsg struct{}
 type resumeRenderingMsg struct{}
 
@@ -46,6 +50,20 @@ func (m *Model) openTextPager(title, text string) tea.Cmd {
 			return pagerDoneMsg{Err: err}
 		}
 		return pagerDoneMsg{Err: nil}
+	}
+}
+
+// openDiffPager is openTextPager for diffs: its pagerDoneMsg says it was a
+// diff, so the delta tip can follow it.
+func (m *Model) openDiffPager(title, text string) tea.Cmd {
+	pager := m.openTextPager(title, text)
+	return func() tea.Msg {
+		msg := pager()
+		if done, ok := msg.(pagerDoneMsg); ok {
+			done.Diff = true
+			return done
+		}
+		return msg
 	}
 }
 
@@ -88,12 +106,10 @@ func (m *Model) runDiffFormatterWithTitle(diffText string, resourceName string) 
 	}
 
 	usingDelta := false
-	if cmdStr == "" && inPath("delta") {
-		usingDelta = true
-		if cols > 0 {
-			cmdStr = fmt.Sprintf("delta --side-by-side --line-numbers --navigate --paging=never --width=%d", cols)
-		} else {
-			cmdStr = "delta --side-by-side --line-numbers --navigate --paging=never"
+	if cmdStr == "" {
+		if path, ok := findDelta(); ok {
+			usingDelta = true
+			cmdStr = defaultDeltaCommand(path, cols)
 		}
 	}
 
@@ -150,6 +166,30 @@ func rewriteDeltaHeader(output, resourceName string) string {
 	}
 
 	return strings.Join(lines, "\n")
+}
+
+// findDelta returns the absolute path of the delta on PATH. The formatter
+// runs that path, because the login shell it runs in (sh -lc) may reset PATH
+// (Debian's /etc/profile does) and drop the directory delta was found in.
+func findDelta() (string, bool) {
+	path, err := exec.LookPath("delta")
+	if err != nil {
+		return "", false
+	}
+	if abs, err := filepath.Abs(path); err == nil {
+		path = abs
+	}
+	return path, true
+}
+
+// defaultDeltaCommand is the formatter command used when delta is found and
+// no formatter is configured. cols 0 leaves the width to delta.
+func defaultDeltaCommand(deltaPath string, cols int) string {
+	cmd := shellEscape(deltaPath) + " --side-by-side --line-numbers --navigate --paging=never"
+	if cols > 0 {
+		cmd += fmt.Sprintf(" --width=%d", cols)
+	}
+	return cmd
 }
 
 func inPath(name string) bool {

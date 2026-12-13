@@ -246,6 +246,7 @@ func (m *Model) handleEnterCommandMode() (tea.Model, tea.Cmd) {
 // handleShowHelp shows the help modal
 func (m *Model) handleShowHelp() (tea.Model, tea.Cmd) {
 	m.state.Mode = model.ModeHelp
+	m.diffToolLabel = "" // look up the diff tool again for this opening
 	return m, nil
 }
 

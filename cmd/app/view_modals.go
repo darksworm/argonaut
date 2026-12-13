@@ -45,6 +45,8 @@ func (m *Model) renderHelpModal() string {
 	// COMMANDS
 	commands := strings.Join([]string{
 		mono(":events"), " on|off [always] ", bullet(), " ", mono(":q"), " (to exit, google how to exit vim)",
+		"\n",
+		"diffs: ", m.helpDiffTool(bullet), " ", bullet(), " ", mono(":delta-hint"), " on|off",
 	}, "")
 
 	// APPS VIEW - hotkeys and commands specific to apps view
@@ -1485,4 +1487,19 @@ func (m *Model) renderThemeSelectionModal() string {
 		AlignHorizontal(lipgloss.Left)
 
 	return modalStyle.Render(content)
+}
+
+// helpDiffTool names the diff tool for the help screen. Plain diffs stand
+// out in yellow with a nudge towards delta; delta in use shows green.
+func (m *Model) helpDiffTool(bullet func() string) string {
+	bold := lipgloss.NewStyle().Bold(true)
+	switch summary := m.diffToolSummary(); summary {
+	case "plain":
+		return bold.Foreground(yellowBright).Render("plain") + " " + bullet() +
+			" install " + linkToDelta(bold.Underline(true).Foreground(cyanBright), "delta") + " for coloured diffs"
+	case "delta":
+		return linkToDelta(bold.Foreground(syncedColor), "delta")
+	default:
+		return summary
+	}
 }

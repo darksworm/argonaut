@@ -46,8 +46,11 @@
           checkFlags = [
             "-skip=TestLoadPool|TestNewHTTP"
           ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          # delta formats diffs. --suffix keeps a delta the user installed first on PATH.
           postInstall = ''
             mv $out/bin/app $out/bin/argonaut
+            wrapProgram $out/bin/argonaut --suffix PATH : ${pkgs.lib.makeBinPath [ pkgs.delta ]}
           '';
         };
 

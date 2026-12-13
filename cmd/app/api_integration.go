@@ -570,7 +570,7 @@ func (m *Model) startDiffSession(appName string, appNamespace *string) tea.Cmd {
 			formatted = formattedOut
 		}
 		title := fmt.Sprintf("%s - Live vs Desired", appName)
-		return m.openTextPager(title, formatted)()
+		return m.openDiffPager(title, formatted)()
 	}
 }
 
@@ -650,7 +650,7 @@ func (m *Model) startResourceDiffSession(res ResourceIdentifier) tea.Cmd {
 			formatted = formattedOut
 		}
 		title := fmt.Sprintf("%s - Live vs Desired", resourceTitle)
-		return m.openTextPager(title, formatted)()
+		return m.openDiffPager(title, formatted)()
 	}
 }
 
@@ -1338,7 +1338,7 @@ func (m *Model) startRollbackDiffSession(appName string, appNamespace *string, r
 			formatted = formattedOut
 		}
 		removeTempFiles()
-		return m.openTextPager(title, formatted)()
+		return m.openDiffPager(title, formatted)()
 	}
 }
 

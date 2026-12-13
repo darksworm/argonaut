@@ -29,6 +29,11 @@ func clipAnsiToWidth(s string, width int) string {
 	if strings.Contains(out, "\x1b[") && !strings.HasSuffix(out, "\x1b[0m") && !strings.HasSuffix(out, "\x1b[m") {
 		out += "\x1b[m"
 	}
+	// Likewise close a hyperlink (OSC 8) the clip cut through, or the rest
+	// of the screen becomes part of the link.
+	if i := strings.LastIndex(out, "\x1b]8;"); i >= 0 && !isHyperlinkClose(out[i:]) {
+		out += "\x1b]8;;\x1b\\"
+	}
 	return out
 }
 
@@ -94,4 +99,10 @@ func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidt
 	}
 
 	return nameWidth, syncWidth, healthWidth, syncPolicyWidth
+}
+
+// isHyperlinkClose reports whether s starts with an OSC 8 sequence that has
+// no URL, which ends a hyperlink.
+func isHyperlinkClose(s string) bool {
+	return strings.HasPrefix(s, "\x1b]8;;\x1b\\") || strings.HasPrefix(s, "\x1b]8;;\x07")
 }
