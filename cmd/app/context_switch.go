@@ -93,5 +93,6 @@ func (m *Model) handleContextSwitchResult(msg model.ContextSwitchResultMsg) (tea
 		newM.spinner.Tick,
 		func() tea.Msg { return model.SetInitialLoadingMsg{Loading: true} },
 		newM.validateAuthentication(),
+		newM.fetchAPIVersion(),
 	)
 }

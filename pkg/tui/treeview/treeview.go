@@ -585,10 +585,7 @@ func (v *TreeView) Render() string {
 
 		prefixStyled := lipgloss.NewStyle().Foreground(v.palette.Text).Render(prefix + disc)
 		label := v.renderLabel(n)
-		line := prefixStyled + label
-		if seg := v.compactSyncSummary(n, nil); seg != "" {
-			line += " " + seg
-		}
+		line := v.appendSyncSummary(prefixStyled+label, " ", n, nil)
 		if len(n.children) > 0 && !v.expanded[n.uid] {
 			hidden := countDescendants(n)
 			if hidden > 0 {
@@ -613,10 +610,7 @@ func (v *TreeView) Render() string {
 			ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(flashBG).Render("[" + name + "]")
 			st := v.renderStatusPartNeutralBG(n, flashBG)
 			sp := bgStyle.Render(" ")
-			line = ps + ks + sp + ns + sp + st
-			if seg := v.compactSyncSummary(n, flashBG); seg != "" {
-				line += sp + seg
-			}
+			line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, flashBG)
 			line = padRightWithBG(line, v.innerWidth(), flashBG)
 		} else if v.desaturateMode {
 			// In desaturate mode: only highlight selected items, with scoped highlighting
@@ -642,10 +636,7 @@ func (v *TreeView) Render() string {
 				ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(rowBG).Render("[" + name + "]")
 				st := v.renderStatusPartNeutralBG(n, rowBG)
 				sp := bgStyle.Render(" ")
-				line = ps + ks + sp + ns + sp + st
-				if seg := v.compactSyncSummary(n, rowBG); seg != "" {
-					line += sp + seg
-				}
+				line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, rowBG)
 				// NO padRightWithBG - don't extend highlight to full width
 			}
 			// else: cursor-only or regular line - keep default rendering (no special background)
@@ -678,10 +669,7 @@ func (v *TreeView) Render() string {
 				// the row is hovered/selected.
 				st := v.renderStatusPartNeutralBG(n, rowBG)
 				sp := bgStyle.Render(" ")
-				line = ps + ks + sp + ns + sp + st
-				if seg := v.compactSyncSummary(n, rowBG); seg != "" {
-					line += sp + seg
-				}
+				line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, rowBG)
 				line = padRightWithBG(line, v.innerWidth(), rowBG)
 			} else if isMatch {
 				// Non-selected, non-cursor match: highlight with warning background
@@ -696,10 +684,7 @@ func (v *TreeView) Render() string {
 				ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(matchBG).Render("[" + name + "]")
 				st := v.renderStatusPartNeutralBG(n, matchBG)
 				sp := bgStyle.Render(" ")
-				line = ps + ks + sp + ns + sp + st
-				if seg := v.compactSyncSummary(n, matchBG); seg != "" {
-					line += sp + seg
-				}
+				line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, matchBG)
 				line = padRightWithBG(line, v.innerWidth(), matchBG)
 			}
 		}
@@ -887,6 +872,14 @@ func (v *TreeView) phaseGlyph(phase string) (string, color.Color) {
 	default: // Succeeded
 		return "✔", v.palette.Success
 	}
+}
+
+// appendSyncSummary adds the last-operation summary to an application root row.
+func (v *TreeView) appendSyncSummary(line, sep string, n *treeNode, bg color.Color) string {
+	if seg := v.compactSyncSummary(n, bg); seg != "" {
+		line += sep + seg
+	}
+	return line
 }
 
 // compactSyncSummary is the root row's inline last-operation segment:

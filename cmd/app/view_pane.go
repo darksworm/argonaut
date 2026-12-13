@@ -396,6 +396,12 @@ func (m *Model) renderSidePane(l paneLayout) string {
 	default:
 		body = append(body, renderEventCards(st.Items, l.paneBodyWidth, m.now(), m.currentUsername)...)
 	}
+	if appLevel {
+		if lines := renderAppSyncPolicyLines(m.findAppByNameAndNamespace(st.Target.AppName, st.Target.AppNamespace), l.paneBodyWidth); len(lines) > 0 {
+			body = append(body, "", dim.Render("SYNC POLICY"))
+			body = append(body, lines...)
+		}
+	}
 
 	frameStatus := ""
 	if interval := m.config.GetEventsRefreshInterval(); interval > 0 {

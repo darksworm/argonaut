@@ -68,6 +68,7 @@ vhs occasionally fails with `recording failed` right after a previous run
 | `diff.tape` | `diff_raw.png` — delta diff pager |
 | `rollback.tape` | `rollback_raw.png` — revision picker |
 | `delete_apps.tape` | `delete_apps_raw.png` — multi-app delete confirmation |
+| `syncpolicy_apps.tape` | `syncpolicy_apps_raw.png` — multi-app syncpolicy confirmation |
 | `resource_actions.tape` | `resource_actions_raw.png` — actions modal on a Rollout |
 | `help.tape` | `help_raw.png` — the `:help` modal |
 | `demo.tape` | `argonaut_demo.gif` — full feature tour (compress below, 256 colors) |
