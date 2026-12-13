@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -91,5 +92,27 @@ func TestTruncateString_Basic(t *testing.T) {
 	}
 	if got := truncateString("abc", 4); got != "abc" {
 		t.Fatalf("truncateString no-op = %q, want %q", got, "abc")
+	}
+}
+
+func TestClipAnsiToWidth_ClosesAHyperlinkItCutsThrough(t *testing.T) {
+	link := "\x1b]8;;https://example.com\x1b\\clickable text\x1b]8;;\x1b\\"
+
+	got := clipAnsiToWidth("see "+link, 8)
+
+	if !strings.HasSuffix(got, "\x1b]8;;\x1b\\") {
+		t.Errorf("expected the cut link closed, got %q", got)
+	}
+}
+
+func TestStripANSI_RemovesHyperlinks(t *testing.T) {
+	for _, in := range []string{
+		"install \x1b]8;;https://example.com\x07delta\x1b]8;;\x07 now",
+		"install \x1b]8;;https://example.com\x1b\\delta\x1b]8;;\x1b\\ now",
+		"install \x1b]8;id=1;https://example.com\x07\x1b[1mdelta\x1b[m\x1b]8;;\x07 now",
+	} {
+		if got := stripANSI(in); got != "install delta now" {
+			t.Errorf("stripANSI(%q) = %q, want %q", in, got, "install delta now")
+		}
 	}
 }

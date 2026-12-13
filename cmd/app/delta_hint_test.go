@@ -524,3 +524,30 @@ func TestHelpModal_DeltaInUseShowsGreen(t *testing.T) {
 		t.Error("expected no install nudge when delta is in use")
 	}
 }
+
+const deltaURL = "https://dandavison.github.io/delta/installation.html"
+
+func TestDeltaHint_LinksDeltaToItsInstallPage(t *testing.T) {
+	for _, cols := range []int{200, 90, 80} {
+		m := buildDeltaHintTestModel(t, cols)
+		m.Update(pagerDoneMsg{Diff: true})
+
+		line := m.renderStatusLine()
+
+		if !strings.Contains(line, "\x1b]8;;"+deltaURL) {
+			t.Errorf("%d cols: expected an OSC 8 link to %s, got %q", cols, deltaURL, line)
+		}
+		if !strings.Contains(stripANSI(line), "delta") {
+			t.Errorf("%d cols: expected the tip text kept, got %q", cols, stripANSI(line))
+		}
+	}
+}
+
+func TestHelpModal_LinksDeltaToItsInstallPage(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 100)
+	m.handleShowHelp()
+
+	if out := m.renderHelpModal(); !strings.Contains(out, "\x1b]8;;"+deltaURL) {
+		t.Error("expected the help line to link delta to its install page")
+	}
+}

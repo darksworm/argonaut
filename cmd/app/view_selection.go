@@ -8,7 +8,9 @@ import (
 )
 
 // ANSI escape sequence pattern
-var ansiPattern = regexp.MustCompile(`\x1b\[[0-9;]*[a-zA-Z]`)
+// ansiPattern matches CSI sequences (colours, cursor moves) and OSC
+// sequences such as hyperlinks, which end in BEL or ESC \.
+var ansiPattern = regexp.MustCompile(`\x1b\[[0-9;]*[a-zA-Z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)`)
 
 // stripANSI removes all ANSI escape sequences from a string.
 func stripANSI(s string) string {

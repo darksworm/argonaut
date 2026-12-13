@@ -101,6 +101,16 @@ func deltaHintText(installCmd string, width int) string {
 	return ""
 }
 
+// deltaInstallURL is delta's installation page; "delta" links to it in the
+// tip and the help screen.
+const deltaInstallURL = "https://dandavison.github.io/delta/installation.html"
+
+// linkToDelta renders text in style as a terminal hyperlink (OSC 8) to
+// deltaInstallURL. Terminals without hyperlink support show plain text.
+func linkToDelta(style lipgloss.Style, text string) string {
+	return style.Hyperlink(deltaInstallURL).Render(text)
+}
+
 // styleDeltaHint colours a tip from deltaHintText so it stands out: a bold
 // "Tip:" label, bright text, the install command as a command chip and the
 // off switch in the command colour.
@@ -111,8 +121,15 @@ func styleDeltaHint(tip, installCmd string) string {
 	if installCmd != "" && strings.HasSuffix(message, installCmd) {
 		message, command = strings.TrimSuffix(message, installCmd), commandChip(installCmd)
 	}
+	text := lipgloss.NewStyle().Foreground(whiteBright)
+	before, after, found := strings.Cut(message, "delta")
+	if found {
+		message = text.Render(before) + linkToDelta(text.Underline(true), "delta") + text.Render(after)
+	} else {
+		message = text.Render(message)
+	}
 	return lipgloss.NewStyle().Bold(true).Foreground(yellowBright).Render(label) +
-		lipgloss.NewStyle().Foreground(whiteBright).Render(message) + command +
+		message + command +
 		" • " + lipgloss.NewStyle().Foreground(cyanBright).Render(optOut)
 }
 
