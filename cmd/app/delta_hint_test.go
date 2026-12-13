@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/darksworm/argonaut/pkg/config"
 	"github.com/darksworm/argonaut/pkg/model"
@@ -280,7 +281,7 @@ func TestDiffToolSummary(t *testing.T) {
 		deltaInstalled bool
 		want           string
 	}{
-		{"plain diffs", config.DiffConfig{}, false, "plain (install delta for coloured diffs)"},
+		{"plain diffs", config.DiffConfig{}, false, "plain"},
 		{"delta found on PATH", config.DiffConfig{}, true, "delta"},
 		{"formatter configured", config.DiffConfig{Formatter: "diff-so-fancy"}, true, "formatter: diff-so-fancy"},
 		{"viewer wins over formatter", config.DiffConfig{Viewer: "meld {left} {right}", Formatter: "cat"}, false, "viewer: meld {left} {right}"},
@@ -459,5 +460,67 @@ func TestHelpModal_NamesDeltaInstalledSinceHelpWasLastOpened(t *testing.T) {
 
 	if out := stripANSI(m.renderHelpModal()); !strings.Contains(out, "diffs: delta") {
 		t.Errorf("expected help to name delta after it was installed, got:\n%s", out)
+	}
+}
+
+func TestDeltaHint_SchedulesItsOwnRedrawWhenItExpires(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 200)
+	origTick := deltaHintTick
+	t.Cleanup(func() { deltaHintTick = origTick })
+	deltaHintTick = func() tea.Cmd { return func() tea.Msg { return deltaHintExpiredMsg{} } }
+
+	_, cmd := m.Update(pagerDoneMsg{Diff: true})
+
+	if cmd == nil {
+		t.Fatal("expected a command that redraws the status bar when the tip expires")
+	}
+	if _, ok := cmd().(deltaHintExpiredMsg); !ok {
+		t.Errorf("expected deltaHintExpiredMsg from the command")
+	}
+}
+
+func TestDeltaHint_StandsOutInTheStatusBar(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 200)
+	m.Update(pagerDoneMsg{Diff: true})
+
+	line := m.renderStatusLine()
+
+	if !strings.Contains(line, commandChip("sudo apt install git-delta")) {
+		t.Errorf("expected the install command as a command chip (like :upgrade), got %q", line)
+	}
+	if !strings.Contains(line, lipgloss.NewStyle().Bold(true).Foreground(yellowBright).Render("Tip:")) {
+		t.Errorf("expected a bold yellow Tip: label, got %q", line)
+	}
+}
+
+func TestHelpModal_PlainDiffsNudgeTowardsDeltaAndStandOut(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 100)
+	m.handleShowHelp()
+
+	out := m.renderHelpModal()
+
+	if plain := stripANSI(out); !strings.Contains(plain, "diffs: plain • install delta for coloured diffs • :delta-hint on|off") {
+		t.Errorf("expected the diffs line with an install nudge, got:\n%s", plain)
+	}
+	if !strings.Contains(out, lipgloss.NewStyle().Bold(true).Foreground(yellowBright).Render("plain")) {
+		t.Error("expected plain in bold yellow")
+	}
+	if !strings.Contains(out, lipgloss.NewStyle().Bold(true).Foreground(cyanBright).Render("delta")) {
+		t.Error("expected delta in bold cyan")
+	}
+}
+
+func TestHelpModal_DeltaInUseShowsGreen(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 100)
+	deltaOnPath = func() bool { return true }
+	m.handleShowHelp()
+
+	out := m.renderHelpModal()
+
+	if !strings.Contains(out, lipgloss.NewStyle().Bold(true).Foreground(syncedColor).Render("delta")) {
+		t.Error("expected delta in bold green when it formats diffs")
+	}
+	if strings.Contains(stripANSI(out), "install delta") {
+		t.Error("expected no install nudge when delta is in use")
 	}
 }

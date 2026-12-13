@@ -23,11 +23,7 @@ func (m *Model) renderStatusLine() string {
 		available := max(0, m.state.Terminal.Cols-2)
 
 		// Progressive text shortening based on available space
-		upgradeFG := ensureContrastingForeground(mutedBG, whiteBright)
-		upgradeCmd := lipgloss.NewStyle().
-			Background(mutedBG).
-			Foreground(upgradeFG).
-			Render(":upgrade")
+		upgradeCmd := commandChip(":upgrade")
 
 		// Calculate base width (left text + ready + position + spacing)
 		baseWidth := lipgloss.Width(leftText) + len("Ready") + 10 // rough estimate for spacing
@@ -52,11 +48,7 @@ func (m *Model) renderStatusLine() string {
 		available := max(0, m.state.Terminal.Cols-2)
 
 		// Progressive text shortening based on available space
-		changelogFG := ensureContrastingForeground(mutedBG, whiteBright)
-		changelogCmd := lipgloss.NewStyle().
-			Background(mutedBG).
-			Foreground(changelogFG).
-			Render(":changelog")
+		changelogCmd := commandChip(":changelog")
 
 		// Calculate base width (left text + ready + position + spacing)
 		baseWidth := lipgloss.Width(leftText) + len("Ready") + 10 // rough estimate for spacing
@@ -76,7 +68,7 @@ func (m *Model) renderStatusLine() string {
 		// If even that doesn't fit, rightText stays empty (removes notification entirely)
 	} else if m.deltaHintVisible() {
 		if tip := deltaHintText(m.deltaHint, m.deltaHintWidth()); tip != "" {
-			rightText = tip + " • "
+			rightText = styleDeltaHint(tip, m.deltaHint) + " • "
 		}
 	}
 
@@ -193,6 +185,15 @@ func (m *Model) deltaHintWidth() int {
 		baseWidth += lipgloss.Width(m.state.UI.FooterNotice + " • ")
 	}
 	return available - baseWidth - lipgloss.Width(" • ")
+}
+
+// commandChip renders a command or key the user can type, highlighted on the
+// muted background (":upgrade", ":changelog", the delta install command).
+func commandChip(text string) string {
+	return lipgloss.NewStyle().
+		Background(mutedBG).
+		Foreground(ensureContrastingForeground(mutedBG, whiteBright)).
+		Render(text)
 }
 
 // renderStatusBarLine lays out the status line's two sides with

@@ -824,9 +824,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.state.Diff.Loading = false
 		}
 		if msg.Diff {
-			m.maybeOfferDeltaHint()
+			return m, m.maybeOfferDeltaHint()
 		}
 		return m, nil
+
+	case deltaHintExpiredMsg:
+		return m, nil // redraw without the expired tip
 
 	case k9sDoneMsg:
 		// k9s exited - restore normal mode

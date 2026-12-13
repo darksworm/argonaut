@@ -34,25 +34,35 @@ var (
 	}
 )
 
+// deltaHintExpiredMsg arrives when the delta tip's time is up. Handling it
+// redraws the status bar, so the tip goes away on an idle screen too.
+type deltaHintExpiredMsg struct{}
+
+// deltaHintTick schedules deltaHintExpiredMsg; a variable so tests skip the wait.
+var deltaHintTick = func() tea.Cmd {
+	return tea.Tick(deltaHintTimeout, func(time.Time) tea.Msg { return deltaHintExpiredMsg{} })
+}
+
 // maybeOfferDeltaHint shows the delta tip after a diff closes when the user
 // qualifies (see shouldOfferDeltaHint), and records the session in config.
-func (m *Model) maybeOfferDeltaHint() {
+// It returns the command that clears the tip, or nil when no tip shows.
+func (m *Model) maybeOfferDeltaHint() tea.Cmd {
 	cfg := m.config
 	if cfg == nil {
 		cfg = config.GetDefaultConfig()
 	}
 	if !shouldOfferDeltaHint(cfg, deltaOnPath(), m.deltaHintOffered) {
-		return
+		return nil
 	}
 	// Upgrade and what's-new notices own the slot; wait for a later diff.
 	upgradeShowing := m.state.UI.IsVersionOutdated && m.shouldShowUpgradeNotification()
 	whatsNewShowing := m.state.UI.ShowWhatsNew && m.shouldShowWhatsNewNotification()
 	if upgradeShowing || whatsNewShowing {
-		return
+		return nil
 	}
 	installCmd := deltaInstallCommand(detectInstallEnv())
 	if deltaHintText(installCmd, m.deltaHintWidth()) == "" {
-		return // too narrow to show; keep the session for a later diff
+		return nil // too narrow to show; keep the session for a later diff
 	}
 	m.deltaHintOffered = true
 	m.deltaHint = installCmd
@@ -65,6 +75,7 @@ func (m *Model) maybeOfferDeltaHint() {
 	if err != nil {
 		cblog.With("component", "diff").Warn("Could not save delta tip count", "err", err)
 	}
+	return deltaHintTick()
 }
 
 // deltaHintVisible reports whether the delta tip is on screen now.
@@ -88,6 +99,21 @@ func deltaHintText(installCmd string, width int) string {
 		}
 	}
 	return ""
+}
+
+// styleDeltaHint colours a tip from deltaHintText so it stands out: a bold
+// "Tip:" label, bright text, the install command as a command chip and the
+// off switch in the command colour.
+func styleDeltaHint(tip, installCmd string) string {
+	const label, optOut = "Tip:", ":delta-hint off"
+	message := strings.TrimSuffix(strings.TrimPrefix(tip, label), " • "+optOut)
+	command := ""
+	if installCmd != "" && strings.HasSuffix(message, installCmd) {
+		message, command = strings.TrimSuffix(message, installCmd), commandChip(installCmd)
+	}
+	return lipgloss.NewStyle().Bold(true).Foreground(yellowBright).Render(label) +
+		lipgloss.NewStyle().Foreground(whiteBright).Render(message) + command +
+		" • " + lipgloss.NewStyle().Foreground(cyanBright).Render(optOut)
 }
 
 // shouldOfferDeltaHint reports whether the "install delta" tip may show after
@@ -232,7 +258,7 @@ func diffToolSummary(cfg *config.ArgonautConfig, deltaInstalled bool) string {
 	case deltaInstalled:
 		return "delta"
 	default:
-		return "plain (install delta for coloured diffs)"
+		return "plain"
 	}
 }
 
