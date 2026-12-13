@@ -14,14 +14,15 @@ func TestRenderAppSyncPolicyLines_NilAndValues(t *testing.T) {
 		t.Fatalf("nil app = %#v, want no lines", lines)
 	}
 
-	text := strings.Join(renderAppSyncPolicyLines(&model.App{
+	text := stripANSI(strings.Join(renderAppSyncPolicyLines(&model.App{
 		AutoSyncEnabled:  true,
 		AutoSyncPrune:    false,
 		AutoSyncSelfHeal: true,
-	}, 40), "\n")
-	for _, want := range []string{"Auto-Sync", "Enabled", "Prune", "Off", "Self heal"} {
-		if !strings.Contains(text, want) {
-			t.Fatalf("pane %q, missing %q", text, want)
+	}, 40), "\n"))
+	for label, want := range map[string]string{"Auto-Sync": "Enabled", "Prune": "Off", "Self heal": "Enabled"} {
+		line := optionLine(t, text, label)
+		if got := strings.TrimSpace(strings.TrimPrefix(line, label)); got != want {
+			t.Errorf("%s = %q, want %q", label, got, want)
 		}
 	}
 }

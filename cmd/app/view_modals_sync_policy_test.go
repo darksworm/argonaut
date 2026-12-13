@@ -13,19 +13,18 @@ func TestSyncPolicyModal_ShowsMixedWithoutClause(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmSyncPolicy
 	m.state.Modals.SyncPolicy = &model.SyncPolicyState{
-		Targets:      []model.AppActionTarget{{AppName: "web"}, {AppName: "api"}},
-		EnabledMixed: true,
-		Prune:        true,
-		PruneMixed:   true,
+		Targets:       []model.AppActionTarget{{AppName: "web"}, {AppName: "api"}},
+		EnabledMixed:  true,
+		Prune:         true,
+		PruneMixed:    true,
+		SelfHealMixed: true,
 	}
 
 	out := stripANSI(m.renderSyncPolicyConfirmModal())
-	if !strings.Contains(out, "Mixed") {
-		t.Fatalf("expected Mixed in:\n%s", out)
-	}
-	prune := optionLine(t, out, "Prune")
-	if !strings.Contains(prune, "Mixed") {
-		t.Fatalf("prune line = %q, want Mixed", prune)
+	for _, label := range []string{"Auto-sync", "Prune", "Self heal"} {
+		if line := optionLine(t, out, label); !strings.Contains(line, "Mixed") {
+			t.Errorf("%s line = %q, want Mixed", label, line)
+		}
 	}
 	if strings.Contains(out, "delete & recreate") || strings.Contains(out, "validates only") {
 		t.Fatalf("option clause should be absent:\n%s", out)

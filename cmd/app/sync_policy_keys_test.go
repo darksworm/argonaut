@@ -72,3 +72,24 @@ func TestHandleKeyMsg_CtrlDStillDeletes(t *testing.T) {
 		t.Fatalf("tree Ctrl+D = mode %s, want resource delete", m.state.Mode)
 	}
 }
+
+func TestHandleKeyMsg_SyncPolicySelfHeal(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	m.state.Apps = []model.App{{Name: "web"}}
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+
+	next, _ := m.handleKeyMsg(testKeyMsg("ctrl+s"))
+	m = next.(*Model)
+	next, _ = m.handleKeyMsg(testKeyMsg("s"))
+	m = next.(*Model)
+	st := m.state.Modals.SyncPolicy
+	if m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || !st.SelfHeal || st.Prune || st.Enabled {
+		t.Fatalf("s should enable only Self heal, mode %s state %+v", m.state.Mode, st)
+	}
+
+	next, _ = m.handleKeyMsg(testKeyMsg("esc"))
+	m = next.(*Model)
+	if m.state.Mode != model.ModeNormal || m.state.Modals.SyncPolicy != nil {
+		t.Fatal("Esc should close the sync policy dialog")
+	}
+}

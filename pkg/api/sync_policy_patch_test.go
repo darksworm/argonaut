@@ -15,17 +15,21 @@ import (
 // 3.1 and newer receive an explicit enabled:false, so saving AutoSync off
 // stays off and keeps prune and self heal
 func TestAutomatedSyncPolicyPatch_ModernServerKeepsEnabledFalse(t *testing.T) {
-	patch, err := automatedSyncPolicyPatch("v3.1.0+5e4b3c1", false, true, true)
-	if err != nil {
-		t.Fatalf("patch: %v", err)
-	}
-	automated := automatedObject(t, patch)
-	if automated["enabled"] != false || automated["prune"] != true || automated["selfHeal"] != true {
-		t.Fatalf("automated = %#v, want enabled false with prune and self heal", automated)
-	}
-	enabled, prune, selfHeal := storedAutomatedPolicy("v3.1.0+5e4b3c1", false, true, true)
-	if enabled || !prune || !selfHeal {
-		t.Fatalf("stored = %v %v %v, want prune and self heal kept", enabled, prune, selfHeal)
+	for _, version := range []string{"v3.1.0+5e4b3c1", "v4.0.0"} {
+		t.Run(version, func(t *testing.T) {
+			patch, err := automatedSyncPolicyPatch(version, false, true, true)
+			if err != nil {
+				t.Fatalf("patch: %v", err)
+			}
+			automated := automatedObject(t, patch)
+			if automated["enabled"] != false || automated["prune"] != true || automated["selfHeal"] != true {
+				t.Fatalf("automated = %#v, want enabled false with prune and self heal", automated)
+			}
+			enabled, prune, selfHeal := storedAutomatedPolicy(version, false, true, true)
+			if enabled || !prune || !selfHeal {
+				t.Fatalf("stored = %v %v %v, want prune and self heal kept", enabled, prune, selfHeal)
+			}
+		})
 	}
 }
 

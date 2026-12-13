@@ -100,7 +100,9 @@ func TestSyncPolicyWrites_MixedKeepsOwnValue(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsWeb := "prod"
 	nsAPI := "dev"
+	// Another namespace's web app can appear after the targets were chosen.
 	m.state.Apps = []model.App{
+		{Name: "web", AppNamespace: &nsAPI, AutoSyncEnabled: false},
 		{Name: "web", AppNamespace: &nsWeb, AutoSyncEnabled: true},
 		{Name: "api", AppNamespace: &nsAPI, AutoSyncEnabled: false},
 	}
@@ -274,34 +276,56 @@ func TestApplySyncPolicyError_RemembersSuccessfulWrites(t *testing.T) {
 	}
 }
 
-// TestApplySyncPolicy_WatchAfterSaveKeepsObservedPolicy verifies a watch that
-// lands after the save was issued keeps its policy when the completion arrives
-func TestApplySyncPolicy_WatchAfterSaveKeepsObservedPolicy(t *testing.T) {
-	m := buildSyncTestModel(100, 30)
+// A prior watch establishes the baseline. Only a later change can supersede
+// the in-flight save, even when the watch changes just Self heal.
+func TestApplySyncPolicy_WatchTiming(t *testing.T) {
 	ns := "prod"
-	web := model.AppActionTarget{AppName: "web", AppNamespace: &ns}
-	m.state.Apps = []model.App{{
-		Name: "web", AppNamespace: &ns, AutoSyncEnabled: true,
-	}}
-	m.state.Index = model.BuildAppIndex(m.state.Apps)
-	m.switchEpoch = 1
-	m.recordSyncPolicyIssue(1, []model.AppActionTarget{web})
+	web := model.App{Name: "web", AppNamespace: &ns}
+	enabled := web
+	enabled.AutoSyncEnabled = true
+	healing := enabled
+	healing.AutoSyncSelfHeal = true
 
-	m.applyBatchAppUpdate(model.AppUpdatedMsg{App: model.App{
-		Name: "web", AppNamespace: &ns, AutoSyncEnabled: false,
-	}})
-	m.applySyncPolicyCompleted(model.SyncPolicyCompletedMsg{
-		Targets: []model.AppActionTarget{web},
-		Applied: []model.SyncPolicyApplied{{
-			Target: web, Enabled: false, Prune: true, SelfHeal: true,
-		}},
-		SaveSeq:     1,
-		SwitchEpoch: 1,
-	})
+	for _, tc := range []struct {
+		name                                 string
+		laterWatch                           *model.App
+		wantEnabled, wantPrune, wantSelfHeal bool
+	}{
+		{"prior watch only", nil, true, true, false},
+		{"Self heal changed during save", &healing, true, false, true},
+		{"Auto-sync disabled during save", &web, false, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			m := buildSyncTestModel(100, 30)
+			m.state.Apps = []model.App{web}
+			m.state.Index = model.BuildAppIndex(m.state.Apps)
+			m.applyBatchAppUpdate(model.AppUpdatedMsg{App: enabled})
 
-	app := m.state.Apps[0]
-	if app.AutoSyncEnabled || app.AutoSyncPrune || app.AutoSyncSelfHeal {
-		t.Fatalf("watch policy overwritten: %v %v %v", app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal)
+			m.handleSyncPolicy()
+			st := m.state.Modals.SyncPolicy
+			if st == nil || len(st.Targets) != 1 {
+				t.Fatalf("expected one target, got %+v", st)
+			}
+			st.Prune = true
+			_, cmd := m.executeSyncPolicy()
+			if cmd == nil || !st.Loading || st.SaveSeq == 0 {
+				t.Fatal("expected an in-flight save")
+			}
+			if tc.laterWatch != nil {
+				m.applyBatchAppUpdate(model.AppUpdatedMsg{App: *tc.laterWatch})
+			}
+			m.applySyncPolicyCompleted(model.SyncPolicyCompletedMsg{
+				Targets:     st.Targets,
+				Applied:     []model.SyncPolicyApplied{{Target: st.Targets[0], Enabled: true, Prune: true}},
+				SaveSeq:     st.SaveSeq,
+				SwitchEpoch: m.switchEpoch,
+			})
+
+			got := m.state.Apps[0]
+			if got.AutoSyncEnabled != tc.wantEnabled || got.AutoSyncPrune != tc.wantPrune || got.AutoSyncSelfHeal != tc.wantSelfHeal {
+				t.Fatalf("unexpected policy after completion: enabled=%v prune=%v selfHeal=%v", got.AutoSyncEnabled, got.AutoSyncPrune, got.AutoSyncSelfHeal)
+			}
+		})
 	}
 }
 
@@ -334,5 +358,38 @@ func TestApplySyncPolicy_RemembersValues(t *testing.T) {
 	}
 	if m.state.UI.FooterNotice == "" {
 		t.Fatal("the status bar stays on Ready, so the result has to be a footer notice")
+	}
+}
+
+func TestSyncPolicy_CursorAndSaveRespectAppNamespace(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	dev, prod := "dev", "prod"
+	m.state.Apps = []model.App{
+		{Name: "web", AppNamespace: &dev},
+		{Name: "web", AppNamespace: &prod, AutoSyncEnabled: true},
+	}
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	m.state.Navigation.SelectedIdx = 1
+
+	next, _ := m.handleKeyMsg(testKeyMsg("ctrl+s"))
+	m = next.(*Model)
+	st := m.state.Modals.SyncPolicy
+	if st == nil || len(st.Targets) != 1 || st.Targets[0].AppNamespace == nil || *st.Targets[0].AppNamespace != prod || !st.Enabled {
+		t.Fatalf("expected prod/web and its policy, got %+v", st)
+	}
+
+	m.handleKeyMsg(testKeyMsg("p"))
+	_, cmd := m.handleKeyMsg(testKeyMsg("enter"))
+	if cmd == nil || !st.Loading || !st.Prune {
+		t.Fatalf("expected a pending save with Prune enabled, got %+v", st)
+	}
+	m.applySyncPolicyCompleted(model.SyncPolicyCompletedMsg{
+		Targets:     st.Targets,
+		Applied:     []model.SyncPolicyApplied{{Target: st.Targets[0], Enabled: true, Prune: true}},
+		SaveSeq:     st.SaveSeq,
+		SwitchEpoch: m.switchEpoch,
+	})
+	if m.state.Apps[0].AutoSyncPrune || !m.state.Apps[1].AutoSyncPrune {
+		t.Fatalf("Prune should change only for prod/web, got dev=%v prod=%v", m.state.Apps[0].AutoSyncPrune, m.state.Apps[1].AutoSyncPrune)
 	}
 }
