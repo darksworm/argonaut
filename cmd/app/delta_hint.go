@@ -64,6 +64,12 @@ func (m *Model) maybeOfferDeltaHint() tea.Cmd {
 	if deltaHintText(installCmd, m.deltaHintWidth()) == "" {
 		return nil // too narrow to show; keep the session for a later diff
 	}
+	// Another argonaut instance may have used up the last session or turned
+	// the tip off since this one loaded its config: the saved file decides.
+	if saved, err := config.LoadArgonautConfig(); err == nil && !shouldOfferDeltaHint(saved, false, false) {
+		cfg.Diff.DeltaHint, cfg.Diff.DeltaHintShown = saved.Diff.DeltaHint, saved.Diff.DeltaHintShown
+		return nil
+	}
 	m.deltaHintOffered = true
 	m.deltaHint = installCmd
 	m.deltaHintShownAt = time.Now()

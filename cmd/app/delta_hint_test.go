@@ -551,3 +551,24 @@ func TestHelpModal_LinksDeltaToItsInstallPage(t *testing.T) {
 		t.Error("expected the help line to link delta to its install page")
 	}
 }
+
+// Another argonaut instance may have used up the last session since this one
+// loaded its config; the count on disk decides.
+func TestDeltaHint_ChecksTheSavedCountBeforeShowing(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 200)
+	m.config.Diff.DeltaHintShown = 2 // loaded at startup
+	saved := config.GetDefaultConfig()
+	saved.Diff.DeltaHintShown = 3 // written by another instance since
+	if err := config.SaveArgonautConfig(saved); err != nil {
+		t.Fatal(err)
+	}
+
+	m.Update(pagerDoneMsg{Diff: true})
+
+	if line := stripANSI(m.renderStatusLine()); strings.Contains(line, "Tip:") {
+		t.Errorf("expected no tip once the saved count reached the limit, got %q", line)
+	}
+	if got := loadSavedConfig(t).Diff.DeltaHintShown; got != 3 {
+		t.Errorf("saved delta_hint_shown = %d, want 3", got)
+	}
+}
