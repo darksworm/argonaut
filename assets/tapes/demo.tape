@@ -38,7 +38,7 @@ Sleep 1s
 
 # sync confirmation
 Type "s"
-Wait+Screen@10s /Yes/
+Wait+Screen@10s /Prune/
 Sleep 2s
 Escape
 Sleep 800ms

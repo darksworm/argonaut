@@ -93,6 +93,32 @@ func TestGetCommandInfo(t *testing.T) {
 	}
 }
 
+// TestSyncPolicyCommandRegistered verifies :syncpolicy is in the engine and
+// completes application names
+func TestSyncPolicyCommandRegistered(t *testing.T) {
+	engine := NewAutocompleteEngine()
+	info := engine.GetCommandInfo("syncpolicy")
+	if info == nil {
+		t.Fatal("syncpolicy command should be registered")
+	}
+	if !info.TakesArg || info.ArgType != "app" {
+		t.Fatalf("syncpolicy takesArg=%v argType=%q, want app", info.TakesArg, info.ArgType)
+	}
+
+	suggestions := engine.GetCommandAutocomplete(":syncpolicy ", createTestState())
+	want := ":syncpolicy frontend"
+	found := false
+	for _, s := range suggestions {
+		if s == want {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("suggestions = %v, want %q", suggestions, want)
+	}
+}
+
 func TestGetCommandAutocomplete_EmptyInput(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()

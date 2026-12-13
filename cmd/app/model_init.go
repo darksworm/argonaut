@@ -190,6 +190,7 @@ func (m *Model) Init() tea.Cmd {
 	// Show initial loading modal immediately if server is configured
 	if m.state.Server != nil {
 		cmds = append(cmds, func() tea.Msg { return model.SetInitialLoadingMsg{Loading: true} })
+		cmds = append(cmds, m.fetchAPIVersion())
 	}
 
 	cmds = append(cmds,

@@ -17,7 +17,7 @@ Sleep 500ms
 Type "j"
 Sleep 300ms
 Type "s"
-Wait+Screen@10s /Yes/
+Wait+Screen@10s /Prune/
 Show
 Sleep 1s
 Screenshot sync_raw.png

@@ -246,6 +246,8 @@ func (m *Model) validateCommand(input string) bool {
 				}
 			}
 			return false
+		case "syncpolicy":
+			return len(m.syncPolicyCommandMatches(arg)) > 0
 		case "app", "delete", "sync", "diff", "rollback", "resources":
 			for _, a := range m.state.Apps {
 				if strings.EqualFold(a.Name, arg) {
@@ -668,6 +670,10 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 				if !ok {
 					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
 				}
+			case "syncpolicy":
+				if len(m.syncPolicyCommandMatches(arg)) == 0 {
+					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
+				}
 			}
 		}
 
@@ -719,6 +725,8 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 			}
 			mdl, cmd := m.handleSyncModal()
 			return mdl, cmd
+		case "syncpolicy":
+			return m.handleSyncPolicyCommand(arg)
 		case "terminate":
 			return m.handleTerminateOperation()
 		case "refresh":
