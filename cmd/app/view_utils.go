@@ -77,7 +77,7 @@ func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, syncStatus
 	if availableWidth < 64 {
 		// Very narrow: minimal widths (icons only)
 		syncWidth = 2       // Just icon
-		syncStatusWidth = 2	// Just icon
+		syncStatusWidth = 2 // Just icon
 		healthWidth = 2     // Just icon
 		syncPolicyWidth = 2 // Just icon
 		// Ensure minimum viable name width
