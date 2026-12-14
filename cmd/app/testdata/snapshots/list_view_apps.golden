@@ -1,8 +1,8 @@
 ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ▲NAME                                                          SYNC          HEALTH  AUTO-SYNC │
-│ app-a                                                      V Synced       V Healthy  V Enabled │
-│ app-b                                                   ^ OutOfSync      ! Degraded        Off │
-│ app-c                                                     ? Unknown   . Progressing        Off │
+│ ▲NAME                                             SYNC       STATUS          HEALTH  AUTO-SYNC │
+│ app-a                                         V Synced  V Succeeded       V Healthy  V Enabled │
+│ app-b                                      ^ OutOfSync     ! Failed      ! Degraded        Off │
+│ app-c                                        ? Unknown    . Running   . Progressing        Off │
 │                                                                                                │
 │                                                                                                │
 │                                                                                                │

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/darksworm/argonaut/pkg/model"
 )
 
 func goldenPath(name string) string {
@@ -46,6 +48,9 @@ func compareWithGolden(t *testing.T, name, got string) {
 func TestGolden_ListView_Apps(t *testing.T) {
 	m := buildTestModelWithApps(100, 30)
 	m.state.Apps[0].AutoSyncEnabled = true
+	m.state.Apps[0].SyncOp = &model.SyncOpSummary{Phase: "Succeeded"}
+	m.state.Apps[1].SyncOp = &model.SyncOpSummary{Phase: "Failed"}
+	m.state.Apps[2].SyncOp = &model.SyncOpSummary{Phase: "Running"}
 	content := m.renderListView(10)
 	plain := stripANSI(content)
 	compareWithGolden(t, "list_view_apps", plain)

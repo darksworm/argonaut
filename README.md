@@ -203,7 +203,7 @@ If an ApplicationSet or a parent app manages the Application, the next reconcile
 
 ## ✨ Highlights
 
-- **Live app list** that updates as Argo CD state changes
+- **Live status** that updates as Argo CD state changes
 - **Scoped navigation**: clusters → namespaces → projects → apps, plus ApplicationSets
 - **Sync, sync policy, diff, rollback and delete** with keys or the `:` command palette
 - **Resource tree** per app with health and sync status, beside a pane of Kubernetes events and the last sync operation

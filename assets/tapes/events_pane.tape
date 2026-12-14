@@ -16,7 +16,9 @@ Wait+Screen@30s /Ready/
 Sleep 500ms
 Type ":resources rollout-bluegreen"
 Enter
-Wait+Screen@15s /EVENTS/
+# The app summary fills the pane at this height, so the EVENTS heading
+# sits below the fold. "Operation" is the summary label once the pane is open.
+Wait+Screen@15s /Operation/
 Sleep 1500ms
 Show
 

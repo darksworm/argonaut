@@ -66,6 +66,10 @@ kubectl apply -f "$SCRIPT_DIR/apps-working.yaml"
 echo "Creating rollouts demo apps..."
 kubectl apply -f "$SCRIPT_DIR/apps-rollouts.yaml"
 
+# 8.6) Slow sync demo so the status column can show Running (PreSync sleep)
+echo "Creating slow sync demo apps..."
+kubectl apply -f "$SCRIPT_DIR/apps-slow-sync.yaml"
+
 # 9) Apply the app-of-apps configuration
 echo "Creating app-of-apps..."
 kubectl apply -f "$SCRIPT_DIR/app-of-apps.yaml"
