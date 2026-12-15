@@ -567,7 +567,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						paneAppTouched = paneAppTouched || m.paneShowsApp(op.Update.App)
 					}
 				case model.AppBatchOperationDelete:
-					if op.Delete != "" && m.applyBatchAppDelete(op.Delete) {
+					if op.Delete != nil && m.applyBatchAppDelete(*op.Delete) {
 						deletesApplied++
 					}
 				}
@@ -578,8 +578,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.applyBatchAppUpdate(upd)
 				paneAppTouched = paneAppTouched || m.paneShowsApp(upd.App)
 			}
-			for _, name := range msg.Deletes {
-				if m.applyBatchAppDelete(name) {
+			for _, del := range msg.Deletes {
+				if m.applyBatchAppDelete(del) {
 					deletesApplied++
 				}
 			}
@@ -634,11 +634,17 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.treeView != nil && len(msg.TreeJSON) > 0 {
 			var tree api.ResourceTree
 			if err := json.Unmarshal(msg.TreeJSON, &tree); err == nil {
+				// Use the loaded app's own namespace (ADR-0004). A multi-app
+				// tree has no UI.TreeApp, so the tree-scoped fallback would
+				// pick the first same-named app instead.
+				appNamespace := msg.AppNamespace
+				if appNamespace == "" {
+					appNamespace = m.resolveAppNamespace(msg.AppName)
+				}
 				m.treeView.SetAppMeta(msg.AppName, msg.Health, msg.Sync)
+				m.treeView.SetAppNamespace(msg.AppName, appNamespace)
 				m.treeView.UpsertAppTree(msg.AppName, &tree)
-				// Prefer the tree-scoped app's namespace (ADR-0004): a
-				// name-only scan can pick a same-named app elsewhere.
-				if app := m.findAppByNameAndNamespace(msg.AppName, m.resolveAppNamespace(msg.AppName)); app != nil {
+				if app := m.findAppByNameAndNamespace(msg.AppName, appNamespace); app != nil {
 					m.treeView.SetAppSyncSummary(msg.AppName, app.SyncOp)
 				}
 
@@ -1654,35 +1660,56 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
-	found := false
-	var previous model.App
+// watchAppIndex returns the index in m.state.Apps of the app identified by
+// (name, appNamespace), or -1 (ADR-0004). NameToIndex holds one index per
+// name, so a hit counts only when the namespace matches too; otherwise the
+// linear scan finds the right row among same-named apps (and covers an index
+// gone stale during in-batch mutations).
+func (m *Model) watchAppIndex(name string, appNamespace *string) int {
 	if idx := m.state.Index; idx != nil {
-		if i, ok := idx.NameToIndex[upd.App.Name]; ok && i < len(m.state.Apps) && m.state.Apps[i].Name == upd.App.Name {
-			previous = m.state.Apps[i]
-			m.state.Apps[i] = upd.App
-			found = true
+		if i, ok := idx.NameToIndex[name]; ok && i < len(m.state.Apps) &&
+			m.state.Apps[i].Name == name && sameAppNamespace(m.state.Apps[i].AppNamespace, appNamespace) {
+			return i
 		}
 	}
-	if !found {
-		// Fallback to linear scan (index may be stale during in-batch mutations)
-		for i, a := range m.state.Apps {
-			if a.Name == upd.App.Name {
-				previous = a
-				m.state.Apps[i] = upd.App
-				found = true
-				break
-			}
+	for i := range m.state.Apps {
+		if m.state.Apps[i].Name == name && sameAppNamespace(m.state.Apps[i].AppNamespace, appNamespace) {
+			return i
 		}
 	}
-	if !found {
+	return -1
+}
+
+// treeShowsApp reports whether the open tree shows this app, matched by
+// (Name, AppNamespace) per ADR-0004. A single-app tree is UI.TreeApp; a
+// multi-app tree knows the namespace each app root was loaded from.
+func (m *Model) treeShowsApp(app model.App) bool {
+	if treeApp := m.state.UI.TreeApp; treeApp != nil {
+		return treeApp.Name == app.Name && sameAppNamespace(treeApp.AppNamespace, app.AppNamespace)
+	}
+	if m.treeView == nil {
+		return false
+	}
+	ns, ok := m.treeView.AppNamespace(app.Name)
+	return ok && sameAppNamespace(&ns, app.AppNamespace)
+}
+
+func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
+	var previous model.App
+	i := m.watchAppIndex(upd.App.Name, upd.App.AppNamespace)
+	found := i >= 0
+	if found {
+		previous = m.state.Apps[i]
+		m.state.Apps[i] = upd.App
+	} else {
 		m.state.Apps = append(m.state.Apps, upd.App)
 	}
 	if !found || autoSyncFieldsDiffer(previous, upd.App) {
 		m.noteSyncPolicyWatch(upd.App)
 	}
-	// Update tree view sync statuses
-	if m.treeView != nil && m.state.Navigation.View == model.ViewTree {
+	// Update tree view sync statuses, only for the app the tree shows: the
+	// tree is keyed by name, so a same-named app elsewhere would overwrite it
+	if m.treeView != nil && m.state.Navigation.View == model.ViewTree && m.treeShowsApp(upd.App) {
 		if len(upd.ResourcesJSON) > 0 {
 			var resources []api.ResourceStatus
 			if json.Unmarshal(upd.ResourcesJSON, &resources) == nil {
@@ -1787,21 +1814,14 @@ func (m *Model) resolveActionRefreshApp(msg model.ResourceActionExecutedMsg) *mo
 	return &model.App{Name: msg.AppName, AppNamespace: msg.Target.AppNamespace}
 }
 
-func (m *Model) applyBatchAppDelete(name string) bool {
-	if name == "" {
+func (m *Model) applyBatchAppDelete(del model.AppDeletedMsg) bool {
+	if del.AppName == "" {
 		return false
 	}
-	if idx := m.state.Index; idx != nil {
-		if i, ok := idx.NameToIndex[name]; ok && i < len(m.state.Apps) && m.state.Apps[i].Name == name {
-			m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-			return true
-		}
+	i := m.watchAppIndex(del.AppName, del.AppNamespace)
+	if i < 0 {
+		return false
 	}
-	for i, a := range m.state.Apps {
-		if a.Name == name {
-			m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-			return true
-		}
-	}
-	return false
+	m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
+	return true
 }
