@@ -51,6 +51,12 @@ func TestGolden_ListView_Apps(t *testing.T) {
 	compareWithGolden(t, "list_view_apps", plain)
 }
 
+func TestGolden_ListView_NarrowSyncPolicy(t *testing.T) {
+	m := buildTestModelWithApps(40, 24)
+	m.state.Apps[0].AutoSyncEnabled = true
+	compareWithGolden(t, "list_view_apps_narrow", stripANSI(m.renderListView(5)))
+}
+
 func TestGolden_StatusLine(t *testing.T) {
 	m := buildTestModelWithApps(80, 24)
 	line := stripANSI(m.renderStatusLine())

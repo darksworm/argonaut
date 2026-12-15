@@ -5,6 +5,8 @@
 package main
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/darksworm/argonaut/pkg/model"
@@ -84,5 +86,33 @@ func TestSetServerMsg_ClearsAPIVersion(t *testing.T) {
 	newM := result.(*Model)
 	if newM.state.APIVersion != "" {
 		t.Fatalf("APIVersion = %q, want empty until the new fetch returns", newM.state.APIVersion)
+	}
+}
+
+func TestContextSwitch_FetchesNewServerVersion(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/v1/session/userinfo", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"username":"admin"}`))
+	})
+	mux.HandleFunc("GET /api/version", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"Version":"v3.6.3"}`))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	m := buildSyncTestModel(100, 30)
+	next, cmd := m.handleContextSwitchResult(model.ContextSwitchResultMsg{
+		ContextName: "prod",
+		Server:      &model.Server{BaseURL: server.URL, Token: "test-token"},
+	})
+	m = next.(*Model)
+	for _, msg := range collectMsgs(t, cmd) {
+		if version, ok := msg.(model.SetAPIVersionMsg); ok {
+			next, _ = m.Update(version)
+			m = next.(*Model)
+		}
+	}
+	if m.state.APIVersion != "v3.6.3" {
+		t.Fatalf("version after context switch = %q, want v3.6.3", m.state.APIVersion)
 	}
 }
