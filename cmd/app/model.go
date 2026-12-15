@@ -1660,6 +1660,33 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
+	var previous model.App
+	i := m.watchAppIndex(upd.App.Name, upd.App.AppNamespace)
+	found := i >= 0
+	if found {
+		previous = m.state.Apps[i]
+		m.state.Apps[i] = upd.App
+	} else {
+		m.state.Apps = append(m.state.Apps, upd.App)
+	}
+	if !found || autoSyncFieldsDiffer(previous, upd.App) {
+		m.noteSyncPolicyWatch(upd.App)
+	}
+	// Update tree view sync statuses, only for the app the tree shows: the
+	// tree is keyed by name, so a same-named app elsewhere would overwrite it
+	if m.treeView != nil && m.state.Navigation.View == model.ViewTree && m.treeShowsApp(upd.App) {
+		if len(upd.ResourcesJSON) > 0 {
+			var resources []api.ResourceStatus
+			if json.Unmarshal(upd.ResourcesJSON, &resources) == nil {
+				m.treeView.SetResourceStatuses(upd.App.Name, resources)
+			}
+		}
+		// The watch delivers full apps, so the summary line updates for free
+		m.treeView.SetAppSyncSummary(upd.App.Name, upd.App.SyncOp)
+	}
+}
+
 // watchAppIndex returns the index in m.state.Apps of the app identified by
 // (name, appNamespace), or -1 (ADR-0004). NameToIndex holds one index per
 // name, so a hit counts only when the namespace matches too; otherwise the
@@ -1692,33 +1719,6 @@ func (m *Model) treeShowsApp(app model.App) bool {
 	}
 	ns, ok := m.treeView.AppNamespace(app.Name)
 	return ok && sameAppNamespace(&ns, app.AppNamespace)
-}
-
-func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
-	var previous model.App
-	i := m.watchAppIndex(upd.App.Name, upd.App.AppNamespace)
-	found := i >= 0
-	if found {
-		previous = m.state.Apps[i]
-		m.state.Apps[i] = upd.App
-	} else {
-		m.state.Apps = append(m.state.Apps, upd.App)
-	}
-	if !found || autoSyncFieldsDiffer(previous, upd.App) {
-		m.noteSyncPolicyWatch(upd.App)
-	}
-	// Update tree view sync statuses, only for the app the tree shows: the
-	// tree is keyed by name, so a same-named app elsewhere would overwrite it
-	if m.treeView != nil && m.state.Navigation.View == model.ViewTree && m.treeShowsApp(upd.App) {
-		if len(upd.ResourcesJSON) > 0 {
-			var resources []api.ResourceStatus
-			if json.Unmarshal(upd.ResourcesJSON, &resources) == nil {
-				m.treeView.SetResourceStatuses(upd.App.Name, resources)
-			}
-		}
-		// The watch delivers full apps, so the summary line updates for free
-		m.treeView.SetAppSyncSummary(upd.App.Name, upd.App.SyncOp)
-	}
 }
 
 // newTreeView builds a fresh TreeView carrying the session-wide view state

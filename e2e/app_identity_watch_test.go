@@ -72,65 +72,79 @@ func newSameNameWatchServer(t *testing.T, initial ...sameNameAppState) *sameName
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/session/userinfo", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{}`)) })
 	mux.HandleFunc("/api/version", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{"version":"e2e"}`)) })
-	mux.HandleFunc("/api/v1/applications", func(w http.ResponseWriter, r *http.Request) {
-		s.mu.Lock()
-		items := make([]string, 0, len(s.order))
-		for _, ns := range s.order {
-			items = append(items, s.apps[ns].json())
-		}
-		s.mu.Unlock()
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(wrapListResponse("["+strings.Join(items, ",")+"]", "1000")))
-	})
-	mux.HandleFunc("/api/v1/applications/"+sameNameApp+"/resource-tree", func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`{"nodes":[{"kind":"Deployment","name":"payments-api","namespace":"payments","version":"v1","group":"apps","uid":"dep-` + r.URL.Query().Get("appNamespace") + `","status":"Synced","health":{"status":"Healthy"}}]}`))
-	})
-	mux.HandleFunc("/api/v1/applications/"+sameNameApp, func(w http.ResponseWriter, r *http.Request) {
-		s.mu.Lock()
-		a, ok := s.apps[r.URL.Query().Get("appNamespace")]
-		s.mu.Unlock()
-		if !ok {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(a.json()))
-	})
-	mux.HandleFunc("/api/v1/stream/applications", func(w http.ResponseWriter, r *http.Request) {
-		fl, _ := w.(http.Flusher)
-		w.Header().Set("Content-Type", "text/event-stream")
-		w.WriteHeader(http.StatusOK)
-		if fl != nil {
-			fl.Flush()
-		}
-		sent := 0
-		for {
-			s.mu.Lock()
-			pending := append([]string(nil), s.events[sent:]...)
-			notify := s.notify
-			s.mu.Unlock()
-			for _, ev := range pending {
-				_, _ = w.Write([]byte(sseEvent(ev)))
-			}
-			sent += len(pending)
-			if fl != nil {
-				fl.Flush()
-			}
-			select {
-			case <-r.Context().Done():
-				return
-			case <-s.done:
-				return
-			case <-notify:
-			}
-		}
-	})
+	mux.HandleFunc("/api/v1/applications", s.serveList)
+	mux.HandleFunc("/api/v1/applications/"+sameNameApp+"/resource-tree", serveSameNameTree)
+	mux.HandleFunc("/api/v1/applications/"+sameNameApp, s.serveApp)
+	mux.HandleFunc("/api/v1/stream/applications", s.serveStream)
 	s.srv = httptest.NewServer(mux)
 	t.Cleanup(func() {
 		close(s.done)
 		s.srv.Close()
 	})
 	return s
+}
+
+func (s *sameNameWatchServer) serveList(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	items := make([]string, 0, len(s.order))
+	for _, ns := range s.order {
+		items = append(items, s.apps[ns].json())
+	}
+	s.mu.Unlock()
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte(wrapListResponse("["+strings.Join(items, ",")+"]", "1000")))
+}
+
+func serveSameNameTree(w http.ResponseWriter, r *http.Request) {
+	uid := "dep-" + r.URL.Query().Get("appNamespace")
+	_, _ = w.Write([]byte(`{"nodes":[{"kind":"Deployment","name":"payments-api","namespace":"payments","version":"v1","group":"apps","uid":"` + uid + `","status":"Synced","health":{"status":"Healthy"}}]}`))
+}
+
+func (s *sameNameWatchServer) serveApp(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	a, ok := s.apps[r.URL.Query().Get("appNamespace")]
+	s.mu.Unlock()
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte(a.json()))
+}
+
+// serveStream keeps the watch open and replays every event on each
+// (re)connect, then sends new ones as push adds them.
+func (s *sameNameWatchServer) serveStream(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.WriteHeader(http.StatusOK)
+	sent := 0
+	for {
+		pending, notify := s.eventsSince(sent)
+		writeSSE(w, pending)
+		sent += len(pending)
+		select {
+		case <-r.Context().Done():
+			return
+		case <-s.done:
+			return
+		case <-notify:
+		}
+	}
+}
+
+func (s *sameNameWatchServer) eventsSince(sent int) ([]string, chan struct{}) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.events[sent:]...), s.notify
+}
+
+func writeSSE(w http.ResponseWriter, events []string) {
+	for _, ev := range events {
+		_, _ = w.Write([]byte(sseEvent(ev)))
+	}
+	if fl, ok := w.(http.Flusher); ok {
+		fl.Flush()
+	}
 }
 
 // push sends watch events in one flush and applies them to the list state.
@@ -234,48 +248,44 @@ func TestWatchSameName_UpdateChangesOnlyItsNamespace(t *testing.T) {
 	s := newSameNameWatchServer(t, sameNameInitialApps()...)
 	tf := startSameNameApps(t, s)
 
-	// team-a (listed first) goes OutOfSync/Degraded
 	s.push(sameNameWatchEvent{"MODIFIED", sameNameAppState{ns: "team-a", sync: "OutOfSync", health: "Degraded", autoSync: true, opPhase: "Succeeded"}})
-	if !waitUntil(t, func() bool { return strings.Contains(tf.Screen(), "Degraded") }, 5*time.Second) {
-		t.Fatalf("watch update for team-a was not applied\n%s", tf.Screen())
+	a, b := waitForSameNameRows(t, tf, "Degraded")
+	if !strings.Contains(a, "OutOfSync") || !strings.Contains(a, "Degraded") {
+		t.Errorf("team-a row did not get its update: %q", a)
+	}
+	if !strings.Contains(b, "Synced") || strings.Contains(b, "OutOfSync") || !strings.Contains(b, "Healthy") {
+		t.Fatalf("team-b row changed by a team-a watch update: %q", b)
+	}
+
+	s.push(sameNameWatchEvent{"MODIFIED", sameNameAppState{ns: "team-b", sync: "Synced", health: "Progressing"}})
+	a, b = waitForSameNameRows(t, tf, "Progressing")
+	if !strings.Contains(a, "OutOfSync") || !strings.Contains(a, "Degraded") {
+		t.Errorf("team-a row changed by a team-b watch update: %q", a)
+	}
+	if !strings.Contains(b, "Progressing") {
+		t.Errorf("team-b row did not get its update: %q", b)
+	}
+}
+
+// waitForSameNameRows waits until marker is on screen and the watch batch
+// window has passed, then returns the team-a and team-b rows.
+func waitForSameNameRows(t *testing.T, tf *TUITestFramework, marker string) (teamA, teamB string) {
+	t.Helper()
+	if !waitUntil(t, func() bool { return strings.Contains(tf.Screen(), marker) }, 5*time.Second) {
+		t.Fatalf("watch update with %q was not applied\n%s", marker, tf.Screen())
 	}
 	time.Sleep(700 * time.Millisecond) // past the 500ms watch batch window
 	rows := sameNameRows(tf.Screen())
 	if len(rows) != 2 {
 		t.Fatalf("expected 2 %q rows, got %d\n%s", sameNameApp, len(rows), tf.Screen())
 	}
-	a := teamARow(t, rows)
-	if !strings.Contains(a, "OutOfSync") || !strings.Contains(a, "Degraded") {
-		t.Errorf("team-a row did not get its update: %q", a)
-	}
+	teamA = teamARow(t, rows)
 	for _, r := range rows {
-		if r != a && (!strings.Contains(r, "Synced") || strings.Contains(r, "OutOfSync") || !strings.Contains(r, "Healthy")) {
-			t.Errorf("team-b row changed by a team-a watch update: %q", r)
+		if r != teamA {
+			teamB = r
 		}
 	}
-	if t.Failed() {
-		t.FailNow()
-	}
-
-	// team-b (listed last) goes Progressing; team-a must keep its own state
-	s.push(sameNameWatchEvent{"MODIFIED", sameNameAppState{ns: "team-b", sync: "Synced", health: "Progressing"}})
-	if !waitUntil(t, func() bool { return strings.Contains(tf.Screen(), "Progressing") }, 5*time.Second) {
-		t.Fatalf("watch update for team-b was not applied\n%s", tf.Screen())
-	}
-	time.Sleep(700 * time.Millisecond)
-	rows = sameNameRows(tf.Screen())
-	if len(rows) != 2 {
-		t.Fatalf("expected 2 %q rows, got %d\n%s", sameNameApp, len(rows), tf.Screen())
-	}
-	a = teamARow(t, rows)
-	if !strings.Contains(a, "OutOfSync") || !strings.Contains(a, "Degraded") {
-		t.Errorf("team-a row changed by a team-b watch update: %q", a)
-	}
-	for _, r := range rows {
-		if r != a && !strings.Contains(r, "Progressing") {
-			t.Errorf("team-b row did not get its update: %q", r)
-		}
-	}
+	return teamA, teamB
 }
 
 func TestWatchSameName_NewNamespaceIsAppended(t *testing.T) {
@@ -323,17 +333,7 @@ func TestWatchSameName_TreeSummaryIgnoresOtherNamespace(t *testing.T) {
 	s := newSameNameWatchServer(t, sameNameInitialApps()...)
 	tf := startSameNameApps(t, s)
 
-	// Move the cursor to the team-a row and open its tree
-	rows := sameNameRows(tf.Screen())
-	for i, r := range rows {
-		if strings.Contains(r, "Enabled") {
-			for j := 0; j < i; j++ {
-				_ = tf.Send("j")
-				time.Sleep(50 * time.Millisecond)
-			}
-			break
-		}
-	}
+	moveCursorToTeamARow(t, tf)
 	_ = tf.Enter()
 	if !tf.WaitForPlain("Application ["+sameNameApp+"]", 5*time.Second) {
 		t.Fatalf("tree did not open\n%s", tf.Screen())
@@ -359,5 +359,14 @@ func TestWatchSameName_TreeSummaryIgnoresOtherNamespace(t *testing.T) {
 	}
 	if !strings.Contains(screen, "· ◌ syncing") {
 		t.Fatalf("team-a tree lost its Running operation\n%s", screen)
+	}
+}
+
+func moveCursorToTeamARow(t *testing.T, tf *TUITestFramework) {
+	t.Helper()
+	rows := sameNameRows(tf.Screen())
+	for i := 0; i < len(rows) && !strings.Contains(rows[i], "Enabled"); i++ {
+		_ = tf.Send("j")
+		time.Sleep(50 * time.Millisecond)
 	}
 }
