@@ -528,11 +528,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Validate pending default_view scope against loaded data
 		m.validateDefaultViewScope()
 
-		// Determine which mode to transition to
-		targetMode := model.ModeNormal
-		if m.state.Modals.DefaultViewWarning != nil {
-			targetMode = model.ModeDefaultViewWarning
-		}
+		targetMode := m.modeAfterAppsLoad()
 
 		// Only start watching if we haven't already started
 		// (watchChan is set when watch starts)
