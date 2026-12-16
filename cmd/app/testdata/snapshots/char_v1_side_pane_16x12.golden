@@ -1,0 +1,60 @@
+=== app running, first same-name app, updated status (offset 0 -> 0)
+╭─ …  ⟳ updated 12s ago ─╮
+│            │
+│ Operation… │
+│          … │
+╰ ▼ more below ─╯
+=== app dry run by another user, second same-name app, notice (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ Operation… │
+│          … │
+╰ ▼ more below ─╯
+=== app automated, empty namespace falls back, events loading (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ Operation… │
+│          … │
+╰ ▼ more below ─╯
+=== app with no initiator, unknown app, events error (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ Operation… │
+│          … │
+╰ ▼ more below ─╯
+=== app details loading, no events (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ Loading s… │
+│            │
+╰ ▼ more below ─╯
+=== app details error (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ failed to  │
+│ load sync  │
+╰ ▼ more below ─╯
+=== app never synced (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ This appl… │
+│            │
+╰ ▼ more below ─╯
+=== resource with status and its sync result (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ Health   … │
+│          … │
+╰ ▼ more below ─╯
+=== resource with partial status and no details (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ Health   … │
+│          … │
+╰ ▼ more below ─╯
+=== resource with nothing known (offset 0 -> 0)
+╭─ …  ⟳ 10s ─╮
+│            │
+│ EVENTS     │
+│ BackOff x… │
+╰ ▼ more below ─╯

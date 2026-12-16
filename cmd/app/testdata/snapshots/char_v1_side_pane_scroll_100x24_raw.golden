@@ -1,0 +1,74 @@
+=== offset -5 (offset -5 -> 0)
+[95m╭─ [m[97mApplication shop[m[95m ─────────────────────[m[95m [m[90m⟳ 10s[m[95m ─[m[95m╮[m
+[95m│[m                                                [95m│[m
+[95m│[m [90mOperation     [m[97mSync[m                             [95m│[m
+[95m│[m [90mPhase         [m[93mRunning[m[90m  [t] terminate[m           [95m│[m
+[95m│[m [90mWaiting on    [m[93mprune confirmation[m               [95m│[m
+[95m│[m [90mStarted       [m[97m3 minutes ago[m                    [95m│[m
+[95m│[m [90mDuration      [m[97m3m30s[m                            [95m│[m
+[95m│[m [90mRevision      [m[95ma1b2c3d4[m                         [95m│[m
+[95m│[m [90mInitiated by  [m[1;97myou[m                              [95m│[m
+[95m│[m [90mMessage       [m[90mwaiting for healthy state of app[m [95m│[m
+[95m│[m               [90ms/Deployment/web and 3 more reso[m [95m│[m
+[95m│[m               [90murces before the next wave[m       [95m│[m
+[95m│[m                                                [95m│[m
+[95m│[m [90mRESULT[m                                         [95m│[m
+[95m│[m [92m✔[m [97mDeployment   [m[90mdemo/web[m                 [92mSynced[m [95m│[m
+[95m│[m   [90mdeployment.apps/web configured[m               [95m│[m
+[95m╰[m[95m─────────────────────────────────[m[96m ▼ more below [m[95m─[m[95m╯[m
+=== offset 0 (offset 0 -> 0)
+[95m╭─ [m[97mApplication shop[m[95m ─────────────────────[m[95m [m[90m⟳ 10s[m[95m ─[m[95m╮[m
+[95m│[m                                                [95m│[m
+[95m│[m [90mOperation     [m[97mSync[m                             [95m│[m
+[95m│[m [90mPhase         [m[93mRunning[m[90m  [t] terminate[m           [95m│[m
+[95m│[m [90mWaiting on    [m[93mprune confirmation[m               [95m│[m
+[95m│[m [90mStarted       [m[97m3 minutes ago[m                    [95m│[m
+[95m│[m [90mDuration      [m[97m3m30s[m                            [95m│[m
+[95m│[m [90mRevision      [m[95ma1b2c3d4[m                         [95m│[m
+[95m│[m [90mInitiated by  [m[1;97myou[m                              [95m│[m
+[95m│[m [90mMessage       [m[90mwaiting for healthy state of app[m [95m│[m
+[95m│[m               [90ms/Deployment/web and 3 more reso[m [95m│[m
+[95m│[m               [90murces before the next wave[m       [95m│[m
+[95m│[m                                                [95m│[m
+[95m│[m [90mRESULT[m                                         [95m│[m
+[95m│[m [92m✔[m [97mDeployment   [m[90mdemo/web[m                 [92mSynced[m [95m│[m
+[95m│[m   [90mdeployment.apps/web configured[m               [95m│[m
+[95m╰[m[95m─────────────────────────────────[m[96m ▼ more below [m[95m─[m[95m╯[m
+=== offset 3 (offset 3 -> 3)
+[95m╭─ [m[97mApplication shop[m[95m ──────[m[95m [m[90m⟳ 10s[m[95m ─[m[96m ▲ more above [m[95m─[m[95m╮[m
+[95m│[m                                                [95m│[m
+[95m│[m [90mStarted       [m[97m3 minutes ago[m                    [95m│[m
+[95m│[m [90mDuration      [m[97m3m30s[m                            [95m│[m
+[95m│[m [90mRevision      [m[95ma1b2c3d4[m                         [95m│[m
+[95m│[m [90mInitiated by  [m[1;97myou[m                              [95m│[m
+[95m│[m [90mMessage       [m[90mwaiting for healthy state of app[m [95m│[m
+[95m│[m               [90ms/Deployment/web and 3 more reso[m [95m│[m
+[95m│[m               [90murces before the next wave[m       [95m│[m
+[95m│[m                                                [95m│[m
+[95m│[m [90mRESULT[m                                         [95m│[m
+[95m│[m [92m✔[m [97mDeployment   [m[90mdemo/web[m                 [92mSynced[m [95m│[m
+[95m│[m   [90mdeployment.apps/web configured[m               [95m│[m
+[95m│[m [93m◌[m [97mCustomResour…[m[90mwidgets.example.com[m     [93mRunning[m [95m│[m
+[95m│[m [90m–[m [97mConfigMap    [m[90mdemo/a-very-long-…[m [90mPruneSkipped[m [95m│[m
+[95m│[m   [90mignored: requires confirmation[m               [95m│[m
+[95m╰[m[95m─────────────────────────────────[m[96m ▼ more below [m[95m─[m[95m╯[m
+=== offset 999 (offset 999 -> 17)
+[95m╭─ [m[97mApplication shop[m[95m ──────[m[95m [m[90m⟳ 10s[m[95m ─[m[96m ▲ more above [m[95m─[m[95m╮[m
+[95m│[m                                                [95m│[m
+[95m│[m [91m✖[m [97mJob          [m[90mdemo/migrate[m         [91mSyncFailed[m [95m│[m
+[95m│[m   [90mfirst line[m                                  
+[90m[m                                              
+[90mthird line[m                                     [95m│[m
+[95m│[m                                                [95m│[m
+[95m│[m [90mEVENTS[m                                         [95m│[m
+[95m│[m [97mOperationStarted[m                   [90mx1 · 3m ago[m [95m│[m
+[95m│[m   [90m[m[1;97myou[m[90m initiated sync to [m[95ma1b2c3d4[m[90m[m               [95m│[m
+[95m│[m                                                [95m│[m
+[95m│[m [91mBackOff[m                            [90mx7 · 1m ago[m [95m│[m
+[95m│[m   [90mBack-off restarting failed container web[m     [95m│[m
+[95m│[m                                                [95m│[m
+[95m│[m [90mSYNC POLICY[m                                    [95m│[m
+[95m│[m [90mAuto-Sync     [m[92mEnabled[m                          [95m│[m
+[95m│[m [90mPrune         [m[92mEnabled[m                          [95m│[m
+[95m│[m [90mSelf heal     [m[90mOff[m                              [95m│[m
+[95m╰[m[95m────────────────────────────────────────────────[m[95m╯[m
