@@ -1,0 +1,156 @@
+=== nothing @ 100x20
+| —                                                                                  Argonaut dev  |
+raw: " —                                                                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== nothing @ 80x20
+| —                                                              Argonaut dev  |
+raw: " —                                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== nothing @ 40x20
+| —                          Argonaut  |
+raw: " —                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== nothing @ 30x20
+| —                Argonaut  |
+raw: " —               \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== nothing @ 16x20
+| —  Argonaut  |
+raw: " — \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 100x20
+| argo.example.com                                                                   Argonaut dev  |
+raw: " argo.example.com                                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 80x20
+| argo.example.com                                               Argonaut dev  |
+raw: " argo.example.com                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 40x20
+| argo.example.com           Argonaut  |
+raw: " argo.example.com          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 30x20
+| argo.example.com  Argonaut  |
+raw: " argo.example.com \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 16x20
+| —|
+| —|
+raw: " —\n —"
+=== short_names @ 100x20
+| ctx > cls > ns > proj                                                              Argonaut dev  |
+raw: " ctx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m ns \x1b[90m>\x1b[m proj                                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== short_names @ 80x20
+| ctx > cls > ns > proj                                          Argonaut dev  |
+raw: " ctx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m ns \x1b[90m>\x1b[m proj                                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== short_names @ 40x20
+| ctx > cls > ns > proj      Argonaut  |
+raw: " ctx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m ns \x1b[90m>\x1b[m proj     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== short_names @ 30x20
+| ctx > cls        Argonaut  |
+| ns > proj                  |
+raw: " ctx \x1b[90m>\x1b[m cls       \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n ns \x1b[90m>\x1b[m proj                  "
+=== short_names @ 16x20
+| ctx > cls|
+| ns > proj|
+raw: " ctx \x1b[90m>\x1b[m cls\n ns \x1b[90m>\x1b[m proj"
+=== medium_names @ 100x20
+| prod-ctx > in-cluster > payments > team-a                                          Argonaut dev  |
+raw: " prod-ctx \x1b[90m>\x1b[m in-cluster \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m team-a                                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== medium_names @ 80x20
+| prod-ctx > in-cluster > payments > team-a                      Argonaut dev  |
+raw: " prod-ctx \x1b[90m>\x1b[m in-cluster \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m team-a                     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== medium_names @ 40x20
+| prod-ctx > in-cluster      Argonaut  |
+| payments > team-a                    |
+raw: " prod-ctx \x1b[90m>\x1b[m in-cluster     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n payments \x1b[90m>\x1b[m team-a                    "
+=== medium_names @ 30x20
+| prod-ctx > in-cluster|
+| payments > team-a|
+raw: " prod-ctx \x1b[90m>\x1b[m in-cluster\n payments \x1b[90m>\x1b[m team-a"
+=== medium_names @ 16x20
+| prod-ctx > in|
+raw: " prod-ctx \x1b[90m>\x1b[m in\x1b[m"
+=== long_context @ 100x20
+| ctx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx > cls > ns > proj                 Argonaut dev  |
+raw: " ctx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m ns \x1b[90m>\x1b[m proj                \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== long_context @ 80x20
+| ctx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx > cls         Argonaut dev  |
+| ns > proj                                                                    |
+raw: " ctx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \x1b[90m>\x1b[m cls        \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n ns \x1b[90m>\x1b[m proj                                                                    "
+=== long_context @ 40x20
+| cls > ns|
+| proj|
+raw: " cls \x1b[90m>\x1b[m ns\n proj"
+=== long_context @ 30x20
+| cls > ns|
+| proj|
+raw: " cls \x1b[90m>\x1b[m ns\n proj"
+=== long_context @ 16x20
+| cls > ns|
+| proj|
+raw: " cls \x1b[90m>\x1b[m ns\n proj"
+=== long_cluster @ 100x20
+| ctx > cls-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx > ns > proj                 Argonaut dev  |
+raw: " ctx \x1b[90m>\x1b[m cls-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \x1b[90m>\x1b[m ns \x1b[90m>\x1b[m proj                \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== long_cluster @ 80x20
+| ctx > cls-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx         Argonaut dev  |
+| ns > proj                                                                    |
+raw: " ctx \x1b[90m>\x1b[m cls-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx        \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n ns \x1b[90m>\x1b[m proj                                                                    "
+=== long_cluster @ 40x20
+| ctx > ns|
+| proj|
+raw: " ctx \x1b[90m>\x1b[m ns\n proj"
+=== long_cluster @ 30x20
+| ctx > ns|
+| proj|
+raw: " ctx \x1b[90m>\x1b[m ns\n proj"
+=== long_cluster @ 16x20
+| ctx > ns|
+| proj|
+raw: " ctx \x1b[90m>\x1b[m ns\n proj"
+=== long_namespace @ 100x20
+| ctx > cls > ns-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx > proj                 Argonaut dev  |
+raw: " ctx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m ns-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \x1b[90m>\x1b[m proj                \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== long_namespace @ 80x20
+| ctx > cls                                                      Argonaut dev  |
+| ns-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx > proj                       |
+raw: " ctx \x1b[90m>\x1b[m cls                                                     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n ns-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \x1b[90m>\x1b[m proj                       "
+=== long_namespace @ 40x20
+| ctx > cls|
+| proj|
+raw: " ctx \x1b[90m>\x1b[m cls\n proj"
+=== long_namespace @ 30x20
+| ctx > cls|
+| proj|
+raw: " ctx \x1b[90m>\x1b[m cls\n proj"
+=== long_namespace @ 16x20
+| ctx > cls|
+| proj|
+raw: " ctx \x1b[90m>\x1b[m cls\n proj"
+=== long_project @ 100x20
+| ctx > cls > ns > proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                 Argonaut dev  |
+raw: " ctx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m ns \x1b[90m>\x1b[m proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== long_project @ 80x20
+| ctx > cls                                                      Argonaut dev  |
+| ns > proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                       |
+raw: " ctx \x1b[90m>\x1b[m cls                                                     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n ns \x1b[90m>\x1b[m proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                       "
+=== long_project @ 40x20
+| ctx > cls > ns > proj-xxxxxxxxxxxxxxx|
+raw: " ctx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m ns \x1b[90m>\x1b[m proj-xxxxxxxxxxxxxxx\x1b[m"
+=== long_project @ 30x20
+| ctx > cls > ns > proj-xxxxx|
+raw: " ctx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m ns \x1b[90m>\x1b[m proj-xxxxx\x1b[m"
+=== long_project @ 16x20
+| ctx > cls > n|
+raw: " ctx \x1b[90m>\x1b[m cls \x1b[90m>\x1b[m n\x1b[m"
+=== tree_app_fallback @ 100x20
+| argo.example.com > payments > billing                                              Argonaut dev  |
+raw: " argo.example.com \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m billing                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_fallback @ 80x20
+| argo.example.com > payments > billing                          Argonaut dev  |
+raw: " argo.example.com \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m billing                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_fallback @ 40x20
+| argo.example.com           Argonaut  |
+| payments > billing                   |
+raw: " argo.example.com          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n payments \x1b[90m>\x1b[m billing                   "
+=== tree_app_fallback @ 30x20
+| argo.example.com  Argonaut  |
+| payments > billing         |
+raw: " argo.example.com \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n payments \x1b[90m>\x1b[m billing         "
+=== tree_app_fallback @ 16x20
+| payments|
+| billing|
+raw: " payments\n billing"
