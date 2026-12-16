@@ -17,27 +17,36 @@ func (m *Model) renderBanner() string {
 
 	isNarrow := m.state.Terminal.Cols <= 100
 	if isNarrow {
-		// Float the small badge to the right of the first context line to save vertical space.
-		ctx := m.renderContextBlock(true)
-		ctxLines := strings.Split(ctx, "\n")
-		first := ""
-		rest := ""
-		if len(ctxLines) > 0 {
-			first = ctxLines[0]
-			if len(ctxLines) > 1 {
-				rest = strings.Join(ctxLines[1:], "\n")
-			}
-		}
-		total := max(0, m.state.Terminal.Cols-2)
-		// Width-based decision to show app version in badge
-		withVersion := m.state.Terminal.Cols >= 72
-		top := joinWithRightAlignment(first, m.renderSmallBadge(false, withVersion)+" ", total)
-		if rest != "" {
-			return top + "\n" + rest
-		}
-		return top
+		return m.renderNarrowBanner()
 	}
+	return m.renderWideBanner()
+}
 
+// renderNarrowBanner floats the small badge to the right of the first
+// context line to save vertical space.
+func (m *Model) renderNarrowBanner() string {
+	ctx := m.renderContextBlock(true)
+	ctxLines := strings.Split(ctx, "\n")
+	first := ""
+	rest := ""
+	if len(ctxLines) > 0 {
+		first = ctxLines[0]
+		if len(ctxLines) > 1 {
+			rest = strings.Join(ctxLines[1:], "\n")
+		}
+	}
+	total := max(0, m.state.Terminal.Cols-2)
+	withVersion := m.state.Terminal.Cols >= 72
+	top := joinWithRightAlignment(first, m.renderSmallBadge(false, withVersion)+" ", total)
+	if rest != "" {
+		return top + "\n" + rest
+	}
+	return top
+}
+
+// renderWideBanner puts the context block on the left and the ASCII logo on
+// the right, bottom-aligned.
+func (m *Model) renderWideBanner() string {
 	left := m.renderContextBlock(false)
 	right := m.renderAsciiLogo()
 	leftLines := strings.Count(left, "\n") + 1
@@ -77,8 +86,28 @@ func (m *Model) renderSmallBadge(grayscale bool, withVersion bool) string {
 // hidden; then the breadcrumb drops context, then cluster, then namespace
 // until it fits.
 func (m *Model) renderCompactBanner() string {
-	total := max(0, m.state.Terminal.Cols-2)
+	b := compactBanner{total: max(0, m.state.Terminal.Cols-2), parts: m.compactBreadcrumbParts()}
 
+	// Tiny width: don't show version in badge
+	withVersion := m.state.Terminal.Cols >= 72
+	b.badge = m.renderSmallBadge(false, withVersion)
+	if b.badge != "" {
+		b.badge += " "
+	}
+
+	if out, ok := b.withBadge(); ok {
+		return out
+	}
+	if out, ok := b.withoutBadge(); ok {
+		return out
+	}
+	// Fallback: just show whatever fits on one line
+	return clipAnsiToWidth(" "+joinBreadcrumb(b.parts), b.total)
+}
+
+// compactBreadcrumbParts are the context (or server host), cluster,
+// namespace and project of the compact banner, "—" where unset.
+func (m *Model) compactBreadcrumbParts() []string {
 	host := "—"
 	if m.currentContextName != "" {
 		host = m.currentContextName
@@ -87,86 +116,101 @@ func (m *Model) renderCompactBanner() string {
 	}
 	cls := scopeToText(m.state.Selections.ScopeClusters)
 	ns, pr := m.effectiveNamespaceProjectScope()
+	return []string{host, cls, ns, pr}
+}
 
-	parts := []string{host, cls, ns, pr}
-	// Build breadcrumb tokens with dim separators
+// joinBreadcrumb joins breadcrumb tokens with dim separators, dropping empty
+// and placeholder tokens.
+func joinBreadcrumb(items []string) string {
 	sep := " " + lipgloss.NewStyle().Foreground(dimColor).Render(">") + " "
-	joinParts := func(items []string) string {
-		// drop empty/placeholder
-		xs := make([]string, 0, len(items))
-		for _, s := range items {
-			if strings.TrimSpace(s) != "" && s != "—" {
-				xs = append(xs, s)
-			}
+	xs := make([]string, 0, len(items))
+	for _, s := range items {
+		if strings.TrimSpace(s) != "" && s != "—" {
+			xs = append(xs, s)
 		}
-		if len(xs) == 0 {
-			xs = []string{"—"}
-		}
-		return strings.Join(xs, sep)
 	}
-
-	// Tiny width: don't show version in badge
-	withVersion := m.state.Terminal.Cols >= 72
-	badge := m.renderSmallBadge(false, withVersion)
-	rb := badge
-	if rb != "" {
-		rb += " "
+	if len(xs) == 0 {
+		xs = []string{"—"}
 	}
+	return strings.Join(xs, sep)
+}
 
-	// Try to fit full breadcrumb alongside badge on line 1
-	line1 := joinParts(parts)
+// compactBanner holds what the compact banner's layouts are tried with:
+// the breadcrumb parts, the badge (with its trailing space) and the width.
+type compactBanner struct {
+	parts []string
+	badge string
+	total int
+}
+
+// withBadge tries the full breadcrumb beside the badge on 1 line, then
+// host+cls beside the badge with ns+proj on line 2.
+func (b compactBanner) withBadge() (string, bool) {
 	// Always add one space of left padding to align with content box
-	left1 := " " + line1
-	if lipgloss.Width(left1)+lipgloss.Width(rb) <= total {
-		return joinWithRightAlignment(left1, rb, total)
+	left1 := " " + joinBreadcrumb(b.parts)
+	if lipgloss.Width(left1)+lipgloss.Width(b.badge) <= b.total {
+		return joinWithRightAlignment(left1, b.badge, b.total), true
 	}
 
-	// If doesn't fit, move some tokens to line 2 (keep badge on line 1)
-	// Try host+cls on line 1; ns+proj on line 2
-	left1 = " " + joinParts(parts[:2])
-	left2 := " " + joinParts(parts[2:])
-	if lipgloss.Width(left1)+lipgloss.Width(rb) <= total && lipgloss.Width(left2) <= total {
-		top := joinWithRightAlignment(left1, rb, total)
-		bottom := joinWithRightAlignment(left2, "", total)
-		return top + "\n" + bottom
+	left1 = " " + joinBreadcrumb(b.parts[:2])
+	left2 := " " + joinBreadcrumb(b.parts[2:])
+	if lipgloss.Width(left1)+lipgloss.Width(b.badge) <= b.total && lipgloss.Width(left2) <= b.total {
+		top := joinWithRightAlignment(left1, b.badge, b.total)
+		bottom := joinWithRightAlignment(left2, "", b.total)
+		return top + "\n" + bottom, true
+	}
+	return "", false
+}
+
+// withoutBadge tries the full breadcrumb on 2 lines, then drops context,
+// cluster or namespace (one of them at a time) until it fits in 2 lines.
+func (b compactBanner) withoutBadge() (string, bool) {
+	left1 := " " + joinBreadcrumb(b.parts[:2])
+	left2 := " " + joinBreadcrumb(b.parts[2:])
+	if lipgloss.Width(left1) <= b.total && lipgloss.Width(left2) <= b.total {
+		return left1 + "\n" + left2, true
 	}
 
-	// Drop the badge and try full breadcrumb on two lines
-	rb = ""
-	left1 = " " + joinParts(parts[:2])
-	left2 = " " + joinParts(parts[2:])
-	if lipgloss.Width(left1) <= total && lipgloss.Width(left2) <= total {
-		return left1 + "\n" + left2
-	}
-
-	// Drop context, then cluster, then namespace until it fits in two lines
 	dropOrders := [][]int{{0}, {1}, {2}}
 	for _, toDrop := range dropOrders {
-		w := make([]string, 0, len(parts))
-		drop := make(map[int]bool)
-		for _, di := range toDrop {
-			drop[di] = true
-		}
-		for i, s := range parts {
-			if !drop[i] {
-				w = append(w, s)
-			}
-		}
-		left1 = " " + joinParts(w[:min(2, len(w))])
-		if len(w) > 2 {
-			left2 = " " + joinParts(w[2:])
-		} else {
-			left2 = ""
-		}
-		if lipgloss.Width(left1) <= total && (left2 == "" || lipgloss.Width(left2) <= total) {
-			if left2 == "" {
-				return left1
-			}
-			return left1 + "\n" + left2
+		if out, ok := b.fitWithout(toDrop); ok {
+			return out, true
 		}
 	}
-	// Fallback: just show whatever fits on one line
-	return clipAnsiToWidth(" "+joinParts(parts), total)
+	return "", false
+}
+
+// fitWithout lays out the breadcrumb without the parts at the toDrop
+// indexes, on 1 or 2 lines, if that fits.
+func (b compactBanner) fitWithout(toDrop []int) (string, bool) {
+	w := withoutIndexes(b.parts, toDrop)
+	left1 := " " + joinBreadcrumb(w[:min(2, len(w))])
+	left2 := ""
+	if len(w) > 2 {
+		left2 = " " + joinBreadcrumb(w[2:])
+	}
+	if lipgloss.Width(left1) <= b.total && (left2 == "" || lipgloss.Width(left2) <= b.total) {
+		if left2 == "" {
+			return left1, true
+		}
+		return left1 + "\n" + left2, true
+	}
+	return "", false
+}
+
+// withoutIndexes returns parts without the entries at the given indexes.
+func withoutIndexes(parts []string, indexes []int) []string {
+	w := make([]string, 0, len(parts))
+	drop := make(map[int]bool)
+	for _, di := range indexes {
+		drop[di] = true
+	}
+	for i, s := range parts {
+		if !drop[i] {
+			w = append(w, s)
+		}
+	}
+	return w
 }
 
 func (m *Model) renderContextBlock(isNarrow bool) string {
@@ -178,8 +222,6 @@ func (m *Model) renderContextBlock(isNarrow bool) string {
 	green := lipgloss.NewStyle().Foreground(syncedColor)
 
 	serverHost := hostFromURL(m.state.Server.BaseURL)
-	clusterScope := scopeToText(m.state.Selections.ScopeClusters)
-	namespaceScope, projectScope := m.effectiveNamespaceProjectScope()
 
 	var lines []string
 	if m.currentContextName != "" {
@@ -190,6 +232,20 @@ func (m *Model) renderContextBlock(isNarrow bool) string {
 	} else {
 		lines = append(lines, fmt.Sprintf("%s %s", label.Render("Context:"), cyan.Render(serverHost)))
 	}
+	lines = append(lines, m.contextScopeLines(label)...)
+	if !isNarrow && m.state.APIVersion != "" {
+		lines = append(lines, fmt.Sprintf("%s %s", label.Render("ArgoCD:"), green.Render(m.state.APIVersion)))
+	}
+	block := strings.Join(lines, "\n")
+	return lipgloss.NewStyle().PaddingRight(2).Render(block)
+}
+
+// contextScopeLines are the Cluster, Namespace and Project lines of the
+// context block, each only when it has a value.
+func (m *Model) contextScopeLines(label lipgloss.Style) []string {
+	clusterScope := scopeToText(m.state.Selections.ScopeClusters)
+	namespaceScope, projectScope := m.effectiveNamespaceProjectScope()
+	var lines []string
 	if clusterScope != "—" {
 		lines = append(lines, fmt.Sprintf("%s %s", label.Render("Cluster:"), clusterScope))
 	}
@@ -199,11 +255,7 @@ func (m *Model) renderContextBlock(isNarrow bool) string {
 	if projectScope != "—" {
 		lines = append(lines, fmt.Sprintf("%s %s", label.Render("Project:"), projectScope))
 	}
-	if !isNarrow && m.state.APIVersion != "" {
-		lines = append(lines, fmt.Sprintf("%s %s", label.Render("ArgoCD:"), green.Render(m.state.APIVersion)))
-	}
-	block := strings.Join(lines, "\n")
-	return lipgloss.NewStyle().PaddingRight(2).Render(block)
+	return lines
 }
 
 func (m *Model) renderAsciiLogo() string {
