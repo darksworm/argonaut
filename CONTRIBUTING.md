@@ -8,6 +8,28 @@ If you'd like to contribute, but don't know where to start - check the issues la
 
 🤖 AI aided contributions are welcome. Just make sure to add proper test coverage!
 
+## Clean as you touch
+
+When you add a production Go function or change its logic or signature, bring
+it within these limits in the same PR. Split it into helpers if needed.
+
+- Keep it to 30 lines from the signature to the closing brace, with at most
+  2 levels of nested control flow.
+- Use at most 3 parameters, excluding a leading `context.Context`. Prefer named
+  options to a series of boolean flags like `prune`, `force` and `dryRun`.
+
+Keep Go doc comments and comments that explain why. Drop comments that repeat
+the code you're changing. Edits to comments, formatting or `go.sum` checksums
+alone don't trigger cleanup.
+
+For a large function like `Model.Update`, apply the limits to just the part
+you're changing. For example, if you change how search handles pasted text,
+extract that branch into a helper and leave the other modes alone.
+
+Before opening a PR, use `git diff -W origin/main -- '*.go'` to see the full
+functions you changed. Check the limits by hand during review. CI runs
+Staticcheck separately with `go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...`.
+
 ## How to Contribute a New Theme
 
 To add a new theme to the project:
