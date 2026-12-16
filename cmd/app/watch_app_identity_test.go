@@ -257,6 +257,34 @@ func TestResourceTreeLoaded_MultiAppTree_UsesLoadedNamespaceForSyncSummary(t *te
 	}
 }
 
+// A tree stream can install a multi-app root before the REST load of that
+// app finishes. The root must still take its own app's watch updates.
+func TestWatchUpdate_MultiAppRootFromStream_UpdatesTree(t *testing.T) {
+	m := buildWatchSameNameModel(true)
+	m.state.Navigation.View = model.ViewTree
+	m.treeView = treeview.NewTreeView(100, 30)
+	m.clearTreeApp()
+	teaModel, _ := m.Update(model.ResourceTreeStreamMsg{
+		AppName:      watchSameName,
+		AppNamespace: "team-a",
+		TreeJSON:     []byte(watchTreeJSON),
+	})
+	m = teaModel.(*Model)
+
+	m = applyWatchOps(t, m, model.AppBatchOperation{
+		Type:   model.AppBatchOperationUpdate,
+		Update: &model.AppUpdatedMsg{App: watchFailedUpdate("team-a"), ResourcesJSON: watchTeamBResources(t)},
+	})
+
+	r := stripANSI(m.treeView.Render())
+	if !strings.Contains(r, "· ✖ sync failed") {
+		t.Errorf("stream-installed team-a root did not show its own failed sync:\n%s", r)
+	}
+	if !strings.Contains(r, "OutOfSync") {
+		t.Errorf("stream-installed team-a root did not take its own resource statuses:\n%s", r)
+	}
+}
+
 // --- watch deletes ---
 
 func watchDeleteOp(ns string) model.AppBatchOperation {

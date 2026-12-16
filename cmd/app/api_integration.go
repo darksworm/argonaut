@@ -778,7 +778,7 @@ func (m *Model) startWatchingResourceTree(app model.App) tea.Cmd {
 					eventCount++
 					cblog.With("component", "ui").Debug("Received tree event", "app", app.Name, "event", eventCount)
 					data, _ := json.Marshal(t)
-					m.watchTreeDeliver(model.ResourceTreeStreamMsg{AppName: app.Name, TreeJSON: data})
+					m.watchTreeDeliver(model.ResourceTreeStreamMsg{AppName: app.Name, AppNamespace: appNamespace, TreeJSON: data})
 				case <-done:
 					cblog.With("component", "ui").Info("Tree watch cancelled via done signal", "app", app.Name)
 					return

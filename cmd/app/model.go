@@ -268,6 +268,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			var tree api.ResourceTree
 			if err := json.Unmarshal(msg.TreeJSON, &tree); err == nil {
 				cblog.With("component", "ui").Debug("Updating tree view", "app", msg.AppName, "nodes", len(tree.Nodes))
+				m.treeView.SetAppNamespace(msg.AppName, msg.AppNamespace)
 				m.treeView.UpsertAppTree(msg.AppName, &tree)
 			} else {
 				cblog.With("component", "ui").Error("Failed to unmarshal tree", "err", err, "app", msg.AppName)

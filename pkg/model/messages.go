@@ -539,8 +539,9 @@ type ResourceTreeLoadedMsg struct {
 
 // ResourceTreeStreamMsg represents a streamed resource tree update
 type ResourceTreeStreamMsg struct {
-	AppName  string
-	TreeJSON []byte
+	AppName      string
+	AppNamespace string
+	TreeJSON     []byte
 }
 
 // Update Messages - for version checking and updates
