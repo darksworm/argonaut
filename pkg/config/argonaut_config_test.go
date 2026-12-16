@@ -926,3 +926,90 @@ func TestUpdateArgonautConfig_CreatesAMissingFileFromDefaults(t *testing.T) {
 		t.Errorf("got shown=%d theme=%q", loaded.Diff.DeltaHintShown, loaded.Appearance.Theme)
 	}
 }
+
+// writeBrokenConfig puts a config file with a TOML syntax error at a temp
+// path, points ARGONAUT_CONFIG at it and returns the path and its content.
+func writeBrokenConfig(t *testing.T) (string, string) {
+	t.Helper()
+	configPath := filepath.Join(t.TempDir(), "config.toml")
+	t.Setenv("ARGONAUT_CONFIG", configPath)
+	broken := "# my settings\n[diff\nviewer = \"meld {left} {right}\"\n"
+	if err := os.WriteFile(configPath, []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return configPath, broken
+}
+
+func TestSaveArgonautConfig_LeavesAnUnparsableFileUntouched(t *testing.T) {
+	configPath, broken := writeBrokenConfig(t)
+
+	err := SaveArgonautConfig(GetDefaultConfig())
+
+	if !errors.Is(err, ErrUnreadableConfig) {
+		t.Errorf("expected ErrUnreadableConfig, got %v", err)
+	}
+	if got, _ := os.ReadFile(configPath); string(got) != broken {
+		t.Errorf("config file changed:\n%s", got)
+	}
+}
+
+func TestSaveArgonautConfigWithDefaultViewComment_LeavesAnUnparsableFileUntouched(t *testing.T) {
+	configPath, broken := writeBrokenConfig(t)
+	cfg := GetDefaultConfig()
+	cfg.DefaultView = "clusters"
+
+	err := SaveArgonautConfigWithDefaultViewComment(cfg)
+
+	if !errors.Is(err, ErrUnreadableConfig) {
+		t.Errorf("expected ErrUnreadableConfig, got %v", err)
+	}
+	if got, _ := os.ReadFile(configPath); string(got) != broken {
+		t.Errorf("config file changed:\n%s", got)
+	}
+}
+
+func TestSaveArgonautConfig_LeavesAnUnreadableFileUntouched(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("needs POSIX permissions and a non-root user")
+	}
+	configPath := filepath.Join(t.TempDir(), "config.toml")
+	t.Setenv("ARGONAUT_CONFIG", configPath)
+	// Write-only: the file can be replaced but not read back first.
+	if err := os.WriteFile(configPath, []byte("[diff]\nviewer = \"meld\"\n"), 0o200); err != nil {
+		t.Fatal(err)
+	}
+
+	err := SaveArgonautConfig(GetDefaultConfig())
+
+	if !errors.Is(err, ErrUnreadableConfig) {
+		t.Errorf("expected ErrUnreadableConfig, got %v", err)
+	}
+	if err := os.Chmod(configPath, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(configPath); string(got) != "[diff]\nviewer = \"meld\"\n" {
+		t.Errorf("config file changed:\n%s", got)
+	}
+}
+
+func TestSaveArgonautConfig_ReplacesAParsableFile(t *testing.T) {
+	configPath := filepath.Join(t.TempDir(), "config.toml")
+	t.Setenv("ARGONAUT_CONFIG", configPath)
+	if err := os.WriteFile(configPath, []byte("[appearance]\ntheme = \"nord\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := GetDefaultConfig()
+	cfg.Appearance.Theme = "dracula"
+
+	if err := SaveArgonautConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := LoadArgonautConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Appearance.Theme != "dracula" {
+		t.Errorf("theme = %q, want dracula", loaded.Appearance.Theme)
+	}
+}
