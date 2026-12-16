@@ -8,96 +8,6 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-func (m *Model) renderHelpModal() string {
-
-	// Layout toggle (match earlier TS threshold)
-	isWide := m.state.Terminal.Cols >= 60
-
-	// Small keycap style to make keys pop
-	keycapFG := ensureContrastingForeground(keycapBG, whiteBright)
-	keycap := func(s string) string {
-		return lipgloss.NewStyle().Background(keycapBG).Foreground(keycapFG).Padding(0, 1).Render(s)
-	}
-	mono := func(s string) string { return lipgloss.NewStyle().Foreground(cyanBright).Render(s) }
-	bullet := func() string { return lipgloss.NewStyle().Foreground(dimColor).Render("•") }
-
-	// GENERAL
-	general := strings.Join([]string{
-		mono(":"), " command ", bullet(), " ", mono("/"), " search ", bullet(), " ", mono("?"), " help",
-	}, "")
-
-	// NAVIGATION
-	navigation := strings.Join([]string{
-		mono("j/k"), " up/down ", bullet(), " ", keycap("Space"), " select ", bullet(), " ", keycap("Enter"), " drill down ", bullet(), " ", keycap("Esc"), " clear/up",
-		"\n",
-		keycap("PgUp"), "/", keycap("PgDn"), " page up/down",
-	}, "")
-
-	// VIEWS
-	views := strings.Join([]string{
-		mono(":cls"), "|", mono(":clusters"), " ", bullet(), " ", mono(":ns"), "|", mono(":namespaces"), " ", bullet(), " ", mono(":proj"), "|", mono(":projects"), " ", bullet(), " ", mono(":apps"),
-		"\n",
-		mono(":appsets"), "|", mono(":applicationsets"), " ", bullet(), " ", mono(":theme"), " ", bullet(), " ", mono(":logs"),
-		"\n",
-		mono(":context"), "|", mono(":contexts"), "|", mono(":ctx"), "|", mono(":argocd"), " [name] ",
-	}, "")
-
-	// COMMANDS
-	commands := strings.Join([]string{
-		mono(":events"), " on|off [always] ", bullet(), " ", mono(":q"), " (to exit, google how to exit vim)",
-		"\n",
-		"diffs: ", m.helpDiffTool(bullet), " ", bullet(), " ", mono(":delta-hint"), " on|off",
-	}, "")
-
-	// APPS VIEW - hotkeys and commands specific to apps view
-	appsView := strings.Join([]string{
-		keycap("s"), " sync ", bullet(), " ", keycap("t"), " terminate ", bullet(), " ", keycap("R"), " rollback ", bullet(), " ", keycap("r"), " resources ", bullet(), " ", keycap("d"), " diff",
-		"\n",
-		keycap("K"), " open in k9s ", bullet(), " ", keycap("Ctrl+S"), " sync policy ", bullet(), " ", keycap("Ctrl+D"), " delete",
-		"\n",
-		mono(":diff"), " [app] ", bullet(), " ", mono(":sync"), " [app] ", bullet(), " ", mono(":syncpolicy"), " [app] ", bullet(), " ", mono(":rollback"), " [app] ", bullet(), " ", mono(":delete"), " [app]",
-		"\n",
-		mono(":refresh"), " [app] ", bullet(), " ", mono(":refresh!"), " [app] (hard) ", bullet(), " ", mono(":terminate"),
-		"\n",
-		mono(":sort"), " health|sync asc|desc",
-		"\n",
-		mono(":resources"), " [app] ", bullet(), " ", mono(":up"), " ", bullet(), " ", mono(":all"),
-	}, "")
-
-	// TREE VIEW - hotkeys specific to tree/resources view
-	treeView := strings.Join([]string{
-		mono("/"), " filter ", bullet(), " ", mono("n"), "/", mono("N"), " next/prev match ", bullet(), " ", keycap("d"), " diff ", bullet(), " ", mono("K"), " open in k9s",
-		"\n",
-		keycap("Space"), " select ", bullet(), " ", keycap("s"), " sync ", bullet(), " ", keycap("a"), " actions (Rollouts) ", bullet(), " ", keycap("Ctrl+D"), " delete",
-		"\n",
-		keycap("e"), " toggle events ", bullet(), " ", keycap("t"), " terminate ", bullet(), " ", keycap("u"), "/", keycap("i"), " or ", keycap("⇧↓"), "/", keycap("⇧↑"), " scroll events",
-		"\n",
-		keycap("Ctrl+S"), " sync policy",
-		"\n",
-		mono(":refresh"), "|", mono(":refresh!"), " ", bullet(), " ", mono(":up"),
-	}, "")
-
-	var helpSections []string
-	// Add a blank line between sections
-	helpSections = append(helpSections, m.renderHelpSection("GENERAL", general, isWide))
-	helpSections = append(helpSections, "")
-	helpSections = append(helpSections, m.renderHelpSection("NAVIGATION", navigation, isWide))
-	helpSections = append(helpSections, "")
-	helpSections = append(helpSections, m.renderHelpSection("VIEWS", views, isWide))
-	helpSections = append(helpSections, "")
-	helpSections = append(helpSections, m.renderHelpSection("APPS VIEW", appsView, isWide))
-	helpSections = append(helpSections, "")
-	helpSections = append(helpSections, m.renderHelpSection("TREE VIEW", treeView, isWide))
-	helpSections = append(helpSections, "")
-	helpSections = append(helpSections, m.renderHelpSection("COMMANDS", commands, isWide))
-	helpSections = append(helpSections, "")
-	helpSections = append(helpSections, statusStyle.Render("Press ?, q or Esc to close"))
-
-	body := "\n" + strings.Join(helpSections, "\n") + "\n"
-	// No header: occupy full screen with the help box and status line
-	return m.renderFullScreenViewWithOptions("", body, m.renderStatusLine(), FullScreenViewOptions{ContentBordered: true, BorderColor: magentaBright})
-}
-
 func (m *Model) renderDiffLoadingSpinner() string {
 	spinnerContent := fmt.Sprintf("%s Loading diff...", m.spinner.View())
 	spinnerStyle := lipgloss.NewStyle().
@@ -1487,19 +1397,4 @@ func (m *Model) renderThemeSelectionModal() string {
 		AlignHorizontal(lipgloss.Left)
 
 	return modalStyle.Render(content)
-}
-
-// helpDiffTool names the diff tool for the help screen. Plain diffs stand
-// out in yellow with a nudge towards delta; delta in use shows green.
-func (m *Model) helpDiffTool(bullet func() string) string {
-	bold := lipgloss.NewStyle().Bold(true)
-	switch summary := m.diffToolSummary(); summary {
-	case "plain":
-		return bold.Foreground(yellowBright).Render("plain") + " " + bullet() +
-			" install " + linkToDelta(bold.Underline(true).Foreground(cyanBright), "delta") + " for coloured diffs"
-	case "delta":
-		return linkToDelta(bold.Foreground(syncedColor), "delta")
-	default:
-		return summary
-	}
 }

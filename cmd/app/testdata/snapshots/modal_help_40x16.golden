@@ -1,0 +1,16 @@
+ ╭────────────────────────────────────╮ 
+ │ GENERAL                            │ 
+ │   : command • / search • ? help    │ 
+ │                                    │ 
+ │ NAVIGATION                         │ 
+ │   j/k up/down •  Space  select     │ 
+ │      Enter  drill down             │ 
+ │      Esc  clear/up                 │ 
+ │    PgUp / PgDn  page up/down       │ 
+ │                                    │ 
+ │ VIEWS                              │ 
+ │   :cls|:clusters • :ns|:namespaces │ 
+ │     :proj|:projects • :apps        │ 
+ │ Press ?, q or Esc to close ↓       │ 
+ ╰────────────────────────────────────╯ 
+ <apps>                     Ready • 0/0 
