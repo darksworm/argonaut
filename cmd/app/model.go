@@ -270,6 +270,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				cblog.With("component", "ui").Debug("Updating tree view", "app", msg.AppName, "nodes", len(tree.Nodes))
 				m.treeView.SetAppNamespace(msg.AppName, msg.AppNamespace)
 				m.treeView.UpsertAppTree(msg.AppName, &tree)
+				if app := m.findAppByNameAndNamespace(msg.AppName, msg.AppNamespace); app != nil {
+					m.treeView.SetAppSyncSummary(msg.AppName, app.SyncOp)
+				}
 			} else {
 				cblog.With("component", "ui").Error("Failed to unmarshal tree", "err", err, "app", msg.AppName)
 			}

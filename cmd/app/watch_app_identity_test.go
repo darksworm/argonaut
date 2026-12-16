@@ -285,6 +285,27 @@ func TestWatchUpdate_MultiAppRootFromStream_UpdatesTree(t *testing.T) {
 	}
 }
 
+// The reverse order: a watch update reaches the list before the stream
+// installs the root. The installed root must still show that summary.
+func TestTreeStream_InstallsRootWithStoredSyncSummary(t *testing.T) {
+	m := buildWatchSameNameModel(true)
+	m.state.Navigation.View = model.ViewTree
+	m.treeView = treeview.NewTreeView(100, 30)
+	m.clearTreeApp()
+	m = applyWatchOps(t, m, watchUpdateOp(watchFailedUpdate("team-a")))
+
+	teaModel, _ := m.Update(model.ResourceTreeStreamMsg{
+		AppName:      watchSameName,
+		AppNamespace: "team-a",
+		TreeJSON:     []byte(watchTreeJSON),
+	})
+	m = teaModel.(*Model)
+
+	if r := stripANSI(m.treeView.Render()); !strings.Contains(r, "· ✖ sync failed") {
+		t.Errorf("stream-installed team-a root did not show the stored failed sync:\n%s", r)
+	}
+}
+
 // --- watch deletes ---
 
 func watchDeleteOp(ns string) model.AppBatchOperation {
