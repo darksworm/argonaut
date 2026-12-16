@@ -100,46 +100,36 @@ func FromConfig(cfg *config.ArgonautConfig) Palette {
 // applyOverrides applies color overrides to a palette
 func applyOverrides(base Palette, overrides map[string]string) Palette {
 	for key, value := range overrides {
-		color := lipgloss.Color(value)
-		switch key {
-		case "accent":
-			base.Accent = color
-			base.SelectedBG = color // Keep them in sync by default
-		case "warning":
-			base.Warning = color
-		case "dim":
-			base.Dim = color
-		case "success":
-			base.Success = color
-		case "danger":
-			base.Danger = color
-		case "progress":
-			base.Progress = color
-		case "unknown":
-			base.Unknown = color
-		case "info":
-			base.Info = color
-		case "text":
-			base.Text = color
-		case "gray":
-			base.Gray = color
-		case "selected_bg":
-			base.SelectedBG = color
-		case "cursor_selected_bg":
-			base.CursorSelectedBG = color
-		case "cursor_bg":
-			base.CursorBG = color
-		case "border":
-			base.Border = color
-		case "muted_bg":
-			base.MutedBG = color
-		case "shade_bg":
-			base.ShadeBG = color
-		case "dark_bg":
-			base.DarkBG = color
+		c := lipgloss.Color(value)
+		if set, ok := overrideSetters[key]; ok {
+			set(&base, c)
 		}
 	}
 	return base
+}
+
+// overrideSetters maps each override key to the palette fields it sets.
+var overrideSetters = map[string]func(p *Palette, c color.Color){
+	"accent": func(p *Palette, c color.Color) {
+		p.Accent = c
+		p.SelectedBG = c // Keep them in sync by default
+	},
+	"warning":            func(p *Palette, c color.Color) { p.Warning = c },
+	"dim":                func(p *Palette, c color.Color) { p.Dim = c },
+	"success":            func(p *Palette, c color.Color) { p.Success = c },
+	"danger":             func(p *Palette, c color.Color) { p.Danger = c },
+	"progress":           func(p *Palette, c color.Color) { p.Progress = c },
+	"unknown":            func(p *Palette, c color.Color) { p.Unknown = c },
+	"info":               func(p *Palette, c color.Color) { p.Info = c },
+	"text":               func(p *Palette, c color.Color) { p.Text = c },
+	"gray":               func(p *Palette, c color.Color) { p.Gray = c },
+	"selected_bg":        func(p *Palette, c color.Color) { p.SelectedBG = c },
+	"cursor_selected_bg": func(p *Palette, c color.Color) { p.CursorSelectedBG = c },
+	"cursor_bg":          func(p *Palette, c color.Color) { p.CursorBG = c },
+	"border":             func(p *Palette, c color.Color) { p.Border = c },
+	"muted_bg":           func(p *Palette, c color.Color) { p.MutedBG = c },
+	"shade_bg":           func(p *Palette, c color.Color) { p.ShadeBG = c },
+	"dark_bg":            func(p *Palette, c color.Color) { p.DarkBG = c },
 }
 
 // GetAvailableThemes returns all available preset theme names
