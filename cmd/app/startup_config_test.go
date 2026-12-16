@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
@@ -68,6 +69,21 @@ func TestStartup_UnreadableConfigWarningShowsAfterAppsLoad(t *testing.T) {
 	}
 	if strings.Contains(modal, "default_view") {
 		t.Errorf("modal is labelled as a default_view warning:\n%s", modal)
+	}
+}
+
+func TestStartup_DismissedConfigWarningStaysClosed(t *testing.T) {
+	m, _, _ := startWithConfigFile(t, "[appearance\n", "dev")
+	m.state.Mode = model.ModeDefaultViewWarning
+
+	m.handleDefaultViewWarningModeKeys(tea.KeyPressMsg{Code: tea.KeyEnter})
+
+	if m.state.Mode != model.ModeNormal {
+		t.Errorf("mode = %s, want %s", m.state.Mode, model.ModeNormal)
+	}
+	// A later apps load (reload, context switch) must not reopen it.
+	if got := m.modeAfterAppsLoad(); got != model.ModeNormal {
+		t.Errorf("mode after the next apps load = %s, want %s", got, model.ModeNormal)
 	}
 }
 
