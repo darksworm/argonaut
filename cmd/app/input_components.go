@@ -556,347 +556,112 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 		if !ok {
 			return m, stop
 		}
-		raw, arg, allArgs, canonical := call.raw, call.arg, call.allArgs, call.name
 		m.closeCommandBarForRun()
-
-		// IMPORTANT: When adding new commands here, also add them to pkg/autocomplete/autocomplete.go
-		// to ensure they appear in autocomplete and validation works correctly.
-		switch canonical {
-		case "events":
-			return m.handleEventsCommand(allArgs)
-		case "delta-hint":
-			return m.handleDeltaHintCommand(allArgs)
-		case "logs":
-			// Open logs using the configured log file (via ARGONAUT_LOG_FILE) with a sensible fallback.
-			// Reuse the view helper so behavior matches the Logs view.
-			body := m.readLogContent()
-			return m, m.openTextPager("Logs", body)
-		case "sync":
-			// In tree view, sync the selected resource(s); in apps view, sync the app
-			if m.state.Navigation.View == model.ViewTree {
-				return m.handleResourceSync()
-			}
-			mdl, cmd := m.handleSyncModal()
-			return mdl, cmd
-		case "syncpolicy":
-			return m.handleSyncPolicyCommand(arg)
-		case "terminate":
-			return m.handleTerminateOperation()
-		case "refresh":
-			return m.handleRefreshCommand(arg, false)
-		case "refresh!":
-			return m.handleRefreshCommand(arg, true)
-		case "delete", "del":
-			target := arg
-			if target == "" {
-				// Check if we're in apps view
-				if m.state.Navigation.View != model.ViewApps {
-					return m, func() tea.Msg {
-						return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for deletion"}
-					}
-				}
-
-				// Use the same logic as handleAppDelete() - check for multi-selection first
-				if len(m.state.Selections.SelectedApps) == 0 {
-					// No apps selected, use current cursor position
-					items := m.getVisibleItemsForCurrentView()
-					if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-						if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-							target = app.Name
-						}
-					}
-					if target == "" {
-						return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for deletion"} }
-					}
-
-					// Find the app object to get namespace
-					var targetApp *model.App
-					for _, app := range m.state.Apps {
-						if strings.EqualFold(app.Name, target) {
-							targetApp = &app
-							break
-						}
-					}
-					if targetApp == nil {
-						return m, func() tea.Msg { return model.StatusChangeMsg{Status: "App not found: " + target} }
-					}
-
-					// Single app deletion
-					cblog.With("component", "app-delete").Debug(":delete command invoked", "app", target)
-					m.state.Mode = model.ModeConfirmAppDelete
-					m.state.Modals.DeleteAppName = &target
-					m.state.Modals.DeleteAppNamespace = targetApp.Namespace
-					m.state.Modals.DeleteConfirmationKey = ""
-					m.state.Modals.DeleteError = nil
-					m.state.Modals.DeleteLoading = false
-					m.state.Modals.DeleteCascade = true // Default to cascade
-					m.state.Modals.DeletePropagationPolicy = "foreground"
-					return m, nil
-				} else {
-					// Multiple apps selected - use multi-delete logic
-					cblog.With("component", "app-delete").Debug(":delete command invoked for multi-selection", "count", len(m.state.Selections.SelectedApps))
-					multiTarget := "__MULTI__"
-					m.state.Mode = model.ModeConfirmAppDelete
-					m.state.Modals.DeleteAppName = &multiTarget
-					m.state.Modals.DeleteAppNamespace = nil // Not applicable for multi-delete
-					m.state.Modals.DeleteConfirmationKey = ""
-					m.state.Modals.DeleteError = nil
-					m.state.Modals.DeleteLoading = false
-					m.state.Modals.DeleteCascade = true // Default to cascade
-					m.state.Modals.DeletePropagationPolicy = "foreground"
-					return m, nil
-				}
-			} else {
-				// Specific app name provided as argument
-				// Find the app object to get namespace
-				var targetApp *model.App
-				for _, app := range m.state.Apps {
-					if strings.EqualFold(app.Name, target) {
-						targetApp = &app
-						break
-					}
-				}
-				if targetApp == nil {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "App not found: " + target} }
-				}
-
-				// Single app deletion
-				cblog.With("component", "app-delete").Debug(":delete command invoked", "app", target)
-				m.state.Mode = model.ModeConfirmAppDelete
-				m.state.Modals.DeleteAppName = &target
-				m.state.Modals.DeleteAppNamespace = targetApp.Namespace
-				m.state.Modals.DeleteConfirmationKey = ""
-				m.state.Modals.DeleteError = nil
-				m.state.Modals.DeleteLoading = false
-				m.state.Modals.DeleteCascade = true // Default to cascade
-				m.state.Modals.DeletePropagationPolicy = "foreground"
-				return m, nil
-			}
-		case "rollback":
-			target := arg
-			var targetNamespace *string
-			if target == "" {
-				switch {
-				case len(m.state.Selections.SelectedApps) > 1:
-					// Rollback is single-app; several selected apps have
-					// no unambiguous target
-					return m, m.showFooterNotice("Rollback works on one app at a time — clear the selection first")
-				case m.state.Navigation.View == model.ViewApps:
-					items := m.getVisibleItemsForCurrentView()
-					if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-						if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-							target = app.Name
-							targetNamespace = app.AppNamespace
-						}
-					}
-				case m.state.Navigation.View == model.ViewTree && m.state.UI.TreeApp != nil:
-					// The tree shows exactly one app — roll that one back
-					target = m.state.UI.TreeApp.Name
-					targetNamespace = m.state.UI.TreeApp.AppNamespace
-				default:
-					return m, func() tea.Msg {
-						return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for rollback"}
-					}
-				}
-			}
-			if target == "" {
-				return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for rollback"} }
-			}
-
-			// Use the same rollback logic as the R key
-			cblog.With("component", "rollback").Debug(":rollback command invoked", "app", target)
-			m.state.Modals.RollbackAppName = &target
-			m.state.Mode = model.ModeRollback
-
-			// Initialize rollback state with loading
-			m.state.Rollback = &model.RollbackState{
-				AppName:      target,
-				AppNamespace: targetNamespace,
-				Loading:      true,
-				Mode:         "list",
-			}
-
-			// Start loading rollback history using the same function as R key
-			return m, m.startRollbackSession(target, targetNamespace)
-		case "resources", "res", "r":
-			target := arg
-			var selectedApp *model.App
-
-			// If no explicit target provided, check for multiple selections first (like 'r' key does)
-			if target == "" {
-				sel := m.state.Selections.SelectedApps
-				names := make([]string, 0, len(sel))
-				for name, ok := range sel {
-					if ok {
-						names = append(names, name)
-					}
-				}
-
-				if len(names) > 1 {
-					// Clean up any existing tree watchers before starting new ones
-					m.cleanupTreeWatchers()
-					// Multiple apps selected - open multi tree view with live updates
-					m.treeView = m.newTreeView()
-					m.treeNav.Reset() // Reset scroll position
-					m.state.SaveNavigationState()
-					m.state.Navigation.View = model.ViewTree
-					m.clearTreeApp()
-					m.treeLoading = true
-					var cmds []tea.Cmd
-					for _, n := range names {
-						var appObj *model.App
-						for i := range m.state.Apps {
-							if m.state.Apps[i].Name == n {
-								appObj = &m.state.Apps[i]
-								break
-							}
-						}
-						if appObj == nil {
-							tmp := model.App{Name: n}
-							appObj = &tmp
-						}
-						cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-						cmds = append(cmds, m.startWatchingResourceTree(*appObj))
-					}
-					cmds = append(cmds, m.consumeTreeEvent())
-					return m, tea.Batch(cmds...)
-				} else if len(names) == 1 {
-					// Single app selected via checkbox
-					target = names[0]
-				} else {
-					// No apps selected via checkbox, try cursor position
-					if m.state.Navigation.View == model.ViewApps {
-						items := m.getVisibleItemsForCurrentView()
-						if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-							if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-								target = app.Name
-								selectedApp = &app // preserve full app; avoids name-only re-lookup below
-							}
-						}
-					} else {
-						return m, func() tea.Msg {
-							return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for resources"}
-						}
-					}
-				}
-			}
-
-			if target == "" {
-				return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for resources"} }
-			}
-			// Single app: open tree view with watch (reset tree view)
-			m.treeView = m.newTreeView()
-			m.treeNav.Reset() // Reset scroll position
-			m.state.SaveNavigationState()
-			// selectedApp may already be set by the cursor-position path above.
-			// Fall back to name-only lookup when target came from a text argument or checkbox.
-			if selectedApp == nil {
-				for i := range m.state.Apps {
-					if m.state.Apps[i].Name == target {
-						selectedApp = &m.state.Apps[i]
-						break
-					}
-				}
-			}
-			if selectedApp == nil {
-				selectedApp = &model.App{Name: target}
-			}
-			// Clean up any existing tree watchers before starting new one
-			m.cleanupTreeWatchers()
-			m.state.Navigation.View = model.ViewTree
-			m.setTreeApp(*selectedApp)
-			m.treeLoading = true
-			return m, tea.Batch(m.startLoadingResourceTree(*selectedApp), m.startWatchingResourceTree(*selectedApp), m.consumeTreeEvent())
-		case "all":
-			return m.runAllCommand()
-		case "up":
-			return m.handleEscape()
-		case "diff":
-			// :diff [app]
-			target := arg
-			var targetNamespace *string
-			if target == "" {
-				// In tree/resources view, use handleResourceDiff for the selected resource
-				if m.state.Navigation.View == model.ViewTree {
-					return m.handleResourceDiff()
-				}
-				// In apps view, get current selection
-				if m.state.Navigation.View == model.ViewApps {
-					items := m.getVisibleItemsForCurrentView()
-					if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-						if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-							target = app.Name
-							targetNamespace = app.AppNamespace
-						}
-					}
-				} else {
-					return m, func() tea.Msg {
-						return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for diff"}
-					}
-				}
-			} else {
-				// User typed an app name — look up namespace best-effort
-				if found := m.findAppByNameAndNamespace(target, ""); found != nil {
-					targetNamespace = found.AppNamespace
-				}
-			}
-			if target == "" {
-				return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for diff"} }
-			}
-			// Initialize diff state with loading
-			if m.state.Diff == nil {
-				m.state.Diff = &model.DiffState{}
-			}
-			m.state.Diff.Loading = true
-			return m, m.startDiffSession(target, targetNamespace)
-		case "cluster", "clusters", "cls":
-			return m.runClusterCommand(arg)
-		case "namespace", "namespaces", "ns":
-			return m.runNamespaceCommand(arg)
-		case "project", "projects", "proj":
-			return m.runProjectCommand(arg)
-		case "app", "apps":
-			return m.runAppCommand(arg)
-		case "appset", "appsets", "applicationset", "applicationsets", "as":
-			return m.runAppSetCommand(arg)
-		case "help":
-			return m.handleShowHelp()
-		case "theme":
-			return m.handleThemeCommand(arg)
-		case "sort":
-			return m.handleSortCommand(allArgs)
-		case "quit", "q", "q!", "wq", "wq!", "exit":
-			// Exit the application
-			return m, func() tea.Msg { return model.QuitMsg{} }
-		case "upgrade", "update":
-			// Trigger upgrade process
-			return m, func() tea.Msg { return model.UpgradeRequestedMsg{} }
-		case "changelog", "whatsnew", "news":
-			// Fetch and display changelog
-			m.state.Modals.ChangelogLoading = true
-			return m, m.fetchChangelog()
-		case "context", "contexts", "argocd", "ctx":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0
-			if arg != "" {
-				return m, m.performContextSwitch(arg)
-			}
-			m = m.safeChangeView(model.ViewContexts)
-			return m, nil
-		default:
-			// Unknown: set status for feedback
-			return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown command: " + raw} }
-		}
+		return m.dispatchCommandCall(call)
 	default:
-		// Let bubbles textinput handle the key
-		cmd := m.inputComponents.UpdateCommandInput(msg)
-		// Sync the command with the input value
-		m.state.UI.Command = m.inputComponents.GetCommandValue()
-		// Clear invalid flag when user types (any change resets the warning)
-		m.state.UI.CommandInvalid = false
-		return m, cmd
+		return m.typeIntoCommandInput(msg)
 	}
+}
+
+func (m *Model) dispatchCommandCall(call commandCall) (tea.Model, tea.Cmd) {
+	// IMPORTANT: When adding new commands here, also add them to pkg/autocomplete/autocomplete.go
+	// to ensure they appear in autocomplete and validation works correctly.
+	families := []func(commandCall) (tea.Model, tea.Cmd, bool){
+		m.runSessionCommandFamily,
+		m.runAppActionCommandFamily,
+		m.runNavigationCommandFamily,
+	}
+	for _, family := range families {
+		if next, cmd, ok := family(call); ok {
+			return next, cmd
+		}
+	}
+	return m.runUnknownCommand(call)
+}
+
+func (m *Model) runSessionCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
+	canonical := call.name
+	switch canonical {
+	case "events":
+		return commandHandled(m.handleEventsCommand(call.allArgs))
+	case "delta-hint":
+		return commandHandled(m.handleDeltaHintCommand(call.allArgs))
+	case "logs":
+		return commandHandled(m.runLogsCommand())
+	case "help":
+		return commandHandled(m.handleShowHelp())
+	case "theme":
+		return commandHandled(m.handleThemeCommand(call.arg))
+	case "sort":
+		return commandHandled(m.handleSortCommand(call.allArgs))
+	case "quit", "q", "q!", "wq", "wq!", "exit":
+		return commandHandled(m.runQuitCommand())
+	case "upgrade", "update":
+		return commandHandled(m.runUpgradeCommand())
+	case "changelog", "whatsnew", "news":
+		return commandHandled(m.runChangelogCommand())
+	}
+	return m, nil, false
+}
+
+func (m *Model) runAppActionCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
+	canonical := call.name
+	switch canonical {
+	case "sync":
+		return commandHandled(m.runSyncCommand())
+	case "syncpolicy":
+		return commandHandled(m.handleSyncPolicyCommand(call.arg))
+	case "terminate":
+		return commandHandled(m.handleTerminateOperation())
+	case "refresh":
+		return commandHandled(m.handleRefreshCommand(call.arg, false))
+	case "refresh!":
+		return commandHandled(m.handleRefreshCommand(call.arg, true))
+	case "delete", "del":
+		return commandHandled(m.runDeleteCommand(call))
+	case "rollback":
+		return commandHandled(m.runRollbackCommand(call))
+	case "resources", "res", "r":
+		return commandHandled(m.runResourcesCommand(call))
+	case "diff":
+		return commandHandled(m.runDiffCommand(call))
+	}
+	return m, nil, false
+}
+
+func (m *Model) runNavigationCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
+	canonical := call.name
+	switch canonical {
+	case "all":
+		return commandHandled(m.runAllCommand())
+	case "up":
+		return commandHandled(m.handleEscape())
+	case "cluster", "clusters", "cls":
+		return commandHandled(m.runClusterCommand(call.arg))
+	case "namespace", "namespaces", "ns":
+		return commandHandled(m.runNamespaceCommand(call.arg))
+	case "project", "projects", "proj":
+		return commandHandled(m.runProjectCommand(call.arg))
+	case "app", "apps":
+		return commandHandled(m.runAppCommand(call.arg))
+	case "appset", "appsets", "applicationset", "applicationsets", "as":
+		return commandHandled(m.runAppSetCommand(call.arg))
+	case "context", "contexts", "argocd", "ctx":
+		return commandHandled(m.runContextCommand(call))
+	}
+	return m, nil, false
+}
+
+func commandHandled(next tea.Model, cmd tea.Cmd) (tea.Model, tea.Cmd, bool) {
+	return next, cmd, true
+}
+
+func (m *Model) typeIntoCommandInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	cmd := m.inputComponents.UpdateCommandInput(msg)
+	m.state.UI.Command = m.inputComponents.GetCommandValue()
+	// Clear invalid flag when user types (any change resets the warning)
+	m.state.UI.CommandInvalid = false
+	return m, cmd
 }
 
 // Enhanced mode entry handlers that activate bubbles inputs
