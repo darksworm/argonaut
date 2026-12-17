@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	"github.com/darksworm/argonaut/pkg/model"
 )
 
 func (m *Model) renderDiffLoadingSpinner() string {
@@ -305,76 +306,146 @@ func (m *Model) renderAppDeleteConfirmModal() string {
 		return ""
 	}
 
-	appName := *m.state.Modals.DeleteAppName
-	isMulti := appName == "__MULTI__"
+	styles := newConfirmButtonStyles(outOfSyncColor)
+	return m.renderConfirmModalParts(confirmModalParts{
+		accent:  outOfSyncColor,
+		title:   brightConfirmTitle("Delete ", m.appDeleteSubject()),
+		buttons: deleteConfirmButton(m.state.Modals.DeleteConfirmationKey, styles),
+		options: []string{
+			renderConfirmToggle(confirmToggle{label: "c: Cascade ", on: m.state.Modals.DeleteCascade,
+				onClause: " (all resources deleted)", offClause: " (resources orphaned)"}),
+			deletePolicyLine(m.state.Modals.DeletePropagationPolicy),
+		},
+		err: m.state.Modals.DeleteError,
+	})
+}
 
-	// Modal width: compact and centered (like sync modal)
+func (m *Model) appDeleteSubject() string {
+	appName := *m.state.Modals.DeleteAppName
+	if appName == "__MULTI__" {
+		return fmt.Sprintf("%d application(s)", len(m.state.Selections.SelectedApps))
+	}
+	return appName
+}
+
+// confirmModalParts are the pieces of the delete and resource sync confirm
+// modals. Each option line is centered on its own.
+type confirmModalParts struct {
+	accent  color.Color
+	title   string
+	buttons string
+	options []string
+	err     *string
+}
+
+func (m *Model) renderConfirmModalParts(p confirmModalParts) string {
+	size := m.confirmModalLayout()
+	center := lipgloss.NewStyle().Width(size.inner).Align(lipgloss.Center)
+	options := make([]string, len(p.options))
+	for i, line := range p.options {
+		options[i] = center.Render(line)
+	}
+
+	// Lines are already centered to innerWidth
+	body := strings.Join([]string{center.Render(p.title), "", center.Render(p.buttons), "", strings.Join(options, "\n")}, "\n")
+	if p.err != nil {
+		body += "\n\n" + confirmErrorLine(center, *p.err)
+	}
+	return confirmModalFrame(p.accent, size.width, body)
+}
+
+// confirmModalSize is the outer and inner width of a confirm modal.
+type confirmModalSize struct{ width, inner int }
+
+// confirmModalLayout keeps the modal compact and centered, like the sync modal.
+func (m *Model) confirmModalLayout() confirmModalSize {
 	half := m.state.Terminal.Cols / 2
 	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
-	innerWidth := max(0, modalWidth-6) // border(2) + padding(2*2)
+	return confirmModalSize{width: modalWidth, inner: max(0, modalWidth-6)} // border(2) + padding(2*2)
+}
 
-	// Message: make all title text bright and readable
-	var titleLine string
-	{
-		// Build parts with consistent bright styling
-		deletePart := lipgloss.NewStyle().Foreground(whiteBright).Render("Delete ")
-		var subject string
-		if isMulti {
-			subject = fmt.Sprintf("%d application(s)", len(m.state.Selections.SelectedApps))
-		} else {
-			subject = appName
-		}
-		subjectStyled := lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
-		qmark := lipgloss.NewStyle().Foreground(whiteBright).Render("?")
-		titleLine = deletePart + subjectStyled + qmark
-	}
+func confirmErrorLine(center lipgloss.Style, msg string) string {
+	return center.Render(lipgloss.NewStyle().
+		Foreground(outOfSyncColor).
+		Render("Error: " + msg))
+}
 
-	// Delete button shows confirmation requirement and state
-	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
-	active := lipgloss.NewStyle().Background(outOfSyncColor).Foreground(textOnDanger).Bold(true).Padding(0, 2)
-	inactive := lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG).Padding(0, 2)
-
-	var deleteBtn string
-	if m.state.Modals.DeleteConfirmationKey == "y" || m.state.Modals.DeleteConfirmationKey == "Y" {
-		deleteBtn = active.Render("Delete")
-	} else {
-		deleteBtn = inactive.Render("Delete (y)")
-	}
-
-	// Simple rounded border with red accent for danger
+func confirmModalFrame(accent color.Color, width int, body string) string {
 	wrapper := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(outOfSyncColor).
+		BorderForeground(accent).
 		Padding(1, 2).
-		Width(modalWidth)
+		Width(width)
+	// Add outer whitespace so the modal doesn't sit directly on top of content
+	outer := lipgloss.NewStyle().Padding(1, 1) // 1 blank line top/bottom, 1 space left/right
+	return outer.Render(wrapper.Render(body))
+}
 
-	// Center helpers
-	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
+// brightConfirmTitle makes all title text bright and readable, with the
+// subject in bold.
+func brightConfirmTitle(verb, subject string) string {
+	verbPart := lipgloss.NewStyle().Foreground(whiteBright).Render(verb)
+	subjectStyled := lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
+	qmark := lipgloss.NewStyle().Foreground(whiteBright).Render("?")
+	return verbPart + subjectStyled + qmark
+}
 
-	title := center.Render(titleLine)
+// confirmButtonStyles are the selected and unselected button styles of a
+// confirm modal.
+type confirmButtonStyles struct{ active, inactive lipgloss.Style }
 
-	buttons := center.Render(deleteBtn)
+func newConfirmButtonStyles(accent color.Color) confirmButtonStyles {
+	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
+	return confirmButtonStyles{
+		active:   lipgloss.NewStyle().Background(accent).Foreground(textOnDanger).Bold(true).Padding(0, 2),
+		inactive: lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG).Padding(0, 2),
+	}
+}
 
-	// Options line for cascade toggle and propagation policy
+// deleteConfirmButton shows the confirmation requirement and state: it is
+// armed once the user has typed y.
+func deleteConfirmButton(key string, styles confirmButtonStyles) string {
+	if key == "y" || key == "Y" {
+		return styles.active.Render("Delete")
+	}
+	return styles.inactive.Render("Delete (y)")
+}
+
+// confirmToggle is one option line of a delete or resource sync confirm
+// modal. Off shows offClause only when it is set.
+type confirmToggle struct {
+	label     string
+	on        bool
+	onClause  string
+	offClause string
+}
+
+func renderConfirmToggle(t confirmToggle) string {
 	dim := lipgloss.NewStyle().Foreground(dimColor)
 	on := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
 
-	// Cascade option
-	var cascadeLine strings.Builder
-	cascadeLine.WriteString(dim.Render("c: Cascade "))
-	if m.state.Modals.DeleteCascade {
-		cascadeLine.WriteString(on.Render("On"))
-		cascadeLine.WriteString(dim.Render(" (all resources deleted)"))
-	} else {
-		cascadeLine.WriteString(dim.Render("Off"))
-		cascadeLine.WriteString(dim.Render(" (resources orphaned)"))
+	var line strings.Builder
+	line.WriteString(dim.Render(t.label))
+	if t.on {
+		line.WriteString(on.Render("On"))
+		line.WriteString(dim.Render(t.onClause))
+		return line.String()
 	}
+	line.WriteString(dim.Render("Off"))
+	if t.offClause != "" {
+		line.WriteString(dim.Render(t.offClause))
+	}
+	return line.String()
+}
 
-	// Propagation policy option
+func deletePolicyLine(policy string) string {
+	dim := lipgloss.NewStyle().Foreground(dimColor)
+	on := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
+
 	var policyLine strings.Builder
 	policyLine.WriteString(dim.Render("p: Policy "))
-	policyLine.WriteString(on.Render(m.state.Modals.DeletePropagationPolicy))
-	switch m.state.Modals.DeletePropagationPolicy {
+	policyLine.WriteString(on.Render(policy))
+	switch policy {
 	case "foreground":
 		policyLine.WriteString(dim.Render(" (wait for cleanup)"))
 	case "background":
@@ -382,25 +453,7 @@ func (m *Model) renderAppDeleteConfirmModal() string {
 	case "orphan":
 		policyLine.WriteString(dim.Render(" (no cleanup)"))
 	}
-
-	cascadeStr := center.Render(cascadeLine.String())
-	policyStr := center.Render(policyLine.String())
-	aux := cascadeStr + "\n" + policyStr
-
-	// Lines are already centered to innerWidth
-	body := strings.Join([]string{title, "", buttons, "", aux}, "\n")
-
-	// Error display if any
-	if m.state.Modals.DeleteError != nil {
-		errorMsg := center.Render(lipgloss.NewStyle().
-			Foreground(outOfSyncColor).
-			Render("Error: " + *m.state.Modals.DeleteError))
-		body += "\n\n" + errorMsg
-	}
-
-	// Add outer whitespace so the modal doesn't sit directly on top of content
-	outer := lipgloss.NewStyle().Padding(1, 1) // 1 blank line top/bottom, 1 space left/right
-	return outer.Render(wrapper.Render(body))
+	return policyLine.String()
 }
 
 // renderAppDeleteLoadingModal renders the loading state during application deletion
@@ -424,117 +477,35 @@ func (m *Model) renderResourceDeleteConfirmModal() string {
 		return ""
 	}
 
-	targets := m.state.Modals.ResourceDeleteTargets
-	count := len(targets)
+	styles := newConfirmButtonStyles(outOfSyncColor)
+	return m.renderConfirmModalParts(confirmModalParts{
+		accent:  outOfSyncColor,
+		title:   brightConfirmTitle("Delete ", resourceDeleteSubject(m.state.Modals.ResourceDeleteTargets)),
+		buttons: deleteConfirmButton(m.state.Modals.ResourceDeleteConfirmationKey, styles),
+		options: []string{
+			renderConfirmToggle(confirmToggle{label: "c: Cascade ", on: m.state.Modals.ResourceDeleteCascade,
+				onClause: " (all resources deleted)", offClause: " (resources orphaned)"}),
+			deletePolicyLine(m.state.Modals.ResourceDeletePropagationPolicy),
+			renderConfirmToggle(confirmToggle{label: "f: Force ", on: m.state.Modals.ResourceDeleteForce,
+				onClause: " (ignore finalizers)"}),
+		},
+		err: m.state.Modals.ResourceDeleteError,
+	})
+}
 
-	// Modal width: compact and centered (like sync modal)
-	half := m.state.Terminal.Cols / 2
-	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
-	innerWidth := max(0, modalWidth-6) // border(2) + padding(2*2)
-
-	// Message: make all title text bright and readable
-	var titleLine string
-	{
-		deletePart := lipgloss.NewStyle().Foreground(whiteBright).Render("Delete ")
-		var subject string
-		if count == 1 {
-			target := targets[0]
-			if target.Namespace != "" {
-				subject = fmt.Sprintf("%s/%s/%s", target.Kind, target.Namespace, target.Name)
-			} else {
-				subject = fmt.Sprintf("%s/%s", target.Kind, target.Name)
-			}
-		} else {
-			subject = fmt.Sprintf("%d resource(s)", count)
-		}
-		subjectStyled := lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
-		qmark := lipgloss.NewStyle().Foreground(whiteBright).Render("?")
-		titleLine = deletePart + subjectStyled + qmark
+func resourceDeleteSubject(targets []model.ResourceDeleteTarget) string {
+	if len(targets) != 1 {
+		return fmt.Sprintf("%d resource(s)", len(targets))
 	}
+	target := targets[0]
+	return resourceConfirmSubject(target.Kind, target.Namespace, target.Name)
+}
 
-	// Delete button shows confirmation requirement and state
-	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
-	active := lipgloss.NewStyle().Background(outOfSyncColor).Foreground(textOnDanger).Bold(true).Padding(0, 2)
-	inactive := lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG).Padding(0, 2)
-
-	var deleteBtn string
-	if m.state.Modals.ResourceDeleteConfirmationKey == "y" || m.state.Modals.ResourceDeleteConfirmationKey == "Y" {
-		deleteBtn = active.Render("Delete")
-	} else {
-		deleteBtn = inactive.Render("Delete (y)")
+func resourceConfirmSubject(kind, namespace, name string) string {
+	if namespace != "" {
+		return fmt.Sprintf("%s/%s/%s", kind, namespace, name)
 	}
-
-	// Simple rounded border with red accent for danger
-	wrapper := lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(outOfSyncColor).
-		Padding(1, 2).
-		Width(modalWidth)
-
-	// Center helpers
-	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
-
-	title := center.Render(titleLine)
-
-	buttons := center.Render(deleteBtn)
-
-	// Options line for cascade toggle and propagation policy
-	dim := lipgloss.NewStyle().Foreground(dimColor)
-	on := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
-
-	// Cascade option
-	var cascadeLine strings.Builder
-	cascadeLine.WriteString(dim.Render("c: Cascade "))
-	if m.state.Modals.ResourceDeleteCascade {
-		cascadeLine.WriteString(on.Render("On"))
-		cascadeLine.WriteString(dim.Render(" (all resources deleted)"))
-	} else {
-		cascadeLine.WriteString(dim.Render("Off"))
-		cascadeLine.WriteString(dim.Render(" (resources orphaned)"))
-	}
-
-	// Propagation policy option
-	var policyLine strings.Builder
-	policyLine.WriteString(dim.Render("p: Policy "))
-	policyLine.WriteString(on.Render(m.state.Modals.ResourceDeletePropagationPolicy))
-	switch m.state.Modals.ResourceDeletePropagationPolicy {
-	case "foreground":
-		policyLine.WriteString(dim.Render(" (wait for cleanup)"))
-	case "background":
-		policyLine.WriteString(dim.Render(" (async cleanup)"))
-	case "orphan":
-		policyLine.WriteString(dim.Render(" (no cleanup)"))
-	}
-
-	// Force option
-	var forceLine strings.Builder
-	forceLine.WriteString(dim.Render("f: Force "))
-	if m.state.Modals.ResourceDeleteForce {
-		forceLine.WriteString(on.Render("On"))
-		forceLine.WriteString(dim.Render(" (ignore finalizers)"))
-	} else {
-		forceLine.WriteString(dim.Render("Off"))
-	}
-
-	cascadeStr := center.Render(cascadeLine.String())
-	policyStr := center.Render(policyLine.String())
-	forceStr := center.Render(forceLine.String())
-	aux := cascadeStr + "\n" + policyStr + "\n" + forceStr
-
-	// Lines are already centered to innerWidth
-	body := strings.Join([]string{title, "", buttons, "", aux}, "\n")
-
-	// Error display if any
-	if m.state.Modals.ResourceDeleteError != nil {
-		errorMsg := center.Render(lipgloss.NewStyle().
-			Foreground(outOfSyncColor).
-			Render("Error: " + *m.state.Modals.ResourceDeleteError))
-		body += "\n\n" + errorMsg
-	}
-
-	// Add outer whitespace so the modal doesn't sit directly on top of content
-	outer := lipgloss.NewStyle().Padding(1, 1) // 1 blank line top/bottom, 1 space left/right
-	return outer.Render(wrapper.Render(body))
+	return fmt.Sprintf("%s/%s", kind, name)
 }
 
 // renderResourceDeleteLoadingModal renders the loading state during resource deletion
@@ -558,104 +529,34 @@ func (m *Model) renderResourceSyncConfirmModal() string {
 		return ""
 	}
 
-	targets := m.state.Modals.ResourceSyncTargets
-	count := len(targets)
+	return m.renderConfirmModalParts(confirmModalParts{
+		accent:  syncedColor,
+		title:   brightConfirmTitle("Sync ", resourceSyncSubject(m.state.Modals.ResourceSyncTargets)),
+		buttons: m.resourceSyncButtons(),
+		options: []string{
+			renderConfirmToggle(confirmToggle{label: "p: Prune ", on: m.state.Modals.ResourceSyncPrune,
+				onClause: " (remove extra resources)"}),
+			renderConfirmToggle(confirmToggle{label: "f: Force ", on: m.state.Modals.ResourceSyncForce,
+				onClause: " (delete & recreate)"}),
+		},
+		err: m.state.Modals.ResourceSyncError,
+	})
+}
 
-	// Modal width: compact and centered (like sync modal)
-	half := m.state.Terminal.Cols / 2
-	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
-	innerWidth := max(0, modalWidth-6) // border(2) + padding(2*2)
-
-	// Message: make all title text bright and readable
-	var titleLine string
-	{
-		syncPart := lipgloss.NewStyle().Foreground(whiteBright).Render("Sync ")
-		var subject string
-		if count == 1 {
-			target := targets[0]
-			if target.Namespace != "" {
-				subject = fmt.Sprintf("%s/%s/%s", target.Kind, target.Namespace, target.Name)
-			} else {
-				subject = fmt.Sprintf("%s/%s", target.Kind, target.Name)
-			}
-		} else {
-			subject = fmt.Sprintf("%d resource(s)", count)
-		}
-		subjectStyled := lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
-		qmark := lipgloss.NewStyle().Foreground(whiteBright).Render("?")
-		titleLine = syncPart + subjectStyled + qmark
+func resourceSyncSubject(targets []model.ResourceSyncTarget) string {
+	if len(targets) != 1 {
+		return fmt.Sprintf("%d resource(s)", len(targets))
 	}
+	target := targets[0]
+	return resourceConfirmSubject(target.Kind, target.Namespace, target.Name)
+}
 
-	// Sync button shows confirmation requirement and state
-	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
-	active := lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true).Padding(0, 2)
-	inactive := lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG).Padding(0, 2)
-
-	var syncBtn, cancelBtn string
+func (m *Model) resourceSyncButtons() string {
+	styles := newConfirmButtonStyles(syncedColor)
 	if m.state.Modals.ResourceSyncConfirmSelected == 0 {
-		syncBtn = active.Render("Sync")
-		cancelBtn = inactive.Render("Cancel")
-	} else {
-		syncBtn = inactive.Render("Sync")
-		cancelBtn = active.Render("Cancel")
+		return styles.active.Render("Sync") + "  " + styles.inactive.Render("Cancel")
 	}
-
-	// Simple rounded border with cyan accent for sync
-	wrapper := lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(syncedColor).
-		Padding(1, 2).
-		Width(modalWidth)
-
-	// Center helpers
-	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
-
-	title := center.Render(titleLine)
-
-	buttons := center.Render(syncBtn + "  " + cancelBtn)
-
-	// Options line for prune and force toggles
-	dim := lipgloss.NewStyle().Foreground(dimColor)
-	on := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
-
-	// Prune option
-	var pruneLine strings.Builder
-	pruneLine.WriteString(dim.Render("p: Prune "))
-	if m.state.Modals.ResourceSyncPrune {
-		pruneLine.WriteString(on.Render("On"))
-		pruneLine.WriteString(dim.Render(" (remove extra resources)"))
-	} else {
-		pruneLine.WriteString(dim.Render("Off"))
-	}
-
-	// Force option
-	var forceLine strings.Builder
-	forceLine.WriteString(dim.Render("f: Force "))
-	if m.state.Modals.ResourceSyncForce {
-		forceLine.WriteString(on.Render("On"))
-		forceLine.WriteString(dim.Render(" (delete & recreate)"))
-	} else {
-		forceLine.WriteString(dim.Render("Off"))
-	}
-
-	pruneStr := center.Render(pruneLine.String())
-	forceStr := center.Render(forceLine.String())
-	aux := pruneStr + "\n" + forceStr
-
-	// Lines are already centered to innerWidth
-	body := strings.Join([]string{title, "", buttons, "", aux}, "\n")
-
-	// Error display if any
-	if m.state.Modals.ResourceSyncError != nil {
-		errorMsg := center.Render(lipgloss.NewStyle().
-			Foreground(outOfSyncColor).
-			Render("Error: " + *m.state.Modals.ResourceSyncError))
-		body += "\n\n" + errorMsg
-	}
-
-	// Add outer whitespace so the modal doesn't sit directly on top of content
-	outer := lipgloss.NewStyle().Padding(1, 1) // 1 blank line top/bottom, 1 space left/right
-	return outer.Render(wrapper.Render(body))
+	return styles.inactive.Render("Sync") + "  " + styles.active.Render("Cancel")
 }
 
 // syncOption is one toggle row in a sync confirmation modal.
@@ -681,42 +582,51 @@ const (
 // renderSyncOptions lays the toggles out as a left-aligned table. Centering
 // them, as a single run-on line, turns four options into a word cloud.
 func renderSyncOptions(opts []syncOption, innerWidth int) string {
+	lines := make([]string, 0, len(opts))
+	for _, o := range opts {
+		lines = append(lines, syncOptionLine(o, innerWidth))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func syncOptionLine(o syncOption, innerWidth int) string {
 	keyStyle := lipgloss.NewStyle().Foreground(yellowBright)
 	dim := lipgloss.NewStyle().Foreground(dimColor)
 
-	lines := make([]string, 0, len(opts))
-	for _, o := range opts {
-		value, valueStyle := "Off", dim
-		switch {
-		case o.Mixed:
-			value = "Mixed"
-			valueStyle = lipgloss.NewStyle().Foreground(yellowBright)
-		case o.On:
-			value = "On"
-			valueStyle = lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
-			switch {
-			case o.Inert:
-				valueStyle = dim
-			case o.Danger:
-				valueStyle = lipgloss.NewStyle().Foreground(outOfSyncColor).Bold(true)
-			case o.Info:
-				valueStyle = lipgloss.NewStyle().Foreground(cyanBright).Bold(true)
-			}
-		}
+	value, valueStyle := syncOptionValue(o)
+	line := strings.Repeat(" ", optionKeyCol) + keyStyle.Render(o.Key) +
+		strings.Repeat(" ", optionLabelCol-optionKeyCol-1) +
+		dim.Render(fmt.Sprintf("%-*s", optionValueCol-optionLabelCol, o.Label)) +
+		valueStyle.Render(value)
 
-		line := strings.Repeat(" ", optionKeyCol) + keyStyle.Render(o.Key) +
-			strings.Repeat(" ", optionLabelCol-optionKeyCol-1) +
-			dim.Render(fmt.Sprintf("%-*s", optionValueCol-optionLabelCol, o.Label)) +
-			valueStyle.Render(value)
-
-		// The clause is dropped rather than wrapped when the row cannot hold
-		// both: a consequence on its own line reads as another option.
-		if o.On && !o.Mixed && o.Clause != "" && optionValueCol+len(value)+2+len(o.Clause) <= innerWidth {
-			line += "  " + dim.Render(o.Clause)
-		}
-		lines = append(lines, line)
+	// The clause is dropped rather than wrapped when the row cannot hold
+	// both: a consequence on its own line reads as another option.
+	if o.On && !o.Mixed && o.Clause != "" && optionValueCol+len(value)+2+len(o.Clause) <= innerWidth {
+		line += "  " + dim.Render(o.Clause)
 	}
-	return strings.Join(lines, "\n")
+	return line
+}
+
+func syncOptionValue(o syncOption) (string, lipgloss.Style) {
+	switch {
+	case o.Mixed:
+		return "Mixed", lipgloss.NewStyle().Foreground(yellowBright)
+	case o.On:
+		return "On", syncOptionOnStyle(o)
+	}
+	return "Off", lipgloss.NewStyle().Foreground(dimColor)
+}
+
+func syncOptionOnStyle(o syncOption) lipgloss.Style {
+	switch {
+	case o.Inert:
+		return lipgloss.NewStyle().Foreground(dimColor)
+	case o.Danger:
+		return lipgloss.NewStyle().Foreground(outOfSyncColor).Bold(true)
+	case o.Info:
+		return lipgloss.NewStyle().Foreground(cyanBright).Bold(true)
+	}
+	return lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
 }
 
 // renderTwoButtonConfirm renders the shape the confirmation modals in this file
@@ -804,51 +714,42 @@ func (m *Model) renderSyncPolicyConfirmModal() string {
 		return ""
 	}
 
-	half := m.state.Terminal.Cols / 2
-	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
-	innerWidth := max(0, modalWidth-6)
-
-	subject := fmt.Sprintf("%d application(s)", len(st.Targets))
-	if len(st.Targets) == 1 {
-		subject = st.Targets[0].AppName
-	}
-	titleLine := statusStyle.Render("Sync policy ") +
-		lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject) +
-		statusStyle.Render("?")
-
-	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
-	active := lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true).Padding(0, 2)
-	inactive := lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG).Padding(0, 2)
-	saveBtn := inactive.Render("Save")
-	cancelBtn := inactive.Render("Cancel")
-	if st.ConfirmSelected == 0 {
-		saveBtn = active.Render("Save")
-	}
-	if st.ConfirmSelected == 1 {
-		cancelBtn = active.Render("Cancel")
-	}
-
-	wrapper := lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(syncedColor).
-		Padding(1, 2).
-		Width(modalWidth)
-	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
-
+	size := m.confirmModalLayout()
+	center := lipgloss.NewStyle().Width(size.inner).Align(lipgloss.Center)
 	aux := renderSyncOptions([]syncOption{
 		{Key: "a", Label: "Auto-sync", On: st.Enabled, Mixed: st.EnabledMixed},
 		{Key: "p", Label: "Prune", On: st.Prune, Mixed: st.PruneMixed, Danger: true},
 		{Key: "s", Label: "Self heal", On: st.SelfHeal, Mixed: st.SelfHealMixed},
-	}, innerWidth)
+	}, size.inner)
 
-	buttons := lipgloss.JoinHorizontal(lipgloss.Center, saveBtn, strings.Repeat(" ", 4), cancelBtn)
-	body := strings.Join([]string{center.Render(titleLine), "", aux, "", center.Render(buttons)}, "\n")
+	body := strings.Join([]string{center.Render(syncPolicyTitle(st)), "", aux, "", center.Render(syncPolicyButtons(st))}, "\n")
 	if st.Error != "" {
-		body += "\n\n" + center.Render(lipgloss.NewStyle().Foreground(outOfSyncColor).Render("Error: "+st.Error))
+		body += "\n\n" + confirmErrorLine(center, st.Error)
 	}
+	return confirmModalFrame(syncedColor, size.width, body)
+}
 
-	outer := lipgloss.NewStyle().Padding(1, 1)
-	return outer.Render(wrapper.Render(body))
+func syncPolicyTitle(st *model.SyncPolicyState) string {
+	subject := fmt.Sprintf("%d application(s)", len(st.Targets))
+	if len(st.Targets) == 1 {
+		subject = st.Targets[0].AppName
+	}
+	return statusStyle.Render("Sync policy ") +
+		lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject) +
+		statusStyle.Render("?")
+}
+
+func syncPolicyButtons(st *model.SyncPolicyState) string {
+	styles := newConfirmButtonStyles(syncedColor)
+	saveBtn := styles.inactive.Render("Save")
+	cancelBtn := styles.inactive.Render("Cancel")
+	if st.ConfirmSelected == 0 {
+		saveBtn = styles.active.Render("Save")
+	}
+	if st.ConfirmSelected == 1 {
+		cancelBtn = styles.active.Render("Cancel")
+	}
+	return lipgloss.JoinHorizontal(lipgloss.Center, saveBtn, strings.Repeat(" ", 4), cancelBtn)
 }
 
 // renderSyncPolicyLoadingModal shows the patch in flight
