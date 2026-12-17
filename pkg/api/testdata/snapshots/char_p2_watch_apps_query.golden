@@ -1,0 +1,60 @@
+== nil
+requests: ["GET /api/v1/stream/applications"]
+return: <nil>
+closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: stream ended normally component=api
+== empty
+requests: ["GET /api/v1/stream/applications"]
+return: <nil>
+closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: stream ended normally component=api
+== resource_version
+requests: ["GET /api/v1/stream/applications?resourceVersion=42"]
+return: <nil>
+closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint="/api/v1/stream/applications?resourceVersion=42"
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: stream ended normally component=api
+== fields
+requests: ["GET /api/v1/stream/applications?fields=a.b%2Cc"]
+return: <nil>
+closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint="/api/v1/stream/applications?fields=a.b%2Cc"
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: stream ended normally component=api
+== projects
+requests: ["GET /api/v1/stream/applications?projects=p1&projects=p+2%26x"]
+return: <nil>
+closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint="/api/v1/stream/applications?projects=p1&projects=p+2%26x"
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: stream ended normally component=api
+== all
+requests: ["GET /api/v1/stream/applications?fields=f&projects=z&projects=a&resourceVersion=7"]
+return: <nil>
+closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint="/api/v1/stream/applications?fields=f&projects=z&projects=a&resourceVersion=7"
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: stream ended normally component=api

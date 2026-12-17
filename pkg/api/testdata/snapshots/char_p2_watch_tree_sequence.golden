@@ -1,0 +1,54 @@
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=team-b"]
+tree nodes=2 [Deployment/web/web Service/web/web] (nil=false)
+tree nodes=2 [Deployment/web/web Service/web/web] (nil=false)
+tree nodes=1 [ReplicaSet/web/web-1] (nil=false)
+tree nodes=0 [] (nil=false)
+tree nodes=1 [Pod/web/web-1-a] (nil=false)
+tree nodes=1 [Pod/web/web-1-b] (nil=false)
+tree nodes=1 [Pod/web/web-1-c] (nil=false)
+tree nodes=1 [Pod/web/web-1-d] (nil=false)
+tree nodes=0 [] (nil=true)
+tree nodes=1 [ConfigMap/web/last] (nil=false)
+return: <nil>
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=team-b"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU Skipping non-data SSE line component=api line=": ping"
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"},{\"kind\":\"Service\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=1
+  DEBU Tree update sent component=api app=guestbook event=1
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"},{\"kind\":\"Service\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=2
+  DEBU Tree update sent component=api app=guestbook event=2
+  DEBU Skipping non-data SSE line component=api line="event: message"
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"ReplicaSet\",\"name\":\"web-1\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-1\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=3
+  DEBU Tree update sent component=api app=guestbook event=3
+  DEBU Skipping non-data SSE line component=api line="id: 9"
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[]}}"
+  DEBU Sending tree update component=api app=guestbook event=4
+  DEBU Tree update sent component=api app=guestbook event=4
+  DEBU Received tree stream event component=api app=guestbook data="{not json}"
+  WARN Failed to parse tree stream event component=api err="invalid character 'n' looking for beginning of object key string" data="{not json}"
+  DEBU Skipping non-data SSE line component=api line="data:{\"result\":{}}"
+  DEBU Skipping non-data SSE line component=api line=": comment"
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-1-a\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-1-a\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=5
+  DEBU Tree update sent component=api app=guestbook event=5
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-1-b\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-1-b\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=6
+  DEBU Tree update sent component=api app=guestbook event=6
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-1-c\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-1-c\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=7
+  DEBU Tree update sent component=api app=guestbook event=7
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-1-d\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-1-d\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=8
+  DEBU Tree update sent component=api app=guestbook event=8
+  DEBU Received tree stream event component=api app=guestbook data={}
+  DEBU Sending tree update component=api app=guestbook event=9
+  DEBU Tree update sent component=api app=guestbook event=9
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"ConfigMap\",\"name\":\"last\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-last\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=10
+  DEBU Tree update sent component=api app=guestbook event=10
+  DEBU WatchResourceTree: stream ended normally component=api app=guestbook
