@@ -548,156 +548,206 @@ func (v *TreeView) Render() string {
 		if n.parent == nil && i > 0 {
 			b.WriteString("\n")
 		}
-		// Build ancestry stack
-		stack := make([]*treeNode, 0)
-		pp := n.parent
-		for pp != nil {
-			stack = append(stack, pp)
-			pp = pp.parent
-		}
-		// reverse stack
-		for l, r := 0, len(stack)-1; l < r; l, r = l+1, r-1 {
-			stack[l], stack[r] = stack[r], stack[l]
-		}
-		var prefixParts []string
-		for _, anc := range stack {
-			if anc.parent == nil {
-				continue
-			}
-			siblings := anc.parent.children
-			last := len(siblings) > 0 && siblings[len(siblings)-1] == anc
-			if last {
-				prefixParts = append(prefixParts, "    ")
-			} else {
-				prefixParts = append(prefixParts, "│   ")
-			}
-		}
-		conn := ""
-		if n.parent != nil {
-			siblings := n.parent.children
-			if len(siblings) > 0 && siblings[len(siblings)-1] == n {
-				conn = "└── "
-			} else {
-				conn = "├── "
-			}
-		}
-		prefix := strings.Join(prefixParts, "") + conn
-		disc := ""
-		if len(n.children) > 0 && !v.expanded[n.uid] {
-			disc = "▸ "
-		}
-
-		prefixStyled := lipgloss.NewStyle().Foreground(v.palette.Text).Render(prefix + disc)
-		label := v.renderLabel(n)
-		line := v.appendSyncSummary(prefixStyled+label, " ", n, nil)
-		if len(n.children) > 0 && !v.expanded[n.uid] {
-			hidden := countDescendants(n)
-			if hidden > 0 {
-				hint := lipgloss.NewStyle().Foreground(v.palette.Dim).Render(fmt.Sprintf(" (+%d)", hidden))
-				line += hint
-			}
-		}
-		isMatch := v.filterQuery != "" && v.isMatchIndex(i)
-		isSelected := v.selectedUIDs[n.uid]
-		isCursor := i == v.selIdx
-
-		// Flash mode: all rows get success color background (refresh feedback)
-		if v.flashAll {
-			name := n.name
-			if n.namespace != "" {
-				name = fmt.Sprintf("%s/%s", n.namespace, n.name)
-			}
-			flashBG := v.palette.Success
-			bgStyle := lipgloss.NewStyle().Background(flashBG)
-			ps := lipgloss.NewStyle().Foreground(v.palette.Text).Background(flashBG).Render(prefix + disc)
-			ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(flashBG).Render(n.kind)
-			ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(flashBG).Render("[" + name + "]")
-			st := v.renderStatusPartNeutralBG(n, flashBG)
-			sp := bgStyle.Render(" ")
-			line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, flashBG)
-			line = padRightWithBG(line, v.innerWidth(), flashBG)
-		} else if v.desaturateMode {
-			// In desaturate mode: only highlight selected items, with scoped highlighting
-			// In normal mode: highlight both cursor and selected items with full-line highlighting
-			// Desaturate mode: only selected items get highlighted, and only the resource text
-			if isSelected {
-				name := n.name
-				if n.namespace != "" {
-					name = fmt.Sprintf("%s/%s", n.namespace, n.name)
-				}
-				rowBG := v.palette.SelectedBG
-				bgStyle := lipgloss.NewStyle().Background(rowBG)
-				// Prefix rendered WITHOUT background (will be dimmed by desaturateANSI)
-				ps := lipgloss.NewStyle().Foreground(v.palette.Text).Render(prefix + disc)
-				// Only resource text (kind, name, status) gets background.
-				// In desaturate mode the row's status uses the neutral
-				// text color rather than status hues — otherwise the
-				// green/red fg survives our outer per-segment preserve
-				// logic (the bg keeps the segment, but the saturated fg
-				// rides along) and "(Healthy)" / "(OutOfSync)" stay
-				// brightly colored under a popup.
-				ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(n.kind)
-				ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(rowBG).Render("[" + name + "]")
-				st := v.renderStatusPartNeutralBG(n, rowBG)
-				sp := bgStyle.Render(" ")
-				line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, rowBG)
-				// NO padRightWithBG - don't extend highlight to full width
-			}
-			// else: cursor-only or regular line - keep default rendering (no special background)
-		} else {
-			// Normal mode: existing behavior (cursor and selection both get full-line highlighting)
-			if isCursor || isSelected {
-				name := n.name
-				if n.namespace != "" {
-					name = fmt.Sprintf("%s/%s", n.namespace, n.name)
-				}
-				// Determine background color based on state
-				var rowBG color.Color
-				if isCursor && isSelected {
-					// Cursor on selected: distinct color to show both states
-					rowBG = v.palette.CursorSelectedBG
-				} else if isMatch {
-					// Search match (cursor or selected): use info color
-					rowBG = v.palette.Info
-				} else {
-					// Plain cursor or plain selected: use standard selection background
-					rowBG = v.palette.SelectedBG
-				}
-				bgStyle := lipgloss.NewStyle().Background(rowBG)
-				ps := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(prefix + disc)
-				ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(n.kind)
-				ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(rowBG).Render("[" + name + "]")
-				// Use the inverted/neutral fg for status too. The
-				// natural status hue (e.g. yellow for Suspended) can
-				// blend into rowBG and make the text disappear when
-				// the row is hovered/selected.
-				st := v.renderStatusPartNeutralBG(n, rowBG)
-				sp := bgStyle.Render(" ")
-				line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, rowBG)
-				line = padRightWithBG(line, v.innerWidth(), rowBG)
-			} else if isMatch {
-				// Non-selected, non-cursor match: highlight with warning background
-				name := n.name
-				if n.namespace != "" {
-					name = fmt.Sprintf("%s/%s", n.namespace, n.name)
-				}
-				matchBG := v.palette.Warning
-				bgStyle := lipgloss.NewStyle().Background(matchBG)
-				ps := lipgloss.NewStyle().Foreground(v.palette.Text).Background(matchBG).Render(prefix + disc)
-				ks := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(matchBG).Render(n.kind)
-				ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(matchBG).Render("[" + name + "]")
-				st := v.renderStatusPartNeutralBG(n, matchBG)
-				sp := bgStyle.Render(" ")
-				line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, matchBG)
-				line = padRightWithBG(line, v.innerWidth(), matchBG)
-			}
-		}
-		b.WriteString(line)
+		b.WriteString(v.renderTreeRow(i, n))
 		if i < len(v.order)-1 {
 			b.WriteString("\n")
 		}
 	}
 	return b.String()
+}
+
+type treeRow struct {
+	node     *treeNode
+	lead     string
+	match    bool
+	selected bool
+	cursor   bool
+}
+
+func (v *TreeView) renderTreeRow(i int, n *treeNode) string {
+	row := treeRow{node: n, lead: treeRowPrefix(n) + v.treeRowDisclosure(n)}
+	line := v.renderTreeRowPlain(row)
+	row.match = v.filterQuery != "" && v.isMatchIndex(i)
+	row.selected = v.selectedUIDs[n.uid]
+	row.cursor = i == v.selIdx
+	return v.highlightTreeRow(row, line)
+}
+
+func treeRowPrefix(n *treeNode) string {
+	var prefixParts []string
+	for _, anc := range treeRowAncestors(n) {
+		if anc.parent == nil {
+			continue
+		}
+		prefixParts = append(prefixParts, treeRowIndent(anc))
+	}
+	return strings.Join(prefixParts, "") + treeRowConnector(n)
+}
+
+func treeRowAncestors(n *treeNode) []*treeNode {
+	stack := make([]*treeNode, 0)
+	pp := n.parent
+	for pp != nil {
+		stack = append(stack, pp)
+		pp = pp.parent
+	}
+	for l, r := 0, len(stack)-1; l < r; l, r = l+1, r-1 {
+		stack[l], stack[r] = stack[r], stack[l]
+	}
+	return stack
+}
+
+func treeRowIndent(anc *treeNode) string {
+	siblings := anc.parent.children
+	last := len(siblings) > 0 && siblings[len(siblings)-1] == anc
+	if last {
+		return "    "
+	}
+	return "│   "
+}
+
+func treeRowConnector(n *treeNode) string {
+	if n.parent == nil {
+		return ""
+	}
+	siblings := n.parent.children
+	if len(siblings) > 0 && siblings[len(siblings)-1] == n {
+		return "└── "
+	}
+	return "├── "
+}
+
+func (v *TreeView) treeRowDisclosure(n *treeNode) string {
+	if len(n.children) > 0 && !v.expanded[n.uid] {
+		return "▸ "
+	}
+	return ""
+}
+
+func (v *TreeView) renderTreeRowPlain(row treeRow) string {
+	n := row.node
+	prefixStyled := lipgloss.NewStyle().Foreground(v.palette.Text).Render(row.lead)
+	label := v.renderLabel(n)
+	line := v.appendSyncSummary(prefixStyled+label, " ", n, nil)
+	if len(n.children) > 0 && !v.expanded[n.uid] {
+		hidden := countDescendants(n)
+		if hidden > 0 {
+			hint := lipgloss.NewStyle().Foreground(v.palette.Dim).Render(fmt.Sprintf(" (+%d)", hidden))
+			line += hint
+		}
+	}
+	return line
+}
+
+func (v *TreeView) highlightTreeRow(row treeRow, line string) string {
+	if v.flashAll {
+		return v.renderTreeRowFlash(row)
+	}
+	if v.desaturateMode {
+		return v.renderTreeRowDesaturated(row, line)
+	}
+	return v.renderTreeRowNormal(row, line)
+}
+
+func (v *TreeView) renderTreeRowFlash(row treeRow) string {
+	n := row.node
+	name := treeRowDisplayName(n)
+	flashBG := v.palette.Success
+	bgStyle := lipgloss.NewStyle().Background(flashBG)
+	ps := lipgloss.NewStyle().Foreground(v.palette.Text).Background(flashBG).Render(row.lead)
+	ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(flashBG).Render(n.kind)
+	ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(flashBG).Render("[" + name + "]")
+	st := v.renderStatusPartNeutralBG(n, flashBG)
+	sp := bgStyle.Render(" ")
+	line := v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, flashBG)
+	return padRightWithBG(line, v.innerWidth(), flashBG)
+}
+
+func treeRowDisplayName(n *treeNode) string {
+	name := n.name
+	if n.namespace != "" {
+		name = fmt.Sprintf("%s/%s", n.namespace, n.name)
+	}
+	return name
+}
+
+func (v *TreeView) renderTreeRowDesaturated(row treeRow, line string) string {
+	if !row.selected {
+		return line
+	}
+	n := row.node
+	name := treeRowDisplayName(n)
+	rowBG := v.palette.SelectedBG
+	bgStyle := lipgloss.NewStyle().Background(rowBG)
+	// Prefix rendered WITHOUT background (will be dimmed by desaturateANSI)
+	ps := lipgloss.NewStyle().Foreground(v.palette.Text).Render(row.lead)
+	// Only resource text (kind, name, status) gets background.
+	// In desaturate mode the row's status uses the neutral
+	// text color rather than status hues — otherwise the
+	// green/red fg survives our outer per-segment preserve
+	// logic (the bg keeps the segment, but the saturated fg
+	// rides along) and "(Healthy)" / "(OutOfSync)" stay
+	// brightly colored under a popup.
+	ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(n.kind)
+	ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(rowBG).Render("[" + name + "]")
+	st := v.renderStatusPartNeutralBG(n, rowBG)
+	sp := bgStyle.Render(" ")
+	line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, rowBG)
+	// NO padRightWithBG - don't extend highlight to full width
+	return line
+}
+
+func (v *TreeView) renderTreeRowNormal(row treeRow, line string) string {
+	if row.cursor || row.selected {
+		return v.renderTreeRowCursor(row)
+	}
+	if row.match {
+		return v.renderTreeRowMatch(row)
+	}
+	return line
+}
+
+func (v *TreeView) renderTreeRowCursor(row treeRow) string {
+	n := row.node
+	name := treeRowDisplayName(n)
+	rowBG := v.treeRowCursorBG(row)
+	bgStyle := lipgloss.NewStyle().Background(rowBG)
+	ps := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(row.lead)
+	ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(n.kind)
+	ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(rowBG).Render("[" + name + "]")
+	// Use the inverted/neutral fg for status too. The
+	// natural status hue (e.g. yellow for Suspended) can
+	// blend into rowBG and make the text disappear when
+	// the row is hovered/selected.
+	st := v.renderStatusPartNeutralBG(n, rowBG)
+	sp := bgStyle.Render(" ")
+	line := v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, rowBG)
+	return padRightWithBG(line, v.innerWidth(), rowBG)
+}
+
+func (v *TreeView) treeRowCursorBG(row treeRow) color.Color {
+	if row.cursor && row.selected {
+		// Cursor on selected: distinct color to show both states
+		return v.palette.CursorSelectedBG
+	}
+	if row.match {
+		return v.palette.Info
+	}
+	return v.palette.SelectedBG
+}
+
+func (v *TreeView) renderTreeRowMatch(row treeRow) string {
+	n := row.node
+	name := treeRowDisplayName(n)
+	matchBG := v.palette.Warning
+	bgStyle := lipgloss.NewStyle().Background(matchBG)
+	ps := lipgloss.NewStyle().Foreground(v.palette.Text).Background(matchBG).Render(row.lead)
+	ks := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(matchBG).Render(n.kind)
+	ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(matchBG).Render("[" + name + "]")
+	st := v.renderStatusPartNeutralBG(n, matchBG)
+	sp := bgStyle.Render(" ")
+	line := v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, matchBG)
+	return padRightWithBG(line, v.innerWidth(), matchBG)
 }
 
 func (v *TreeView) View() tea.View {
@@ -916,24 +966,7 @@ func (v *TreeView) compactSyncSummary(n *treeNode, bg color.Color) string {
 	}
 
 	glyph, glyphColor := v.phaseGlyph(s.Phase)
-	var text string
-	switch s.Phase {
-	case "Succeeded":
-		text = "synced"
-	case "Failed", "Error":
-		text = "sync failed"
-	case "Running":
-		text = "syncing"
-	default:
-		text = "sync " + strings.ToLower(s.Phase)
-	}
-	if s.Phase != "Running" {
-		at := s.FinishedAt
-		if at.IsZero() {
-			at = s.StartedAt
-		}
-		text += " " + humantime.Ago(at, v.now())
-	}
+	text := v.syncSummaryText(s)
 
 	if bg != nil {
 		return lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(bg).
@@ -943,6 +976,31 @@ func (v *TreeView) compactSyncSummary(n *treeNode, bg color.Color) string {
 	return dim.Render("· ") +
 		lipgloss.NewStyle().Foreground(glyphColor).Render(glyph) +
 		dim.Render(" "+text)
+}
+
+func (v *TreeView) syncSummaryText(s *model.SyncOpSummary) string {
+	text := syncSummaryPhaseText(s.Phase)
+	if s.Phase != "Running" {
+		at := s.FinishedAt
+		if at.IsZero() {
+			at = s.StartedAt
+		}
+		text += " " + humantime.Ago(at, v.now())
+	}
+	return text
+}
+
+func syncSummaryPhaseText(phase string) string {
+	switch phase {
+	case "Succeeded":
+		return "synced"
+	case "Failed", "Error":
+		return "sync failed"
+	case "Running":
+		return "syncing"
+	default:
+		return "sync " + strings.ToLower(phase)
+	}
 }
 
 // SetAppMeta sets the application metadata used for the synthetic top-level node
