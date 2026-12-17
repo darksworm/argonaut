@@ -27,7 +27,6 @@ import (
 
 // Clean gets a YAML or JSON string and de-clutters it to make it more readable.
 func Clean(in string) (string, error) {
-	// Try to detect if input is JSON or YAML
 	trimmed := strings.TrimSpace(in)
 	if trimmed == "" {
 		return "", nil
@@ -42,13 +41,16 @@ func Clean(in string) (string, error) {
 		return cleaned, nil
 	}
 
-	// Otherwise, assume it's YAML - convert to JSON, clean, convert back
+	return cleanYAML(in)
+}
+
+// cleanYAML converts YAML to JSON, cleans it and converts it back. On error it returns the input unchanged.
+func cleanYAML(in string) (string, error) {
 	cleaned, err := CleanYAMLToJSON(in)
 	if err != nil {
 		return in, err
 	}
 
-	// Convert cleaned JSON back to YAML
 	var obj interface{}
 	if err := json.Unmarshal([]byte(cleaned), &obj); err != nil {
 		return in, err
@@ -87,7 +89,6 @@ func CleanYAMLToJSON(yamlStr string) (string, error) {
 // Neat gets a Kubernetes resource json as string and de-clutters it to make it more readable.
 // This is the main kubectl-neat implementation
 func Neat(in string) (string, error) {
-	var err error
 	draft := in
 
 	if in == "" {
@@ -98,35 +99,40 @@ func Neat(in string) (string, error) {
 	}
 
 	kind := gjson.Get(in, "kind").String()
-
-	// handle list
 	if kind == "List" {
-		items := gjson.Get(draft, "items").Array()
-		for i, item := range items {
-			itemNeat, err := Neat(item.String())
-			if err != nil {
-				continue
-			}
-			draft, err = sjson.SetRaw(draft, fmt.Sprintf("items.%d", i), itemNeat)
-			if err != nil {
-				continue
-			}
-		}
-		// general neating
-		draft, err = neatMetadata(draft)
-		if err != nil {
-			return draft, fmt.Errorf("error in neatMetadata : %v", err)
-		}
-		return draft, nil
+		return neatList(draft)
 	}
 
-	// defaults neating - this is the key part that removes things like clusterIP, internalTrafficPolicy, etc.
-	draft, err = neatDefaults(draft)
+	draft, err := neatKindDefaults(draft, kind)
+	if err != nil {
+		return draft, err
+	}
+	return neatGeneral(draft)
+}
+
+// neatList neats each item of a List and then the List's own metadata. An item that fails is left as it was.
+func neatList(draft string) (string, error) {
+	items := gjson.Get(draft, "items").Array()
+	for i, item := range items {
+		itemNeat, err := Neat(item.String())
+		if err != nil {
+			continue
+		}
+		draft, _ = sjson.SetRaw(draft, fmt.Sprintf("items.%d", i), itemNeat)
+	}
+	draft, err := neatMetadata(draft)
+	if err != nil {
+		return draft, fmt.Errorf("error in neatMetadata : %v", err)
+	}
+	return draft, nil
+}
+
+// neatKindDefaults removes the defaults of the resource kind and the fields that controllers set.
+func neatKindDefaults(draft, kind string) (string, error) {
+	draft, err := neatDefaults(draft)
 	if err != nil {
 		return draft, fmt.Errorf("error in neatDefaults : %v", err)
 	}
-
-	// controllers neating
 	draft, err = neatScheduler(draft)
 	if err != nil {
 		return draft, fmt.Errorf("error in neatScheduler : %v", err)
@@ -137,9 +143,12 @@ func Neat(in string) (string, error) {
 			return draft, fmt.Errorf("error in neatServiceAccount : %v", err)
 		}
 	}
+	return draft, nil
+}
 
-	// general neating
-	draft, err = neatMetadata(draft)
+// neatGeneral removes the clutter that every kind has: metadata, status and empty fields.
+func neatGeneral(draft string) (string, error) {
+	draft, err := neatMetadata(draft)
 	if err != nil {
 		return draft, fmt.Errorf("error in neatMetadata : %v", err)
 	}
@@ -151,7 +160,6 @@ func Neat(in string) (string, error) {
 	if err != nil {
 		return draft, fmt.Errorf("error in neatEmpty : %v", err)
 	}
-
 	return draft, nil
 }
 
@@ -179,59 +187,62 @@ func neatScheduler(in string) (string, error) {
 }
 
 func neatServiceAccount(in string) (string, error) {
-	var err error
 	// keep an eye open on https://github.com/tidwall/sjson/issues/11
 	// when it's implemented, we can do:
 	// sjson.delete(in, "spec.volumes.#(name%default-token-*)")
 	// sjson.delete(in, "spec.containers.#.volumeMounts.#(name%default-token-*)")
 
-	for vi, v := range gjson.Get(in, "spec.volumes").Array() {
-		vname := v.Get("name").String()
-		if strings.HasPrefix(vname, "default-token-") {
-			in, err = sjson.Delete(in, fmt.Sprintf("spec.volumes.%d", vi))
-			if err != nil {
-				continue
-			}
-		}
-	}
+	in = deleteDefaultTokenVolumes(in)
 	for ci, c := range gjson.Get(in, "spec.containers").Array() {
-		for vmi, vm := range c.Get("volumeMounts").Array() {
-			vmname := vm.Get("name").String()
-			if strings.HasPrefix(vmname, "default-token-") {
-				in, err = sjson.Delete(in, fmt.Sprintf("spec.containers.%d.volumeMounts.%d", ci, vmi))
-				if err != nil {
-					continue
-				}
-			}
-		}
+		in = deleteDefaultTokenMounts(in, ci, c)
 	}
 	in, _ = sjson.Delete(in, "spec.serviceAccount") //Deprecated: Use serviceAccountName instead
 
 	return in, nil
 }
 
+// deleteDefaultTokenVolumes deletes by the index read before the loop, so a deletion shifts the later volumes.
+func deleteDefaultTokenVolumes(in string) string {
+	for vi, v := range gjson.Get(in, "spec.volumes").Array() {
+		if strings.HasPrefix(v.Get("name").String(), "default-token-") {
+			in, _ = sjson.Delete(in, fmt.Sprintf("spec.volumes.%d", vi))
+		}
+	}
+	return in
+}
+
+// deleteDefaultTokenMounts deletes the default-token mounts of container ci, by the index read before the loop.
+func deleteDefaultTokenMounts(in string, ci int, container gjson.Result) string {
+	for vmi, vm := range container.Get("volumeMounts").Array() {
+		if strings.HasPrefix(vm.Get("name").String(), "default-token-") {
+			in, _ = sjson.Delete(in, fmt.Sprintf("spec.containers.%d.volumeMounts.%d", ci, vmi))
+		}
+	}
+	return in
+}
+
 // neatEmpty removes all zero length elements in the json
 func neatEmpty(in string) (string, error) {
-	var err error
 	jsonResult := gjson.Parse(in)
 	var empties []string
 	findEmptyPathsRecursive(jsonResult, "", &empties)
 	for _, emptyPath := range empties {
-		// if we just delete emptyPath, it may create empty parents
-		// so we walk the path and re-check for emptiness at every level
-		emptyPathParts := strings.Split(emptyPath, ".")
-		for i := len(emptyPathParts); i > 0; i-- {
-			curPath := strings.Join(emptyPathParts[:i], ".")
-			cur := gjson.Get(in, curPath)
-			if isResultEmpty(cur) {
-				in, err = sjson.Delete(in, curPath)
-				if err != nil {
-					continue
-				}
-			}
-		}
+		in = deleteEmptyPath(in, emptyPath)
 	}
 	return in, nil
+}
+
+func deleteEmptyPath(in, emptyPath string) string {
+	// if we just delete emptyPath, it may create empty parents
+	// so we walk the path and re-check for emptiness at every level
+	emptyPathParts := strings.Split(emptyPath, ".")
+	for i := len(emptyPathParts); i > 0; i-- {
+		curPath := strings.Join(emptyPathParts[:i], ".")
+		if isResultEmpty(gjson.Get(in, curPath)) {
+			in, _ = sjson.Delete(in, curPath)
+		}
+	}
+	return in
 }
 
 // findEmptyPathsRecursive builds a list of paths that point to zero length elements
@@ -291,85 +302,77 @@ func neatDefaults(in string) (string, error) {
 }
 
 func neatServiceDefaults(in string) (string, error) {
-	var err error
-	result := in
-
-	// Remove service-specific defaults that cause clutter
 	serviceDefaults := map[string]interface{}{
 		"spec.type":                  "ClusterIP",
 		"spec.sessionAffinity":       "None",
 		"spec.internalTrafficPolicy": "Cluster",
 		"spec.ipFamilyPolicy":        "SingleStack",
 	}
-
-	for path, defaultValue := range serviceDefaults {
-		if gjson.Get(result, path).Value() == defaultValue {
-			result, err = sjson.Delete(result, path)
-			if err != nil {
-				continue
-			}
-		}
-	}
-
-	// Remove default ipFamilies if it's just ["IPv4"]
-	ipFamilies := gjson.Get(result, "spec.ipFamilies")
-	if ipFamilies.IsArray() {
-		families := ipFamilies.Array()
-		if len(families) == 1 && families[0].String() == "IPv4" {
-			result, _ = sjson.Delete(result, "spec.ipFamilies")
-		}
-	}
+	result := deleteDefaults(in, serviceDefaults)
+	result = deleteDefaultIPFamilies(result)
 
 	// Remove clusterIP and clusterIPs as they're assigned by cluster
 	result, _ = sjson.Delete(result, "spec.clusterIP")
 	result, _ = sjson.Delete(result, "spec.clusterIPs")
 
-	// Clean ports - remove default protocol TCP
-	ports := gjson.Get(result, "spec.ports")
-	if ports.IsArray() {
-		var cleanedPorts []interface{}
-		for _, port := range ports.Array() {
-			portMap := port.Map()
-			cleanedPort := make(map[string]interface{})
+	return cleanServicePorts(result), nil
+}
 
-			for key, value := range portMap {
-				// Skip default protocol
-				if key == "protocol" && value.String() == "TCP" {
-					continue
-				}
-				cleanedPort[key] = value.Value()
-			}
-			cleanedPorts = append(cleanedPorts, cleanedPort)
-		}
-
-		if len(cleanedPorts) > 0 {
-			result, _ = sjson.Set(result, "spec.ports", cleanedPorts)
+// deleteDefaults deletes each path whose value equals its default.
+func deleteDefaults(in string, defaults map[string]interface{}) string {
+	for path, defaultValue := range defaults {
+		if gjson.Get(in, path).Value() == defaultValue {
+			in, _ = sjson.Delete(in, path)
 		}
 	}
+	return in
+}
 
-	return result, nil
+func deleteDefaultIPFamilies(result string) string {
+	ipFamilies := gjson.Get(result, "spec.ipFamilies")
+	if !ipFamilies.IsArray() {
+		return result
+	}
+	families := ipFamilies.Array()
+	if len(families) == 1 && families[0].String() == "IPv4" {
+		result, _ = sjson.Delete(result, "spec.ipFamilies")
+	}
+	return result
+}
+
+func cleanServicePorts(result string) string {
+	ports := gjson.Get(result, "spec.ports")
+	if !ports.IsArray() {
+		return result
+	}
+	var cleanedPorts []interface{}
+	for _, port := range ports.Array() {
+		cleanedPorts = append(cleanedPorts, withoutDefaultProtocol(port))
+	}
+	if len(cleanedPorts) > 0 {
+		result, _ = sjson.Set(result, "spec.ports", cleanedPorts)
+	}
+	return result
+}
+
+func withoutDefaultProtocol(port gjson.Result) map[string]interface{} {
+	cleanedPort := make(map[string]interface{})
+	for key, value := range port.Map() {
+		if key == "protocol" && value.String() == "TCP" {
+			continue
+		}
+		cleanedPort[key] = value.Value()
+	}
+	return cleanedPort
 }
 
 func neatDeploymentDefaults(in string) (string, error) {
-	var err error
-	result := in
-
-	// Remove deployment-specific defaults
 	deploymentDefaults := map[string]interface{}{
 		"spec.progressDeadlineSeconds": float64(600),
 		"spec.revisionHistoryLimit":    float64(10),
 	}
+	result := deleteDefaults(in, deploymentDefaults)
 
-	for path, defaultValue := range deploymentDefaults {
-		if gjson.Get(result, path).Value() == defaultValue {
-			result, err = sjson.Delete(result, path)
-			if err != nil {
-				continue
-			}
-		}
-	}
-
-	// Handle strategy type
 	if gjson.Get(result, "spec.strategy.type").String() == "RollingUpdate" {
 		result, _ = sjson.Delete(result, "spec.strategy.type")
 	}
@@ -378,12 +381,9 @@ func neatDeploymentDefaults(in string) (string, error) {
 }
 
 func neatPodDefaults(in string) (string, error) {
-	var err error
-	result := in
-
 	// Clean pod spec defaults (works for pods, deployments, etc.)
 	podSpecPath := "spec"
-	if gjson.Get(result, "spec.template.spec").Exists() {
+	if gjson.Get(in, "spec.template.spec").Exists() {
 		podSpecPath = "spec.template.spec"
 	}
 
@@ -392,34 +392,29 @@ func neatPodDefaults(in string) (string, error) {
 		podSpecPath + ".dnsPolicy":                     "ClusterFirst",
 		podSpecPath + ".terminationGracePeriodSeconds": float64(30),
 	}
+	result := deleteDefaults(in, podDefaults)
 
-	for path, defaultValue := range podDefaults {
-		if gjson.Get(result, path).Value() == defaultValue {
-			result, err = sjson.Delete(result, path)
-			if err != nil {
-				continue
-			}
+	return cleanPodContainers(result, podSpecPath+".containers"), nil
+}
+
+// cleanPodContainers cleans each container; a container that is not valid JSON after cleaning is dropped.
+func cleanPodContainers(result, containersPath string) string {
+	containers := gjson.Get(result, containersPath)
+	if !containers.IsArray() {
+		return result
+	}
+	var cleanedContainers []interface{}
+	for _, container := range containers.Array() {
+		cleanedContainer := cleanContainer(container.Raw)
+		var containerObj interface{}
+		if err := json.Unmarshal([]byte(cleanedContainer), &containerObj); err == nil {
+			cleanedContainers = append(cleanedContainers, containerObj)
 		}
 	}
-
-	// Clean containers
-	containers := gjson.Get(result, podSpecPath+".containers")
-	if containers.IsArray() {
-		var cleanedContainers []interface{}
-		for _, container := range containers.Array() {
-			cleanedContainer := cleanContainer(container.Raw)
-			var containerObj interface{}
-			if err := json.Unmarshal([]byte(cleanedContainer), &containerObj); err == nil {
-				cleanedContainers = append(cleanedContainers, containerObj)
-			}
-		}
-
-		if len(cleanedContainers) > 0 {
-			result, _ = sjson.Set(result, podSpecPath+".containers", cleanedContainers)
-		}
+	if len(cleanedContainers) > 0 {
+		result, _ = sjson.Set(result, containersPath, cleanedContainers)
 	}
-
-	return result, nil
+	return result
 }
 
 func cleanContainer(containerJSON string) string {
