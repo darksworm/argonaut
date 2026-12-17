@@ -95,8 +95,6 @@ func (m *Model) renderUpgradeConfirmModal() string {
 		return ""
 	}
 
-	updateInfo := m.state.UI.UpdateInfo
-
 	// Modal styling with reduced padding for smaller terminals
 	modalStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
@@ -105,15 +103,39 @@ func (m *Model) renderUpgradeConfirmModal() string {
 		Width(68).
 		AlignHorizontal(lipgloss.Center)
 
-	// Title with icon
+	return modalStyle.Render(m.upgradeConfirmContent())
+}
+
+// upgradeConfirmContent is the body of the upgrade confirmation modal: title,
+// versions, package manager notice and buttons.
+func (m *Model) upgradeConfirmContent() string {
+	updateInfo := m.state.UI.UpdateInfo
+
 	title := lipgloss.NewStyle().
 		Foreground(cyanBright).
 		Bold(true).
 		Render("🚀 Upgrade Available")
 
-	// Version info with styling (clean up version strings)
-	cleanCurrent := strings.TrimPrefix(updateInfo.CurrentVersion, "v")
-	cleanLatest := strings.TrimPrefix(updateInfo.LatestVersion, "v")
+	notice := lipgloss.NewStyle().
+		Foreground(dimColor).
+		Render("If you installed argonaut using a package manager\nplease use it to upgrade instead of this in-app upgrade.")
+
+	var content strings.Builder
+	content.WriteString(title)
+	content.WriteString("\n\n")
+	content.WriteString(upgradeVersionInfo(updateInfo.CurrentVersion, updateInfo.LatestVersion))
+	content.WriteString("\n")
+	content.WriteString(notice)
+	content.WriteString("\n\n")
+	content.WriteString(m.upgradeConfirmButtonsRow())
+	return content.String()
+}
+
+// upgradeVersionInfo is the "Current: x → Latest: y" line, with the "v"
+// prefix taken off both versions.
+func upgradeVersionInfo(current, latest string) string {
+	cleanCurrent := strings.TrimPrefix(current, "v")
+	cleanLatest := strings.TrimPrefix(latest, "v")
 
 	currentVersion := lipgloss.NewStyle().
 		Foreground(dimColor).
@@ -128,14 +150,23 @@ func (m *Model) renderUpgradeConfirmModal() string {
 		Foreground(yellowBright).
 		Render("→")
 
-	versionInfo := fmt.Sprintf("Current: %s %s Latest: %s",
+	return fmt.Sprintf("Current: %s %s Latest: %s",
 		currentVersion, arrow, latestVersion)
+}
 
-	// Package manager notice
-	notice := lipgloss.NewStyle().
-		Foreground(dimColor).
-		Render("If you installed argonaut using a package manager\nplease use it to upgrade instead of this in-app upgrade.")
+// upgradeConfirmButtonsRow puts the Upgrade and Cancel buttons side by side,
+// centred in the modal.
+func (m *Model) upgradeConfirmButtonsRow() string {
+	upgradeButton, cancelButton := m.upgradeConfirmButtons()
+	buttonsRow := lipgloss.JoinHorizontal(lipgloss.Top, upgradeButton, "    ", cancelButton)
+	return lipgloss.NewStyle().
+		AlignHorizontal(lipgloss.Center).
+		Render(buttonsRow)
+}
 
+// upgradeConfirmButtons renders the Upgrade and Cancel buttons. The selected
+// one is filled; the other is neutral.
+func (m *Model) upgradeConfirmButtons() (upgradeButton, cancelButton string) {
 	// Fixed button styling with consistent dimensions
 	baseButtonStyle := lipgloss.NewStyle().
 		Padding(0, 2).
@@ -143,48 +174,23 @@ func (m *Model) renderUpgradeConfirmModal() string {
 		AlignHorizontal(lipgloss.Center)
 
 	neutralFG := ensureContrastingForeground(neutralBG, dimColor)
-	var upgradeButton, cancelButton string
+	neutralButton := baseButtonStyle.
+		Background(neutralBG).
+		Foreground(neutralFG)
 	if m.state.Modals.UpgradeSelected == 0 {
-		// Upgrade button selected
 		upgradeButton = baseButtonStyle.
 			Background(cyanBright).
 			Foreground(textOnInfo).
 			Bold(true).
 			Render("Upgrade")
-		cancelButton = baseButtonStyle.
-			Background(neutralBG).
-			Foreground(neutralFG).
-			Render("Cancel")
-	} else {
-		// Cancel button selected
-		upgradeButton = baseButtonStyle.
-			Background(neutralBG).
-			Foreground(neutralFG).
-			Render("Upgrade")
-		cancelButton = baseButtonStyle.
-			Background(redColor).
-			Foreground(textOnDanger).
-			Bold(true).
-			Render("Cancel")
+		return upgradeButton, neutralButton.Render("Cancel")
 	}
-
-	// Build modal content with better spacing
-	var content strings.Builder
-	content.WriteString(title)
-	content.WriteString("\n\n")
-	content.WriteString(versionInfo)
-	content.WriteString("\n")
-	content.WriteString(notice)
-	content.WriteString("\n\n")
-
-	// Join buttons horizontally with proper spacing
-	buttonsRow := lipgloss.JoinHorizontal(lipgloss.Top, upgradeButton, "    ", cancelButton)
-	// Center the buttons within the modal content area
-	content.WriteString(lipgloss.NewStyle().
-		AlignHorizontal(lipgloss.Center).
-		Render(buttonsRow))
-
-	return modalStyle.Render(content.String())
+	cancelButton = baseButtonStyle.
+		Background(redColor).
+		Foreground(textOnDanger).
+		Bold(true).
+		Render("Cancel")
+	return neutralButton.Render("Upgrade"), cancelButton
 }
 
 // renderUpgradeLoadingModal renders the upgrade loading modal
@@ -244,24 +250,38 @@ func (m *Model) renderUpgradeSuccessModal() string {
 		Width(60).
 		AlignHorizontal(lipgloss.Center)
 
-	// Title with icon
 	title := lipgloss.NewStyle().
 		Foreground(syncedColor).
 		Bold(true).
 		Render("🎉 Upgrade Complete!")
 
-	// Success checkmark
+	var content strings.Builder
+	content.WriteString(title)
+	content.WriteString("\n\n")
+	content.WriteString(upgradeSuccessLine())
+	content.WriteString("\n\n")
+	content.WriteString(upgradeRestartSteps())
+
+	return modalStyle.Render(content.String())
+}
+
+// upgradeSuccessLine is the checkmark and the success message.
+func upgradeSuccessLine() string {
 	checkmark := lipgloss.NewStyle().
 		Foreground(syncedColor).
 		Bold(true).
 		Render("✓")
 
-	// Success message
 	successMsg := lipgloss.NewStyle().
 		Foreground(whiteBright).
 		Render("Successfully upgraded to the latest version")
 
-	// Restart instruction with emphasis
+	return fmt.Sprintf("%s %s", checkmark, successMsg)
+}
+
+// upgradeRestartSteps tells the user to restart argonaut and how to close the
+// modal.
+func upgradeRestartSteps() string {
 	restartLabel := lipgloss.NewStyle().
 		Foreground(yellowBright).
 		Bold(true).
@@ -271,25 +291,12 @@ func (m *Model) renderUpgradeSuccessModal() string {
 		Foreground(whiteBright).
 		Render("Restart argonaut to use the new version")
 
-	// Action instruction with styling
 	actionMsg := lipgloss.NewStyle().
 		Foreground(cyanBright).
 		Bold(true).
 		Render("Press Enter or Esc to exit")
 
-	// Build content with better spacing and structure
-	var content strings.Builder
-	content.WriteString(title)
-	content.WriteString("\n\n")
-	content.WriteString(fmt.Sprintf("%s %s", checkmark, successMsg))
-	content.WriteString("\n\n")
-	content.WriteString(restartLabel)
-	content.WriteString("\n")
-	content.WriteString(restartMsg)
-	content.WriteString("\n\n")
-	content.WriteString(actionMsg)
-
-	return modalStyle.Render(content.String())
+	return restartLabel + "\n" + restartMsg + "\n\n" + actionMsg
 }
 
 // renderAppDeleteConfirmModal renders the application delete confirmation modal
@@ -1107,12 +1114,10 @@ func (m *Model) renderNoDiffModal() string {
 
 // renderK9sContextSelectionModal renders the k9s context selection overlay
 func (m *Model) renderK9sContextSelectionModal() string {
-	options := m.k9sContextOptions
-	if len(options) == 0 {
+	if len(m.k9sContextOptions) == 0 {
 		return ""
 	}
 
-	// Title
 	title := lipgloss.NewStyle().
 		Foreground(yellowBright).
 		Bold(true).
@@ -1122,46 +1127,12 @@ func (m *Model) renderK9sContextSelectionModal() string {
 		Foreground(dimColor).
 		Render("for k9s")
 
-	var lines []string
-	lines = append(lines, title+" "+subtitle, "")
-
-	// Context options
-	maxVisible := min(10, len(options))
-	startIdx := 0
-	if m.k9sContextSelected >= maxVisible {
-		startIdx = m.k9sContextSelected - maxVisible + 1
-	}
-	endIdx := min(len(options), startIdx+maxVisible)
-
-	// Show scroll indicator if needed
-	if startIdx > 0 {
-		lines = append(lines, lipgloss.NewStyle().Foreground(cyanBright).Render("  ▲ more above"))
-	}
-
-	for i := startIdx; i < endIdx; i++ {
-		ctx := options[i]
-		var line string
-		if i == m.k9sContextSelected {
-			line = lipgloss.NewStyle().
-				Background(cyanBright).
-				Foreground(textOnAccent).
-				Padding(0, 1).
-				Render("► " + ctx)
-		} else {
-			line = "  " + ctx
-		}
-		lines = append(lines, line)
-	}
-
-	if endIdx < len(options) {
-		lines = append(lines, lipgloss.NewStyle().Foreground(cyanBright).Render("  ▼ more below"))
-	}
-
+	lines := []string{title + " " + subtitle, ""}
+	lines = append(lines, m.k9sContextLines()...)
 	lines = append(lines, "", lipgloss.NewStyle().Foreground(dimColor).Render("Enter to select • Esc to cancel"))
 
 	content := strings.Join(lines, "\n")
 
-	// Modal styling
 	modalStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(syncedColor).
@@ -1170,6 +1141,44 @@ func (m *Model) renderK9sContextSelectionModal() string {
 		AlignHorizontal(lipgloss.Left)
 
 	return modalStyle.Render(content)
+}
+
+// k9sContextLines lists at most 10 contexts, scrolled so the selected one is
+// in view, with an indicator above and below when more contexts are hidden.
+func (m *Model) k9sContextLines() []string {
+	options := m.k9sContextOptions
+	maxVisible := min(10, len(options))
+	startIdx := 0
+	if m.k9sContextSelected >= maxVisible {
+		startIdx = m.k9sContextSelected - maxVisible + 1
+	}
+	endIdx := min(len(options), startIdx+maxVisible)
+
+	var lines []string
+	if startIdx > 0 {
+		lines = append(lines, lipgloss.NewStyle().Foreground(cyanBright).Render("  ▲ more above"))
+	}
+	for i := startIdx; i < endIdx; i++ {
+		lines = append(lines, m.k9sContextLine(i))
+	}
+	if endIdx < len(options) {
+		lines = append(lines, lipgloss.NewStyle().Foreground(cyanBright).Render("  ▼ more below"))
+	}
+	return lines
+}
+
+// k9sContextLine renders context i of the list, highlighted when it is the
+// selected one.
+func (m *Model) k9sContextLine(i int) string {
+	ctx := m.k9sContextOptions[i]
+	if i != m.k9sContextSelected {
+		return "  " + ctx
+	}
+	return lipgloss.NewStyle().
+		Background(cyanBright).
+		Foreground(textOnAccent).
+		Padding(0, 1).
+		Render("► " + ctx)
 }
 
 // renderK9sErrorModal renders the k9s error popup
@@ -1194,18 +1203,7 @@ func (m *Model) renderK9sErrorModal() string {
 
 	body := lipgloss.NewStyle().Foreground(whiteBright).Render(errorMsg)
 
-	// Keycap-styled dismiss hint
-	keycapFG := ensureContrastingForeground(keycapBG, whiteBright)
-	keycap := func(s string) string {
-		return lipgloss.NewStyle().Background(keycapBG).Foreground(keycapFG).Padding(0, 1).Render(s)
-	}
-	dimText := func(s string) string {
-		return lipgloss.NewStyle().Foreground(dimColor).Render(s)
-	}
-	dismiss := fmt.Sprintf("%s %s %s %s %s",
-		dimText("Press"), keycap("Enter"), dimText("or"), keycap("Esc"), dimText("to close"))
-
-	content := fmt.Sprintf("%s\n\n%s\n\n%s", title, body, dismiss)
+	content := fmt.Sprintf("%s\n\n%s\n\n%s", title, body, warningDismissHint())
 
 	return modalStyle.Render(content)
 }
@@ -1318,91 +1316,23 @@ func highlightQuoted(s string, base, accent lipgloss.Style) string {
 // renderThemeSelectionModal renders the theme selection overlay
 func (m *Model) renderThemeSelectionModal() string {
 	m.ensureThemeOptionsLoaded()
-	options := m.themeOptions
 
-	// Calculate available height for themes (subtract header, footer, borders, etc.)
-	headerLines := 2 // title + blank line
-	borderLines := 4 // top + bottom border + padding
-	footerLines := 2 // potential warning message + blank line
-	statusLine := 1  // status line at bottom
-	maxAvailableHeight := m.state.Terminal.Rows - headerLines - borderLines - footerLines - statusLine
-
-	// Ensure we have a reasonable minimum height
-	maxThemeLines := max(5, maxAvailableHeight)
-
-	// Build theme list with selection highlight and scrolling
-	var themeLines []string
-	var footer string
-
-	// Title
 	title := lipgloss.NewStyle().
 		Foreground(yellowBright).
 		Bold(true).
 		Render("Select Theme")
 
-	themeLines = append(themeLines, title, "")
+	window := m.visibleThemes()
+	themeLines := []string{title, ""}
+	themeLines = append(themeLines, m.themeListLines(window)...)
 
-	// Always reserve space for scroll indicators to keep popup size consistent
-	scrollIndicatorLines := 0
-	if len(options) > maxThemeLines {
-		scrollIndicatorLines = 2 // Reserve space for both up and down indicators
-	}
-
-	availableLines := maxThemeLines - scrollIndicatorLines
-
-	// Calculate visible range with scrolling
-	startIdx := m.state.UI.ThemeScrollOffset
-	endIdx := min(len(options), startIdx+availableLines)
-
-	// Show scroll indicators if needed
-	showUpIndicator := startIdx > 0
-	showDownIndicator := endIdx < len(options)
-
-	// Add up indicator if needed
-	if showUpIndicator {
-		themeLines = append(themeLines, lipgloss.NewStyle().Foreground(cyanBright).Render("  ▲ more themes above"))
-	} else if scrollIndicatorLines > 0 {
-		// Add empty line to maintain consistent spacing
-		themeLines = append(themeLines, "")
-	}
-
-	// Theme options with navigation hint
-	for i := startIdx; i < endIdx; i++ {
-		opt := options[i]
-		var line string
-		if i == m.state.UI.ThemeSelectedIndex {
-			// Selected theme - highlighted
-			line = lipgloss.NewStyle().
-				Background(magentaBright).
-				Foreground(textOnAccent).
-				Padding(0, 1).
-				Render("► " + opt.Display)
-			if opt.Warning {
-				footer = opt.WarningMessage
-			}
-		} else {
-			// Unselected theme
-			line = "  " + opt.Display
-		}
-		themeLines = append(themeLines, line)
-	}
-
-	// Show down indicator after themes
-	if showDownIndicator {
-		themeLines = append(themeLines, lipgloss.NewStyle().Foreground(cyanBright).Render("  ▼ more themes below"))
-	} else if scrollIndicatorLines > 0 {
-		// Add empty line to maintain consistent spacing
-		themeLines = append(themeLines, "")
-	}
-
-	if footer != "" {
+	if footer := m.themeFooter(window); footer != "" {
 		themeLines = append(themeLines, "",
 			lipgloss.NewStyle().Foreground(textOnDanger).Render(footer))
 	}
 
 	content := strings.Join(themeLines, "\n")
 
-	// Modal styling
 	modalStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(syncedColor).
@@ -1411,4 +1341,101 @@ func (m *Model) renderThemeSelectionModal() string {
 		AlignHorizontal(lipgloss.Left)
 
 	return modalStyle.Render(content)
+}
+
+// themeWindow is the part of the theme list in view: options start to end of
+// total. reserve is set when the list keeps a line above and below for the
+// scroll indicators.
+type themeWindow struct {
+	start, end, total int
+	reserve           bool
+}
+
+// visibleThemes works out which themes fit in the modal, from the scroll
+// offset and the terminal height.
+func (m *Model) visibleThemes() themeWindow {
+	total := len(m.themeOptions)
+	maxThemeLines := m.themeListHeight()
+
+	// Always reserve space for scroll indicators to keep popup size consistent
+	scrollIndicatorLines := 0
+	if total > maxThemeLines {
+		scrollIndicatorLines = 2 // Reserve space for both up and down indicators
+	}
+	availableLines := maxThemeLines - scrollIndicatorLines
+
+	start := m.state.UI.ThemeScrollOffset
+	end := min(total, start+availableLines)
+	return themeWindow{start: start, end: end, total: total, reserve: scrollIndicatorLines > 0}
+}
+
+// themeListHeight is the number of lines the theme list may use: the terminal
+// rows minus the rest of the modal and the status line, at least 5.
+func (m *Model) themeListHeight() int {
+	headerLines := 2 // title + blank line
+	borderLines := 4 // top + bottom border + padding
+	footerLines := 2 // potential warning message + blank line
+	statusLine := 1  // status line at bottom
+	maxAvailableHeight := m.state.Terminal.Rows - headerLines - borderLines - footerLines - statusLine
+
+	return max(5, maxAvailableHeight)
+}
+
+// themeListLines renders the themes in view, with the scroll indicators.
+func (m *Model) themeListLines(w themeWindow) []string {
+	lines := w.upIndicator()
+	for i := w.start; i < w.end; i++ {
+		lines = append(lines, m.themeOptionLine(i))
+	}
+	return append(lines, w.downIndicator()...)
+}
+
+// upIndicator is the line above the list: a hint when themes are hidden
+// above, a blank line when the list reserves room for it, or nothing.
+func (w themeWindow) upIndicator() []string {
+	if w.start > 0 {
+		return []string{lipgloss.NewStyle().Foreground(cyanBright).Render("  ▲ more themes above")}
+	}
+	if w.reserve {
+		return []string{""}
+	}
+	return nil
+}
+
+// downIndicator is the line below the list, the same way as upIndicator.
+func (w themeWindow) downIndicator() []string {
+	if w.end < w.total {
+		return []string{lipgloss.NewStyle().Foreground(cyanBright).Render("  ▼ more themes below")}
+	}
+	if w.reserve {
+		return []string{""}
+	}
+	return nil
+}
+
+// themeOptionLine renders theme i of the list, highlighted when it is the
+// selected one.
+func (m *Model) themeOptionLine(i int) string {
+	opt := m.themeOptions[i]
+	if i != m.state.UI.ThemeSelectedIndex {
+		return "  " + opt.Display
+	}
+	return lipgloss.NewStyle().
+		Background(magentaBright).
+		Foreground(textOnAccent).
+		Padding(0, 1).
+		Render("► " + opt.Display)
+}
+
+// themeFooter is the warning of the selected theme. It shows only while that
+// theme is in view.
+func (m *Model) themeFooter(w themeWindow) string {
+	selected := m.state.UI.ThemeSelectedIndex
+	if selected < w.start || selected >= w.end {
+		return ""
+	}
+	if opt := m.themeOptions[selected]; opt.Warning {
+		return opt.WarningMessage
+	}
+	return ""
 }
