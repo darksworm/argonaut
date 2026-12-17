@@ -882,3 +882,21 @@ func stripANSI(s string) string {
 	}
 	return result.String()
 }
+
+// The tree remembers which Argo CD namespace each app root was loaded from,
+// so watch updates for a same-name app elsewhere can be ignored (ADR-0004).
+func TestAppNamespace_RecordsLoadedNamespace(t *testing.T) {
+	v := NewTreeView(100, 20)
+	if _, ok := v.AppNamespace("payments"); ok {
+		t.Fatal("a fresh tree must not know any app namespace")
+	}
+
+	v.SetAppNamespace("payments", "team-a")
+
+	if ns, ok := v.AppNamespace("payments"); !ok || ns != "team-a" {
+		t.Errorf("expected team-a, got %q (known=%v)", ns, ok)
+	}
+	if _, ok := v.AppNamespace("other"); ok {
+		t.Error("an app that was never loaded must stay unknown")
+	}
+}

@@ -64,6 +64,10 @@ type TreeView struct {
 
 	// Last-sync-operation summaries rendered under each app root
 	syncSummaries map[string]*model.SyncOpSummary
+	// Argo CD namespace each app root was loaded from. One tree never shows
+	// two apps with the same name, so the name keys stay unique; this lets
+	// callers check a same-name app elsewhere is not the one shown (ADR-0004)
+	appNamespaces map[string]string
 	// Time source for relative timestamps; overridable for deterministic tests
 	now func() time.Time
 }
@@ -847,6 +851,22 @@ func padRightWithBG(s string, width int, bg color.Color) string {
 // SetClock overrides the time source used for relative timestamps (tests).
 func (v *TreeView) SetClock(now func() time.Time) {
 	v.now = now
+}
+
+// SetAppNamespace records the Argo CD namespace the named app root was
+// loaded from.
+func (v *TreeView) SetAppNamespace(appName, appNamespace string) {
+	if v.appNamespaces == nil {
+		v.appNamespaces = make(map[string]string)
+	}
+	v.appNamespaces[appName] = appNamespace
+}
+
+// AppNamespace returns the Argo CD namespace the named app root was loaded
+// from, and false when the tree has not loaded that app.
+func (v *TreeView) AppNamespace(appName string) (string, bool) {
+	ns, ok := v.appNamespaces[appName]
+	return ns, ok
 }
 
 // SetAppSyncSummary sets (or clears, with nil) the last-sync-operation
