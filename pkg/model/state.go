@@ -155,6 +155,9 @@ type ModalState struct {
 	InitialLoading  bool    `json:"initialLoading"`
 	RollbackAppName *string `json:"rollbackAppName,omitempty"`
 	SyncViewApp     *string `json:"syncViewApp,omitempty"`
+	// HelpScrollOffset is the first visible body line of the help modal
+	// when it is taller than the terminal
+	HelpScrollOffset int `json:"helpScrollOffset"`
 	// Upgrade confirmation modal state
 	UpgradeSelected int     `json:"upgradeSelected"` // 0 = Continue, 1 = Cancel
 	UpgradeLoading  bool    `json:"upgradeLoading"`
@@ -197,6 +200,9 @@ type ModalState struct {
 	K9sError *string `json:"k9sError,omitempty"`
 	// Default view warning modal state
 	DefaultViewWarning *string `json:"defaultViewWarning,omitempty"`
+	// ConfigLoadWarning says the config file could not be read. It shares
+	// the default view warning modal; an unreadable file means no default_view.
+	ConfigLoadWarning *string `json:"configLoadWarning,omitempty"`
 }
 
 // AppState represents the complete application state for Bubbletea

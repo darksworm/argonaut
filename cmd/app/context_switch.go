@@ -88,6 +88,8 @@ func (m *Model) handleContextSwitchResult(msg model.ContextSwitchResultMsg) (tea
 	newM.state.ContextNames = msg.ContextNames // From result (no 2nd config read)
 	newM.switchEpoch = m.switchEpoch + 1       // Increment epoch
 	newM.deltaHintOffered = m.deltaHintOffered // Delta tip: once per app session
+	// Pending startup config warning (nil once dismissed)
+	newM.state.Modals.ConfigLoadWarning = m.state.Modals.ConfigLoadWarning
 
 	// 5. Start fresh load cycle
 	return newM, tea.Batch(

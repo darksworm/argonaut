@@ -572,3 +572,17 @@ func TestDeltaHint_ChecksTheSavedCountBeforeShowing(t *testing.T) {
 		t.Errorf("saved delta_hint_shown = %d, want 3", got)
 	}
 }
+
+func TestDeltaHint_SessionCountKeepsAnUnparsableConfigFile(t *testing.T) {
+	m := buildDeltaHintTestModel(t, 200)
+	path := writeConfigFile(t, brokenConfig)
+
+	m.Update(pagerDoneMsg{Diff: true})
+
+	if !m.deltaHintOffered {
+		t.Fatal("the tip did not show, so the count save never ran")
+	}
+	if got, _ := os.ReadFile(path); string(got) != brokenConfig {
+		t.Errorf("config file changed:\n%s", got)
+	}
+}
