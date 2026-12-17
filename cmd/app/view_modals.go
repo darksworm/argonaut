@@ -1300,13 +1300,13 @@ func (m *Model) renderK9sErrorModal() string {
 	return modalStyle.Render(content)
 }
 
-// renderDefaultViewWarningModal renders the default_view config warning popup
+// renderDefaultViewWarningModal renders the startup config warning popup
+// (see startupWarning).
 func (m *Model) renderDefaultViewWarningModal() string {
-	if m.state.Modals.DefaultViewWarning == nil {
+	titleText, warningMsg, ok := m.startupWarning()
+	if !ok {
 		return ""
 	}
-
-	warningMsg := *m.state.Modals.DefaultViewWarning
 
 	modalStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
@@ -1318,12 +1318,30 @@ func (m *Model) renderDefaultViewWarningModal() string {
 	title := lipgloss.NewStyle().
 		Foreground(progressColor).
 		Bold(true).
-		Render("⚠ Invalid default_view")
+		Render(titleText)
 
 	// Style the warning body: highlight quoted values, dim secondary lines
 	styledBody := styleWarningBody(warningMsg)
 
-	// Keycap-styled dismiss hint
+	content := fmt.Sprintf("%s\n\n%s\n\n%s", title, styledBody, warningDismissHint())
+
+	return modalStyle.Render(content)
+}
+
+// startupWarning returns the title and text of the startup warning modal:
+// an unreadable config file or an invalid default_view.
+func (m *Model) startupWarning() (title, text string, ok bool) {
+	switch {
+	case m.state.Modals.ConfigLoadWarning != nil:
+		return "⚠ Could not read config", *m.state.Modals.ConfigLoadWarning, true
+	case m.state.Modals.DefaultViewWarning != nil:
+		return "⚠ Invalid default_view", *m.state.Modals.DefaultViewWarning, true
+	}
+	return "", "", false
+}
+
+// warningDismissHint is the keycap-styled "Press Enter or Esc to close" line.
+func warningDismissHint() string {
 	keycapFG := ensureContrastingForeground(keycapBG, whiteBright)
 	keycap := func(s string) string {
 		return lipgloss.NewStyle().Background(keycapBG).Foreground(keycapFG).Padding(0, 1).Render(s)
@@ -1331,12 +1349,8 @@ func (m *Model) renderDefaultViewWarningModal() string {
 	dimText := func(s string) string {
 		return lipgloss.NewStyle().Foreground(dimColor).Render(s)
 	}
-	dismiss := fmt.Sprintf("%s %s %s %s %s",
+	return fmt.Sprintf("%s %s %s %s %s",
 		dimText("Press"), keycap("Enter"), dimText("or"), keycap("Esc"), dimText("to close"))
-
-	content := fmt.Sprintf("%s\n\n%s\n\n%s", title, styledBody, dismiss)
-
-	return modalStyle.Render(content)
 }
 
 // styleWarningBody adds visual styling to warning message text.

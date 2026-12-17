@@ -627,6 +627,7 @@ func (m *Model) handleDefaultViewWarningModeKeys(msg tea.KeyMsg) (tea.Model, tea
 	case "enter", "esc", "q":
 		m.state.Mode = model.ModeNormal
 		m.state.Modals.DefaultViewWarning = nil
+		m.state.Modals.ConfigLoadWarning = nil
 		return m, nil
 	}
 	return m, nil

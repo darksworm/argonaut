@@ -198,15 +198,8 @@ func main() {
 		ClientKeyFile:  clientKeyFlag,
 	})
 
-	// Check if config file exists before loading (for "what's new" logic)
-	configExisted := config.ConfigFileExists()
-
-	// Load and apply theme
-	argonautConfig, err := config.LoadArgonautConfig()
-	if err != nil {
-		cblog.With("component", "app").Warn("Could not load config, using defaults", "err", err)
-		argonautConfig = config.GetDefaultConfig()
-	}
+	startup := loadStartupConfig()
+	argonautConfig := startup.cfg
 
 	// Override theme from CLI flag if provided
 	if themeFlag != "" {
@@ -222,55 +215,9 @@ func main() {
 	appcontext.SetRequestTimeout(requestTimeout)
 	cblog.With("component", "app").Debug("Applied request timeout", "timeout", requestTimeout.String())
 
-	// Pin the old clusters default for users upgrading from a version where
-	// clusters was the built-in default view, so the upgrade doesn't change
-	// their startup view.
-	pinClustersView := shouldPinClustersView(argonautConfig, configExisted)
-	if pinClustersView {
-		argonautConfig.DefaultView = "clusters"
-	}
-
 	// Create the initial model
 	m := NewModel(argonautConfig)
-
-	// Check if this is a new version (for "what's new" notification)
-	if appVersion != "dev" {
-		lastSeen := argonautConfig.LastSeenVersion
-		if !configExisted {
-			// Fresh install - no config file existed, save version, no notification
-			argonautConfig.LastSeenVersion = appVersion
-			if err := config.SaveArgonautConfig(argonautConfig); err != nil {
-				cblog.With("component", "app").Warn("Could not save last seen version", "err", err)
-			}
-		} else if lastSeen == "" {
-			// Config exists but no last_seen_version - existing user upgrading to version with this feature
-			// Show notification!
-			m.state.UI.ShowWhatsNew = true
-			now := time.Now()
-			m.state.UI.WhatsNewShownAt = &now
-			argonautConfig.LastSeenVersion = appVersion
-			if err := config.SaveArgonautConfig(argonautConfig); err != nil {
-				cblog.With("component", "app").Warn("Could not save last seen version", "err", err)
-			}
-		} else if lastSeen != appVersion {
-			// User upgraded to a new version - show notification
-			m.state.UI.ShowWhatsNew = true
-			now := time.Now()
-			m.state.UI.WhatsNewShownAt = &now
-			argonautConfig.LastSeenVersion = appVersion
-			if err := config.SaveArgonautConfig(argonautConfig); err != nil {
-				cblog.With("component", "app").Warn("Could not save last seen version", "err", err)
-			}
-		}
-	}
-
-	// Saved after the version-check saves above so the explanatory comment
-	// isn't clobbered by their full-file rewrite.
-	if pinClustersView {
-		if err := config.SaveArgonautConfigWithDefaultViewComment(argonautConfig); err != nil {
-			cblog.With("component", "app").Warn("Could not pin default_view", "err", err)
-		}
-	}
+	m.applyStartupConfig(startup, appVersion)
 
 	// Apply saved sort preference from config
 	if argonautConfig.Sort.Field != "" {
