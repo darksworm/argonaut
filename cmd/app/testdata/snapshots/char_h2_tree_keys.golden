@@ -1,0 +1,675 @@
+### u and shift+down scroll the pane down
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "u"
+state:
+  ~ state.Events.Offset: 1 -> 2
+cmd: nil
+== key "shift+down"
+state:
+  ~ state.Events.Offset: 2 -> 3
+cmd: nil
+
+### i and shift+up scroll the pane up and stop at 0
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "i"
+state:
+  ~ state.Events.Offset: 1 -> 0
+cmd: nil
+== key "shift+up"
+state: unchanged
+cmd: nil
+== key "i"
+state: unchanged
+cmd: nil
+
+### u and i without a pane
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "u"
+state: unchanged
+cmd: nil
+== key "i"
+state: unchanged
+cmd: nil
+== key "shift+down"
+state: unchanged
+cmd: nil
+== key "shift+up"
+state: unchanged
+cmd: nil
+
+### K on the Deployment of an in-cluster app: context picker
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "K"
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 0 -> 1
+  ~ k9sPendingKind: "" -> "Deployment"
+  ~ k9sPendingNamespace: "" -> "api"
+  ~ k9sPendingName: "" -> "api"
+  + k9sContextOptions.len = 2
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+cmd: nil
+
+### K on the Deployment of worker in prod: k9s in context prod
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "K"
+state: unchanged
+cmd: set
+
+### K without a tree
+== key "K"
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No resource selected"
+
+### q clears filter, watch, stack and clamps the cursor
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "q"
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Navigation.SelectedIdx: 7 -> 3
+  ~ state.Events: &model.EventsState -> nil
+  ~ treeView.filterQuery: "api" -> ""
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation = nil
+  + treeView.matchIndices = nil
+cmd: nil
+
+### q without a tree, cursor in range
+== key "q"
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+cmd: nil
+
+### esc goes back to the apps view
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "esc"
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ state.Events: &model.EventsState -> nil
+cmd: nil
+
+### / opens the search
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "/"
+state:
+  ~ state.Mode: "normal" -> "search"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=false pos=0 -> textinput.Model value="" focused=true pos=0
+cmd: nil
+
+### n and N walk the filter matches
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "n"
+state:
+  ~ treeView.SelectedUID: "api::__app_root__" -> "api::dep-uid"
+  ~ treeView.selIdx: 0 -> 1
+  ~ treeView.currentMatch: 0 -> 1
+cmd: nil
+== key "n"
+state:
+  ~ treeView.SelectedUID: "api::dep-uid" -> "api::cm-uid"
+  ~ treeView.selIdx: 1 -> 2
+  ~ treeView.currentMatch: 1 -> 2
+cmd: nil
+== key "N"
+state:
+  ~ treeView.SelectedUID: "api::cm-uid" -> "api::dep-uid"
+  ~ treeView.selIdx: 2 -> 1
+  ~ treeView.currentMatch: 2 -> 1
+cmd: nil
+== key "N"
+state:
+  ~ treeView.SelectedUID: "api::dep-uid" -> "api::__app_root__"
+  ~ treeView.selIdx: 1 -> 0
+  ~ treeView.currentMatch: 1 -> 0
+cmd: nil
+
+### n and N without matches
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "n"
+state: unchanged
+cmd: nil
+== key "N"
+state: unchanged
+cmd: nil
+
+### n and N without a tree
+== key "n"
+state: unchanged
+cmd: nil
+== key "N"
+state: unchanged
+cmd: nil
+
+### enter without a tree
+== key "enter"
+state: unchanged
+cmd: nil
+
+### enter on the child Application opens web in team-b
+  0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+> 4 Application team-b/web
+== key "enter"
+state:
+  ~ state.UI.TreeApp.Name: "api" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"argocd" -> &"team-b"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.SelectedUID: "api::child-uid" -> ""
+  ~ treeView.width: 100 -> 94
+  ~ treeView.nodesByUID.len: 5 -> 0
+  - treeView.nodesByUID["api::__app_root__"] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].uid = "api::__app_root__"
+  - treeView.nodesByUID["api::__app_root__"].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].status = "OutOfSync"
+  - treeView.nodesByUID["api::__app_root__"].health = "Degraded"
+  - treeView.nodesByUID["api::__app_root__"].children.len = 4
+  - treeView.nodesByUID["api::__app_root__"].children[0] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[0].uid = "api::dep-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[0].group = "apps"
+  - treeView.nodesByUID["api::__app_root__"].children[0].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[0].kind = "Deployment"
+  - treeView.nodesByUID["api::__app_root__"].children[0].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[1] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[1].uid = "api::cm-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[1].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[1].kind = "ConfigMap"
+  - treeView.nodesByUID["api::__app_root__"].children[1].name = "api-config"
+  - treeView.nodesByUID["api::__app_root__"].children[1].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[1].health = "Missing"
+  - treeView.nodesByUID["api::__app_root__"].children[1].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[2] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[2].uid = "api::svc-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[2].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[2].kind = "Service"
+  - treeView.nodesByUID["api::__app_root__"].children[2].name = "api-svc"
+  - treeView.nodesByUID["api::__app_root__"].children[2].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[2].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[3] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[3].uid = "api::child-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[3].group = "argoproj.io"
+  - treeView.nodesByUID["api::__app_root__"].children[3].version = "v1alpha1"
+  - treeView.nodesByUID["api::__app_root__"].children[3].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].children[3].name = "web"
+  - treeView.nodesByUID["api::__app_root__"].children[3].namespace = "team-b"
+  - treeView.nodesByUID["api::__app_root__"].children[3].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::child-uid"] = &treeView.nodesByUID["api::__app_root__"].children[3]
+  - treeView.nodesByUID["api::cm-uid"] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  - treeView.nodesByUID["api::dep-uid"] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  - treeView.nodesByUID["api::svc-uid"] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  ~ treeView.nodesByApp.len: 1 -> 0
+  - treeView.nodesByApp["api"].len = 5
+  - treeView.nodesByApp["api"][0] = "api::child-uid"
+  - treeView.nodesByApp["api"][1] = "api::dep-uid"
+  - treeView.nodesByApp["api"][2] = "api::cm-uid"
+  - treeView.nodesByApp["api"][3] = "api::svc-uid"
+  - treeView.nodesByApp["api"][4] = "api::__app_root__"
+  ~ treeView.rootByApp.len: 1 -> 0
+  - treeView.rootByApp["api"] = &treeView.nodesByUID["api::__app_root__"]
+  ~ treeView.expanded.len: 5 -> 0
+  - treeView.expanded["api::__app_root__"] = true
+  - treeView.expanded["api::child-uid"] = true
+  - treeView.expanded["api::cm-uid"] = true
+  - treeView.expanded["api::dep-uid"] = true
+  - treeView.expanded["api::svc-uid"] = true
+  ~ treeView.selIdx: 4 -> 0
+  ~ treeView.appName: "api" -> ""
+  ~ treeView.appHealth: "Degraded" -> ""
+  ~ treeView.appSync: "OutOfSync" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["api"].health = "Degraded"
+  - treeView.appMeta["api"].sync = "OutOfSync"
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "tree"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "api"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"argocd"
+  + treeView.roots = nil
+  + treeView.order = nil
+cmd: set
+batch of 3, first:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 5
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### enter on a child Application that is not listed
+  0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+> 4 Application team-b/web
+== key "enter"
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Application \"web\" in namespace \"team-b\" not found"
+
+### enter on the app root opens the app events
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "enter"
+state:
+  ~ state.Events: nil -> &model.EventsState
+  ~ paneLoadSeq: 0 -> 1
+  + state.Events.Target.AppName = "api"
+  + state.Events.Target.AppNamespace = "argocd"
+  + state.Events.Loading = true
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+cmd: set
+
+### enter on the Deployment opens its events
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "enter"
+state:
+  ~ state.Events: nil -> &model.EventsState
+  ~ paneLoadSeq: 0 -> 1
+  + state.Events.Target.AppName = "api"
+  + state.Events.Target.AppNamespace = "argocd"
+  + state.Events.Target.Resource.Kind = "Deployment"
+  + state.Events.Target.Resource.Namespace = "api"
+  + state.Events.Target.Resource.Name = "api"
+  + state.Events.Target.Resource.UID = "dep-uid"
+  + state.Events.Loading = true
+  + state.Events.ResourceStatus = &model.ResourceStatusSummary
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+cmd: set
+
+### left and right collapse and expand the root
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "left"
+state:
+  ~ treeView.expanded["api::__app_root__"]: true -> false
+  ~ treeView.order.len: 5 -> 1
+  - treeView.order[1] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  - treeView.order[2] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  - treeView.order[3] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  - treeView.order[4] = &treeView.nodesByUID["api::__app_root__"].children[3]
+  ~ treeNav.itemCount: 0 -> 1
+  ~ treeNav.viewportHeight: 10 -> 26
+cmd: nil
+== key "right"
+state:
+  ~ treeView.expanded["api::__app_root__"]: false -> true
+  ~ treeView.order.len: 1 -> 5
+  ~ treeNav.itemCount: 1 -> 5
+  + treeView.order[1] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  + treeView.order[2] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  + treeView.order[3] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  + treeView.order[4] = &treeView.nodesByUID["api::__app_root__"].children[3]
+cmd: nil
+== key "h"
+state:
+  ~ treeView.expanded["api::__app_root__"]: true -> false
+  ~ treeView.order.len: 5 -> 1
+  - treeView.order[1] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  - treeView.order[2] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  - treeView.order[3] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  - treeView.order[4] = &treeView.nodesByUID["api::__app_root__"].children[3]
+  ~ treeNav.itemCount: 5 -> 1
+cmd: nil
+== key "l"
+state:
+  ~ treeView.expanded["api::__app_root__"]: false -> true
+  ~ treeView.order.len: 1 -> 5
+  ~ treeNav.itemCount: 1 -> 5
+  + treeView.order[1] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  + treeView.order[2] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  + treeView.order[3] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  + treeView.order[4] = &treeView.nodesByUID["api::__app_root__"].children[3]
+cmd: nil
+
+### left and right without a tree
+== key "left"
+state: unchanged
+cmd: nil
+== key "right"
+state: unchanged
+cmd: nil
+
+### e opens and closes the pane
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "e"
+state:
+  ~ state.Events: nil -> &model.EventsState
+  ~ paneLoadSeq: 0 -> 1
+  + state.Events.Target.AppName = "api"
+  + state.Events.Target.AppNamespace = "argocd"
+  + state.Events.Target.Resource.Kind = "Deployment"
+  + state.Events.Target.Resource.Namespace = "api"
+  + state.Events.Target.Resource.Name = "api"
+  + state.Events.Target.Resource.UID = "dep-uid"
+  + state.Events.Loading = true
+  + state.Events.ResourceStatus = &model.ResourceStatusSummary
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+cmd: set
+== key "e"
+state:
+  ~ state.Events: &model.EventsState -> nil
+cmd: nil
+
+### d opens the diff of the Deployment
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "d"
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: set
+
+### space selects the Deployment and unselects it
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "space"
+state:
+  ~ treeView.selectedUIDs.len: 0 -> 1
+  + treeView.selectedUIDs["api::dep-uid"] = true
+cmd: nil
+== key "space"
+state:
+  ~ treeView.selectedUIDs.len: 1 -> 0
+  - treeView.selectedUIDs["api::dep-uid"] = true
+cmd: nil
+
+### space on the Missing ConfigMap
+  0 Application /api
+  1 Deployment api/api
+> 2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "space"
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Cannot select: resource is missing"
+
+### space on the app root
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "space"
+state: unchanged
+cmd: nil
+
+### space without a tree
+== key "space"
+state: unchanged
+cmd: nil
+
+### ctrl+d asks to delete the Deployment
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Group = "apps"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+
+### ctrl+s opens the sync policy of the tree app
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "ctrl+s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync-policy"
+  ~ state.Modals.SyncPolicy: nil -> &model.SyncPolicyState
+  + state.Modals.SyncPolicy.Targets.len = 1
+  + state.Modals.SyncPolicy.Targets[0].AppName = "api"
+  + state.Modals.SyncPolicy.Targets[0].AppNamespace = &"argocd"
+cmd: nil
+
+### s asks to sync the Deployment
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-sync"
+  ~ state.Modals.ResourceSyncAppName: nil -> &"api"
+  - state.Modals.ResourceSyncTargets = nil
+  + state.Modals.ResourceSyncTargets.len = 1
+  + state.Modals.ResourceSyncTargets[0].AppName = "api"
+  + state.Modals.ResourceSyncTargets[0].Group = "apps"
+  + state.Modals.ResourceSyncTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceSyncTargets[0].Namespace = "api"
+  + state.Modals.ResourceSyncTargets[0].Name = "api"
+cmd: nil
+
+### a opens the resource actions of the Deployment
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "a"
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "api"
+  + state.Modals.ResourceAction.Target.AppNamespace = &"argocd"
+  + state.Modals.ResourceAction.Target.Group = "apps"
+  + state.Modals.ResourceAction.Target.Version = "v1"
+  + state.Modals.ResourceAction.Target.Kind = "Deployment"
+  + state.Modals.ResourceAction.Target.Namespace = "api"
+  + state.Modals.ResourceAction.Target.Name = "api"
+  + state.Modals.ResourceAction.Loading = true
+cmd: set
+
+### : opens the command bar
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key ":"
+state:
+  ~ state.Mode: "normal" -> "command"
+  ~ inputComponents.commandInput: textinput.Model value="" focused=false pos=0 -> textinput.Model value="" focused=true pos=0
+cmd: nil
+
+### R rolls back the hovered child app
+  0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+> 4 Application team-b/web
+== key "R"
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: set
+
+### t on the tree app without an operation
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "t"
+state: unchanged
+cmd: nil
+
+### t on the tree app with a running operation
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "t"
+state:
+  ~ state.Mode: "normal" -> "confirm-terminate"
+  ~ state.Modals.Terminate: nil -> &model.TerminateState
+  + state.Modals.Terminate.AppName = "api"
+  + state.Modals.Terminate.AppNamespace = &"argocd"
+cmd: nil
+
+### ? opens the help
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "?"
+state:
+  ~ state.Mode: "normal" -> "help"
+cmd: nil
+
+### other keys go to the tree, which re-reads the selected row
+  0 Application /api
+> 1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
+== key "x"
+state:
+  ~ treeView.SelectedUID: "stale" -> "api::dep-uid"
+cmd: nil
+== key "end"
+state: unchanged
+cmd: nil
+== key "home"
+state: unchanged
+cmd: nil
+
+### other keys without a tree
+== key "x"
+state: unchanged
+cmd: nil
+

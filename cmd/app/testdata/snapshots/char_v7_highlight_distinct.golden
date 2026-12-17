@@ -1,0 +1,204 @@
+--- empty
+in:  ""
+out: ""
+txt: ""
+--- spaces
+in:  "   "
+out: "   "
+txt: "   "
+--- tab_only
+in:  "\t"
+out: "\t"
+txt: "\t"
+--- newline_only
+in:  "\n"
+out: "\n"
+txt: "\n"
+--- one_part
+in:  "hello"
+out: "hello"
+txt: "hello"
+--- two_parts
+in:  "hello world"
+out: "hello world"
+txt: "hello world"
+--- two_parts_wide_spaces
+in:  "  hello    world  "
+out: "  hello    world  "
+txt: "  hello    world  "
+--- three_plain
+in:  "alpha beta gamma"
+out: "\x1b[38;2;56;207;28malpha\x1b[m \x1b[38;2;56;207;28mbeta\x1b[m \x1b[38;2;56;207;28mgamma\x1b[m"
+txt: "alpha beta gamma"
+--- iso_info
+in:  "2024-01-15T10:30:45Z INFO server started on port=8080"
+out: "\x1b[38;2;42;219;21m2024-01-15T10:30:45Z\x1b[m \x1b[1;38;2;112;159;56mINFO\x1b[m \x1b[38;2;56;207;28mserver\x1b[m \x1b[38;2;56;207;28mstarted\x1b[m \x1b[38;2;56;207;28mon\x1b[m \x1b[38;2;112;159;56mport\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63m8080\x1b[m"
+txt: "2024-01-15T10:30:45Z INFO server started on port=8080"
+--- date_time_warn
+in:  "2024/01/15 10:30:45 WARN disk almost full"
+out: "\x1b[38;2;42;219;21m2024/01/15\x1b[m \x1b[38;2;42;219;21m10:30:45\x1b[m \x1b[1;38;2;28;231;14mWARN\x1b[m \x1b[38;2;56;207;28mdisk\x1b[m \x1b[38;2;56;207;28malmost\x1b[m \x1b[38;2;56;207;28mfull\x1b[m"
+txt: "2024/01/15 10:30:45 WARN disk almost full"
+--- date_t_time
+in:  "2024/01/15T10:30:45 controller reconcile done"
+out: "\x1b[38;2;42;219;21m2024/01/15T10:30:45\x1b[m \x1b[38;2;56;207;28mcontroller\x1b[m \x1b[38;2;56;207;28mreconcile\x1b[m \x1b[38;2;56;207;28mdone\x1b[m"
+txt: "2024/01/15T10:30:45 controller reconcile done"
+--- date_slash_suffix
+in:  "2024/01/15x 10:30:45 x y"
+out: "\x1b[38;2;56;207;28m2024/01/15x\x1b[m \x1b[38;2;126;147;63m10:30:45\x1b[m \x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m"
+txt: "2024/01/15x 10:30:45 x y"
+--- time_first_twice
+in:  "10:30:45 10:30:45 ERROR boom now"
+out: "\x1b[38;2;42;219;21m10:30:45\x1b[m \x1b[38;2;42;219;21m10:30:45\x1b[m \x1b[1;38;2;70;195;35mERROR\x1b[m \x1b[38;2;56;207;28mboom\x1b[m \x1b[38;2;56;207;28mnow\x1b[m"
+txt: "10:30:45 10:30:45 ERROR boom now"
+--- time_frac_debug
+in:  "10:30:45.123 debug cache warmed"
+out: "\x1b[38;2;42;219;21m10:30:45.123\x1b[m \x1b[1;38;2;14;243;7mdebug\x1b[m \x1b[38;2;56;207;28mcache\x1b[m \x1b[38;2;56;207;28mwarmed\x1b[m"
+txt: "10:30:45.123 debug cache warmed"
+--- time_then_time_frac
+in:  "2024-01-15 10:30:45.5 INFO a b"
+out: "\x1b[38;2;42;219;21m2024-01-15\x1b[m \x1b[38;2;126;147;63m10:30:45.5\x1b[m \x1b[38;2;56;207;28mINFO\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "2024-01-15 10:30:45.5 INFO a b"
+--- level_only_prefix
+in:  "2024-01-15 10:30:45 INFO"
+out: "\x1b[38;2;42;219;21m2024-01-15\x1b[m \x1b[38;2;42;219;21m10:30:45\x1b[m \x1b[1;38;2;112;159;56mINFO\x1b[m "
+txt: "2024-01-15 10:30:45 INFO "
+--- level_first
+in:  "INFO a b"
+out: "\x1b[1;38;2;112;159;56mINFO\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "INFO a b"
+--- level_trace
+in:  "TRACE a b"
+out: "\x1b[1;38;2;14;243;7mTRACE\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "TRACE a b"
+--- level_debug
+in:  "DEBUG a b"
+out: "\x1b[1;38;2;14;243;7mDEBUG\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "DEBUG a b"
+--- level_info_lower
+in:  "info a b"
+out: "\x1b[1;38;2;112;159;56minfo\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "info a b"
+--- level_warn
+in:  "WARN a b"
+out: "\x1b[1;38;2;28;231;14mWARN\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "WARN a b"
+--- level_warning_mixed
+in:  "Warning a b"
+out: "\x1b[1;38;2;28;231;14mWarning\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "Warning a b"
+--- level_error
+in:  "ERROR a b"
+out: "\x1b[1;38;2;70;195;35mERROR\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "ERROR a b"
+--- level_fatal_lower
+in:  "fatal a b"
+out: "\x1b[1;38;2;70;195;35mfatal\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "fatal a b"
+--- level_not_prefix
+in:  "a b INFO"
+out: "\x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m \x1b[38;2;56;207;28mINFO\x1b[m"
+txt: "a b INFO"
+--- level_twice
+in:  "INFO ERROR x"
+out: "\x1b[1;38;2;112;159;56mINFO\x1b[m \x1b[38;2;56;207;28mERROR\x1b[m \x1b[38;2;126;147;63mx\x1b[m"
+txt: "INFO ERROR x"
+--- no_level_after_time
+in:  "10:30:45 notalevel x y"
+out: "\x1b[38;2;42;219;21m10:30:45\x1b[m \x1b[38;2;56;207;28mnotalevel\x1b[m \x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m"
+txt: "10:30:45 notalevel x y"
+--- kv_plain
+in:  "msg starting key=value other=2"
+out: "\x1b[38;2;56;207;28mmsg\x1b[m \x1b[38;2;56;207;28mstarting\x1b[m \x1b[38;2;112;159;56mkey\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63mvalue\x1b[m \x1b[38;2;112;159;56mother\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63m2\x1b[m"
+txt: "msg starting key=value other=2"
+--- kv_quoted
+in:  "level=info msg=\"hello world\" count=3"
+out: "\x1b[38;2;112;159;56mlevel\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63minfo\x1b[m \x1b[38;2;112;159;56mmsg\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63mhello world\x1b[m \x1b[38;2;112;159;56mcount\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63m3\x1b[m"
+txt: "level=info msg=hello world count=3"
+--- kv_single_quoted
+in:  "a b k='v w'"
+out: "\x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m \x1b[38;2;112;159;56mk\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63m'v w'\x1b[m"
+txt: "a b k='v w'"
+--- kv_eq_first
+in:  "a b =x"
+out: "\x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m =x"
+txt: "a b =x"
+--- kv_double_eq
+in:  "a b a==b"
+out: "\x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m \x1b[38;2;112;159;56ma\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63m=b\x1b[m"
+txt: "a b a==b"
+--- kv_empty_value
+in:  "a b k="
+out: "\x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m \x1b[38;2;112;159;56mk\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63m\x1b[m"
+txt: "a b k="
+--- kv_many_quotes
+in:  "a b k=\"\"x\"\""
+out: "\x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m \x1b[38;2;112;159;56mk\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63mx\x1b[m"
+txt: "a b k=x"
+--- kv_only_eq
+in:  "a b ="
+out: "\x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m ="
+txt: "a b ="
+--- component_short
+in:  "x y a"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;126;147;63ma\x1b[m"
+txt: "x y a"
+--- component_dotted
+in:  "x y pkg.sub_mod"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;56;207;28mpkg.sub_mod\x1b[m"
+txt: "x y pkg.sub_mod"
+--- component_digits
+in:  "x y 12345"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;126;147;63m12345\x1b[m"
+txt: "x y 12345"
+--- component_dash
+in:  "x y foo-bar"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;126;147;63mfoo-bar\x1b[m"
+txt: "x y foo-bar"
+--- component_paren
+in:  "x y (paren)"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;126;147;63m(paren)\x1b[m"
+txt: "x y (paren)"
+--- component_unicode
+in:  "x y über"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;56;207;28müber\x1b[m"
+txt: "x y über"
+--- component_cjk
+in:  "x y 日本"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;126;147;63m日本\x1b[m"
+txt: "x y 日本"
+--- component_49
+in:  "x y aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;56;207;28maaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x1b[m"
+txt: "x y aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+--- component_50
+in:  "x y aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;126;147;63maaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x1b[m"
+txt: "x y aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+--- quoted_middle
+in:  "INFO \"quoted part with spaces\" end"
+out: "\x1b[1;38;2;112;159;56mINFO\x1b[m \x1b[38;2;126;147;63m\"quoted part with spaces\"\x1b[m \x1b[38;2;56;207;28mend\x1b[m"
+txt: "INFO \"quoted part with spaces\" end"
+--- quoted_unterminated
+in:  "x y \"unterminated rest of line"
+out: "\x1b[38;2;126;147;63mx\x1b[m \x1b[38;2;126;147;63my\x1b[m \x1b[38;2;126;147;63m\"unterminated rest of line\x1b[m"
+txt: "x y \"unterminated rest of line"
+--- tab_inside
+in:  "a\tb c d"
+out: "\x1b[38;2;126;147;63ma    b\x1b[m \x1b[38;2;126;147;63mc\x1b[m \x1b[38;2;126;147;63md\x1b[m"
+txt: "a    b c d"
+--- trailing_space
+in:  "a b c "
+out: "\x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m \x1b[38;2;126;147;63mc\x1b[m"
+txt: "a b c"
+--- ansi_input
+in:  "\x1b[31mred\x1b[0m a b"
+out: "\x1b[38;2;126;147;63m\x1b[31mred\x1b[0m\x1b[m \x1b[38;2;126;147;63ma\x1b[m \x1b[38;2;126;147;63mb\x1b[m"
+txt: "red a b"
+--- utf8_split
+in:  "héllo wörld ñ"
+out: "\x1b[38;2;56;207;28mhéllo\x1b[m \x1b[38;2;56;207;28mwörld\x1b[m \x1b[38;2;126;147;63mñ\x1b[m"
+txt: "héllo wörld ñ"
+--- realistic_klog
+in:  "I1217 06:05:14.815 1 controller.go:42] \"Synced\" app=\"argocd/web\" ns=team-a"
+out: "\x1b[38;2;56;207;28mI1217\x1b[m \x1b[38;2;126;147;63m06:05:14.815\x1b[m \x1b[38;2;126;147;63m1\x1b[m \x1b[38;2;126;147;63mcontroller.go:42]\x1b[m \x1b[38;2;126;147;63m\"Synced\"\x1b[m \x1b[38;2;112;159;56mapp\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63margocd/web\x1b[m \x1b[38;2;112;159;56mns\x1b[m\x1b[38;2;42;219;21m=\x1b[m\x1b[38;2;126;147;63mteam-a\x1b[m"
+txt: "I1217 06:05:14.815 1 controller.go:42] \"Synced\" app=argocd/web ns=team-a"

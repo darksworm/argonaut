@@ -1,0 +1,23 @@
+### stored 0: esc passes and is stamped
+== key "esc"
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Diff: &model.DiffState -> nil
+cmd: nil
+### stored just now: esc is dropped
+== key "esc"
+state: unchanged
+cmd: nil
+### stored 300 ms ago: esc passes and is stamped
+== key "esc"
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ state.Diff: &model.DiffState -> nil
+cmd: nil
+### stored just now: another key passes and leaves the stamp
+== key "q"
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ state.Diff: &model.DiffState -> nil
+cmd: nil

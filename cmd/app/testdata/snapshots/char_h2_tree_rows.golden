@@ -1,0 +1,5 @@
+> 0 Application /api
+  1 Deployment api/api
+  2 ConfigMap api/api-config
+  3 Service api/api-svc
+  4 Application team-b/web
