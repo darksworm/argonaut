@@ -74,8 +74,6 @@ nfpms:
     license: GPL-3.0-or-later
     section: utils
     priority: optional
-    provides: [argonaut]
-    conflicts: [argonaut]
     # apt and dnf install Recommends by default; apk ignores it.
     recommends: [git-delta]
 
