@@ -1,0 +1,116 @@
+### apps :zzz
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### apps :zzz on
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### flagged :zzz
+== key "enter"
+state: unchanged
+cmd: nil
+
+### flagged :cluster prod
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "cluster prod" -> ""
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="cluster prod" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### rollback :cluster prod
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "cluster prod" -> ""
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  ~ inputComponents.commandInput: textinput.Model value="cluster prod" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### filter-worker :all
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 0 -> 3
+  ~ state.UI.SearchQuery: "worker" -> ""
+  ~ state.UI.ActiveFilter: "worker" -> ""
+  ~ state.UI.Command: "all" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### filter-web-2nd :all
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 1 -> 2
+  ~ state.UI.SearchQuery: "web" -> ""
+  ~ state.UI.ActiveFilter: "web" -> ""
+  ~ state.UI.Command: "all" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### filter-out-of-range :all
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.ActiveFilter: "web" -> ""
+  ~ state.UI.Command: "all" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### apps :  cluster   prod  
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "  cluster   prod  " -> ""
+  ~ inputComponents.commandInput: textinput.Model value="  cluster   prod  " focused=true pos=18 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### apps :sort name   desc
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "sort name   desc" -> ""
+  ~ state.UI.Sort.Direction: "asc" -> "desc"
+  ~ inputComponents.commandInput: textinput.Model value="sort name   desc" focused=true pos=16 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  + treeView.sortConfig.Field = "name"
+  + treeView.sortConfig.Direction = "desc"
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Sorting by name (desc)"
+
+### apps :syncpolicy api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync-policy"
+  ~ state.UI.Command: "syncpolicy api" -> ""
+  ~ state.Modals.SyncPolicy: nil -> &model.SyncPolicyState
+  ~ inputComponents.commandInput: textinput.Model value="syncpolicy api" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+  + state.Modals.SyncPolicy.Targets.len = 1
+  + state.Modals.SyncPolicy.Targets[0].AppName = "api"
+  + state.Modals.SyncPolicy.Targets[0].AppNamespace = &"argocd"
+cmd: nil
+
