@@ -1,0 +1,117 @@
+=== legacy_with_empty_error_state @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ API Error                                                                  │ |
+| │                                                                            │ |
+| │ Status Code: 500                                                           │ |
+| │ Error Code: 13                                                             │ |
+| │                                                                            │ |
+| │ Message:                                                                   │ |
+| │ Internal error                                                             │ |
+| │                                                                            │ |
+| │ Details:                                                                   │ |
+| │ rpc error: code = Unknown                                                  │ |
+| │                                                                            │ |
+| │ Time: 2025-12-17 03:04:05                                                  │ |
+| │                                                                            │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs           │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mAPI Error\x1b[m                                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Status Code: \x1b[1;93m500\x1b[m                                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Error Code: \x1b[1;93m13\x1b[m                                                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mInternal error\x1b[m                                                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Details:                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mrpc error: code = Unknown\x1b[m                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2025-12-17 03:04:05\x1b[m                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== legacy_with_empty_error_state @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ API Error                                                                                      │ |
+| │                                                                                                │ |
+| │ Status Code: 500                                                                               │ |
+| │ Error Code: 13                                                                                 │ |
+| │                                                                                                │ |
+| │ Message:                                                                                       │ |
+| │ Internal error                                                                                 │ |
+| │                                                                                                │ |
+| │ Details:                                                                                       │ |
+| │ rpc error: code = Unknown                                                                      │ |
+| │                                                                                                │ |
+| │ Time: 2025-12-17 03:04:05                                                                      │ |
+| │                                                                                                │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs                               │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mAPI Error\x1b[m                                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Status Code: \x1b[1;93m500\x1b[m                                                                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Error Code: \x1b[1;93m13\x1b[m                                                                                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                                                                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mInternal error\x1b[m                                                                                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Details:                                                                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mrpc error: code = Unknown\x1b[m                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2025-12-17 03:04:05\x1b[m                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== legacy_with_empty_error_state @ 40x24
+| Context: prod               Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │ API Error                          │ |
+| │                                    │ |
+| │ Status Code: 500                   │ |
+| │ Error Code: 13                     │ |
+| │                                    │ |
+| │ Message:                           │ |
+| │ Internal error                     │ |
+| │                                    │ |
+| │ Details:                           │ |
+| │ rpc error: code = Unknown          │ |
+| │                                    │ |
+| │ Time: 2025-12-17 03:04:05          │ |
+| │                                    │ |
+| │ Press Esc to return to main view | │ |
+| │ Press 'l' to view system logs      │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mAPI Error\x1b[m                          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Status Code: \x1b[1;93m500\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Error Code: \x1b[1;93m13\x1b[m                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mInternal error\x1b[m                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Details:                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mrpc error: code = Unknown\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2025-12-17 03:04:05\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view |\x1b[m \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'l' to view system logs\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m "
+=== legacy_with_empty_error_state @ 16x24
+| Context: prod    Argonaut   |
+| ╭────────────╮              |
+| │ API Error  │              |
+| │            │              |
+| │ Status     │              |
+| │ Code: 500  │              |
+| │ Error      │              |
+| │ Code: 13   │              |
+| │            │              |
+| │ Message:   │              |
+| │ Internal   │              |
+| │ error      │              |
+| │            │              |
+| │ Details:   │              |
+| │ rpc error: │              |
+| │ code =     │              |
+| │ Unknown    │              |
+| │            │              |
+| │ Time:      │              |
+| │ 2025-12-17 │              |
+| │ 03:04:05   │              |
+| │            │              |
+| │ Press Esc  │              |
+| │ to return  │              |
+| │ to main    │              |
+| │ view |     │              |
+| │ Press 'l'  │              |
+| │ to view    │              |
+| │ system     │              |
+| │ logs       │              |
+| ╰────────────╯              |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────╮\x1b[m              \n \x1b[91m│\x1b[m \x1b[1;91mAPI Error\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Status     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Code: \x1b[1;93m500\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Error      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Code: \x1b[1;93m13\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Message:   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mInternal\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97merror\x1b[m      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Details:   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90mrpc error:\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90mcode =\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90mUnknown\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Time:      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90m2025-12-17\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90m03:04:05\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress Esc\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto return\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto main\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mview |\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress 'l'\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto view\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96msystem\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mlogs\x1b[m       \x1b[91m│\x1b[m              \n \x1b[91m╰────────────╯\x1b[m              "

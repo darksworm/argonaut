@@ -1,0 +1,132 @@
+=== offset_past_end @ 80x24
+| Diff: demo/web                                                                 |
+| ╭──────────────────────────────────────────────────────────────────────────╮   |
+| │ Line-22 + added                                                          │   |
+| │ Line-23 - removed                                                        │   |
+| │ Line-24   same                                                           │   |
+| │ Line-25 + added                                                          │   |
+| │ Line-26 - removed                                                        │   |
+| │ Line-27   same                                                           │   |
+| │ Line-28 + added                                                          │   |
+| │ Line-29 - removed                                                        │   |
+| │ Line-30   same                                                           │   |
+| │ Line-31 + added                                                          │   |
+| │ Line-32 - removed                                                        │   |
+| │ Line-33   same                                                           │   |
+| │ Line-34 + added                                                          │   |
+| │ Line-35 - removed                                                        │   |
+| │ Line-36   same                                                           │   |
+| │ Line-37 + added                                                          │   |
+| │ Line-38 - removed                                                        │   |
+| │ Line-39   same                                                           │   |
+| │ Line-40 + added                                                          │   |
+| ╰──────────────────────────────────────────────────────────────────────────╯   |
+| 22-40/40  j/k, g/G, / search, esc/q back                                       |
+|[offset after: 21]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                                                 \n \x1b[95m╭──────────────────────────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-22 + added                                                          \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-23 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-24   same                                                           \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-25 + added                                                          \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-26 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-27   same                                                           \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-28 + added                                                          \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-29 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-30   same                                                           \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-31 + added                                                          \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-32 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-33   same                                                           \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-34 + added                                                          \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-35 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-36   same                                                           \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-37 + added                                                          \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-38 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-39   same                                                           \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-40 + added                                                          \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m22-40/40  j/k, g/G, / search, esc/q back\x1b[m                                       \n[offset after: 21]"
+=== offset_past_end @ 100x30
+| Diff: demo/web                                                                                     |
+| ╭──────────────────────────────────────────────────────────────────────────────────────────────╮   |
+| │ Line-16 + added                                                                              │   |
+| │ Line-17 - removed                                                                            │   |
+| │ Line-18   same                                                                               │   |
+| │ Line-19 + added                                                                              │   |
+| │ Line-20 - removed                                                                            │   |
+| │ Line-21   same                                                                               │   |
+| │ Line-22 + added                                                                              │   |
+| │ Line-23 - removed                                                                            │   |
+| │ Line-24   same                                                                               │   |
+| │ Line-25 + added                                                                              │   |
+| │ Line-26 - removed                                                                            │   |
+| │ Line-27   same                                                                               │   |
+| │ Line-28 + added                                                                              │   |
+| │ Line-29 - removed                                                                            │   |
+| │ Line-30   same                                                                               │   |
+| │ Line-31 + added                                                                              │   |
+| │ Line-32 - removed                                                                            │   |
+| │ Line-33   same                                                                               │   |
+| │ Line-34 + added                                                                              │   |
+| │ Line-35 - removed                                                                            │   |
+| │ Line-36   same                                                                               │   |
+| │ Line-37 + added                                                                              │   |
+| │ Line-38 - removed                                                                            │   |
+| │ Line-39   same                                                                               │   |
+| │ Line-40 + added                                                                              │   |
+| ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| 16-40/40  j/k, g/G, / search, esc/q back                                                           |
+|[offset after: 15]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                                                                     \n \x1b[95m╭──────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-16 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-17 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-18   same                                                                               \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-19 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-20 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-21   same                                                                               \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-22 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-23 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-24   same                                                                               \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-25 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-26 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-27   same                                                                               \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-28 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-29 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-30   same                                                                               \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-31 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-32 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-33   same                                                                               \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-34 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-35 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-36   same                                                                               \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-37 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-38 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-39   same                                                                               \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-40 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m16-40/40  j/k, g/G, / search, esc/q back\x1b[m                                                           \n[offset after: 15]"
+=== offset_past_end @ 40x24
+| Diff: demo/web                         |
+| ╭──────────────────────────────────╮   |
+| │ Line-22 + added                  │   |
+| │ Line-23 - removed                │   |
+| │ Line-24   same                   │   |
+| │ Line-25 + added                  │   |
+| │ Line-26 - removed                │   |
+| │ Line-27   same                   │   |
+| │ Line-28 + added                  │   |
+| │ Line-29 - removed                │   |
+| │ Line-30   same                   │   |
+| │ Line-31 + added                  │   |
+| │ Line-32 - removed                │   |
+| │ Line-33   same                   │   |
+| │ Line-34 + added                  │   |
+| │ Line-35 - removed                │   |
+| │ Line-36   same                   │   |
+| │ Line-37 + added                  │   |
+| │ Line-38 - removed                │   |
+| │ Line-39   same                   │   |
+| │ Line-40 + added                  │   |
+| ╰──────────────────────────────────╯   |
+| 22-40/40  j/k, g/G, / search, esc/q    |
+| back                                   |
+|[offset after: 21]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                         \n \x1b[95m╭──────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-22 + added                  \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-23 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-24   same                   \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-25 + added                  \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-26 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-27   same                   \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-28 + added                  \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-29 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-30   same                   \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-31 + added                  \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-32 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-33   same                   \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-34 + added                  \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-35 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-36   same                   \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-37 + added                  \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-38 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-39   same                   \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-40 + added                  \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────╯\x1b[m   \n \x1b[90m22-40/40  j/k, g/G, / search, esc/q\x1b[m    \n \x1b[90mback\x1b[m                                   \n[offset after: 21]"
+=== offset_past_end @ 16x24
+| Diff: demo/web |
+| ╭───────────╮  |
+| │ Line-22   │  |
+| │ + added   │  |
+| │ Line-23 - │  |
+| │ removed   │  |
+| │ Line-24   │  |
+| │ same      │  |
+| │ Line-25   │  |
+| │ + added   │  |
+| │ Line-26 - │  |
+| │ removed   │  |
+| │ Line-27   │  |
+| │ same      │  |
+| │ Line-28   │  |
+| │ + added   │  |
+| │ Line-29 - │  |
+| │ removed   │  |
+| │ Line-30   │  |
+| │ same      │  |
+| │ Line-31   │  |
+| │ + added   │  |
+| │ Line-32 - │  |
+| │ removed   │  |
+| │ Line-33   │  |
+| │ same      │  |
+| │ Line-34   │  |
+| │ + added   │  |
+| │ Line-35 - │  |
+| │ removed   │  |
+| │ Line-36   │  |
+| │ same      │  |
+| │ Line-37   │  |
+| │ + added   │  |
+| │ Line-38 - │  |
+| │ removed   │  |
+| │ Line-39   │  |
+| │ same      │  |
+| │ Line-40   │  |
+| │ + added   │  |
+| ╰───────────╯  |
+| 22-40/40  j/k, |
+| g/G, / search, |
+| esc/q back     |
+|[offset after: 21]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m \n \x1b[95m╭───────────╮\x1b[m  \n \x1b[95m│\x1b[m Line-22   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m + added   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-23 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-24   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m same      \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-25   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m + added   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-26 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-27   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m same      \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-28   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m + added   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-29 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-30   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m same      \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-31   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m + added   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-32 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-33   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m same      \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-34   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m + added   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-35 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-36   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m same      \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-37   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m + added   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-38 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-39   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m same      \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-40   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m + added   \x1b[95m│\x1b[m  \n \x1b[95m╰───────────╯\x1b[m  \n \x1b[90m22-40/40  j/k,\x1b[m \n \x1b[90mg/G, / search,\x1b[m \n \x1b[90mesc/q back\x1b[m     \n[offset after: 21]"
