@@ -14,6 +14,8 @@ Type "./argonaut-demo"
 Enter
 Wait+Screen@30s /Ready/
 Sleep 500ms
+Type "G"
+Sleep 400ms
 Show
 Sleep 1500ms
 Screenshot apps_raw.png

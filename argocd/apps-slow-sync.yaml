@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: slow-sync-demo
+  namespace: argocd
+spec:
+  # Per-app auto-sync edits must survive the ApplicationSet reconcile
+  ignoreApplicationDifferences:
+  - jsonPointers:
+    - /spec/syncPolicy/automated
+  generators:
+  - list:
+      elements:
+      - { name: slow-sync-a, namespace: slow-sync-a }
+      - { name: slow-sync-b, namespace: slow-sync-b }
+      - { name: slow-sync-c, namespace: slow-sync-c }
+  template:
+    metadata:
+      name: '{{name}}'
+    spec:
+      project: default
+      syncPolicy:
+        automated: null # Manual sync
+        syncOptions:
+        - CreateNamespace=true
+      source:
+        repoURL: https://github.com/argoproj/argocd-example-apps
+        path: pre-post-sync
+        targetRevision: HEAD
+        kustomize:
+          patches:
+          - target:
+              kind: Job
+              name: before
+            patch: |-
+              - op: replace
+                path: /spec/template/spec/containers/0/command/1
+                value: "180"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'

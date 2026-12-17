@@ -1,8 +1,9 @@
 package main
 
 import (
-	"charm.land/lipgloss/v2"
 	"strings"
+
+	"charm.land/lipgloss/v2"
 )
 
 // clipAnsiToWidth trims a styled string to the given display width (ANSI-aware)
@@ -68,29 +69,29 @@ func wrapAnsiToWidth(s string, width int) []string {
 	return lines
 }
 
-// calculateColumnWidths returns responsive column widths based on available space
-// syncPolicyWidth is the SyncPolicy column, which shows whether automated sync is enabled
-func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidth, syncPolicyWidth int) {
-	// Account for separators between the 4 columns (3 separators, 1 char each)
-	const sep = 3
+// calculateColumnWidths returns responsive column widths based on available space.
+func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, syncStatusWidth, healthWidth, syncPolicyWidth int) {
+	// Account for separators between the count of columns (count of columns * 1 char each)
+	const sep = 4
 
-	if availableWidth < 45 {
+	if availableWidth < 64 {
 		// Very narrow: minimal widths (icons only)
 		syncWidth = 2       // Just icon
+		syncStatusWidth = 2 // Just icon
 		healthWidth = 2     // Just icon
 		syncPolicyWidth = 2 // Just icon
 		// Ensure minimum viable name width
-		nameWidth = max(1, availableWidth-syncWidth-healthWidth-syncPolicyWidth-sep)
+		nameWidth = max(1, availableWidth-syncWidth-syncStatusWidth-healthWidth-syncPolicyWidth-sep)
 	} else {
-		// Wide: full widths
 		syncWidth = 12       // SYNC column
+		syncStatusWidth = 12 // STATUS column
 		healthWidth = 15     // HEALTH column
 		syncPolicyWidth = 10 // SyncPolicy column ("V Enabled" / "Off")
-		nameWidth = max(10, availableWidth-syncWidth-healthWidth-syncPolicyWidth-sep)
+		nameWidth = max(10, availableWidth-syncWidth-syncStatusWidth-healthWidth-syncPolicyWidth-sep)
 	}
 
 	// Make sure columns exactly fill the available width including separators
-	totalUsed := nameWidth + syncWidth + healthWidth + syncPolicyWidth + sep
+	totalUsed := nameWidth + syncWidth + syncStatusWidth + healthWidth + syncPolicyWidth + sep
 	if totalUsed < availableWidth {
 		nameWidth += (availableWidth - totalUsed)
 	} else if totalUsed > availableWidth {
@@ -98,7 +99,7 @@ func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidt
 		nameWidth = max(1, nameWidth-overflow)
 	}
 
-	return nameWidth, syncWidth, healthWidth, syncPolicyWidth
+	return nameWidth, syncWidth, syncStatusWidth, healthWidth, syncPolicyWidth
 }
 
 // isHyperlinkClose reports whether s starts with an OSC 8 sequence that has

@@ -58,15 +58,15 @@ func TestAbbreviateStatus(t *testing.T) {
 
 func TestCalculateColumnWidths(t *testing.T) {
 	// Narrow
-	n, s, h, a := calculateColumnWidths(30)
-	if n != 21 || s != 2 || h != 2 || a != 2 { // 30 - 3(sep) - 2 - 2 - 2 = 21
-		t.Fatalf("narrow widths = (%d,%d,%d,%d), want (21,2,2,2)", n, s, h, a)
+	n, s, st, h, a := calculateColumnWidths(30)
+	if n != 18 || s != 2 || st != 2 || h != 2 || a != 2 { // 30 - 4(sep) - 2 - 2 - 2 - 2 = 18
+		t.Fatalf("narrow widths = (%d,%d,%d,%d,%d), want (18,2,2,2,2)", n, s, st, h, a)
 	}
 
 	// Wide
-	n, s, h, a = calculateColumnWidths(80)
-	if n != 40 || s != 12 || h != 15 || a != 10 { // 80 - 3(sep) - 12 - 15 - 10 = 40
-		t.Fatalf("wide widths = (%d,%d,%d,%d), want (40,12,15,10)", n, s, h, a)
+	n, s, st, h, a = calculateColumnWidths(80)
+	if n != 27 || s != 12 || st != 12 || h != 15 || a != 10 { // 80 - 4(sep) - 12 - 12 - 15 - 10 = 27
+		t.Fatalf("wide widths = (%d,%d,%d,%d,%d), want (27,12,12,15,10)", n, s, st, h, a)
 	}
 }
 

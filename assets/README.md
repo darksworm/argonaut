@@ -22,6 +22,10 @@ about an hour. Before recording:
 # fresh sync-operation events + a recent "synced Ns ago" summary
 argocd app sync rollout-bluegreen
 
+# status column: sync one slow app just before apps.tape. The PreSync hook
+# sleeps 180s, and apps.tape presses G so slow-sync-* are on screen.
+argocd app sync slow-sync-b --async
+
 # fresh pod-level events on every pod (pod names are random, so the tapes
 # can't target one specific pod — refresh them all)
 kubectl --context k3d-argocd-demo -n argonaut-demo delete pods -l app=bluegreen-demo
