@@ -257,74 +257,97 @@ func (m *Model) handleShowHelp() (tea.Model, tea.Cmd) {
 // handleSyncModal shows sync confirmation modal for selected apps
 func (m *Model) handleSyncModal() (tea.Model, tea.Cmd) {
 	if len(m.state.Selections.SelectedApps) == 0 {
-		// If no apps selected, sync current app
-		// Get current app more reliably by checking view and bounds carefully
-		if m.state.Navigation.View != model.ViewApps {
-			// Not in apps view, cannot sync
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Navigate to apps view to sync applications"}
-			}
-		}
-
-		visibleItems := m.getVisibleItemsForCurrentView()
-		cblog.With("component", "sync").Debug("handleSyncModal: selecting current app",
-			"selectedIdx", m.state.Navigation.SelectedIdx,
-			"visibleItemsCount", len(visibleItems),
-			"view", m.state.Navigation.View,
-			"visibleItemsNames", func() []string {
-				names := make([]string, len(visibleItems))
-				for i, item := range visibleItems {
-					if app, ok := item.(model.App); ok {
-						names[i] = app.Name
-					} else {
-						names[i] = fmt.Sprintf("%v", item)
-					}
-				}
-				return names
-			}())
-
-		// Validate bounds and selection more strictly
-		if len(visibleItems) == 0 {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "No applications visible to sync"}
-			}
-		}
-
-		// Ensure SelectedIdx is within bounds
-		selectedIdx := m.state.Navigation.SelectedIdx
-		if selectedIdx < 0 || selectedIdx >= len(visibleItems) {
-			cblog.With("component", "sync").Warn("SelectedIdx out of bounds, using 0",
-				"selectedIdx", selectedIdx,
-				"visibleItemsCount", len(visibleItems))
-			selectedIdx = 0
-		}
-
-		if app, ok := visibleItems[selectedIdx].(model.App); ok {
-			target := app.Name
-			cblog.With("component", "sync").Info("Setting sync target",
-				"targetApp", target,
-				"selectedIdx", selectedIdx,
-				"correctedIdx", selectedIdx != m.state.Navigation.SelectedIdx)
-			m.state.Modals.ConfirmTarget = &target
-			m.state.Modals.ConfirmTargetNamespace = app.AppNamespace
-		} else {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Selected item is not an application"}
-			}
+		if cmd := m.setSyncTargetFromCursor(); cmd != nil {
+			return m, cmd
 		}
 	} else {
-		// Multiple apps selected
-		target := "__MULTI__"
-		m.state.Modals.ConfirmTarget = &target
-		m.state.Modals.ConfirmTargetNamespace = nil
+		m.setMultiSyncTarget()
 	}
 
 	if m.state.Modals.ConfirmTarget != nil {
-		m.state.Modals.ConfirmSyncSelected = 0 // default to Yes
-		m.state.Mode = model.ModeConfirmSync
+		m.openSyncConfirmOnYes()
 	}
 
 	return m, nil
+}
+
+func (m *Model) setSyncTargetFromCursor() tea.Cmd {
+	if m.state.Navigation.View != model.ViewApps {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Navigate to apps view to sync applications"}
+		}
+	}
+
+	visibleItems := m.getVisibleItemsForCurrentView()
+	m.logSyncModalSelection(visibleItems)
+
+	if len(visibleItems) == 0 {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "No applications visible to sync"}
+		}
+	}
+
+	selectedIdx := m.syncModalCursorIndex(len(visibleItems))
+	app, ok := visibleItems[selectedIdx].(model.App)
+	if !ok {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Selected item is not an application"}
+		}
+	}
+	m.setSyncTargetApp(app, selectedIdx)
+	return nil
+}
+
+func (m *Model) logSyncModalSelection(visibleItems []interface{}) {
+	cblog.With("component", "sync").Debug("handleSyncModal: selecting current app",
+		"selectedIdx", m.state.Navigation.SelectedIdx,
+		"visibleItemsCount", len(visibleItems),
+		"view", m.state.Navigation.View,
+		"visibleItemsNames", syncModalItemNames(visibleItems))
+}
+
+func syncModalItemNames(visibleItems []interface{}) []string {
+	names := make([]string, len(visibleItems))
+	for i, item := range visibleItems {
+		if app, ok := item.(model.App); ok {
+			names[i] = app.Name
+		} else {
+			names[i] = fmt.Sprintf("%v", item)
+		}
+	}
+	return names
+}
+
+func (m *Model) syncModalCursorIndex(visibleCount int) int {
+	selectedIdx := m.state.Navigation.SelectedIdx
+	if selectedIdx < 0 || selectedIdx >= visibleCount {
+		cblog.With("component", "sync").Warn("SelectedIdx out of bounds, using 0",
+			"selectedIdx", selectedIdx,
+			"visibleItemsCount", visibleCount)
+		selectedIdx = 0
+	}
+	return selectedIdx
+}
+
+func (m *Model) setSyncTargetApp(app model.App, selectedIdx int) {
+	target := app.Name
+	cblog.With("component", "sync").Info("Setting sync target",
+		"targetApp", target,
+		"selectedIdx", selectedIdx,
+		"correctedIdx", selectedIdx != m.state.Navigation.SelectedIdx)
+	m.state.Modals.ConfirmTarget = &target
+	m.state.Modals.ConfirmTargetNamespace = app.AppNamespace
+}
+
+func (m *Model) setMultiSyncTarget() {
+	target := "__MULTI__"
+	m.state.Modals.ConfirmTarget = &target
+	m.state.Modals.ConfirmTargetNamespace = nil
+}
+
+func (m *Model) openSyncConfirmOnYes() {
+	m.state.Modals.ConfirmSyncSelected = 0
+	m.state.Mode = model.ModeConfirmSync
 }
 
 // handleRollback initiates rollback for selected or current app
@@ -730,60 +753,76 @@ func (m *Model) handleConfirmSyncKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	switch msg.String() {
 	case "esc", "q":
-		// Backing out of the force confirmation returns to the options
-		// rather than abandoning the sync the user was setting up.
-		if m.state.Modals.ConfirmSyncForcePending {
-			m.state.Modals.ConfirmSyncForcePending = false
+		return m.escapeSyncConfirmModal()
+	case "left", "h", "right", "l":
+		m.moveSyncConfirmButton(msg.String())
+	case "enter":
+		if m.state.Modals.ConfirmSyncSelected == 1 {
+			m.closeSyncConfirmModal()
 			return m, nil
 		}
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ConfirmTarget = nil
-		m.state.Modals.ConfirmTargetNamespace = nil
+		return m.submitSyncConfirm()
+	case "y":
+		return m.submitSyncConfirm()
+	default:
+		m.toggleSyncConfirmOption(msg.String())
+	}
+	return m, nil
+}
+
+func (m *Model) escapeSyncConfirmModal() (tea.Model, tea.Cmd) {
+	// Backing out of the force confirmation returns to the options
+	// rather than abandoning the sync the user was setting up.
+	if m.state.Modals.ConfirmSyncForcePending {
+		m.state.Modals.ConfirmSyncForcePending = false
 		return m, nil
+	}
+	m.closeSyncConfirmModal()
+	return m, nil
+}
+
+func (m *Model) closeSyncConfirmModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.ConfirmTarget = nil
+	m.state.Modals.ConfirmTargetNamespace = nil
+}
+
+func (m *Model) moveSyncConfirmButton(key string) {
+	switch key {
 	case "left", "h":
 		if m.state.Modals.ConfirmSyncSelected > 0 {
 			m.state.Modals.ConfirmSyncSelected = 0
 		}
-		return m, nil
 	case "right", "l":
 		if m.state.Modals.ConfirmSyncSelected < 1 {
 			m.state.Modals.ConfirmSyncSelected = 1
 		}
-		return m, nil
-	case "enter":
-		if m.state.Modals.ConfirmSyncSelected == 1 {
-			// Cancel
-			m.state.Mode = model.ModeNormal
-			m.state.Modals.ConfirmTarget = nil
-			m.state.Modals.ConfirmTargetNamespace = nil
-			return m, nil
-		}
-		fallthrough
-	case "y":
-		// Force deletes and recreates live resources, so it gets its own
-		// confirmation rather than riding along on this one.
-		if m.state.Modals.ConfirmSyncForce && !m.state.Modals.ConfirmSyncDryRun {
-			m.state.Modals.ConfirmSyncForcePending = true
-			return m, nil
-		}
+	}
+}
 
-		return m.startConfirmedSync()
-	case "p":
-		// Toggle prune option
-		m.state.Modals.ConfirmSyncPrune = !m.state.Modals.ConfirmSyncPrune
-		return m, nil
-	case "f":
-		m.state.Modals.ConfirmSyncForce = !m.state.Modals.ConfirmSyncForce
-		return m, nil
-	case "d":
-		m.state.Modals.ConfirmSyncDryRun = !m.state.Modals.ConfirmSyncDryRun
-		return m, nil
-	case "w":
-		// Toggle watch option (single or multi)
-		m.state.Modals.ConfirmSyncWatch = !m.state.Modals.ConfirmSyncWatch
+func (m *Model) submitSyncConfirm() (tea.Model, tea.Cmd) {
+	// Force deletes and recreates live resources, so it gets its own
+	// confirmation rather than riding along on this one.
+	if m.state.Modals.ConfirmSyncForce && !m.state.Modals.ConfirmSyncDryRun {
+		m.state.Modals.ConfirmSyncForcePending = true
 		return m, nil
 	}
-	return m, nil
+
+	return m.startConfirmedSync()
+}
+
+func (m *Model) toggleSyncConfirmOption(key string) {
+	md := &m.state.Modals
+	switch key {
+	case "p":
+		md.ConfirmSyncPrune = !md.ConfirmSyncPrune
+	case "f":
+		md.ConfirmSyncForce = !md.ConfirmSyncForce
+	case "d":
+		md.ConfirmSyncDryRun = !md.ConfirmSyncDryRun
+	case "w":
+		md.ConfirmSyncWatch = !md.ConfirmSyncWatch
+	}
 }
 
 // handleForceSyncConfirmKeys handles the second step of a forced sync. Only
@@ -1230,7 +1269,6 @@ func (m *Model) executeResourceDeletion() (tea.Model, tea.Cmd) {
 
 // handleResourceSync initiates the resource sync confirmation
 func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
-	// Only work in tree view
 	if m.state.Navigation.View != model.ViewTree {
 		return m, nil
 	}
@@ -1239,40 +1277,50 @@ func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	// Get selected resources
 	selections := m.treeView.GetSelectedResources()
 
 	// Without explicit resource selections, an Application row represents an
 	// application sync. A child Application must target that child rather than
 	// falling back to the synthetic root app that owns the resource tree.
 	if len(selections) == 0 {
-		appName := m.treeView.GetAppName()
-		var appNamespace *string
-
-		_, kind, selectedNamespace, selectedName, ok := m.treeView.SelectedResource()
-		if ok && kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
-			appName = selectedName
-			if selectedNamespace != "" {
-				appNamespace = &selectedNamespace
-			}
-		} else if m.state.UI.TreeApp != nil {
-			appNamespace = m.state.UI.TreeApp.AppNamespace
-		}
-
-		if appName != "" {
-			m.state.Modals.ConfirmTarget = &appName
-			m.state.Modals.ConfirmTargetNamespace = appNamespace
-			m.state.Modals.ConfirmSyncSelected = 0 // default to Yes
-			m.state.Mode = model.ModeConfirmSync
-			return m, nil
-		}
+		m.openTreeAppSyncConfirm()
 		return m, nil
 	}
 
 	// Note: Unlike delete, we DO allow Missing resources in sync
 	// (syncing Missing resources will recreate them from git)
 
-	// Convert to ResourceSyncTarget
+	m.openResourceSyncConfirm(treeResourceSyncTargets(selections))
+
+	return m, nil
+}
+
+func (m *Model) openTreeAppSyncConfirm() {
+	appName, appNamespace := m.treeAppSyncTarget()
+	if appName != "" {
+		m.state.Modals.ConfirmTarget = &appName
+		m.state.Modals.ConfirmTargetNamespace = appNamespace
+		m.openSyncConfirmOnYes()
+	}
+}
+
+func (m *Model) treeAppSyncTarget() (string, *string) {
+	appName := m.treeView.GetAppName()
+	var appNamespace *string
+
+	_, kind, selectedNamespace, selectedName, ok := m.treeView.SelectedResource()
+	if ok && kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
+		appName = selectedName
+		if selectedNamespace != "" {
+			appNamespace = &selectedNamespace
+		}
+	} else if m.state.UI.TreeApp != nil {
+		appNamespace = m.state.UI.TreeApp.AppNamespace
+	}
+	return appName, appNamespace
+}
+
+func treeResourceSyncTargets(selections []treeview.ResourceSelection) []model.ResourceSyncTarget {
 	targets := make([]model.ResourceSyncTarget, 0, len(selections))
 	for _, sel := range selections {
 		targets = append(targets, model.ResourceSyncTarget{
@@ -1283,167 +1331,208 @@ func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
 			Name:      sel.Name,
 		})
 	}
+	return targets
+}
 
-	// Get app name for the modal
+func (m *Model) openResourceSyncConfirm(targets []model.ResourceSyncTarget) {
 	appName := m.treeView.GetAppName()
 	if len(targets) > 0 {
 		appName = targets[0].AppName
 	}
 
-	// Set up modal state
 	m.state.Mode = model.ModeConfirmResourceSync
 	m.state.Modals.ResourceSyncAppName = &appName
 	m.state.Modals.ResourceSyncTargets = targets
-	m.state.Modals.ResourceSyncConfirmSelected = 0 // Default to Sync
+	m.state.Modals.ResourceSyncConfirmSelected = 0
 	m.state.Modals.ResourceSyncError = nil
 	m.state.Modals.ResourceSyncLoading = false
-	m.state.Modals.ResourceSyncPrune = false // Default off
-	m.state.Modals.ResourceSyncForce = false // Default off
+	m.state.Modals.ResourceSyncPrune = false
+	m.state.Modals.ResourceSyncForce = false
 
 	cblog.With("component", "resource-sync").Debug("Opening resource sync confirmation", "count", len(targets))
-
-	return m, nil
 }
 
 // handleRefreshCommand handles the :refresh and :refresh! commands
 func (m *Model) handleRefreshCommand(arg string, hard bool) (tea.Model, tea.Cmd) {
-	refreshType := "refresh"
+	req := refreshCommandRequest{arg: arg, hard: hard, refreshType: "refresh"}
 	if hard {
-		refreshType = "hard refresh"
+		req.refreshType = "hard refresh"
 	}
 
-	// In tree view, refresh the parent app
 	if m.state.Navigation.View == model.ViewTree {
-		appName := ""
-		if m.treeView != nil {
-			appName = m.treeView.GetAppName()
-		}
-
-		if appName == "" {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "No application in tree view to refresh"}
-			}
-		}
-
-		// Find app namespace
-		var appNamespace *string
-		for _, app := range m.state.Apps {
-			if app.Name == appName {
-				appNamespace = app.AppNamespace
-				break
-			}
-		}
-
-		cblog.With("component", refreshType).Debug(":refresh command invoked from tree view", "app", appName, "hard", hard)
-		return m, m.refreshSingleApplication(appName, appNamespace, hard)
+		return m, m.refreshTreeViewApp(req)
 	}
 
-	// In apps view
-	target := arg
+	target, cmd := m.refreshCommandTarget(req)
+	if cmd != nil {
+		return m, cmd
+	}
+	return m, m.refreshNamedApp(req, target)
+}
 
-	// If no explicit argument, check for multi-selection first
-	if target == "" {
-		sel := m.state.Selections.SelectedApps
-		names := make([]string, 0, len(sel))
-		for name, ok := range sel {
-			if ok {
-				names = append(names, name)
-			}
+type refreshCommandRequest struct {
+	arg         string
+	hard        bool
+	refreshType string
+}
+
+func (m *Model) refreshTreeViewApp(req refreshCommandRequest) tea.Cmd {
+	appName := ""
+	if m.treeView != nil {
+		appName = m.treeView.GetAppName()
+	}
+
+	if appName == "" {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "No application in tree view to refresh"}
 		}
+	}
 
-		if len(names) > 1 {
-			// Multiple apps selected - refresh all
-			cblog.With("component", refreshType).Debug(":refresh command invoked for multi-selection", "count", len(names), "hard", hard)
-			return m, m.refreshMultipleApplications(hard)
-		} else if len(names) == 1 {
-			// Single app selected via checkbox
-			target = names[0]
-		} else {
-			// No apps selected via checkbox, try cursor position
-			if m.state.Navigation.View == model.ViewApps {
-				items := m.getVisibleItemsForCurrentView()
-				if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-					if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-						target = app.Name
-					}
-				}
-			} else {
-				return m, func() tea.Msg {
-					return model.StatusChangeMsg{Status: "Navigate to apps or tree view to refresh"}
-				}
-			}
+	appNamespace := m.refreshTreeAppNamespace(appName)
+
+	cblog.With("component", req.refreshType).Debug(":refresh command invoked from tree view", "app", appName, "hard", req.hard)
+	return m.refreshSingleApplication(appName, appNamespace, req.hard)
+}
+
+func (m *Model) refreshTreeAppNamespace(appName string) *string {
+	for _, app := range m.state.Apps {
+		if app.Name == appName {
+			return app.AppNamespace
+		}
+	}
+	return nil
+}
+
+func (m *Model) refreshCommandTarget(req refreshCommandRequest) (string, tea.Cmd) {
+	target := req.arg
+	if target == "" {
+		var cmd tea.Cmd
+		if target, cmd = m.refreshTargetFromSelection(req); cmd != nil {
+			return "", cmd
 		}
 	}
 
 	if target == "" {
-		return m, func() tea.Msg {
+		return "", func() tea.Msg {
 			return model.StatusChangeMsg{Status: "No app selected for refresh"}
 		}
 	}
+	return target, nil
+}
 
-	// Find the app to get namespace
-	var targetApp *model.App
-	for i := range m.state.Apps {
-		if strings.EqualFold(m.state.Apps[i].Name, target) {
-			targetApp = &m.state.Apps[i]
-			break
+func (m *Model) refreshTargetFromSelection(req refreshCommandRequest) (string, tea.Cmd) {
+	names := m.checkedRefreshAppNames()
+	if len(names) > 1 {
+		cblog.With("component", req.refreshType).Debug(":refresh command invoked for multi-selection", "count", len(names), "hard", req.hard)
+		return "", m.refreshMultipleApplications(req.hard)
+	} else if len(names) == 1 {
+		return names[0], nil
+	}
+	return m.refreshTargetFromCursor()
+}
+
+func (m *Model) checkedRefreshAppNames() []string {
+	sel := m.state.Selections.SelectedApps
+	names := make([]string, 0, len(sel))
+	for name, ok := range sel {
+		if ok {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+func (m *Model) refreshTargetFromCursor() (string, tea.Cmd) {
+	if m.state.Navigation.View != model.ViewApps {
+		return "", func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Navigate to apps or tree view to refresh"}
 		}
 	}
 
+	items := m.getVisibleItemsForCurrentView()
+	if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
+		if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
+			return app.Name, nil
+		}
+	}
+	return "", nil
+}
+
+func (m *Model) refreshNamedApp(req refreshCommandRequest, target string) tea.Cmd {
+	targetApp := m.findRefreshApp(target)
 	if targetApp == nil {
-		return m, func() tea.Msg {
+		return func() tea.Msg {
 			return model.StatusChangeMsg{Status: "App not found: " + target}
 		}
 	}
 
-	cblog.With("component", refreshType).Debug(":refresh command invoked", "app", target, "hard", hard)
-	return m, m.refreshSingleApplication(targetApp.Name, targetApp.AppNamespace, hard)
+	cblog.With("component", req.refreshType).Debug(":refresh command invoked", "app", target, "hard", req.hard)
+	return m.refreshSingleApplication(targetApp.Name, targetApp.AppNamespace, req.hard)
+}
+
+func (m *Model) findRefreshApp(target string) *model.App {
+	for i := range m.state.Apps {
+		if strings.EqualFold(m.state.Apps[i].Name, target) {
+			return &m.state.Apps[i]
+		}
+	}
+	return nil
 }
 
 // handleConfirmResourceSyncKeys handles input when in resource sync confirmation mode
 func (m *Model) handleConfirmResourceSyncKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
-		// Cancel sync and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceSyncAppName = nil
-		m.state.Modals.ResourceSyncTargets = nil
-		m.state.Modals.ResourceSyncError = nil
-		m.state.Modals.ResourceSyncLoading = false
+		m.cancelResourceSyncModal()
 		return m, nil
+	case "left", "h", "right", "l":
+		m.moveResourceSyncButton(msg.String())
+	case "enter":
+		if m.state.Modals.ResourceSyncConfirmSelected == 1 {
+			m.closeResourceSyncModal()
+			return m, nil
+		}
+		return m.executeResourceSync()
+	case "y":
+		return m.executeResourceSync()
+	default:
+		m.toggleResourceSyncOption(msg.String())
+	}
+	return m, nil
+}
+
+func (m *Model) cancelResourceSyncModal() {
+	m.closeResourceSyncModal()
+	m.state.Modals.ResourceSyncError = nil
+	m.state.Modals.ResourceSyncLoading = false
+}
+
+func (m *Model) closeResourceSyncModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.ResourceSyncAppName = nil
+	m.state.Modals.ResourceSyncTargets = nil
+}
+
+func (m *Model) moveResourceSyncButton(key string) {
+	switch key {
 	case "left", "h":
 		if m.state.Modals.ResourceSyncConfirmSelected > 0 {
 			m.state.Modals.ResourceSyncConfirmSelected = 0
 		}
-		return m, nil
 	case "right", "l":
 		if m.state.Modals.ResourceSyncConfirmSelected < 1 {
 			m.state.Modals.ResourceSyncConfirmSelected = 1
 		}
-		return m, nil
-	case "enter":
-		if m.state.Modals.ResourceSyncConfirmSelected == 1 {
-			// Cancel
-			m.state.Mode = model.ModeNormal
-			m.state.Modals.ResourceSyncAppName = nil
-			m.state.Modals.ResourceSyncTargets = nil
-			return m, nil
-		}
-		// Confirm sync
-		return m.executeResourceSync()
-	case "y":
-		// Confirm sync
-		return m.executeResourceSync()
-	case "p":
-		// Toggle prune option
-		m.state.Modals.ResourceSyncPrune = !m.state.Modals.ResourceSyncPrune
-		return m, nil
-	case "f":
-		// Toggle force option
-		m.state.Modals.ResourceSyncForce = !m.state.Modals.ResourceSyncForce
-		return m, nil
 	}
-	return m, nil
+}
+
+func (m *Model) toggleResourceSyncOption(key string) {
+	switch key {
+	case "p":
+		m.state.Modals.ResourceSyncPrune = !m.state.Modals.ResourceSyncPrune
+	case "f":
+		m.state.Modals.ResourceSyncForce = !m.state.Modals.ResourceSyncForce
+	}
 }
 
 // executeResourceSync performs the actual resource sync after confirmation
