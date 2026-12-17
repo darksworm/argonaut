@@ -194,48 +194,13 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	// Terminal/System messages
 	case tea.WindowSizeMsg:
-		m.state.Terminal.Rows = msg.Height
-		m.state.Terminal.Cols = msg.Width
-		if m.treeView != nil {
-			m.treeView.SetSize(m.contentInnerWidth(), msg.Height)
-		}
-		if !m.ready {
-			m.ready = true
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Ready"}
-			}
-		}
-		return m, nil
+		return m.onWindowSize(msg)
 
 	case tea.KeyMsg:
 		return m.handleKeyMsg(msg)
 
 	case tea.PasteMsg:
-		// Handle clipboard paste events
-
-		// Handle based on current mode
-		if m.state.Mode == model.ModeSearch {
-			// For search mode, append pasted text to current search
-			currentValue := m.inputComponents.GetSearchValue()
-			newValue := currentValue + msg.Content
-			m.inputComponents.SetSearchValue(newValue)
-			m.state.UI.SearchQuery = newValue
-			// Clamp selection within new filtered results
-			m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
-				m.state.Navigation.SelectedIdx,
-				len(m.getVisibleItems()),
-			)
-			return m, nil
-		} else if m.state.Mode == model.ModeCommand {
-			// For command mode, append pasted text to current command
-			currentValue := m.inputComponents.GetCommandValue()
-			newValue := currentValue + msg.Content
-			m.inputComponents.SetCommandValue(newValue)
-			m.state.UI.Command = newValue
-			m.state.UI.CommandInvalid = false
-			return m, nil
-		}
-		return m, nil
+		return m.onPaste(msg)
 
 	case tea.MouseClickMsg:
 		return m.handleMouseClickMsg(msg)
@@ -247,174 +212,69 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.handleMouseReleaseMsg(msg)
 
 	case clearCopiedStatusMsg:
-		m.state.UI.SelectionCopied = false
-		return m, nil
+		return m.onClearCopiedStatus(msg)
 
 	case clearFooterNoticeMsg:
-		// Only clear the notice this tick was armed for — a newer one wins
-		if m.state.UI.FooterNotice == msg.notice {
-			m.state.UI.FooterNotice = ""
-		}
-		return m, nil
+		return m.onClearFooterNotice(msg)
 
 	case clipboard.CopyMsg:
-		// Clipboard copy completed (success or failure logged elsewhere)
-		return m, nil
+		return m.onClipboardCopy(msg)
 
 	// Tree stream messages from watcher goroutine
 	case model.ResourceTreeStreamMsg:
-		cblog.With("component", "ui").Debug("Processing tree stream message", "app", msg.AppName, "hasData", len(msg.TreeJSON) > 0)
-		if len(msg.TreeJSON) > 0 && m.treeView != nil && m.state.Navigation.View == model.ViewTree {
-			var tree api.ResourceTree
-			if err := json.Unmarshal(msg.TreeJSON, &tree); err == nil {
-				cblog.With("component", "ui").Debug("Updating tree view", "app", msg.AppName, "nodes", len(tree.Nodes))
-				m.treeView.SetAppNamespace(msg.AppName, msg.AppNamespace)
-				m.treeView.UpsertAppTree(msg.AppName, &tree)
-				if app := m.findAppByNameAndNamespace(msg.AppName, msg.AppNamespace); app != nil {
-					m.treeView.SetAppSyncSummary(msg.AppName, app.SyncOp)
-				}
-			} else {
-				cblog.With("component", "ui").Error("Failed to unmarshal tree", "err", err, "app", msg.AppName)
-			}
-		}
-		// Any tree stream activity implies data is arriving; clear loading overlay
-		m.treeLoading = false
-		return m, m.consumeTreeEvent()
+		return m.onResourceTreeStream(msg)
 
 	// Tree watch started (store cleanup)
 	case treeWatchStartedMsg:
-		if msg.cleanup != nil {
-			m.treeWatchCleanups = append(m.treeWatchCleanups, msg.cleanup)
-			m.statusService.Set("Watching tree…")
-		}
-		return m, nil
+		return m.onTreeWatchStarted(msg)
 
 		// Spinner messages
 	case spinner.TickMsg:
-		if m.inPager {
-			// Suspend spinner updates while pager owns the terminal
-			return m, nil
-		}
-		var cmd tea.Cmd
-		m.spinner, cmd = m.spinner.Update(msg)
-		return m, cmd
+		return m.onSpinnerTick(msg)
 
 	// Navigation messages
 	case model.SetViewMsg:
-		m.state.Navigation.View = msg.View
-		return m, nil
+		return m.onSetView(msg)
 
 	case model.SetSelectedIdxMsg:
-		// Keep selection within bounds of currently visible items
-		m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
-			msg.SelectedIdx,
-			len(m.getVisibleItems()),
-		)
-		return m, nil
+		return m.onSetSelectedIdx(msg)
 
 	case model.ResetNavigationMsg:
-		m.state.Navigation.SelectedIdx = 0
-		if msg.View != nil {
-			m.state.Navigation.View = *msg.View
-		}
-		return m, nil
+		return m.onResetNavigation(msg)
 
 	// Selection messages
 	case model.SetSelectedAppsMsg:
-		m.state.Selections.SelectedApps = msg.Apps
-		return m, nil
+		return m.onSetSelectedApps(msg)
 
 	case model.ClearAllSelectionsMsg:
-		m.state.Selections = *model.NewSelectionState()
-		// Phase 4: Check if project scope changed → restart watch with project filter
-		return m, m.maybeRestartWatchForScope()
+		return m.onClearAllSelections(msg)
 
 	// UI messages
 	case model.SetSearchQueryMsg:
-		m.state.UI.SearchQuery = msg.Query
-		return m, nil
+		return m.onSetSearchQuery(msg)
 
 	case model.SetActiveFilterMsg:
-		m.state.UI.ActiveFilter = msg.Filter
-		return m, nil
+		return m.onSetActiveFilter(msg)
 
 	case model.SetCommandMsg:
-		m.state.UI.Command = msg.Command
-		return m, nil
+		return m.onSetCommand(msg)
 
 	case model.ClearFiltersMsg:
-		m.state.UI.SearchQuery = ""
-		m.state.UI.ActiveFilter = ""
-		return m, nil
+		return m.onClearFilters(msg)
 
 	case model.SetAPIVersionMsg:
-		if msg.SwitchEpoch != m.switchEpoch || m.state.Server == nil || msg.Server != m.state.Server {
-			cblog.With("component", "model").Debug("SetAPIVersionMsg: ignoring stale version",
-				"msg_epoch", msg.SwitchEpoch, "current_epoch", m.switchEpoch)
-			return m, nil
-		}
-		m.state.APIVersion = msg.Version
-		return m, nil
+		return m.onSetAPIVersion(msg)
 
 		// Mode messages
 	case model.SetModeMsg:
-		oldMode := m.state.Mode
-		cblog.With("component", "model").Info("SetModeMsg received",
-			"old_mode", oldMode,
-			"new_mode", msg.Mode)
-
-		// If the user is browsing the contexts picker, suppress loading-pipeline
-		// mode transitions (ModeLoading, ModeConnectionError, ModeAuthRequired)
-		// so the picker stays visible. Still trigger API loads in the background.
-		if m.state.Navigation.View == model.ViewContexts {
-			switch msg.Mode {
-			case model.ModeLoading:
-				if oldMode == model.ModeLoading {
-					return m, nil
-				}
-				m.state.Mode = model.ModeLoading
-				cblog.With("component", "model").Info("Triggering initial load (suppressed ModeLoading overlay for ViewContexts)")
-				return m, m.startLoadingApplications()
-			case model.ModeConnectionError, model.ModeAuthRequired, model.ModeError:
-				cblog.With("component", "model").Info("Suppressed mode change for ViewContexts",
-					"suppressed_mode", msg.Mode)
-				return m, nil
-			}
-		}
-
-		// Handle mode transitions
-		if msg.Mode == model.ModeLoading && oldMode != model.ModeLoading {
-			m.state.Mode = msg.Mode
-			cblog.With("component", "model").Info("Triggering initial load for ModeLoading")
-			return m, m.startLoadingApplications()
-		}
-
-		m.state.Mode = msg.Mode
-		// Clear diff loading whenever mode changes — the closure no longer does it.
-		if m.state.Diff != nil {
-			m.state.Diff.Loading = false
-		}
-
-		// If entering diff mode with content available, show in external pager
-		if msg.Mode == model.ModeDiff && m.state.Diff != nil && len(m.state.Diff.Content) > 0 && !m.state.Diff.Loading {
-			title := m.state.Diff.Title
-			body := strings.Join(m.state.Diff.Content, "\n")
-			return m, m.openDiffPager(title, body)
-		}
-
-		return m, nil
+		return m.onSetMode(msg)
 
 	// Data messages
 	case model.SetAppsMsg:
-		m.state.Apps = msg.Apps
-		m.state.Index = model.BuildAppIndex(m.state.Apps)
-		return m, nil
+		return m.onSetApps(msg)
 
 	case model.SetServerMsg:
-		m.cleanupAppWatcher()
-		m.state.Server = msg.Server
-		m.state.APIVersion = ""
-		return m, tea.Batch(m.startWatchingApplications(), m.fetchAPIVersion())
+		return m.onSetServer(msg)
 
 	case watchStartedMsg:
 		// Ignore stale/late watch start completions and stop their streams.
