@@ -1,0 +1,84 @@
+=== loading @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| Namespace: web-a                                                               |
+| Project: alpha                                                                 |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synced)                                        │ |
+| │ ├── Deployment [web-a/web] (Healthy)                                       │ |
+| │ ├── Service [web-a/web] (Healthy)                                          │ |
+| │ └── ConfigMap [web-a/web-config] (Progressing)                             │ |
+| │                                                                            │ |
+| │                      ╭──────────────────────────────╮                      │ |
+| │                      │                              │                      │ |
+| │                      │  ⣾  Loading...               │                      │ |
+| │                      │                              │                      │ |
+| │                      ╰──────────────────────────────╯                      │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+| <tree>                                                             Ready • 1/4 |
+||
+raw: "\x1b[90m Context: prod\x1b[m                                                  \x1b[106m \x1b[38;2;0;0;0;1mArgonaut dev\x1b[39;22m \x1b[90;49m  \x1b[m\n\x1b[90m Namespace: web-a                                                               \x1b[m\n\x1b[90m Project: alpha                                                                 \x1b[m\n\x1b[90m ╭────────────────────────────────────────────────────────────────────────────╮ \x1b[m\n\x1b[90m │ Application [web] (Healthy, Synced)                                        │ \x1b[m\n\x1b[90m │ ├── Deployment [web-a/web] (Healthy)                                       │ \x1b[m\n\x1b[90m │ ├── Service [web-a/web] (Healthy)                                          │ \x1b[m\n\x1b[90m │ └── ConfigMap [web-a/web-config] (Progressing)                             │ \x1b[m\n\x1b[90m │                     \x1b[m                                  \x1b[90m                     │ \x1b[m\n\x1b[90m │                     \x1b[m \x1b[95m╭──────────────────────────────╮\x1b[m \x1b[90m                     │ \x1b[m\n\x1b[90m │                     \x1b[m \x1b[95m│\x1b[m                              \x1b[95m│\x1b[m \x1b[90m                     │ \x1b[m\n\x1b[90m │                     \x1b[m \x1b[95m│\x1b[m  \x1b[95m⣾ \x1b[m \x1b[90mLoading...\x1b[m               \x1b[95m│\x1b[m \x1b[90m                     │ \x1b[m\n\x1b[90m │                     \x1b[m \x1b[95m│\x1b[m                              \x1b[95m│\x1b[m \x1b[90m                     │ \x1b[m\n\x1b[90m │                     \x1b[m \x1b[95m╰──────────────────────────────╯\x1b[m \x1b[90m                     │ \x1b[m\n\x1b[90m │                     \x1b[m                                  \x1b[90m                     │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m ╰────────────────────────────────────────────────────────────────────────────╯ \x1b[m\n\x1b[90m <tree>                                                             Ready • 1/4 \x1b[m\n"
+=== loading @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| Namespace: web-a                                                                                   |
+| Project: alpha                                                                                     |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synced)                                                            │ |
+| │ ├── Deployment [web-a/web] (Healthy)                                                           │ |
+| │ ├── Service [web-a/web] (Healthy)                                                              │ |
+| │ └── ConfigMap [web-a/web-config] (Progressing)                                                 │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                ╭──────────────────────────────╮                                │ |
+| │                                │                              │                                │ |
+| │                                │  ⣾  Loading...               │                                │ |
+| │                                │                              │                                │ |
+| │                                ╰──────────────────────────────╯                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+| <tree>                                                                                 Ready • 1/4 |
+||
+raw: "\x1b[90m Context: prod\x1b[m                                                                      \x1b[106m \x1b[38;2;0;0;0;1mArgonaut dev\x1b[39;22m \x1b[90;49m  \x1b[m\n\x1b[90m Namespace: web-a                                                                                   \x1b[m\n\x1b[90m Project: alpha                                                                                     \x1b[m\n\x1b[90m ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ \x1b[m\n\x1b[90m │ Application [web] (Healthy, Synced)                                                            │ \x1b[m\n\x1b[90m │ ├── Deployment [web-a/web] (Healthy)                                                           │ \x1b[m\n\x1b[90m │ ├── Service [web-a/web] (Healthy)                                                              │ \x1b[m\n\x1b[90m │ └── ConfigMap [web-a/web-config] (Progressing)                                                 │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                               \x1b[m                                  \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m╭──────────────────────────────╮\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m│\x1b[m                              \x1b[95m│\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m│\x1b[m  \x1b[95m⣾ \x1b[m \x1b[90mLoading...\x1b[m               \x1b[95m│\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m│\x1b[m                              \x1b[95m│\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m╰──────────────────────────────╯\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m                                  \x1b[90m                               │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ \x1b[m\n\x1b[90m <tree>                                                                                 Ready • 1/4 \x1b[m\n"
+=== loading @ 40x24
+| Context: prod               Argonaut   |
+| Namespace: web-a                       |
+| Project: alpha                         |
+| ╭────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synce… │ |
+| │ ├── Deployment [web-a/web] (Healt… │ |
+| │ ├── Service [web-a/web] (Healthy)  │ |
+| │ └── ConfigMap [web-a/web-config] … │ |
+| │                                    │ |
+| │  ╭──────────────────────────────╮  │ |
+| │  │                              │  │ |
+| │  │  ⣾  Loading...               │  │ |
+| │  │                              │  │ |
+| │  ╰──────────────────────────────╯  │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+| <tree>                     Ready • 1/4 |
+||
+raw: "\x1b[90m Context: prod\x1b[m              \x1b[106m \x1b[38;2;0;0;0;1mArgonaut\x1b[39;22m \x1b[90;49m  \x1b[m\n\x1b[90m Namespace: web-a                       \x1b[m\n\x1b[90m Project: alpha                         \x1b[m\n\x1b[90m ╭────────────────────────────────────╮ \x1b[m\n\x1b[90m │ Application [web] (Healthy, Synce… │ \x1b[m\n\x1b[90m │ ├── Deployment [web-a/web] (Healt… │ \x1b[m\n\x1b[90m │ ├── Service [web-a/web] (Healthy)  │ \x1b[m\n\x1b[90m │ └── ConfigMap [web-a/web-config] … │ \x1b[m\n\x1b[90m │ \x1b[m                                  \x1b[90m │ \x1b[m\n\x1b[90m │ \x1b[m \x1b[95m╭──────────────────────────────╮\x1b[m \x1b[90m │ \x1b[m\n\x1b[90m │ \x1b[m \x1b[95m│\x1b[m                              \x1b[95m│\x1b[m \x1b[90m │ \x1b[m\n\x1b[90m │ \x1b[m \x1b[95m│\x1b[m  \x1b[95m⣾ \x1b[m \x1b[90mLoading...\x1b[m               \x1b[95m│\x1b[m \x1b[90m │ \x1b[m\n\x1b[90m │ \x1b[m \x1b[95m│\x1b[m                              \x1b[95m│\x1b[m \x1b[90m │ \x1b[m\n\x1b[90m │ \x1b[m \x1b[95m╰──────────────────────────────╯\x1b[m \x1b[90m │ \x1b[m\n\x1b[90m │ \x1b[m                                  \x1b[90m │ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m ╰────────────────────────────────────╯ \x1b[m\n\x1b[90m <tree>                     Ready • 1/4 \x1b[m\n"

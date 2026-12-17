@@ -1,0 +1,128 @@
+=== all_bordered @ 80x24
+| HEADER                                                                         |
+| second                                                                         |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ body line                                                                  │ |
+| │ body 2                                                                     │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+| status                                                                         |
+raw: " HEADER                                                                         \n second                                                                         \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m body line                                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m body 2                                                                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m \n status                                                                         "
+=== all_bordered @ 100x30
+| HEADER                                                                                             |
+| second                                                                                             |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ body line                                                                                      │ |
+| │ body 2                                                                                         │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+| status                                                                                             |
+raw: " HEADER                                                                                             \n second                                                                                             \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m body line                                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m body 2                                                                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n status                                                                                             "
+=== all_bordered @ 40x24
+| HEADER                                 |
+| second                                 |
+| ╭────────────────────────────────────╮ |
+| │ body line                          │ |
+| │ body 2                             │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+| status                                 |
+raw: " HEADER                                 \n second                                 \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m body line                          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m body 2                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m \n status                                 "
+=== all_bordered @ 16x24
+| HEADER         |
+| second         |
+| ╭────────────╮ |
+| │ body line  │ |
+| │ body 2     │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| ╰────────────╯ |
+| status         |
+raw: " HEADER         \n second         \n \x1b[91m╭────────────╮\x1b[m \n \x1b[91m│\x1b[m body line  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m body 2     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m╰────────────╯\x1b[m \n status         "
+=== all_bordered @ 1x6
+| HEADER        |
+| second        |
+| ╭───────────╮ |
+| │ body line │ |
+| │ body 2    │ |
+| ╰───────────╯ |
+| status        |
+raw: " HEADER        \n second        \n \x1b[91m╭───────────╮\x1b[m \n \x1b[91m│\x1b[m body line \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m body 2    \x1b[91m│\x1b[m \n \x1b[91m╰───────────╯\x1b[m \n status        "
+=== all_bordered @ 30x4
+| HEADER                       |
+| second                       |
+| ╭──────────────────────────╮ |
+| │ body line                │ |
+| │ body 2                   │ |
+| ╰──────────────────────────╯ |
+| status                       |
+raw: " HEADER                       \n second                       \n \x1b[91m╭──────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m body line                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m body 2                   \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────╯\x1b[m \n status                       "
