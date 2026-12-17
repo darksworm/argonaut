@@ -1,0 +1,2 @@
+err: <nil>
+"<tools>/fmt-tool args: --flag\nCOLUMNS=inherited DELTA_PAGER=cat\n\x1b[1mΔ <tmp>/argonaut-diff/live.yaml ⟶ desired\x1b[0m\n--- live\n+++ desired\n-a\n+b\n"

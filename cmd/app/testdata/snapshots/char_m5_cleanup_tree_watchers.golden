@@ -1,0 +1,6 @@
+== cleanupTreeWatchers
+state:
+  ~ state.Events: &model.EventsState -> nil
+  + treeWatchCleanups = nil
+cmd: nil
+calls: [first third]
