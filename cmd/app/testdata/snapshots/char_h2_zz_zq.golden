@@ -1,0 +1,30 @@
+### Z, no Z before: stamped
+== key "Z"
+state:
+  ~ state.Navigation.LastZPressed: <zero> -> <set>
+cmd: nil
+### Z, last Z 2 s ago: stamped again
+== key "Z"
+state: unchanged
+cmd: nil
+### Z, last Z just now: quit
+== key "Z"
+state: unchanged
+cmd: ran
+  msg model.QuitMsg
+    
+### Q, last Z just now: quit and reset
+== key "Q"
+state:
+  ~ state.Navigation.LastZPressed: <set> -> <zero>
+cmd: ran
+  msg model.QuitMsg
+    
+### Q, no Z before
+== key "Q"
+state: unchanged
+cmd: nil
+### Q, last Z 2 s ago
+== key "Q"
+state: unchanged
+cmd: nil

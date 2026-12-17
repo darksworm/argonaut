@@ -1,0 +1,283 @@
+### space selects the app under the cursor
+== key "space"
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+
+### enter opens the app
+== key "enter"
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 1
+  + state.SavedSelections.ScopeProjects.len = 1
+  + state.SavedSelections.ScopeProjects["shop"] = true
+cmd: set
+
+### enter in the projects view drills down
+== key "enter"
+state:
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+cmd: nil
+
+### / opens the search
+== key "/"
+state:
+  ~ state.Mode: "normal" -> "search"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=false pos=0 -> textinput.Model value="" focused=true pos=0
+cmd: nil
+
+### : opens the command bar
+== key ":"
+state:
+  ~ state.Mode: "normal" -> "command"
+  ~ inputComponents.commandInput: textinput.Model value="" focused=false pos=0 -> textinput.Model value="" focused=true pos=0
+cmd: nil
+
+### ? opens the help
+== key "?"
+state:
+  ~ state.Mode: "normal" -> "help"
+cmd: nil
+
+### s asks to sync
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-a"
+cmd: nil
+
+### r opens the resources
+== key "r"
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 1
+  + state.SavedSelections.ScopeProjects.len = 1
+  + state.SavedSelections.ScopeProjects["shop"] = true
+cmd: set
+
+### t without an operation
+== key "t"
+state: unchanged
+cmd: nil
+
+### t on a running app asks to terminate
+== key "t"
+state:
+  ~ state.Mode: "normal" -> "confirm-terminate"
+  ~ state.Modals.Terminate: nil -> &model.TerminateState
+  + state.Modals.Terminate.AppName = "web"
+  + state.Modals.Terminate.AppNamespace = &"team-a"
+cmd: nil
+
+### r with 2 selected apps opens both
+== key "r"
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 1
+  + state.SavedSelections.ScopeProjects.len = 1
+  + state.SavedSelections.ScopeProjects["shop"] = true
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+cmd: set
+
+### d opens the diff
+== key "d"
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: set
+
+### K opens the context picker
+== key "K"
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 0 -> 1
+  ~ k9sPendingKind: "" -> "Application"
+  ~ k9sPendingNamespace: "" -> "team-a"
+  ~ k9sPendingName: "" -> "web"
+  + k9sContextOptions.len = 2
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+cmd: nil
+
+### R rolls back
+== key "R"
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-a"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: set
+
+### ctrl+d asks to delete
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+
+### ctrl+s opens the sync policy
+== key "ctrl+s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync-policy"
+  ~ state.Modals.SyncPolicy: nil -> &model.SyncPolicyState
+  + state.Modals.SyncPolicy.Targets.len = 1
+  + state.Modals.SyncPolicy.Targets[0].AppName = "web"
+  + state.Modals.SyncPolicy.Targets[0].AppNamespace = &"team-a"
+cmd: nil
+
+### esc goes up to the projects
+== key "esc"
+state:
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ scopeVersion: 0 -> 1
+cmd: set
+
+### other keys do nothing
+== key "x"
+state: unchanged
+cmd: nil
+== key "q"
+state: unchanged
+cmd: nil
+== key "tab"
+state: unchanged
+cmd: nil
+
+### projects view: app keys do nothing
+== key "s"
+state: unchanged
+cmd: nil
+== key "r"
+state: unchanged
+cmd: nil
+== key "t"
+state: unchanged
+cmd: nil
+== key "d"
+state: unchanged
+cmd: nil
+== key "K"
+state: unchanged
+cmd: nil
+== key "ctrl+d"
+state: unchanged
+cmd: nil
+== key "ctrl+s"
+state: unchanged
+cmd: nil
+
+### projects view: R, space and esc
+== key "R"
+state: unchanged
+cmd: nil
+== key "space"
+state: unchanged
+cmd: nil
+== key "esc"
+state:
+  ~ state.Navigation.View: "projects" -> "namespaces"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ scopeVersion: 0 -> 1
+cmd: set
+

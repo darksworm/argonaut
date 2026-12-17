@@ -1,0 +1,5 @@
+== handleNormalModeGlobalKeys ctrl+c
+state: unchanged
+cmd: ran
+  msg model.QuitMsg
+    

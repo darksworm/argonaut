@@ -47,6 +47,14 @@ func HighlightLogLine(line string) string {
 	}
 
 	var highlighted strings.Builder
+	partIndex := writeLogLinePrefix(&highlighted, parts)
+	writeLogLineBody(&highlighted, parts[partIndex:])
+	return highlighted.String()
+}
+
+// writeLogLinePrefix writes the timestamp, the time and the log level that
+// open a log line, each only when present, and returns how many parts it used.
+func writeLogLinePrefix(highlighted *strings.Builder, parts []string) int {
 	partIndex := 0
 
 	// Try to identify timestamp (first part that looks like a timestamp)
@@ -63,108 +71,113 @@ func HighlightLogLine(line string) string {
 		partIndex++
 	}
 
-	// Try to identify log level
 	if partIndex < len(parts) && looksLikeLogLevel(parts[partIndex]) {
-		var style lipgloss.Style
-		switch strings.ToUpper(parts[partIndex]) {
-		case "DEBUG", "TRACE":
-			style = lipgloss.NewStyle().Foreground(magentaBright).Bold(true) // magenta
-		case "INFO":
-			style = lipgloss.NewStyle().Foreground(cyanBright).Bold(true) // blue
-		case "WARN", "WARNING":
-			style = lipgloss.NewStyle().Foreground(yellowBright).Bold(true) // yellow
-		case "ERROR", "FATAL":
-			style = lipgloss.NewStyle().Foreground(outOfSyncColor).Bold(true) // red
-		default:
-			style = lipgloss.NewStyle().Foreground(whiteBright).Bold(true) // white
-		}
-		highlighted.WriteString(style.Render(parts[partIndex]))
+		highlighted.WriteString(logLevelStyle(parts[partIndex]).Render(parts[partIndex]))
 		highlighted.WriteString(" ")
 		partIndex++
 	}
+	return partIndex
+}
 
-	// Process remaining parts
-	for partIndex < len(parts) {
-		part := parts[partIndex]
+// logLevelStyle returns the bold colour style of a log level word.
+func logLevelStyle(level string) lipgloss.Style {
+	switch strings.ToUpper(level) {
+	case "DEBUG", "TRACE":
+		return lipgloss.NewStyle().Foreground(magentaBright).Bold(true)
+	case "INFO":
+		return lipgloss.NewStyle().Foreground(cyanBright).Bold(true)
+	case "WARN", "WARNING":
+		return lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
+	case "ERROR", "FATAL":
+		return lipgloss.NewStyle().Foreground(outOfSyncColor).Bold(true)
+	default:
+		return lipgloss.NewStyle().Foreground(whiteBright).Bold(true)
+	}
+}
 
-		// Check if it's a key=value pair
-		if strings.Contains(part, "=") {
-			// Split on first = only
-			eqIndex := strings.Index(part, "=")
-			if eqIndex > 0 {
-				key := part[:eqIndex]
-				value := part[eqIndex+1:]
-
-				// Remove quotes from value if present
-				value = strings.Trim(value, `"`)
-
-				highlighted.WriteString(lipgloss.NewStyle().Foreground(cyanBright).Render(key))    // cyan for field names
-				highlighted.WriteString(lipgloss.NewStyle().Foreground(dimColor).Render("="))      // dim for equals
-				highlighted.WriteString(lipgloss.NewStyle().Foreground(whiteBright).Render(value)) // white for values
-			} else {
-				// Not a proper key=value, just render as is
-				highlighted.WriteString(part)
-			}
-		} else {
-			// Check if this looks like a component name (no spaces, no special chars)
-			if isLikelyComponent(part) {
-				highlighted.WriteString(lipgloss.NewStyle().Foreground(syncedColor).Render(part)) // green for components
-			} else {
-				// Regular text
-				highlighted.WriteString(lipgloss.NewStyle().Foreground(whiteBright).Render(part)) // white for regular text
-			}
-		}
-
-		if partIndex < len(parts)-1 {
+// writeLogLineBody writes the parts after the prefix, separated by spaces.
+func writeLogLineBody(highlighted *strings.Builder, parts []string) {
+	for i, part := range parts {
+		highlighted.WriteString(highlightLogPart(part))
+		if i < len(parts)-1 {
 			highlighted.WriteString(" ")
 		}
-		partIndex++
 	}
+}
 
-	return highlighted.String()
+// highlightLogPart colours one body part: a key=value pair, a component
+// name or regular text.
+func highlightLogPart(part string) string {
+	if strings.Contains(part, "=") {
+		return highlightLogKeyValue(part)
+	}
+	if isLikelyComponent(part) {
+		return lipgloss.NewStyle().Foreground(syncedColor).Render(part)
+	}
+	return lipgloss.NewStyle().Foreground(whiteBright).Render(part)
+}
+
+// highlightLogKeyValue colours a part that holds an "=". It splits on the
+// first "=" only; a part that starts with "=" is not a key=value pair and
+// stays as it is.
+func highlightLogKeyValue(part string) string {
+	eqIndex := strings.Index(part, "=")
+	if eqIndex <= 0 {
+		return part
+	}
+	key := part[:eqIndex]
+	value := strings.Trim(part[eqIndex+1:], `"`)
+
+	return lipgloss.NewStyle().Foreground(cyanBright).Render(key) +
+		lipgloss.NewStyle().Foreground(dimColor).Render("=") +
+		lipgloss.NewStyle().Foreground(whiteBright).Render(value)
 }
 
 // parseLogLineParts parses a log line into parts, properly handling quoted strings
 func parseLogLineParts(line string) ([]string, error) {
-	var parts []string
-	var current strings.Builder
-	inQuotes := false
-	quoteChar := byte(0)
-
+	var splitter logLineSplitter
 	for i := 0; i < len(line); i++ {
-		char := line[i]
-
-		switch {
-		case !inQuotes && (char == '"' || char == '\''):
-			// Start of quoted string
-			inQuotes = true
-			quoteChar = char
-			current.WriteByte(char)
-		case inQuotes && char == quoteChar:
-			// End of quoted string
-			inQuotes = false
-			current.WriteByte(char)
-		case inQuotes:
-			// Inside quoted string, include everything
-			current.WriteByte(char)
-		case !inQuotes && char == ' ':
-			// Space separator
-			if current.Len() > 0 {
-				parts = append(parts, current.String())
-				current.Reset()
-			}
-		default:
-			// Regular character
-			current.WriteByte(char)
-		}
+		splitter.add(line[i])
 	}
+	splitter.flush()
+	return splitter.parts, nil
+}
 
-	// Add the last part if any
-	if current.Len() > 0 {
-		parts = append(parts, current.String())
+// logLineSplitter is the state of parseLogLineParts while it walks a line
+// byte by byte.
+type logLineSplitter struct {
+	parts     []string
+	current   strings.Builder
+	inQuotes  bool
+	quoteChar byte
+}
+
+// add takes the next byte of the line. A space outside quotes ends a part;
+// inside quotes every byte belongs to the part.
+func (s *logLineSplitter) add(char byte) {
+	switch {
+	case !s.inQuotes && (char == '"' || char == '\''):
+		s.inQuotes = true
+		s.quoteChar = char
+		s.current.WriteByte(char)
+	case s.inQuotes && char == s.quoteChar:
+		s.inQuotes = false
+		s.current.WriteByte(char)
+	case s.inQuotes:
+		s.current.WriteByte(char)
+	case !s.inQuotes && char == ' ':
+		s.flush()
+	default:
+		s.current.WriteByte(char)
 	}
+}
 
-	return parts, nil
+// flush ends the current part, if it has any bytes.
+func (s *logLineSplitter) flush() {
+	if s.current.Len() > 0 {
+		s.parts = append(s.parts, s.current.String())
+		s.current.Reset()
+	}
 }
 
 // looksLikeTimestamp checks if a string resembles a timestamp
@@ -435,31 +448,55 @@ func segmentHasBgColor(seg string) bool {
 		if inner == "" {
 			continue
 		}
-		params := strings.Split(inner, ";")
-		for i := 0; i < len(params); i++ {
-			p := params[i]
-			switch {
-			case len(p) == 2 && p[0] == '4' && p[1] >= '0' && p[1] <= '7':
-				return true
-			case len(p) == 3 && p[0] == '1' && p[1] == '0' && p[2] >= '0' && p[2] <= '7':
-				return true
-			case p == "48":
-				return true
-			case p == "38":
-				// Skip the fg payload so its bytes can't be
-				// misread as a bg code.
-				if i+1 < len(params) {
-					switch params[i+1] {
-					case "5":
-						i += 2 // 38;5;N
-					case "2":
-						i += 4 // 38;2;R;G;B
-					}
-				}
-			}
+		if sgrParamsHaveBg(strings.Split(inner, ";")) {
+			return true
 		}
 	}
 	return false
+}
+
+// sgrParamsHaveBg walks the parameter list of one SGR sequence and reports
+// whether a parameter sets a background color.
+func sgrParamsHaveBg(params []string) bool {
+	for i := 0; i < len(params); i++ {
+		p := params[i]
+		switch {
+		case isBgColorParam(p):
+			return true
+		case p == "38":
+			// Skip the fg payload so its bytes can't be
+			// misread as a bg code.
+			i += fgPayloadLen(params[i+1:])
+		}
+	}
+	return false
+}
+
+// isBgColorParam reports whether one SGR parameter is 40-47, 100-107 or the
+// 48 that starts an extended bg color.
+func isBgColorParam(p string) bool {
+	switch {
+	case len(p) == 2 && p[0] == '4' && p[1] >= '0' && p[1] <= '7':
+		return true
+	case len(p) == 3 && p[0] == '1' && p[1] == '0' && p[2] >= '0' && p[2] <= '7':
+		return true
+	}
+	return p == "48"
+}
+
+// fgPayloadLen returns how many parameters after a 38 belong to it:
+// 2 for 38;5;N, 4 for 38;2;R;G;B, 0 otherwise.
+func fgPayloadLen(rest []string) int {
+	if len(rest) == 0 {
+		return 0
+	}
+	switch rest[0] {
+	case "5":
+		return 2
+	case "2":
+		return 4
+	}
+	return 0
 }
 
 // Matches an SGR reset: both `\x1b[0m` and the shorthand `\x1b[m`
@@ -487,34 +524,36 @@ func desaturateANSI(s string) string {
 	dim := lipgloss.NewStyle().Foreground(dimColor)
 	lines := strings.Split(s, "\n")
 	for i, line := range lines {
-		if !strings.Contains(line, "\x1b") {
-			lines[i] = dim.Render(line)
-			continue
-		}
-		var b strings.Builder
-		locs := resetRE.FindAllStringIndex(line, -1)
-		cursor := 0
-		emit := func(seg, reset string) {
-			if seg == "" && reset == "" {
-				return
-			}
-			if segmentHasBgColor(seg) {
-				b.WriteString(seg)
-				if reset != "" {
-					b.WriteString(reset)
-				}
-				return
-			}
-			b.WriteString(dim.Render(ansiRE.ReplaceAllString(seg, "")))
-		}
-		for _, loc := range locs {
-			emit(line[cursor:loc[0]], line[loc[0]:loc[1]])
-			cursor = loc[1]
-		}
-		emit(line[cursor:], "")
-		lines[i] = b.String()
+		lines[i] = desaturateLine(line, dim)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// desaturateLine desaturates one line, segment by segment between SGR resets.
+func desaturateLine(line string, dim lipgloss.Style) string {
+	if !strings.Contains(line, "\x1b") {
+		return dim.Render(line)
+	}
+	var b strings.Builder
+	cursor := 0
+	for _, loc := range resetRE.FindAllStringIndex(line, -1) {
+		b.WriteString(desaturateSegment(line[cursor:loc[0]], line[loc[0]:loc[1]], dim))
+		cursor = loc[1]
+	}
+	b.WriteString(desaturateSegment(line[cursor:], "", dim))
+	return b.String()
+}
+
+// desaturateSegment keeps a segment with a bg color and its reset as they
+// are, and re-renders any other segment as plain text in the dim style.
+func desaturateSegment(seg, reset string, dim lipgloss.Style) string {
+	if seg == "" && reset == "" {
+		return ""
+	}
+	if segmentHasBgColor(seg) {
+		return seg + reset
+	}
+	return dim.Render(ansiRE.ReplaceAllString(seg, ""))
 }
 
 // padLeft returns s left-padded with spaces to the given visible width (ANSI-aware)
