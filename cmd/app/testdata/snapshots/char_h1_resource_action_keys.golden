@@ -1,0 +1,545 @@
+### no modal state
+== key "x"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+cmd: nil
+
+### loading: keys do nothing, q closes
+== key "down"
+state: unchanged
+cmd: nil
+== key "enter"
+state: unchanged
+cmd: nil
+== key "x"
+state: unchanged
+cmd: nil
+== key "backspace"
+state: unchanged
+cmd: nil
+== key "q"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### loading: esc closes
+== key "esc"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### loading: ctrl+c closes
+== key "ctrl+c"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### executing: keys do nothing, q closes
+== key "enter"
+state: unchanged
+cmd: nil
+== key "p"
+state: unchanged
+cmd: nil
+== key "right"
+state: unchanged
+cmd: nil
+== key "q"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### executing: esc closes
+== key "esc"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### executing: ctrl+c closes
+== key "ctrl+c"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### no actions: keys do nothing, enter closes
+== key "x"
+state: unchanged
+cmd: nil
+== key "down"
+state: unchanged
+cmd: nil
+== key "backspace"
+state: unchanged
+cmd: nil
+== key "enter"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### no actions: esc closes
+== key "esc"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### no actions: q closes
+== key "q"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### no actions: ctrl+c closes
+== key "ctrl+c"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### arrows stop at the last action
+== key "down"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 7 -> 8
+cmd: nil
+== key "down"
+state: unchanged
+cmd: nil
+== key "right"
+state: unchanged
+cmd: nil
+== key "up"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 8 -> 7
+cmd: nil
+== key "left"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 7 -> 6
+cmd: nil
+
+### arrows stop at the first action
+== key "left"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 0
+cmd: nil
+== key "up"
+state: unchanged
+cmd: nil
+== key "up"
+state: unchanged
+cmd: nil
+== key "right"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 1
+cmd: nil
+== key "down"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 2
+cmd: nil
+
+### arrows and backspace clear the filter but not its sequence
+== key "p"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 1
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 0 -> 1
+cmd: set
+== key "right"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 2
+  ~ state.Modals.ResourceAction.Filter: "p" -> ""
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 2 -> 1
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 1 -> 2
+cmd: set
+== key "left"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 0
+  ~ state.Modals.ResourceAction.Filter: "p" -> ""
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 1
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 2 -> 3
+cmd: set
+== key "up"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 0
+  ~ state.Modals.ResourceAction.Filter: "p" -> ""
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 1
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 3 -> 4
+cmd: set
+== key "down"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 2
+  ~ state.Modals.ResourceAction.Filter: "p" -> ""
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 2 -> 1
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 4 -> 5
+cmd: set
+== key "backspace"
+state:
+  ~ state.Modals.ResourceAction.Filter: "p" -> ""
+cmd: nil
+
+### type-ahead jumps to the first prefix match, any case
+== key "p"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 1
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 0 -> 1
+cmd: set
+== key "a"
+state:
+  ~ state.Modals.ResourceAction.Filter: "p" -> "pa"
+  ~ state.Modals.ResourceAction.FilterSeq: 1 -> 2
+cmd: set
+== key "u"
+state:
+  ~ state.Modals.ResourceAction.Filter: "pa" -> "pau"
+  ~ state.Modals.ResourceAction.FilterSeq: 2 -> 3
+cmd: set
+== key "s"
+state:
+  ~ state.Modals.ResourceAction.Filter: "pau" -> "paus"
+  ~ state.Modals.ResourceAction.FilterSeq: 3 -> 4
+cmd: set
+== key "e"
+state:
+  ~ state.Modals.ResourceAction.Filter: "paus" -> "pause"
+  ~ state.Modals.ResourceAction.FilterSeq: 4 -> 5
+cmd: set
+== key "-"
+state:
+  ~ state.Modals.ResourceAction.Filter: "pause" -> "pause-"
+  ~ state.Modals.ResourceAction.FilterSeq: 5 -> 6
+cmd: set
+== key "r"
+state:
+  ~ state.Modals.ResourceAction.Filter: "pause-" -> "pause-r"
+  ~ state.Modals.ResourceAction.FilterSeq: 6 -> 7
+cmd: set
+== key "x"
+state: unchanged
+cmd: nil
+== key "backspace"
+state:
+  ~ state.Modals.ResourceAction.Filter: "pause-r" -> ""
+cmd: nil
+== key "P"
+state:
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 7 -> 8
+cmd: set
+== key "r"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 2
+  ~ state.Modals.ResourceAction.Filter: "p" -> "pr"
+  ~ state.Modals.ResourceAction.FilterSeq: 8 -> 9
+cmd: set
+== key "o"
+state:
+  ~ state.Modals.ResourceAction.Filter: "pr" -> "pro"
+  ~ state.Modals.ResourceAction.FilterSeq: 9 -> 10
+cmd: set
+== key "m"
+state:
+  ~ state.Modals.ResourceAction.Filter: "pro" -> "prom"
+  ~ state.Modals.ResourceAction.FilterSeq: 10 -> 11
+cmd: set
+== key "o"
+state:
+  ~ state.Modals.ResourceAction.Filter: "prom" -> "promo"
+  ~ state.Modals.ResourceAction.FilterSeq: 11 -> 12
+cmd: set
+== key "t"
+state:
+  ~ state.Modals.ResourceAction.Filter: "promo" -> "promot"
+  ~ state.Modals.ResourceAction.FilterSeq: 12 -> 13
+cmd: set
+== key "e"
+state:
+  ~ state.Modals.ResourceAction.Filter: "promot" -> "promote"
+  ~ state.Modals.ResourceAction.FilterSeq: 13 -> 14
+cmd: set
+== key "esc"
+state:
+  ~ state.Modals.ResourceAction.Filter: "promote" -> ""
+  ~ state.Modals.ResourceAction.FilterSeq: 14 -> 15
+cmd: nil
+== key "esc"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### type-ahead takes digits, underscore and dot
+== key "a"
+state:
+  ~ state.Modals.ResourceAction.Filter: "" -> "a"
+  ~ state.Modals.ResourceAction.FilterSeq: 0 -> 1
+cmd: set
+== key "backspace"
+state:
+  ~ state.Modals.ResourceAction.Filter: "a" -> ""
+cmd: nil
+== key "9"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 8
+  ~ state.Modals.ResourceAction.Filter: "" -> "9"
+  ~ state.Modals.ResourceAction.FilterSeq: 1 -> 2
+cmd: set
+== key "backspace"
+state:
+  ~ state.Modals.ResourceAction.Filter: "9" -> ""
+cmd: nil
+== key "s"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 8 -> 6
+  ~ state.Modals.ResourceAction.Filter: "" -> "s"
+  ~ state.Modals.ResourceAction.FilterSeq: 2 -> 3
+cmd: set
+== key "c"
+state:
+  ~ state.Modals.ResourceAction.Filter: "s" -> "sc"
+  ~ state.Modals.ResourceAction.FilterSeq: 3 -> 4
+cmd: set
+== key "a"
+state:
+  ~ state.Modals.ResourceAction.Filter: "sc" -> "sca"
+  ~ state.Modals.ResourceAction.FilterSeq: 4 -> 5
+cmd: set
+== key "l"
+state:
+  ~ state.Modals.ResourceAction.Filter: "sca" -> "scal"
+  ~ state.Modals.ResourceAction.FilterSeq: 5 -> 6
+cmd: set
+== key "e"
+state:
+  ~ state.Modals.ResourceAction.Filter: "scal" -> "scale"
+  ~ state.Modals.ResourceAction.FilterSeq: 6 -> 7
+cmd: set
+== key "_"
+state:
+  ~ state.Modals.ResourceAction.Filter: "scale" -> "scale_"
+  ~ state.Modals.ResourceAction.FilterSeq: 7 -> 8
+cmd: set
+== key "backspace"
+state:
+  ~ state.Modals.ResourceAction.Filter: "scale_" -> ""
+cmd: nil
+== key "v"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 6 -> 7
+  ~ state.Modals.ResourceAction.Filter: "" -> "v"
+  ~ state.Modals.ResourceAction.FilterSeq: 8 -> 9
+cmd: set
+== key "1"
+state:
+  ~ state.Modals.ResourceAction.Filter: "v" -> "v1"
+  ~ state.Modals.ResourceAction.FilterSeq: 9 -> 10
+cmd: set
+== key "."
+state:
+  ~ state.Modals.ResourceAction.Filter: "v1" -> "v1."
+  ~ state.Modals.ResourceAction.FilterSeq: 10 -> 11
+cmd: set
+== key "2"
+state:
+  ~ state.Modals.ResourceAction.Filter: "v1." -> "v1.2"
+  ~ state.Modals.ResourceAction.FilterSeq: 11 -> 12
+cmd: set
+
+### type-ahead drops other keys
+== key "/"
+state: unchanged
+cmd: nil
+== key "space"
+state: unchanged
+cmd: nil
+== key "tab"
+state: unchanged
+cmd: nil
+== key "é"
+state: unchanged
+cmd: nil
+== key "!"
+state: unchanged
+cmd: nil
+== key "home"
+state: unchanged
+cmd: nil
+== key "ctrl+a"
+state: unchanged
+cmd: nil
+== key "-"
+state: unchanged
+cmd: nil
+
+### type-ahead drops other runes even when an action starts with one
+== key "@"
+state: unchanged
+cmd: nil
+== key "/"
+state: unchanged
+cmd: nil
+== key "!"
+state: unchanged
+cmd: nil
+== key "Ä"
+state: unchanged
+cmd: nil
+== key "ä"
+state: unchanged
+cmd: nil
+== key "space"
+state: unchanged
+cmd: nil
+
+### esc without a filter closes
+== key "esc"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### ctrl+c closes with a filter
+== key "ctrl+c"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### q closes when no action starts with q
+== key "q"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### q types when an action starts with Q
+== key "q"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 2
+  ~ state.Modals.ResourceAction.Filter: "" -> "q"
+  ~ state.Modals.ResourceAction.FilterSeq: 0 -> 1
+cmd: set
+== key "u"
+state:
+  ~ state.Modals.ResourceAction.Filter: "q" -> "qu"
+  ~ state.Modals.ResourceAction.FilterSeq: 1 -> 2
+cmd: set
+== key "i"
+state:
+  ~ state.Modals.ResourceAction.Filter: "qu" -> "qui"
+  ~ state.Modals.ResourceAction.FilterSeq: 2 -> 3
+cmd: set
+== key "t"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 2 -> 3
+  ~ state.Modals.ResourceAction.Filter: "qui" -> "quit"
+  ~ state.Modals.ResourceAction.FilterSeq: 3 -> 4
+cmd: set
+== key "backspace"
+state:
+  ~ state.Modals.ResourceAction.Filter: "quit" -> ""
+cmd: nil
+== key "q"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 3 -> 2
+  ~ state.Modals.ResourceAction.Filter: "" -> "q"
+  ~ state.Modals.ResourceAction.FilterSeq: 4 -> 5
+cmd: set
+== key "esc"
+state:
+  ~ state.Modals.ResourceAction.Filter: "q" -> ""
+  ~ state.Modals.ResourceAction.FilterSeq: 5 -> 6
+cmd: nil
+== key "q"
+state:
+  ~ state.Modals.ResourceAction.Filter: "" -> "q"
+  ~ state.Modals.ResourceAction.FilterSeq: 6 -> 7
+cmd: set
+
+### enter runs the selected action
+== key "enter"
+state:
+  ~ state.Modals.ResourceAction.Executing: false -> true
+  ~ state.Modals.ResourceAction.Error: "the last run failed" -> ""
+cmd: ran
+  msg model.ResourceActionExecutedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Action = "pause-rollout"
+    msg.AppName = "web"
+    msg.SwitchEpoch = 3
+== key "x"
+state: unchanged
+cmd: nil
+== key "esc"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### enter runs the first action
+== key "enter"
+state:
+  ~ state.Modals.ResourceAction.Executing: false -> true
+cmd: ran
+  msg model.ResourceActionExecutedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Action = "abort"
+    msg.AppName = "web"
+    msg.SwitchEpoch = 3
+
+### enter runs the last action
+== key "enter"
+state:
+  ~ state.Modals.ResourceAction.Executing: false -> true
+cmd: ran
+  msg model.ResourceActionExecutedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Action = "9lives"
+    msg.AppName = "web"
+    msg.SwitchEpoch = 3
+
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"pause-rollout","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web-rollout","version":"v1alpha1"}
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"abort","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web-rollout","version":"v1alpha1"}
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"9lives","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web-rollout","version":"v1alpha1"}

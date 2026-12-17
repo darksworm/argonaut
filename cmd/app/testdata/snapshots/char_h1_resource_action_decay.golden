@@ -1,0 +1,84 @@
+cmd: ran
+  msg model.ResourceActionFilterDecayMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.SwitchEpoch = 3
+    msg.Seq = 7
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web-rollout"
+  msg.SwitchEpoch = 3
+  msg.Seq = 1
+state: unchanged
+cmd: nil
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web-rollout"
+  msg.SwitchEpoch = 3
+  msg.Seq = 2
+state: unchanged
+cmd: nil
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web-rollout"
+  msg.SwitchEpoch = 3
+  msg.Seq = 2
+state: unchanged
+cmd: nil
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web-rollout"
+  msg.SwitchEpoch = 3
+  msg.Seq = 2
+state: unchanged
+cmd: nil
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web-rollout"
+  msg.SwitchEpoch = 3
+  msg.Seq = 1
+state: unchanged
+cmd: nil
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web-rollout"
+  msg.SwitchEpoch = 3
+  msg.Seq = 2
+state:
+  ~ state.Modals.ResourceAction.Filter: "re" -> ""
+cmd: nil

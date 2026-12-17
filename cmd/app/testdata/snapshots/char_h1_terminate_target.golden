@@ -1,0 +1,46 @@
+pane on web in team-b, list says Succeeded
+  name="web" namespace="team-b" (new) phase="Running"
+pane without a namespace
+  name="zzz" namespace=nil phase="Running"
+pane with a finished phase
+  name="api" namespace="argocd" (new) phase="Succeeded"
+pane in the clusters view
+  name="web" namespace="team-a" (new) phase="Running"
+pane without an app name: the cursor counts
+  name="worker" namespace="argocd" (Apps[2]) phase=""
+pane without details: the cursor counts
+  name="worker" namespace="argocd" (Apps[2]) phase=""
+apps view, cursor 0
+  name="api" namespace="argocd" (Apps[1]) phase="Terminating"
+apps view, cursor 1
+  name="web" namespace="team-a" (Apps[0]) phase="Succeeded"
+apps view, cursor 2
+  name="web" namespace="team-b" (Apps[3]) phase="Running"
+apps view, cursor 3
+  name="worker" namespace="argocd" (Apps[2]) phase=""
+apps view, cursor past the end
+  name="" namespace=nil phase=""
+apps view, empty list
+  name="" namespace=nil phase=""
+tree of web in team-b
+  name="web" namespace="team-b" (Apps[3]) phase="Running"
+tree of web in team-a
+  name="web" namespace="team-a" (Apps[0]) phase="Succeeded"
+tree of worker: no operation
+  name="worker" namespace="argocd" (Apps[2]) phase=""
+tree of web without a namespace: no match
+  name="" namespace=nil phase=""
+tree of an app not in the list
+  name="" namespace=nil phase=""
+tree of api in the wrong namespace
+  name="" namespace=nil phase=""
+tree with no app
+  name="" namespace=nil phase=""
+tree app namespace empty, listed namespace nil
+  name="worker" namespace=nil phase="Running"
+tree app namespace nil, listed namespace empty
+  name="worker" namespace="" (Apps[2]) phase="Running"
+clusters view
+  name="" namespace=nil phase=""
+projects view
+  name="" namespace=nil phase=""
