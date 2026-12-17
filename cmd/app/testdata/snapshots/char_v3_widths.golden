@@ -1,0 +1,379 @@
+=== web_team_a_cascade_foreground @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │           Delete web?            │ |
+| │                                  │ |
+| │            Delete (y)            │ |
+| │                                  │ |
+| │   c: Cascade On (all resources   │ |
+| │             deleted)             │ |
+| │  p: Policy foreground (wait for  │ |
+| │             cleanup)             │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[91m╭──────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mdeleted)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== web_team_a_cascade_foreground @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │           Delete web?            │ |
+| │                                  │ |
+| │            Delete (y)            │ |
+| │                                  │ |
+| │   c: Cascade On (all resources   │ |
+| │             deleted)             │ |
+| │  p: Policy foreground (wait for  │ |
+| │             cleanup)             │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[91m╭──────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mdeleted)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== web_team_a_cascade_foreground @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │            Delete web?            │ |
+| │                                   │ |
+| │            Delete (y)             │ |
+| │                                   │ |
+| │   c: Cascade On (all resources    │ |
+| │             deleted)              │ |
+| │  p: Policy foreground (wait for   │ |
+| │             cleanup)              │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[91m╭───────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mdeleted)\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== web_team_b_key_y_background @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │           Delete web?            │ |
+| │                                  │ |
+| │              Delete              │ |
+| │                                  │ |
+| │    c: Cascade Off (resources     │ |
+| │            orphaned)             │ |
+| │   p: Policy background (async    │ |
+| │             cleanup)             │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[91m╭──────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90morphaned)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== web_team_b_key_y_background @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │           Delete web?            │ |
+| │                                  │ |
+| │              Delete              │ |
+| │                                  │ |
+| │    c: Cascade Off (resources     │ |
+| │            orphaned)             │ |
+| │   p: Policy background (async    │ |
+| │             cleanup)             │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[91m╭──────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90morphaned)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== web_team_b_key_y_background @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │            Delete web?            │ |
+| │                                   │ |
+| │              Delete               │ |
+| │                                   │ |
+| │     c: Cascade Off (resources     │ |
+| │             orphaned)             │ |
+| │    p: Policy background (async    │ |
+| │             cleanup)              │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[91m╭───────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90morphaned)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== one_team_a_cascade_foreground @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │  Delete Deployment/team-a/web?   │ |
+| │                                  │ |
+| │            Delete (y)            │ |
+| │                                  │ |
+| │   c: Cascade On (all resources   │ |
+| │             deleted)             │ |
+| │  p: Policy foreground (wait for  │ |
+| │             cleanup)             │ |
+| │           f: Force Off           │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[91m╭──────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mDeployment/team-a/web\x1b[m\x1b[97m?\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mdeleted)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90mf: Force \x1b[m\x1b[90mOff\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_a_cascade_foreground @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │  Delete Deployment/team-a/web?   │ |
+| │                                  │ |
+| │            Delete (y)            │ |
+| │                                  │ |
+| │   c: Cascade On (all resources   │ |
+| │             deleted)             │ |
+| │  p: Policy foreground (wait for  │ |
+| │             cleanup)             │ |
+| │           f: Force Off           │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[91m╭──────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mDeployment/team-a/web\x1b[m\x1b[97m?\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mdeleted)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90mf: Force \x1b[m\x1b[90mOff\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_a_cascade_foreground @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │   Delete Deployment/team-a/web?   │ |
+| │                                   │ |
+| │            Delete (y)             │ |
+| │                                   │ |
+| │   c: Cascade On (all resources    │ |
+| │             deleted)              │ |
+| │  p: Policy foreground (wait for   │ |
+| │             cleanup)              │ |
+| │           f: Force Off            │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[91m╭───────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mDelete \x1b[m\x1b[1;97mDeployment/team-a/web\x1b[m\x1b[97m?\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mdeleted)\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90mf: Force \x1b[m\x1b[90mOff\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== one_team_b_key_y_background_force @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │  Delete Deployment/team-b/web?   │ |
+| │                                  │ |
+| │              Delete              │ |
+| │                                  │ |
+| │    c: Cascade Off (resources     │ |
+| │            orphaned)             │ |
+| │   p: Policy background (async    │ |
+| │             cleanup)             │ |
+| │       f: Force On (ignore        │ |
+| │           finalizers)            │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[91m╭──────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mDeployment/team-b/web\x1b[m\x1b[97m?\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90morphaned)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m       \x1b[90mf: Force \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (ignore\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90mfinalizers)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_b_key_y_background_force @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │  Delete Deployment/team-b/web?   │ |
+| │                                  │ |
+| │              Delete              │ |
+| │                                  │ |
+| │    c: Cascade Off (resources     │ |
+| │            orphaned)             │ |
+| │   p: Policy background (async    │ |
+| │             cleanup)             │ |
+| │       f: Force On (ignore        │ |
+| │           finalizers)            │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[91m╭──────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mDeployment/team-b/web\x1b[m\x1b[97m?\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90morphaned)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m       \x1b[90mf: Force \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (ignore\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90mfinalizers)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_b_key_y_background_force @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │   Delete Deployment/team-b/web?   │ |
+| │                                   │ |
+| │              Delete               │ |
+| │                                   │ |
+| │     c: Cascade Off (resources     │ |
+| │             orphaned)             │ |
+| │    p: Policy background (async    │ |
+| │             cleanup)              │ |
+| │  f: Force On (ignore finalizers)  │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[91m╭───────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mDelete \x1b[m\x1b[1;97mDeployment/team-b/web\x1b[m\x1b[97m?\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90morphaned)\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[90mcleanup)\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mf: Force \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (ignore finalizers)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== one_team_a_sync_selected @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │   Sync Deployment/team-a/web?    │ |
+| │                                  │ |
+| │         Sync      Cancel         │ |
+| │                                  │ |
+| │           p: Prune Off           │ |
+| │           f: Force Off           │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[97mSync \x1b[m\x1b[1;97mDeployment/team-a/web\x1b[m\x1b[97m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSync\x1b[m\x1b[102m  \x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mp: Prune \x1b[m\x1b[90mOff\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mf: Force \x1b[m\x1b[90mOff\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_a_sync_selected @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │   Sync Deployment/team-a/web?    │ |
+| │                                  │ |
+| │         Sync      Cancel         │ |
+| │                                  │ |
+| │           p: Prune Off           │ |
+| │           f: Force Off           │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[97mSync \x1b[m\x1b[1;97mDeployment/team-a/web\x1b[m\x1b[97m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSync\x1b[m\x1b[102m  \x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mp: Prune \x1b[m\x1b[90mOff\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mf: Force \x1b[m\x1b[90mOff\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_a_sync_selected @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │    Sync Deployment/team-a/web?    │ |
+| │                                   │ |
+| │         Sync      Cancel          │ |
+| │                                   │ |
+| │           p: Prune Off            │ |
+| │           f: Force Off            │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[92m╭───────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[97mSync \x1b[m\x1b[1;97mDeployment/team-a/web\x1b[m\x1b[97m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSync\x1b[m\x1b[102m  \x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mp: Prune \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mf: Force \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== one_team_b_cancel_prune_force @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │   Sync Deployment/team-b/web?    │ |
+| │                                  │ |
+| │         Sync      Cancel         │ |
+| │                                  │ |
+| │    p: Prune On (remove extra     │ |
+| │            resources)            │ |
+| │      f: Force On (delete &       │ |
+| │            recreate)             │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[97mSync \x1b[m\x1b[1;97mDeployment/team-b/web\x1b[m\x1b[97m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSync\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mp: Prune \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (remove extra\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[90mresources)\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m      \x1b[90mf: Force \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (delete &\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[90mrecreate)\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_b_cancel_prune_force @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │   Sync Deployment/team-b/web?    │ |
+| │                                  │ |
+| │         Sync      Cancel         │ |
+| │                                  │ |
+| │    p: Prune On (remove extra     │ |
+| │            resources)            │ |
+| │      f: Force On (delete &       │ |
+| │            recreate)             │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[97mSync \x1b[m\x1b[1;97mDeployment/team-b/web\x1b[m\x1b[97m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSync\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mp: Prune \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (remove extra\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[90mresources)\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m      \x1b[90mf: Force \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (delete &\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[90mrecreate)\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_b_cancel_prune_force @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │    Sync Deployment/team-b/web?    │ |
+| │                                   │ |
+| │         Sync      Cancel          │ |
+| │                                   │ |
+| │     p: Prune On (remove extra     │ |
+| │            resources)             │ |
+| │  f: Force On (delete & recreate)  │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[92m╭───────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[97mSync \x1b[m\x1b[1;97mDeployment/team-b/web\x1b[m\x1b[97m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSync\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[90mp: Prune \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (remove extra\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[90mresources)\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mf: Force \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (delete & recreate)\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== one_team_a_all_off_save @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │         Sync policy web?         │ |
+| │                                  │ |
+| │    a  Auto-sync Off              │ |
+| │    p  Prune     Off              │ |
+| │    s  Self heal Off              │ |
+| │                                  │ |
+| │        Save        Cancel        │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m      \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_a_all_off_save @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │         Sync policy web?         │ |
+| │                                  │ |
+| │    a  Auto-sync Off              │ |
+| │    p  Prune     Off              │ |
+| │    s  Self heal Off              │ |
+| │                                  │ |
+| │        Save        Cancel        │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m      \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_a_all_off_save @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │         Sync policy web?          │ |
+| │                                   │ |
+| │    a  Auto-sync Off               │ |
+| │    p  Prune     Off               │ |
+| │    s  Self heal Off               │ |
+| │                                   │ |
+| │        Save        Cancel         │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[92m╭───────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m      \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== one_team_b_all_on_cancel @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │         Sync policy web?         │ |
+| │                                  │ |
+| │    a  Auto-sync On               │ |
+| │    p  Prune     On               │ |
+| │    s  Self heal On               │ |
+| │                                  │ |
+| │        Save        Cancel        │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m      \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_b_all_on_cancel @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │         Sync policy web?         │ |
+| │                                  │ |
+| │    a  Auto-sync On               │ |
+| │    p  Prune     On               │ |
+| │    s  Self heal On               │ |
+| │                                  │ |
+| │        Save        Cancel        │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m      \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== one_team_b_all_on_cancel @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │         Sync policy web?          │ |
+| │                                   │ |
+| │    a  Auto-sync On                │ |
+| │    p  Prune     On                │ |
+| │    s  Self heal On                │ |
+| │                                   │ |
+| │        Save        Cancel         │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[92m╭───────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m      \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m╰───────────────────────────────────╯\x1b[m \n                                       "
