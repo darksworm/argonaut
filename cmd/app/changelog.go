@@ -33,30 +33,35 @@ func (m *Model) fetchChangelog() tea.Cmd {
 		}
 		defer resp.Body.Close()
 
-		if resp.StatusCode != http.StatusOK {
-			logger.Error("Changelog fetch returned non-200", "status", resp.StatusCode)
-			return model.ChangelogLoadedMsg{
-				Content: "",
-				Error:   fmt.Errorf("HTTP %d - changelog unavailable", resp.StatusCode),
-			}
-		}
+		return readChangelogResponse(logger, resp)
+	}
+}
 
-		// Limit read to 1MB to prevent memory issues
-		limitedReader := io.LimitReader(resp.Body, 1*1024*1024)
-		body, err := io.ReadAll(limitedReader)
-		if err != nil {
-			logger.Error("Failed to read changelog", "err", err)
-			return model.ChangelogLoadedMsg{
-				Content: "",
-				Error:   fmt.Errorf("read error: %w", err),
-			}
-		}
-
-		logger.Info("Changelog fetched successfully", "size", len(body))
+// readChangelogResponse checks the status of a changelog response and reads its body.
+func readChangelogResponse(logger *cblog.Logger, resp *http.Response) model.ChangelogLoadedMsg {
+	if resp.StatusCode != http.StatusOK {
+		logger.Error("Changelog fetch returned non-200", "status", resp.StatusCode)
 		return model.ChangelogLoadedMsg{
-			Content: string(body),
-			Error:   nil,
+			Content: "",
+			Error:   fmt.Errorf("HTTP %d - changelog unavailable", resp.StatusCode),
 		}
+	}
+
+	// Limit read to 1MB to prevent memory issues
+	limitedReader := io.LimitReader(resp.Body, 1*1024*1024)
+	body, err := io.ReadAll(limitedReader)
+	if err != nil {
+		logger.Error("Failed to read changelog", "err", err)
+		return model.ChangelogLoadedMsg{
+			Content: "",
+			Error:   fmt.Errorf("read error: %w", err),
+		}
+	}
+
+	logger.Info("Changelog fetched successfully", "size", len(body))
+	return model.ChangelogLoadedMsg{
+		Content: string(body),
+		Error:   nil,
 	}
 }
 
@@ -64,98 +69,92 @@ func (m *Model) fetchChangelog() tea.Cmd {
 func FormatChangelog(content string) string {
 	var result strings.Builder
 	lines := strings.Split(content, "\n")
-
-	// Styles matching app theme
-	h1Style := lipgloss.NewStyle().Foreground(cyanBright).Bold(true)
-	h2Style := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
-	h3Style := lipgloss.NewStyle().Foreground(syncedColor).Bold(true)
-	bulletStyle := lipgloss.NewStyle().Foreground(cyanBright)
-	linkStyle := lipgloss.NewStyle().Foreground(magentaBright).Underline(true)
-	textStyle := lipgloss.NewStyle().Foreground(whiteBright)
-
-	// Regex patterns
-	linkRe := regexp.MustCompile(`\[([^\]]+)\]\([^)]+\)`)
-	codeRe := regexp.MustCompile("`([^`]+)`")
-	boldRe := regexp.MustCompile(`\*\*([^*]+)\*\*`)
+	f := newChangelogFormatter()
 
 	prevWasEmpty := false
 	for _, line := range lines {
-		trimmed := strings.TrimSpace(line)
-		var formatted string
-
-		switch {
-		case strings.HasPrefix(trimmed, "# "):
-			// Main title (# Changelog)
-			title := strings.TrimPrefix(trimmed, "# ")
-			formatted = h1Style.Render(title)
-			prevWasEmpty = false
-		case strings.HasPrefix(trimmed, "## "):
-			// Version header (## [2.7.0])
-			version := strings.TrimPrefix(trimmed, "## ")
-			// Strip link markdown from version header
-			version = linkRe.ReplaceAllString(version, "$1")
-			formatted = "\n" + h2Style.Render(version)
-			prevWasEmpty = false
-		case strings.HasPrefix(trimmed, "### "):
-			// Section header (### Features, ### Bug Fixes)
-			section := strings.TrimPrefix(trimmed, "### ")
-			formatted = "  " + h3Style.Render(section)
-			prevWasEmpty = false
-		case strings.HasPrefix(trimmed, "* ") || strings.HasPrefix(trimmed, "- "):
-			// List item
-			item := trimmed[2:]
-			item = processInlineFormatting(item, linkRe, codeRe, boldRe, linkStyle, textStyle)
-			bullet := bulletStyle.Render("•")
-			formatted = "    " + bullet + " " + item
-			prevWasEmpty = false
-		case trimmed == "":
-			// Skip consecutive empty lines
-			if prevWasEmpty {
-				continue
-			}
-			formatted = ""
-			prevWasEmpty = true
-		default:
-			// Regular text
-			formatted = processInlineFormatting(line, linkRe, codeRe, boldRe, linkStyle, textStyle)
-			prevWasEmpty = false
+		formatted, empty := f.formatLine(line)
+		// Skip consecutive empty lines
+		if empty && prevWasEmpty {
+			continue
 		}
-
+		prevWasEmpty = empty
 		result.WriteString(formatted + "\n")
 	}
 
 	return result.String()
 }
 
+// changelogFormatter holds the styles and patterns FormatChangelog applies.
+type changelogFormatter struct {
+	h1Style, h2Style, h3Style, bulletStyle, linkStyle, textStyle lipgloss.Style
+	linkRe, codeRe, boldRe                                       *regexp.Regexp
+}
+
+func newChangelogFormatter() changelogFormatter {
+	return changelogFormatter{
+		// Styles matching app theme
+		h1Style:     lipgloss.NewStyle().Foreground(cyanBright).Bold(true),
+		h2Style:     lipgloss.NewStyle().Foreground(yellowBright).Bold(true),
+		h3Style:     lipgloss.NewStyle().Foreground(syncedColor).Bold(true),
+		bulletStyle: lipgloss.NewStyle().Foreground(cyanBright),
+		linkStyle:   lipgloss.NewStyle().Foreground(magentaBright).Underline(true),
+		textStyle:   lipgloss.NewStyle().Foreground(whiteBright),
+		linkRe:      regexp.MustCompile(`\[([^\]]+)\]\([^)]+\)`),
+		codeRe:      regexp.MustCompile("`([^`]+)`"),
+		boldRe:      regexp.MustCompile(`\*\*([^*]+)\*\*`),
+	}
+}
+
+// formatLine styles one changelog line; empty reports a blank line.
+func (f changelogFormatter) formatLine(line string) (formatted string, empty bool) {
+	trimmed := strings.TrimSpace(line)
+	switch {
+	case strings.HasPrefix(trimmed, "# "):
+		// Main title (# Changelog)
+		return f.h1Style.Render(strings.TrimPrefix(trimmed, "# ")), false
+	case strings.HasPrefix(trimmed, "## "):
+		// Version header (## [2.7.0]); strip link markdown from it
+		version := f.linkRe.ReplaceAllString(strings.TrimPrefix(trimmed, "## "), "$1")
+		return "\n" + f.h2Style.Render(version), false
+	case strings.HasPrefix(trimmed, "### "):
+		// Section header (### Features, ### Bug Fixes)
+		return "  " + f.h3Style.Render(strings.TrimPrefix(trimmed, "### ")), false
+	case strings.HasPrefix(trimmed, "* ") || strings.HasPrefix(trimmed, "- "):
+		item := f.formatInline(trimmed[2:])
+		return "    " + f.bulletStyle.Render("•") + " " + item, false
+	case trimmed == "":
+		return "", true
+	default:
+		return f.formatInline(line), false
+	}
+}
+
+func (f changelogFormatter) formatInline(text string) string {
+	return processInlineFormatting(text, f.linkRe, f.codeRe, f.boldRe, f.linkStyle, f.textStyle)
+}
+
 // processInlineFormatting applies inline markdown formatting
 func processInlineFormatting(text string, linkRe, codeRe, boldRe *regexp.Regexp, linkStyle, textStyle lipgloss.Style) string {
 	// Replace links: [text](url) -> styled text (hide URL since not clickable)
-	text = linkRe.ReplaceAllStringFunc(text, func(match string) string {
-		parts := linkRe.FindStringSubmatch(match)
-		if len(parts) >= 2 {
-			return linkStyle.Render(parts[1])
-		}
-		return match
-	})
+	text = styleRegexGroup(text, linkRe, linkStyle)
 
 	// Replace bold: **text** -> styled text
-	text = boldRe.ReplaceAllStringFunc(text, func(match string) string {
-		parts := boldRe.FindStringSubmatch(match)
-		if len(parts) >= 2 {
-			return textStyle.Bold(true).Render(parts[1])
-		}
-		return match
-	})
+	text = styleRegexGroup(text, boldRe, textStyle.Bold(true))
 
 	// Replace inline code: `code` -> styled code
 	codeStyle := lipgloss.NewStyle().Background(mutedBG).Foreground(whiteBright)
-	text = codeRe.ReplaceAllStringFunc(text, func(match string) string {
-		parts := codeRe.FindStringSubmatch(match)
+	return styleRegexGroup(text, codeRe, codeStyle)
+}
+
+// styleRegexGroup renders the first group of each match of re with style;
+// a match without a group stays as it is.
+func styleRegexGroup(text string, re *regexp.Regexp, style lipgloss.Style) string {
+	return re.ReplaceAllStringFunc(text, func(match string) string {
+		parts := re.FindStringSubmatch(match)
 		if len(parts) >= 2 {
-			return codeStyle.Render(parts[1])
+			return style.Render(parts[1])
 		}
 		return match
 	})
-
-	return text
 }
