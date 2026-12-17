@@ -1437,37 +1437,60 @@ func (m *Model) handleTerminateOperation() (tea.Model, tea.Cmd) {
 // the hint promise a key that then does nothing.
 func (m *Model) terminateTarget() (name string, appNamespace *string, phase string) {
 	if st := m.state.Events; st != nil && st.Target.AppName != "" && st.Details != nil {
-		ns := st.Target.AppNamespace
-		var nsPtr *string
-		if ns != "" {
-			nsPtr = &ns
-		}
-		return st.Target.AppName, nsPtr, st.Details.Phase
+		return terminateTargetFromPane(st)
 	}
-
-	switch m.state.Navigation.View {
-	case model.ViewApps:
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if m.state.Navigation.SelectedIdx >= len(visibleItems) {
-			return "", nil, ""
-		}
-		app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App)
-		if !ok {
-			return "", nil, ""
-		}
-		name, appNamespace = app.Name, app.AppNamespace
-	case model.ViewTree:
-		if m.state.UI.TreeApp == nil {
-			return "", nil, ""
-		}
-		name, appNamespace = m.state.UI.TreeApp.Name, m.state.UI.TreeApp.AppNamespace
-	default:
+	name, appNamespace, ok := m.terminateTargetCandidate()
+	if !ok {
 		return "", nil, ""
 	}
+	return m.terminateTargetPhase(name, appNamespace)
+}
 
-	// The tree carries only a snapshot of the app, so read the phase from the
-	// watched list instead. The same name can appear in several application
-	// namespaces, so both parts of the identity have to match.
+// terminateTargetFromPane reads the target and its phase from the open pane.
+func terminateTargetFromPane(st *model.EventsState) (string, *string, string) {
+	ns := st.Target.AppNamespace
+	var nsPtr *string
+	if ns != "" {
+		nsPtr = &ns
+	}
+	return st.Target.AppName, nsPtr, st.Details.Phase
+}
+
+// terminateTargetCandidate is the app under the cursor in the apps view, or
+// the tree's app in the tree view; ok is false in every other case.
+func (m *Model) terminateTargetCandidate() (name string, appNamespace *string, ok bool) {
+	switch m.state.Navigation.View {
+	case model.ViewApps:
+		return m.terminateTargetFromCursor()
+	case model.ViewTree:
+		if m.state.UI.TreeApp == nil {
+			return "", nil, false
+		}
+		return m.state.UI.TreeApp.Name, m.state.UI.TreeApp.AppNamespace, true
+	default:
+		return "", nil, false
+	}
+}
+
+// terminateTargetFromCursor is the app under the cursor in the apps view.
+func (m *Model) terminateTargetFromCursor() (name string, appNamespace *string, ok bool) {
+	visibleItems := m.getVisibleItemsForCurrentView()
+	if m.state.Navigation.SelectedIdx >= len(visibleItems) {
+		return "", nil, false
+	}
+	app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App)
+	if !ok {
+		return "", nil, false
+	}
+	return app.Name, app.AppNamespace, true
+}
+
+// terminateTargetPhase finds the app in the watched list and its phase.
+//
+// The tree carries only a snapshot of the app, so read the phase from the
+// watched list instead. The same name can appear in several application
+// namespaces, so both parts of the identity have to match.
+func (m *Model) terminateTargetPhase(name string, appNamespace *string) (string, *string, string) {
 	for i := range m.state.Apps {
 		app := m.state.Apps[i]
 		if app.Name != name || !sameAppNamespace(app.AppNamespace, appNamespace) {
@@ -1549,46 +1572,12 @@ func (m *Model) handleResourceAction() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	selections := m.treeView.GetSelectedResources()
-	if len(selections) == 0 {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "No resource selected for action"}
-		}
-	}
-	if len(selections) > 1 {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Resource actions only work on a single resource"}
-		}
+	sel, statusCmd := m.resourceActionSelection()
+	if statusCmd != nil {
+		return m, statusCmd
 	}
 
-	sel := selections[0]
-
-	// Resolve AppNamespace using the tree-scoped app first — Argo CD apps are
-	// not unique by name across ArgoCD namespaces, so a first-name-match in
-	// m.state.Apps can pick the wrong app.
-	var appNamespace *string
-	if treeApp := m.state.UI.TreeApp; treeApp != nil && treeApp.Name == sel.AppName {
-		appNamespace = treeApp.AppNamespace
-	}
-	if appNamespace == nil {
-		for i := range m.state.Apps {
-			if m.state.Apps[i].Name == sel.AppName {
-				appNamespace = m.state.Apps[i].AppNamespace
-				break
-			}
-		}
-	}
-
-	target := model.ResourceActionTarget{
-		AppName:      sel.AppName,
-		AppNamespace: appNamespace,
-		Group:        sel.Group,
-		Version:      sel.Version,
-		Kind:         sel.Kind,
-		Namespace:    sel.Namespace,
-		Name:         sel.Name,
-	}
-
+	target := m.resourceActionTarget(sel)
 	m.state.Mode = model.ModeResourceAction
 	m.state.Modals.ResourceAction = &model.ResourceActionState{
 		Target:  target,
@@ -1601,6 +1590,51 @@ func (m *Model) handleResourceAction() (tea.Model, tea.Cmd) {
 	return m, m.loadResourceActions(target)
 }
 
+// resourceActionSelection returns the one selected resource, or a status
+// command that says why there is none.
+func (m *Model) resourceActionSelection() (treeview.ResourceSelection, tea.Cmd) {
+	selections := m.treeView.GetSelectedResources()
+	if len(selections) == 0 {
+		return treeview.ResourceSelection{}, func() tea.Msg {
+			return model.StatusChangeMsg{Status: "No resource selected for action"}
+		}
+	}
+	if len(selections) > 1 {
+		return treeview.ResourceSelection{}, func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Resource actions only work on a single resource"}
+		}
+	}
+	return selections[0], nil
+}
+
+// resourceActionTarget identifies the selected resource and its app.
+func (m *Model) resourceActionTarget(sel treeview.ResourceSelection) model.ResourceActionTarget {
+	return model.ResourceActionTarget{
+		AppName:      sel.AppName,
+		AppNamespace: m.resourceActionAppNamespace(sel.AppName),
+		Group:        sel.Group,
+		Version:      sel.Version,
+		Kind:         sel.Kind,
+		Namespace:    sel.Namespace,
+		Name:         sel.Name,
+	}
+}
+
+// resourceActionAppNamespace resolves AppNamespace using the tree-scoped app
+// first — Argo CD apps are not unique by name across ArgoCD namespaces, so a
+// first-name-match in m.state.Apps can pick the wrong app.
+func (m *Model) resourceActionAppNamespace(appName string) *string {
+	if treeApp := m.state.UI.TreeApp; treeApp != nil && treeApp.Name == appName && treeApp.AppNamespace != nil {
+		return treeApp.AppNamespace
+	}
+	for i := range m.state.Apps {
+		if m.state.Apps[i].Name == appName {
+			return m.state.Apps[i].AppNamespace
+		}
+	}
+	return nil
+}
+
 // handleResourceActionKeys handles input when the resource action modal is open.
 func (m *Model) handleResourceActionKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	st := m.state.Modals.ResourceAction
@@ -1608,102 +1642,124 @@ func (m *Model) handleResourceActionKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.state.Mode = model.ModeNormal
 		return m, nil
 	}
-
-	if st.Loading || st.Executing {
-		switch msg.String() {
-		case "q", "esc", "ctrl+c":
-			m.state.Mode = model.ModeNormal
-			m.state.Modals.ResourceAction = nil
-			return m, nil
-		}
-		return m, nil
-	}
-
-	if len(st.Actions) == 0 {
-		switch msg.String() {
-		case "enter", "esc", "q", "ctrl+c":
-			m.state.Mode = model.ModeNormal
-			m.state.Modals.ResourceAction = nil
-		}
-		return m, nil
-	}
-
 	key := msg.String()
+	if st.Loading || st.Executing {
+		m.closeResourceActionOn(key, "q", "esc", "ctrl+c")
+		return m, nil
+	}
+	if len(st.Actions) == 0 {
+		m.closeResourceActionOn(key, "enter", "esc", "q", "ctrl+c")
+		return m, nil
+	}
 
 	// 'q' closes the modal whenever no action starts with 'q' (the common case
 	// for argo-rollouts and built-in actions). If a custom action does start
 	// with 'q', it stays reachable via type-ahead at the cost of q-close —
 	// that's a deliberate trade-off in favor of muscle memory.
 	if key == "q" && !anyActionStartsWith(st.Actions, 'q') {
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceAction = nil
+		m.closeResourceActionModal()
 		return m, nil
 	}
+	if handled, cmd := m.handleResourceActionControlKey(st, key); handled {
+		return m, cmd
+	}
+	return m, m.typeAheadResourceAction(st, key)
+}
 
+// closeResourceActionOn closes the modal when key is one of keys.
+func (m *Model) closeResourceActionOn(key string, keys ...string) {
+	for _, k := range keys {
+		if k == key {
+			m.closeResourceActionModal()
+			return
+		}
+	}
+}
+
+func (m *Model) closeResourceActionModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.ResourceAction = nil
+}
+
+// handleResourceActionControlKey handles the keys that do not type into the
+// filter; handled is false for every other key.
+func (m *Model) handleResourceActionControlKey(st *model.ResourceActionState, key string) (handled bool, cmd tea.Cmd) {
 	switch key {
 	case "ctrl+c":
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceAction = nil
-		return m, nil
+		m.closeResourceActionModal()
 	case "esc":
-		// Two-stage Esc so a fresh buffer can be cleared without losing the
-		// modal: first Esc clears any in-flight type-ahead, second Esc closes.
-		if st.Filter != "" {
-			st.Filter = ""
-			st.FilterSeq++
-			return m, nil
-		}
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceAction = nil
-		return m, nil
+		m.escapeResourceActionModal(st)
 	case "left", "up":
 		st.Filter = ""
 		if st.SelectedIdx > 0 {
 			st.SelectedIdx--
 		}
-		return m, nil
 	case "right", "down":
 		st.Filter = ""
 		if st.SelectedIdx < len(st.Actions)-1 {
 			st.SelectedIdx++
 		}
-		return m, nil
 	case "enter":
-		action := st.Actions[st.SelectedIdx]
-		st.Executing = true
-		st.Error = ""
-		return m, m.executeResourceAction(st.Target, action)
+		return true, m.runSelectedResourceAction(st)
 	case "backspace":
 		// Full reset of the type-ahead buffer (Explorer-style).
 		st.Filter = ""
-		return m, nil
+	default:
+		return false, nil
 	}
+	return true, nil
+}
 
-	// Type-ahead: any printable single rune extends the buffer and jumps to
-	// the first action whose name matches as a case-insensitive prefix. If
-	// nothing matches the keypress is dropped silently.
-	if len(key) == 1 {
-		r := rune(key[0])
-		if isResourceActionFilterRune(r) {
-			candidate := st.Filter + strings.ToLower(string(r))
-			if matchIdx := firstResourceActionMatch(st.Actions, candidate); matchIdx >= 0 {
-				st.Filter = candidate
-				st.SelectedIdx = matchIdx
-				st.FilterSeq++
-				seq := st.FilterSeq
-				target := st.Target
-				epoch := m.switchEpoch
-				return m, tea.Tick(800*time.Millisecond, func(time.Time) tea.Msg {
-					return model.ResourceActionFilterDecayMsg{
-						Target:      target,
-						SwitchEpoch: epoch,
-						Seq:         seq,
-					}
-				})
-			}
-		}
+// escapeResourceActionModal is a two-stage Esc so a fresh buffer can be
+// cleared without losing the modal: first Esc clears any in-flight
+// type-ahead, second Esc closes.
+func (m *Model) escapeResourceActionModal(st *model.ResourceActionState) {
+	if st.Filter != "" {
+		st.Filter = ""
+		st.FilterSeq++
+		return
 	}
-	return m, nil
+	m.closeResourceActionModal()
+}
+
+func (m *Model) runSelectedResourceAction(st *model.ResourceActionState) tea.Cmd {
+	action := st.Actions[st.SelectedIdx]
+	st.Executing = true
+	st.Error = ""
+	return m.executeResourceAction(st.Target, action)
+}
+
+// typeAheadResourceAction: any printable single rune extends the buffer and
+// jumps to the first action whose name matches as a case-insensitive prefix.
+// If nothing matches the keypress is dropped silently.
+func (m *Model) typeAheadResourceAction(st *model.ResourceActionState, key string) tea.Cmd {
+	if len(key) != 1 || !isResourceActionFilterRune(rune(key[0])) {
+		return nil
+	}
+	candidate := st.Filter + strings.ToLower(string(rune(key[0])))
+	matchIdx := firstResourceActionMatch(st.Actions, candidate)
+	if matchIdx < 0 {
+		return nil
+	}
+	st.Filter = candidate
+	st.SelectedIdx = matchIdx
+	st.FilterSeq++
+	return m.resourceActionFilterDecay(st)
+}
+
+// resourceActionFilterDecay clears the type-ahead buffer after a short idle
+// period. The tick carries the target, epoch and sequence of this key press.
+func (m *Model) resourceActionFilterDecay(st *model.ResourceActionState) tea.Cmd {
+	seq := st.FilterSeq
+	target := st.Target
+	epoch := m.switchEpoch
+	return tea.Tick(800*time.Millisecond, func(time.Time) tea.Msg {
+		return model.ResourceActionFilterDecayMsg{
+			Target:      target,
+			SwitchEpoch: epoch,
+			Seq:         seq,
+		}
+	})
 }
 
 func isResourceActionFilterRune(r rune) bool {
