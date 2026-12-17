@@ -611,3 +611,47 @@ func TestChar_S0_APIUnknownRouteFailsAtOnce(t *testing.T) {
 		t.Fatalf("requests:\n%s", got)
 	}
 }
+
+// The 2 sample transcripts: one Update arm and one key handler. They stay
+// away from watch events, the apps list, the help modal, the startup
+// warning and the command bar, which open branches change.
+
+func TestChar_S0_Sample_SetSearchQuery(t *testing.T) {
+	m := s0Model()
+	var b strings.Builder
+	for _, q := range []string{"web", "web", "team-b", ""} {
+		b.WriteString(charStep(t, m, model.SetSearchQueryMsg{Query: q}))
+	}
+	compareWithGolden(t, "char_s0_set_search_query", b.String())
+}
+
+// s0RollbackLoaded is the history of the first-listed "web" app (team-a).
+func s0RollbackLoaded(epoch int) model.RollbackHistoryLoadedMsg {
+	at := func(day int) *time.Time {
+		d := time.Date(2026, 12, day, 10, 0, 0, 0, time.UTC)
+		return &d
+	}
+	return model.RollbackHistoryLoadedMsg{
+		AppName: "web", AppNamespace: charStr("team-a"), CurrentRevision: "ccc333", SwitchEpoch: epoch,
+		Rows: []model.RollbackRow{
+			{ID: 3, Revision: "ccc333", DeployedAt: at(3)},
+			{ID: 2, Revision: "bbb222", DeployedAt: at(2), InitiatedBy: "alice"},
+			{ID: 1, Revision: "aaa111", DeployedAt: at(1), Automated: true},
+		},
+	}
+}
+
+func TestChar_S0_Sample_RollbackKeys(t *testing.T) {
+	m := s0Model()
+	m.switchEpoch = 3
+	m.state.Mode = model.ModeRollback
+	m.state.Modals.RollbackAppName = charStr("web")
+	var b strings.Builder
+	b.WriteString(charStep(t, m, s0RollbackLoaded(2)))
+	b.WriteString(charStep(t, m, s0RollbackLoaded(3)))
+	for _, key := range []string{"u", "u", "i", "i", "i", "p", "enter", "p", "w", "left", "right",
+		"enter", "R", "h", "q", "q"} {
+		b.WriteString(charKeyStep(t, m, key))
+	}
+	compareWithGolden(t, "char_s0_rollback_keys", b.String())
+}

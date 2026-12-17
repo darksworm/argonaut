@@ -1,0 +1,18 @@
+== msg model.SetSearchQueryMsg
+  msg.Query = "web"
+state:
+  ~ state.UI.SearchQuery: "" -> "web"
+cmd: nil
+== msg model.SetSearchQueryMsg
+  msg.Query = "web"
+state: unchanged
+cmd: nil
+== msg model.SetSearchQueryMsg
+  msg.Query = "team-b"
+state:
+  ~ state.UI.SearchQuery: "web" -> "team-b"
+cmd: nil
+== msg model.SetSearchQueryMsg
+state:
+  ~ state.UI.SearchQuery: "team-b" -> ""
+cmd: nil
