@@ -1,0 +1,66 @@
+== nothing set
+request: (none)
+error: "application name is required"
+  chain: 
+== no app name, no kind
+request: (none)
+error: "application name is required"
+  chain: 
+== no kind
+request: (none)
+error: "resource kind and name are required"
+  chain: 
+== no resource name
+request: (none)
+error: "resource kind and name are required"
+  chain: 
+== minimal
+request: DELETE /api/v1/applications/guestbook/resource?kind=Pod&resourceName=web-0
+  body: 
+error: <nil>
+== namespace
+request: DELETE /api/v1/applications/guestbook/resource?kind=Pod&namespace=prod&resourceName=web-0
+  body: 
+error: <nil>
+== version
+request: DELETE /api/v1/applications/guestbook/resource?kind=Pod&resourceName=web-0&version=v1
+  body: 
+error: <nil>
+== group
+request: DELETE /api/v1/applications/guestbook/resource?group=apps&kind=Deployment&resourceName=web
+  body: 
+error: <nil>
+== orphan
+request: DELETE /api/v1/applications/guestbook/resource?kind=Pod&orphan=true&resourceName=web-0
+  body: 
+error: <nil>
+== force
+request: DELETE /api/v1/applications/guestbook/resource?force=true&kind=Pod&resourceName=web-0
+  body: 
+error: <nil>
+== guestbook in argocd
+request: DELETE /api/v1/applications/guestbook/resource?appNamespace=argocd&kind=Pod&resourceName=web-0
+  body: 
+error: <nil>
+== guestbook in team-b
+request: DELETE /api/v1/applications/guestbook/resource?appNamespace=team-b&kind=Pod&resourceName=web-0
+  body: 
+error: <nil>
+== empty app namespace pointer
+request: DELETE /api/v1/applications/guestbook/resource?kind=Pod&resourceName=web-0
+  body: 
+error: <nil>
+== every field
+request: DELETE /api/v1/applications/a%2Fb%20c/resource?appNamespace=team+b&force=true&group=apps%2Fx&kind=Deploy+ment&namespace=prod+ns&orphan=true&resourceName=web%26x%3D1&version=v1+beta
+  body: 
+error: <nil>
+== server forbidden
+request: DELETE /api/v1/applications/guestbook/resource?kind=Pod&resourceName=web-0
+  body: 
+error: "failed to delete resource Pod/web-0: [permission:FORBIDDEN] permission denied: applications, delete, default/guestbook: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied: applications, delete, default/guestbook\"}"
+  chain: ArgonautError permission/FORBIDDEN
+== server plain-text failure
+request: DELETE /api/v1/applications/guestbook/resource?kind=Pod&resourceName=web-0
+  body: 
+error: "failed to delete resource Pod/web-0: [api:API_ERROR] API request failed with status 400: plain text failure"
+  chain: ArgonautError api/API_ERROR

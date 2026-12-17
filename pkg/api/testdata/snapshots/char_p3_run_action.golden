@@ -1,0 +1,62 @@
+== nothing set
+request: (none)
+error: "application name is required"
+  chain: 
+== only app name
+request: (none)
+error: "resource name is required"
+  chain: 
+== no resource name
+request: (none)
+error: "resource name is required"
+  chain: 
+== no kind
+request: (none)
+error: "resource kind is required"
+  chain: 
+== no action
+request: (none)
+error: "action is required"
+  chain: 
+== minimal
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"restart","kind":"Rollout","name":"guestbook","resourceName":"web"}
+error: <nil>
+== namespace
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"promote","kind":"Rollout","name":"guestbook","namespace":"prod","resourceName":"web"}
+error: <nil>
+== group
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"abort","group":"argoproj.io","kind":"Rollout","name":"guestbook","resourceName":"web"}
+error: <nil>
+== version
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"pause","kind":"Rollout","name":"guestbook","resourceName":"web","version":"v1alpha1"}
+error: <nil>
+== guestbook in argocd
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"restart","appNamespace":"argocd","kind":"Rollout","name":"guestbook","resourceName":"web"}
+error: <nil>
+== guestbook in team-b
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"restart","appNamespace":"team-b","kind":"Rollout","name":"guestbook","resourceName":"web"}
+error: <nil>
+== empty app namespace pointer
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"restart","kind":"Rollout","name":"guestbook","resourceName":"web"}
+error: <nil>
+== every field
+request: POST /api/v1/applications/a%2Fb%20c%3Fd/resource/actions/v2
+  body: {"action":"resume \u0026 go","appNamespace":"team b","group":"argoproj.io","kind":"Rollout","name":"a/b c?d","namespace":"prod","resourceName":"web\u003c1\u003e","version":"v1alpha1"}
+error: <nil>
+== server forbidden
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"restart","kind":"Rollout","name":"guestbook","resourceName":"web"}
+error: "failed to run action restart on Rollout/web: [permission:FORBIDDEN] permission denied: applications, delete, default/guestbook: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied: applications, delete, default/guestbook\"}"
+  chain: ArgonautError permission/FORBIDDEN
+== server plain-text failure
+request: POST /api/v1/applications/guestbook/resource/actions/v2
+  body: {"action":"restart","kind":"Rollout","name":"guestbook","resourceName":"web"}
+error: "failed to run action restart on Rollout/web: [api:API_ERROR] API request failed with status 400: plain text failure"
+  chain: ArgonautError api/API_ERROR
