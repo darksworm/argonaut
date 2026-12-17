@@ -1,7 +1,7 @@
 package main
 
-// The characterization harness of the refactor (PLAN.md §8.3 in the plan
-// folder). Later slices use these names and do not redefine them: charDump,
+// The characterization harness: tests that pin what Update and the key
+// handlers do share these names and do not redefine them: charDump,
 // charVolatile, charStep, charKeyStep, charCmd, charKey, charAPI, charApps.
 
 import (
@@ -213,12 +213,17 @@ func (w *charWalker) walkMap(path string, v reflect.Value) {
 	}
 }
 
-// charMapKey prints a map key; struct keys print their fields in order.
+// charMapKey prints a map key; a struct key prints its fields in order,
+// as {name: "web", namespace: "team-a"}.
 func charMapKey(k reflect.Value) string {
 	if s, ok := charScalar(k); ok {
 		return s
 	}
 	lines := strings.Split(strings.TrimSpace(charDumpValue("", k.Interface())), "\n")
+	for i, line := range lines {
+		path, value := charSplitLine(line)
+		lines[i] = path + ": " + value
+	}
 	return "{" + strings.Join(lines, ", ") + "}"
 }
 
@@ -295,7 +300,7 @@ func charExternal(v reflect.Value) string {
 	case time.Duration:
 		return x.String()
 	case textinput.Model:
-		return fmt.Sprintf("textinput.Model value=%q", x.Value())
+		return fmt.Sprintf("textinput.Model value=%q focused=%t pos=%d", x.Value(), x.Focused(), x.Position())
 	case *atomic.Bool:
 		return charAtomicBool(x)
 	case error:
@@ -437,23 +442,79 @@ func charParent(path string) string {
 // segment is a field name or a bracketed index or map key, quotes included.
 func charSegmentEnds(path string) []int {
 	var ends []int
-	inKey, inQuote := false, false
+	s := &charPathScanner{}
 	for i := 0; i < len(path); i++ {
-		c := path[i]
-		switch {
-		case inQuote:
-			inQuote = c != '"' || path[i-1] == '\\'
-		case c == '"':
-			inQuote = true
-		case c == '[' && !inKey:
-			ends, inKey = charAppendEnd(ends, i), true
-		case c == ']' && inKey:
-			ends, inKey = append(ends, i+1), false
-		case c == '.' && !inKey:
+		switch s.step(path[i]) {
+		case charKeyOpens, charFieldDot:
 			ends = charAppendEnd(ends, i)
+		case charKeyCloses:
+			ends = append(ends, i+1)
 		}
 	}
 	return charAppendEnd(ends, len(path))
+}
+
+// charSplitLine cuts a dump line into path and value at the " = " that
+// ends the path; a map key inside the path may hold " = " itself.
+func charSplitLine(line string) (string, string) {
+	s := &charPathScanner{}
+	for i := 0; i < len(line); i++ {
+		if s.depth == 0 && !s.inQuote && strings.HasPrefix(line[i:], " = ") {
+			return line[:i], line[i+3:]
+		}
+		s.step(line[i])
+	}
+	return line, ""
+}
+
+const (
+	charNoEvent = iota
+	charKeyOpens
+	charKeyCloses
+	charFieldDot
+)
+
+// charPathScanner reads a path one byte at a time and tracks brackets and
+// quoted map keys, escapes included.
+type charPathScanner struct {
+	depth   int
+	inQuote bool
+	escaped bool
+}
+
+func (s *charPathScanner) step(c byte) int {
+	switch {
+	case s.escaped:
+		s.escaped = false
+	case s.inQuote:
+		s.escaped = c == '\\'
+		s.inQuote = c != '"'
+	case c == '"':
+		s.inQuote = true
+	case c == '[':
+		return s.open()
+	case c == ']':
+		return s.close()
+	case c == '.' && s.depth == 0:
+		return charFieldDot
+	}
+	return charNoEvent
+}
+
+func (s *charPathScanner) open() int {
+	s.depth++
+	if s.depth == 1 {
+		return charKeyOpens
+	}
+	return charNoEvent
+}
+
+func (s *charPathScanner) close() int {
+	s.depth--
+	if s.depth == 0 {
+		return charKeyCloses
+	}
+	return charNoEvent
 }
 
 // charAppendEnd adds end unless it closes an empty segment.
@@ -473,7 +534,7 @@ var charZeroValues = map[string]bool{
 func charNonZero(dump string) string {
 	var out []string
 	for _, line := range strings.Split(strings.TrimSuffix(dump, "\n"), "\n") {
-		if _, v, _ := strings.Cut(line, " = "); !charZeroValues[v] {
+		if _, v := charSplitLine(line); !charZeroValues[v] {
 			out = append(out, line)
 		}
 	}
@@ -487,7 +548,7 @@ func charParseDump(dump string) (map[string]string, []string) {
 	values := map[string]string{}
 	var order []string
 	for _, line := range strings.Split(strings.TrimSuffix(dump, "\n"), "\n") {
-		path, value, _ := strings.Cut(line, " = ")
+		path, value := charSplitLine(line)
 		values[path] = value
 		order = append(order, path)
 	}

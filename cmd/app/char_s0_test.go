@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -80,7 +81,7 @@ var s0Mutations = []s0Mutation{
 	{"state.Apps[3].Health", func(m *Model) { m.state.Apps[3].Health = "Healthy" }},
 	{"state.Apps.len", func(m *Model) { m.state.Apps = m.state.Apps[:3] }},
 	{"state.Selections.ScopeClusters[\"prod\"]", func(m *Model) { m.state.Selections.ScopeClusters["prod"] = true }},
-	{"syncPolicyAppliedSeq[{name = \"web\", namespace = \"team-b\"}]", func(m *Model) {
+	{"syncPolicyAppliedSeq[{name: \"web\", namespace: \"team-b\"}]", func(m *Model) {
 		m.syncPolicyAppliedSeq = map[syncPolicyAppKey]int{{name: "web", namespace: "team-b"}: 3}
 	}},
 	{"switchEpoch", func(m *Model) { m.switchEpoch++ }},
@@ -165,7 +166,7 @@ func TestChar_S0_DumpPrintsDependencyTypesByName(t *testing.T) {
 		"spinner = spinner.Model\n",
 		"appsTable = table.Model\n",
 		"updateService.httpClient = set *http.Client\n",
-		"inputComponents.commandInput = textinput.Model value=\"sync web\"\n",
+		"inputComponents.commandInput = textinput.Model value=\"sync web\" focused=false pos=8\n",
 		"now = set\n",
 		"program = nil\n",
 		"err = error(*errors.errorString) \"boom\"\n",
@@ -612,9 +613,75 @@ func TestChar_S0_APIUnknownRouteFailsAtOnce(t *testing.T) {
 	}
 }
 
-// The 2 sample transcripts: one Update arm and one key handler. They stay
-// away from watch events, the apps list, the help modal, the startup
-// warning and the command bar, which open branches change.
+func TestChar_S0_DiffNamesEachEntryOfAStructKeyedMap(t *testing.T) {
+	m := s0Model()
+	keys := []syncPolicyAppKey{{name: "web", namespace: "team-a"}, {name: "web", namespace: "team-b"}, {name: "api", namespace: "argocd"}}
+	m.syncPolicyAppliedSeq = map[syncPolicyAppKey]int{keys[0]: 1, keys[1]: 1, keys[2]: 1}
+	for i, k := range keys {
+		before := charDump(m)
+		m.syncPolicyAppliedSeq[k] = 10 + i
+		want := fmt.Sprintf("~ syncPolicyAppliedSeq[{name: %q, namespace: %q}]: 1 -> %d", k.name, k.namespace, 10+i)
+		if got := charDiff(before, charDump(m)); got != want {
+			t.Errorf("entry %v: got %q, want %q", k, got, want)
+		}
+	}
+}
+
+func TestChar_S0_DiffReadsKeysThatHoldTheSeparator(t *testing.T) {
+	m := s0Model()
+	m.state.Selections.SelectedApps = map[string]bool{"a = b": true, "a = c": true, "q\"] = x": true}
+	before := charDump(m)
+	m.state.Selections.SelectedApps["a = b"] = false
+	m.state.Selections.SelectedApps["q\"] = x"] = false
+	want := "~ state.Selections.SelectedApps[\"a = b\"]: true -> false\n" +
+		"~ state.Selections.SelectedApps[\"q\\\"] = x\"]: true -> false"
+	if got := charDiff(before, charDump(m)); got != want {
+		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestChar_S0_MaskedFieldShowsItsReset(t *testing.T) {
+	m := s0Model()
+	m.state.Navigation.LastGPressed = time.Now().UnixMilli()
+	before := charDump(m)
+	m.state.Navigation.LastGPressed = 0
+	if got := charDiff(before, charDump(m)); got != "~ state.Navigation.LastGPressed: <set> -> <zero>" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestChar_S0_StepNamesAKeySentThroughUpdate(t *testing.T) {
+	m := s0Model()
+	m.state.Mode = model.ModeRollback
+	got := charStep(t, m, charKey("R"))
+	if !strings.HasPrefix(got, "== key \"R\"\n") {
+		t.Fatalf("got:\n%s", got)
+	}
+}
+
+type s0Inner struct{ N int }
+
+func TestChar_S0_DumpNamesTheTypeOfAStructInAnInterface(t *testing.T) {
+	got := charDumpValue("msg", model.StructuredErrorMsg{Context: map[string]interface{}{"x": s0Inner{N: 2}}})
+	if !strings.Contains(got, "msg.Context[\"x\"] = (main.s0Inner)\nmsg.Context[\"x\"].N = 2\n") {
+		t.Fatalf("dump:\n%s", got)
+	}
+}
+
+func TestChar_S0_DumpShowsTextInputFocusAndCursor(t *testing.T) {
+	m := s0Model()
+	before := charDump(m)
+	m.inputComponents.searchInput.SetValue("web")
+	m.inputComponents.searchInput.Focus()
+	m.inputComponents.searchInput.SetCursor(1)
+	want := "~ inputComponents.searchInput: textinput.Model value=\"\" focused=false pos=0 -> textinput.Model value=\"web\" focused=true pos=1"
+	if got := charDiff(before, charDump(m)); got != want {
+		t.Fatalf("got %q", got)
+	}
+}
+
+// The 2 sample transcripts: one Update arm and one key handler. They avoid
+// screens and events that other branches were changing when they were written.
 
 func TestChar_S0_Sample_SetSearchQuery(t *testing.T) {
 	m := s0Model()
