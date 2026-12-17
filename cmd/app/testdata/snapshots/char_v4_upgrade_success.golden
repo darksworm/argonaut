@@ -1,0 +1,28 @@
+=== plain @ 80x24
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                   🎉 Upgrade Complete!                   │|
+|│                                                          │|
+|│      ✓ Successfully upgraded to the latest version       │|
+|│                                                          │|
+|│                        Next step:                        │|
+|│         Restart argonaut to use the new version          │|
+|│                                                          │|
+|│                Press Enter or Esc to exit                │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                   \x1b[1;92m🎉 Upgrade Complete!\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m      \x1b[1;92m✓\x1b[m \x1b[97mSuccessfully upgraded to the latest version\x1b[m       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                        \x1b[1;93mNext step:\x1b[m                        \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m         \x1b[97mRestart argonaut to use the new version\x1b[m          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                \x1b[1;96mPress Enter or Esc to exit\x1b[m                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────────────────────╯\x1b[m"
+=== with_update_info @ 80x24
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                   🎉 Upgrade Complete!                   │|
+|│                                                          │|
+|│      ✓ Successfully upgraded to the latest version       │|
+|│                                                          │|
+|│                        Next step:                        │|
+|│         Restart argonaut to use the new version          │|
+|│                                                          │|
+|│                Press Enter or Esc to exit                │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                   \x1b[1;92m🎉 Upgrade Complete!\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m      \x1b[1;92m✓\x1b[m \x1b[97mSuccessfully upgraded to the latest version\x1b[m       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                        \x1b[1;93mNext step:\x1b[m                        \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m         \x1b[97mRestart argonaut to use the new version\x1b[m          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                \x1b[1;96mPress Enter or Esc to exit\x1b[m                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────────────────────╯\x1b[m"
