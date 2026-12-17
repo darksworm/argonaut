@@ -1,0 +1,88 @@
+### set apps
+== msg model.SetAppsMsg
+  msg.Apps.len = 2
+  msg.Apps[0].Name = "api"
+  msg.Apps[0].Sync = "OutOfSync"
+  msg.Apps[0].Health = "Degraded"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"api"
+  msg.Apps[0].AppNamespace = &"argocd"
+  msg.Apps[1].Name = "worker"
+  msg.Apps[1].Sync = "Synced"
+  msg.Apps[1].Health = "Progressing"
+  msg.Apps[1].Project = &"batch"
+  msg.Apps[1].ClusterID = &"prod"
+  msg.Apps[1].ClusterLabel = &"prod"
+  msg.Apps[1].Namespace = &"jobs"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[1].AutoSyncEnabled = true
+state:
+  ~ state.Apps.len: 4 -> 2
+  ~ state.Apps[0].Name: "web" -> "api"
+  ~ state.Apps[0].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[0].Health: "Healthy" -> "Degraded"
+  ~ state.Apps[0].Namespace: &"web" -> &"api"
+  ~ state.Apps[0].AppNamespace: &"team-a" -> &"argocd"
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  - state.Apps[2].Name = "worker"
+  - state.Apps[2].Sync = "Synced"
+  - state.Apps[2].Health = "Progressing"
+  - state.Apps[2].Project = &"batch"
+  - state.Apps[2].ClusterID = &"prod"
+  - state.Apps[2].ClusterLabel = &"prod"
+  - state.Apps[2].Namespace = &"jobs"
+  - state.Apps[2].AppNamespace = &"argocd"
+  - state.Apps[2].AutoSyncEnabled = true
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Namespaces.len: 3 -> 2
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.ByCluster["in-cluster"].len: 2 -> 1
+  - state.Index.ByCluster["in-cluster"][1] = 1
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  ~ state.Index.ByCluster["prod"][0]: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace.len: 3 -> 2
+  ~ state.Index.ByNamespace["api"][0]: 1 -> 0
+  ~ state.Index.ByNamespace["jobs"][0]: 2 -> 1
+  - state.Index.ByNamespace["web"].len = 2
+  - state.Index.ByNamespace["web"][0] = 0
+  - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject["batch"][0]: 2 -> 1
+  ~ state.Index.ByProject["shop"].len: 3 -> 1
+  - state.Index.ByProject["shop"][1] = 1
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex.len: 3 -> 2
+  ~ state.Index.NameToIndex["api"]: 1 -> 0
+  - state.Index.NameToIndex["web"] = 3
+  ~ state.Index.NameToIndex["worker"]: 2 -> 1
+  ~ state.Index.Total: 4 -> 2
+cmd: nil
+
+### set server: stops the old watch, starts a new one, fetches the version
+== msg model.SetServerMsg
+  msg.Server = &model.Server
+  msg.Server.BaseURL = "http://127.0.0.1:1"
+state:
+  ~ state.Server: nil -> &model.Server
+  ~ state.APIVersion: "v2.12.0" -> ""
+  ~ appWatchCleanup: set -> nil
+  ~ watchStartSequence: 0 -> 1
+  + state.Server.BaseURL = "http://127.0.0.1:1"
+cmd: batch of 2 commands, not run
+old watch cleanup calls: 1
