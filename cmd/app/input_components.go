@@ -581,21 +581,7 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 		// Execute simple navigation commands (clusters/namespaces/projects/apps) with aliases
 		// but first, if there's an autocomplete suggestion that extends the input,
 		// accept it implicitly so Enter completes rather than errors.
-		typed := strings.TrimSpace(m.inputComponents.GetCommandValue())
-		// Build query with ':' prefix
-		q := typed
-		if !strings.HasPrefix(q, ":") {
-			q = ":" + q
-		}
-		sugg := m.autocompleteEngine.GetCommandAutocomplete(q, m.state)
-		raw := typed
-		if len(sugg) > 0 {
-			applied := strings.TrimPrefix(sugg[0], ":")
-			// Only accept if it continues what was typed (prefix match)
-			if strings.HasPrefix(strings.ToLower(applied), strings.ToLower(typed)) {
-				raw = applied
-			}
-		}
+		raw := m.commandToRun(strings.TrimSpace(m.inputComponents.GetCommandValue()))
 		if raw == "" {
 			return m, nil
 		}
@@ -1195,6 +1181,30 @@ func (m *Model) handleEnhancedEnterSearchMode() (tea.Model, tea.Cmd) {
 	m.inputComponents.ClearSearchInput()
 	m.inputComponents.FocusSearchInput()
 	return m, nil
+}
+
+// commandToRun returns the command Enter runs for the typed input. It takes
+// the first autocomplete suggestion when that continues the input, so Enter
+// finishes a partly typed word. It never adds an argument to a command that
+// is already valid: ":events off" must not run as ":events off always".
+func (m *Model) commandToRun(typed string) string {
+	query := typed
+	if !strings.HasPrefix(query, ":") {
+		query = ":" + query
+	}
+	sugg := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
+	if len(sugg) == 0 {
+		return typed
+	}
+	applied := strings.TrimPrefix(sugg[0], ":")
+	if !strings.HasPrefix(strings.ToLower(applied), strings.ToLower(typed)) {
+		return typed
+	}
+	addsArgument := typed != "" && len(strings.Fields(applied)) > len(strings.Fields(typed))
+	if addsArgument && m.validateCommand(typed) {
+		return typed
+	}
+	return applied
 }
 
 // handleEnhancedEnterCommandMode switches to command mode and activates textinput
