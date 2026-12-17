@@ -863,34 +863,6 @@ func (m *Model) renderDiffView() string {
 	return mainContainerStyle.Width(totalWidth).Render(viewContent)
 }
 
-// renderHelpSection - helper for HelpModal (matches Help.tsx HelpSection)
-func (m *Model) renderHelpSection(title, content string, isWide bool) string {
-	titleStyled := lipgloss.NewStyle().Foreground(syncedColor).Bold(true).Render(title)
-	if isWide {
-		// Two-column layout: 12-char title column + 1 space gap
-		const col = 12
-		// Pad the title visually to width 'col'
-		padRightVisual := func(s string, w int) string {
-			diff := w - lipgloss.Width(s)
-			if diff > 0 {
-				return s + strings.Repeat(" ", diff)
-			}
-			return s
-		}
-		lines := strings.Split(content, "\n")
-		// Indent wrapped lines by title width + 1 space gap
-		indent := strings.Repeat(" ", col+1)
-		for i := 1; i < len(lines); i++ {
-			lines[i] = indent + lines[i]
-		}
-		contentAligned := strings.Join(lines, "\n")
-		titlePadded := padRightVisual(titleStyled, col)
-		return titlePadded + " " + contentAligned
-	}
-	// Narrow layout: title above, content below
-	return titleStyled + "\n" + content
-}
-
 // truncateWithEllipsis truncates text to fit width, adding ellipsis if needed
 func truncateWithEllipsis(text string, maxWidth int) string {
 	if maxWidth <= 0 {
