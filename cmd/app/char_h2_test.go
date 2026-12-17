@@ -257,7 +257,7 @@ func h2Batch(t *testing.T, cmd tea.Cmd) string {
 	if cmd == nil {
 		return "batch: nil\n"
 	}
-	msg := cmd()
+	msg := charRunWithTimeout(t, cmd)
 	batch, ok := msg.(tea.BatchMsg)
 	if !ok {
 		return fmt.Sprintf("batch: not a batch: %T\n", msg)
@@ -447,6 +447,47 @@ func TestChar_H2_HandleEscape(t *testing.T) {
 		b.WriteString(h2WatchLogs(logs) + "\n")
 	}
 	compareWithGolden(t, "char_h2_handle_escape", b.String())
+}
+
+// TestChar_H2_ParentTreeWatchNamespace runs the watch command of the
+// app-of-apps return to web in team-b. The batch in the golden runs only the
+// tree load, so this checks that the watch streams the same app: web in
+// team-b, not the web app in team-a.
+func TestChar_H2_ParentTreeWatchNamespace(t *testing.T) {
+	m := h2TreeModel()
+	server, apiLog := h2API(t)
+	m.state.Server = server
+	h2ParentTree("web", charStr("team-b"))(m)
+	_, cmd := m.handleEscape()
+	if cmd == nil {
+		t.Fatal("handleEscape returned no command")
+	}
+	batch, ok := charRunWithTimeout(t, cmd).(tea.BatchMsg)
+	if !ok || len(batch) != 3 {
+		t.Fatalf("want a batch of load, watch and stream reader, got %#v", batch)
+	}
+	if started, ok := charRunWithTimeout(t, batch[1]).(treeWatchStartedMsg); ok && started.cleanup != nil {
+		defer started.cleanup()
+	}
+	r := h2AwaitRequest(t, apiLog, "/api/v1/stream/applications/web/resource-tree")
+	if r.Query != "appNamespace=team-b" {
+		t.Errorf("the watch streamed %s?%s, want appNamespace=team-b", r.Path, r.Query)
+	}
+}
+
+// h2AwaitRequest waits up to the harness timeout for a request to path,
+// which a goroutine of the code under test sends.
+func h2AwaitRequest(t *testing.T, apiLog *charAPILog, path string) charAPIRequest {
+	t.Helper()
+	for deadline := time.Now().Add(charCmdTimeout); time.Now().Before(deadline); time.Sleep(5 * time.Millisecond) {
+		for _, r := range apiLog.Requests() {
+			if r.Path == path {
+				return r
+			}
+		}
+	}
+	t.Fatalf("no request to %s within %s; requests:\n%s", path, charCmdTimeout, apiLog)
+	return charAPIRequest{}
 }
 
 // h2WatchLogs returns the watch-scope log lines since the last call.
@@ -680,4 +721,132 @@ func TestChar_H2_ZZAndZQ(t *testing.T) {
 		t.Errorf("Q changed LastZPressed to %d", m.state.Navigation.LastZPressed)
 	}
 	compareWithGolden(t, "char_h2_zz_zq", b.String())
+}
+
+// h2Quits reports whether cmd ends in a quit.
+func h2Quits(t *testing.T, cmd tea.Cmd) bool {
+	t.Helper()
+	if cmd == nil {
+		return false
+	}
+	_, ok := charRunWithTimeout(t, cmd).(model.QuitMsg)
+	return ok
+}
+
+// h2Window is a key-press window: the esc debounce or a quit chord.
+type h2Window struct {
+	name string
+	ms   int64
+}
+
+// inside runs probe on a key stored ms-1 before now. The handler reads the
+// clock after the store, so the press is inside the window only when it
+// ends before the window is over: then the check that probe returns runs.
+// Otherwise the probe is retried.
+func (w h2Window) inside(t *testing.T, probe func(stored int64) func()) {
+	t.Helper()
+	for i := 0; i < 100; i++ {
+		stored := time.Now().UnixMilli() - (w.ms - 1)
+		check := probe(stored)
+		if time.Now().UnixMilli()-stored < w.ms {
+			check()
+			return
+		}
+	}
+	t.Fatalf("%s: no key press ended inside the %d ms window in 100 tries", w.name, w.ms)
+}
+
+// TestChar_H2_TimingWindows checks both sides of the esc debounce (100 ms)
+// and of the ZZ and ZQ quit chords (500 ms) with the real clock. A key stored
+// exactly one window before the press has always left the window, because
+// the handler reads the clock after the test does. A key stored one
+// millisecond less is checked only when the press provably ended inside it.
+func TestChar_H2_TimingWindows(t *testing.T) {
+	t.Run("esc", h2CheckEscWindow)
+	t.Run("ZZ", h2CheckZZWindow)
+	t.Run("ZQ", h2CheckZQWindow)
+}
+
+func h2EscModel(last int64) *Model {
+	m := h2Model()
+	m.state.Mode = model.ModeDiff
+	m.state.Diff = &model.DiffState{Title: "web", Content: []string{"a"}}
+	m.state.Navigation.LastEscPressed = last
+	return m
+}
+
+func h2ZModel(last int64) *Model {
+	m := h2AppsModel()
+	m.state.Navigation.LastZPressed = last
+	return m
+}
+
+func h2CheckEscWindow(t *testing.T) {
+	h2Window{"esc 99 ms after esc", 100}.inside(t, func(stored int64) func() {
+		next, _ := h2EscModel(stored).handleKeyMsg(charKey("esc"))
+		return func() {
+			m := next.(*Model)
+			if m.state.Mode != model.ModeDiff {
+				t.Errorf("esc 99 ms after esc was not dropped: mode %v", m.state.Mode)
+			}
+			if got := m.state.Navigation.LastEscPressed; got != stored {
+				t.Errorf("a dropped esc changed LastEscPressed from %d to %d", stored, got)
+			}
+		}
+	})
+	from := time.Now().UnixMilli()
+	next, _ := h2EscModel(from - 100).handleKeyMsg(charKey("esc"))
+	to := time.Now().UnixMilli()
+	m := next.(*Model)
+	if m.state.Mode == model.ModeDiff {
+		t.Errorf("esc 100 ms after esc was dropped")
+	}
+	if got := m.state.Navigation.LastEscPressed; got < from || got > to {
+		t.Errorf("esc 100 ms after esc: LastEscPressed = %d, want the time of the key press in [%d, %d]", got, from, to)
+	}
+}
+
+func h2CheckZZWindow(t *testing.T) {
+	h2Window{"Z 499 ms after Z", 500}.inside(t, func(stored int64) func() {
+		next, cmd := h2ZModel(stored).handleKeyMsg(charKey("Z"))
+		return func() {
+			if !h2Quits(t, cmd) {
+				t.Errorf("Z 499 ms after Z did not quit")
+			}
+			if got := next.(*Model).state.Navigation.LastZPressed; got != stored {
+				t.Errorf("ZZ changed LastZPressed from %d to %d", stored, got)
+			}
+		}
+	})
+	from := time.Now().UnixMilli()
+	next, cmd := h2ZModel(from - 500).handleKeyMsg(charKey("Z"))
+	to := time.Now().UnixMilli()
+	if h2Quits(t, cmd) {
+		t.Errorf("Z 500 ms after Z quit")
+	}
+	if got := next.(*Model).state.Navigation.LastZPressed; got < from || got > to {
+		t.Errorf("Z 500 ms after Z: LastZPressed = %d, want the time of the key press in [%d, %d]", got, from, to)
+	}
+}
+
+func h2CheckZQWindow(t *testing.T) {
+	h2Window{"Q 499 ms after Z", 500}.inside(t, func(stored int64) func() {
+		next, cmd := h2ZModel(stored).handleKeyMsg(charKey("Q"))
+		return func() {
+			if !h2Quits(t, cmd) {
+				t.Errorf("Q 499 ms after Z did not quit")
+			}
+			if got := next.(*Model).state.Navigation.LastZPressed; got != 0 {
+				t.Errorf("ZQ left LastZPressed at %d, want 0", got)
+			}
+		}
+	})
+	stored := time.Now().UnixMilli() - 500
+	next, cmd := h2ZModel(stored).handleKeyMsg(charKey("Q"))
+	if h2Quits(t, cmd) {
+		t.Errorf("Q 500 ms after Z quit")
+	}
+	if got := next.(*Model).state.Navigation.LastZPressed; got != stored {
+		t.Errorf("Q 500 ms after Z changed LastZPressed from %d to %d", stored, got)
+	}
 }
