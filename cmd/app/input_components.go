@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"reflect"
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
@@ -547,160 +546,18 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 
 	switch msg.String() {
 	case "paste":
-		// Handle paste event from terminal/OS
-		cblog.With("component", "command").Info("Paste event detected in command mode")
-		cmd := m.inputComponents.UpdateCommandInput(msg)
-		// Sync the command with the input value
-		m.state.UI.Command = m.inputComponents.GetCommandValue()
-		// Clear invalid flag when user pastes (any change resets the warning)
-		m.state.UI.CommandInvalid = false
-		return m, cmd
+		return m.handleCommandPaste(msg)
 	case "ctrl+c", "esc":
-		// Close the input (Ctrl+C does not quit the app); an open rollback
-		// session gets the focus back, like search does for diff
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearCommandInput()
-		if m.state.Rollback != nil {
-			m.state.Mode = model.ModeRollback
-		} else {
-			m.state.Mode = model.ModeNormal
-		}
-		m.state.UI.Command = ""
-		m.state.UI.CommandInvalid = false
-		return m, nil
+		return m.closeCommandInput()
 	case "tab":
-		// Tab completion - accept the first autocomplete suggestion
-		currentInput := m.inputComponents.GetCommandValue()
-		// Build query with ':' prefix for the engine
-		query := currentInput
-		if !strings.HasPrefix(query, ":") {
-			query = ":" + query
-		}
-		suggestions := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
-		if len(suggestions) > 0 {
-			// Apply the suggestion text to the input without the leading ':'
-			applied := strings.TrimPrefix(suggestions[0], ":")
-			m.inputComponents.SetCommandValue(applied)
-			m.state.UI.Command = applied
-			// Move the cursor to the end of the newly-applied text so the
-			// user can continue typing immediately (e.g., ":ns <completed>")
-			m.inputComponents.commandInput.CursorEnd()
-		}
-		return m, nil
+		return m.completeCommandInput()
 	case "enter":
-		// Execute simple navigation commands (clusters/namespaces/projects/apps) with aliases
-		// but first, if there's an autocomplete suggestion that extends the input,
-		// accept it implicitly so Enter completes rather than errors.
-		raw := m.commandToRun(strings.TrimSpace(m.inputComponents.GetCommandValue()))
-		if raw == "" {
-			return m, nil
+		call, stop, ok := m.resolveCommandInput()
+		if !ok {
+			return m, stop
 		}
-
-		// Validate command before proceeding
-		if !m.validateCommand(raw) {
-			// Mark as invalid and stay in command mode
-			m.state.UI.CommandInvalid = true
-			return m, nil
-		}
-
-		parts := strings.Fields(raw)
-		cmd := strings.ToLower(parts[0])
-		arg := ""
-		if len(parts) > 1 {
-			arg = parts[1]
-		}
-		// For commands that accept multiple arguments (like :sort field direction),
-		// join all arguments after the command
-		allArgs := ""
-		if len(parts) > 1 {
-			allArgs = strings.Join(parts[1:], " ")
-		}
-
-		// Pre-validate existence for arg-based commands before blurring input
-		existsIn := func(list []string, name string) bool {
-			for _, it := range list {
-				if strings.EqualFold(it, name) {
-					return true
-				}
-			}
-			return false
-		}
-		canonical := m.autocompleteEngine.ResolveAlias(cmd)
-		if arg != "" {
-			switch canonical {
-			case "cluster":
-				all := m.autocompleteEngine.GetArgumentSuggestions("cluster", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":cluster "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown cluster: " + arg} }
-				}
-			case "namespace":
-				all := m.autocompleteEngine.GetArgumentSuggestions("namespace", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":namespace "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown namespace: " + arg} }
-				}
-			case "project":
-				all := m.autocompleteEngine.GetArgumentSuggestions("project", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":project "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown project: " + arg} }
-				}
-			case "app", "delete":
-				ok := false
-				for _, a := range m.state.Apps {
-					if strings.EqualFold(a.Name, arg) {
-						ok = true
-						break
-					}
-				}
-				if !ok {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
-				}
-			case "syncpolicy":
-				if len(m.syncPolicyCommandMatches(arg)) == 0 {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
-				}
-			}
-		}
-
-		m.inputComponents.BlurInputs()
-		m.state.Mode = model.ModeNormal
-		m.state.UI.Command = ""
-		m.state.UI.CommandInvalid = false
-		m.inputComponents.ClearCommandInput()
-
-		// A command is a jump somewhere else — close any open rollback
-		// session rather than leaving it dangling under the new view
-		m.state.Rollback = nil
-		m.state.Modals.RollbackAppName = nil
-
-		// Clear UI state for all commands. SelectedIdx is relative to the
-		// filtered list, so re-point it at the same item in the unfiltered
-		// one — otherwise selection-based commands target the wrong app.
-		var selectedItem interface{}
-		if items := m.getVisibleItems(); m.state.Navigation.SelectedIdx < len(items) {
-			selectedItem = items[m.state.Navigation.SelectedIdx]
-		}
-		m.state.UI.ActiveFilter = ""
-		m.state.UI.SearchQuery = ""
-		if selectedItem != nil {
-			for i, item := range m.getVisibleItems() {
-				if reflect.DeepEqual(item, selectedItem) {
-					m.state.Navigation.SelectedIdx = i
-					break
-				}
-			}
-		}
+		raw, arg, allArgs, canonical := call.raw, call.arg, call.allArgs, call.name
+		m.closeCommandBarForRun()
 
 		// IMPORTANT: When adding new commands here, also add them to pkg/autocomplete/autocomplete.go
 		// to ensure they appear in autocomplete and validation works correctly.
@@ -951,10 +808,7 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 			m.treeLoading = true
 			return m, tea.Batch(m.startLoadingResourceTree(*selectedApp), m.startWatchingResourceTree(*selectedApp), m.consumeTreeEvent())
 		case "all":
-			m.state.Selections = *model.NewSelectionState()
-			m.state.UI.SearchQuery = ""
-			m.state.UI.ActiveFilter = ""
-			return m, func() tea.Msg { return model.StatusChangeMsg{Status: "All filtering cleared."} }
+			return m.runAllCommand()
 		case "up":
 			return m.handleEscape()
 		case "diff":
@@ -996,152 +850,15 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 			m.state.Diff.Loading = true
 			return m, m.startDiffSession(target, targetNamespace)
 		case "cluster", "clusters", "cls":
-			// Exit deep views and clear lower-level scopes
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewClusters)
-			if arg != "" {
-				// Validate cluster exists
-				all := m.autocompleteEngine.GetArgumentSuggestions("cluster", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":cluster "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown cluster: " + arg} }
-				}
-				m.state.Selections.ScopeClusters = model.StringSetFromSlice([]string{arg})
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-				m = m.safeChangeView(model.ViewNamespaces)
-			} else {
-				m.state.Selections.ScopeClusters = model.NewStringSet()
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
+			return m.runClusterCommand(arg)
 		case "namespace", "namespaces", "ns":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewNamespaces)
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				all := m.autocompleteEngine.GetArgumentSuggestions("namespace", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":namespace "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown namespace: " + arg} }
-				}
-				m.state.Selections.ScopeNamespaces = model.StringSetFromSlice([]string{arg})
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-				m = m.safeChangeView(model.ViewProjects)
-			} else {
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
+			return m.runNamespaceCommand(arg)
 		case "project", "projects", "proj":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewProjects)
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				all := m.autocompleteEngine.GetArgumentSuggestions("project", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":project "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown project: " + arg} }
-				}
-				m.state.Selections.ScopeProjects = model.StringSetFromSlice([]string{arg})
-				m = m.safeChangeView(model.ViewApps)
-			} else {
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
+			return m.runProjectCommand(arg)
 		case "app", "apps":
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewApps)
-			if arg != "" {
-				// Select the app and move cursor to it if found
-				m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{arg})
-				idx := -1
-				for i, a := range m.state.Apps {
-					if a.Name == arg {
-						idx = i
-						break
-					}
-				}
-				if idx >= 0 {
-					m.state.Navigation.SelectedIdx = idx
-				}
-			} else {
-				m.state.Selections.SelectedApps = model.NewStringSet()
-			}
-			return m, nil
+			return m.runAppCommand(arg)
 		case "appset", "appsets", "applicationset", "applicationsets", "as":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				// Validate ApplicationSet exists
-				all := m.autocompleteEngine.GetArgumentSuggestions("appset", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":appset "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown ApplicationSet: " + arg} }
-				}
-				// Filter apps by ApplicationSet
-				m.state.Selections.ScopeApplicationSets = model.StringSetFromSlice([]string{arg})
-				m = m.safeChangeView(model.ViewApps)
-			} else {
-				// Show ApplicationSets list
-				m.state.Selections.ScopeApplicationSets = model.NewStringSet()
-				m = m.safeChangeView(model.ViewApplicationSets)
-			}
-			return m, nil
+			return m.runAppSetCommand(arg)
 		case "help":
 			return m.handleShowHelp()
 		case "theme":
