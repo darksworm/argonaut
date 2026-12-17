@@ -680,6 +680,16 @@ func TestChar_S0_DumpShowsTextInputFocusAndCursor(t *testing.T) {
 	}
 }
 
+type s0KeyedMsg struct{ Seen map[string]int }
+
+func TestChar_S0_MessageHeadReadsKeysThatHoldTheSeparator(t *testing.T) {
+	got := charMsgHead(s0KeyedMsg{Seen: map[string]int{"a = b": 0, "c": 1}})
+	want := "== msg main.s0KeyedMsg\n  msg.Seen.len = 2\n  msg.Seen[\"c\"] = 1\n"
+	if got != want {
+		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
 // The 2 sample transcripts: one Update arm and one key handler. They avoid
 // screens and events that other branches were changing when they were written.
 
