@@ -1,0 +1,61 @@
+== nil info
+err: update info is required
+requests: []
+closes: 0
+logs:
+
+== no download URL
+err: no download URL available
+requests: []
+closes: 0
+logs:
+
+== no checksum
+err: refusing update without SHA-256 checksum metadata
+requests: []
+closes: 0
+logs:
+
+== transport error
+err: failed to download update: Get "https://dl.example/v2.0.0/argonaut-2.0.0.zip": dial refused
+requests: ["GET https://dl.example/v2.0.0/argonaut-2.0.0.zip ua=\"\""]
+closes: 0
+logs:
+INFO Starting binary update component=update from=v1.0.0 to=v2.0.0 url=https://dl.example/v2.0.0/argonaut-2.0.0.zip
+
+== status 404
+err: download failed with status 404
+requests: ["GET https://dl.example/v2.0.0/argonaut-2.0.0.zip ua=\"\""]
+closes: 1
+logs:
+INFO Starting binary update component=update from=v1.0.0 to=v2.0.0 url=https://dl.example/v2.0.0/argonaut-2.0.0.zip
+
+== status 204
+err: download failed with status 204
+requests: ["GET https://dl.example/v2.0.0/argonaut-2.0.0.zip ua=\"\""]
+closes: 1
+logs:
+INFO Starting binary update component=update from=v1.0.0 to=v2.0.0 url=https://dl.example/v2.0.0/argonaut-2.0.0.zip
+
+== body read error
+err: failed to read update payload: connection reset
+requests: ["GET https://dl.example/v2.0.0/argonaut-2.0.0.zip ua=\"\""]
+closes: 1
+logs:
+INFO Starting binary update component=update from=v1.0.0 to=v2.0.0 url=https://dl.example/v2.0.0/argonaut-2.0.0.zip
+
+== checksum mismatch, zip
+err: checksum verification failed: expected 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef, got 239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5
+requests: ["GET https://dl.example/v2.0.0/argonaut-2.0.0.zip ua=\"\""]
+closes: 1
+logs:
+INFO Starting binary update component=update from=v1.0.0 to=v2.0.0 url=https://dl.example/v2.0.0/argonaut-2.0.0.zip
+
+== checksum mismatch, tar.gz
+err: checksum verification failed: expected 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef, got 239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5
+requests: ["GET https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz ua=\"\""]
+closes: 1
+logs:
+INFO Starting binary update component=update from=v1.0.0 to=v2.0.0 url=https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz
+
+TMPDIR after all cases:

@@ -1,0 +1,110 @@
+== files and folders
+err: <nil>
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/locked/ -r-x------
+  outer/dest/pkg/ -rwx------
+  outer/dest/pkg/README.md -rw------- "readme"
+  outer/dest/pkg/bin/ -rwx------
+  outer/dest/pkg/bin/argonaut -r-x------ "bin"
+  outer/dest/top.txt -rw------- "top"
+
+== same file twice is truncated
+err: <nil>
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/f -rw------- "x"
+
+== empty archive
+err: <nil>
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+
+== not gzip
+err: failed to create gzip reader: gzip: invalid header
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+
+== not tar
+err: failed to read tar header: unexpected EOF
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+
+== truncated body
+err: failed to write file <root>/outer/dest/cut.bin: unexpected EOF
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/cut.bin -rw------- "xxxxxxxxxx"
+
+== entry escapes
+err: archive entry escapes destination: "../evil.txt"
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/ok.txt -rw------- "ok"
+
+== entry escapes deep
+err: archive entry escapes destination: "a/../../evil.txt"
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+
+== absolute entry
+err: archive entry uses absolute path: "/abs.txt"
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+
+== dot entry
+err: invalid archive entry: "./"
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+
+== file under a file
+err: failed to create directory: mkdir <root>/outer/dest/a: not a directory
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/a -rw------- "file"
+
+== file over a folder
+err: failed to create file <root>/outer/dest/d: open <root>/outer/dest/d: is a directory
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/d/ -rwx------
+
+== folder over a file
+err: failed to create directory <root>/outer/dest/x: mkdir <root>/outer/dest/x: not a directory
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/x -rw------- "file"
+
+== symlink
+err: unsupported archive entry type for link
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/ok.txt -rw------- "ok"
+
+== hard link
+err: unsupported archive entry type for hard
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+  outer/dest/ok.txt -rw------- "ok"
+
+== unknown type
+err: unsupported tar entry type 'V' for fifo (size=7)
+tree:
+  outer/ -rwx------
+  outer/dest/ -rwx------
+

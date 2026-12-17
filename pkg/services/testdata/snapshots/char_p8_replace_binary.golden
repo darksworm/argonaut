@@ -1,0 +1,92 @@
+== success
+err: <nil>
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "new binary"
+  new/ -rwx------
+logs:
+INFO Binary replacement completed successfully component=update
+
+== current binary missing
+err: insufficient permissions to upgrade: cannot access executable: stat <root>/bin/argonaut: no such file or directory
+
+To fix this:
+• Run with sudo: sudo argonaut :upgrade
+• Or move argonaut to a user-writable location
+• Or upgrade manually from: https://github.com/darksworm/argonaut/releases/latest
+tree:
+  bin/ -rwx------
+  new/ -rwx------
+  new/argonaut -rwx------ "new binary"
+logs:
+
+== current binary read-only
+err: insufficient permissions to upgrade: executable is not writable
+
+To fix this:
+• Run with sudo: sudo argonaut :upgrade
+• Or move argonaut to a user-writable location
+• Or upgrade manually from: https://github.com/darksworm/argonaut/releases/latest
+tree:
+  bin/ -rwx------
+  bin/argonaut -r-x------ "old binary"
+  new/ -rwx------
+  new/argonaut -rwx------ "new binary"
+logs:
+
+== backup path is a folder
+err: failed to create backup: open <root>/bin/argonaut.backup: is a directory
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "old binary"
+  bin/argonaut.backup/ -rwx------
+  new/ -rwx------
+  new/argonaut -rwx------ "new binary"
+logs:
+
+== new binary missing
+err: failed to replace binary: open <root>/new/argonaut: no such file or directory
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "old binary"
+  new/ -rwx------
+logs:
+
+== new binary in a read-only folder (copy fallback)
+err: permission denied replacing binary: remove <root>/new/argonaut: permission denied
+
+Try running with elevated permissions: sudo argonaut :upgrade
+Or upgrade manually from: https://github.com/darksworm/argonaut/releases/latest
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "old binary"
+  new/ -r-x------
+  new/argonaut -rwx------ "new binary"
+logs:
+
+== folder not writable
+err: insufficient permissions to upgrade: directory '<root>/bin' is not writable: open <root>/bin/argonaut-permission-test-<rand>: permission denied
+
+To fix this:
+• Run with sudo: sudo argonaut :upgrade
+• Or move argonaut to a user-writable location
+• Or upgrade manually from: https://github.com/darksworm/argonaut/releases/latest
+tree:
+  bin/ -r-x------
+  bin/argonaut -rwx------ "old binary"
+  new/ -rwx------
+  new/argonaut -rwx------ "new binary"
+logs:
+
+== backup exists read-only
+err: permission denied creating backup: open <root>/bin/argonaut.backup: permission denied
+
+Try running with elevated permissions: sudo argonaut :upgrade
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "old binary"
+  bin/argonaut.backup -r-------- "stale backup"
+  new/ -rwx------
+  new/argonaut -rwx------ "new binary"
+logs:
+

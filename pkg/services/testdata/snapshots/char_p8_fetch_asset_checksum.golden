@@ -1,0 +1,84 @@
+== found
+url: "https://dl.example/v2.0.0/checksums.txt"
+sum: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+err: <nil>
+requests: ["GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 1
+
+== first sha256 asset wins
+url: "https://dl.example/v2.0.0/argonaut_2.0.0_SHA256SUMS"
+sum: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+err: <nil>
+requests: ["GET https://dl.example/v2.0.0/argonaut_2.0.0_SHA256SUMS ua=\"argonaut-update-checker\""]
+closes: 1
+
+== asset not listed
+url: "https://dl.example/v2.0.0/checksums.txt"
+sum: ""
+err: checksum for asset "other.tar.gz" not found
+requests: ["GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 1
+
+== no checksum asset
+url: ""
+sum: ""
+err: no checksum asset found in release
+requests: []
+closes: 0
+
+== bad download URL
+url: ""
+sum: ""
+err: failed to parse download URL: parse "%zz": invalid URL escape "%zz"
+requests: []
+closes: 0
+
+== download URL with no name
+url: ""
+sum: ""
+err: could not infer asset name from download URL
+requests: []
+closes: 0
+
+== download URL with no path
+url: ""
+sum: ""
+err: could not infer asset name from download URL
+requests: []
+closes: 0
+
+== bad checksum URL
+url: "https://dl.example/sha256\x7f"
+sum: ""
+err: failed to create checksum request: parse "https://dl.example/sha256\x7f": net/url: invalid control character in URL
+requests: []
+closes: 0
+
+== transport error
+url: "https://dl.example/v2.0.0/checksums.txt"
+sum: ""
+err: failed to fetch checksum asset: Get "https://dl.example/v2.0.0/checksums.txt": dial refused
+requests: ["GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 0
+
+== status 500
+url: "https://dl.example/v2.0.0/checksums.txt"
+sum: ""
+err: checksum asset download failed with status 500
+requests: ["GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 1
+
+== status 204 with a sums body
+url: "https://dl.example/v2.0.0/checksums.txt"
+sum: ""
+err: checksum asset download failed with status 204
+requests: ["GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 1
+
+== body read error
+url: "https://dl.example/v2.0.0/checksums.txt"
+sum: ""
+err: failed to read checksum asset: connection reset
+requests: ["GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 1
+
