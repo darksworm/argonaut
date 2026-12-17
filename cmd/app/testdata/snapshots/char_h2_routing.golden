@@ -1,0 +1,313 @@
+### mode search, view apps
+== key "x"
+state:
+  ~ state.UI.SearchQuery: "" -> "x"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="x" focused=true pos=1
+cmd: set
+
+### mode search, view apps
+== key "ctrl+c"
+state: unchanged
+cmd: ran
+  msg model.QuitMsg
+    
+
+### mode command, view apps
+== key "x"
+state:
+  ~ state.UI.Command: "" -> "x"
+  ~ inputComponents.commandInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="x" focused=true pos=1
+cmd: set
+
+### mode theme, view apps
+== key "q"
+state:
+  ~ state.Mode: "theme" -> "normal"
+  - themeOptions = nil
+  + themeOptions.len = 20
+  + themeOptions[0].Name = "catppuccin-latte"
+  + themeOptions[0].Display = "catppuccin-latte"
+  + themeOptions[1].Name = "catppuccin-mocha"
+  + themeOptions[1].Display = "catppuccin-mocha"
+  + themeOptions[2].Name = "colorblind-safe"
+  + themeOptions[2].Display = "colorblind-safe"
+  + themeOptions[3].Name = "dracula"
+  + themeOptions[3].Display = "dracula"
+  + themeOptions[4].Name = "grayscale-lowchroma"
+  + themeOptions[4].Display = "grayscale-lowchroma"
+  + themeOptions[5].Name = "gruvbox"
+  + themeOptions[5].Display = "gruvbox"
+  + themeOptions[6].Name = "gruvbox-dark"
+  + themeOptions[6].Display = "gruvbox-dark"
+  + themeOptions[7].Name = "gruvbox-light"
+  + themeOptions[7].Display = "gruvbox-light"
+  + themeOptions[8].Name = "high-contrast"
+  + themeOptions[8].Display = "high-contrast"
+  + themeOptions[9].Name = "inherit-terminal"
+  + themeOptions[9].Display = "inherit-terminal"
+  + themeOptions[10].Name = "monokai"
+  + themeOptions[10].Display = "monokai"
+  + themeOptions[11].Name = "nord"
+  + themeOptions[11].Display = "nord"
+  + themeOptions[12].Name = "one-dark"
+  + themeOptions[12].Display = "one-dark"
+  + themeOptions[13].Name = "one-light"
+  + themeOptions[13].Display = "one-light"
+  + themeOptions[14].Name = "onehalf-light"
+  + themeOptions[14].Display = "onehalf-light"
+  + themeOptions[15].Name = "oxocarbon"
+  + themeOptions[15].Display = "oxocarbon"
+  + themeOptions[16].Name = "solarized-dark"
+  + themeOptions[16].Display = "solarized-dark"
+  + themeOptions[17].Name = "solarized-light"
+  + themeOptions[17].Display = "solarized-light"
+  + themeOptions[18].Name = "tokyo-night"
+  + themeOptions[18].Display = "tokyo-night"
+  + themeOptions[19].Name = "tokyo-storm"
+  + themeOptions[19].Display = "tokyo-storm"
+cmd: nil
+
+### mode no-diff, view apps
+== key "x"
+state:
+  ~ state.Mode: "no-diff" -> "normal"
+cmd: nil
+
+### mode confirm-sync, view apps
+== key "q"
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmTargetNamespace: &"team-b" -> nil
+cmd: nil
+
+### mode rollback, view apps
+== key "q"
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+
+### mode rollback, view apps
+== key "down"
+state:
+  ~ state.Rollback.SelectedIdx: 0 -> 1
+  ~ state.Rollback.LoadSeq: 0 -> 1
+  ~ rollbackNav.cursor: 0 -> 1
+  ~ rollbackNav.itemCount: 0 -> 2
+  ~ rollbackNav.viewportHeight: 10 -> 2
+cmd: set
+
+### mode confirm-app-delete, view apps
+== key "c"
+state:
+  ~ state.Modals.DeleteCascade: false -> true
+cmd: nil
+
+### mode confirm-resource-delete, view tree
+== key "c"
+state:
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+cmd: nil
+
+### mode confirm-resource-sync, view tree
+== key "right"
+state:
+  ~ state.Modals.ResourceSyncConfirmSelected: 0 -> 1
+cmd: nil
+
+### mode confirm-terminate, view apps
+== key "right"
+state:
+  ~ state.Modals.Terminate.ConfirmSelected: 0 -> 1
+cmd: nil
+
+### mode confirm-sync-policy, view apps
+== key "right"
+state:
+  ~ state.Modals.SyncPolicy.ConfirmSelected: 0 -> 1
+cmd: nil
+
+### mode resource-action, view tree
+== key "q"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil
+
+### mode diff, view apps
+== key "q"
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ state.Diff: &model.DiffState -> nil
+cmd: nil
+
+### mode diff, view apps
+== key "down"
+state:
+  ~ state.Diff.Offset: 1 -> 2
+cmd: nil
+
+### mode auth-required, view apps
+== key "l"
+state: unchanged
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No logs available"
+
+### mode error, view apps
+== key "q"
+state:
+  ~ state.Mode: "error" -> "normal"
+  ~ state.CurrentError: &model.ApiError -> nil
+cmd: nil
+
+### mode connection-error, view apps
+== key "esc"
+state:
+  ~ state.Mode: "connection-error" -> "normal"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+cmd: nil
+
+### mode connection-error, view apps
+== key "x"
+state: unchanged
+cmd: nil
+
+### mode core-detected, view apps
+== key "esc"
+state:
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+cmd: ran
+  msg model.QuitMsg
+    
+
+### mode core-detected, view apps
+== key "enter"
+state: unchanged
+cmd: nil
+
+### mode upgrade, view apps
+== key "right"
+state:
+  ~ state.Modals.UpgradeSelected: 0 -> 1
+cmd: nil
+
+### mode upgrade-error, view apps
+== key "q"
+state:
+  ~ state.Mode: "upgrade-error" -> "normal"
+  ~ state.Modals.UpgradeLoading: true -> false
+  ~ state.Modals.UpgradeError: &"upgrade failed" -> nil
+cmd: nil
+
+### mode upgrade-success, view apps
+== key "enter"
+state: unchanged
+cmd: ran
+  msg model.QuitMsg
+    
+
+### mode k9s-context-select, view apps
+== key "down"
+state:
+  ~ k9sContextSelected: 0 -> 1
+cmd: nil
+
+### mode k9s-error, view apps
+== key "q"
+state:
+  ~ state.Mode: "k9s-error" -> "normal"
+  ~ state.Modals.K9sError: &"k9s not found" -> nil
+cmd: nil
+
+### mode normal, view apps
+== key "down"
+state:
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+  ~ listNav.cursor: 0 -> 1
+  ~ listNav.itemCount: 0 -> 4
+  ~ listNav.viewportHeight: 10 -> 24
+cmd: nil
+
+### mode normal, view apps
+== key "space"
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["api"] = true
+cmd: nil
+
+### mode normal, view tree
+== key "down"
+state:
+  ~ treeView.SelectedUID: "api::__app_root__" -> "api::dep-uid"
+  ~ treeView.selIdx: 0 -> 1
+  ~ treeNav.cursor: 0 -> 1
+  ~ treeNav.itemCount: 0 -> 5
+  ~ treeNav.viewportHeight: 10 -> 26
+cmd: nil
+
+### mode normal, view tree
+== key "q"
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+cmd: nil
+
+### mode loading, view apps
+== key "space"
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["api"] = true
+cmd: nil
+
+### mode loading, view tree
+== key "q"
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+cmd: nil
+
+### mode external, view apps
+== key "space"
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["api"] = true
+cmd: nil
+
+### mode external, view tree
+== key "e"
+state:
+  ~ state.Events: nil -> &model.EventsState
+  ~ paneLoadSeq: 0 -> 1
+  + state.Events.Target.AppName = "api"
+  + state.Events.Target.AppNamespace = "argocd"
+  + state.Events.Loading = true
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+cmd: set
+
+### mode rulerline, view apps
+== key "s"
+state:
+  ~ state.Mode: "rulerline" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: &"web" -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: &"team-b" -> &"argocd"
+cmd: nil
+
+### mode rulerline, view projects
+== key "s"
+state: unchanged
+cmd: nil
+
+### mode no-such-mode, view apps
+== key "?"
+state:
+  ~ state.Mode: "no-such-mode" -> "help"
+cmd: nil
+
+### mode no-such-mode, view tree
+== key "?"
+state:
+  ~ state.Mode: "no-such-mode" -> "help"
+cmd: nil
+
