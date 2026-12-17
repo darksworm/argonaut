@@ -787,107 +787,137 @@ func (m *Model) renderResourceActionModal() string {
 		return ""
 	}
 
-	// Modal width: compact and centered (like sync modal)
-	half := m.state.Terminal.Cols / 2
-	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
-	innerWidth := max(0, modalWidth-6) // border(2) + padding(2*2)
-
-	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
+	size := m.confirmModalLayout()
+	center := lipgloss.NewStyle().Width(size.inner).Align(lipgloss.Center)
 	dim := lipgloss.NewStyle().Foreground(dimColor)
 
-	var subject string
-	if st.Target.Namespace != "" {
-		subject = fmt.Sprintf("%s/%s/%s", st.Target.Kind, st.Target.Namespace, st.Target.Name)
-	} else {
-		subject = fmt.Sprintf("%s/%s", st.Target.Kind, st.Target.Name)
-	}
-	titleLine := lipgloss.NewStyle().Foreground(whiteBright).Render("Actions on ") +
-		lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
-	title := center.Render(titleLine)
+	title := center.Render(resourceActionTitle(st.Target))
+	body := wrapResourceActionButtons(renderResourceActionButtons(st), size.inner, center)
+	parts := []string{title, "", body}
 
+	hintText := "type to select • Enter run"
+	if st.Filter != "" {
+		hintText = "Esc clear • Enter run"
+	}
+	parts = append(parts, "", center.Render(dim.Render(hintText)))
+
+	if st.Error != "" {
+		parts = append(parts, "", confirmErrorLine(center, st.Error))
+	}
+
+	return confirmModalFrame(syncedColor, size.width, strings.Join(parts, "\n"))
+}
+
+func resourceActionTitle(target model.ResourceActionTarget) string {
+	subject := resourceConfirmSubject(target.Kind, target.Namespace, target.Name)
+	return lipgloss.NewStyle().Foreground(whiteBright).Render("Actions on ") +
+		lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
+}
+
+// resourceActionButtonStyles are the styles of the action buttons, all of
+// the same width. match underlines the matched type-ahead prefix. It
+// inherits the active button's bg so the underline doesn't punch a
+// transparent hole through the colored cell.
+type resourceActionButtonStyles struct {
+	width                   int
+	active, inactive, match lipgloss.Style
+}
+
+// renderResourceActionButtons renders each button as a SINGLE styled block:
+// it pre-pads the label to the button width and then styles the whole thing
+// in one Render call. This avoids lipgloss emitting multiple adjacent
+// bg-styled segments (`[bg]center-pad[/bg][bg]padding[/bg][bg]text[/bg]…`)
+// which some terminals render with visible seams — the bug shows up as
+// right-column buttons appearing narrower than left-column ones.
+func renderResourceActionButtons(st *model.ResourceActionState) []string {
+	styles := newResourceActionButtonStyles(st.Actions)
+	prefixLen := resourceActionPrefixLen(st)
+	rendered := make([]string, len(st.Actions))
+	for i, name := range st.Actions {
+		switch {
+		case i != st.SelectedIdx:
+			rendered[i] = styles.inactive.Render(padResourceActionLabel(name, styles.width))
+		case prefixLen > 0 && prefixLen <= len(name):
+			rendered[i] = prefixedResourceActionButton(name, prefixLen, styles)
+		default:
+			rendered[i] = styles.active.Render(padResourceActionLabel(name, styles.width))
+		}
+	}
+	return rendered
+}
+
+func newResourceActionButtonStyles(actions []string) resourceActionButtonStyles {
 	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
-	// Uniform button width: widest action name plus the 2+2 horizontal padding,
-	// so every button is the same size regardless of label length.
+	return resourceActionButtonStyles{
+		width:    resourceActionButtonWidth(actions),
+		active:   lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true),
+		inactive: lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG),
+		match:    lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true).Underline(true),
+	}
+}
+
+// resourceActionButtonWidth is the widest action name plus the 2+2
+// horizontal padding, so every button is the same size regardless of label
+// length.
+func resourceActionButtonWidth(actions []string) int {
 	maxName := 0
-	for _, name := range st.Actions {
+	for _, name := range actions {
 		if w := lipgloss.Width(name); w > maxName {
 			maxName = w
 		}
 	}
-	btnWidth := maxName + 4
+	return maxName + 4
+}
 
-	// Render each button as a SINGLE styled block: pre-pad the label to
-	// btnWidth and then style the whole thing in one Render call. This
-	// avoids lipgloss emitting multiple adjacent bg-styled segments
-	// (`[bg]center-pad[/bg][bg]padding[/bg][bg]text[/bg]…`) which some
-	// terminals render with visible seams — the bug shows up as right-
-	// column buttons appearing narrower than left-column ones.
-	activeBase := lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true)
-	inactiveBase := lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG)
-	// Underline highlight for the matched type-ahead prefix. Inherits
-	// the active button's bg so the underline doesn't punch a transparent
-	// hole through the colored cell.
-	matchHLActive := lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true).Underline(true)
-
-	prefixLen := 0
+// resourceActionPrefixLen is the length of the type-ahead prefix to
+// underline on the selected action, or 0.
+func resourceActionPrefixLen(st *model.ResourceActionState) int {
 	if st.Filter != "" && st.SelectedIdx >= 0 && st.SelectedIdx < len(st.Actions) &&
 		strings.HasPrefix(strings.ToLower(st.Actions[st.SelectedIdx]), st.Filter) {
-		prefixLen = len(st.Filter)
+		return len(st.Filter)
 	}
+	return 0
+}
 
-	// padToCenter centers raw text in n columns using plain spaces. The
-	// caller will style the full padded string as one bg-colored run.
-	padToCenter := func(text string, n int) string {
-		w := lipgloss.Width(text)
-		if w >= n {
-			return text
-		}
-		left := (n - w) / 2
-		right := n - w - left
-		return strings.Repeat(" ", left) + text + strings.Repeat(" ", right)
+// padResourceActionLabel centers raw text in n columns using plain spaces.
+// The caller styles the full padded string as one bg-colored run.
+func padResourceActionLabel(text string, n int) string {
+	w := lipgloss.Width(text)
+	if w >= n {
+		return text
 	}
+	left := (n - w) / 2
+	right := n - w - left
+	return strings.Repeat(" ", left) + text + strings.Repeat(" ", right)
+}
 
-	rendered := make([]string, len(st.Actions))
-	widths := make([]int, len(st.Actions))
-	for i, name := range st.Actions {
-		isSel := i == st.SelectedIdx
-		var btn string
-		if isSel && prefixLen > 0 && prefixLen <= len(name) {
-			// Selected with prefix highlight: split into 3 styled runs
-			// (left bg-pad, underlined-prefix, suffix+bg-pad) but each
-			// run is a single contiguous styled block.
-			suffix := name[prefixLen:]
-			contentW := btnWidth // total cell width including padding
-			textW := lipgloss.Width(name)
-			leftPad := (contentW - textW) / 2
-			rightPad := contentW - textW - leftPad
-			leftPart := activeBase.Render(strings.Repeat(" ", leftPad))
-			matchPart := matchHLActive.Render(name[:prefixLen])
-			rightPart := activeBase.Render(suffix + strings.Repeat(" ", rightPad))
-			btn = leftPart + matchPart + rightPart
-		} else {
-			padded := padToCenter(name, btnWidth)
-			if isSel {
-				btn = activeBase.Render(padded)
-			} else {
-				btn = inactiveBase.Render(padded)
-			}
-		}
-		rendered[i] = btn
-		widths[i] = lipgloss.Width(btn)
-	}
+// prefixedResourceActionButton splits the selected button into 3 styled runs
+// (left bg-pad, underlined prefix, suffix+bg-pad), but each run is a single
+// contiguous styled block.
+func prefixedResourceActionButton(name string, prefixLen int, styles resourceActionButtonStyles) string {
+	textW := lipgloss.Width(name)
+	leftPad := (styles.width - textW) / 2
+	rightPad := styles.width - textW - leftPad
+	leftPart := styles.active.Render(strings.Repeat(" ", leftPad))
+	matchPart := styles.match.Render(name[:prefixLen])
+	rightPart := styles.active.Render(name[prefixLen:] + strings.Repeat(" ", rightPad))
+	return leftPart + matchPart + rightPart
+}
 
+// wrapResourceActionButtons lays the buttons out in centered rows, 2 spaces
+// apart, starting a new row when the next button would pass width.
+func wrapResourceActionButtons(buttons []string, width int, center lipgloss.Style) string {
 	const spacing = 2
 	var rowLines []string
 	var rowBtns []string
 	rowWidth := 0
-	for i, btn := range rendered {
-		w := widths[i]
+	for _, btn := range buttons {
+		w := lipgloss.Width(btn)
 		next := rowWidth + w
 		if len(rowBtns) > 0 {
 			next += spacing
 		}
-		if next > innerWidth && len(rowBtns) > 0 {
+		if next > width && len(rowBtns) > 0 {
 			rowLines = append(rowLines, center.Render(strings.Join(rowBtns, "  ")))
 			rowBtns = nil
 			rowWidth = 0
@@ -901,30 +931,7 @@ func (m *Model) renderResourceActionModal() string {
 	if len(rowBtns) > 0 {
 		rowLines = append(rowLines, center.Render(strings.Join(rowBtns, "  ")))
 	}
-	body := strings.Join(rowLines, "\n")
-
-	parts := []string{title, "", body}
-
-	hintText := "type to select • Enter run"
-	if st.Filter != "" {
-		hintText = "Esc clear • Enter run"
-	}
-	parts = append(parts, "", center.Render(dim.Render(hintText)))
-
-	if st.Error != "" {
-		errStyled := center.Render(lipgloss.NewStyle().Foreground(outOfSyncColor).Render("Error: " + st.Error))
-		parts = append(parts, "", errStyled)
-	}
-
-	content := strings.Join(parts, "\n")
-
-	wrapper := lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(syncedColor).
-		Padding(1, 2).
-		Width(modalWidth)
-	outer := lipgloss.NewStyle().Padding(1, 1)
-	return outer.Render(wrapper.Render(content))
+	return strings.Join(rowLines, "\n")
 }
 
 // renderResourceActionLoadingModal renders the loading state while listing actions
@@ -971,22 +978,7 @@ func (m *Model) renderResourceActionInfoModal() string {
 		return ""
 	}
 
-	const noActionsSentinel = "No actions available for this resource"
-	isError := st.Error != "" && st.Error != noActionsSentinel
-
-	var msg string
-	// Match the "No differences" modal's bright green border so the popup
-	// catches the eye instead of fading into the background.
-	border := syncedColor
-	if isError {
-		msg = lipgloss.NewStyle().Foreground(outOfSyncColor).Render("✗ ") +
-			lipgloss.NewStyle().Foreground(whiteBright).Render(st.Error)
-		border = outOfSyncColor
-	} else {
-		msg = lipgloss.NewStyle().Foreground(syncedColor).Render("○ ") +
-			statusStyle.Render("No actions available")
-	}
-
+	msg, border := resourceActionInfoMessage(st.Error)
 	wrapper := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(border).
@@ -996,6 +988,22 @@ func (m *Model) renderResourceActionInfoModal() string {
 	wrapper = wrapper.Width(w)
 	outer := lipgloss.NewStyle().Padding(1, 1)
 	return outer.Render(wrapper.Render(msg))
+}
+
+// resourceActionInfoMessage returns the message and the border colour: the
+// "no actions" sentinel and an empty error show the no-actions line, any
+// other error shows the error. The no-actions line matches the "No
+// differences" modal's bright green border so the popup catches the eye
+// instead of fading into the background.
+func resourceActionInfoMessage(errText string) (string, color.Color) {
+	const noActionsSentinel = "No actions available for this resource"
+	if errText != "" && errText != noActionsSentinel {
+		msg := lipgloss.NewStyle().Foreground(outOfSyncColor).Render("✗ ") +
+			lipgloss.NewStyle().Foreground(whiteBright).Render(errText)
+		return msg, outOfSyncColor
+	}
+	return lipgloss.NewStyle().Foreground(syncedColor).Render("○ ") +
+		statusStyle.Render("No actions available"), syncedColor
 }
 
 // renderNoDiffModal renders a simple modal for when there are no differences
