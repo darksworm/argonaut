@@ -1,0 +1,518 @@
+== unscoped
+in="" invalid=false width=80
+"> ..                                                                            "
+in="" invalid=true width=80
+"⚠ ..                                                                            "
+in="c" invalid=false width=80
+"> changelog                                                                     "
+in="c" invalid=true width=80
+"⚠ changelog (unknown command, see :help)                                        "
+in="cl" invalid=false width=80
+"> clear                                                                         "
+in="cl" invalid=true width=80
+"⚠ clear (unknown command, see :help)                                            "
+in="cluster" invalid=false width=80
+"> cluster                                                                       "
+in="cluster" invalid=true width=80
+"⚠ cluster (unknown command, see :help)                                          "
+in="cluster " invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster " invalid=true width=80
+"⚠ cluster prod (unknown command, see :help)                                     "
+in="cluster  " invalid=false width=80
+"> cluster  prod                                                                 "
+in="cluster  " invalid=true width=80
+"⚠ cluster  prod (unknown command, see :help)                                    "
+in="cluster p" invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster p" invalid=true width=80
+"⚠ cluster prod (unknown command, see :help)                                     "
+in="cluster prod" invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster prod" invalid=true width=80
+"⚠ cluster prod (unknown command, see :help)                                     "
+in="cluster PROD" invalid=false width=80
+"> cluster PROD                                                                  "
+in="cluster PROD" invalid=true width=80
+"⚠ cluster PROD (unknown command, see :help)                                     "
+in="cluster prod " invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster prod " invalid=true width=80
+"⚠ cluster prod  (unknown command, see :help)                                    "
+in="cluster nope" invalid=false width=80
+"> cluster nope                                                                  "
+in="cluster nope" invalid=true width=80
+"⚠ cluster nope (unknown command, see :help)                                     "
+in="cluster nope " invalid=false width=80
+"> cluster nope                                                                  "
+in="cluster nope " invalid=true width=80
+"⚠ cluster nope  (unknown command, see :help)                                    "
+in="cluster\tprod" invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster\tprod" invalid=true width=80
+"⚠ cluster prod (unknown command, see :help)                                     "
+in="ns  team-a  extra  more" invalid=false width=80
+"> ns team-a extra more                                                          "
+in="ns  team-a  extra  more" invalid=true width=80
+"⚠ ns team-a extra more (unknown command, see :help)                             "
+in="ns team-a x " invalid=false width=80
+"> ns team-a x                                                                   "
+in="ns team-a x " invalid=true width=80
+"⚠ ns team-a x  (unknown command, see :help)                                     "
+in="sy" invalid=false width=80
+"> sync                                                                          "
+in="sy" invalid=true width=80
+"⚠ sync (unknown command, see :help)                                             "
+in="sync" invalid=false width=80
+"> sync                                                                          "
+in="sync" invalid=true width=80
+"⚠ sync (unknown command, see :help)                                             "
+in="sync " invalid=false width=80
+"> sync DB                                                                       "
+in="sync " invalid=true width=80
+"⚠ sync DB (unknown command, see :help)                                          "
+in="sync web" invalid=false width=80
+"> sync web                                                                      "
+in="sync web" invalid=true width=80
+"⚠ sync web (unknown command, see :help)                                         "
+in="sync nope" invalid=false width=80
+"> sync nope                                                                     "
+in="sync nope" invalid=true width=80
+"⚠ sync nope (unknown command, see :help)                                        "
+in="s web" invalid=false width=80
+"> s web                                                                         "
+in="s web" invalid=true width=80
+"⚠ s web (unknown command, see :help)                                            "
+in="syncpolicy argocd/web" invalid=false width=80
+"> syncpolicy argocd/web                                                         "
+in="syncpolicy argocd/web" invalid=true width=80
+"⚠ syncpolicy argocd/web (unknown command, see :help)                            "
+in="logs" invalid=false width=80
+"> logs                                                                          "
+in="logs" invalid=true width=80
+"⚠ logs (unknown command, see :help)                                             "
+in="logs x" invalid=false width=80
+"> logs x                                                                        "
+in="logs x" invalid=true width=80
+"⚠ logs x (unknown command, see :help)                                           "
+in="zzz" invalid=false width=80
+"> zzz                                                                           "
+in="zzz" invalid=true width=80
+"⚠ zzz (unknown command, see :help)                                              "
+in="zzz x" invalid=false width=80
+"> zzz x                                                                         "
+in="zzz x" invalid=true width=80
+"⚠ zzz x (unknown command, see :help)                                            "
+in="ev" invalid=false width=80
+"> events on|off                                                                 "
+in="ev" invalid=true width=80
+"⚠ events on|off (unknown command, see :help)                                    "
+in="eve" invalid=false width=80
+"> events on|off                                                                 "
+in="eve" invalid=true width=80
+"⚠ events on|off (unknown command, see :help)                                    "
+in="events" invalid=false width=80
+"> events on|off                                                                 "
+in="events" invalid=true width=80
+"⚠ events on|off (unknown command, see :help)                                    "
+in="events " invalid=false width=80
+"> events on|off                                                                 "
+in="events " invalid=true width=80
+"⚠ events on|off (unknown command, see :help)                                    "
+in="events  " invalid=false width=80
+"> events  on|off                                                                "
+in="events  " invalid=true width=80
+"⚠ events  on|off (unknown command, see :help)                                   "
+in="events o" invalid=false width=80
+"> events on                                                                     "
+in="events o" invalid=true width=80
+"⚠ events on (unknown command, see :help)                                        "
+in="events off" invalid=false width=80
+"> events off always                                                             "
+in="events off" invalid=true width=80
+"⚠ events off always (unknown command, see :help)                                "
+in="events off " invalid=false width=80
+"> events off always                                                             "
+in="events off " invalid=true width=80
+"⚠ events off always (unknown command, see :help)                                "
+in="events off al" invalid=false width=80
+"> events off always                                                             "
+in="events off al" invalid=true width=80
+"⚠ events off always (unknown command, see :help)                                "
+in="events off always" invalid=false width=80
+"> events off always                                                             "
+in="events off always" invalid=true width=80
+"⚠ events off always (unknown command, see :help)                                "
+in="EVENTS " invalid=false width=80
+"> EVENTS on|off                                                                 "
+in="EVENTS " invalid=true width=80
+"⚠ EVENTS on|off (unknown command, see :help)                                    "
+in="Ev" invalid=false width=80
+"> Events on|off                                                                 "
+in="Ev" invalid=true width=80
+"⚠ Events on|off (unknown command, see :help)                                    "
+in="sort " invalid=false width=80
+"> sort health                                                                   "
+in="sort " invalid=true width=80
+"⚠ sort health (unknown command, see :help)                                      "
+in="sort name" invalid=false width=80
+"> sort name asc                                                                 "
+in="sort name" invalid=true width=80
+"⚠ sort name asc (unknown command, see :help)                                    "
+in="sort name " invalid=false width=80
+"> sort name asc                                                                 "
+in="sort name " invalid=true width=80
+"⚠ sort name asc (unknown command, see :help)                                    "
+in="sort  name " invalid=false width=80
+"> sort name                                                                     "
+in="sort  name " invalid=true width=80
+"⚠ sort name  (unknown command, see :help)                                       "
+in="sort name asc" invalid=false width=80
+"> sort name asc                                                                 "
+in="sort name asc" invalid=true width=80
+"⚠ sort name asc (unknown command, see :help)                                    "
+in="sort name desc x" invalid=false width=80
+"> sort name desc x                                                              "
+in="sort name desc x" invalid=true width=80
+"⚠ sort name desc x (unknown command, see :help)                                 "
+in="theme " invalid=false width=80
+"> theme catppuccin-latte                                                        "
+in="theme " invalid=true width=80
+"⚠ theme catppuccin-latte (unknown command, see :help)                           "
+in="context " invalid=false width=80
+"> context Prod-Ctx                                                              "
+in="context " invalid=true width=80
+"⚠ context Prod-Ctx (unknown command, see :help)                                 "
+in="context d" invalid=false width=80
+"> context dev                                                                   "
+in="context d" invalid=true width=80
+"⚠ context dev (unknown command, see :help)                                      "
+in="context dev" invalid=false width=80
+"> context dev                                                                   "
+in="context dev" invalid=true width=80
+"⚠ context dev (unknown command, see :help)                                      "
+in="delta-hint " invalid=false width=80
+"> delta-hint on                                                                 "
+in="delta-hint " invalid=true width=80
+"⚠ delta-hint on (unknown command, see :help)                                    "
+in="delta-hint o" invalid=false width=80
+"> delta-hint on                                                                 "
+in="delta-hint o" invalid=true width=80
+"⚠ delta-hint on (unknown command, see :help)                                    "
+in="q" invalid=false width=80
+"> q                                                                             "
+in="q" invalid=true width=80
+"⚠ q (unknown command, see :help)                                                "
+in="r" invalid=false width=80
+"> r                                                                             "
+in="r" invalid=true width=80
+"⚠ r (unknown command, see :help)                                                "
+in=":cl" invalid=false width=80
+"> :cl                                                                           "
+in=":cl" invalid=true width=80
+"⚠ :cl (unknown command, see :help)                                              "
+in=":" invalid=false width=80
+"> :                                                                             "
+in=":" invalid=true width=80
+"⚠ : (unknown command, see :help)                                                "
+in=" " invalid=false width=80
+">  ..                                                                           "
+in=" " invalid=true width=80
+"⚠  .. (unknown command, see :help)                                              "
+in=" ev" invalid=false width=80
+">  evnts on|off                                                                 "
+in=" ev" invalid=true width=80
+"⚠  evnts on|off (unknown command, see :help)                                    "
+in="cluster\u00a0prod" invalid=false width=80
+"> cluster\u00a0prod                                                                  "
+in="cluster\u00a0prod" invalid=true width=80
+"⚠ cluster\u00a0prod (unknown command, see :help)                                     "
+in="zz" invalid=true width=0
+"⚠ zz"
+in="cluster nope" invalid=true width=0
+"⚠ cluster nope"
+in="zz" invalid=true width=10
+"⚠ zz      "
+in="cluster nope" invalid=true width=10
+"⚠ cluster nope"
+in="zz" invalid=true width=24
+"⚠ zz                    "
+in="cluster nope" invalid=true width=24
+"⚠ cluster nope          "
+in="zz" invalid=true width=25
+"⚠ zz (unknown command, see :help)"
+in="cluster nope" invalid=true width=25
+"⚠ cluster nope           "
+in="zz" invalid=true width=26
+"⚠ zz (unknown command, see :help)"
+in="cluster nope" invalid=true width=26
+"⚠ cluster nope            "
+in="zz" invalid=true width=27
+"⚠ zz (unknown command, see :help)"
+in="cluster nope" invalid=true width=27
+"⚠ cluster nope             "
+in="zz" invalid=true width=40
+"⚠ zz (unknown command, see :help)       "
+in="cluster nope" invalid=true width=40
+"⚠ cluster nope (unknown command, see :help)"
+in="cluster prod" invalid=false width=5
+"> cluster prod"
+== scoped
+in="" invalid=false width=80
+"> ..                                                                            "
+in="" invalid=true width=80
+"⚠ ..                                                                            "
+in="c" invalid=false width=80
+"> changelog                                                                     "
+in="c" invalid=true width=80
+"⚠ changelog (unknown command, see :help)                                        "
+in="cl" invalid=false width=80
+"> clear                                                                         "
+in="cl" invalid=true width=80
+"⚠ clear (unknown command, see :help)                                            "
+in="cluster" invalid=false width=80
+"> cluster                                                                       "
+in="cluster" invalid=true width=80
+"⚠ cluster (unknown command, see :help)                                          "
+in="cluster " invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster " invalid=true width=80
+"⚠ cluster prod (unknown command, see :help)                                     "
+in="cluster  " invalid=false width=80
+"> cluster  prod                                                                 "
+in="cluster  " invalid=true width=80
+"⚠ cluster  prod (unknown command, see :help)                                    "
+in="cluster p" invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster p" invalid=true width=80
+"⚠ cluster prod (unknown command, see :help)                                     "
+in="cluster prod" invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster prod" invalid=true width=80
+"⚠ cluster prod (unknown command, see :help)                                     "
+in="cluster PROD" invalid=false width=80
+"> cluster PROD                                                                  "
+in="cluster PROD" invalid=true width=80
+"⚠ cluster PROD (unknown command, see :help)                                     "
+in="cluster prod " invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster prod " invalid=true width=80
+"⚠ cluster prod  (unknown command, see :help)                                    "
+in="cluster nope" invalid=false width=80
+"> cluster nope                                                                  "
+in="cluster nope" invalid=true width=80
+"⚠ cluster nope (unknown command, see :help)                                     "
+in="cluster nope " invalid=false width=80
+"> cluster nope                                                                  "
+in="cluster nope " invalid=true width=80
+"⚠ cluster nope  (unknown command, see :help)                                    "
+in="cluster\tprod" invalid=false width=80
+"> cluster prod                                                                  "
+in="cluster\tprod" invalid=true width=80
+"⚠ cluster prod (unknown command, see :help)                                     "
+in="ns  team-a  extra  more" invalid=false width=80
+"> ns team-a extra more                                                          "
+in="ns  team-a  extra  more" invalid=true width=80
+"⚠ ns team-a extra more (unknown command, see :help)                             "
+in="ns team-a x " invalid=false width=80
+"> ns team-a x                                                                   "
+in="ns team-a x " invalid=true width=80
+"⚠ ns team-a x  (unknown command, see :help)                                     "
+in="sy" invalid=false width=80
+"> sync                                                                          "
+in="sy" invalid=true width=80
+"⚠ sync (unknown command, see :help)                                             "
+in="sync" invalid=false width=80
+"> sync                                                                          "
+in="sync" invalid=true width=80
+"⚠ sync (unknown command, see :help)                                             "
+in="sync " invalid=false width=80
+"> sync DB                                                                       "
+in="sync " invalid=true width=80
+"⚠ sync DB (unknown command, see :help)                                          "
+in="sync web" invalid=false width=80
+"> sync web                                                                      "
+in="sync web" invalid=true width=80
+"⚠ sync web (unknown command, see :help)                                         "
+in="sync nope" invalid=false width=80
+"> sync nope                                                                     "
+in="sync nope" invalid=true width=80
+"⚠ sync nope (unknown command, see :help)                                        "
+in="s web" invalid=false width=80
+"> s web                                                                         "
+in="s web" invalid=true width=80
+"⚠ s web (unknown command, see :help)                                            "
+in="syncpolicy argocd/web" invalid=false width=80
+"> syncpolicy argocd/web                                                         "
+in="syncpolicy argocd/web" invalid=true width=80
+"⚠ syncpolicy argocd/web (unknown command, see :help)                            "
+in="logs" invalid=false width=80
+"> logs                                                                          "
+in="logs" invalid=true width=80
+"⚠ logs (unknown command, see :help)                                             "
+in="logs x" invalid=false width=80
+"> logs x                                                                        "
+in="logs x" invalid=true width=80
+"⚠ logs x (unknown command, see :help)                                           "
+in="zzz" invalid=false width=80
+"> zzz                                                                           "
+in="zzz" invalid=true width=80
+"⚠ zzz (unknown command, see :help)                                              "
+in="zzz x" invalid=false width=80
+"> zzz x                                                                         "
+in="zzz x" invalid=true width=80
+"⚠ zzz x (unknown command, see :help)                                            "
+in="ev" invalid=false width=80
+"> events on|off                                                                 "
+in="ev" invalid=true width=80
+"⚠ events on|off (unknown command, see :help)                                    "
+in="eve" invalid=false width=80
+"> events on|off                                                                 "
+in="eve" invalid=true width=80
+"⚠ events on|off (unknown command, see :help)                                    "
+in="events" invalid=false width=80
+"> events on|off                                                                 "
+in="events" invalid=true width=80
+"⚠ events on|off (unknown command, see :help)                                    "
+in="events " invalid=false width=80
+"> events on|off                                                                 "
+in="events " invalid=true width=80
+"⚠ events on|off (unknown command, see :help)                                    "
+in="events  " invalid=false width=80
+"> events  on|off                                                                "
+in="events  " invalid=true width=80
+"⚠ events  on|off (unknown command, see :help)                                   "
+in="events o" invalid=false width=80
+"> events on                                                                     "
+in="events o" invalid=true width=80
+"⚠ events on (unknown command, see :help)                                        "
+in="events off" invalid=false width=80
+"> events off always                                                             "
+in="events off" invalid=true width=80
+"⚠ events off always (unknown command, see :help)                                "
+in="events off " invalid=false width=80
+"> events off always                                                             "
+in="events off " invalid=true width=80
+"⚠ events off always (unknown command, see :help)                                "
+in="events off al" invalid=false width=80
+"> events off always                                                             "
+in="events off al" invalid=true width=80
+"⚠ events off always (unknown command, see :help)                                "
+in="events off always" invalid=false width=80
+"> events off always                                                             "
+in="events off always" invalid=true width=80
+"⚠ events off always (unknown command, see :help)                                "
+in="EVENTS " invalid=false width=80
+"> EVENTS on|off                                                                 "
+in="EVENTS " invalid=true width=80
+"⚠ EVENTS on|off (unknown command, see :help)                                    "
+in="Ev" invalid=false width=80
+"> Events on|off                                                                 "
+in="Ev" invalid=true width=80
+"⚠ Events on|off (unknown command, see :help)                                    "
+in="sort " invalid=false width=80
+"> sort health                                                                   "
+in="sort " invalid=true width=80
+"⚠ sort health (unknown command, see :help)                                      "
+in="sort name" invalid=false width=80
+"> sort name asc                                                                 "
+in="sort name" invalid=true width=80
+"⚠ sort name asc (unknown command, see :help)                                    "
+in="sort name " invalid=false width=80
+"> sort name asc                                                                 "
+in="sort name " invalid=true width=80
+"⚠ sort name asc (unknown command, see :help)                                    "
+in="sort  name " invalid=false width=80
+"> sort name                                                                     "
+in="sort  name " invalid=true width=80
+"⚠ sort name  (unknown command, see :help)                                       "
+in="sort name asc" invalid=false width=80
+"> sort name asc                                                                 "
+in="sort name asc" invalid=true width=80
+"⚠ sort name asc (unknown command, see :help)                                    "
+in="sort name desc x" invalid=false width=80
+"> sort name desc x                                                              "
+in="sort name desc x" invalid=true width=80
+"⚠ sort name desc x (unknown command, see :help)                                 "
+in="theme " invalid=false width=80
+"> theme catppuccin-latte                                                        "
+in="theme " invalid=true width=80
+"⚠ theme catppuccin-latte (unknown command, see :help)                           "
+in="context " invalid=false width=80
+"> context Prod-Ctx                                                              "
+in="context " invalid=true width=80
+"⚠ context Prod-Ctx (unknown command, see :help)                                 "
+in="context d" invalid=false width=80
+"> context dev                                                                   "
+in="context d" invalid=true width=80
+"⚠ context dev (unknown command, see :help)                                      "
+in="context dev" invalid=false width=80
+"> context dev                                                                   "
+in="context dev" invalid=true width=80
+"⚠ context dev (unknown command, see :help)                                      "
+in="delta-hint " invalid=false width=80
+"> delta-hint on                                                                 "
+in="delta-hint " invalid=true width=80
+"⚠ delta-hint on (unknown command, see :help)                                    "
+in="delta-hint o" invalid=false width=80
+"> delta-hint on                                                                 "
+in="delta-hint o" invalid=true width=80
+"⚠ delta-hint on (unknown command, see :help)                                    "
+in="q" invalid=false width=80
+"> q                                                                             "
+in="q" invalid=true width=80
+"⚠ q (unknown command, see :help)                                                "
+in="r" invalid=false width=80
+"> r                                                                             "
+in="r" invalid=true width=80
+"⚠ r (unknown command, see :help)                                                "
+in=":cl" invalid=false width=80
+"> :cl                                                                           "
+in=":cl" invalid=true width=80
+"⚠ :cl (unknown command, see :help)                                              "
+in=":" invalid=false width=80
+"> :                                                                             "
+in=":" invalid=true width=80
+"⚠ : (unknown command, see :help)                                                "
+in=" " invalid=false width=80
+">  ..                                                                           "
+in=" " invalid=true width=80
+"⚠  .. (unknown command, see :help)                                              "
+in=" ev" invalid=false width=80
+">  evnts on|off                                                                 "
+in=" ev" invalid=true width=80
+"⚠  evnts on|off (unknown command, see :help)                                    "
+in="cluster\u00a0prod" invalid=false width=80
+"> cluster\u00a0prod                                                                  "
+in="cluster\u00a0prod" invalid=true width=80
+"⚠ cluster\u00a0prod (unknown command, see :help)                                     "
+in="zz" invalid=true width=0
+"⚠ zz"
+in="cluster nope" invalid=true width=0
+"⚠ cluster nope"
+in="zz" invalid=true width=10
+"⚠ zz      "
+in="cluster nope" invalid=true width=10
+"⚠ cluster nope"
+in="zz" invalid=true width=24
+"⚠ zz                    "
+in="cluster nope" invalid=true width=24
+"⚠ cluster nope          "
+in="zz" invalid=true width=25
+"⚠ zz (unknown command, see :help)"
+in="cluster nope" invalid=true width=25
+"⚠ cluster nope           "
+in="zz" invalid=true width=26
+"⚠ zz (unknown command, see :help)"
+in="cluster nope" invalid=true width=26
+"⚠ cluster nope            "
+in="zz" invalid=true width=27
+"⚠ zz (unknown command, see :help)"
+in="cluster nope" invalid=true width=27
+"⚠ cluster nope             "
+in="zz" invalid=true width=40
+"⚠ zz (unknown command, see :help)       "
+in="cluster nope" invalid=true width=40
+"⚠ cluster nope (unknown command, see :help)"
+in="cluster prod" invalid=false width=5
+"> cluster prod"
