@@ -1,0 +1,74 @@
+=== offset -5 (offset -5 -> 0)
+╭─ Application shop ───────────────────── ⟳ 10s ─╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Running  [t] terminate           │
+│ Waiting on    prune confirmation               │
+│ Started       3 minutes ago                    │
+│ Duration      3m30s                            │
+│ Revision      a1b2c3d4                         │
+│ Initiated by  you                              │
+│ Message       waiting for healthy state of app │
+│               s/Deployment/web and 3 more reso │
+│               urces before the next wave       │
+│                                                │
+│ RESULT                                         │
+│ ✔ Deployment   demo/web                 Synced │
+│   deployment.apps/web configured               │
+╰───────────────────────────────── ▼ more below ─╯
+=== offset 0 (offset 0 -> 0)
+╭─ Application shop ───────────────────── ⟳ 10s ─╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Running  [t] terminate           │
+│ Waiting on    prune confirmation               │
+│ Started       3 minutes ago                    │
+│ Duration      3m30s                            │
+│ Revision      a1b2c3d4                         │
+│ Initiated by  you                              │
+│ Message       waiting for healthy state of app │
+│               s/Deployment/web and 3 more reso │
+│               urces before the next wave       │
+│                                                │
+│ RESULT                                         │
+│ ✔ Deployment   demo/web                 Synced │
+│   deployment.apps/web configured               │
+╰───────────────────────────────── ▼ more below ─╯
+=== offset 3 (offset 3 -> 3)
+╭─ Application shop ────── ⟳ 10s ─ ▲ more above ─╮
+│                                                │
+│ Started       3 minutes ago                    │
+│ Duration      3m30s                            │
+│ Revision      a1b2c3d4                         │
+│ Initiated by  you                              │
+│ Message       waiting for healthy state of app │
+│               s/Deployment/web and 3 more reso │
+│               urces before the next wave       │
+│                                                │
+│ RESULT                                         │
+│ ✔ Deployment   demo/web                 Synced │
+│   deployment.apps/web configured               │
+│ ◌ CustomResour…widgets.example.com     Running │
+│ – ConfigMap    demo/a-very-long-… PruneSkipped │
+│   ignored: requires confirmation               │
+╰───────────────────────────────── ▼ more below ─╯
+=== offset 999 (offset 999 -> 17)
+╭─ Application shop ────── ⟳ 10s ─ ▲ more above ─╮
+│                                                │
+│ ✖ Job          demo/migrate         SyncFailed │
+│   first line                                  
+                                              
+third line                                     │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+╰────────────────────────────────────────────────╯

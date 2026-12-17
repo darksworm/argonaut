@@ -36,39 +36,51 @@ func comparatorGeneric[T Sortable](config model.SortConfig) func(a, b T) bool {
 	return func(a, b T) bool {
 		ak := a.SortKey()
 		bk := b.SortKey()
-		var cmp int
-		switch config.Field {
-		case model.SortFieldHealth:
-			cmp = compareHealthStatus(ak.Health, bk.Health)
-		case model.SortFieldSync:
-			cmp = compareSyncStatus(ak.Sync, bk.Sync)
-		default:
-			cmp = strings.Compare(strings.ToLower(ak.Name), strings.ToLower(bk.Name))
-		}
+		cmp := comparePrimary(config.Field, ak, bk)
 
 		// If primary field is equal and not name, fall back to name for stability
 		if cmp == 0 && config.Field != model.SortFieldName {
-			cmp = strings.Compare(strings.ToLower(ak.Name), strings.ToLower(bk.Name))
+			cmp = compareNames(ak, bk)
 		}
 
 		if cmp != 0 {
-			if config.Direction == model.SortDesc {
-				return cmp > 0
-			}
-			return cmp < 0
+			return orderedBy(cmp, config.Direction)
 		}
 
 		// Tiebreak by (kind, name) case-insensitive
 		cmp = strings.Compare(strings.ToLower(ak.Kind), strings.ToLower(bk.Kind))
 		if cmp == 0 {
-			cmp = strings.Compare(strings.ToLower(ak.Name), strings.ToLower(bk.Name))
+			cmp = compareNames(ak, bk)
 		}
 
-		if config.Direction == model.SortDesc {
-			return cmp > 0
-		}
-		return cmp < 0
+		return orderedBy(cmp, config.Direction)
 	}
+}
+
+// comparePrimary compares two keys by the configured sort field; any field
+// other than health or sync compares names.
+func comparePrimary(field model.SortField, ak, bk model.SortKey) int {
+	switch field {
+	case model.SortFieldHealth:
+		return compareHealthStatus(ak.Health, bk.Health)
+	case model.SortFieldSync:
+		return compareSyncStatus(ak.Sync, bk.Sync)
+	default:
+		return compareNames(ak, bk)
+	}
+}
+
+func compareNames(ak, bk model.SortKey) int {
+	return strings.Compare(strings.ToLower(ak.Name), strings.ToLower(bk.Name))
+}
+
+// orderedBy reports whether a comparison result puts a before b; any direction
+// other than descending sorts ascending.
+func orderedBy(cmp int, direction model.SortDirection) bool {
+	if direction == model.SortDesc {
+		return cmp > 0
+	}
+	return cmp < 0
 }
 
 // compareSyncStatus compares sync statuses using semantic ordering

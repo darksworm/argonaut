@@ -1,0 +1,42 @@
+old model:
+  + treeWatchCleanups = nil
+calls: ["tree watcher 1 stopped" "tree watcher 2 stopped"]
+new model, against NewModel(old config):
+  ~ state.Terminal.Rows: 24 -> 45
+  ~ state.Terminal.Cols: 80 -> 123
+  ~ state.Server: nil -> &model.Server
+  - state.ContextNames = nil
+  ~ ready: false -> true
+  ~ program: nil -> set *tea.Program
+  ~ deltaHintOffered: false -> true
+  ~ argoConfigPath: "" -> "/cfg/argocd/config"
+  ~ currentContextName: "" -> "new"
+  ~ switchEpoch: 0 -> 7
+  + state.Server.BaseURL = "SERVER"
+  + state.Server.Token = "new-token"
+  + state.ContextNames.len = 3
+  + state.ContextNames[0] = "a"
+  + state.ContextNames[1] = "new"
+  + state.ContextNames[2] = "z"
+logs:
+  INFO Switching context component=context-switch from=old to=new server=SERVER
+cmd: ran
+  -> tea.BatchMsg of 4
+  msg spinner.TickMsg
+  msg model.SetInitialLoadingMsg
+    msg.Loading = true
+  msg model.AuthValidationResultMsg
+    msg.Mode = "loading"
+    msg.Username = "char-user"
+    msg.SwitchEpoch = 7
+  msg model.SetAPIVersionMsg
+    msg.Version = "v2.13.0"
+    msg.Server = &model.Server
+    msg.Server.BaseURL = "SERVER"
+    msg.Server.Token = "new-token"
+    msg.SwitchEpoch = 7
+requests:
+  GET /api/v1/session/userinfo
+  GET /api/version
+logs:
+  INFO Authentication validated successfully component=auth

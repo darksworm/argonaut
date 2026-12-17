@@ -1,0 +1,332 @@
+=== get ok, untagged ctx uses default timeout
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: "{\"ok\":true}"
+err: <nil>
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+
+=== post with body, tagged ctx rounds timeout
+wire: POST http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: "{\"a\":\"b\"}"
+result: "created"
+err: <nil>
+logs:
+DEBU Making HTTP request component=api op=http method=POST url="http://p1.invalid/api/v1/p1?q=1" timeout=12s
+
+=== put with body
+wire: PUT http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: "[1,2]"
+result: ""
+err: <nil>
+logs:
+DEBU Making HTTP request component=api op=http method=PUT url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+
+=== status 399 is success
+wire: PATCH http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: "\"s\""
+result: "three-nine-nine"
+err: <nil>
+logs:
+DEBU Making HTTP request component=api op=http method=PATCH url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+
+=== status 400 is error
+wire: DELETE http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 400"
+err.Details: "bad request"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[method]: string "DELETE"
+err.Context[path]: string "/api/v1/p1?q=1"
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=DELETE url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+ERRO http error component=api op=http method=DELETE url="http://p1.invalid/api/v1/p1?q=1" status=400 len=11
+DEBU response body component=api body="bad request"
+
+=== status 500 with argo json
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "boom"
+err.Details: "{\"code\":2,\"message\":\"boom\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[method]: string "GET"
+err.Context[path]: string "/api/v1/p1?q=1"
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+ERRO http error component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" status=500 len=27
+DEBU response body component=api body="{\"code\":2,\"message\":\"boom\"}"
+DEBU Parsed ArgoCD error component=api code=2 message=boom statusCode=500
+
+=== error body of 2048 bytes is logged whole
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "x*2048"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[method]: string "GET"
+err.Context[path]: string "/api/v1/p1?q=1"
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+ERRO http error component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" status=502 len=2048
+DEBU response body component=api body=x*2048
+
+=== error body of 2049 bytes is truncated in the log
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "x*2049"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[method]: string "GET"
+err.Context[path]: string "/api/v1/p1?q=1"
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+ERRO http error component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" status=502 len=2049
+DEBU response body component=api body=x*2048…
+
+=== marshal failure sends nothing
+result: <nil>
+err.Category: validation
+err.Severity: medium
+err.Code: JSON_MARSHAL_FAILED
+err.Message: "Failed to marshal request body"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: "Check the request data format"
+err.Cause: *json.UnsupportedTypeError "json: unsupported type: chan int"
+err.Context[method]: string "POST"
+err.Context[path]: string "/api/v1/p1?q=1"
+logs:
+
+=== invalid method fails request creation
+result: <nil>
+err.Category: network
+err.Severity: medium
+err.Code: REQUEST_CREATE_FAILED
+err.Message: "Failed to create HTTP request"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: "Check the server URL and try again"
+err.Cause: *errors.errorString "net/http: invalid method \"BAD METHOD\""
+err.Context[method]: string "BAD METHOD"
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+
+=== invalid url fails request creation
+result: <nil>
+err.Category: network
+err.Severity: medium
+err.Code: REQUEST_CREATE_FAILED
+err.Message: "Failed to create HTTP request"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: "Check the server URL and try again"
+err.Cause: *url.Error "parse \"http://p1\\x7f.invalid/api/v1/p1?q=1\": net/url: invalid control character in URL"
+err.Context[method]: string "GET"
+err.Context[url]: string "http://p1\x7f.invalid/api/v1/p1?q=1"
+logs:
+
+=== deadline exceeded wins over a net timeout
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: timeout
+err.Severity: medium
+err.Code: REQUEST_TIMEOUT
+err.Message: "Request timed out after 7s - server did not respond in time"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check network connection and server status. For slow servers, increase request_timeout in config"
+err.Cause: <nil>
+err.Context[method]: string "GET"
+err.Context[timeout]: string "7s"
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+WARN Request timed out component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout="context deadline exceeded" error="Get \"http://p1.invalid/api/v1/p1?q=1\": p1 net error (timeout=true)"
+
+=== deadline exceeded with tagged ctx
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: timeout
+err.Severity: medium
+err.Code: REQUEST_TIMEOUT
+err.Message: "Request timed out after 0s - server did not respond in time"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check network connection and server status. For slow servers, increase request_timeout in config"
+err.Cause: <nil>
+err.Context[method]: string "GET"
+err.Context[timeout]: string "0s"
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=0s
+WARN Request timed out component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout="context deadline exceeded" error="Get \"http://p1.invalid/api/v1/p1?q=1\": p1 deadline"
+
+=== canceled wins over a net timeout
+wire: POST http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: internal
+err.Severity: medium
+err.Code: REQUEST_CANCELLED
+err.Message: "Request was cancelled"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: ""
+err.Cause: <nil>
+err.Context[method]: string "POST"
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=POST url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+WARN Request was canceled component=api op=http method=POST url="http://p1.invalid/api/v1/p1?q=1" error="Post \"http://p1.invalid/api/v1/p1?q=1\": p1 net error (timeout=true)"
+
+=== net timeout from the transport
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: timeout
+err.Severity: medium
+err.Code: NETWORK_TIMEOUT
+err.Message: "Network connection timed out after 12s"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check network/firewall settings and TLS configuration. Increase request_timeout if needed"
+err.Cause: <nil>
+err.Context[method]: string "GET"
+err.Context[timeout]: string "12s"
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=12s
+WARN Network timeout component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout="network/transport layer" error="Get \"http://p1.invalid/api/v1/p1?q=1\": p1 net error (timeout=true)"
+
+=== net error without timeout
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: network
+err.Severity: medium
+err.Code: HTTP_REQUEST_FAILED
+err.Message: "HTTP request failed: Get \"http://p1.invalid/api/v1/p1?q=1\": p1 net error (timeout=false)"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check your network connection and ArgoCD server status"
+err.Cause: *url.Error "Get \"http://p1.invalid/api/v1/p1?q=1\": p1 net error (timeout=false)"
+err.Context[method]: string "GET"
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+WARN HTTP request failed component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" error="Get \"http://p1.invalid/api/v1/p1?q=1\": p1 net error (timeout=false)"
+
+=== plain transport error
+wire: DELETE http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: network
+err.Severity: medium
+err.Code: HTTP_REQUEST_FAILED
+err.Message: "HTTP request failed: Delete \"http://p1.invalid/api/v1/p1?q=1\": p1 connection refused"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check your network connection and ArgoCD server status"
+err.Cause: *url.Error "Delete \"http://p1.invalid/api/v1/p1?q=1\": p1 connection refused"
+err.Context[method]: string "DELETE"
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=DELETE url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+WARN HTTP request failed component=api op=http method=DELETE url="http://p1.invalid/api/v1/p1?q=1" error="Delete \"http://p1.invalid/api/v1/p1?q=1\": p1 connection refused"
+
+=== body read failure
+wire: GET http://p1.invalid/api/v1/p1?q=1
+wire header: Accept=["application/json"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Content-Type=["application/json"]
+wire body: <nil>
+result: <nil>
+err.Category: network
+err.Severity: medium
+err.Code: RESPONSE_READ_FAILED
+err.Message: "Failed to read response body"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: "Try the request again"
+err.Cause: *errors.errorString "p1 read failed"
+err.Context[method]: string "GET"
+err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
+logs:
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=7s
+

@@ -1,0 +1,226 @@
+### selected=0
+== key "esc"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=0
+== key "q"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=0
+== key "left"
+state: unchanged
+cmd: nil
+logs: none
+### selected=0
+== key "h"
+state: unchanged
+cmd: nil
+logs: none
+### selected=0
+== key "right"
+state:
+  ~ state.Modals.UpgradeSelected: 0 -> 1
+cmd: nil
+logs: none
+### selected=0
+== key "l"
+state:
+  ~ state.Modals.UpgradeSelected: 0 -> 1
+cmd: nil
+logs: none
+### selected=0
+== key "enter"
+state:
+  ~ state.Modals.UpgradeLoading: false -> true
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via manual"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+### selected=0
+== key "y"
+state:
+  ~ state.Modals.UpgradeLoading: false -> true
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via manual"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+### selected=0
+== key "n"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=0
+== key "x"
+state: unchanged
+cmd: nil
+logs: none
+### selected=0
+== key "up"
+state: unchanged
+cmd: nil
+logs: none
+### selected=1
+== key "esc"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=1
+== key "q"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=1
+== key "left"
+state:
+  ~ state.Modals.UpgradeSelected: 1 -> 0
+cmd: nil
+logs: none
+### selected=1
+== key "h"
+state:
+  ~ state.Modals.UpgradeSelected: 1 -> 0
+cmd: nil
+logs: none
+### selected=1
+== key "right"
+state: unchanged
+cmd: nil
+logs: none
+### selected=1
+== key "l"
+state: unchanged
+cmd: nil
+logs: none
+### selected=1
+== key "enter"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=1
+== key "y"
+state:
+  ~ state.Modals.UpgradeLoading: false -> true
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via manual"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+### selected=1
+== key "n"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=1
+== key "x"
+state: unchanged
+cmd: nil
+logs: none
+### selected=1
+== key "up"
+state: unchanged
+cmd: nil
+logs: none
+### selected=2
+== key "esc"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=2
+== key "q"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=2
+== key "left"
+state:
+  ~ state.Modals.UpgradeSelected: 2 -> 0
+cmd: nil
+logs: none
+### selected=2
+== key "h"
+state:
+  ~ state.Modals.UpgradeSelected: 2 -> 0
+cmd: nil
+logs: none
+### selected=2
+== key "right"
+state: unchanged
+cmd: nil
+logs: none
+### selected=2
+== key "l"
+state: unchanged
+cmd: nil
+logs: none
+### selected=2
+== key "enter"
+state:
+  ~ state.Modals.UpgradeLoading: false -> true
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via manual"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+### selected=2
+== key "y"
+state:
+  ~ state.Modals.UpgradeLoading: false -> true
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via manual"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+### selected=2
+== key "n"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### selected=2
+== key "x"
+state: unchanged
+cmd: nil
+logs: none
+### selected=2
+== key "up"
+state: unchanged
+cmd: nil
+logs: none

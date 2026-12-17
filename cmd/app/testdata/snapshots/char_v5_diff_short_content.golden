@@ -1,0 +1,40 @@
+=== short_content @ 80x24
+| Diff: demo/web                                                                 |
+| ╭──────────────────────────────────────────────────────────────────────────╮   |
+| │ Line-01 + added                                                          │   |
+| │ Line-02 - removed                                                        │   |
+| ╰──────────────────────────────────────────────────────────────────────────╯   |
+| 1-2/2  j/k, g/G, / search, esc/q back                                          |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                                                 \n \x1b[95m╭──────────────────────────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-01 + added                                                          \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m1-2/2  j/k, g/G, / search, esc/q back\x1b[m                                          \n[offset after: 0]"
+=== short_content @ 100x30
+| Diff: demo/web                                                                                     |
+| ╭──────────────────────────────────────────────────────────────────────────────────────────────╮   |
+| │ Line-01 + added                                                                              │   |
+| │ Line-02 - removed                                                                            │   |
+| ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| 1-2/2  j/k, g/G, / search, esc/q back                                                              |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                                                                     \n \x1b[95m╭──────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-01 + added                                                                              \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m1-2/2  j/k, g/G, / search, esc/q back\x1b[m                                                              \n[offset after: 0]"
+=== short_content @ 40x24
+| Diff: demo/web                         |
+| ╭──────────────────────────────────╮   |
+| │ Line-01 + added                  │   |
+| │ Line-02 - removed                │   |
+| ╰──────────────────────────────────╯   |
+| 1-2/2  j/k, g/G, / search, esc/q back  |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                         \n \x1b[95m╭──────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-01 + added                  \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────╯\x1b[m   \n \x1b[90m1-2/2  j/k, g/G, / search, esc/q back\x1b[m  \n[offset after: 0]"
+=== short_content @ 16x24
+| Diff: demo/web |
+| ╭───────────╮  |
+| │ Line-01   │  |
+| │ + added   │  |
+| │ Line-02 - │  |
+| │ removed   │  |
+| ╰───────────╯  |
+| 1-2/2  j/k,    |
+| g/G, / search, |
+| esc/q back     |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m \n \x1b[95m╭───────────╮\x1b[m  \n \x1b[95m│\x1b[m Line-01   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m + added   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-02 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m╰───────────╯\x1b[m  \n \x1b[90m1-2/2  j/k,\x1b[m    \n \x1b[90mg/G, / search,\x1b[m \n \x1b[90mesc/q back\x1b[m     \n[offset after: 0]"

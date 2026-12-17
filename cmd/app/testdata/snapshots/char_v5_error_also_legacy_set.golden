@@ -1,0 +1,127 @@
+=== also_legacy_set @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ Api                                                                        │ |
+| │                                                                            │ |
+| │ Code: E42                                                                  │ |
+| │                                                                            │ |
+| │ Message:                                                                   │ |
+| │ Request failed                                                             │ |
+| │                                                                            │ |
+| │ Suggestion:                                                                │ |
+| │ Check the server and retry                                                 │ |
+| │                                                                            │ |
+| │ Cause:                                                                     │ |
+| │ dial tcp 10.0.0.1:443: connection refused                                  │ |
+| │                                                                            │ |
+| │ Context:                                                                   │ |
+| │   namespace: argocd                                                        │ |
+| │                                                                            │ |
+| │ Time: 2026-12-17 03:04:05                                                  │ |
+| │                                                                            │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs           │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mApi\x1b[m                                                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Code: \x1b[1;93mE42\x1b[m                                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mRequest failed\x1b[m                                                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Suggestion:                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mCheck the server and retry\x1b[m                                                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Cause:                                                                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[93mdial tcp 10.0.0.1:443: connection refused\x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Context:                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mnamespace\x1b[m: \x1b[90margocd\x1b[m                                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2026-12-17 03:04:05\x1b[m                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== also_legacy_set @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ Api                                                                                            │ |
+| │                                                                                                │ |
+| │ Code: E42                                                                                      │ |
+| │                                                                                                │ |
+| │ Message:                                                                                       │ |
+| │ Request failed                                                                                 │ |
+| │                                                                                                │ |
+| │ Suggestion:                                                                                    │ |
+| │ Check the server and retry                                                                     │ |
+| │                                                                                                │ |
+| │ Cause:                                                                                         │ |
+| │ dial tcp 10.0.0.1:443: connection refused                                                      │ |
+| │                                                                                                │ |
+| │ Context:                                                                                       │ |
+| │   namespace: argocd                                                                            │ |
+| │                                                                                                │ |
+| │ Time: 2026-12-17 03:04:05                                                                      │ |
+| │                                                                                                │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs                               │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mApi\x1b[m                                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Code: \x1b[1;93mE42\x1b[m                                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                                                                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mRequest failed\x1b[m                                                                                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Suggestion:                                                                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mCheck the server and retry\x1b[m                                                                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Cause:                                                                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[93mdial tcp 10.0.0.1:443: connection refused\x1b[m                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Context:                                                                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mnamespace\x1b[m: \x1b[90margocd\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2026-12-17 03:04:05\x1b[m                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== also_legacy_set @ 40x24
+| Context: prod               Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │ Api                                │ |
+| │                                    │ |
+| │ Code: E42                          │ |
+| │                                    │ |
+| │ Message:                           │ |
+| │ Request failed                     │ |
+| │                                    │ |
+| │ Suggestion:                        │ |
+| │ Check the server and retry         │ |
+| │                                    │ |
+| │ Cause:                             │ |
+| │ dial tcp 10.0.0.1:443: connection  │ |
+| │ refused                            │ |
+| │                                    │ |
+| │ Context:                           │ |
+| │   namespace: argocd                │ |
+| │                                    │ |
+| │ Time: 2026-12-17 03:04:05          │ |
+| │                                    │ |
+| │ Press Esc to return to main view | │ |
+| │ Press 'l' to view system logs      │ |
+| ╰────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mApi\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Code: \x1b[1;93mE42\x1b[m                          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mRequest failed\x1b[m                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Suggestion:                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mCheck the server and retry\x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Cause:                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[93mdial tcp 10.0.0.1:443: connection\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[93mrefused\x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Context:                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mnamespace\x1b[m: \x1b[90margocd\x1b[m                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2026-12-17 03:04:05\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view |\x1b[m \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'l' to view system logs\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m "
+=== also_legacy_set @ 16x24
+| Context: prod    Argonaut   |
+| ╭────────────╮              |
+| │ Api        │              |
+| │            │              |
+| │ Code: E42  │              |
+| │            │              |
+| │ Message:   │              |
+| │ Request    │              |
+| │ failed     │              |
+| │            │              |
+| │ Suggestion │              |
+| │ :          │              |
+| │ Check the  │              |
+| │ server and │              |
+| │ retry      │              |
+| │            │              |
+| │ Cause:     │              |
+| │ dial tcp   │              |
+| │ 10.0.0.1:4 │              |
+| │ 43:        │              |
+| │ connection │              |
+| │ refused    │              |
+| │            │              |
+| │ Context:   │              |
+| │            │              |
+| │ namespace: │              |
+| │ argocd     │              |
+| │            │              |
+| │ Time:      │              |
+| │ 2026-12-17 │              |
+| │ 03:04:05   │              |
+| │            │              |
+| │ Press Esc  │              |
+| │ to return  │              |
+| │ to main    │              |
+| │ view |     │              |
+| │ Press 'l'  │              |
+| │ to view    │              |
+| │ system     │              |
+| │ logs       │              |
+| ╰────────────╯              |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────╮\x1b[m              \n \x1b[91m│\x1b[m \x1b[1;91mApi\x1b[m        \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Code: \x1b[1;93mE42\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Message:   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mRequest\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mfailed\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Suggestion \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m :          \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mCheck the\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mserver and\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mretry\x1b[m      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Cause:     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[93mdial tcp\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[93m10.0.0.1:4\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[93m43:\x1b[m        \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[93mconnection\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[93mrefused\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Context:   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90mnamespace\x1b[m: \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90margocd\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Time:      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90m2026-12-17\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90m03:04:05\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress Esc\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto return\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto main\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mview |\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress 'l'\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto view\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96msystem\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mlogs\x1b[m       \x1b[91m│\x1b[m              \n \x1b[91m╰────────────╯\x1b[m              "

@@ -1,0 +1,130 @@
+### apps :namespace web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ state.UI.Command: "namespace web" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="namespace web" focused=true pos=13 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeNamespaces["web"] = true
+cmd: nil
+
+### apps :ns jobs
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ state.UI.Command: "ns jobs" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="ns jobs" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeNamespaces["jobs"] = true
+cmd: nil
+
+### apps :namespaces api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ state.UI.Command: "namespaces api" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="namespaces api" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeNamespaces["api"] = true
+cmd: nil
+
+### apps :ns WEB x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ state.UI.Command: "ns WEB x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="ns WEB x" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeNamespaces["web"] = true
+cmd: nil
+
+### apps :NS jobs x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ state.UI.Command: "NS jobs x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="NS jobs x" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeNamespaces["jobs"] = true
+cmd: nil
+
+### apps :ns nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### apps :ns
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.UI.Command: "ns" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="ns" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :ns web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "ns web" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="ns web" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :ns api
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### scoped :namespace
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "namespace" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="namespace" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :ns jobs
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ state.UI.Command: "ns jobs" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="ns jobs" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+  + state.Selections.ScopeNamespaces["jobs"] = true
+cmd: nil
+
+### tree :namespaces
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "namespaces"
+  ~ state.UI.Command: "namespaces" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="namespaces" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+cmd: nil
+

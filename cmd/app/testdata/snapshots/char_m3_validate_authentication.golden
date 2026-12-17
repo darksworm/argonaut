@@ -1,0 +1,149 @@
+== no server, core detected (epoch 3)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "core-detected"
+    msg.SwitchEpoch = 3
+requests: none
+logs: none
+== no server, loading (epoch 4)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "auth-required"
+    msg.SwitchEpoch = 4
+requests: none
+logs:
+  INFO No server configured - showing auth required component=auth
+== no server, auth required (epoch 5)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "auth-required"
+    msg.SwitchEpoch = 5
+requests: none
+logs:
+  INFO No server configured - showing auth required component=auth
+== user info ok (epoch 6)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "loading"
+    msg.Username = "char-user"
+    msg.SwitchEpoch = 6
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  INFO Authentication validated successfully component=auth
+== user info ok, no username (epoch 7)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "loading"
+    msg.SwitchEpoch = 7
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  INFO Authentication validated successfully component=auth
+== 401 (epoch 8)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "auth-required"
+    msg.SwitchEpoch = 8
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [auth:UNAUTHORIZED] invalid session: {\"error\":\"invalid session\",\"code\":16}"
+== 403 neutral text (epoch 9)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "auth-required"
+    msg.SwitchEpoch = 9
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7}"
+== 400 neutral text (epoch 10)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "auth-required"
+    msg.SwitchEpoch = 10
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] boom: {\"error\":\"boom\",\"code\":3}"
+== closed port (epoch 11)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 11
+requests: none
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [network:HTTP_REQUEST_FAILED] HTTP request failed: Get \"CLOSED/api/v1/session/userinfo\": dial tcp CLOSED-HOST: connect: connection refused"
+== 400 with connection refused (epoch 12)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 12
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] upstream says connection refused here: {\"error\":\"upstream says connection refused here\",\"code\":3}"
+== 400 with no such host (epoch 13)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 13
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] upstream says no such host here: {\"error\":\"upstream says no such host here\",\"code\":3}"
+== 400 with network is unreachable (epoch 14)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 14
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] upstream says network is unreachable here: {\"error\":\"upstream says network is unreachable here\",\"code\":3}"
+== 400 with timeout (epoch 15)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 15
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] upstream says timeout here: {\"error\":\"upstream says timeout here\",\"code\":3}"
+== 400 with dial tcp (epoch 16)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 16
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] upstream says dial tcp here: {\"error\":\"upstream says dial tcp here\",\"code\":3}"
+== 400 with tls: (epoch 17)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 17
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] upstream says tls: here: {\"error\":\"upstream says tls: here\",\"code\":3}"
+== 400 with x509: (epoch 18)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 18
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] upstream says x509: here: {\"error\":\"upstream says x509: here\",\"code\":3}"
+== 400 with certificate (epoch 19)
+ran
+  msg model.AuthValidationResultMsg
+    msg.Mode = "connection-error"
+    msg.SwitchEpoch = 19
+requests:
+  GET /api/v1/session/userinfo
+logs:
+  ERRO Authentication validation failed component=auth err="failed to get user info: [api:API_ERROR] upstream says certificate here: {\"error\":\"upstream says certificate here\",\"code\":3}"

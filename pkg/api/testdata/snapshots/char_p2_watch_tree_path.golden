@@ -1,0 +1,41 @@
+== empty_name
+requests: []
+return: "application name is required" (canceled=false)
+closed: false
+logs:
+== plain
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree"]
+return: <nil>
+closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path=/api/v1/stream/applications/guestbook/resource-tree
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU WatchResourceTree: stream ended normally component=api app=guestbook
+== same_name_first_namespace
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"]
+return: <nil>
+closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU WatchResourceTree: stream ended normally component=api app=guestbook
+== same_name_second_namespace
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=team-b"]
+return: <nil>
+closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=team-b"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU WatchResourceTree: stream ended normally component=api app=guestbook
+== escaped
+requests: ["GET /api/v1/stream/applications/my%20app%2F1/resource-tree?appNamespace=argo+cd%26x"]
+return: <nil>
+closed: true
+logs:
+  DEBU Starting resource tree watch component=api app="my app/1" path="/api/v1/stream/applications/my%20app%2F1/resource-tree?appNamespace=argo+cd%26x"
+  DEBU Resource tree stream established component=api app="my app/1"
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app="my app/1" initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU WatchResourceTree: stream ended normally component=api app="my app/1"

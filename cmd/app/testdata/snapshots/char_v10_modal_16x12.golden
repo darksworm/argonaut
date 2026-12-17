@@ -1,0 +1,233 @@
+=== rollback, auto-sync on, action button, watch on ===
+                 
+ ╭─────────────╮ 
+ │             │ 
+ │  Roll       │ 
+ │  back       │ 
+ │  demo       │ 
+ │  -app       │ 
+ │  ?          │ 
+ │             │ 
+ │  a1b2       │ 
+ │  c3d4       │ 
+ │  (cur       │ 
+ │  rent       │ 
+ │  ) →        │ 
+ │  1122       │ 
+ │  3344       │ 
+ │  (21h       │ 
+ │  ago)       │ 
+ │             │ 
+ │  ⚠          │ 
+ │  Auto       │ 
+ │  -syn       │ 
+ │  c on       │ 
+ │  —          │ 
+ │  will       │ 
+ │  be         │ 
+ │  disa       │ 
+ │  bled       │ 
+ │  firs       │ 
+ │  t          │ 
+ │             │ 
+ │             │ 
+ │  Roll       │ 
+ │  back       │ 
+ │  (y)        │ 
+ │  Canc       │ 
+ │  el         │ 
+ │             │ 
+ │  p:         │ 
+ │  Prun       │ 
+ │  e          │ 
+ │  Off        │ 
+ │  • w:       │ 
+ │  Watc       │ 
+ │  h On       │ 
+ │             │ 
+ ╰─────────────╯ 
+                 
+=== redeploy, auto-sync off, cancel button, prune on ===
+                 
+ ╭─────────────╮ 
+ │             │ 
+ │  Rede       │ 
+ │  ploy       │ 
+ │  demo       │ 
+ │  -app       │ 
+ │  ?          │ 
+ │             │ 
+ │  a1b2       │ 
+ │  c3d4       │ 
+ │  (cur       │ 
+ │  rent       │ 
+ │  ) →        │ 
+ │  a1b2       │ 
+ │  c3d4       │ 
+ │  (1h        │ 
+ │  ago)       │ 
+ │             │ 
+ │             │ 
+ │  Rede       │ 
+ │  ploy       │ 
+ │  (y)        │ 
+ │  Canc       │ 
+ │  el         │ 
+ │             │ 
+ │  p:         │ 
+ │  Prun       │ 
+ │  e On       │ 
+ │  • w:       │ 
+ │  Watc       │ 
+ │  h          │ 
+ │  Off        │ 
+ │             │ 
+ ╰─────────────╯ 
+                 
+=== no timestamp, no subject ===
+                 
+ ╭─────────────╮ 
+ │             │ 
+ │  Roll       │ 
+ │  back       │ 
+ │  demo       │ 
+ │  -app       │ 
+ │  ?          │ 
+ │             │ 
+ │  a1b2       │ 
+ │  c3d4       │ 
+ │  (cur       │ 
+ │  rent       │ 
+ │  ) →        │ 
+ │  5566       │ 
+ │  7788       │ 
+ │             │ 
+ │  ⚠          │ 
+ │  Auto       │ 
+ │  -syn       │ 
+ │  c on       │ 
+ │  —          │ 
+ │  will       │ 
+ │  be         │ 
+ │  disa       │ 
+ │  bled       │ 
+ │  firs       │ 
+ │  t          │ 
+ │             │ 
+ │             │ 
+ │  Roll       │ 
+ │  back       │ 
+ │  (y)        │ 
+ │  Canc       │ 
+ │  el         │ 
+ │             │ 
+ │  p:         │ 
+ │  Prun       │ 
+ │  e          │ 
+ │  Off        │ 
+ │  • w:       │ 
+ │  Watc       │ 
+ │  h On       │ 
+ │             │ 
+ ╰─────────────╯ 
+                 
+=== automated row without metadata ===
+                 
+ ╭─────────────╮ 
+ │             │ 
+ │  Roll       │ 
+ │  back       │ 
+ │  demo       │ 
+ │  -app       │ 
+ │  ?          │ 
+ │             │ 
+ │  a1b2       │ 
+ │  c3d4       │ 
+ │  (cur       │ 
+ │  rent       │ 
+ │  ) →        │ 
+ │  dead       │ 
+ │  beef       │ 
+ │  (2d        │ 
+ │  ago)       │ 
+ │             │ 
+ │  ⚠          │ 
+ │  Auto       │ 
+ │  -syn       │ 
+ │  c on       │ 
+ │  —          │ 
+ │  will       │ 
+ │  be         │ 
+ │  disa       │ 
+ │  bled       │ 
+ │  firs       │ 
+ │  t          │ 
+ │             │ 
+ │             │ 
+ │  Roll       │ 
+ │  back       │ 
+ │  (y)        │ 
+ │  Canc       │ 
+ │  el         │ 
+ │             │ 
+ │  p:         │ 
+ │  Prun       │ 
+ │  e          │ 
+ │  Off        │ 
+ │  • w:       │ 
+ │  Watc       │ 
+ │  h On       │ 
+ │             │ 
+ ╰─────────────╯ 
+                 
+=== long subject ===
+                 
+ ╭─────────────╮ 
+ │             │ 
+ │  Roll       │ 
+ │  back       │ 
+ │  demo       │ 
+ │  -app       │ 
+ │  ?          │ 
+ │             │ 
+ │  a1b2       │ 
+ │  c3d4       │ 
+ │  (cur       │ 
+ │  rent       │ 
+ │  ) →        │ 
+ │  1122       │ 
+ │  3344       │ 
+ │  (21h       │ 
+ │  ago)       │ 
+ │             │ 
+ │  ⚠          │ 
+ │  Auto       │ 
+ │  -syn       │ 
+ │  c on       │ 
+ │  —          │ 
+ │  will       │ 
+ │  be         │ 
+ │  disa       │ 
+ │  bled       │ 
+ │  firs       │ 
+ │  t          │ 
+ │             │ 
+ │             │ 
+ │  Roll       │ 
+ │  back       │ 
+ │  (y)        │ 
+ │  Canc       │ 
+ │  el         │ 
+ │             │ 
+ │  p:         │ 
+ │  Prun       │ 
+ │  e          │ 
+ │  Off        │ 
+ │  • w:       │ 
+ │  Watc       │ 
+ │  h On       │ 
+ │             │ 
+ ╰─────────────╯ 
+                 
+=== selection out of range ===
+<empty modal>

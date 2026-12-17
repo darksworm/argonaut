@@ -1,0 +1,257 @@
+### apps view
+== handleResourceAction
+state: unchanged
+cmd: nil
+logs: none
+
+### no tree
+== handleResourceAction
+state: unchanged
+cmd: nil
+logs: none
+
+### cursor on an app row
+== handleResourceAction
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No resource selected for action"
+logs: none
+
+### 2 resources selected
+== handleResourceAction
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Resource actions only work on a single resource"
+logs: none
+
+### 1 resource selected, cursor elsewhere
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "web"
+  + state.Modals.ResourceAction.Target.AppNamespace = &"team-b"
+  + state.Modals.ResourceAction.Target.Version = "v1"
+  + state.Modals.ResourceAction.Target.Kind = "Service"
+  + state.Modals.ResourceAction.Target.Namespace = "web"
+  + state.Modals.ResourceAction.Target.Name = "web-svc"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Version = "v1"
+    msg.Target.Kind = "Service"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-svc"
+    msg.Error = "No server configured"
+logs:
+  DEBU Opening actions modal component=resource-action app=web kind=Service name=web-svc
+
+### tree app web in team-b
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "web"
+  + state.Modals.ResourceAction.Target.AppNamespace = &"team-b"
+  + state.Modals.ResourceAction.Target.Group = "argoproj.io"
+  + state.Modals.ResourceAction.Target.Version = "v1alpha1"
+  + state.Modals.ResourceAction.Target.Kind = "Rollout"
+  + state.Modals.ResourceAction.Target.Namespace = "web"
+  + state.Modals.ResourceAction.Target.Name = "web-rollout"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Error = "No server configured"
+logs:
+  DEBU Opening actions modal component=resource-action app=web kind=Rollout name=web-rollout
+
+### tree app web in team-a
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "web"
+  + state.Modals.ResourceAction.Target.AppNamespace = &"team-a"
+  + state.Modals.ResourceAction.Target.Group = "argoproj.io"
+  + state.Modals.ResourceAction.Target.Version = "v1alpha1"
+  + state.Modals.ResourceAction.Target.Kind = "Rollout"
+  + state.Modals.ResourceAction.Target.Namespace = "web"
+  + state.Modals.ResourceAction.Target.Name = "web-rollout"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-a"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Error = "No server configured"
+logs:
+  DEBU Opening actions modal component=resource-action app=web kind=Rollout name=web-rollout
+
+### tree app web without a namespace: first listed web
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "web"
+  + state.Modals.ResourceAction.Target.AppNamespace = &"team-a"
+  + state.Modals.ResourceAction.Target.Group = "argoproj.io"
+  + state.Modals.ResourceAction.Target.Version = "v1alpha1"
+  + state.Modals.ResourceAction.Target.Kind = "Rollout"
+  + state.Modals.ResourceAction.Target.Namespace = "web"
+  + state.Modals.ResourceAction.Target.Name = "web-rollout"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-a"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Error = "No server configured"
+logs:
+  DEBU Opening actions modal component=resource-action app=web kind=Rollout name=web-rollout
+
+### no tree app: first listed web
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "web"
+  + state.Modals.ResourceAction.Target.AppNamespace = &"team-a"
+  + state.Modals.ResourceAction.Target.Group = "argoproj.io"
+  + state.Modals.ResourceAction.Target.Version = "v1alpha1"
+  + state.Modals.ResourceAction.Target.Kind = "Rollout"
+  + state.Modals.ResourceAction.Target.Namespace = "web"
+  + state.Modals.ResourceAction.Target.Name = "web-rollout"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-a"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Error = "No server configured"
+logs:
+  DEBU Opening actions modal component=resource-action app=web kind=Rollout name=web-rollout
+
+### resource of another app in the tree
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "api"
+  + state.Modals.ResourceAction.Target.AppNamespace = &"argocd"
+  + state.Modals.ResourceAction.Target.Group = "apps"
+  + state.Modals.ResourceAction.Target.Version = "v1"
+  + state.Modals.ResourceAction.Target.Kind = "Deployment"
+  + state.Modals.ResourceAction.Target.Namespace = "api"
+  + state.Modals.ResourceAction.Target.Name = "api"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "api"
+    msg.Target.AppNamespace = &"argocd"
+    msg.Target.Group = "apps"
+    msg.Target.Version = "v1"
+    msg.Target.Kind = "Deployment"
+    msg.Target.Namespace = "api"
+    msg.Target.Name = "api"
+    msg.Error = "No server configured"
+logs:
+  DEBU Opening actions modal component=resource-action app=api kind=Deployment name=api
+
+### tree app web, no web in the list
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "web"
+  + state.Modals.ResourceAction.Target.Group = "argoproj.io"
+  + state.Modals.ResourceAction.Target.Version = "v1alpha1"
+  + state.Modals.ResourceAction.Target.Kind = "Rollout"
+  + state.Modals.ResourceAction.Target.Namespace = "web"
+  + state.Modals.ResourceAction.Target.Name = "web-rollout"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Error = "No server configured"
+logs:
+  DEBU Opening actions modal component=resource-action app=web kind=Rollout name=web-rollout
+
+### listed web without a namespace
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "web"
+  + state.Modals.ResourceAction.Target.Group = "argoproj.io"
+  + state.Modals.ResourceAction.Target.Version = "v1alpha1"
+  + state.Modals.ResourceAction.Target.Kind = "Rollout"
+  + state.Modals.ResourceAction.Target.Namespace = "web"
+  + state.Modals.ResourceAction.Target.Name = "web-rollout"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Error = "No server configured"
+logs:
+  DEBU Opening actions modal component=resource-action app=web kind=Rollout name=web-rollout
+
+### switch epoch 7
+== handleResourceAction
+state:
+  ~ state.Mode: "normal" -> "resource-action"
+  ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
+  + state.Modals.ResourceAction.Target.AppName = "web"
+  + state.Modals.ResourceAction.Target.AppNamespace = &"team-b"
+  + state.Modals.ResourceAction.Target.Group = "argoproj.io"
+  + state.Modals.ResourceAction.Target.Version = "v1alpha1"
+  + state.Modals.ResourceAction.Target.Kind = "Rollout"
+  + state.Modals.ResourceAction.Target.Namespace = "web"
+  + state.Modals.ResourceAction.Target.Name = "web-rollout"
+  + state.Modals.ResourceAction.Loading = true
+cmd: ran
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web-rollout"
+    msg.Error = "No server configured"
+    msg.SwitchEpoch = 7
+logs:
+  DEBU Opening actions modal component=resource-action app=web kind=Rollout name=web-rollout
+

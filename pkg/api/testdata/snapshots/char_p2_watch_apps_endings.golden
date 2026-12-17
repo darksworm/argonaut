@@ -1,0 +1,82 @@
+== cut_mid_chunk
+requests: ["GET /api/v1/stream/applications"]
+event type="ADDED" app=argocd/guestbook sync="Synced" health="Healthy"
+return: <nil>
+body reads: 2 closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: stream ended normally component=api
+== plain_eof
+requests: ["GET /api/v1/stream/applications"]
+event type="ADDED" app=argocd/guestbook sync="Synced" health="Healthy"
+return: <nil>
+body reads: 2 closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: stream ended normally component=api
+== read_error
+requests: ["GET /api/v1/stream/applications"]
+event type="ADDED" app=argocd/guestbook sync="Synced" health="Healthy"
+return: "error reading SSE event: p2 boom" (canceled=false)
+body reads: 2 closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+== too_large
+requests: ["GET /api/v1/stream/applications"]
+event type="ADDED" app=argocd/guestbook sync="Synced" health="Healthy"
+return: "SSE event exceeds maximum size: SSE event exceeds maximum size: accumulated 32 MB exceeds max 32 MB" (canceled=false)
+body reads: 74 closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+  ERRO WatchApplications: SSE event too large component=api maxEventSize=235 bufferResizes=1 error="SSE event exceeds maximum size: accumulated 32 MB exceeds max 32 MB"
+== cancel_between_events
+requests: ["GET /api/v1/stream/applications"]
+event type="ADDED" app=argocd/guestbook sync="Synced" health="Healthy"
+return: "context canceled" (canceled=true)
+body reads: 2 closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line=": ping"
+  DEBU WatchApplications: context cancelled component=api
+== cancel_during_send
+requests: ["GET /api/v1/stream/applications"]
+return: "context canceled" (canceled=true)
+body reads: 1 closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=guestbook
+  DEBU WatchApplications: context cancelled during send component=api

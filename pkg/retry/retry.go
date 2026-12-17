@@ -69,40 +69,20 @@ type RetryFunc func(attempt int) error
 
 // RetryWithBackoff executes a function with exponential backoff retry logic
 func RetryWithBackoff(ctx context.Context, config RetryConfig, fn RetryFunc) error {
-	logger := cblog.With("component", "retry")
-
+	run := retryRun{config: config, logger: cblog.With("component", "retry")}
 	var lastErr error
-
 	for attempt := 1; attempt <= config.MaxAttempts; attempt++ {
 		startTime := time.Now()
 		err := fn(attempt)
 		duration := time.Since(startTime)
 
 		if err == nil {
-			if attempt > 1 {
-				logger.Info("Operation succeeded", "attempts", attempt, "took", duration)
-			}
+			run.logSuccess(attempt, duration)
 			return nil
 		}
 
 		lastErr = err
-
-		// Convert to structured error for logging/decision only
-		var argErr *apperrors.ArgonautError
-		if ae, ok := err.(*apperrors.ArgonautError); ok {
-			argErr = ae
-		} else {
-			// Create a temporary wrapper for categorization, but prefer returning the original error later
-			argErr = apperrors.Wrap(err, apperrors.ErrorInternal, "RETRY_OPERATION_FAILED", "Operation failed during retry")
-		}
-
-		// Log the attempt
-		logger.Warn("Attempt failed",
-			"attempt", attempt, "maxAttempts", config.MaxAttempts, "took", duration, "err", argErr.Error())
-
-		// Check if we should retry
-		if !config.ShouldRetry(argErr) {
-			logger.Info("Not retrying due to error type", "category", argErr.Category)
+		if !run.shouldRetry(attempt, err, duration) {
 			// Return the original error to preserve its message/details
 			return err
 		}
@@ -111,34 +91,77 @@ func RetryWithBackoff(ctx context.Context, config RetryConfig, fn RetryFunc) err
 		if attempt >= config.MaxAttempts {
 			break
 		}
-
-		// Check if context is cancelled
-		if ctx.Err() != nil {
-			logger.Info("Context cancelled, stopping retry attempts")
-			return apperrors.Wrap(ctx.Err(), apperrors.ErrorTimeout, "RETRY_CANCELLED", "Retry cancelled due to context")
-		}
-
-		// Calculate delay for next attempt
-		delay := calculateDelay(attempt, config)
-		logger.Debug("Waiting before next attempt", "delay", delay, "nextAttempt", attempt+1)
-
-		// Wait with context cancellation support
-		select {
-		case <-ctx.Done():
-			return apperrors.Wrap(ctx.Err(), apperrors.ErrorTimeout, "RETRY_CANCELLED", "Retry cancelled due to context")
-		case <-time.After(delay):
-			// Continue to next attempt
+		if waitErr := run.waitBeforeRetry(ctx, attempt); waitErr != nil {
+			return waitErr
 		}
 	}
 
-	// All attempts failed
+	return exhaustedError(lastErr, config.MaxAttempts)
+}
+
+// retryRun holds what the steps of one RetryWithBackoff call share.
+type retryRun struct {
+	config RetryConfig
+	logger *cblog.Logger
+}
+
+func (r retryRun) logSuccess(attempt int, duration time.Duration) {
+	if attempt > 1 {
+		r.logger.Info("Operation succeeded", "attempts", attempt, "took", duration)
+	}
+}
+
+// shouldRetry logs the failed attempt and asks the config whether to try again.
+func (r retryRun) shouldRetry(attempt int, err error, duration time.Duration) bool {
+	argErr := asArgonautError(err)
+
+	r.logger.Warn("Attempt failed",
+		"attempt", attempt, "maxAttempts", r.config.MaxAttempts, "took", duration, "err", argErr.Error())
+
+	if !r.config.ShouldRetry(argErr) {
+		r.logger.Info("Not retrying due to error type", "category", argErr.Category)
+		return false
+	}
+	return true
+}
+
+// asArgonautError converts err to a structured error for logging/decision only.
+func asArgonautError(err error) *apperrors.ArgonautError {
+	if ae, ok := err.(*apperrors.ArgonautError); ok {
+		return ae
+	}
+	// Create a temporary wrapper for categorization, but prefer returning the original error later
+	return apperrors.Wrap(err, apperrors.ErrorInternal, "RETRY_OPERATION_FAILED", "Operation failed during retry")
+}
+
+// waitBeforeRetry sleeps for the backoff delay of attempt. It returns an error
+// when ctx is cancelled before or during the wait.
+func (r retryRun) waitBeforeRetry(ctx context.Context, attempt int) error {
+	if ctx.Err() != nil {
+		r.logger.Info("Context cancelled, stopping retry attempts")
+		return apperrors.Wrap(ctx.Err(), apperrors.ErrorTimeout, "RETRY_CANCELLED", "Retry cancelled due to context")
+	}
+
+	delay := calculateDelay(attempt, r.config)
+	r.logger.Debug("Waiting before next attempt", "delay", delay, "nextAttempt", attempt+1)
+
+	select {
+	case <-ctx.Done():
+		return apperrors.Wrap(ctx.Err(), apperrors.ErrorTimeout, "RETRY_CANCELLED", "Retry cancelled due to context")
+	case <-time.After(delay):
+		return nil
+	}
+}
+
+// exhaustedError builds the error returned when all attempts failed.
+func exhaustedError(lastErr error, maxAttempts int) error {
 	if argErr, ok := lastErr.(*apperrors.ArgonautError); ok {
-		return argErr.WithContext("retryAttempts", config.MaxAttempts)
+		return argErr.WithContext("retryAttempts", maxAttempts)
 	}
 
 	return apperrors.Wrap(lastErr, apperrors.ErrorInternal, "RETRY_EXHAUSTED",
 		"All retry attempts failed").
-		WithContext("maxAttempts", config.MaxAttempts).
+		WithContext("maxAttempts", maxAttempts).
 		WithUserAction("The operation failed after multiple attempts. Check your connection and try again")
 }
 

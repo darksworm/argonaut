@@ -1,0 +1,60 @@
+=== unset
+|ArgoCD Application Logs|
+||
+|No log file available.|
+||
+|Press q to return to main view.|
+raw: "ArgoCD Application Logs\n\nNo log file available.\n\nPress q to return to main view."
+=== spaces_only
+|ArgoCD Application Logs|
+||
+|No log file available.|
+||
+|Press q to return to main view.|
+raw: "ArgoCD Application Logs\n\nNo log file available.\n\nPress q to return to main view."
+=== missing_file
+|ArgoCD Application Logs|
+||
+|Error reading log file: open <TMPDIR>/missing.log: no such file or directory|
+||
+|Press q to return to main view.|
+raw: "ArgoCD Application Logs\n\nError reading log file: open <TMPDIR>/missing.log: no such file or directory\n\nPress q to return to main view."
+=== directory
+|ArgoCD Application Logs|
+||
+|Error reading log file: read <TMPDIR>: is a directory|
+||
+|Press q to return to main view.|
+raw: "ArgoCD Application Logs\n\nError reading log file: read <TMPDIR>: is a directory\n\nPress q to return to main view."
+=== empty_file
+|ArgoCD Application Logs|
+||
+|No log entries found.|
+||
+|Press q to return to main view.|
+raw: "ArgoCD Application Logs\n\nNo log entries found.\n\nPress q to return to main view."
+=== newline_only
+|ArgoCD Application Logs|
+||
+|Press q to return to main view.|
+||
+|--- Log Content ---|
+||
+||
+||
+raw: "ArgoCD Application Logs\n\nPress q to return to main view.\n\n--- Log Content ---\n\n\n"
+=== content
+|ArgoCD Application Logs|
+||
+|Press q to return to main view.|
+||
+|--- Log Content ---|
+||
+|2026-12-17T03:04:05+01:00 INFO app: started component=api|
+||
+|   |
+|2026-12-17T03:04:06+01:00 WARN sync: slow response took=5s|
+|03:04:07 ERRO watch: stream closed err=EOF|
+|plain text line|
+||
+raw: "ArgoCD Application Logs\n\nPress q to return to main view.\n\n--- Log Content ---\n\n\x1b[90m2026-12-17T03:04:05+01:00\x1b[m \x1b[1;96mINFO\x1b[m \x1b[97mapp:\x1b[m \x1b[92mstarted\x1b[m \x1b[96mcomponent\x1b[m\x1b[90m=\x1b[m\x1b[97mapi\x1b[m\n\n   \n\x1b[90m2026-12-17T03:04:06+01:00\x1b[m \x1b[1;93mWARN\x1b[m \x1b[97msync:\x1b[m \x1b[92mslow\x1b[m \x1b[92mresponse\x1b[m \x1b[96mtook\x1b[m\x1b[90m=\x1b[m\x1b[97m5s\x1b[m\n\x1b[90m03:04:07\x1b[m \x1b[92mERRO\x1b[m \x1b[97mwatch:\x1b[m \x1b[92mstream\x1b[m \x1b[92mclosed\x1b[m \x1b[96merr\x1b[m\x1b[90m=\x1b[m\x1b[97mEOF\x1b[m\n\x1b[92mplain\x1b[m \x1b[92mtext\x1b[m \x1b[92mline\x1b[m\n"

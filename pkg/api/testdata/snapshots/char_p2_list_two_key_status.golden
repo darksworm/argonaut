@@ -1,0 +1,6 @@
+err: <nil>
+resourceVersion: "3"
+apps: 3 (nil=false)
+  app name="two-key-sync" appNamespace=<nil> sync="Synced" health="Unknown"
+  app name="two-key-health" appNamespace=<nil> sync="Unknown" health="Healthy"
+  app name="one-key" appNamespace=<nil> sync="OutOfSync" health="Unknown"

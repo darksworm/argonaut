@@ -51,21 +51,31 @@ func (l paneLayout) paneContentRows() int {
 func (m *Model) paneLayout(availableRows int) paneLayout {
 	cols := m.state.Terminal.Cols
 	if cols >= paneSideMinCols {
-		// renderTreePanel renders 2 cells narrower than the width it is
-		// given (the full-width call passes cols and renders cols-2), so
-		// the tree box gets cols-pane for a rendered row of exactly
-		// cols-2 — flush with the status line and command bar.
-		paneBox := min(max(cols-treePreferredBoxWidth, paneSideMinBoxWidth), paneSideMaxBoxWidth)
-		return paneLayout{
-			side:          true,
-			paneBoxWidth:  paneBox,
-			paneBodyWidth: paneBox - 4, // borders + one space padding each side
-			treeBoxWidth:  cols - paneBox,
-			paneBodyRows:  max(0, availableRows-1), // frame total == tree box total height
-			treeBodyRows:  availableRows,
-		}
+		return sidePaneLayout(cols, availableRows)
 	}
-	// Bottom pane: spend height instead of width; the tree keeps full width.
+	return bottomPaneLayout(cols, availableRows)
+}
+
+// sidePaneLayout puts the tree and the pane side by side.
+func sidePaneLayout(cols, availableRows int) paneLayout {
+	// renderTreePanel renders 2 cells narrower than the width it is
+	// given (the full-width call passes cols and renders cols-2), so
+	// the tree box gets cols-pane for a rendered row of exactly
+	// cols-2 — flush with the status line and command bar.
+	paneBox := min(max(cols-treePreferredBoxWidth, paneSideMinBoxWidth), paneSideMaxBoxWidth)
+	return paneLayout{
+		side:          true,
+		paneBoxWidth:  paneBox,
+		paneBodyWidth: paneBox - 4, // borders + one space padding each side
+		treeBoxWidth:  cols - paneBox,
+		paneBodyRows:  max(0, availableRows-1), // frame total == tree box total height
+		treeBodyRows:  availableRows,
+	}
+}
+
+// bottomPaneLayout stacks the pane under the tree: it spends height instead
+// of width; the tree keeps full width.
+func bottomPaneLayout(cols, availableRows int) paneLayout {
 	// (treeBoxWidth carries the legacy renderTreePanel convention where the
 	// rendered box comes out 2 cells narrower than the given width.)
 	paneRows := min(max(availableRows-6, 3), 12)
@@ -162,37 +172,16 @@ func renderEventCards(events []model.ResourceEvent, width int, now time.Time, se
 // renderSyncStatusBody formats the last operation's state as display lines:
 // a label/value block followed by the per-resource RESULT rows.
 func renderSyncStatusBody(details *model.SyncStatusDetails, width int, now time.Time, selfUser string) []string {
-	const labelWidth = 14
-	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
+	fields := &paneFields{width: width}
+	addSyncOperationFields(fields, details)
+	addSyncTimingFields(fields, details, now)
+	addSyncOriginFields(fields, details, selfUser)
+	return append(fields.lines, syncResultRows(details.Resources, width)...)
+}
+
+// addSyncOperationFields adds the operation, its phase and what it waits on.
+func addSyncOperationFields(fields *paneFields, details *model.SyncStatusDetails) {
 	text := lipgloss.NewStyle().Foreground(currentPalette.Text)
-
-	var lines []string
-	// suffix trails the value dimmed — the terminate hint has to sit beside
-	// the phase it acts on, not at the far edge of the pane.
-	field := func(name, value string, style lipgloss.Style, suffix ...string) {
-		// The suffix rides on the value's line, so it has to be paid for
-		// before wrapping — otherwise a narrow pane overflows.
-		trailer := ""
-		if len(suffix) > 0 && suffix[0] != "" {
-			trailer = "  " + suffix[0]
-			// Dropped rather than wrapped when the row cannot hold both: a
-			// hint on its own line reads as a field, not as part of the value.
-			if labelWidth+lipgloss.Width(value)+lipgloss.Width(trailer) > width {
-				trailer = ""
-			}
-		}
-		for i, part := range wrapAnsiToWidth(value, max(1, width-labelWidth-lipgloss.Width(trailer))) {
-			if i == 0 {
-				lines = append(lines, dim.Render(fmt.Sprintf("%-*s", labelWidth, name))+style.Render(part))
-			} else {
-				lines = append(lines, strings.Repeat(" ", labelWidth)+style.Render(part))
-			}
-		}
-		if trailer != "" && len(lines) > 0 {
-			lines[len(lines)-1] += dim.Render(trailer)
-		}
-	}
-
 	_, phaseColor := statusGlyph(details.Phase)
 	operation := details.Operation
 	if operation == "" {
@@ -201,74 +190,159 @@ func renderSyncStatusBody(details *model.SyncStatusDetails, width int, now time.
 	// The qualifier is the whole point: Argo CD gives a dry run and a
 	// resource-scoped sync the same phase as a full one.
 	if details.OperationNote != "" {
-		field("Operation", operation+" ("+details.OperationNote+")", text)
+		fields.row("Operation", operation+" ("+details.OperationNote+")", text)
 	} else {
-		field("Operation", operation, text)
+		fields.row("Operation", operation, text)
 	}
 	terminateHint := ""
 	if details.Phase == "Running" {
 		terminateHint = "[t] terminate"
 	}
-	field("Phase", details.Phase, lipgloss.NewStyle().Foreground(phaseColor), terminateHint)
+	fields.add(paneField{name: "Phase", value: details.Phase, style: lipgloss.NewStyle().Foreground(phaseColor), suffix: terminateHint})
 	// Argo CD parks the operation in Running with no message when a resource
 	// carries Prune=confirm, so the reason has to come from the resource list.
 	if details.AwaitingPruneConfirmation {
-		field("Waiting on", "prune confirmation", lipgloss.NewStyle().Foreground(currentPalette.Warning))
+		fields.row("Waiting on", "prune confirmation", lipgloss.NewStyle().Foreground(currentPalette.Warning))
 	}
-	field("Started", humantime.AgoLong(details.StartedAt, now), text)
+}
+
+// addSyncTimingFields adds when the operation started, how long it ran and
+// the revision it synced to.
+func addSyncTimingFields(fields *paneFields, details *model.SyncStatusDetails, now time.Time) {
+	text := lipgloss.NewStyle().Foreground(currentPalette.Text)
+	fields.row("Started", humantime.AgoLong(details.StartedAt, now), text)
 	duration := details.FinishedAt.Sub(details.StartedAt)
 	if details.FinishedAt.IsZero() {
 		duration = now.Sub(details.StartedAt)
 	}
-	field("Duration", humantime.Duration(duration), text)
+	fields.row("Duration", humantime.Duration(duration), text)
 	if details.Revision != "" {
 		revision := details.Revision
 		if len(revision) > 8 {
 			revision = revision[:8]
 		}
-		field("Revision", revision, lipgloss.NewStyle().Foreground(currentPalette.ShaColor(revision)))
+		fields.row("Revision", revision, lipgloss.NewStyle().Foreground(currentPalette.ShaColor(revision)))
 	}
+}
+
+// addSyncOriginFields adds who started the operation and its message.
+func addSyncOriginFields(fields *paneFields, details *model.SyncStatusDetails, selfUser string) {
+	text := lipgloss.NewStyle().Foreground(currentPalette.Text)
 	switch {
 	case details.InitiatedBy != "" && details.InitiatedBy == selfUser:
-		field("Initiated by", "you", text.Bold(true))
+		fields.row("Initiated by", "you", text.Bold(true))
 	case details.InitiatedBy != "":
-		field("Initiated by", details.InitiatedBy, text)
+		fields.row("Initiated by", details.InitiatedBy, text)
 	case details.Automated:
-		field("Initiated by", "automated sync policy", text)
+		fields.row("Initiated by", "automated sync policy", text)
 	}
 	if details.Message != "" {
-		field("Message", details.Message, dim)
+		fields.row("Message", details.Message, lipgloss.NewStyle().Foreground(currentPalette.Dim))
 	}
+}
 
-	if len(details.Resources) > 0 {
-		lines = append(lines, "", dim.Render("RESULT"))
-		for _, r := range details.Resources {
-			glyph, glyphColor := statusGlyph(r.Status)
-			glyphStyle := lipgloss.NewStyle().Foreground(glyphColor)
-			name := r.Name
-			if r.Namespace != "" {
-				name = r.Namespace + "/" + r.Name
-			}
-			// The status must survive at the row's end; the kind stays in
-			// its 13-cell column and the name yields the rest
-			kind := r.Kind
-			if lipgloss.Width(kind) > 13 {
-				kind = clipAnsiToWidth(kind, 12) + "…"
-			}
-			maxName := width - lipgloss.Width(fmt.Sprintf("%s %-13s", glyph, kind)) - lipgloss.Width(r.Status) - 1
-			if lipgloss.Width(name) > maxName {
-				name = clipAnsiToWidth(name, max(0, maxName-1)) + "…"
-			}
-			left := fmt.Sprintf("%s %-13s%s", glyph, kind, name)
-			gap := max(1, width-lipgloss.Width(left)-lipgloss.Width(r.Status))
-			lines = append(lines,
-				glyphStyle.Render(glyph)+" "+text.Render(fmt.Sprintf("%-13s", kind))+dim.Render(name)+
-					strings.Repeat(" ", gap)+glyphStyle.Render(r.Status))
-			for _, part := range wrapAnsiToWidth(r.Message, max(1, width-2)) {
-				if part != "" {
-					lines = append(lines, "  "+dim.Render(part))
-				}
-			}
+// paneLabelWidth is the label column of a pane's label/value rows.
+const paneLabelWidth = 14
+
+// paneFields collects the label/value rows of a pane's status block.
+type paneFields struct {
+	lines []string
+	width int
+}
+
+// paneField is one label/value row. suffix trails the value dimmed — the
+// terminate hint has to sit beside the phase it acts on, not at the far
+// edge of the pane.
+type paneField struct {
+	name   string
+	value  string
+	style  lipgloss.Style
+	suffix string
+}
+
+// row adds a field with no suffix.
+func (p *paneFields) row(name, value string, style lipgloss.Style) {
+	p.add(paneField{name: name, value: value, style: style})
+}
+
+// add wraps the value beside its label and appends the suffix to the last
+// line.
+func (p *paneFields) add(f paneField) {
+	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
+	trailer := p.trailer(f)
+	for i, part := range wrapAnsiToWidth(f.value, max(1, p.width-paneLabelWidth-lipgloss.Width(trailer))) {
+		label := strings.Repeat(" ", paneLabelWidth)
+		if i == 0 {
+			label = dim.Render(fmt.Sprintf("%-*s", paneLabelWidth, f.name))
+		}
+		p.lines = append(p.lines, label+f.style.Render(part))
+	}
+	if trailer != "" && len(p.lines) > 0 {
+		p.lines[len(p.lines)-1] += dim.Render(trailer)
+	}
+}
+
+// trailer is the suffix as it rides on the value's line. It has to be paid
+// for before wrapping — otherwise a narrow pane overflows.
+func (p *paneFields) trailer(f paneField) string {
+	if f.suffix == "" {
+		return ""
+	}
+	trailer := "  " + f.suffix
+	// Dropped rather than wrapped when the row cannot hold both: a
+	// hint on its own line reads as a field, not as part of the value.
+	if paneLabelWidth+lipgloss.Width(f.value)+lipgloss.Width(trailer) > p.width {
+		return ""
+	}
+	return trailer
+}
+
+// syncResultRows renders the RESULT section: one row per resource.
+func syncResultRows(resources []model.SyncResourceResult, width int) []string {
+	if len(resources) == 0 {
+		return nil
+	}
+	lines := []string{"", lipgloss.NewStyle().Foreground(currentPalette.Dim).Render("RESULT")}
+	for _, r := range resources {
+		lines = append(lines, syncResultRow(r, width)...)
+	}
+	return lines
+}
+
+// syncResultRow renders one resource's result row and its message lines.
+func syncResultRow(r model.SyncResourceResult, width int) []string {
+	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
+	text := lipgloss.NewStyle().Foreground(currentPalette.Text)
+	glyph, glyphColor := statusGlyph(r.Status)
+	glyphStyle := lipgloss.NewStyle().Foreground(glyphColor)
+	name := r.Name
+	if r.Namespace != "" {
+		name = r.Namespace + "/" + r.Name
+	}
+	// The status must survive at the row's end; the kind stays in
+	// its 13-cell column and the name yields the rest
+	kind := r.Kind
+	if lipgloss.Width(kind) > 13 {
+		kind = clipAnsiToWidth(kind, 12) + "…"
+	}
+	maxName := width - lipgloss.Width(fmt.Sprintf("%s %-13s", glyph, kind)) - lipgloss.Width(r.Status) - 1
+	if lipgloss.Width(name) > maxName {
+		name = clipAnsiToWidth(name, max(0, maxName-1)) + "…"
+	}
+	left := fmt.Sprintf("%s %-13s%s", glyph, kind, name)
+	gap := max(1, width-lipgloss.Width(left)-lipgloss.Width(r.Status))
+	row := glyphStyle.Render(glyph) + " " + text.Render(fmt.Sprintf("%-13s", kind)) + dim.Render(name) +
+		strings.Repeat(" ", gap) + glyphStyle.Render(r.Status)
+	return append([]string{row}, paneMessageLines(r.Message, width)...)
+}
+
+// paneMessageLines wraps a result message, indented, skipping empty parts.
+func paneMessageLines(message string, width int) []string {
+	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
+	var lines []string
+	for _, part := range wrapAnsiToWidth(message, max(1, width-2)) {
+		if part != "" {
+			lines = append(lines, "  "+dim.Render(part))
 		}
 	}
 	return lines
@@ -293,48 +367,46 @@ func severityColor(s string) color.Color {
 // local knowledge (health, sync, age, health message) plus the resource's
 // own row from the app's last sync RESULT. Unknown fields are skipped.
 func renderResourceStatusBody(status *model.ResourceStatusSummary, details *model.SyncStatusDetails, target model.EventsResource, width int, now time.Time) []string {
-	const labelWidth = 14
-	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
-
-	var lines []string
-	field := func(name, value string, style lipgloss.Style) {
-		for i, part := range wrapAnsiToWidth(value, max(1, width-labelWidth)) {
-			if i == 0 {
-				lines = append(lines, dim.Render(fmt.Sprintf("%-*s", labelWidth, name))+style.Render(part))
-			} else {
-				lines = append(lines, strings.Repeat(" ", labelWidth)+style.Render(part))
-			}
-		}
-	}
-
+	fields := &paneFields{width: width}
 	if status != nil {
-		if status.Health != "" {
-			field("Health", status.Health, lipgloss.NewStyle().Foreground(severityColor(status.Health)))
-		}
-		if status.Sync != "" {
-			field("Sync", status.Sync, lipgloss.NewStyle().Foreground(severityColor(status.Sync)))
-		}
-		if !status.CreatedAt.IsZero() {
-			field("Age", humantime.Age(status.CreatedAt, now), lipgloss.NewStyle().Foreground(currentPalette.Text))
-		}
-		if status.HealthMessage != "" {
-			field("Message", status.HealthMessage, dim)
+		addResourceStatusFields(fields, status, now)
+	}
+	if r := findSyncResult(details, target); r != nil {
+		fields.row("Last sync", r.Status, lipgloss.NewStyle().Foreground(severityColor(r.Status)))
+		fields.lines = append(fields.lines, paneMessageLines(r.Message, width)...)
+	}
+	return fields.lines
+}
+
+// addResourceStatusFields adds the tree's known health, sync, age and health
+// message.
+func addResourceStatusFields(fields *paneFields, status *model.ResourceStatusSummary, now time.Time) {
+	if status.Health != "" {
+		fields.row("Health", status.Health, lipgloss.NewStyle().Foreground(severityColor(status.Health)))
+	}
+	if status.Sync != "" {
+		fields.row("Sync", status.Sync, lipgloss.NewStyle().Foreground(severityColor(status.Sync)))
+	}
+	if !status.CreatedAt.IsZero() {
+		fields.row("Age", humantime.Age(status.CreatedAt, now), lipgloss.NewStyle().Foreground(currentPalette.Text))
+	}
+	if status.HealthMessage != "" {
+		fields.row("Message", status.HealthMessage, lipgloss.NewStyle().Foreground(currentPalette.Dim))
+	}
+}
+
+// findSyncResult returns the first RESULT row for the target, or nil.
+func findSyncResult(details *model.SyncStatusDetails, target model.EventsResource) *model.SyncResourceResult {
+	if details == nil {
+		return nil
+	}
+	for i := range details.Resources {
+		r := &details.Resources[i]
+		if r.Kind == target.Kind && r.Namespace == target.Namespace && r.Name == target.Name {
+			return r
 		}
 	}
-	if details != nil {
-		for _, r := range details.Resources {
-			if r.Kind == target.Kind && r.Namespace == target.Namespace && r.Name == target.Name {
-				field("Last sync", r.Status, lipgloss.NewStyle().Foreground(severityColor(r.Status)))
-				for _, part := range wrapAnsiToWidth(r.Message, max(1, width-2)) {
-					if part != "" {
-						lines = append(lines, "  "+dim.Render(part))
-					}
-				}
-				break
-			}
-		}
-	}
-	return lines
+	return nil
 }
 
 // paneOpen reports whether the side pane is open.
@@ -350,66 +422,14 @@ func (m *Model) renderSidePane(l paneLayout) string {
 	if st == nil {
 		return ""
 	}
-	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
-	danger := lipgloss.NewStyle().Foreground(currentPalette.Danger)
-	wrapWith := func(body []string, text string, style lipgloss.Style) []string {
-		for _, part := range wrapAnsiToWidth(text, max(1, l.paneBodyWidth)) {
-			body = append(body, style.Render(part))
-		}
-		return body
-	}
-
-	appLevel := st.Target.Resource == (model.EventsResource{})
-	title := "Application " + st.Target.AppName
-	if !appLevel {
-		title = fmt.Sprintf("%s %s", st.Target.Resource.Kind, st.Target.Resource.Name)
-	}
-
-	var body []string
-	if appLevel {
-		switch {
-		case st.DetailsLoading:
-			body = append(body, dim.Render("Loading sync status…"))
-		case st.DetailsError != "":
-			body = wrapWith(body, st.DetailsError, danger)
-		case st.Details == nil:
-			body = append(body, dim.Render("This application has never been synced."))
-		default:
-			body = append(body, renderSyncStatusBody(st.Details, l.paneBodyWidth, m.now(), m.currentUsername)...)
-		}
-	} else {
-		body = append(body, renderResourceStatusBody(st.ResourceStatus, st.Details, st.Target.Resource, l.paneBodyWidth, m.now())...)
-	}
+	title := sidePaneTitle(st.Target)
+	body := m.sidePaneStatusSection(st, l.paneBodyWidth)
 	if len(body) > 0 {
 		body = append(body, "")
 	}
-	body = append(body, dim.Render("EVENTS"))
-	switch {
-	case st.Notice != "":
-		body = wrapWith(body, st.Notice, dim)
-	case st.Loading:
-		body = append(body, dim.Render("Loading events…"))
-	case st.Error != "":
-		body = wrapWith(body, st.Error, danger)
-	case len(st.Items) == 0:
-		body = append(body, dim.Render("No events."))
-	default:
-		body = append(body, renderEventCards(st.Items, l.paneBodyWidth, m.now(), m.currentUsername)...)
-	}
-	if appLevel {
-		if lines := renderAppSyncPolicyLines(m.findAppByNameAndNamespace(st.Target.AppName, st.Target.AppNamespace), l.paneBodyWidth); len(lines) > 0 {
-			body = append(body, "", dim.Render("SYNC POLICY"))
-			body = append(body, lines...)
-		}
-	}
-
-	frameStatus := ""
-	if interval := m.config.GetEventsRefreshInterval(); interval > 0 {
-		frameStatus = "⟳ " + interval.String()
-		if !st.LastRefreshed.IsZero() {
-			frameStatus = "⟳ updated " + humantime.Ago(st.LastRefreshed, m.now())
-		}
-	}
+	body = append(body, m.sidePaneEventsSection(st, l.paneBodyWidth)...)
+	body = append(body, m.sidePaneSyncPolicySection(st, l.paneBodyWidth)...)
+	frameStatus := m.sidePaneFrameStatus(st)
 
 	capacity := l.paneContentRows()
 	st.Offset = min(max(0, st.Offset), max(0, len(body)-capacity))
@@ -422,6 +442,92 @@ func (m *Model) renderSidePane(l paneLayout) string {
 		MoreBelow: st.Offset+capacity < len(body),
 		Status:    frameStatus,
 	}, visible)
+}
+
+// sidePaneTitle names the pane's target in the frame's top border.
+func sidePaneTitle(target model.EventsTarget) string {
+	if paneTargetsApp(target) {
+		return "Application " + target.AppName
+	}
+	return fmt.Sprintf("%s %s", target.Resource.Kind, target.Resource.Name)
+}
+
+// paneTargetsApp reports whether the pane is open on an application row
+// rather than on one of its resources.
+func paneTargetsApp(target model.EventsTarget) bool {
+	return target.Resource == (model.EventsResource{})
+}
+
+// sidePaneStatusSection renders the status block above the events: the
+// last sync operation on application rows, the resource status otherwise.
+func (m *Model) sidePaneStatusSection(st *model.EventsState, width int) []string {
+	if !paneTargetsApp(st.Target) {
+		return renderResourceStatusBody(st.ResourceStatus, st.Details, st.Target.Resource, width, m.now())
+	}
+	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
+	switch {
+	case st.DetailsLoading:
+		return []string{dim.Render("Loading sync status…")}
+	case st.DetailsError != "":
+		return paneWrapStyled(st.DetailsError, width, lipgloss.NewStyle().Foreground(currentPalette.Danger))
+	case st.Details == nil:
+		return []string{dim.Render("This application has never been synced.")}
+	}
+	return renderSyncStatusBody(st.Details, width, m.now(), m.currentUsername)
+}
+
+// paneWrapStyled wraps text to the pane body and styles each line.
+func paneWrapStyled(text string, width int, style lipgloss.Style) []string {
+	var lines []string
+	for _, part := range wrapAnsiToWidth(text, max(1, width)) {
+		lines = append(lines, style.Render(part))
+	}
+	return lines
+}
+
+// sidePaneEventsSection renders the EVENTS heading and the events, or why
+// there are none.
+func (m *Model) sidePaneEventsSection(st *model.EventsState, width int) []string {
+	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
+	lines := []string{dim.Render("EVENTS")}
+	switch {
+	case st.Notice != "":
+		return append(lines, paneWrapStyled(st.Notice, width, dim)...)
+	case st.Loading:
+		return append(lines, dim.Render("Loading events…"))
+	case st.Error != "":
+		return append(lines, paneWrapStyled(st.Error, width, lipgloss.NewStyle().Foreground(currentPalette.Danger))...)
+	case len(st.Items) == 0:
+		return append(lines, dim.Render("No events."))
+	}
+	return append(lines, renderEventCards(st.Items, width, m.now(), m.currentUsername)...)
+}
+
+// sidePaneSyncPolicySection renders the app's sync policy below the events
+// on application rows.
+func (m *Model) sidePaneSyncPolicySection(st *model.EventsState, width int) []string {
+	if !paneTargetsApp(st.Target) {
+		return nil
+	}
+	lines := renderAppSyncPolicyLines(m.findAppByNameAndNamespace(st.Target.AppName, st.Target.AppNamespace), width)
+	if len(lines) == 0 {
+		return nil
+	}
+	heading := lipgloss.NewStyle().Foreground(currentPalette.Dim).Render("SYNC POLICY")
+	return append([]string{"", heading}, lines...)
+}
+
+// sidePaneFrameStatus is the auto-refresh cadence, or the data age once
+// data has landed; empty when auto-refresh is off.
+func (m *Model) sidePaneFrameStatus(st *model.EventsState) string {
+	interval := m.config.GetEventsRefreshInterval()
+	if interval <= 0 {
+		return ""
+	}
+	if st.LastRefreshed.IsZero() {
+		return "⟳ " + interval.String()
+	}
+	return "⟳ updated " + humantime.Ago(st.LastRefreshed, m.now())
 }
 
 // paneFrame describes the frame around a pane body.
@@ -442,12 +548,28 @@ type paneFrame struct {
 // at fixed spots in the borders (▲ top-right, ▼ bottom-right) so users learn
 // where to look.
 func renderPaneFrame(f paneFrame, body []string) string {
+	return paneFrameTop(f) + "\n" + paneFrameBody(f, body) + paneFrameBottom(f)
+}
+
+// paneFrameTop draws the top border: ╭─ Title ────[ status ─][ ▲ more above ─]╮
+func paneFrameTop(f paneFrame) string {
 	borderStyle := lipgloss.NewStyle().Foreground(currentPalette.Border)
 	titleStyle := lipgloss.NewStyle().Foreground(currentPalette.Text)
-	markerStyle := lipgloss.NewStyle().Foreground(currentPalette.Info)
-	bodyWidth := max(0, f.Width-4)
+	topRight, topRightWidth := paneFrameTopRight(f)
+	title := f.Title
+	maxTitle := f.Width - 6 - topRightWidth // "╭─ " + " " + filler + "╮"
+	if lipgloss.Width(title) > maxTitle {
+		title = clipAnsiToWidth(title, max(0, maxTitle-1)) + "…"
+	}
+	fill := f.Width - lipgloss.Width(title) - 5 - topRightWidth // "╭─ " + " " + "╮"
+	return borderStyle.Render("╭─ ") + titleStyle.Render(title) +
+		borderStyle.Render(" "+strings.Repeat("─", max(0, fill))) + topRight + borderStyle.Render("╮")
+}
 
-	// Top border: ╭─ Title ────[ status ─][ ▲ more above ─]╮
+// paneFrameTopRight renders the status and the ▲ marker for the top border's
+// right edge, with their width in cells.
+func paneFrameTopRight(f paneFrame) (string, int) {
+	borderStyle := lipgloss.NewStyle().Foreground(currentPalette.Border)
 	topRight := ""
 	topRightWidth := 0
 	if f.Status != "" {
@@ -456,29 +578,23 @@ func renderPaneFrame(f paneFrame, body []string) string {
 		topRightWidth += lipgloss.Width(" " + f.Status + " ─")
 	}
 	if f.MoreAbove {
-		topRight += markerStyle.Render(" ▲ more above ") + borderStyle.Render("─")
+		topRight += lipgloss.NewStyle().Foreground(currentPalette.Info).Render(" ▲ more above ") + borderStyle.Render("─")
 		topRightWidth += lipgloss.Width(" ▲ more above ─")
 	}
-	title := f.Title
-	maxTitle := f.Width - 6 - topRightWidth // "╭─ " + " " + filler + "╮"
-	if lipgloss.Width(title) > maxTitle {
-		title = clipAnsiToWidth(title, max(0, maxTitle-1)) + "…"
-	}
-	fill := f.Width - lipgloss.Width(title) - 5 - topRightWidth // "╭─ " + " " + "╮"
-	var b strings.Builder
-	b.WriteString(borderStyle.Render("╭─ "))
-	b.WriteString(titleStyle.Render(title))
-	b.WriteString(borderStyle.Render(" " + strings.Repeat("─", max(0, fill))))
-	b.WriteString(topRight)
-	b.WriteString(borderStyle.Render("╮"))
-	b.WriteString("\n")
+	return topRight, topRightWidth
+}
 
-	// Body rows, padded to the frame's height and width. Unless Flush, the
-	// first row is blank — breathing room between the title and the content.
+// paneFrameBody draws the body rows, padded to the frame's height and width.
+// Unless Flush, the first row is blank — breathing room between the title
+// and the content.
+func paneFrameBody(f paneFrame, body []string) string {
+	borderStyle := lipgloss.NewStyle().Foreground(currentPalette.Border)
+	bodyWidth := max(0, f.Width-4)
 	pad := 1
 	if f.Flush {
 		pad = 0
 	}
+	var b strings.Builder
 	for i := 0; i < f.BodyRows; i++ {
 		line := strings.Repeat(" ", bodyWidth)
 		if i >= pad && i-pad < len(body) && body[i-pad] != "" {
@@ -487,17 +603,17 @@ func renderPaneFrame(f paneFrame, body []string) string {
 		b.WriteString(borderStyle.Render("│") + " " + line + " " + borderStyle.Render("│"))
 		b.WriteString("\n")
 	}
+	return b.String()
+}
 
-	// Bottom border: ╰────[ ▼ more below ─]╯
+// paneFrameBottom draws the bottom border: ╰────[ ▼ more below ─]╯
+func paneFrameBottom(f paneFrame) string {
+	borderStyle := lipgloss.NewStyle().Foreground(currentPalette.Border)
 	bottomFill := f.Width - 2
 	bottomRight := ""
 	if f.MoreBelow {
 		bottomFill -= lipgloss.Width(" ▼ more below ─")
-		bottomRight = markerStyle.Render(" ▼ more below ") + borderStyle.Render("─")
+		bottomRight = lipgloss.NewStyle().Foreground(currentPalette.Info).Render(" ▼ more below ") + borderStyle.Render("─")
 	}
-	b.WriteString(borderStyle.Render("╰"))
-	b.WriteString(borderStyle.Render(strings.Repeat("─", max(0, bottomFill))))
-	b.WriteString(bottomRight)
-	b.WriteString(borderStyle.Render("╯"))
-	return b.String()
+	return borderStyle.Render("╰") + borderStyle.Render(strings.Repeat("─", max(0, bottomFill))) + bottomRight + borderStyle.Render("╯")
 }

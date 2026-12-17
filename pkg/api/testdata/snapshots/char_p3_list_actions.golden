@@ -1,0 +1,98 @@
+== nothing set
+request: (none)
+actions: []string(nil)
+error: "application name is required"
+  chain: 
+== only app name
+request: (none)
+actions: []string(nil)
+error: "resource name is required"
+  chain: 
+== no resource name
+request: (none)
+actions: []string(nil)
+error: "resource name is required"
+  chain: 
+== no kind
+request: (none)
+actions: []string(nil)
+error: "resource kind is required"
+  chain: 
+== minimal, mixed actions
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string{"restart", "resume", ""}
+error: <nil>
+== every action disabled
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== empty actions
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== no actions key
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== null body
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== array body
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: "failed to parse actions response: <json.UnmarshalTypeError>"
+  chain: UnmarshalTypeError into struct { Actions []struct { Name string "json:\"name\""; Disabled bool "json:\"disabled\"" } "json:\"actions\"" }
+== not JSON
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: "failed to parse actions response: <json.SyntaxError>"
+  chain: 
+== namespace
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&namespace=prod&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== group
+request: GET /api/v1/applications/guestbook/resource/actions?group=argoproj.io&kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== version
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web&version=v1alpha1
+  body: 
+actions: []string(nil)
+error: <nil>
+== guestbook in argocd
+request: GET /api/v1/applications/guestbook/resource/actions?appNamespace=argocd&kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== guestbook in team-b
+request: GET /api/v1/applications/guestbook/resource/actions?appNamespace=team-b&kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== empty app namespace pointer
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: <nil>
+== every field
+request: GET /api/v1/applications/a%2Fb%20c%3Fd/resource/actions?appNamespace=team+b&group=argoproj.io%2Fx&kind=Roll+out&namespace=prod+ns&resourceName=web%26x%3D1&version=v1+alpha1
+  body: 
+actions: []string{"restart", "resume", ""}
+error: <nil>
+== server forbidden
+request: GET /api/v1/applications/guestbook/resource/actions?kind=Rollout&resourceName=web
+  body: 
+actions: []string(nil)
+error: "failed to list actions for Rollout/web: [permission:FORBIDDEN] permission denied: applications, delete, default/guestbook: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied: applications, delete, default/guestbook\"}"
+  chain: ArgonautError permission/FORBIDDEN

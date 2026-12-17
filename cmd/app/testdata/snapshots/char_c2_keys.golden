@@ -1,0 +1,85 @@
+### apps :cluster pr
+== key "esc"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.UI.Command: "cluster pr" -> ""
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="cluster pr" focused=true pos=0 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### rollback :cluster pr
+== key "esc"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.UI.Command: "cluster pr" -> ""
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="cluster pr" focused=true pos=0 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :cluster pr
+== direct "ctrl+c"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "cluster pr" -> ""
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="cluster pr" focused=true pos=0 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### rollback :cluster pr
+== direct "ctrl+c"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "cluster pr" -> ""
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="cluster pr" focused=true pos=0 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :ns w
+== key "tab"
+state:
+  ~ state.UI.Command: "ns w" -> "ns web"
+  ~ inputComponents.commandInput: textinput.Model value="ns w" focused=true pos=0 -> textinput.Model value="ns web" focused=true pos=6
+cmd: nil
+
+### apps ::ns w
+== key "tab"
+state:
+  ~ state.UI.Command: ":ns w" -> "ns web"
+  ~ inputComponents.commandInput: textinput.Model value=":ns w" focused=true pos=0 -> textinput.Model value="ns web" focused=true pos=6
+cmd: nil
+
+### apps :app w
+== key "tab"
+state:
+  ~ state.UI.Command: "app w" -> "app web"
+  ~ inputComponents.commandInput: textinput.Model value="app w" focused=true pos=0 -> textinput.Model value="app web" focused=true pos=7
+cmd: nil
+
+### apps :cluster 
+== key "tab"
+state:
+  ~ state.UI.Command: "cluster " -> "cluster in-cluster"
+  ~ inputComponents.commandInput: textinput.Model value="cluster " focused=true pos=0 -> textinput.Model value="cluster in-cluster" focused=true pos=18
+cmd: nil
+
+### apps :zzz
+== key "tab"
+state: unchanged
+cmd: nil
+
+### apps :
+== key "tab"
+state:
+  ~ state.UI.Command: "" -> ".."
+  ~ inputComponents.commandInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value=".." focused=true pos=2
+cmd: nil
+
+### apps :sync web
+== direct "paste"
+state:
+  ~ state.UI.Command: "stale" -> "sync web"
+  ~ state.UI.CommandInvalid: true -> false
+cmd: nil
+

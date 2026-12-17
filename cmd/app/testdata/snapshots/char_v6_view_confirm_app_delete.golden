@@ -1,0 +1,84 @@
+=== confirm_app_delete @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| Namespace: web-a                                                               |
+| Project: alpha                                                                 |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synced)                                        │ |
+| │ ├── Deployment [                                                           │ |
+| │ ├── Service [web ╭──────────────────────────────────────╮                  │ |
+| │ └── ConfigMap [w │                                      │                  │ |
+| │                  │             Delete web?              │                  │ |
+| │                  │                                      │                  │ |
+| │                  │              Delete (y)              │                  │ |
+| │                  │                                      │                  │ |
+| │                  │      c: Cascade Off (resources       │                  │ |
+| │                  │              orphaned)               │                  │ |
+| │                  │              p: Policy               │                  │ |
+| │                  │                                      │                  │ |
+| │                  ╰──────────────────────────────────────╯                  │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+| <tree>                                                             Ready • 1/4 |
+||
+raw: "\x1b[90m Context: prod\x1b[m                                                  \x1b[106m \x1b[38;2;0;0;0;1mArgonaut dev\x1b[39;22m \x1b[90;49m  \x1b[m\n\x1b[90m Namespace: web-a                                                               \x1b[m\n\x1b[90m Project: alpha                                                                 \x1b[m\n\x1b[90m ╭────────────────────────────────────────────────────────────────────────────╮ \x1b[m\n\x1b[90m │ Application [web] (Healthy, Synced)                                        │ \x1b[m\n\x1b[90m │ ├── Deployment [\x1b[m                                          \x1b[90m                 │ \x1b[m\n\x1b[90m │ ├── Service [web\x1b[m \x1b[91m╭──────────────────────────────────────╮\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │ └── ConfigMap [w\x1b[m \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[1mweb\x1b[22m?\x1b[m              \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[97mDelete (y)\x1b[39m  \x1b[m            \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m│\x1b[m      \x1b[90mc: Cascade Off (resources\x1b[m       \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m│\x1b[m              \x1b[90morphaned)\x1b[m               \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m│\x1b[m              \x1b[90mp: Policy \x1b[m              \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m \x1b[91m╰──────────────────────────────────────╯\x1b[m \x1b[90m                 │ \x1b[m\n\x1b[90m │                 \x1b[m                                          \x1b[90m                 │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m │                                                                            │ \x1b[m\n\x1b[90m ╰────────────────────────────────────────────────────────────────────────────╯ \x1b[m\n\x1b[90m <tree>                                                             Ready • 1/4 \x1b[m\n"
+=== confirm_app_delete @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| Namespace: web-a                                                                                   |
+| Project: alpha                                                                                     |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synced)                                                            │ |
+| │ ├── Deployment [web-a/web] (Healthy)                                                           │ |
+| │ ├── Service [web-a/web] (Healthy)                                                              │ |
+| │ └── ConfigMap [web-a/web-config] (Progressing)                                                 │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                       ╭────────────────────────────────────────────────╮                       │ |
+| │                       │                                                │                       │ |
+| │                       │                  Delete web?                   │                       │ |
+| │                       │                                                │                       │ |
+| │                       │                   Delete (y)                   │                       │ |
+| │                       │                                                │                       │ |
+| │                       │      c: Cascade Off (resources orphaned)       │                       │ |
+| │                       │                   p: Policy                    │                       │ |
+| │                       │                                                │                       │ |
+| │                       ╰────────────────────────────────────────────────╯                       │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+| <tree>                                                                                 Ready • 1/4 |
+||
+raw: "\x1b[90m Context: prod\x1b[m                                                                      \x1b[106m \x1b[38;2;0;0;0;1mArgonaut dev\x1b[39;22m \x1b[90;49m  \x1b[m\n\x1b[90m Namespace: web-a                                                                                   \x1b[m\n\x1b[90m Project: alpha                                                                                     \x1b[m\n\x1b[90m ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ \x1b[m\n\x1b[90m │ Application [web] (Healthy, Synced)                                                            │ \x1b[m\n\x1b[90m │ ├── Deployment [web-a/web] (Healthy)                                                           │ \x1b[m\n\x1b[90m │ ├── Service [web-a/web] (Healthy)                                                              │ \x1b[m\n\x1b[90m │ └── ConfigMap [web-a/web-config] (Progressing)                                                 │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                      \x1b[m                                                    \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[1mweb\x1b[22m?\x1b[m                   \x1b[91m│\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[97mDelete (y)\x1b[39m  \x1b[m                 \x1b[91m│\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m│\x1b[m      \x1b[90mc: Cascade Off (resources orphaned)\x1b[m       \x1b[91m│\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m│\x1b[m                   \x1b[90mp: Policy \x1b[m                   \x1b[91m│\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \x1b[90m                      │ \x1b[m\n\x1b[90m │                      \x1b[m                                                    \x1b[90m                      │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ \x1b[m\n\x1b[90m <tree>                                                                                 Ready • 1/4 \x1b[m\n"
+=== confirm_app_delete @ 40x24
+| Context: prod               Argonaut   |
+| Namespace: web-a                       |
+| Project: alpha                         |
+| ╭────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synce… │ |
+| │                                    │ |
+| │ ╭────────────────────────────────╮ │ |
+| │ │                                │ │ |
+| │ │          Delete web?           │ │ |
+| │ │                                │ │ |
+| │ │           Delete (y)           │ │ |
+| │ │                                │ │ |
+| │ │   c: Cascade Off (resources    │ │ |
+| │ │           orphaned)            │ │ |
+| │ │           p: Policy            │ │ |
+| │ │                                │ │ |
+| │ ╰────────────────────────────────╯ │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+| <tree>                     Ready • 1/4 |
+||
+raw: "\x1b[90m Context: prod\x1b[m              \x1b[106m \x1b[38;2;0;0;0;1mArgonaut\x1b[39;22m \x1b[90;49m  \x1b[m\n\x1b[90m Namespace: web-a                       \x1b[m\n\x1b[90m Project: alpha                         \x1b[m\n\x1b[90m ╭────────────────────────────────────╮ \x1b[m\n\x1b[90m │ Application [web] (Healthy, Synce… │ \x1b[m\n\x1b[90m │\x1b[m                                    \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m╭────────────────────────────────╮\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[1mweb\x1b[22m?\x1b[m           \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[97mDelete (y)\x1b[39m  \x1b[m         \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m   \x1b[90mc: Cascade Off (resources\x1b[m    \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m           \x1b[90morphaned)\x1b[m            \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m           \x1b[90mp: Policy \x1b[m           \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m \x1b[91m╰────────────────────────────────╯\x1b[m \x1b[90m│ \x1b[m\n\x1b[90m │\x1b[m                                    \x1b[90m│ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m │                                    │ \x1b[m\n\x1b[90m ╰────────────────────────────────────╯ \x1b[m\n\x1b[90m <tree>                     Ready • 1/4 \x1b[m\n"

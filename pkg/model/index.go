@@ -36,58 +36,65 @@ func BuildAppIndex(apps []App) *AppIndex {
 		Total:            len(apps),
 	}
 
-	clusterSet := make(map[string]bool)
-	nsSet := make(map[string]bool)
-	projSet := make(map[string]bool)
-	appsetSet := make(map[string]bool)
-
+	dims := idx.dimensions()
 	for i, app := range apps {
 		idx.NameToIndex[app.Name] = i
-
-		// Cluster
-		cl := ""
-		if app.ClusterLabel != nil {
-			cl = *app.ClusterLabel
-		}
-		if cl != "" {
-			clusterSet[cl] = true
-			idx.ByCluster[cl] = append(idx.ByCluster[cl], i)
-		}
-
-		// Namespace
-		ns := ""
-		if app.Namespace != nil {
-			ns = *app.Namespace
-		}
-		if ns != "" {
-			nsSet[ns] = true
-			idx.ByNamespace[ns] = append(idx.ByNamespace[ns], i)
-		}
-
-		// Project
-		prj := ""
-		if app.Project != nil {
-			prj = *app.Project
-		}
-		if prj != "" {
-			projSet[prj] = true
-			idx.ByProject[prj] = append(idx.ByProject[prj], i)
-		}
-
-		// ApplicationSet
-		if app.ApplicationSet != nil && *app.ApplicationSet != "" {
-			as := *app.ApplicationSet
-			appsetSet[as] = true
-			idx.ByApplicationSet[as] = append(idx.ByApplicationSet[as], i)
-		}
+		dims.add(i, app)
 	}
 
-	idx.Clusters = sortedKeys(clusterSet)
-	idx.Namespaces = sortedKeys(nsSet)
-	idx.Projects = sortedKeys(projSet)
-	idx.ApplicationSets = sortedKeys(appsetSet)
+	idx.Clusters = sortedKeys(dims.cluster.seen)
+	idx.Namespaces = sortedKeys(dims.namespace.seen)
+	idx.Projects = sortedKeys(dims.project.seen)
+	idx.ApplicationSets = sortedKeys(dims.appSet.seen)
 
 	return idx
+}
+
+// indexDimension collects the values of one app field while the index is
+// built: the set of values seen and the reverse mapping of the index.
+type indexDimension struct {
+	seen    map[string]bool
+	byValue map[string][]int
+}
+
+// add records app index i under value. Empty values are not indexed.
+func (d indexDimension) add(value string, i int) {
+	if value == "" {
+		return
+	}
+	d.seen[value] = true
+	d.byValue[value] = append(d.byValue[value], i)
+}
+
+// indexDimensions holds the 4 dimensions that BuildAppIndex fills.
+type indexDimensions struct {
+	cluster, namespace, project, appSet indexDimension
+}
+
+// dimensions returns fresh value sets bound to the index's reverse mappings.
+func (idx *AppIndex) dimensions() indexDimensions {
+	return indexDimensions{
+		cluster:   indexDimension{seen: make(map[string]bool), byValue: idx.ByCluster},
+		namespace: indexDimension{seen: make(map[string]bool), byValue: idx.ByNamespace},
+		project:   indexDimension{seen: make(map[string]bool), byValue: idx.ByProject},
+		appSet:    indexDimension{seen: make(map[string]bool), byValue: idx.ByApplicationSet},
+	}
+}
+
+// add records app index i in every dimension the app has a value for.
+func (d indexDimensions) add(i int, app App) {
+	d.cluster.add(stringOrEmpty(app.ClusterLabel), i)
+	d.namespace.add(stringOrEmpty(app.Namespace), i)
+	d.project.add(stringOrEmpty(app.Project), i)
+	d.appSet.add(stringOrEmpty(app.ApplicationSet), i)
+}
+
+// stringOrEmpty returns the string p points to, or "" for nil.
+func stringOrEmpty(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
 }
 
 // sortedKeys extracts keys from a bool map and returns them sorted.
@@ -109,24 +116,13 @@ func (idx *AppIndex) ScopedNamespaces(apps []App, clusterScope map[string]bool) 
 	if len(clusterScope) == 0 {
 		return idx.Namespaces
 	}
-	seen := make(map[string]bool)
+	var inScope []int
 	for cl, ok := range clusterScope {
-		if !ok {
-			continue
-		}
-		for _, i := range idx.ByCluster[cl] {
-			if i < len(apps) {
-				ns := ""
-				if apps[i].Namespace != nil {
-					ns = *apps[i].Namespace
-				}
-				if ns != "" {
-					seen[ns] = true
-				}
-			}
+		if ok {
+			inScope = append(inScope, idx.ByCluster[cl]...)
 		}
 	}
-	return sortedKeys(seen)
+	return sortedAppValues(apps, inScope, func(app App) *string { return app.Namespace })
 }
 
 // ScopedProjects returns sorted unique projects from apps matching cluster+namespace scopes.
@@ -141,17 +137,19 @@ func (idx *AppIndex) ScopedProjects(apps []App, clusterScope, nsScope map[string
 
 	// Build a set of in-scope app indices using bitwise intersection
 	inScope := idx.scopeFilter(clusterScope, nsScope, nil, nil)
+	return sortedAppValues(apps, inScope, func(app App) *string { return app.Project })
+}
 
+// sortedAppValues returns the sorted unique non-empty values that field reads
+// from the apps at the given indices. Indices past the end of apps are skipped.
+func sortedAppValues(apps []App, indices []int, field func(App) *string) []string {
 	seen := make(map[string]bool)
-	for _, i := range inScope {
-		if i < len(apps) {
-			prj := ""
-			if apps[i].Project != nil {
-				prj = *apps[i].Project
-			}
-			if prj != "" {
-				seen[prj] = true
-			}
+	for _, i := range indices {
+		if i >= len(apps) {
+			continue
+		}
+		if value := stringOrEmpty(field(apps[i])); value != "" {
+			seen[value] = true
 		}
 	}
 	return sortedKeys(seen)
@@ -189,61 +187,10 @@ func (idx *AppIndex) scopeFilter(clusterScope, nsScope, projScope, appsetScope m
 		bits[i] = true
 	}
 
-	if len(clusterScope) > 0 {
-		match := make([]bool, idx.Total)
-		for cl, ok := range clusterScope {
-			if ok {
-				for _, i := range idx.ByCluster[cl] {
-					match[i] = true
-				}
-			}
-		}
-		for i := range bits {
-			bits[i] = bits[i] && match[i]
-		}
-	}
-
-	if len(nsScope) > 0 {
-		match := make([]bool, idx.Total)
-		for ns, ok := range nsScope {
-			if ok {
-				for _, i := range idx.ByNamespace[ns] {
-					match[i] = true
-				}
-			}
-		}
-		for i := range bits {
-			bits[i] = bits[i] && match[i]
-		}
-	}
-
-	if len(projScope) > 0 {
-		match := make([]bool, idx.Total)
-		for prj, ok := range projScope {
-			if ok {
-				for _, i := range idx.ByProject[prj] {
-					match[i] = true
-				}
-			}
-		}
-		for i := range bits {
-			bits[i] = bits[i] && match[i]
-		}
-	}
-
-	if len(appsetScope) > 0 {
-		match := make([]bool, idx.Total)
-		for as, ok := range appsetScope {
-			if ok {
-				for _, i := range idx.ByApplicationSet[as] {
-					match[i] = true
-				}
-			}
-		}
-		for i := range bits {
-			bits[i] = bits[i] && match[i]
-		}
-	}
+	intersectScope(bits, clusterScope, idx.ByCluster)
+	intersectScope(bits, nsScope, idx.ByNamespace)
+	intersectScope(bits, projScope, idx.ByProject)
+	intersectScope(bits, appsetScope, idx.ByApplicationSet)
 
 	result := make([]int, 0)
 	for i, ok := range bits {
@@ -252,4 +199,30 @@ func (idx *AppIndex) scopeFilter(clusterScope, nsScope, projScope, appsetScope m
 		}
 	}
 	return result
+}
+
+// intersectScope clears the bits of apps outside a non-empty scope. byValue
+// maps each scope value to its app indices.
+func intersectScope(bits []bool, scope map[string]bool, byValue map[string][]int) {
+	if len(scope) == 0 {
+		return
+	}
+	match := scopeMatches(len(bits), scope, byValue)
+	for i := range bits {
+		bits[i] = bits[i] && match[i]
+	}
+}
+
+// scopeMatches marks the apps that have a value the scope selects with true.
+func scopeMatches(total int, scope map[string]bool, byValue map[string][]int) []bool {
+	match := make([]bool, total)
+	for value, ok := range scope {
+		if !ok {
+			continue
+		}
+		for _, i := range byValue[value] {
+			match[i] = true
+		}
+	}
+	return match
 }

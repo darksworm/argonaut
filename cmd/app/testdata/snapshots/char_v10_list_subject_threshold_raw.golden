@@ -1,0 +1,39 @@
+=== 56 columns ===
+[95m╭─ [m[97mDeployment history demo-app[m[95m ──────────────────────[m[95m╮[m
+[95m│[m [97m#41  a1b2c3d4   1h ago   by [m[1;97myou      [m[92m  current[m     [95m│[m
+[95m│[m [38;2;0;0;0;105m#40  11223344   21h ago  by [m[38;2;0;0;0;105mbob.smith[m[38;2;0;0;0;105m             [m [95m│[m
+[95m│[m [90m#39  deadbeef   2d ago   by [m[90mautomated[m[92m[m              [95m│[m
+[95m│[m [90m#38  55667788               [m[90m         [m[92m[m              [95m│[m
+[95m│[m [90m#37  abcdef12   3d ago   by [m[1;97myou      [m[92m[m              [95m│[m
+[95m│[m [90m#36  36cafe00   4d ago   by [m[90mautomated[m[92m[m              [95m│[m
+[95m│[m [90m#35  35cafe00   4d ago      [m[90m         [m[92m[m              [95m│[m
+[95m│[m [90m#34  34cafe00   4d ago   by [m[90mautomated[m[92m[m              [95m│[m
+[95m│[m [90m#33  33cafe00   4d ago      [m[90m         [m[92m[m              [95m│[m
+[95m│[m [90m#32  32cafe00   5d ago   by [m[90mautomated[m[92m[m              [95m│[m
+[95m╰[m[95m─────────────────────────────────────[m[96m ▼ more below [m[95m─[m[95m╯[m
+=== 57 columns ===
+[95m╭─ [m[97mDeployment history demo-app[m[95m ───────────────────────[m[95m╮[m
+[95m│[m [97m#41  a1b2c3d4   1h ago   by [m[1;97myou      [m[92m  current[m      [95m│[m
+[95m│[m [38;2;0;0;0;105m#40  11223344   21h ago  by [m[38;2;0;0;0;105mbob.smith[m[38;2;0;0;0;105m              [m [95m│[m
+[95m│[m [90m#39  deadbeef   2d ago   by [m[90mautomated[m[92m[m               [95m│[m
+[95m│[m [90m#38  55667788               [m[90m         [m[92m[m               [95m│[m
+[95m│[m [90m#37  abcdef12   3d ago   by [m[1;97myou      [m[92m[m               [95m│[m
+[95m│[m [90m#36  36cafe00   4d ago   by [m[90mautomated[m[92m[m               [95m│[m
+[95m│[m [90m#35  35cafe00   4d ago      [m[90m         [m[92m[m               [95m│[m
+[95m│[m [90m#34  34cafe00   4d ago   by [m[90mautomated[m[92m[m               [95m│[m
+[95m│[m [90m#33  33cafe00   4d ago      [m[90m         [m[92m[m               [95m│[m
+[95m│[m [90m#32  32cafe00   5d ago   by [m[90mautomated[m[92m[m               [95m│[m
+[95m╰[m[95m──────────────────────────────────────[m[96m ▼ more below [m[95m─[m[95m╯[m
+=== 58 columns ===
+[95m╭─ [m[97mDeployment history demo-app[m[95m ────────────────────────[m[95m╮[m
+[95m│[m [97m#41  a1b2c3d4 feat:...  1h ago   by [m[1;97myou      [m[92m  curr[m… [95m│[m
+[95m│[m [38;2;0;0;0;105m#40  11223344 chore...  21h ago  by [m[38;2;0;0;0;105mbob.smith[m[38;2;0;0;0;105m       [m [95m│[m
+[95m│[m [90m#39  deadbeef           2d ago   by [m[90mautomated[m[92m[m        [95m│[m
+[95m│[m [90m#38  55667788                       [m[90m         [m[92m[m        [95m│[m
+[95m│[m [90m#37  abcdef12 fix: ...  3d ago   by [m[1;97myou      [m[92m[m        [95m│[m
+[95m│[m [90m#36  36cafe00 fix: ...  4d ago   by [m[90mautomated[m[92m[m        [95m│[m
+[95m│[m [90m#35  35cafe00 fix: ...  4d ago      [m[90m         [m[92m[m        [95m│[m
+[95m│[m [90m#34  34cafe00 fix: ...  4d ago   by [m[90mautomated[m[92m[m        [95m│[m
+[95m│[m [90m#33  33cafe00 fix: ...  4d ago      [m[90m         [m[92m[m        [95m│[m
+[95m│[m [90m#32  32cafe00 fix: ...  5d ago   by [m[90mautomated[m[92m[m        [95m│[m
+[95m╰[m[95m───────────────────────────────────────[m[96m ▼ more below [m[95m─[m[95m╯[m

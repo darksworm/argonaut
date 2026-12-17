@@ -1,0 +1,1589 @@
+=== running, initiated by self, width 46 (19 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunning[m[90m  [t] terminate[m
+[90mWaiting on    [m[93mprune confirmation[m
+[90mStarted       [m[97m3 minutes ago[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3d4[m
+[90mInitiated by  [m[1;97myou[m
+[90mMessage       [m[90mwaiting for healthy state of app[m
+              [90ms/Deployment/web and 3 more reso[m
+              [90murces before the next wave[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90mdemo/web[m                 [92mSynced[m
+  [90mdeployment.apps/web configured[m
+[93m◌[m [97mCustomResour…[m[90mwidgets.example.com[m     [93mRunning[m
+[90m–[m [97mConfigMap    [m[90mdemo/a-very-long-…[m [90mPruneSkipped[m
+  [90mignored: requires confirmation[m
+[91m✖[m [97mJob          [m[90mdemo/migrate[m         [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== running, self unknown, width 46 (19 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunning[m[90m  [t] terminate[m
+[90mWaiting on    [m[93mprune confirmation[m
+[90mStarted       [m[97m3 minutes ago[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3d4[m
+[90mInitiated by  [m[97malice[m
+[90mMessage       [m[90mwaiting for healthy state of app[m
+              [90ms/Deployment/web and 3 more reso[m
+              [90murces before the next wave[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90mdemo/web[m                 [92mSynced[m
+  [90mdeployment.apps/web configured[m
+[93m◌[m [97mCustomResour…[m[90mwidgets.example.com[m     [93mRunning[m
+[90m–[m [97mConfigMap    [m[90mdemo/a-very-long-…[m [90mPruneSkipped[m
+  [90mignored: requires confirmation[m
+[91m✖[m [97mJob          [m[90mdemo/migrate[m         [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== dry run by another user, width 46 (6 lines)
+[90mOperation     [m[97mSync (dry run)[m
+[90mPhase         [m[92mSucceeded[m
+[90mStarted       [m[97m2 hours ago[m
+[90mDuration      [m[97m1m5s[m
+[90mRevision      [m[93mabc1234[m
+[90mInitiated by  [m[97mbob[m
+=== automated rollback, width 46 (7 lines)
+[90mOperation     [m[97mRollback[m
+[90mPhase         [m[91mFailed[m
+[90mStarted       [m[97m1 day ago[m
+[90mDuration      [m[97m40s[m
+[90mInitiated by  [m[97mautomated sync policy[m
+[90mMessage       [m[90mone or more objects failed to ap[m
+              [90mply[m
+=== no initiator, width 46 (4 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minute ago[m
+[90mDuration      [m[97m1s[m
+=== no initiator, self unknown, width 46 (4 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minute ago[m
+[90mDuration      [m[97m1s[m
+=== running, initiated by self, width 36 (21 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunning[m[90m  [t] terminate[m
+[90mWaiting on    [m[93mprune confirmation[m
+[90mStarted       [m[97m3 minutes ago[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3d4[m
+[90mInitiated by  [m[1;97myou[m
+[90mMessage       [m[90mwaiting for healthy st[m
+              [90mate of apps/Deployment[m
+              [90m/web and 3 more resour[m
+              [90mces before the next wa[m
+              [90mve[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90mdemo/web[m       [92mSynced[m
+  [90mdeployment.apps/web configured[m
+[93m◌[m [97mCustomResour…[m[90mwidgets.exam…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90mdemo/a-…[m [90mPruneSkipped[m
+  [90mignored: requires confirmation[m
+[91m✖[m [97mJob          [m[90mdemo/migr…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== running, self unknown, width 36 (21 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunning[m[90m  [t] terminate[m
+[90mWaiting on    [m[93mprune confirmation[m
+[90mStarted       [m[97m3 minutes ago[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3d4[m
+[90mInitiated by  [m[97malice[m
+[90mMessage       [m[90mwaiting for healthy st[m
+              [90mate of apps/Deployment[m
+              [90m/web and 3 more resour[m
+              [90mces before the next wa[m
+              [90mve[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90mdemo/web[m       [92mSynced[m
+  [90mdeployment.apps/web configured[m
+[93m◌[m [97mCustomResour…[m[90mwidgets.exam…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90mdemo/a-…[m [90mPruneSkipped[m
+  [90mignored: requires confirmation[m
+[91m✖[m [97mJob          [m[90mdemo/migr…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== dry run by another user, width 36 (6 lines)
+[90mOperation     [m[97mSync (dry run)[m
+[90mPhase         [m[92mSucceeded[m
+[90mStarted       [m[97m2 hours ago[m
+[90mDuration      [m[97m1m5s[m
+[90mRevision      [m[93mabc1234[m
+[90mInitiated by  [m[97mbob[m
+=== automated rollback, width 36 (7 lines)
+[90mOperation     [m[97mRollback[m
+[90mPhase         [m[91mFailed[m
+[90mStarted       [m[97m1 day ago[m
+[90mDuration      [m[97m40s[m
+[90mInitiated by  [m[97mautomated sync policy[m
+[90mMessage       [m[90mone or more objects fa[m
+              [90miled to apply[m
+=== no initiator, width 36 (4 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minute ago[m
+[90mDuration      [m[97m1s[m
+=== no initiator, self unknown, width 36 (4 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minute ago[m
+[90mDuration      [m[97m1s[m
+=== running, initiated by self, width 35 (21 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunning[m
+[90mWaiting on    [m[93mprune confirmation[m
+[90mStarted       [m[97m3 minutes ago[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3d4[m
+[90mInitiated by  [m[1;97myou[m
+[90mMessage       [m[90mwaiting for healthy s[m
+              [90mtate of apps/Deployme[m
+              [90mnt/web and 3 more res[m
+              [90mources before the nex[m
+              [90mt wave[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90mdemo/web[m      [92mSynced[m
+  [90mdeployment.apps/web configured[m
+[93m◌[m [97mCustomResour…[m[90mwidgets.exa…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90mdemo/a…[m [90mPruneSkipped[m
+  [90mignored: requires confirmation[m
+[91m✖[m [97mJob          [m[90mdemo/mig…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== running, self unknown, width 35 (21 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunning[m
+[90mWaiting on    [m[93mprune confirmation[m
+[90mStarted       [m[97m3 minutes ago[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3d4[m
+[90mInitiated by  [m[97malice[m
+[90mMessage       [m[90mwaiting for healthy s[m
+              [90mtate of apps/Deployme[m
+              [90mnt/web and 3 more res[m
+              [90mources before the nex[m
+              [90mt wave[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90mdemo/web[m      [92mSynced[m
+  [90mdeployment.apps/web configured[m
+[93m◌[m [97mCustomResour…[m[90mwidgets.exa…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90mdemo/a…[m [90mPruneSkipped[m
+  [90mignored: requires confirmation[m
+[91m✖[m [97mJob          [m[90mdemo/mig…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== dry run by another user, width 35 (6 lines)
+[90mOperation     [m[97mSync (dry run)[m
+[90mPhase         [m[92mSucceeded[m
+[90mStarted       [m[97m2 hours ago[m
+[90mDuration      [m[97m1m5s[m
+[90mRevision      [m[93mabc1234[m
+[90mInitiated by  [m[97mbob[m
+=== automated rollback, width 35 (7 lines)
+[90mOperation     [m[97mRollback[m
+[90mPhase         [m[91mFailed[m
+[90mStarted       [m[97m1 day ago[m
+[90mDuration      [m[97m40s[m
+[90mInitiated by  [m[97mautomated sync policy[m
+[90mMessage       [m[90mone or more objects f[m
+              [90mailed to apply[m
+=== no initiator, width 35 (4 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minute ago[m
+[90mDuration      [m[97m1s[m
+=== no initiator, self unknown, width 35 (4 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minute ago[m
+[90mDuration      [m[97m1s[m
+=== running, initiated by self, width 28 (26 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunning[m
+[90mWaiting on    [m[93mprune confirma[m
+              [93mtion[m
+[90mStarted       [m[97m3 minutes ago[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3d4[m
+[90mInitiated by  [m[1;97myou[m
+[90mMessage       [m[90mwaiting for he[m
+              [90malthy state of[m
+              [90m apps/Deployme[m
+              [90mnt/web and 3 m[m
+              [90more resources [m
+              [90mbefore the nex[m
+              [90mt wave[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90mdemo/…[m [92mSynced[m
+  [90mdeployment.apps/web config[m
+  [90mured[m
+[93m◌[m [97mCustomResour…[m[90mwidg…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90m…[m [90mPruneSkipped[m
+  [90mignored: requires confirma[m
+  [90mtion[m
+[91m✖[m [97mJob          [m[90md…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== running, self unknown, width 28 (26 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunning[m
+[90mWaiting on    [m[93mprune confirma[m
+              [93mtion[m
+[90mStarted       [m[97m3 minutes ago[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3d4[m
+[90mInitiated by  [m[97malice[m
+[90mMessage       [m[90mwaiting for he[m
+              [90malthy state of[m
+              [90m apps/Deployme[m
+              [90mnt/web and 3 m[m
+              [90more resources [m
+              [90mbefore the nex[m
+              [90mt wave[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90mdemo/…[m [92mSynced[m
+  [90mdeployment.apps/web config[m
+  [90mured[m
+[93m◌[m [97mCustomResour…[m[90mwidg…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90m…[m [90mPruneSkipped[m
+  [90mignored: requires confirma[m
+  [90mtion[m
+[91m✖[m [97mJob          [m[90md…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== dry run by another user, width 28 (6 lines)
+[90mOperation     [m[97mSync (dry run)[m
+[90mPhase         [m[92mSucceeded[m
+[90mStarted       [m[97m2 hours ago[m
+[90mDuration      [m[97m1m5s[m
+[90mRevision      [m[93mabc1234[m
+[90mInitiated by  [m[97mbob[m
+=== automated rollback, width 28 (9 lines)
+[90mOperation     [m[97mRollback[m
+[90mPhase         [m[91mFailed[m
+[90mStarted       [m[97m1 day ago[m
+[90mDuration      [m[97m40s[m
+[90mInitiated by  [m[97mautomated sync[m
+              [97m policy[m
+[90mMessage       [m[90mone or more ob[m
+              [90mjects failed t[m
+              [90mo apply[m
+=== no initiator, width 28 (4 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minute ago[m
+[90mDuration      [m[97m1s[m
+=== no initiator, self unknown, width 28 (4 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minute ago[m
+[90mDuration      [m[97m1s[m
+=== running, initiated by self, width 20 (39 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunnin[m
+              [93mg[m
+[90mWaiting on    [m[93mprune [m
+              [93mconfir[m
+              [93mmation[m
+[90mStarted       [m[97m3 minu[m
+              [97mtes ag[m
+              [97mo[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3[m
+              [95md4[m
+[90mInitiated by  [m[1;97myou[m
+[90mMessage       [m[90mwaitin[m
+              [90mg for [m
+              [90mhealth[m
+              [90my stat[m
+              [90me of a[m
+              [90mpps/De[m
+              [90mployme[m
+              [90mnt/web[m
+              [90m and 3[m
+              [90m more [m
+              [90mresour[m
+              [90mces be[m
+              [90mfore t[m
+              [90mhe nex[m
+              [90mt wave[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90m…[m [92mSynced[m
+  [90mdeployment.apps/we[m
+  [90mb configured[m
+[93m◌[m [97mCustomResour…[m[90m…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90m…[m [90mPruneSkipped[m
+  [90mignored: requires [m
+  [90mconfirmation[m
+[91m✖[m [97mJob          [m[90m…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== running, self unknown, width 20 (39 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[93mRunnin[m
+              [93mg[m
+[90mWaiting on    [m[93mprune [m
+              [93mconfir[m
+              [93mmation[m
+[90mStarted       [m[97m3 minu[m
+              [97mtes ag[m
+              [97mo[m
+[90mDuration      [m[97m3m30s[m
+[90mRevision      [m[95ma1b2c3[m
+              [95md4[m
+[90mInitiated by  [m[97malice[m
+[90mMessage       [m[90mwaitin[m
+              [90mg for [m
+              [90mhealth[m
+              [90my stat[m
+              [90me of a[m
+              [90mpps/De[m
+              [90mployme[m
+              [90mnt/web[m
+              [90m and 3[m
+              [90m more [m
+              [90mresour[m
+              [90mces be[m
+              [90mfore t[m
+              [90mhe nex[m
+              [90mt wave[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90m…[m [92mSynced[m
+  [90mdeployment.apps/we[m
+  [90mb configured[m
+[93m◌[m [97mCustomResour…[m[90m…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90m…[m [90mPruneSkipped[m
+  [90mignored: requires [m
+  [90mconfirmation[m
+[91m✖[m [97mJob          [m[90m…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== dry run by another user, width 20 (11 lines)
+[90mOperation     [m[97mSync ([m
+              [97mdry ru[m
+              [97mn)[m
+[90mPhase         [m[92mSuccee[m
+              [92mded[m
+[90mStarted       [m[97m2 hour[m
+              [97ms ago[m
+[90mDuration      [m[97m1m5s[m
+[90mRevision      [m[93mabc123[m
+              [93m4[m
+[90mInitiated by  [m[97mbob[m
+=== automated rollback, width 20 (16 lines)
+[90mOperation     [m[97mRollba[m
+              [97mck[m
+[90mPhase         [m[91mFailed[m
+[90mStarted       [m[97m1 day [m
+              [97mago[m
+[90mDuration      [m[97m40s[m
+[90mInitiated by  [m[97mautoma[m
+              [97mted sy[m
+              [97mnc pol[m
+              [97micy[m
+[90mMessage       [m[90mone or[m
+              [90m more [m
+              [90mobject[m
+              [90ms fail[m
+              [90med to [m
+              [90mapply[m
+=== no initiator, width 20 (5 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minu[m
+              [97mte ago[m
+[90mDuration      [m[97m1s[m
+=== no initiator, self unknown, width 20 (5 lines)
+[90mOperation     [m[97mSync[m
+[90mPhase         [m[91mError[m
+[90mStarted       [m[97m1 minu[m
+              [97mte ago[m
+[90mDuration      [m[97m1s[m
+=== running, initiated by self, width 14 (161 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+[90mPhase         [m[93mR[m
+              [93mu[m
+              [93mn[m
+              [93mn[m
+              [93mi[m
+              [93mn[m
+              [93mg[m
+[90mWaiting on    [m[93mp[m
+              [93mr[m
+              [93mu[m
+              [93mn[m
+              [93me[m
+              [93m [m
+              [93mc[m
+              [93mo[m
+              [93mn[m
+              [93mf[m
+              [93mi[m
+              [93mr[m
+              [93mm[m
+              [93ma[m
+              [93mt[m
+              [93mi[m
+              [93mo[m
+              [93mn[m
+[90mStarted       [m[97m3[m
+              [97m [m
+              [97mm[m
+              [97mi[m
+              [97mn[m
+              [97mu[m
+              [97mt[m
+              [97me[m
+              [97ms[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m3[m
+              [97mm[m
+              [97m3[m
+              [97m0[m
+              [97ms[m
+[90mRevision      [m[95ma[m
+              [95m1[m
+              [95mb[m
+              [95m2[m
+              [95mc[m
+              [95m3[m
+              [95md[m
+              [95m4[m
+[90mInitiated by  [m[1;97my[m
+              [1;97mo[m
+              [1;97mu[m
+[90mMessage       [m[90mw[m
+              [90ma[m
+              [90mi[m
+              [90mt[m
+              [90mi[m
+              [90mn[m
+              [90mg[m
+              [90m [m
+              [90mf[m
+              [90mo[m
+              [90mr[m
+              [90m [m
+              [90mh[m
+              [90me[m
+              [90ma[m
+              [90ml[m
+              [90mt[m
+              [90mh[m
+              [90my[m
+              [90m [m
+              [90ms[m
+              [90mt[m
+              [90ma[m
+              [90mt[m
+              [90me[m
+              [90m [m
+              [90mo[m
+              [90mf[m
+              [90m [m
+              [90ma[m
+              [90mp[m
+              [90mp[m
+              [90ms[m
+              [90m/[m
+              [90mD[m
+              [90me[m
+              [90mp[m
+              [90ml[m
+              [90mo[m
+              [90my[m
+              [90mm[m
+              [90me[m
+              [90mn[m
+              [90mt[m
+              [90m/[m
+              [90mw[m
+              [90me[m
+              [90mb[m
+              [90m [m
+              [90ma[m
+              [90mn[m
+              [90md[m
+              [90m [m
+              [90m3[m
+              [90m [m
+              [90mm[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mr[m
+              [90me[m
+              [90ms[m
+              [90mo[m
+              [90mu[m
+              [90mr[m
+              [90mc[m
+              [90me[m
+              [90ms[m
+              [90m [m
+              [90mb[m
+              [90me[m
+              [90mf[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mt[m
+              [90mh[m
+              [90me[m
+              [90m [m
+              [90mn[m
+              [90me[m
+              [90mx[m
+              [90mt[m
+              [90m [m
+              [90mw[m
+              [90ma[m
+              [90mv[m
+              [90me[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90m…[m [92mSynced[m
+  [90mdeployment.a[m
+  [90mpps/web conf[m
+  [90migured[m
+[93m◌[m [97mCustomResour…[m[90m…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90m…[m [90mPruneSkipped[m
+  [90mignored: req[m
+  [90muires confir[m
+  [90mmation[m
+[91m✖[m [97mJob          [m[90m…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== running, self unknown, width 14 (163 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+[90mPhase         [m[93mR[m
+              [93mu[m
+              [93mn[m
+              [93mn[m
+              [93mi[m
+              [93mn[m
+              [93mg[m
+[90mWaiting on    [m[93mp[m
+              [93mr[m
+              [93mu[m
+              [93mn[m
+              [93me[m
+              [93m [m
+              [93mc[m
+              [93mo[m
+              [93mn[m
+              [93mf[m
+              [93mi[m
+              [93mr[m
+              [93mm[m
+              [93ma[m
+              [93mt[m
+              [93mi[m
+              [93mo[m
+              [93mn[m
+[90mStarted       [m[97m3[m
+              [97m [m
+              [97mm[m
+              [97mi[m
+              [97mn[m
+              [97mu[m
+              [97mt[m
+              [97me[m
+              [97ms[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m3[m
+              [97mm[m
+              [97m3[m
+              [97m0[m
+              [97ms[m
+[90mRevision      [m[95ma[m
+              [95m1[m
+              [95mb[m
+              [95m2[m
+              [95mc[m
+              [95m3[m
+              [95md[m
+              [95m4[m
+[90mInitiated by  [m[97ma[m
+              [97ml[m
+              [97mi[m
+              [97mc[m
+              [97me[m
+[90mMessage       [m[90mw[m
+              [90ma[m
+              [90mi[m
+              [90mt[m
+              [90mi[m
+              [90mn[m
+              [90mg[m
+              [90m [m
+              [90mf[m
+              [90mo[m
+              [90mr[m
+              [90m [m
+              [90mh[m
+              [90me[m
+              [90ma[m
+              [90ml[m
+              [90mt[m
+              [90mh[m
+              [90my[m
+              [90m [m
+              [90ms[m
+              [90mt[m
+              [90ma[m
+              [90mt[m
+              [90me[m
+              [90m [m
+              [90mo[m
+              [90mf[m
+              [90m [m
+              [90ma[m
+              [90mp[m
+              [90mp[m
+              [90ms[m
+              [90m/[m
+              [90mD[m
+              [90me[m
+              [90mp[m
+              [90ml[m
+              [90mo[m
+              [90my[m
+              [90mm[m
+              [90me[m
+              [90mn[m
+              [90mt[m
+              [90m/[m
+              [90mw[m
+              [90me[m
+              [90mb[m
+              [90m [m
+              [90ma[m
+              [90mn[m
+              [90md[m
+              [90m [m
+              [90m3[m
+              [90m [m
+              [90mm[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mr[m
+              [90me[m
+              [90ms[m
+              [90mo[m
+              [90mu[m
+              [90mr[m
+              [90mc[m
+              [90me[m
+              [90ms[m
+              [90m [m
+              [90mb[m
+              [90me[m
+              [90mf[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mt[m
+              [90mh[m
+              [90me[m
+              [90m [m
+              [90mn[m
+              [90me[m
+              [90mx[m
+              [90mt[m
+              [90m [m
+              [90mw[m
+              [90ma[m
+              [90mv[m
+              [90me[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90m…[m [92mSynced[m
+  [90mdeployment.a[m
+  [90mpps/web conf[m
+  [90migured[m
+[93m◌[m [97mCustomResour…[m[90m…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90m…[m [90mPruneSkipped[m
+  [90mignored: req[m
+  [90muires confir[m
+  [90mmation[m
+[91m✖[m [97mJob          [m[90m…[m [91mSyncFailed[m
+  [90mfirst line[m
+[90m[m          
+[90mthird line[m
+=== dry run by another user, width 14 (48 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+              [97m [m
+              [97m([m
+              [97md[m
+              [97mr[m
+              [97my[m
+              [97m [m
+              [97mr[m
+              [97mu[m
+              [97mn[m
+              [97m)[m
+[90mPhase         [m[92mS[m
+              [92mu[m
+              [92mc[m
+              [92mc[m
+              [92me[m
+              [92me[m
+              [92md[m
+              [92me[m
+              [92md[m
+[90mStarted       [m[97m2[m
+              [97m [m
+              [97mh[m
+              [97mo[m
+              [97mu[m
+              [97mr[m
+              [97ms[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m1[m
+              [97mm[m
+              [97m5[m
+              [97ms[m
+[90mRevision      [m[93ma[m
+              [93mb[m
+              [93mc[m
+              [93m1[m
+              [93m2[m
+              [93m3[m
+              [93m4[m
+[90mInitiated by  [m[97mb[m
+              [97mo[m
+              [97mb[m
+=== automated rollback, width 14 (82 lines)
+[90mOperation     [m[97mR[m
+              [97mo[m
+              [97ml[m
+              [97ml[m
+              [97mb[m
+              [97ma[m
+              [97mc[m
+              [97mk[m
+[90mPhase         [m[91mF[m
+              [91ma[m
+              [91mi[m
+              [91ml[m
+              [91me[m
+              [91md[m
+[90mStarted       [m[97m1[m
+              [97m [m
+              [97md[m
+              [97ma[m
+              [97my[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m4[m
+              [97m0[m
+              [97ms[m
+[90mInitiated by  [m[97ma[m
+              [97mu[m
+              [97mt[m
+              [97mo[m
+              [97mm[m
+              [97ma[m
+              [97mt[m
+              [97me[m
+              [97md[m
+              [97m [m
+              [97ms[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+              [97m [m
+              [97mp[m
+              [97mo[m
+              [97ml[m
+              [97mi[m
+              [97mc[m
+              [97my[m
+[90mMessage       [m[90mo[m
+              [90mn[m
+              [90me[m
+              [90m [m
+              [90mo[m
+              [90mr[m
+              [90m [m
+              [90mm[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mo[m
+              [90mb[m
+              [90mj[m
+              [90me[m
+              [90mc[m
+              [90mt[m
+              [90ms[m
+              [90m [m
+              [90mf[m
+              [90ma[m
+              [90mi[m
+              [90ml[m
+              [90me[m
+              [90md[m
+              [90m [m
+              [90mt[m
+              [90mo[m
+              [90m [m
+              [90ma[m
+              [90mp[m
+              [90mp[m
+              [90ml[m
+              [90my[m
+=== no initiator, width 14 (23 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+[90mPhase         [m[91mE[m
+              [91mr[m
+              [91mr[m
+              [91mo[m
+              [91mr[m
+[90mStarted       [m[97m1[m
+              [97m [m
+              [97mm[m
+              [97mi[m
+              [97mn[m
+              [97mu[m
+              [97mt[m
+              [97me[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m1[m
+              [97ms[m
+=== no initiator, self unknown, width 14 (23 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+[90mPhase         [m[91mE[m
+              [91mr[m
+              [91mr[m
+              [91mo[m
+              [91mr[m
+[90mStarted       [m[97m1[m
+              [97m [m
+              [97mm[m
+              [97mi[m
+              [97mn[m
+              [97mu[m
+              [97mt[m
+              [97me[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m1[m
+              [97ms[m
+=== running, initiated by self, width 1 (233 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+[90mPhase         [m[93mR[m
+              [93mu[m
+              [93mn[m
+              [93mn[m
+              [93mi[m
+              [93mn[m
+              [93mg[m
+[90mWaiting on    [m[93mp[m
+              [93mr[m
+              [93mu[m
+              [93mn[m
+              [93me[m
+              [93m [m
+              [93mc[m
+              [93mo[m
+              [93mn[m
+              [93mf[m
+              [93mi[m
+              [93mr[m
+              [93mm[m
+              [93ma[m
+              [93mt[m
+              [93mi[m
+              [93mo[m
+              [93mn[m
+[90mStarted       [m[97m3[m
+              [97m [m
+              [97mm[m
+              [97mi[m
+              [97mn[m
+              [97mu[m
+              [97mt[m
+              [97me[m
+              [97ms[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m3[m
+              [97mm[m
+              [97m3[m
+              [97m0[m
+              [97ms[m
+[90mRevision      [m[95ma[m
+              [95m1[m
+              [95mb[m
+              [95m2[m
+              [95mc[m
+              [95m3[m
+              [95md[m
+              [95m4[m
+[90mInitiated by  [m[1;97my[m
+              [1;97mo[m
+              [1;97mu[m
+[90mMessage       [m[90mw[m
+              [90ma[m
+              [90mi[m
+              [90mt[m
+              [90mi[m
+              [90mn[m
+              [90mg[m
+              [90m [m
+              [90mf[m
+              [90mo[m
+              [90mr[m
+              [90m [m
+              [90mh[m
+              [90me[m
+              [90ma[m
+              [90ml[m
+              [90mt[m
+              [90mh[m
+              [90my[m
+              [90m [m
+              [90ms[m
+              [90mt[m
+              [90ma[m
+              [90mt[m
+              [90me[m
+              [90m [m
+              [90mo[m
+              [90mf[m
+              [90m [m
+              [90ma[m
+              [90mp[m
+              [90mp[m
+              [90ms[m
+              [90m/[m
+              [90mD[m
+              [90me[m
+              [90mp[m
+              [90ml[m
+              [90mo[m
+              [90my[m
+              [90mm[m
+              [90me[m
+              [90mn[m
+              [90mt[m
+              [90m/[m
+              [90mw[m
+              [90me[m
+              [90mb[m
+              [90m [m
+              [90ma[m
+              [90mn[m
+              [90md[m
+              [90m [m
+              [90m3[m
+              [90m [m
+              [90mm[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mr[m
+              [90me[m
+              [90ms[m
+              [90mo[m
+              [90mu[m
+              [90mr[m
+              [90mc[m
+              [90me[m
+              [90ms[m
+              [90m [m
+              [90mb[m
+              [90me[m
+              [90mf[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mt[m
+              [90mh[m
+              [90me[m
+              [90m [m
+              [90mn[m
+              [90me[m
+              [90mx[m
+              [90mt[m
+              [90m [m
+              [90mw[m
+              [90ma[m
+              [90mv[m
+              [90me[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90m…[m [92mSynced[m
+  [90md[m
+  [90me[m
+  [90mp[m
+  [90ml[m
+  [90mo[m
+  [90my[m
+  [90mm[m
+  [90me[m
+  [90mn[m
+  [90mt[m
+  [90m.[m
+  [90ma[m
+  [90mp[m
+  [90mp[m
+  [90ms[m
+  [90m/[m
+  [90mw[m
+  [90me[m
+  [90mb[m
+  [90m [m
+  [90mc[m
+  [90mo[m
+  [90mn[m
+  [90mf[m
+  [90mi[m
+  [90mg[m
+  [90mu[m
+  [90mr[m
+  [90me[m
+  [90md[m
+[93m◌[m [97mCustomResour…[m[90m…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90m…[m [90mPruneSkipped[m
+  [90mi[m
+  [90mg[m
+  [90mn[m
+  [90mo[m
+  [90mr[m
+  [90me[m
+  [90md[m
+  [90m:[m
+  [90m [m
+  [90mr[m
+  [90me[m
+  [90mq[m
+  [90mu[m
+  [90mi[m
+  [90mr[m
+  [90me[m
+  [90ms[m
+  [90m [m
+  [90mc[m
+  [90mo[m
+  [90mn[m
+  [90mf[m
+  [90mi[m
+  [90mr[m
+  [90mm[m
+  [90ma[m
+  [90mt[m
+  [90mi[m
+  [90mo[m
+  [90mn[m
+[91m✖[m [97mJob          [m[90m…[m [91mSyncFailed[m
+  [90mf[m
+  [90mi[m
+  [90mr[m
+  [90ms[m
+  [90mt[m
+  [90m [m
+  [90ml[m
+  [90mi[m
+  [90mn[m
+  [90me[m
+[90m[m 
+[90mt[m
+  [90mh[m
+  [90mi[m
+  [90mr[m
+  [90md[m
+  [90m [m
+  [90ml[m
+  [90mi[m
+  [90mn[m
+  [90me[m
+=== running, self unknown, width 1 (235 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+[90mPhase         [m[93mR[m
+              [93mu[m
+              [93mn[m
+              [93mn[m
+              [93mi[m
+              [93mn[m
+              [93mg[m
+[90mWaiting on    [m[93mp[m
+              [93mr[m
+              [93mu[m
+              [93mn[m
+              [93me[m
+              [93m [m
+              [93mc[m
+              [93mo[m
+              [93mn[m
+              [93mf[m
+              [93mi[m
+              [93mr[m
+              [93mm[m
+              [93ma[m
+              [93mt[m
+              [93mi[m
+              [93mo[m
+              [93mn[m
+[90mStarted       [m[97m3[m
+              [97m [m
+              [97mm[m
+              [97mi[m
+              [97mn[m
+              [97mu[m
+              [97mt[m
+              [97me[m
+              [97ms[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m3[m
+              [97mm[m
+              [97m3[m
+              [97m0[m
+              [97ms[m
+[90mRevision      [m[95ma[m
+              [95m1[m
+              [95mb[m
+              [95m2[m
+              [95mc[m
+              [95m3[m
+              [95md[m
+              [95m4[m
+[90mInitiated by  [m[97ma[m
+              [97ml[m
+              [97mi[m
+              [97mc[m
+              [97me[m
+[90mMessage       [m[90mw[m
+              [90ma[m
+              [90mi[m
+              [90mt[m
+              [90mi[m
+              [90mn[m
+              [90mg[m
+              [90m [m
+              [90mf[m
+              [90mo[m
+              [90mr[m
+              [90m [m
+              [90mh[m
+              [90me[m
+              [90ma[m
+              [90ml[m
+              [90mt[m
+              [90mh[m
+              [90my[m
+              [90m [m
+              [90ms[m
+              [90mt[m
+              [90ma[m
+              [90mt[m
+              [90me[m
+              [90m [m
+              [90mo[m
+              [90mf[m
+              [90m [m
+              [90ma[m
+              [90mp[m
+              [90mp[m
+              [90ms[m
+              [90m/[m
+              [90mD[m
+              [90me[m
+              [90mp[m
+              [90ml[m
+              [90mo[m
+              [90my[m
+              [90mm[m
+              [90me[m
+              [90mn[m
+              [90mt[m
+              [90m/[m
+              [90mw[m
+              [90me[m
+              [90mb[m
+              [90m [m
+              [90ma[m
+              [90mn[m
+              [90md[m
+              [90m [m
+              [90m3[m
+              [90m [m
+              [90mm[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mr[m
+              [90me[m
+              [90ms[m
+              [90mo[m
+              [90mu[m
+              [90mr[m
+              [90mc[m
+              [90me[m
+              [90ms[m
+              [90m [m
+              [90mb[m
+              [90me[m
+              [90mf[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mt[m
+              [90mh[m
+              [90me[m
+              [90m [m
+              [90mn[m
+              [90me[m
+              [90mx[m
+              [90mt[m
+              [90m [m
+              [90mw[m
+              [90ma[m
+              [90mv[m
+              [90me[m
+
+[90mRESULT[m
+[92m✔[m [97mDeployment   [m[90m…[m [92mSynced[m
+  [90md[m
+  [90me[m
+  [90mp[m
+  [90ml[m
+  [90mo[m
+  [90my[m
+  [90mm[m
+  [90me[m
+  [90mn[m
+  [90mt[m
+  [90m.[m
+  [90ma[m
+  [90mp[m
+  [90mp[m
+  [90ms[m
+  [90m/[m
+  [90mw[m
+  [90me[m
+  [90mb[m
+  [90m [m
+  [90mc[m
+  [90mo[m
+  [90mn[m
+  [90mf[m
+  [90mi[m
+  [90mg[m
+  [90mu[m
+  [90mr[m
+  [90me[m
+  [90md[m
+[93m◌[m [97mCustomResour…[m[90m…[m [93mRunning[m
+[90m–[m [97mConfigMap    [m[90m…[m [90mPruneSkipped[m
+  [90mi[m
+  [90mg[m
+  [90mn[m
+  [90mo[m
+  [90mr[m
+  [90me[m
+  [90md[m
+  [90m:[m
+  [90m [m
+  [90mr[m
+  [90me[m
+  [90mq[m
+  [90mu[m
+  [90mi[m
+  [90mr[m
+  [90me[m
+  [90ms[m
+  [90m [m
+  [90mc[m
+  [90mo[m
+  [90mn[m
+  [90mf[m
+  [90mi[m
+  [90mr[m
+  [90mm[m
+  [90ma[m
+  [90mt[m
+  [90mi[m
+  [90mo[m
+  [90mn[m
+[91m✖[m [97mJob          [m[90m…[m [91mSyncFailed[m
+  [90mf[m
+  [90mi[m
+  [90mr[m
+  [90ms[m
+  [90mt[m
+  [90m [m
+  [90ml[m
+  [90mi[m
+  [90mn[m
+  [90me[m
+[90m[m 
+[90mt[m
+  [90mh[m
+  [90mi[m
+  [90mr[m
+  [90md[m
+  [90m [m
+  [90ml[m
+  [90mi[m
+  [90mn[m
+  [90me[m
+=== dry run by another user, width 1 (48 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+              [97m [m
+              [97m([m
+              [97md[m
+              [97mr[m
+              [97my[m
+              [97m [m
+              [97mr[m
+              [97mu[m
+              [97mn[m
+              [97m)[m
+[90mPhase         [m[92mS[m
+              [92mu[m
+              [92mc[m
+              [92mc[m
+              [92me[m
+              [92me[m
+              [92md[m
+              [92me[m
+              [92md[m
+[90mStarted       [m[97m2[m
+              [97m [m
+              [97mh[m
+              [97mo[m
+              [97mu[m
+              [97mr[m
+              [97ms[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m1[m
+              [97mm[m
+              [97m5[m
+              [97ms[m
+[90mRevision      [m[93ma[m
+              [93mb[m
+              [93mc[m
+              [93m1[m
+              [93m2[m
+              [93m3[m
+              [93m4[m
+[90mInitiated by  [m[97mb[m
+              [97mo[m
+              [97mb[m
+=== automated rollback, width 1 (82 lines)
+[90mOperation     [m[97mR[m
+              [97mo[m
+              [97ml[m
+              [97ml[m
+              [97mb[m
+              [97ma[m
+              [97mc[m
+              [97mk[m
+[90mPhase         [m[91mF[m
+              [91ma[m
+              [91mi[m
+              [91ml[m
+              [91me[m
+              [91md[m
+[90mStarted       [m[97m1[m
+              [97m [m
+              [97md[m
+              [97ma[m
+              [97my[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m4[m
+              [97m0[m
+              [97ms[m
+[90mInitiated by  [m[97ma[m
+              [97mu[m
+              [97mt[m
+              [97mo[m
+              [97mm[m
+              [97ma[m
+              [97mt[m
+              [97me[m
+              [97md[m
+              [97m [m
+              [97ms[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+              [97m [m
+              [97mp[m
+              [97mo[m
+              [97ml[m
+              [97mi[m
+              [97mc[m
+              [97my[m
+[90mMessage       [m[90mo[m
+              [90mn[m
+              [90me[m
+              [90m [m
+              [90mo[m
+              [90mr[m
+              [90m [m
+              [90mm[m
+              [90mo[m
+              [90mr[m
+              [90me[m
+              [90m [m
+              [90mo[m
+              [90mb[m
+              [90mj[m
+              [90me[m
+              [90mc[m
+              [90mt[m
+              [90ms[m
+              [90m [m
+              [90mf[m
+              [90ma[m
+              [90mi[m
+              [90ml[m
+              [90me[m
+              [90md[m
+              [90m [m
+              [90mt[m
+              [90mo[m
+              [90m [m
+              [90ma[m
+              [90mp[m
+              [90mp[m
+              [90ml[m
+              [90my[m
+=== no initiator, width 1 (23 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+[90mPhase         [m[91mE[m
+              [91mr[m
+              [91mr[m
+              [91mo[m
+              [91mr[m
+[90mStarted       [m[97m1[m
+              [97m [m
+              [97mm[m
+              [97mi[m
+              [97mn[m
+              [97mu[m
+              [97mt[m
+              [97me[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m1[m
+              [97ms[m
+=== no initiator, self unknown, width 1 (23 lines)
+[90mOperation     [m[97mS[m
+              [97my[m
+              [97mn[m
+              [97mc[m
+[90mPhase         [m[91mE[m
+              [91mr[m
+              [91mr[m
+              [91mo[m
+              [91mr[m
+[90mStarted       [m[97m1[m
+              [97m [m
+              [97mm[m
+              [97mi[m
+              [97mn[m
+              [97mu[m
+              [97mt[m
+              [97me[m
+              [97m [m
+              [97ma[m
+              [97mg[m
+              [97mo[m
+[90mDuration      [m[97m1[m
+              [97ms[m
