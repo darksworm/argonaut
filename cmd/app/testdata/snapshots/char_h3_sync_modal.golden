@@ -1,0 +1,123 @@
+### tree view, nothing selected
+== handleSyncModal()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view to sync applications"
+
+### projects view, 2 apps selected
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"__MULTI__"
+cmd: nil
+
+### apps view, no apps
+== handleSyncModal()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No applications visible to sync"
+
+### cursor on row 0
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+
+### cursor on the first-listed web
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-a"
+cmd: nil
+
+### cursor on the last-listed web
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-b"
+cmd: nil
+
+### cursor on the last row
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"worker"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+
+### cursor past the end
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+
+### cursor negative
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+
+### filter leaves worker only, cursor 0
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"worker"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+
+### filter hides every app
+== handleSyncModal()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No applications visible to sync"
+
+### 2 apps selected
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"__MULTI__"
+cmd: nil
+
+### 1 app selected, cursor elsewhere
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"__MULTI__"
+cmd: nil
+
+### selection holds only a false entry
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"__MULTI__"
+cmd: nil
+
+### 2 apps selected over a stale target
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: &"stale" -> &"__MULTI__"
+  ~ state.Modals.ConfirmTargetNamespace: &"stale-ns" -> nil
+  ~ state.Modals.ConfirmSyncSelected: 1 -> 0
+cmd: nil
+
+### stale target and options stay
+== handleSyncModal()
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-b"
+  ~ state.Modals.ConfirmSyncSelected: 1 -> 0
+cmd: nil
+

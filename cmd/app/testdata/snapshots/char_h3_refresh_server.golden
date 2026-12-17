@@ -1,0 +1,13 @@
+old server api:
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=hard
+new server api: none
+== msg model.RefreshCompletedMsg
+  msg.AppName = "worker"
+  msg.Success = true
+  msg.Hard = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Hard refresh initiated for worker"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
