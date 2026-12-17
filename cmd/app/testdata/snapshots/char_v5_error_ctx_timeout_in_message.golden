@@ -1,0 +1,111 @@
+=== ctx_timeout_in_message @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ Network                                                                    │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │ Message:                                                                   │ |
+| │ Request timed out after 30s                                                │ |
+| │                                                                            │ |
+| │ Context:                                                                   │ |
+| │                                                                            │ |
+| │ Time: 2026-12-17 03:04:05                                                  │ |
+| │                                                                            │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs           │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mNetwork\x1b[m                                                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mRequest timed out after 30s\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Context:                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2026-12-17 03:04:05\x1b[m                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== ctx_timeout_in_message @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ Network                                                                                        │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │ Message:                                                                                       │ |
+| │ Request timed out after 30s                                                                    │ |
+| │                                                                                                │ |
+| │ Context:                                                                                       │ |
+| │                                                                                                │ |
+| │ Time: 2026-12-17 03:04:05                                                                      │ |
+| │                                                                                                │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs                               │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mNetwork\x1b[m                                                                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                                                                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mRequest timed out after 30s\x1b[m                                                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Context:                                                                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2026-12-17 03:04:05\x1b[m                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== ctx_timeout_in_message @ 40x24
+| Context: prod               Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │ Network                            │ |
+| │                                    │ |
+| │                                    │ |
+| │ Message:                           │ |
+| │ Request timed out after 30s        │ |
+| │                                    │ |
+| │ Context:                           │ |
+| │                                    │ |
+| │ Time: 2026-12-17 03:04:05          │ |
+| │                                    │ |
+| │ Press Esc to return to main view | │ |
+| │ Press 'l' to view system logs      │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mNetwork\x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mRequest timed out after 30s\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Context:                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m2026-12-17 03:04:05\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view |\x1b[m \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'l' to view system logs\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m "
+=== ctx_timeout_in_message @ 16x24
+| Context: prod    Argonaut   |
+| ╭────────────╮              |
+| │ Network    │              |
+| │            │              |
+| │            │              |
+| │ Message:   │              |
+| │ Request    │              |
+| │ timed out  │              |
+| │ after 30s  │              |
+| │            │              |
+| │ Context:   │              |
+| │            │              |
+| │ Time:      │              |
+| │ 2026-12-17 │              |
+| │ 03:04:05   │              |
+| │            │              |
+| │ Press Esc  │              |
+| │ to return  │              |
+| │ to main    │              |
+| │ view |     │              |
+| │ Press 'l'  │              |
+| │ to view    │              |
+| │ system     │              |
+| │ logs       │              |
+| ╰────────────╯              |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────╮\x1b[m              \n \x1b[91m│\x1b[m \x1b[1;91mNetwork\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Message:   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mRequest\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mtimed out\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mafter 30s\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Context:   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Time:      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90m2026-12-17\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90m03:04:05\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress Esc\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto return\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto main\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mview |\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress 'l'\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto view\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96msystem\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mlogs\x1b[m       \x1b[91m│\x1b[m              \n \x1b[91m╰────────────╯\x1b[m              "

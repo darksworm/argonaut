@@ -1,0 +1,136 @@
+=== server @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ Connection Error                                                           │ |
+| │                                                                            │ |
+| │ Unable to connect to Argo CD server.                                       │ |
+| │                                                                            │ |
+| │ Please check that:                                                         │ |
+| │ • Argo CD server is running                                                │ |
+| │ • Network connection is available                                          │ |
+| │ • Server URL and port are correct                                          │ |
+| │                                                                            │ |
+| │ Tip: Ensure you are using the correct Argo CD context. You can switch or   │ |
+| │ re-authenticate with: argocd login <server>                                │ |
+| │                                                                            │ |
+| │ Press 'q' to exit | Press 'l' to view system logs | Press Esc to retry     │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mConnection Error\x1b[m                                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mUnable to connect to Argo CD server.\x1b[m                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m\x1b[m                                                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mPlease check that:\x1b[m                                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Argo CD server is running\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Network connection is available\x1b[m                                          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Server URL and port are correct\x1b[m                                          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mTip: Ensure you are using the correct Argo CD context. You can switch or\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mre-authenticate with: argocd login <server>\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'q' to exit | Press 'l' to view system logs | Press Esc to retry\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== server @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ Connection Error                                                                               │ |
+| │                                                                                                │ |
+| │ Unable to connect to Argo CD server.                                                           │ |
+| │                                                                                                │ |
+| │ Please check that:                                                                             │ |
+| │ • Argo CD server is running                                                                    │ |
+| │ • Network connection is available                                                              │ |
+| │ • Server URL and port are correct                                                              │ |
+| │                                                                                                │ |
+| │ Tip: Ensure you are using the correct Argo CD context. You can switch or re-authenticate with: │ |
+| │ argocd login <server>                                                                          │ |
+| │                                                                                                │ |
+| │ Press 'q' to exit | Press 'l' to view system logs | Press Esc to retry                         │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mConnection Error\x1b[m                                                                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mUnable to connect to Argo CD server.\x1b[m                                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m\x1b[m                                                                                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mPlease check that:\x1b[m                                                                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Argo CD server is running\x1b[m                                                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Network connection is available\x1b[m                                                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Server URL and port are correct\x1b[m                                                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mTip: Ensure you are using the correct Argo CD context. You can switch or re-authenticate with:\x1b[m \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96margocd login <server>\x1b[m                                                                          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'q' to exit | Press 'l' to view system logs | Press Esc to retry\x1b[m                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== server @ 40x24
+| Context: prod               Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │ Connection Error                   │ |
+| │                                    │ |
+| │ Unable to connect to Argo CD       │ |
+| │ server.                            │ |
+| │                                    │ |
+| │ Please check that:                 │ |
+| │ • Argo CD server is running        │ |
+| │ • Network connection is available  │ |
+| │ • Server URL and port are correct  │ |
+| │                                    │ |
+| │ Tip: Ensure you are using the      │ |
+| │ correct Argo CD context. You can   │ |
+| │ switch or re-authenticate with:    │ |
+| │ argocd login <server>              │ |
+| │                                    │ |
+| │ Press 'q' to exit | Press 'l' to   │ |
+| │ view system logs | Press Esc to    │ |
+| │ retry                              │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mConnection Error\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mUnable to connect to Argo CD\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mserver.\x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m\x1b[m                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mPlease check that:\x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Argo CD server is running\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Network connection is available\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97m• Server URL and port are correct\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mTip: Ensure you are using the\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mcorrect Argo CD context. You can\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mswitch or re-authenticate with:\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96margocd login <server>\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'q' to exit | Press 'l' to\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mview system logs | Press Esc to\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mretry\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m "
+=== server @ 16x24
+| Context: prod    Argonaut   |
+| ╭────────────╮              |
+| │ Connection │              |
+| │ Error      │              |
+| │            │              |
+| │ Unable to  │              |
+| │ connect to │              |
+| │ Argo CD    │              |
+| │ server.    │              |
+| │            │              |
+| │ Please     │              |
+| │ check      │              |
+| │ that:      │              |
+| │ • Argo CD  │              |
+| │ server is  │              |
+| │ running    │              |
+| │ • Network  │              |
+| │ connection │              |
+| │ is         │              |
+| │ available  │              |
+| │ • Server   │              |
+| │ URL and    │              |
+| │ port are   │              |
+| │ correct    │              |
+| │            │              |
+| │ Tip:       │              |
+| │ Ensure you │              |
+| │ are using  │              |
+| │ the        │              |
+| │ correct    │              |
+| │ Argo CD    │              |
+| │ context.   │              |
+| │ You can    │              |
+| │ switch or  │              |
+| │ re-        │              |
+| │ authentica │              |
+| │ te with:   │              |
+| │ argocd     │              |
+| │ login      │              |
+| │ <server>   │              |
+| │            │              |
+| │ Press 'q'  │              |
+| │ to exit |  │              |
+| │ Press 'l'  │              |
+| │ to view    │              |
+| │ system     │              |
+| │ logs |     │              |
+| │ Press Esc  │              |
+| │ to retry   │              |
+| ╰────────────╯              |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────╮\x1b[m              \n \x1b[91m│\x1b[m \x1b[1;91mConnection\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[1;91mError\x1b[m      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mUnable to\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mconnect to\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mArgo CD\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mserver.\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97m\x1b[m           \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mPlease\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mcheck\x1b[m      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mthat:\x1b[m      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97m• Argo CD\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mserver is\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mrunning\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97m• Network\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mconnection\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mis\x1b[m         \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mavailable\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97m• Server\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mURL and\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mport are\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mcorrect\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mTip:\x1b[m       \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mEnsure you\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mare using\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mthe\x1b[m        \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mcorrect\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mArgo CD\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mcontext.\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mYou can\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mswitch or\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mre-\x1b[m        \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mauthentica\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mte with:\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96margocd\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mlogin\x1b[m      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96m<server>\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress 'q'\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto exit |\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress 'l'\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto view\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96msystem\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mlogs |\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress Esc\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto retry\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m╰────────────╯\x1b[m              "
