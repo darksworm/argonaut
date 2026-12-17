@@ -60,14 +60,8 @@ func (m *Model) syncPolicyCommandMatches(arg string) []model.App {
 		if !strings.EqualFold(app.Name, name) {
 			continue
 		}
-		if qualified {
-			ns := ""
-			if app.AppNamespace != nil {
-				ns = *app.AppNamespace
-			}
-			if !strings.EqualFold(ns, namespace) {
-				continue
-			}
+		if qualified && !strings.EqualFold(appNamespaceOrEmpty(app.AppNamespace), namespace) {
+			continue
 		}
 		matches = append(matches, app)
 	}
@@ -118,13 +112,7 @@ func (m *Model) openSyncPolicy(apps []model.App) (tea.Model, tea.Cmd) {
 // The name result is set when a selected name matches more than one app
 func (m *Model) appsForSyncPolicy() ([]model.App, string) {
 	if m.state.Navigation.View == model.ViewApps && len(m.state.Selections.SelectedApps) > 0 {
-		var apps []model.App
-		for i := range m.state.Apps {
-			app := m.state.Apps[i]
-			if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
-				apps = append(apps, app)
-			}
-		}
+		apps := m.selectedSyncPolicyApps()
 		if name := duplicateAppName(apps); name != "" {
 			return nil, name
 		}
@@ -137,12 +125,24 @@ func (m *Model) appsForSyncPolicy() ([]model.App, string) {
 	}
 	for i := range m.state.Apps {
 		app := m.state.Apps[i]
-		if app.Name != name || !sameAppNamespace(app.AppNamespace, appNamespace) {
-			continue
+		if app.Name == name && sameAppNamespace(app.AppNamespace, appNamespace) {
+			return []model.App{app}, ""
 		}
-		return []model.App{app}, ""
 	}
 	return nil, ""
+}
+
+// selectedSyncPolicyApps returns the listed apps whose name is selected, in
+// list order
+func (m *Model) selectedSyncPolicyApps() []model.App {
+	var apps []model.App
+	for i := range m.state.Apps {
+		app := m.state.Apps[i]
+		if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
+			apps = append(apps, app)
+		}
+	}
+	return apps
 }
 
 // duplicateAppName returns a name that appears more than once
@@ -238,25 +238,9 @@ func (m *Model) handleConfirmSyncPolicyKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd)
 		return m, nil
 	}
 
-	switch msg.String() {
+	switch key := msg.String(); key {
 	case "q", "esc", "ctrl+c":
 		m.closeSyncPolicyModal()
-		return m, nil
-	case "left", "h":
-		st.ConfirmSelected = 0
-		return m, nil
-	case "right", "l":
-		st.ConfirmSelected = 1
-		return m, nil
-	case "a":
-		st.Enabled, st.EnabledMixed = toggleSyncPolicyFlag(st.Enabled, st.EnabledMixed)
-		return m, nil
-	case "p":
-		st.Prune, st.PruneMixed = toggleSyncPolicyFlag(st.Prune, st.PruneMixed)
-		return m, nil
-	case "s":
-		st.SelfHeal, st.SelfHealMixed = toggleSyncPolicyFlag(st.SelfHeal, st.SelfHealMixed)
-		return m, nil
 	case "enter":
 		if st.ConfirmSelected == 1 {
 			m.closeSyncPolicyModal()
@@ -265,8 +249,27 @@ func (m *Model) handleConfirmSyncPolicyKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd)
 		return m.executeSyncPolicy()
 	case "y":
 		return m.executeSyncPolicy()
+	default:
+		editSyncPolicyControl(st, key)
 	}
 	return m, nil
+}
+
+// editSyncPolicyControl moves the button focus (h, l and the arrows) or
+// toggles a control (a, p, s). Any other key changes nothing
+func editSyncPolicyControl(st *model.SyncPolicyState, key string) {
+	switch key {
+	case "left", "h":
+		st.ConfirmSelected = 0
+	case "right", "l":
+		st.ConfirmSelected = 1
+	case "a":
+		st.Enabled, st.EnabledMixed = toggleSyncPolicyFlag(st.Enabled, st.EnabledMixed)
+	case "p":
+		st.Prune, st.PruneMixed = toggleSyncPolicyFlag(st.Prune, st.PruneMixed)
+	case "s":
+		st.SelfHeal, st.SelfHealMixed = toggleSyncPolicyFlag(st.SelfHeal, st.SelfHealMixed)
+	}
 }
 
 // executeSyncPolicy writes the three controls to every confirmed app
@@ -300,22 +303,27 @@ type syncPolicyWrite struct {
 func (m *Model) syncPolicyWrites(st *model.SyncPolicyState) []syncPolicyWrite {
 	writes := make([]syncPolicyWrite, 0, len(st.Targets))
 	for _, target := range st.Targets {
-		enabled, prune, selfHeal := st.Enabled, st.Prune, st.SelfHeal
+		write := syncPolicyWrite{target: target, enabled: st.Enabled, prune: st.Prune, selfHeal: st.SelfHeal}
 		if st.EnabledMixed || st.PruneMixed || st.SelfHealMixed {
-			app := m.appByActionTarget(target)
-			if st.EnabledMixed {
-				enabled = app != nil && app.AutoSyncEnabled
-			}
-			if st.PruneMixed {
-				prune = app != nil && app.AutoSyncPrune
-			}
-			if st.SelfHealMixed {
-				selfHeal = app != nil && app.AutoSyncSelfHeal
-			}
+			write.keepMixedControls(st, m.appByActionTarget(target))
 		}
-		writes = append(writes, syncPolicyWrite{target: target, enabled: enabled, prune: prune, selfHeal: selfHeal})
+		writes = append(writes, write)
 	}
 	return writes
+}
+
+// keepMixedControls sets each control the user left mixed to the app's own
+// value. A target that is no longer listed (app nil) gets false
+func (w *syncPolicyWrite) keepMixedControls(st *model.SyncPolicyState, app *model.App) {
+	if st.EnabledMixed {
+		w.enabled = app != nil && app.AutoSyncEnabled
+	}
+	if st.PruneMixed {
+		w.prune = app != nil && app.AutoSyncPrune
+	}
+	if st.SelfHealMixed {
+		w.selfHeal = app != nil && app.AutoSyncSelfHeal
+	}
 }
 
 // appByActionTarget finds the watched app for a confirmed target

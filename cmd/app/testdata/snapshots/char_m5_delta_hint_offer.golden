@@ -1,0 +1,175 @@
+== maybeOfferDeltaHint: offers with the install command
+state:
+  ~ config.Diff.DeltaHintShown: 0 -> 1
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=nil shown=1
+memory: delta_hint=nil shown=1
+deltaHintOffered=true deltaHint="sudo apt install git-delta" shownAt set=true
+
+== maybeOfferDeltaHint: offers without a command on an unknown system
+state:
+  ~ config.Diff.DeltaHintShown: 0 -> 1
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=nil shown=1
+memory: delta_hint=nil shown=1
+deltaHintOffered=true deltaHint="" shownAt set=true
+
+== maybeOfferDeltaHint: delta already installed
+state: unchanged
+cmd: nil
+saved: no file
+memory: delta_hint=nil shown=0
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: no config in the model
+state:
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=nil shown=1
+deltaHintOffered=true deltaHint="sudo apt install git-delta" shownAt set=true
+
+== maybeOfferDeltaHint: already shown this session
+state: unchanged
+cmd: nil
+saved: no file
+memory: delta_hint=nil shown=0
+deltaHintOffered=true deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: turned off in memory
+state: unchanged
+cmd: nil
+saved: no file
+memory: delta_hint=false shown=0
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: own formatter
+state: unchanged
+cmd: nil
+saved: no file
+memory: delta_hint=nil shown=0
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: upgrade notice showing
+state: unchanged
+cmd: nil
+saved: no file
+memory: delta_hint=nil shown=0
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: upgrade notice expired
+state:
+  ~ config.Diff.DeltaHintShown: 0 -> 1
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=nil shown=1
+memory: delta_hint=nil shown=1
+deltaHintOffered=true deltaHint="sudo apt install git-delta" shownAt set=true
+
+== maybeOfferDeltaHint: what's new notice showing
+state: unchanged
+cmd: nil
+saved: no file
+memory: delta_hint=nil shown=0
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: what's new notice expired
+state:
+  ~ config.Diff.DeltaHintShown: 0 -> 1
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=nil shown=1
+memory: delta_hint=nil shown=1
+deltaHintOffered=true deltaHint="sudo apt install git-delta" shownAt set=true
+
+== maybeOfferDeltaHint: both notices showing
+state: unchanged
+cmd: nil
+saved: no file
+memory: delta_hint=nil shown=0
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: too narrow for any tip
+state: unchanged
+cmd: nil
+saved: no file
+memory: delta_hint=nil shown=0
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: narrow keeps the command for later
+state:
+  ~ config.Diff.DeltaHintShown: 0 -> 1
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=nil shown=1
+memory: delta_hint=nil shown=1
+deltaHintOffered=true deltaHint="sudo apt install git-delta" shownAt set=true
+
+== maybeOfferDeltaHint: saved file used up the sessions
+state:
+  ~ config.Diff.DeltaHint: nil -> &true
+  ~ config.Diff.DeltaHintShown: 0 -> 3
+cmd: nil
+saved: delta_hint=true shown=3
+memory: delta_hint=true shown=3
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: saved file turned the tip off
+state:
+  ~ config.Diff.DeltaHint: nil -> &false
+  ~ config.Diff.DeltaHintShown: 0 -> 1
+cmd: nil
+saved: delta_hint=false shown=1
+memory: delta_hint=false shown=1
+deltaHintOffered=false deltaHint="" shownAt set=false
+
+== maybeOfferDeltaHint: saved file counts more than memory
+state:
+  ~ config.Diff.DeltaHintShown: 0 -> 3
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=true shown=3
+memory: delta_hint=nil shown=3
+deltaHintOffered=true deltaHint="sudo apt install git-delta" shownAt set=true
+
+== maybeOfferDeltaHint: memory counts more than the saved file
+state:
+  ~ config.Diff.DeltaHintShown: 2 -> 1
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=true shown=1
+memory: delta_hint=nil shown=1
+deltaHintOffered=true deltaHint="sudo apt install git-delta" shownAt set=true
+

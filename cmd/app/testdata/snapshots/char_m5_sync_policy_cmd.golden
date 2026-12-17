@@ -1,0 +1,186 @@
+== syncPolicyCmd: no server
+state: unchanged
+cmd: ran
+  msg model.SyncPolicyErrorMsg
+    msg.Targets.len = 2
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-b"
+    msg.Targets[1].AppName = "api"
+    msg.Targets[1].AppNamespace = &"argocd"
+    msg.Error = "No server configured"
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  -
+
+== syncPolicyCmd: known version, two apps
+state:
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyCompletedMsg
+    msg.Targets.len = 2
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-b"
+    msg.Targets[1].AppName = "api"
+    msg.Targets[1].AppNamespace = &"argocd"
+    msg.Applied.len = 2
+    msg.Applied[0].Target.AppName = "web"
+    msg.Applied[0].Target.AppNamespace = &"team-b"
+    msg.Applied[0].Enabled = true
+    msg.Applied[0].Prune = true
+    msg.Applied[1].Target.AppName = "api"
+    msg.Applied[1].Target.AppNamespace = &"argocd"
+    msg.Version = "v2.13.0"
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":false}}}}","patchType":"merge"}
+  PATCH /api/v1/applications/api body={"appNamespace":"argocd","name":"api","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  -
+
+== syncPolicyCmd: unknown version is looked up
+state:
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyCompletedMsg
+    msg.Targets.len = 1
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-a"
+    msg.Applied.len = 1
+    msg.Applied[0].Target.AppName = "web"
+    msg.Applied[0].Target.AppNamespace = &"team-a"
+    msg.Version = "v2.13.0"
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  GET /api/version
+  PATCH /api/v1/applications/web body={"appNamespace":"team-a","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  -
+
+== syncPolicyCmd: unknown version is looked up and picks the patch
+state:
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyCompletedMsg
+    msg.Targets.len = 1
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-b"
+    msg.Applied.len = 1
+    msg.Applied[0].Target.AppName = "web"
+    msg.Applied[0].Target.AppNamespace = &"team-b"
+    msg.Applied[0].Enabled = true
+    msg.Applied[0].SelfHeal = true
+    msg.Version = "v2.13.0"
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  GET /api/version
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":{\"prune\":false,\"selfHeal\":true}}}}","patchType":"merge"}
+  -
+
+== syncPolicyCmd: version lookup fails
+state:
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyCompletedMsg
+    msg.Targets.len = 1
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-a"
+    msg.Applied.len = 1
+    msg.Applied[0].Target.AppName = "web"
+    msg.Applied[0].Target.AppNamespace = &"team-a"
+    msg.Applied[0].Enabled = true
+    msg.Applied[0].SelfHeal = true
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  GET /api/version
+  PATCH /api/v1/applications/web body={"appNamespace":"team-a","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":{\"enabled\":true,\"prune\":false,\"selfHeal\":true}}}}","patchType":"merge"}
+  -
+
+== syncPolicyCmd: one of two fails
+state:
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyErrorMsg
+    msg.Targets.len = 2
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-a"
+    msg.Targets[1].AppName = "worker"
+    msg.Targets[1].AppNamespace = &"argocd"
+    msg.Applied.len = 1
+    msg.Applied[0].Target.AppName = "web"
+    msg.Applied[0].Target.AppNamespace = &"team-a"
+    msg.Applied[0].Enabled = true
+    msg.Applied[0].Prune = true
+    msg.Applied[0].SelfHeal = true
+    msg.Error = "Failed to update 1/2 applications: worker: charAPI: no canned answer"
+    msg.Version = "v2.13.0"
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-a","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true}}}}","patchType":"merge"}
+  PATCH /api/v1/applications/worker body={"appNamespace":"argocd","name":"worker","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  -
+
+== syncPolicyCmd: every write fails
+state:
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyErrorMsg
+    msg.Targets.len = 2
+    msg.Targets[0].AppName = "worker"
+    msg.Targets[0].AppNamespace = &"argocd"
+    msg.Targets[1].AppName = "ghost"
+    msg.Error = "Failed to update 2/2 applications: worker: charAPI: no canned answer; ghost: charAPI: no canned answer"
+    msg.Version = "v2.13.0"
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  PATCH /api/v1/applications/worker body={"appNamespace":"argocd","name":"worker","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":{\"prune\":false,\"selfHeal\":false}}}}","patchType":"merge"}
+  PATCH /api/v1/applications/ghost body={"name":"ghost","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":{\"prune\":false,\"selfHeal\":false}}}}","patchType":"merge"}
+  -
+
+== syncPolicyCmd: no writes
+state:
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyCompletedMsg
+    msg.Version = "v2.13.0"
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  -
+
+== syncPolicyCmd: locks already made
+state: unchanged
+cmd: ran
+  msg model.SyncPolicyCompletedMsg
+    msg.Targets.len = 1
+    msg.Targets[0].AppName = "api"
+    msg.Targets[0].AppNamespace = &"argocd"
+    msg.Applied.len = 1
+    msg.Applied[0].Target.AppName = "api"
+    msg.Applied[0].Target.AppNamespace = &"argocd"
+    msg.Applied[0].Enabled = true
+    msg.Version = "v2.13.0"
+    msg.SaveSeq = 7
+    msg.SwitchEpoch = 5
+requests:
+  PATCH /api/v1/applications/api body={"appNamespace":"argocd","name":"api","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":{\"prune\":false,\"selfHeal\":false}}}}","patchType":"merge"}
+  -
+

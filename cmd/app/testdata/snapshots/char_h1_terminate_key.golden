@@ -1,0 +1,148 @@
+### pane on web in team-b, list says Succeeded
+== key "t"
+state:
+  ~ state.Mode: "normal" -> "confirm-terminate"
+  ~ state.Modals.Terminate: nil -> &model.TerminateState
+  + state.Modals.Terminate.AppName = "web"
+  + state.Modals.Terminate.AppNamespace = &"team-b"
+cmd: nil
+logs:
+  DEBU Opening terminate confirmation component=terminate app=web
+
+### pane without a namespace
+== key "t"
+state:
+  ~ state.Mode: "normal" -> "confirm-terminate"
+  ~ state.Modals.Terminate: nil -> &model.TerminateState
+  + state.Modals.Terminate.AppName = "zzz"
+cmd: nil
+logs:
+  DEBU Opening terminate confirmation component=terminate app=zzz
+
+### pane with a finished phase
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### pane without an app name: the cursor counts
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### pane without details: the cursor counts
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### apps view, cursor 0
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### apps view, cursor 1
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### apps view, cursor 2
+== key "t"
+state:
+  ~ state.Mode: "normal" -> "confirm-terminate"
+  ~ state.Modals.Terminate: nil -> &model.TerminateState
+  + state.Modals.Terminate.AppName = "web"
+  + state.Modals.Terminate.AppNamespace = &"team-b"
+cmd: nil
+logs:
+  DEBU Opening terminate confirmation component=terminate app=web
+
+### apps view, cursor 3
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### apps view, cursor past the end
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### apps view, empty list
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### tree of web in team-b
+== key "t"
+state:
+  ~ state.Mode: "normal" -> "confirm-terminate"
+  ~ state.Modals.Terminate: nil -> &model.TerminateState
+  + state.Modals.Terminate.AppName = "web"
+  + state.Modals.Terminate.AppNamespace = &"team-b"
+cmd: nil
+logs:
+  DEBU Opening terminate confirmation component=terminate app=web
+
+### tree of web in team-a
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### tree of worker: no operation
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### tree of web without a namespace: no match
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### tree of an app not in the list
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### tree of api in the wrong namespace
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### tree with no app
+== key "t"
+state: unchanged
+cmd: nil
+logs: none
+
+### tree app namespace empty, listed namespace nil
+== key "t"
+state:
+  ~ state.Mode: "normal" -> "confirm-terminate"
+  ~ state.Modals.Terminate: nil -> &model.TerminateState
+  + state.Modals.Terminate.AppName = "worker"
+cmd: nil
+logs:
+  DEBU Opening terminate confirmation component=terminate app=worker
+
+### tree app namespace nil, listed namespace empty
+== key "t"
+state:
+  ~ state.Mode: "normal" -> "confirm-terminate"
+  ~ state.Modals.Terminate: nil -> &model.TerminateState
+  + state.Modals.Terminate.AppName = "worker"
+  + state.Modals.Terminate.AppNamespace = &""
+cmd: nil
+logs:
+  DEBU Opening terminate confirmation component=terminate app=worker
+

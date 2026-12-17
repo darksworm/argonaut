@@ -1,0 +1,53 @@
+== key "down"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 1
+cmd: nil
+== key "j"
+state: unchanged
+cmd: nil
+== key "k"
+state: unchanged
+cmd: nil
+== key "g"
+state: unchanged
+cmd: nil
+== key "up"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 0
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 1
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 0 -> 1
+cmd: set
+== key "ctrl+c"
+state: unchanged
+cmd: set
+== key "esc"
+state:
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Modals.ResourceAction.Filter: "p" -> ""
+  ~ state.Modals.ResourceAction.FilterSeq: 1 -> 2
+cmd: nil
+== key "esc"
+state: unchanged
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 0 -> 1
+  ~ state.Modals.ResourceAction.Filter: "" -> "p"
+  ~ state.Modals.ResourceAction.FilterSeq: 0 -> 1
+cmd: set
+== key "esc"
+state:
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Modals.ResourceAction.Filter: "p" -> ""
+  ~ state.Modals.ResourceAction.FilterSeq: 1 -> 2
+cmd: nil
+== key "esc"
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+cmd: nil

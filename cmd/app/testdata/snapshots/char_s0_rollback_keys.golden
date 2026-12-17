@@ -1,0 +1,121 @@
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc333"
+  msg.Rows[0].DeployedAt = &2026-12-03T10:00:00Z
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].DeployedAt = &2026-12-02T10:00:00Z
+  msg.Rows[1].InitiatedBy = "alice"
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa111"
+  msg.Rows[2].DeployedAt = &2026-12-01T10:00:00Z
+  msg.Rows[2].Automated = true
+  msg.CurrentRevision = "ccc333"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc333"
+  msg.Rows[0].DeployedAt = &2026-12-03T10:00:00Z
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].DeployedAt = &2026-12-02T10:00:00Z
+  msg.Rows[1].InitiatedBy = "alice"
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa111"
+  msg.Rows[2].DeployedAt = &2026-12-01T10:00:00Z
+  msg.Rows[2].Automated = true
+  msg.CurrentRevision = "ccc333"
+  msg.SwitchEpoch = 3
+state:
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-a"
+  + state.Rollback.Rows.len = 3
+  + state.Rollback.Rows[0].ID = 3
+  + state.Rollback.Rows[0].Revision = "ccc333"
+  + state.Rollback.Rows[0].DeployedAt = &2026-12-03T10:00:00Z
+  + state.Rollback.Rows[1].ID = 2
+  + state.Rollback.Rows[1].Revision = "bbb222"
+  + state.Rollback.Rows[1].DeployedAt = &2026-12-02T10:00:00Z
+  + state.Rollback.Rows[1].InitiatedBy = "alice"
+  + state.Rollback.Rows[2].ID = 1
+  + state.Rollback.Rows[2].Revision = "aaa111"
+  + state.Rollback.Rows[2].DeployedAt = &2026-12-01T10:00:00Z
+  + state.Rollback.Rows[2].Automated = true
+  + state.Rollback.CurrentRevision = "ccc333"
+  + state.Rollback.Mode = "list"
+  + state.Rollback.Watch = true
+cmd: set
+== key "u"
+state:
+  ~ state.Rollback.DetailOffset: 0 -> 1
+cmd: nil
+== key "u"
+state:
+  ~ state.Rollback.DetailOffset: 1 -> 2
+cmd: nil
+== key "i"
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 1
+cmd: nil
+== key "i"
+state:
+  ~ state.Rollback.DetailOffset: 1 -> 0
+cmd: nil
+== key "i"
+state: unchanged
+cmd: nil
+== key "p"
+state: unchanged
+cmd: nil
+== key "enter"
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+  ~ state.Rollback.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "p"
+state:
+  ~ state.Rollback.Prune: false -> true
+cmd: nil
+== key "w"
+state:
+  ~ state.Rollback.Watch: true -> false
+cmd: nil
+== key "left"
+state:
+  ~ state.Rollback.ConfirmSelected: 1 -> 0
+cmd: nil
+== key "right"
+state:
+  ~ state.Rollback.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "enter"
+state:
+  ~ state.Rollback.Mode: "confirm" -> "list"
+cmd: nil
+== key "R"
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+cmd: nil
+== key "h"
+state:
+  ~ state.Rollback.ConfirmSelected: 1 -> 0
+cmd: nil
+== key "q"
+state:
+  ~ state.Rollback.Mode: "confirm" -> "list"
+cmd: nil
+== key "q"
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil

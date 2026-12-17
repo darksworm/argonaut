@@ -1,0 +1,93 @@
+### apps :up
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.UI.Command: "up" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="up" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :up x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.UI.Command: "up x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="up x" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :UP x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.UI.Command: "UP x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="UP x" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :.. x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.UI.Command: ".. x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value=".. x" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :back x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.UI.Command: "back x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="back x" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :up
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "applicationsets"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeApplicationSets.len: 1 -> 0
+  - state.Selections.ScopeApplicationSets["shop-set"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "up" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="up" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### projects :up
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "projects" -> "namespaces"
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.UI.Command: "up" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="up" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :up
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.UI.Command: "up" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="up" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### filter-worker :up
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.UI.SearchQuery: "worker" -> ""
+  ~ state.UI.ActiveFilter: "worker" -> ""
+  ~ state.UI.Command: "up" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="up" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+

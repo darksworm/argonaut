@@ -1,0 +1,504 @@
+=== apps @ 80x24
+|<apps>                                                             Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                             \x1b[90mReady • 2/3\x1b[m"
+=== apps @ 100x30
+|<apps>                                                                                 Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                                                 \x1b[90mReady • 2/3\x1b[m"
+=== apps @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== apps @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== apps_same_name_first_selected @ 80x24
+|<apps>                                                             Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m                                                             \x1b[90mReady • 1/3\x1b[m"
+=== apps_same_name_first_selected @ 100x30
+|<apps>                                                                                 Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m                                                                                 \x1b[90mReady • 1/3\x1b[m"
+=== apps_same_name_first_selected @ 40x24
+|<apps>                     Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 1/3\x1b[m"
+=== apps_same_name_first_selected @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== apps_empty_list @ 80x24
+|<apps>                                                             Ready • 0/0|
+raw: "\x1b[90m<apps>\x1b[m                                                             \x1b[90mReady • 0/0\x1b[m"
+=== apps_empty_list @ 100x30
+|<apps>                                                                                 Ready • 0/0|
+raw: "\x1b[90m<apps>\x1b[m                                                                                 \x1b[90mReady • 0/0\x1b[m"
+=== apps_empty_list @ 40x24
+|<apps>                     Ready • 0/0|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 0/0\x1b[m"
+=== apps_empty_list @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== apps_filter @ 80x24
+|<apps:app>                                                         Ready • 2/3|
+raw: "\x1b[90m<apps:app>\x1b[m                                                         \x1b[90mReady • 2/3\x1b[m"
+=== apps_filter @ 100x30
+|<apps:app>                                                                             Ready • 2/3|
+raw: "\x1b[90m<apps:app>\x1b[m                                                                             \x1b[90mReady • 2/3\x1b[m"
+=== apps_filter @ 40x24
+|<apps:app>                 Ready • 2/3|
+raw: "\x1b[90m<apps:app>\x1b[m                 \x1b[90mReady • 2/3\x1b[m"
+=== apps_filter @ 16x24
+|<apps:app>Read|
+raw: "\x1b[90m<apps:app>\x1b[m\x1b[90mRead\x1b[m"
+=== appset_scope @ 80x24
+|<apps in alpha-set>                                                Ready • 0/0|
+raw: "\x1b[90m<apps in alpha-set>\x1b[m                                                \x1b[90mReady • 0/0\x1b[m"
+=== appset_scope @ 100x30
+|<apps in alpha-set>                                                                    Ready • 0/0|
+raw: "\x1b[90m<apps in alpha-set>\x1b[m                                                                    \x1b[90mReady • 0/0\x1b[m"
+=== appset_scope @ 40x24
+|<apps in alpha-set>        Ready • 0/0|
+raw: "\x1b[90m<apps in alpha-set>\x1b[m        \x1b[90mReady • 0/0\x1b[m"
+=== appset_scope @ 16x24
+|<apps in alpha|
+raw: "\x1b[90m<apps in alpha\x1b[m"
+=== appset_scope_filter @ 80x24
+|<apps in alpha-set:app>                                            Ready • 0/0|
+raw: "\x1b[90m<apps in alpha-set:app>\x1b[m                                            \x1b[90mReady • 0/0\x1b[m"
+=== appset_scope_filter @ 100x30
+|<apps in alpha-set:app>                                                                Ready • 0/0|
+raw: "\x1b[90m<apps in alpha-set:app>\x1b[m                                                                \x1b[90mReady • 0/0\x1b[m"
+=== appset_scope_filter @ 40x24
+|<apps in alpha-set:app>    Ready • 0/0|
+raw: "\x1b[90m<apps in alpha-set:app>\x1b[m    \x1b[90mReady • 0/0\x1b[m"
+=== appset_scope_filter @ 16x24
+|<apps in alpha|
+raw: "\x1b[90m<apps in alpha\x1b[m"
+=== clusters_view_with_filter_and_appset @ 80x24
+|<clusters>                                                         Ready • 0/0|
+raw: "\x1b[90m<clusters>\x1b[m                                                         \x1b[90mReady • 0/0\x1b[m"
+=== clusters_view_with_filter_and_appset @ 100x30
+|<clusters>                                                                             Ready • 0/0|
+raw: "\x1b[90m<clusters>\x1b[m                                                                             \x1b[90mReady • 0/0\x1b[m"
+=== clusters_view_with_filter_and_appset @ 40x24
+|<clusters>                 Ready • 0/0|
+raw: "\x1b[90m<clusters>\x1b[m                 \x1b[90mReady • 0/0\x1b[m"
+=== clusters_view_with_filter_and_appset @ 16x24
+|<clusters>Read|
+raw: "\x1b[90m<clusters>\x1b[m\x1b[90mRead\x1b[m"
+=== tree @ 80x24
+|<tree>                                                 e: events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                                 \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree @ 100x30
+|<tree>                                                                     e: events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                                                     \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree @ 40x24
+|<tree>         e: events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m         \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree @ 16x24
+|<tree>Ready • |
+raw: "\x1b[90m<tree>\x1b[m\x1b[90mReady • \x1b[m"
+=== tree_selected_pod @ 80x24
+|<tree>                                                 e: events • Ready • 2/2|
+raw: "\x1b[90m<tree>\x1b[m                                                 \x1b[90me: events • Ready • 2/2\x1b[m"
+=== tree_selected_pod @ 100x30
+|<tree>                                                                     e: events • Ready • 2/2|
+raw: "\x1b[90m<tree>\x1b[m                                                                     \x1b[90me: events • Ready • 2/2\x1b[m"
+=== tree_selected_pod @ 40x24
+|<tree>         e: events • Ready • 2/2|
+raw: "\x1b[90m<tree>\x1b[m         \x1b[90me: events • Ready • 2/2\x1b[m"
+=== tree_selected_pod @ 16x24
+|<tree>Ready • |
+raw: "\x1b[90m<tree>\x1b[m\x1b[90mReady • \x1b[m"
+=== tree_pane_open @ 80x24
+|<tree>                                        u/i: scroll events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                        \x1b[90mu/i: scroll events • Ready • 1/2\x1b[m"
+=== tree_pane_open @ 100x30
+|<tree>                                                            u/i: scroll events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                                            \x1b[90mu/i: scroll events • Ready • 1/2\x1b[m"
+=== tree_pane_open @ 40x24
+|<tree>                     Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                     \x1b[90mReady • 1/2\x1b[m"
+=== tree_pane_open @ 16x24
+|<tree>Ready • |
+raw: "\x1b[90m<tree>\x1b[m\x1b[90mReady • \x1b[m"
+=== tree_filter_matches @ 80x24
+|<tree> [1/1 matches]                                   e: events • Ready • 1/2|
+raw: "\x1b[90m<tree> [1/1 matches]\x1b[m                                   \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree_filter_matches @ 100x30
+|<tree> [1/1 matches]                                                       e: events • Ready • 1/2|
+raw: "\x1b[90m<tree> [1/1 matches]\x1b[m                                                       \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree_filter_matches @ 40x24
+|<tree> [1/1 matches]       Ready • 1/2|
+raw: "\x1b[90m<tree> [1/1 matches]\x1b[m       \x1b[90mReady • 1/2\x1b[m"
+=== tree_filter_matches @ 16x24
+|<tree> [1/1 ma|
+raw: "\x1b[90m<tree> [1/1 ma\x1b[m"
+=== tree_filter_no_matches @ 80x24
+|<tree> [no matches]                                    e: events • Ready • 1/2|
+raw: "\x1b[90m<tree> [no matches]\x1b[m                                    \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree_filter_no_matches @ 100x30
+|<tree> [no matches]                                                        e: events • Ready • 1/2|
+raw: "\x1b[90m<tree> [no matches]\x1b[m                                                        \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree_filter_no_matches @ 40x24
+|<tree> [no matches]        Ready • 1/2|
+raw: "\x1b[90m<tree> [no matches]\x1b[m        \x1b[90mReady • 1/2\x1b[m"
+=== tree_filter_no_matches @ 16x24
+|<tree> [no mat|
+raw: "\x1b[90m<tree> [no mat\x1b[m"
+=== tree_search_mode @ 80x24
+|<tree>                                                             Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                                             \x1b[90mReady • 1/2\x1b[m"
+=== tree_search_mode @ 100x30
+|<tree>                                                                                 Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                                                                 \x1b[90mReady • 1/2\x1b[m"
+=== tree_search_mode @ 40x24
+|<tree>                     Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                     \x1b[90mReady • 1/2\x1b[m"
+=== tree_search_mode @ 16x24
+|<tree>Ready • |
+raw: "\x1b[90m<tree>\x1b[m\x1b[90mReady • \x1b[m"
+=== tree_empty @ 80x24
+|<tree>                                                       e: events • Ready|
+raw: "\x1b[90m<tree>\x1b[m                                                       \x1b[90me: events • Ready\x1b[m"
+=== tree_empty @ 100x30
+|<tree>                                                                           e: events • Ready|
+raw: "\x1b[90m<tree>\x1b[m                                                                           \x1b[90me: events • Ready\x1b[m"
+=== tree_empty @ 40x24
+|<tree>               e: events • Ready|
+raw: "\x1b[90m<tree>\x1b[m               \x1b[90me: events • Ready\x1b[m"
+=== tree_empty @ 16x24
+|<tree>   Ready|
+raw: "\x1b[90m<tree>\x1b[m   \x1b[90mReady\x1b[m"
+=== tree_app_filter_ignored @ 80x24
+|<tree>                                                 e: events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                                 \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree_app_filter_ignored @ 100x30
+|<tree>                                                                     e: events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                                                     \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree_app_filter_ignored @ 40x24
+|<tree>         e: events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m         \x1b[90me: events • Ready • 1/2\x1b[m"
+=== tree_app_filter_ignored @ 16x24
+|<tree>Ready • |
+raw: "\x1b[90m<tree>\x1b[m\x1b[90mReady • \x1b[m"
+=== rollback_list @ 80x24
+|<apps>        enter: select • d: diff • u/i: scroll • esc: close • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m        \x1b[90menter: select • d: diff • u/i: scroll • esc: close • Ready • 2/3\x1b[m"
+=== rollback_list @ 100x30
+|<apps>                            enter: select • d: diff • u/i: scroll • esc: close • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                            \x1b[90menter: select • d: diff • u/i: scroll • esc: close • Ready • 2/3\x1b[m"
+=== rollback_list @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== rollback_list @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== rollback_confirm @ 80x24
+|<apps>                                                             Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m                                                             \x1b[90mReady • 1/3\x1b[m"
+=== rollback_confirm @ 100x30
+|<apps>                p: prune • w: watch • h/l: choose • enter: confirm • esc: back • Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m                \x1b[90mp: prune • w: watch • h/l: choose • enter: confirm • esc: back • Ready • 1/3\x1b[m"
+=== rollback_confirm @ 40x24
+|<apps>                     Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 1/3\x1b[m"
+=== rollback_confirm @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== rollback_selected_past_end @ 80x24
+|<apps>        enter: select • d: diff • u/i: scroll • esc: close • Ready • 3/3|
+raw: "\x1b[90m<apps>\x1b[m        \x1b[90menter: select • d: diff • u/i: scroll • esc: close • Ready • 3/3\x1b[m"
+=== rollback_selected_past_end @ 100x30
+|<apps>                            enter: select • d: diff • u/i: scroll • esc: close • Ready • 3/3|
+raw: "\x1b[90m<apps>\x1b[m                            \x1b[90menter: select • d: diff • u/i: scroll • esc: close • Ready • 3/3\x1b[m"
+=== rollback_selected_past_end @ 40x24
+|<apps>                     Ready • 3/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 3/3\x1b[m"
+=== rollback_selected_past_end @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== rollback_mode_without_state @ 80x24
+|<apps>                                                             Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                             \x1b[90mReady • 2/3\x1b[m"
+=== rollback_mode_without_state @ 100x30
+|<apps>                                                                                 Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                                                 \x1b[90mReady • 2/3\x1b[m"
+=== rollback_mode_without_state @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== rollback_mode_without_state @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== copied @ 80x24
+|<apps>                                                   Copied! • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                   \x1b[90m\x1b[92mCopied!\x1b[m • Ready • 2/3\x1b[m"
+=== copied @ 100x30
+|<apps>                                                                       Copied! • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                                       \x1b[90m\x1b[92mCopied!\x1b[m • Ready • 2/3\x1b[m"
+=== copied @ 40x24
+|<apps>           Copied! • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m           \x1b[90m\x1b[92mCopied!\x1b[m • Ready • 2/3\x1b[m"
+=== copied @ 16x24
+|<apps>Copied! |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90m\x1b[92mCopied!\x1b[m \x1b[m"
+=== footer_notice @ 80x24
+|<apps>                                        Refused: read-only • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                        \x1b[90m\x1b[93mRefused: read-only\x1b[m • Ready • 2/3\x1b[m"
+=== footer_notice @ 100x30
+|<apps>                                                            Refused: read-only • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                            \x1b[90m\x1b[93mRefused: read-only\x1b[m • Ready • 2/3\x1b[m"
+=== footer_notice @ 40x24
+|<apps>Refused: read-only • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m\x1b[90m\x1b[93mRefused: read-only\x1b[m • Ready • 2/3\x1b[m"
+=== footer_notice @ 16x24
+|<apps>Refused:|
+raw: "\x1b[90m<apps>\x1b[m\x1b[90m\x1b[93mRefused:\x1b[m"
+=== copied_and_notice_in_tree @ 80x24
+|<tree>                  e: events • Refused: read-only • Copied! • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                  \x1b[90me: events • \x1b[93mRefused: read-only\x1b[m • \x1b[92mCopied!\x1b[m • Ready • 1/2\x1b[m"
+=== copied_and_notice_in_tree @ 100x30
+|<tree>                                      e: events • Refused: read-only • Copied! • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                      \x1b[90me: events • \x1b[93mRefused: read-only\x1b[m • \x1b[92mCopied!\x1b[m • Ready • 1/2\x1b[m"
+=== copied_and_notice_in_tree @ 40x24
+|<tree>Refused: read-only • Copied! • R|
+raw: "\x1b[90m<tree>\x1b[m\x1b[90m\x1b[93mRefused: read-only\x1b[m • \x1b[92mCopied!\x1b[m • R\x1b[m"
+=== copied_and_notice_in_tree @ 16x24
+|<tree>Refused:|
+raw: "\x1b[90m<tree>\x1b[m\x1b[90m\x1b[93mRefused:\x1b[m"
+=== upgrade @ 80x24
+|<apps>                       New version available, run :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                       \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade @ 100x30
+|<apps>                                           New version available, run :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                           \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade @ 40x24
+|<apps>          :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m          \x1b[90m\x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== upgrade_just_shown @ 80x24
+|<apps>                       New version available, run :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                       \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade_just_shown @ 100x30
+|<apps>                                           New version available, run :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                           \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade_just_shown @ 40x24
+|<apps>          :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m          \x1b[90m\x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade_just_shown @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== upgrade_timed_out @ 80x24
+|<apps>                                                             Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                             \x1b[90mReady • 2/3\x1b[m"
+=== upgrade_timed_out @ 100x30
+|<apps>                                                                                 Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                                                 \x1b[90mReady • 2/3\x1b[m"
+=== upgrade_timed_out @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== upgrade_timed_out @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== upgrade_and_whats_new @ 80x24
+|<apps>                       New version available, run :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                       \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade_and_whats_new @ 100x30
+|<apps>                                           New version available, run :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                           \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade_and_whats_new @ 40x24
+|<apps>          :upgrade • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m          \x1b[90m\x1b[97;48;5;238m:upgrade\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade_and_whats_new @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== upgrade_timed_out_and_whats_new @ 80x24
+|<apps>                Upgraded! Run :changelog to see what's new • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 2/3\x1b[m"
+=== upgrade_timed_out_and_whats_new @ 100x30
+|<apps>                                    Upgraded! Run :changelog to see what's new • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                    \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 2/3\x1b[m"
+=== upgrade_timed_out_and_whats_new @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== upgrade_timed_out_and_whats_new @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== upgrade_in_tree @ 80x24
+|<tree>                       New version available, run :upgrade • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                       \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 1/2\x1b[m"
+=== upgrade_in_tree @ 100x30
+|<tree>                                           New version available, run :upgrade • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                           \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 1/2\x1b[m"
+=== upgrade_in_tree @ 40x24
+|<tree>          :upgrade • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m          \x1b[90m\x1b[97;48;5;238m:upgrade\x1b[m • Ready • 1/2\x1b[m"
+=== upgrade_in_tree @ 16x24
+|<tree>Ready • |
+raw: "\x1b[90m<tree>\x1b[m\x1b[90mReady • \x1b[m"
+=== upgrade_in_empty_tree @ 80x24
+|<tree>                             New version available, run :upgrade • Ready|
+raw: "\x1b[90m<tree>\x1b[m                             \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready\x1b[m"
+=== upgrade_in_empty_tree @ 100x30
+|<tree>                                                 New version available, run :upgrade • Ready|
+raw: "\x1b[90m<tree>\x1b[m                                                 \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready\x1b[m"
+=== upgrade_in_empty_tree @ 40x24
+|<tree>         please :upgrade • Ready|
+raw: "\x1b[90m<tree>\x1b[m         \x1b[90mplease \x1b[97;48;5;238m:upgrade\x1b[m • Ready\x1b[m"
+=== upgrade_in_empty_tree @ 16x24
+|<tree>   Ready|
+raw: "\x1b[90m<tree>\x1b[m   \x1b[90mReady\x1b[m"
+=== upgrade_in_rollback @ 80x24
+|<apps>                       New version available, run :upgrade • Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m                       \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 1/3\x1b[m"
+=== upgrade_in_rollback @ 100x30
+|<apps>                                           New version available, run :upgrade • Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m                                           \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • Ready • 1/3\x1b[m"
+=== upgrade_in_rollback @ 40x24
+|<apps>          :upgrade • Ready • 1/3|
+raw: "\x1b[90m<apps>\x1b[m          \x1b[90m\x1b[97;48;5;238m:upgrade\x1b[m • Ready • 1/3\x1b[m"
+=== upgrade_in_rollback @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== upgrade_and_notice @ 80x24
+|<apps>  New version available, run :upgrade • Refused: read-only • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m  \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • \x1b[93mRefused: read-only\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade_and_notice @ 100x30
+|<apps>                      New version available, run :upgrade • Refused: read-only • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                      \x1b[90mNew version available, run \x1b[97;48;5;238m:upgrade\x1b[m • \x1b[93mRefused: read-only\x1b[m • Ready • 2/3\x1b[m"
+=== upgrade_and_notice @ 40x24
+|<apps>:upgrade • Refused: read-only • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90m\x1b[97;48;5;238m:upgrade\x1b[m • \x1b[93mRefused: read-only\x1b[m • \x1b[m"
+=== upgrade_and_notice @ 16x24
+|<apps>Refused:|
+raw: "\x1b[90m<apps>\x1b[m\x1b[90m\x1b[93mRefused:\x1b[m"
+=== whats_new @ 80x24
+|<apps>                Upgraded! Run :changelog to see what's new • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 2/3\x1b[m"
+=== whats_new @ 100x30
+|<apps>                                    Upgraded! Run :changelog to see what's new • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                    \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 2/3\x1b[m"
+=== whats_new @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== whats_new @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== whats_new_just_shown @ 80x24
+|<apps>                Upgraded! Run :changelog to see what's new • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 2/3\x1b[m"
+=== whats_new_just_shown @ 100x30
+|<apps>                                    Upgraded! Run :changelog to see what's new • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                    \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 2/3\x1b[m"
+=== whats_new_just_shown @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== whats_new_just_shown @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== whats_new_timed_out @ 80x24
+|<apps>                                                             Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                             \x1b[90mReady • 2/3\x1b[m"
+=== whats_new_timed_out @ 100x30
+|<apps>                                                                                 Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                                                 \x1b[90mReady • 2/3\x1b[m"
+=== whats_new_timed_out @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== whats_new_timed_out @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== whats_new_in_tree @ 80x24
+|<tree>                Upgraded! Run :changelog to see what's new • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 1/2\x1b[m"
+=== whats_new_in_tree @ 100x30
+|<tree>                                    Upgraded! Run :changelog to see what's new • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                                    \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 1/2\x1b[m"
+=== whats_new_in_tree @ 40x24
+|<tree>         e: events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m         \x1b[90me: events • Ready • 1/2\x1b[m"
+=== whats_new_in_tree @ 16x24
+|<tree>Ready • |
+raw: "\x1b[90m<tree>\x1b[m\x1b[90mReady • \x1b[m"
+=== whats_new_in_empty_tree @ 80x24
+|<tree>                      Upgraded! Run :changelog to see what's new • Ready|
+raw: "\x1b[90m<tree>\x1b[m                      \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready\x1b[m"
+=== whats_new_in_empty_tree @ 100x30
+|<tree>                                          Upgraded! Run :changelog to see what's new • Ready|
+raw: "\x1b[90m<tree>\x1b[m                                          \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready\x1b[m"
+=== whats_new_in_empty_tree @ 40x24
+|<tree>              :changelog • Ready|
+raw: "\x1b[90m<tree>\x1b[m              \x1b[90m\x1b[97;48;5;238m:changelog\x1b[m • Ready\x1b[m"
+=== whats_new_in_empty_tree @ 16x24
+|<tree>   Ready|
+raw: "\x1b[90m<tree>\x1b[m   \x1b[90mReady\x1b[m"
+=== whats_new_and_delta_hint @ 80x24
+|<apps>                Upgraded! Run :changelog to see what's new • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 2/3\x1b[m"
+=== whats_new_and_delta_hint @ 100x30
+|<apps>                                    Upgraded! Run :changelog to see what's new • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                    \x1b[90mUpgraded! Run \x1b[97;48;5;238m:changelog\x1b[m to see what's new • Ready • 2/3\x1b[m"
+=== whats_new_and_delta_hint @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== whats_new_and_delta_hint @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== delta_hint @ 80x24
+|<apps>                      Tip: install delta • :delta-hint off • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                      \x1b[90m\x1b[1;93mTip:\x1b[m\x1b[97m install \x1b[m\x1b]8;;https://dandavison.github.io/delta/installation.html\a\x1b[4;97;4md\x1b[m\x1b[4;97;4me\x1b[m\x1b[4;97;4ml\x1b[m\x1b[4;97;4mt\x1b[m\x1b[4;97;4ma\x1b[m\x1b]8;;\a\x1b[97m\x1b[m • \x1b[96m:delta-hint off\x1b[m • Ready • 2/3\x1b[m"
+=== delta_hint @ 100x30
+|<apps>                       Tip: install delta for coloured diffs • :delta-hint off • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                       \x1b[90m\x1b[1;93mTip:\x1b[m\x1b[97m install \x1b[m\x1b]8;;https://dandavison.github.io/delta/installation.html\a\x1b[4;97;4md\x1b[m\x1b[4;97;4me\x1b[m\x1b[4;97;4ml\x1b[m\x1b[4;97;4mt\x1b[m\x1b[4;97;4ma\x1b[m\x1b]8;;\a\x1b[97m for coloured diffs\x1b[m • \x1b[96m:delta-hint off\x1b[m • Ready • 2/3\x1b[m"
+=== delta_hint @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== delta_hint @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== delta_hint_without_command @ 80x24
+|<apps>                      Tip: install delta • :delta-hint off • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                      \x1b[90m\x1b[1;93mTip:\x1b[m\x1b[97m install \x1b[m\x1b]8;;https://dandavison.github.io/delta/installation.html\a\x1b[4;97;4md\x1b[m\x1b[4;97;4me\x1b[m\x1b[4;97;4ml\x1b[m\x1b[4;97;4mt\x1b[m\x1b[4;97;4ma\x1b[m\x1b]8;;\a\x1b[97m\x1b[m • \x1b[96m:delta-hint off\x1b[m • Ready • 2/3\x1b[m"
+=== delta_hint_without_command @ 100x30
+|<apps>                       Tip: install delta for coloured diffs • :delta-hint off • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                       \x1b[90m\x1b[1;93mTip:\x1b[m\x1b[97m install \x1b[m\x1b]8;;https://dandavison.github.io/delta/installation.html\a\x1b[4;97;4md\x1b[m\x1b[4;97;4me\x1b[m\x1b[4;97;4ml\x1b[m\x1b[4;97;4mt\x1b[m\x1b[4;97;4ma\x1b[m\x1b]8;;\a\x1b[97m for coloured diffs\x1b[m • \x1b[96m:delta-hint off\x1b[m • Ready • 2/3\x1b[m"
+=== delta_hint_without_command @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== delta_hint_without_command @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== delta_hint_expired @ 80x24
+|<apps>                                                             Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                             \x1b[90mReady • 2/3\x1b[m"
+=== delta_hint_expired @ 100x30
+|<apps>                                                                                 Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                                                                 \x1b[90mReady • 2/3\x1b[m"
+=== delta_hint_expired @ 40x24
+|<apps>                     Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90mReady • 2/3\x1b[m"
+=== delta_hint_expired @ 16x24
+|<apps>Ready • |
+raw: "\x1b[90m<apps>\x1b[m\x1b[90mReady • \x1b[m"
+=== delta_hint_and_notice @ 80x24
+|<apps>                                        Refused: read-only • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                                        \x1b[90m\x1b[93mRefused: read-only\x1b[m • Ready • 2/3\x1b[m"
+=== delta_hint_and_notice @ 100x30
+|<apps>                     Tip: install delta • :delta-hint off • Refused: read-only • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m                     \x1b[90m\x1b[1;93mTip:\x1b[m\x1b[97m install \x1b[m\x1b]8;;https://dandavison.github.io/delta/installation.html\a\x1b[4;97;4md\x1b[m\x1b[4;97;4me\x1b[m\x1b[4;97;4ml\x1b[m\x1b[4;97;4mt\x1b[m\x1b[4;97;4ma\x1b[m\x1b]8;;\a\x1b[97m\x1b[m • \x1b[96m:delta-hint off\x1b[m • \x1b[93mRefused: read-only\x1b[m • Ready • 2/3\x1b[m"
+=== delta_hint_and_notice @ 40x24
+|<apps>Refused: read-only • Ready • 2/3|
+raw: "\x1b[90m<apps>\x1b[m\x1b[90m\x1b[93mRefused: read-only\x1b[m • Ready • 2/3\x1b[m"
+=== delta_hint_and_notice @ 16x24
+|<apps>Refused:|
+raw: "\x1b[90m<apps>\x1b[m\x1b[90m\x1b[93mRefused:\x1b[m"
+=== delta_hint_in_tree @ 80x24
+|<tree>                      Tip: install delta • :delta-hint off • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                      \x1b[90m\x1b[1;93mTip:\x1b[m\x1b[97m install \x1b[m\x1b]8;;https://dandavison.github.io/delta/installation.html\a\x1b[4;97;4md\x1b[m\x1b[4;97;4me\x1b[m\x1b[4;97;4ml\x1b[m\x1b[4;97;4mt\x1b[m\x1b[4;97;4ma\x1b[m\x1b]8;;\a\x1b[97m\x1b[m • \x1b[96m:delta-hint off\x1b[m • Ready • 1/2\x1b[m"
+=== delta_hint_in_tree @ 100x30
+|<tree>                       Tip: install delta for coloured diffs • :delta-hint off • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m                       \x1b[90m\x1b[1;93mTip:\x1b[m\x1b[97m install \x1b[m\x1b]8;;https://dandavison.github.io/delta/installation.html\a\x1b[4;97;4md\x1b[m\x1b[4;97;4me\x1b[m\x1b[4;97;4ml\x1b[m\x1b[4;97;4mt\x1b[m\x1b[4;97;4ma\x1b[m\x1b]8;;\a\x1b[97m for coloured diffs\x1b[m • \x1b[96m:delta-hint off\x1b[m • Ready • 1/2\x1b[m"
+=== delta_hint_in_tree @ 40x24
+|<tree>         e: events • Ready • 1/2|
+raw: "\x1b[90m<tree>\x1b[m         \x1b[90me: events • Ready • 1/2\x1b[m"
+=== delta_hint_in_tree @ 16x24
+|<tree>Ready • |
+raw: "\x1b[90m<tree>\x1b[m\x1b[90mReady • \x1b[m"

@@ -1,0 +1,130 @@
+### apps :app api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "app api" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app api" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["api"] = true
+cmd: nil
+
+### apps :app web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "app web" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app web" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+
+### apps :apps worker
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 0 -> 2
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "apps worker" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="apps worker" focused=true pos=11 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["worker"] = true
+cmd: nil
+
+### apps :application web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "application web" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="application web" focused=true pos=15 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+
+### apps :app WEB x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "app WEB x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app WEB x" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["WEB"] = true
+cmd: nil
+
+### apps :app WORKER x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "app WORKER x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app WORKER x" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["WORKER"] = true
+cmd: nil
+
+### apps :APPS worker x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 0 -> 2
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "APPS worker x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="APPS worker x" focused=true pos=13 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["worker"] = true
+cmd: nil
+
+### apps :app nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### apps :app
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "app" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :app web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "app web" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app web" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+
+### scoped :apps
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "apps" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="apps" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :app api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "app api" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app api" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["api"] = true
+cmd: nil
+
+### tree :app
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.UI.Command: "app" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+

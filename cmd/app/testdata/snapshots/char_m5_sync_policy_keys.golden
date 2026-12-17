@@ -1,0 +1,191 @@
+== key "right"
+state:
+  ~ state.Modals.SyncPolicy.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "left"
+state:
+  ~ state.Modals.SyncPolicy.ConfirmSelected: 1 -> 0
+cmd: nil
+== key "l"
+state:
+  ~ state.Modals.SyncPolicy.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "h"
+state:
+  ~ state.Modals.SyncPolicy.ConfirmSelected: 1 -> 0
+cmd: nil
+== key "a"
+state:
+  ~ state.Modals.SyncPolicy.Enabled: false -> true
+  ~ state.Modals.SyncPolicy.EnabledMixed: true -> false
+cmd: nil
+== key "a"
+state:
+  ~ state.Modals.SyncPolicy.Enabled: true -> false
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.SyncPolicy.Prune: false -> true
+  ~ state.Modals.SyncPolicy.PruneMixed: true -> false
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.SyncPolicy.Prune: true -> false
+cmd: nil
+== key "s"
+state:
+  ~ state.Modals.SyncPolicy.SelfHeal: false -> true
+  ~ state.Modals.SyncPolicy.SelfHealMixed: true -> false
+cmd: nil
+== key "x"
+state: unchanged
+cmd: nil
+== key "enter"
+state:
+  ~ state.Modals.SyncPolicy.SaveSeq: 0 -> 1
+  ~ state.Modals.SyncPolicy.Loading: false -> true
+  ~ syncPolicySaveSeq: 0 -> 1
+  - syncPolicyIssuedAtWatch = nil
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyIssuedAtWatch.len = 3
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "web", app.namespace: "team-a"}] = 0
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "web", app.namespace: "team-b"}] = 0
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "worker", app.namespace: "argocd"}] = 0
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyErrorMsg
+    msg.Targets.len = 3
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-a"
+    msg.Targets[1].AppName = "worker"
+    msg.Targets[1].AppNamespace = &"argocd"
+    msg.Targets[2].AppName = "web"
+    msg.Targets[2].AppNamespace = &"team-b"
+    msg.Error = "No server configured"
+    msg.SaveSeq = 1
+== key "q"
+state: unchanged
+cmd: nil
+== key "y"
+state: unchanged
+cmd: nil
+== key "esc"
+state: unchanged
+cmd: nil
+
+== fresh dialogs
+== key "q"
+state:
+  ~ state.Mode: "confirm-sync-policy" -> "normal"
+  ~ state.Modals.SyncPolicy: &model.SyncPolicyState -> nil
+cmd: nil
+== key "esc"
+state:
+  ~ state.Mode: "confirm-sync-policy" -> "normal"
+  ~ state.Modals.SyncPolicy: &model.SyncPolicyState -> nil
+cmd: nil
+== key "ctrl+c"
+state:
+  ~ state.Mode: "confirm-sync-policy" -> "normal"
+  ~ state.Modals.SyncPolicy: &model.SyncPolicyState -> nil
+cmd: nil
+== key "right"
+state:
+  ~ state.Modals.SyncPolicy.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "enter"
+state:
+  ~ state.Mode: "confirm-sync-policy" -> "normal"
+  ~ state.Modals.SyncPolicy: &model.SyncPolicyState -> nil
+cmd: nil
+== key "l"
+state:
+  ~ state.Modals.SyncPolicy.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.SyncPolicy.SaveSeq: 0 -> 1
+  ~ state.Modals.SyncPolicy.Loading: false -> true
+  ~ syncPolicySaveSeq: 0 -> 1
+  - syncPolicyIssuedAtWatch = nil
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyIssuedAtWatch.len = 3
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "web", app.namespace: "team-a"}] = 0
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "web", app.namespace: "team-b"}] = 0
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "worker", app.namespace: "argocd"}] = 0
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyErrorMsg
+    msg.Targets.len = 3
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-a"
+    msg.Targets[1].AppName = "worker"
+    msg.Targets[1].AppNamespace = &"argocd"
+    msg.Targets[2].AppName = "web"
+    msg.Targets[2].AppNamespace = &"team-b"
+    msg.Error = "No server configured"
+    msg.SaveSeq = 1
+== key "s"
+state:
+  ~ state.Modals.SyncPolicy.SelfHeal: false -> true
+  ~ state.Modals.SyncPolicy.SelfHealMixed: true -> false
+cmd: nil
+== key "s"
+state:
+  ~ state.Modals.SyncPolicy.SelfHeal: true -> false
+cmd: nil
+== key "s"
+state:
+  ~ state.Modals.SyncPolicy.SelfHeal: false -> true
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.SyncPolicy.Prune: false -> true
+  ~ state.Modals.SyncPolicy.PruneMixed: true -> false
+cmd: nil
+== key "enter"
+state:
+  ~ state.Modals.SyncPolicy.SaveSeq: 0 -> 1
+  ~ state.Modals.SyncPolicy.Loading: false -> true
+  ~ syncPolicySaveSeq: 0 -> 1
+  - syncPolicyIssuedAtWatch = nil
+  ~ syncPolicyLocks: nil -> &main.syncPolicyTargetLocks
+  + syncPolicyIssuedAtWatch.len = 3
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "web", app.namespace: "team-a"}] = 0
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "web", app.namespace: "team-b"}] = 0
+  + syncPolicyIssuedAtWatch[{saveSeq: 1, app.name: "worker", app.namespace: "argocd"}] = 0
+  + syncPolicyLocks.mu = sync.Mutex
+  + syncPolicyLocks.byKey = set map[main.syncPolicyAppKey]*sync.Mutex
+cmd: ran
+  msg model.SyncPolicyErrorMsg
+    msg.Targets.len = 3
+    msg.Targets[0].AppName = "web"
+    msg.Targets[0].AppNamespace = &"team-a"
+    msg.Targets[1].AppName = "worker"
+    msg.Targets[1].AppNamespace = &"argocd"
+    msg.Targets[2].AppName = "web"
+    msg.Targets[2].AppNamespace = &"team-b"
+    msg.Error = "No server configured"
+    msg.SaveSeq = 1
+
+== mixed controls whose stored value is on
+== key "a"
+state:
+  ~ state.Modals.SyncPolicy.EnabledMixed: true -> false
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.SyncPolicy.PruneMixed: true -> false
+cmd: nil
+== key "s"
+state:
+  ~ state.Modals.SyncPolicy.SelfHealMixed: true -> false
+cmd: nil
+
+== no dialog state
+== key "a"
+state:
+  ~ state.Mode: "confirm-sync-policy" -> "normal"
+cmd: nil

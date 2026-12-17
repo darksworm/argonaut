@@ -1,0 +1,24 @@
+=== nil @ 80x24
+|╭────────────────╮|
+|│ No diff loaded │|
+|╰────────────────╯|
+|[diff nil]|
+raw: "\x1b[95m╭────────────────╮\x1b[m\n\x1b[95m│\x1b[m No diff loaded \x1b[95m│\x1b[m\n\x1b[95m╰────────────────╯\x1b[m\n[diff nil]"
+=== nil @ 100x30
+|╭────────────────╮|
+|│ No diff loaded │|
+|╰────────────────╯|
+|[diff nil]|
+raw: "\x1b[95m╭────────────────╮\x1b[m\n\x1b[95m│\x1b[m No diff loaded \x1b[95m│\x1b[m\n\x1b[95m╰────────────────╯\x1b[m\n[diff nil]"
+=== nil @ 40x24
+|╭────────────────╮|
+|│ No diff loaded │|
+|╰────────────────╯|
+|[diff nil]|
+raw: "\x1b[95m╭────────────────╮\x1b[m\n\x1b[95m│\x1b[m No diff loaded \x1b[95m│\x1b[m\n\x1b[95m╰────────────────╯\x1b[m\n[diff nil]"
+=== nil @ 16x24
+|╭────────────────╮|
+|│ No diff loaded │|
+|╰────────────────╯|
+|[diff nil]|
+raw: "\x1b[95m╭────────────────╮\x1b[m\n\x1b[95m│\x1b[m No diff loaded \x1b[95m│\x1b[m\n\x1b[95m╰────────────────╯\x1b[m\n[diff nil]"

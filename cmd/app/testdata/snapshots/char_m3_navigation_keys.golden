@@ -1,0 +1,77 @@
+=== apps view
+== key "j"
+state:
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+  ~ listNav.cursor: 0 -> 1
+  ~ listNav.itemCount: 0 -> 4
+  ~ listNav.viewportHeight: 10 -> 24
+cmd: nil
+== key "j"
+state:
+  ~ state.Navigation.SelectedIdx: 1 -> 2
+  ~ listNav.cursor: 1 -> 2
+cmd: nil
+== key "G"
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 3
+  ~ listNav.cursor: 2 -> 3
+cmd: nil
+== key "k"
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 2
+  ~ listNav.cursor: 3 -> 2
+cmd: nil
+== key "pgup"
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ listNav.cursor: 2 -> 0
+cmd: nil
+== key "pgdown"
+state:
+  ~ state.Navigation.SelectedIdx: 0 -> 3
+  ~ listNav.cursor: 0 -> 3
+cmd: nil
+== key "g"
+state:
+  ~ state.Navigation.LastGPressed: <zero> -> <set>
+cmd: nil
+== key "g"
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.Navigation.LastGPressed: <set> -> <zero>
+  ~ listNav.cursor: 3 -> 0
+cmd: nil
+=== theme picker
+== key "j"
+state:
+  ~ state.UI.ThemeSelectedIndex: 0 -> 1
+  ~ themeNav.cursor: 0 -> 1
+  ~ themeNav.itemCount: 0 -> 4
+  ~ themeNav.viewportHeight: 10 -> 19
+cmd: nil
+palette: catppuccin-mocha
+== key "j"
+state:
+  ~ state.UI.ThemeSelectedIndex: 1 -> 2
+  ~ themeNav.cursor: 1 -> 2
+cmd: nil
+palette: colorblind-safe
+== key "k"
+state:
+  ~ state.UI.ThemeSelectedIndex: 2 -> 1
+  ~ themeNav.cursor: 2 -> 1
+cmd: nil
+palette: catppuccin-mocha
+=== diff view
+== key "j"
+state:
+  ~ state.Diff.Offset: 0 -> 1
+cmd: nil
+== key "pgdown"
+state:
+  ~ state.Diff.Offset: 1 -> 25
+cmd: nil
+== key "k"
+state:
+  ~ state.Diff.Offset: 25 -> 24
+cmd: nil

@@ -1,0 +1,26 @@
+state 0: len=4 cap=4
+  web/team-a enabled=true prune=false selfHeal=true
+  worker/argocd enabled=true prune=false selfHeal=true
+  web/team-b enabled=true prune=false selfHeal=true
+  ghost/<nil> enabled=true prune=false selfHeal=true
+state 1: len=4 cap=4
+  web/team-a enabled=false prune=true selfHeal=true
+  worker/argocd enabled=true prune=true selfHeal=true
+  web/team-b enabled=false prune=true selfHeal=true
+  ghost/<nil> enabled=false prune=true selfHeal=true
+state 2: len=4 cap=4
+  web/team-a enabled=true prune=true selfHeal=false
+  worker/argocd enabled=true prune=false selfHeal=false
+  web/team-b enabled=true prune=false selfHeal=false
+  ghost/<nil> enabled=true prune=false selfHeal=false
+state 3: len=4 cap=4
+  web/team-a enabled=true prune=true selfHeal=false
+  worker/argocd enabled=true prune=true selfHeal=false
+  web/team-b enabled=true prune=true selfHeal=true
+  ghost/<nil> enabled=true prune=true selfHeal=false
+state 4: len=4 cap=4
+  web/team-a enabled=false prune=true selfHeal=false
+  worker/argocd enabled=true prune=false selfHeal=false
+  web/team-b enabled=false prune=false selfHeal=true
+  ghost/<nil> enabled=false prune=false selfHeal=false
+no targets: nil=false len=0

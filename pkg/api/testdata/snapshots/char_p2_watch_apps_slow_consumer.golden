@@ -1,0 +1,28 @@
+event type="MODIFIED" app=argocd/app-1 sync="Synced" health="Healthy"
+event type="MODIFIED" app=argocd/app-2 sync="Synced" health="Healthy"
+event type="MODIFIED" app=argocd/app-3 sync="Synced" health="Healthy"
+event type="MODIFIED" app=argocd/app-4 sync="Synced" health="Healthy"
+event type="MODIFIED" app=argocd/app-5 sync="Synced" health="Healthy"
+return: <nil>
+body reads: 2 closed: true
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint=/api/v1/stream/applications
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"app-1\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=app-1
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"app-2\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=app-2
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"app-3\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=app-3
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"app-4\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=app-4
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"app-5\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=app-5
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: stream ended normally component=api

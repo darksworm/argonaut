@@ -54,22 +54,45 @@ func (m *Model) maybeOfferDeltaHint() tea.Cmd {
 	if !shouldOfferDeltaHint(cfg, deltaOnPath(), m.deltaHintOffered) {
 		return nil
 	}
-	// Upgrade and what's-new notices own the slot; wait for a later diff.
-	upgradeShowing := m.state.UI.IsVersionOutdated && m.shouldShowUpgradeNotification()
-	whatsNewShowing := m.state.UI.ShowWhatsNew && m.shouldShowWhatsNewNotification()
-	if upgradeShowing || whatsNewShowing {
+	if m.deltaHintSlotTaken() {
 		return nil
 	}
 	installCmd := deltaInstallCommand(detectInstallEnv())
 	if deltaHintText(installCmd, m.deltaHintWidth()) == "" {
 		return nil // too narrow to show; keep the session for a later diff
 	}
-	// Another argonaut instance may have used up the last session or turned
-	// the tip off since this one loaded its config: the saved file decides.
-	if saved, err := config.LoadArgonautConfig(); err == nil && !shouldOfferDeltaHint(saved, false, false) {
-		cfg.Diff.DeltaHint, cfg.Diff.DeltaHintShown = saved.Diff.DeltaHint, saved.Diff.DeltaHintShown
+	if savedConfigRefusesDeltaHint(cfg) {
 		return nil
 	}
+	m.recordDeltaHintShown(cfg, installCmd)
+	return deltaHintTick()
+}
+
+// deltaHintSlotTaken reports whether an upgrade or what's-new notice holds
+// the status bar slot the delta tip would use.
+func (m *Model) deltaHintSlotTaken() bool {
+	// Upgrade and what's-new notices own the slot; wait for a later diff.
+	upgradeShowing := m.state.UI.IsVersionOutdated && m.shouldShowUpgradeNotification()
+	whatsNewShowing := m.state.UI.ShowWhatsNew && m.shouldShowWhatsNewNotification()
+	return upgradeShowing || whatsNewShowing
+}
+
+// savedConfigRefusesDeltaHint reports whether the saved config file says
+// no to the tip, and copies its tip settings into cfg when it does.
+func savedConfigRefusesDeltaHint(cfg *config.ArgonautConfig) bool {
+	// Another argonaut instance may have used up the last session or turned
+	// the tip off since this one loaded its config: the saved file decides.
+	saved, err := config.LoadArgonautConfig()
+	if err != nil || shouldOfferDeltaHint(saved, false, false) {
+		return false
+	}
+	cfg.Diff.DeltaHint, cfg.Diff.DeltaHintShown = saved.Diff.DeltaHint, saved.Diff.DeltaHintShown
+	return true
+}
+
+// recordDeltaHintShown shows the tip for this session and counts the
+// session in the config file and in cfg.
+func (m *Model) recordDeltaHintShown(cfg *config.ArgonautConfig, installCmd string) {
 	m.deltaHintOffered = true
 	m.deltaHint = installCmd
 	m.deltaHintShownAt = time.Now()
@@ -81,7 +104,6 @@ func (m *Model) maybeOfferDeltaHint() tea.Cmd {
 	if err != nil {
 		cblog.With("component", "diff").Warn("Could not save delta tip count", "err", err)
 	}
-	return deltaHintTick()
 }
 
 // deltaHintVisible reports whether the delta tip is on screen now.
@@ -184,29 +206,48 @@ func deltaInstallCommand(env installEnv) string {
 	}
 	families := append([]string{env.OSID}, strings.Fields(env.OSIDLike)...)
 	for _, f := range families {
-		switch f {
-		case "debian", "ubuntu":
-			for _, codename := range env.Codenames {
-				if releasesWithoutGitDelta[codename] {
-					return ""
-				}
-			}
-			return "sudo apt install git-delta"
-		case "rhel", "centos", "fedora":
-			// RHEL, its rebuilds and Oracle Linux ship git-delta only in EPEL.
-			return ""
-		case "arch":
-			return "sudo pacman -S git-delta"
-		case "alpine":
-			return "sudo apk add delta"
-		case "nixos":
-			return "nix profile install nixpkgs#delta"
+		if cmd, known := familyInstallCommand(f, env.Codenames); known {
+			return cmd
 		}
 	}
 	if env.HasNix {
 		return "nix profile install nixpkgs#delta"
 	}
 	return ""
+}
+
+// familyInstallCommand returns the install command for one os-release
+// family ("" when that family has no package); known is false for a
+// family it does not know.
+func familyInstallCommand(family string, codenames []string) (cmd string, known bool) {
+	switch family {
+	case "debian", "ubuntu":
+		if hasReleaseWithoutGitDelta(codenames) {
+			return "", true
+		}
+		return "sudo apt install git-delta", true
+	case "rhel", "centos", "fedora":
+		// RHEL, its rebuilds and Oracle Linux ship git-delta only in EPEL.
+		return "", true
+	case "arch":
+		return "sudo pacman -S git-delta", true
+	case "alpine":
+		return "sudo apk add delta", true
+	case "nixos":
+		return "nix profile install nixpkgs#delta", true
+	}
+	return "", false
+}
+
+// hasReleaseWithoutGitDelta reports whether any codename names a release
+// whose archive has no git-delta package.
+func hasReleaseWithoutGitDelta(codenames []string) bool {
+	for _, codename := range codenames {
+		if releasesWithoutGitDelta[codename] {
+			return true
+		}
+	}
+	return false
 }
 
 // parseOSRelease reads the fields of an os-release file that pick the
@@ -218,19 +259,24 @@ func parseOSRelease(content string) installEnv {
 		if !ok {
 			continue
 		}
-		value = strings.Trim(value, `"'`)
-		switch key {
-		case "ID":
-			env.OSID = value
-		case "ID_LIKE":
-			env.OSIDLike = value
-		case "VERSION_CODENAME", "UBUNTU_CODENAME":
-			if value != "" {
-				env.Codenames = append(env.Codenames, value)
-			}
-		}
+		env.setOSReleaseField(key, strings.Trim(value, `"'`))
 	}
 	return env
+}
+
+// setOSReleaseField stores one os-release field that picks the install
+// command; other keys are ignored.
+func (env *installEnv) setOSReleaseField(key, value string) {
+	switch key {
+	case "ID":
+		env.OSID = value
+	case "ID_LIKE":
+		env.OSIDLike = value
+	case "VERSION_CODENAME", "UBUNTU_CODENAME":
+		if value != "" {
+			env.Codenames = append(env.Codenames, value)
+		}
+	}
 }
 
 // handleDeltaHintCommand applies ":delta-hint on|off" to this session and

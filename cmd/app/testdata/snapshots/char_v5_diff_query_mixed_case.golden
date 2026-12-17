@@ -1,0 +1,96 @@
+=== query_mixed_case @ 80x24
+| Diff: demo/web                                                                 |
+| ╭──────────────────────────────────────────────────────────────────────────╮   |
+| │ Line-02 - removed                                                        │   |
+| │ Line-05 - removed                                                        │   |
+| │ Line-08 - removed                                                        │   |
+| │ Line-11 - removed                                                        │   |
+| │ Line-14 - removed                                                        │   |
+| │ Line-17 - removed                                                        │   |
+| │ Line-20 - removed                                                        │   |
+| │ Line-23 - removed                                                        │   |
+| │ Line-26 - removed                                                        │   |
+| │ Line-29 - removed                                                        │   |
+| │ Line-32 - removed                                                        │   |
+| │ Line-35 - removed                                                        │   |
+| │ Line-38 - removed                                                        │   |
+| ╰──────────────────────────────────────────────────────────────────────────╯   |
+| 1-13/13  j/k, g/G, / search, esc/q back                                        |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                                                 \n \x1b[95m╭──────────────────────────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-05 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-08 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-11 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-14 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-17 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-20 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-23 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-26 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-29 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-32 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-35 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-38 - removed                                                        \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m1-13/13  j/k, g/G, / search, esc/q back\x1b[m                                        \n[offset after: 0]"
+=== query_mixed_case @ 100x30
+| Diff: demo/web                                                                                     |
+| ╭──────────────────────────────────────────────────────────────────────────────────────────────╮   |
+| │ Line-02 - removed                                                                            │   |
+| │ Line-05 - removed                                                                            │   |
+| │ Line-08 - removed                                                                            │   |
+| │ Line-11 - removed                                                                            │   |
+| │ Line-14 - removed                                                                            │   |
+| │ Line-17 - removed                                                                            │   |
+| │ Line-20 - removed                                                                            │   |
+| │ Line-23 - removed                                                                            │   |
+| │ Line-26 - removed                                                                            │   |
+| │ Line-29 - removed                                                                            │   |
+| │ Line-32 - removed                                                                            │   |
+| │ Line-35 - removed                                                                            │   |
+| │ Line-38 - removed                                                                            │   |
+| ╰──────────────────────────────────────────────────────────────────────────────────────────────╯   |
+| 1-13/13  j/k, g/G, / search, esc/q back                                                            |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                                                                     \n \x1b[95m╭──────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-05 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-08 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-11 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-14 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-17 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-20 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-23 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-26 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-29 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-32 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-35 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-38 - removed                                                                            \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m1-13/13  j/k, g/G, / search, esc/q back\x1b[m                                                            \n[offset after: 0]"
+=== query_mixed_case @ 40x24
+| Diff: demo/web                         |
+| ╭──────────────────────────────────╮   |
+| │ Line-02 - removed                │   |
+| │ Line-05 - removed                │   |
+| │ Line-08 - removed                │   |
+| │ Line-11 - removed                │   |
+| │ Line-14 - removed                │   |
+| │ Line-17 - removed                │   |
+| │ Line-20 - removed                │   |
+| │ Line-23 - removed                │   |
+| │ Line-26 - removed                │   |
+| │ Line-29 - removed                │   |
+| │ Line-32 - removed                │   |
+| │ Line-35 - removed                │   |
+| │ Line-38 - removed                │   |
+| ╰──────────────────────────────────╯   |
+| 1-13/13  j/k, g/G, / search, esc/q     |
+| back                                   |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                         \n \x1b[95m╭──────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-05 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-08 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-11 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-14 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-17 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-20 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-23 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-26 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-29 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-32 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-35 - removed                \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-38 - removed                \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────╯\x1b[m   \n \x1b[90m1-13/13  j/k, g/G, / search, esc/q\x1b[m     \n \x1b[90mback\x1b[m                                   \n[offset after: 0]"
+=== query_mixed_case @ 16x24
+| Diff: demo/web |
+| ╭───────────╮  |
+| │ Line-02 - │  |
+| │ removed   │  |
+| │ Line-05 - │  |
+| │ removed   │  |
+| │ Line-08 - │  |
+| │ removed   │  |
+| │ Line-11 - │  |
+| │ removed   │  |
+| │ Line-14 - │  |
+| │ removed   │  |
+| │ Line-17 - │  |
+| │ removed   │  |
+| │ Line-20 - │  |
+| │ removed   │  |
+| │ Line-23 - │  |
+| │ removed   │  |
+| │ Line-26 - │  |
+| │ removed   │  |
+| │ Line-29 - │  |
+| │ removed   │  |
+| │ Line-32 - │  |
+| │ removed   │  |
+| │ Line-35 - │  |
+| │ removed   │  |
+| │ Line-38 - │  |
+| │ removed   │  |
+| ╰───────────╯  |
+| 1-13/13  j/k,  |
+| g/G, / search, |
+| esc/q back     |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m \n \x1b[95m╭───────────╮\x1b[m  \n \x1b[95m│\x1b[m Line-02 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-05 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-08 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-11 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-14 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-17 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-20 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-23 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-26 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-29 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-32 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-35 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m Line-38 - \x1b[95m│\x1b[m  \n \x1b[95m│\x1b[m removed   \x1b[95m│\x1b[m  \n \x1b[95m╰───────────╯\x1b[m  \n \x1b[90m1-13/13  j/k,\x1b[m  \n \x1b[90mg/G, / search,\x1b[m \n \x1b[90mesc/q back\x1b[m     \n[offset after: 0]"

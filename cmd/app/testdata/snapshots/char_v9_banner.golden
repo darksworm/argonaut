@@ -1,0 +1,779 @@
+=== no_server @ 80x24
+|                                                                Argonaut dev  |
+raw: "                                                               \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 100x30
+|                                                                                    Argonaut dev  |
+raw: "                                                                                   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 40x24
+|                            Argonaut  |
+raw: "                           \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 16x24
+|    Argonaut  |
+raw: "   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                          \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|                                                  \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                          \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n                                          \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== no_server @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                                             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                                             \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|                                                                     \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                                            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                                             \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n                                                             \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== no_server @ 72x24
+|                                                        Argonaut dev  |
+raw: "                                                       \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 71x24
+|                                                           Argonaut  |
+raw: "                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 80x22
+| —                                                              Argonaut dev  |
+raw: " —                                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 80x23
+|                                                                Argonaut dev  |
+raw: "                                                               \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 40x20
+| —                          Argonaut  |
+raw: " —                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== no_server @ 100x22
+| —                                                                                  Argonaut dev  |
+raw: " —                                                                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 80x24
+|                                                                Argonaut dev  |
+raw: "                                                               \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 100x30
+|                                                                                    Argonaut dev  |
+raw: "                                                                                   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 40x24
+|                            Argonaut  |
+raw: "                           \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 16x24
+|    Argonaut  |
+raw: "   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                          \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|                                                  \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                          \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n                                          \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== no_server_with_context @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                                             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                                             \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|                                                                     \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                                            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                                             \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n                                                             \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== no_server_with_context @ 72x24
+|                                                        Argonaut dev  |
+raw: "                                                       \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 71x24
+|                                                           Argonaut  |
+raw: "                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 80x22
+| prod-ctx                                                       Argonaut dev  |
+raw: " prod-ctx                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 80x23
+|                                                                Argonaut dev  |
+raw: "                                                               \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 40x20
+| prod-ctx                   Argonaut  |
+raw: " prod-ctx                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== no_server_with_context @ 100x22
+| prod-ctx                                                                           Argonaut dev  |
+raw: " prod-ctx                                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 80x24
+|Context: argo.example.com                                       Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 100x30
+|Context: argo.example.com                                                           Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 40x24
+|Context: argo.example.com    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 16x24
+|Context: argo.example.com    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                          \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Context: argo.example.com                         \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                          \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                 \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== server_only @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                                             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                                             \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Context: argo.example.com                                            \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                                            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                                             \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                    \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== server_only @ 72x24
+|Context: argo.example.com                               Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 71x24
+|Context: argo.example.com                                  Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 80x22
+| argo.example.com                                               Argonaut dev  |
+raw: " argo.example.com                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 80x23
+|Context: argo.example.com                                       Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 40x20
+| argo.example.com           Argonaut  |
+raw: " argo.example.com          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_only @ 100x22
+| argo.example.com                                                                   Argonaut dev  |
+raw: " argo.example.com                                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 80x24
+|Context: not a url                                              Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 100x30
+|Context: not a url                                                                  Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m                                                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 40x24
+|Context: not a url          Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 16x24
+|Context: not a url    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                          \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Context: not a url                                \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                          \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m                        \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== server_without_host @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                                             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                                             \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Context: not a url                                                   \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                                            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                                             \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m                                           \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== server_without_host @ 72x24
+|Context: not a url                                      Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m                                     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 71x24
+|Context: not a url                                         Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m                                        \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 80x22
+| not a url                                                      Argonaut dev  |
+raw: " not a url                                                     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 80x23
+|Context: not a url                                              Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mnot a url\x1b[m                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 40x20
+| not a url                  Argonaut  |
+raw: " not a url                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_without_host @ 100x22
+| not a url                                                                          Argonaut dev  |
+raw: " not a url                                                                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 80x24
+|Context: —                                                      Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m                                                     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 100x30
+|Context: —                                                                          Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m                                                                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 40x24
+|Context: —                  Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 16x24
+|Context: —    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                          \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Context: —                                        \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                          \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m                                \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== server_empty_url @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                                             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                                             \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Context: —                                                           \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                                            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                                             \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m                                                   \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== server_empty_url @ 72x24
+|Context: —                                              Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 71x24
+|Context: —                                                 Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m                                                \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 80x22
+| —                                                              Argonaut dev  |
+raw: " —                                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 80x23
+|Context: —                                                      Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96m—\x1b[m                                                     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 40x20
+| —                          Argonaut  |
+raw: " —                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_empty_url @ 100x22
+| —                                                                                  Argonaut dev  |
+raw: " —                                                                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 80x24
+|Context: argo.example.com                                       Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 100x30
+|Context: argo.example.com                                                           Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 40x24
+|Context: argo.example.com    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 16x24
+|Context: argo.example.com    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Context: argo.example.com                 \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|ArgoCD: v2.11.3                                   \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                 \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mArgoCD:\x1b[m \x1b[92mv2.11.3\x1b[m                           \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== server_api_version @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                                             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Context: argo.example.com                                    \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|ArgoCD: v2.11.3                                                      \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                                            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                    \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mArgoCD:\x1b[m \x1b[92mv2.11.3\x1b[m                                              \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== server_api_version @ 72x24
+|Context: argo.example.com                               Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 71x24
+|Context: argo.example.com                                  Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 80x22
+| argo.example.com                                               Argonaut dev  |
+raw: " argo.example.com                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 80x23
+|Context: argo.example.com                                       Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 40x20
+| argo.example.com           Argonaut  |
+raw: " argo.example.com          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== server_api_version @ 100x22
+| argo.example.com                                                                   Argonaut dev  |
+raw: " argo.example.com                                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== context_full @ 80x24
+|Context: prod-ctx                                               Argonaut dev  |
+|Cluster: in-cluster          |
+|Namespace: billing,payments  |
+|Project: team-a              |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster          \n\x1b[1;97mNamespace:\x1b[m billing,payments  \n\x1b[1;97mProject:\x1b[m team-a              "
+=== context_full @ 100x30
+|Context: prod-ctx                                                                   Argonaut dev  |
+|Cluster: in-cluster          |
+|Namespace: billing,payments  |
+|Project: team-a              |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster          \n\x1b[1;97mNamespace:\x1b[m billing,payments  \n\x1b[1;97mProject:\x1b[m team-a              "
+=== context_full @ 40x24
+|Context: prod-ctx              Argonaut  |
+|Cluster: in-cluster          |
+|Namespace: billing,payments  |
+|Project: team-a              |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster          \n\x1b[1;97mNamespace:\x1b[m billing,payments  \n\x1b[1;97mProject:\x1b[m team-a              "
+=== context_full @ 16x24
+|Context: prod-ctx              Argonaut  |
+|Cluster: in-cluster          |
+|Namespace: billing,payments  |
+|Project: team-a              |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster          \n\x1b[1;97mNamespace:\x1b[m billing,payments  \n\x1b[1;97mProject:\x1b[m team-a              "
+=== context_full @ 101x30
+|Context: prod-ctx                            _____                                            __   |
+|Server:  argo.example.com                   /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|Cluster: in-cluster                        /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Namespace: billing,payments               /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Project: team-a                           \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|ArgoCD: v2.11.3                                   \/     /_____/             \/     \/          dev|
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                         \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n\x1b[1;97mServer:\x1b[m  \x1b[96margo.example.com\x1b[m                 \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n\x1b[1;97mCluster:\x1b[m in-cluster                       \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mNamespace:\x1b[m billing,payments              \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mProject:\x1b[m team-a                           \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mArgoCD:\x1b[m \x1b[92mv2.11.3\x1b[m                           \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== context_full @ 120x30
+|Context: prod-ctx                                               _____                                            __   |
+|Server:  argo.example.com                                      /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|Cluster: in-cluster                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Namespace: billing,payments                                  /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Project: team-a                                              \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|ArgoCD: v2.11.3                                                      \/     /_____/             \/     \/          dev|
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                            \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n\x1b[1;97mServer:\x1b[m  \x1b[96margo.example.com\x1b[m                                    \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n\x1b[1;97mCluster:\x1b[m in-cluster                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mNamespace:\x1b[m billing,payments                                 \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mProject:\x1b[m team-a                                              \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mArgoCD:\x1b[m \x1b[92mv2.11.3\x1b[m                                              \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== context_full @ 72x24
+|Context: prod-ctx                                       Argonaut dev  |
+|Cluster: in-cluster          |
+|Namespace: billing,payments  |
+|Project: team-a              |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster          \n\x1b[1;97mNamespace:\x1b[m billing,payments  \n\x1b[1;97mProject:\x1b[m team-a              "
+=== context_full @ 71x24
+|Context: prod-ctx                                          Argonaut  |
+|Cluster: in-cluster          |
+|Namespace: billing,payments  |
+|Project: team-a              |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster          \n\x1b[1;97mNamespace:\x1b[m billing,payments  \n\x1b[1;97mProject:\x1b[m team-a              "
+=== context_full @ 80x22
+| prod-ctx > in-cluster > billing,payments > team-a              Argonaut dev  |
+raw: " prod-ctx \x1b[90m>\x1b[m in-cluster \x1b[90m>\x1b[m billing,payments \x1b[90m>\x1b[m team-a             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== context_full @ 80x23
+|Context: prod-ctx                                               Argonaut dev  |
+|Cluster: in-cluster          |
+|Namespace: billing,payments  |
+|Project: team-a              |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster          \n\x1b[1;97mNamespace:\x1b[m billing,payments  \n\x1b[1;97mProject:\x1b[m team-a              "
+=== context_full @ 40x20
+| prod-ctx > in-cluster      Argonaut  |
+| billing,payments > team-a            |
+raw: " prod-ctx \x1b[90m>\x1b[m in-cluster     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n billing,payments \x1b[90m>\x1b[m team-a            "
+=== context_full @ 100x22
+| prod-ctx > in-cluster > billing,payments > team-a                                  Argonaut dev  |
+raw: " prod-ctx \x1b[90m>\x1b[m in-cluster \x1b[90m>\x1b[m billing,payments \x1b[90m>\x1b[m team-a                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 80x24
+|Context: prod-ctx                                               Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 100x30
+|Context: prod-ctx                                                                   Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 40x24
+|Context: prod-ctx           Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 16x24
+|Context: prod-ctx    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Context: prod-ctx                         \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Server:  argo.example.com                         \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                         \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mServer:\x1b[m  \x1b[96margo.example.com\x1b[m                 \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== context_only @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                                             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Context: prod-ctx                                            \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Server:  argo.example.com                                            \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                                            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                            \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mServer:\x1b[m  \x1b[96margo.example.com\x1b[m                                    \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== context_only @ 72x24
+|Context: prod-ctx                                       Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 71x24
+|Context: prod-ctx                                          Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 80x22
+| prod-ctx                                                       Argonaut dev  |
+raw: " prod-ctx                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 80x23
+|Context: prod-ctx                                               Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 40x20
+| prod-ctx                   Argonaut  |
+raw: " prod-ctx                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== context_only @ 100x22
+| prod-ctx                                                                           Argonaut dev  |
+raw: " prod-ctx                                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== scopes_without_context @ 80x24
+|Context: argo.example.com                                       Argonaut dev  |
+|Cluster: edge,in-cluster   |
+|Project: team-a            |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m edge,in-cluster   \n\x1b[1;97mProject:\x1b[m team-a            "
+=== scopes_without_context @ 100x30
+|Context: argo.example.com                                                           Argonaut dev  |
+|Cluster: edge,in-cluster   |
+|Project: team-a            |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m edge,in-cluster   \n\x1b[1;97mProject:\x1b[m team-a            "
+=== scopes_without_context @ 40x24
+|Context: argo.example.com    Argonaut  |
+|Cluster: edge,in-cluster   |
+|Project: team-a            |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m edge,in-cluster   \n\x1b[1;97mProject:\x1b[m team-a            "
+=== scopes_without_context @ 16x24
+|Context: argo.example.com    Argonaut  |
+|Cluster: edge,in-cluster   |
+|Project: team-a            |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m edge,in-cluster   \n\x1b[1;97mProject:\x1b[m team-a            "
+=== scopes_without_context @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Context: argo.example.com                 /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Cluster: edge,in-cluster                  \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Project: team-a                                   \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mCluster:\x1b[m edge,in-cluster                  \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mProject:\x1b[m team-a                           \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== scopes_without_context @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Context: argo.example.com                                    /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Cluster: edge,in-cluster                                     \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Project: team-a                                                      \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                   \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mCluster:\x1b[m edge,in-cluster                                     \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mProject:\x1b[m team-a                                              \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== scopes_without_context @ 72x24
+|Context: argo.example.com                               Argonaut dev  |
+|Cluster: edge,in-cluster   |
+|Project: team-a            |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m edge,in-cluster   \n\x1b[1;97mProject:\x1b[m team-a            "
+=== scopes_without_context @ 71x24
+|Context: argo.example.com                                  Argonaut  |
+|Cluster: edge,in-cluster   |
+|Project: team-a            |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m edge,in-cluster   \n\x1b[1;97mProject:\x1b[m team-a            "
+=== scopes_without_context @ 80x22
+| argo.example.com > edge,in-cluster > team-a                    Argonaut dev  |
+raw: " argo.example.com \x1b[90m>\x1b[m edge,in-cluster \x1b[90m>\x1b[m team-a                   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== scopes_without_context @ 80x23
+|Context: argo.example.com                                       Argonaut dev  |
+|Cluster: edge,in-cluster   |
+|Project: team-a            |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m edge,in-cluster   \n\x1b[1;97mProject:\x1b[m team-a            "
+=== scopes_without_context @ 40x20
+| argo.example.com > edge,in-cluster|
+| team-a|
+raw: " argo.example.com \x1b[90m>\x1b[m edge,in-cluster\n team-a"
+=== scopes_without_context @ 100x22
+| argo.example.com > edge,in-cluster > team-a                                        Argonaut dev  |
+raw: " argo.example.com \x1b[90m>\x1b[m edge,in-cluster \x1b[90m>\x1b[m team-a                                       \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_fallback @ 80x24
+|Context: argo.example.com                                       Argonaut dev  |
+|Namespace: payments        |
+|Project: billing           |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m payments        \n\x1b[1;97mProject:\x1b[m billing           "
+=== tree_app_fallback @ 100x30
+|Context: argo.example.com                                                           Argonaut dev  |
+|Namespace: payments        |
+|Project: billing           |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m payments        \n\x1b[1;97mProject:\x1b[m billing           "
+=== tree_app_fallback @ 40x24
+|Context: argo.example.com    Argonaut  |
+|Namespace: payments        |
+|Project: billing           |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m payments        \n\x1b[1;97mProject:\x1b[m billing           "
+=== tree_app_fallback @ 16x24
+|Context: argo.example.com    Argonaut  |
+|Namespace: payments        |
+|Project: billing           |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m payments        \n\x1b[1;97mProject:\x1b[m billing           "
+=== tree_app_fallback @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Context: argo.example.com                 /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Namespace: payments                       \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Project: billing                                  \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mNamespace:\x1b[m payments                       \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mProject:\x1b[m billing                          \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== tree_app_fallback @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Context: argo.example.com                                    /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Namespace: payments                                          \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Project: billing                                                     \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                   \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mNamespace:\x1b[m payments                                          \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mProject:\x1b[m billing                                             \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== tree_app_fallback @ 72x24
+|Context: argo.example.com                               Argonaut dev  |
+|Namespace: payments        |
+|Project: billing           |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m payments        \n\x1b[1;97mProject:\x1b[m billing           "
+=== tree_app_fallback @ 71x24
+|Context: argo.example.com                                  Argonaut  |
+|Namespace: payments        |
+|Project: billing           |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m payments        \n\x1b[1;97mProject:\x1b[m billing           "
+=== tree_app_fallback @ 80x22
+| argo.example.com > payments > billing                          Argonaut dev  |
+raw: " argo.example.com \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m billing                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_fallback @ 80x23
+|Context: argo.example.com                                       Argonaut dev  |
+|Namespace: payments        |
+|Project: billing           |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m payments        \n\x1b[1;97mProject:\x1b[m billing           "
+=== tree_app_fallback @ 40x20
+| argo.example.com           Argonaut  |
+| payments > billing                   |
+raw: " argo.example.com          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n payments \x1b[90m>\x1b[m billing                   "
+=== tree_app_fallback @ 100x22
+| argo.example.com > payments > billing                                              Argonaut dev  |
+raw: " argo.example.com \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m billing                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 80x24
+|Context: argo.example.com                                       Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 100x30
+|Context: argo.example.com                                                           Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 40x24
+|Context: argo.example.com    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 16x24
+|Context: argo.example.com    Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                          \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Context: argo.example.com                         \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                          \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                 \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== tree_app_blank_fallback @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|                                                             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|                                                             \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Context: argo.example.com                                            \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n                                                            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n                                                             \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                    \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== tree_app_blank_fallback @ 72x24
+|Context: argo.example.com                               Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 71x24
+|Context: argo.example.com                                  Argonaut  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 80x22
+| argo.example.com                                               Argonaut dev  |
+raw: " argo.example.com                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 80x23
+|Context: argo.example.com                                       Argonaut dev  |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 40x20
+| argo.example.com           Argonaut  |
+raw: " argo.example.com          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== tree_app_blank_fallback @ 100x22
+| argo.example.com                                                                   Argonaut dev  |
+raw: " argo.example.com                                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_scope_wins @ 80x24
+|Context: argo.example.com                                       Argonaut dev  |
+|Namespace: scoped-ns       |
+|Project: scoped-proj       |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m scoped-ns       \n\x1b[1;97mProject:\x1b[m scoped-proj       "
+=== tree_app_scope_wins @ 100x30
+|Context: argo.example.com                                                           Argonaut dev  |
+|Namespace: scoped-ns       |
+|Project: scoped-proj       |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m scoped-ns       \n\x1b[1;97mProject:\x1b[m scoped-proj       "
+=== tree_app_scope_wins @ 40x24
+|Context: argo.example.com    Argonaut  |
+|Namespace: scoped-ns       |
+|Project: scoped-proj       |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m scoped-ns       \n\x1b[1;97mProject:\x1b[m scoped-proj       "
+=== tree_app_scope_wins @ 16x24
+|Context: argo.example.com    Argonaut  |
+|Namespace: scoped-ns       |
+|Project: scoped-proj       |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m scoped-ns       \n\x1b[1;97mProject:\x1b[m scoped-proj       "
+=== tree_app_scope_wins @ 101x30
+|                                             _____                                            __   |
+|                                            /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                           /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Context: argo.example.com                 /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Namespace: scoped-ns                      \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Project: scoped-proj                              \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                          \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                          \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mNamespace:\x1b[m scoped-ns                      \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mProject:\x1b[m scoped-proj                      \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== tree_app_scope_wins @ 120x30
+|                                                                _____                                            __   |
+|                                                               /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|                                                              /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Context: argo.example.com                                    /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Namespace: scoped-ns                                         \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Project: scoped-proj                                                 \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n                                                             \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n                                                             \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                   \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mNamespace:\x1b[m scoped-ns                                         \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mProject:\x1b[m scoped-proj                                         \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== tree_app_scope_wins @ 72x24
+|Context: argo.example.com                               Argonaut dev  |
+|Namespace: scoped-ns       |
+|Project: scoped-proj       |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m scoped-ns       \n\x1b[1;97mProject:\x1b[m scoped-proj       "
+=== tree_app_scope_wins @ 71x24
+|Context: argo.example.com                                  Argonaut  |
+|Namespace: scoped-ns       |
+|Project: scoped-proj       |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                 \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m scoped-ns       \n\x1b[1;97mProject:\x1b[m scoped-proj       "
+=== tree_app_scope_wins @ 80x22
+| argo.example.com > scoped-ns > scoped-proj                     Argonaut dev  |
+raw: " argo.example.com \x1b[90m>\x1b[m scoped-ns \x1b[90m>\x1b[m scoped-proj                    \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tree_app_scope_wins @ 80x23
+|Context: argo.example.com                                       Argonaut dev  |
+|Namespace: scoped-ns       |
+|Project: scoped-proj       |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96margo.example.com\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mNamespace:\x1b[m scoped-ns       \n\x1b[1;97mProject:\x1b[m scoped-proj       "
+=== tree_app_scope_wins @ 40x20
+| argo.example.com           Argonaut  |
+| scoped-ns > scoped-proj              |
+raw: " argo.example.com          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n scoped-ns \x1b[90m>\x1b[m scoped-proj              "
+=== tree_app_scope_wins @ 100x22
+| argo.example.com > scoped-ns > scoped-proj                                         Argonaut dev  |
+raw: " argo.example.com \x1b[90m>\x1b[m scoped-ns \x1b[90m>\x1b[m scoped-proj                                        \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tall_context_block @ 80x24
+|Context: prod-ctx                                               Argonaut dev  |
+|Cluster: c1          |
+|c2                   |
+|c3                   |
+|Namespace: payments  |
+|Project: team-a      |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m c1          \nc2                   \nc3                   \n\x1b[1;97mNamespace:\x1b[m payments  \n\x1b[1;97mProject:\x1b[m team-a      "
+=== tall_context_block @ 100x30
+|Context: prod-ctx                                                                   Argonaut dev  |
+|Cluster: c1          |
+|c2                   |
+|c3                   |
+|Namespace: payments  |
+|Project: team-a      |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m c1          \nc2                   \nc3                   \n\x1b[1;97mNamespace:\x1b[m payments  \n\x1b[1;97mProject:\x1b[m team-a      "
+=== tall_context_block @ 40x24
+|Context: prod-ctx           Argonaut  |
+|Cluster: c1          |
+|c2                   |
+|c3                   |
+|Namespace: payments  |
+|Project: team-a      |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m c1          \nc2                   \nc3                   \n\x1b[1;97mNamespace:\x1b[m payments  \n\x1b[1;97mProject:\x1b[m team-a      "
+=== tall_context_block @ 16x24
+|Context: prod-ctx      Argonaut  |
+|Cluster: c1          |
+|c2                   |
+|c3                   |
+|Namespace: payments  |
+|Project: team-a      |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m c1          \nc2                   \nc3                   \n\x1b[1;97mNamespace:\x1b[m payments  \n\x1b[1;97mProject:\x1b[m team-a      "
+=== tall_context_block @ 101x30
+|Context: prod-ctx                                                                                  |
+|Server:  argo.example.com                                                                          |
+|Cluster: c1                                  _____                                            __   |
+|c2                                          /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|c3                                         /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Namespace: payments                       /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Project: team-a                           \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|ArgoCD: v2.11.3                                   \/     /_____/             \/     \/          dev|
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                                                                  \n\x1b[1;97mServer:\x1b[m  \x1b[96margo.example.com\x1b[m                                                                          \n\x1b[1;97mCluster:\x1b[m c1                               \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\nc2                                        \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\nc3                                        \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mNamespace:\x1b[m payments                      \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mProject:\x1b[m team-a                           \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mArgoCD:\x1b[m \x1b[92mv2.11.3\x1b[m                           \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== tall_context_block @ 120x30
+|Context: prod-ctx                                                                                                     |
+|Server:  argo.example.com                                                                                             |
+|Cluster: c1                                                     _____                                            __   |
+|c2                                                             /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|c3                                                            /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Namespace: payments                                          /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Project: team-a                                              \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|ArgoCD: v2.11.3                                                      \/     /_____/             \/     \/          dev|
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                                                                                     \n\x1b[1;97mServer:\x1b[m  \x1b[96margo.example.com\x1b[m                                                                                             \n\x1b[1;97mCluster:\x1b[m c1                                                  \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\nc2                                                           \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\nc3                                                           \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mNamespace:\x1b[m payments                                         \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mProject:\x1b[m team-a                                              \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mArgoCD:\x1b[m \x1b[92mv2.11.3\x1b[m                                              \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== tall_context_block @ 72x24
+|Context: prod-ctx                                       Argonaut dev  |
+|Cluster: c1          |
+|c2                   |
+|c3                   |
+|Namespace: payments  |
+|Project: team-a      |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m c1          \nc2                   \nc3                   \n\x1b[1;97mNamespace:\x1b[m payments  \n\x1b[1;97mProject:\x1b[m team-a      "
+=== tall_context_block @ 71x24
+|Context: prod-ctx                                          Argonaut  |
+|Cluster: c1          |
+|c2                   |
+|c3                   |
+|Namespace: payments  |
+|Project: team-a      |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m c1          \nc2                   \nc3                   \n\x1b[1;97mNamespace:\x1b[m payments  \n\x1b[1;97mProject:\x1b[m team-a      "
+=== tall_context_block @ 80x22
+| prod-ctx > c1                                                                |
+|c2                                                                            |
+|c3 > payments > team-a                                          Argonaut dev  |
+raw: " prod-ctx \x1b[90m>\x1b[m c1                                                                \nc2                                                                            \nc3 \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m team-a                                         \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== tall_context_block @ 80x23
+|Context: prod-ctx                                               Argonaut dev  |
+|Cluster: c1          |
+|c2                   |
+|c3                   |
+|Namespace: payments  |
+|Project: team-a      |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mprod-ctx\x1b[m                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m c1          \nc2                   \nc3                   \n\x1b[1;97mNamespace:\x1b[m payments  \n\x1b[1;97mProject:\x1b[m team-a      "
+=== tall_context_block @ 40x20
+| prod-ctx > c1                        |
+|c2                                    |
+|c3 > payments > team-a      Argonaut  |
+raw: " prod-ctx \x1b[90m>\x1b[m c1                        \nc2                                    \nc3 \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m team-a     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m "
+=== tall_context_block @ 100x22
+| prod-ctx > c1                                                                                    |
+|c2                                                                                                |
+|c3 > payments > team-a                                                              Argonaut dev  |
+raw: " prod-ctx \x1b[90m>\x1b[m c1                                                                                    \nc2                                                                                                \nc3 \x1b[90m>\x1b[m payments \x1b[90m>\x1b[m team-a                                                             \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m "
+=== long_names @ 80x24
+|Context: production-eu-west-1-primary                           Argonaut dev  |
+|Cluster: in-cluster-long-name          |
+|Namespace: payments-namespace          |
+|Project: billing-project               |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster-long-name          \n\x1b[1;97mNamespace:\x1b[m payments-namespace          \n\x1b[1;97mProject:\x1b[m billing-project               "
+=== long_names @ 100x30
+|Context: production-eu-west-1-primary                                               Argonaut dev  |
+|Cluster: in-cluster-long-name          |
+|Namespace: payments-namespace          |
+|Project: billing-project               |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m                                              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster-long-name          \n\x1b[1;97mNamespace:\x1b[m payments-namespace          \n\x1b[1;97mProject:\x1b[m billing-project               "
+=== long_names @ 40x24
+|Context: production-eu-west-1-primary    Argonaut  |
+|Cluster: in-cluster-long-name          |
+|Namespace: payments-namespace          |
+|Project: billing-project               |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster-long-name          \n\x1b[1;97mNamespace:\x1b[m payments-namespace          \n\x1b[1;97mProject:\x1b[m billing-project               "
+=== long_names @ 16x24
+|Context: production-eu-west-1-primary    Argonaut  |
+|Cluster: in-cluster-long-name          |
+|Namespace: payments-namespace          |
+|Project: billing-project               |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster-long-name          \n\x1b[1;97mNamespace:\x1b[m payments-namespace          \n\x1b[1;97mProject:\x1b[m billing-project               "
+=== long_names @ 101x30
+|                                             _____                                            __   |
+|Context: production-eu-west-1-primary       /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|Server:  argo.example.com                  /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Cluster: in-cluster-long-name             /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Namespace: payments-namespace             \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Project: billing-project                          \/     /_____/             \/     \/          dev|
+raw: "                                          \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m     \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n\x1b[1;97mServer:\x1b[m  \x1b[96margo.example.com\x1b[m                 \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mCluster:\x1b[m in-cluster-long-name            \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mNamespace:\x1b[m payments-namespace             \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mProject:\x1b[m billing-project                  \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== long_names @ 120x30
+|                                                                _____                                            __   |
+|Context: production-eu-west-1-primary                          /  _  \_______  ____   ____   ____ _____   __ ___/  |_ |
+|Server:  argo.example.com                                     /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\|
+|Cluster: in-cluster-long-name                                /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |  |
+|Namespace: payments-namespace                                \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|  |
+|Project: billing-project                                             \/     /_____/             \/     \/          dev|
+raw: "                                                             \x1b[96m   _____\x1b[m                                           \x1b[97m __   \x1b[m\n\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m                        \x1b[96m  /  _  \\_______  ____   ____\x1b[m\x1b[97m   ____ _____   __ ___/  |_ \x1b[m\n\x1b[1;97mServer:\x1b[m  \x1b[96margo.example.com\x1b[m                                    \x1b[96m /  /_\\  \\_  __ \\/ ___\\ /  _ \\ \x1b[m\x1b[97m/    \\\\__  \\ |  |  \\   __\\\x1b[m\n\x1b[1;97mCluster:\x1b[m in-cluster-long-name                               \x1b[96m /    |    \\  | \\/ /_/  >  <_> )  \x1b[m\x1b[97m |  \\/ __ \\|  |  /|  |  \x1b[m\n\x1b[1;97mNamespace:\x1b[m payments-namespace                                \x1b[96m\\____|__  /__|  \\___  / \\____/\x1b[m\x1b[97m|___|  (____  /____/ |__|  \x1b[m\n\x1b[1;97mProject:\x1b[m billing-project                                     \x1b[96m        \\/     /_____/             \x1b[m\x1b[97m\\/     \\/\x1b[m\x1b[90m          dev\x1b[m"
+=== long_names @ 72x24
+|Context: production-eu-west-1-primary                   Argonaut dev  |
+|Cluster: in-cluster-long-name          |
+|Namespace: payments-namespace          |
+|Project: billing-project               |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster-long-name          \n\x1b[1;97mNamespace:\x1b[m payments-namespace          \n\x1b[1;97mProject:\x1b[m billing-project               "
+=== long_names @ 71x24
+|Context: production-eu-west-1-primary                      Argonaut  |
+|Cluster: in-cluster-long-name          |
+|Namespace: payments-namespace          |
+|Project: billing-project               |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m                     \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster-long-name          \n\x1b[1;97mNamespace:\x1b[m payments-namespace          \n\x1b[1;97mProject:\x1b[m billing-project               "
+=== long_names @ 80x22
+| production-eu-west-1-primary > in-cluster-long-name            Argonaut dev  |
+| payments-namespace > billing-project                                         |
+raw: " production-eu-west-1-primary \x1b[90m>\x1b[m in-cluster-long-name           \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n payments-namespace \x1b[90m>\x1b[m billing-project                                         "
+=== long_names @ 80x23
+|Context: production-eu-west-1-primary                           Argonaut dev  |
+|Cluster: in-cluster-long-name          |
+|Namespace: payments-namespace          |
+|Project: billing-project               |
+raw: "\x1b[1;97mContext:\x1b[m \x1b[96mproduction-eu-west-1-primary\x1b[m                          \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n\x1b[1;97mCluster:\x1b[m in-cluster-long-name          \n\x1b[1;97mNamespace:\x1b[m payments-namespace          \n\x1b[1;97mProject:\x1b[m billing-project               "
+=== long_names @ 40x20
+| production-eu-west-1-primary > in-clu|
+raw: " production-eu-west-1-primary \x1b[90m>\x1b[m in-clu\x1b[m"
+=== long_names @ 100x22
+| production-eu-west-1-primary > in-cluster-long-name                                Argonaut dev  |
+| payments-namespace > billing-project                                                             |
+raw: " production-eu-west-1-primary \x1b[90m>\x1b[m in-cluster-long-name                               \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m \n payments-namespace \x1b[90m>\x1b[m billing-project                                                             "

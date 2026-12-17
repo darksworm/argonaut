@@ -79,16 +79,45 @@ type ListEventsParams struct {
 // ListEvents fetches Kubernetes events for an application or one of its
 // resources, normalized and sorted newest-first.
 func (s *ApplicationService) ListEvents(ctx context.Context, params ListEventsParams) ([]model.ResourceEvent, error) {
+	if err := checkEventScope(params); err != nil {
+		return nil, err
+	}
+
+	data, err := s.client.Get(ctx, eventsEndpoint(params))
+	if err != nil {
+		return nil, fmt.Errorf("failed to list events for application %s: %w", params.AppName, err)
+	}
+
+	items, err := parseEventItems(data)
+	if err != nil {
+		return nil, err
+	}
+
+	events := make([]model.ResourceEvent, 0, len(items))
+	for _, item := range items {
+		events = append(events, item.normalize())
+	}
+	SortEventsNewestFirst(events)
+	return events, nil
+}
+
+// checkEventScope rejects resource params that name only part of a resource.
+func checkEventScope(params ListEventsParams) error {
 	// The ArgoCD API resolves a resource by uid+name; the namespace may be
 	// empty for cluster-scoped resources (verified against a live server).
 	// A uid or name alone is rejected upstream, so catch it before HTTP.
 	scoped := params.ResourceUID != "" && params.ResourceName != ""
 	unscoped := params.ResourceUID == "" && params.ResourceName == "" && params.ResourceNamespace == ""
 	if !scoped && !unscoped {
-		return nil, fmt.Errorf("resource events require uid and name (got uid=%q name=%q namespace=%q)",
+		return fmt.Errorf("resource events require uid and name (got uid=%q name=%q namespace=%q)",
 			params.ResourceUID, params.ResourceName, params.ResourceNamespace)
 	}
+	return nil
+}
 
+// eventsEndpoint builds the events path of the application, with the query
+// that scopes it to a namespace and a resource.
+func eventsEndpoint(params ListEventsParams) string {
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/events", url.PathEscape(params.AppName))
 
 	query := url.Values{}
@@ -103,13 +132,11 @@ func (s *ApplicationService) ListEvents(ctx context.Context, params ListEventsPa
 	if len(query) > 0 {
 		endpoint += "?" + query.Encode()
 	}
+	return endpoint
+}
 
-	data, err := s.client.Get(ctx, endpoint)
-	if err != nil {
-		return nil, fmt.Errorf("failed to list events for application %s: %w", params.AppName, err)
-	}
-
-	// Accept both {items:[...]} and a bare array
+// parseEventItems accepts both {items:[...]} and a bare array.
+func parseEventItems(data []byte) ([]wireEvent, error) {
 	var eventList struct {
 		Items []wireEvent `json:"items"`
 	}
@@ -118,13 +145,7 @@ func (s *ApplicationService) ListEvents(ctx context.Context, params ListEventsPa
 			return nil, fmt.Errorf("failed to parse events response: %w", err)
 		}
 	}
-
-	events := make([]model.ResourceEvent, 0, len(eventList.Items))
-	for _, item := range eventList.Items {
-		events = append(events, item.normalize())
-	}
-	SortEventsNewestFirst(events)
-	return events, nil
+	return eventList.Items, nil
 }
 
 // SortEventsNewestFirst sorts events in place, most recently seen first.

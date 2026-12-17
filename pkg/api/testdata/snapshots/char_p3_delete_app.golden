@@ -1,0 +1,46 @@
+== empty name with every other field
+request: (none)
+error: "application name is required"
+  chain: 
+== name only
+request: DELETE /api/v1/applications/guestbook?cascade=false
+  body: 
+error: <nil>
+== cascade
+request: DELETE /api/v1/applications/guestbook?cascade=true
+  body: 
+error: <nil>
+== propagation policy
+request: DELETE /api/v1/applications/guestbook?cascade=false&propagationPolicy=background
+  body: 
+error: <nil>
+== guestbook in argocd
+request: DELETE /api/v1/applications/guestbook?appNamespace=argocd&cascade=true
+  body: 
+error: <nil>
+== guestbook in team-b
+request: DELETE /api/v1/applications/guestbook?appNamespace=team-b&cascade=true
+  body: 
+error: <nil>
+== empty app namespace pointer
+request: DELETE /api/v1/applications/guestbook?cascade=false
+  body: 
+error: <nil>
+== every field
+request: DELETE /api/v1/applications/guestbook?appNamespace=team+b%26x&cascade=true&propagationPolicy=fore+ground
+  body: 
+error: <nil>
+== name with path characters
+request: DELETE /api/v1/applications/a%2Fb%20c%3Fd%23e%25f?cascade=false
+  body: 
+error: <nil>
+== server not found
+request: DELETE /api/v1/applications/guestbook?cascade=true
+  body: 
+error: "failed to delete application guestbook: [api:NOT_FOUND] applications.argoproj.io \"guestbook\" not found: {\"error\":\"not found\",\"code\":5,\"message\":\"applications.argoproj.io \\\"guestbook\\\" not found\"}"
+  chain: ArgonautError api/NOT_FOUND
+== server plain-text failure
+request: DELETE /api/v1/applications/guestbook?cascade=false
+  body: 
+error: "failed to delete application guestbook: [api:API_ERROR] API request failed with status 400: plain text failure"
+  chain: ArgonautError api/API_ERROR

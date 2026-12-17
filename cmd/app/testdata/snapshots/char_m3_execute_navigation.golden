@@ -1,0 +1,48 @@
+== key "up" from 3
+  cursor=2 scroll=0 itemCalls=1 viewportCalls=1 calls=["on(true)" "after(true)"] cmd={changed:true} lastG=0
+== key "k" from 3
+  cursor=2 scroll=0 itemCalls=1 viewportCalls=1 calls=["on(true)" "after(true)"] cmd={changed:true} lastG=0
+== key "up" from 0
+  cursor=0 scroll=0 itemCalls=1 viewportCalls=1 calls=["on(false)" "after(false)"] cmd={changed:false} lastG=0
+== key "down" from 3
+  cursor=4 scroll=1 itemCalls=1 viewportCalls=1 calls=["on(true)" "after(true)"] cmd={changed:true} lastG=0
+== key "j" from 3
+  cursor=4 scroll=1 itemCalls=1 viewportCalls=1 calls=["on(true)" "after(true)"] cmd={changed:true} lastG=0
+== key "j" from 9
+  cursor=9 scroll=6 itemCalls=1 viewportCalls=1 calls=["on(false)" "after(false)"] cmd={changed:false} lastG=0
+== key "pgup" from 8
+  cursor=1 scroll=1 itemCalls=1 viewportCalls=1 calls=["on(true)" "after(true)"] cmd={changed:true} lastG=0
+== key "pgup" from 0
+  cursor=0 scroll=0 itemCalls=1 viewportCalls=1 calls=["on(false)" "after(false)"] cmd={changed:false} lastG=0
+== key "pgdown" from 2
+  cursor=4 scroll=4 itemCalls=1 viewportCalls=1 calls=["on(true)" "after(true)"] cmd={changed:true} lastG=0
+== key "pgdown" from 9
+  cursor=9 scroll=6 itemCalls=1 viewportCalls=1 calls=["on(false)" "after(false)"] cmd={changed:false} lastG=0
+== key "G" from 2
+  cursor=9 scroll=6 itemCalls=1 viewportCalls=1 calls=["on(true)" "after(true)"] cmd={changed:true} lastG=0
+== key "G" from 9
+  cursor=9 scroll=6 itemCalls=1 viewportCalls=1 calls=["on(false)" "after(false)"] cmd={changed:false} lastG=0
+== key "g" from 7 lastG=0
+  cursor=7 scroll=4 itemCalls=1 viewportCalls=1 calls=[] cmd=nil lastG=now
+== key "g" from 7 lastG=1
+  cursor=7 scroll=4 itemCalls=1 viewportCalls=1 calls=[] cmd=nil lastG=now
+== key "g" from 7 lastG=10s-ago
+  cursor=7 scroll=4 itemCalls=1 viewportCalls=1 calls=[] cmd=nil lastG=now
+== key "g" from 7 lastG=far-future
+  cursor=0 scroll=0 itemCalls=1 viewportCalls=1 calls=["on(true)" "after(true)"] cmd={changed:true} lastG=0
+== key "g" from 0 lastG=far-future
+  cursor=0 scroll=0 itemCalls=1 viewportCalls=1 calls=["on(false)" "after(false)"] cmd={changed:false} lastG=0
+== key "x" from 3
+  cursor=3 scroll=0 itemCalls=1 viewportCalls=1 calls=["on(false)" "after(false)"] cmd={changed:false} lastG=0
+== key "enter" from 3 lastG=far-future
+  cursor=3 scroll=0 itemCalls=1 viewportCalls=1 calls=["on(false)" "after(false)"] cmd={changed:false} lastG=unchanged
+== key "j" from 3 (no OnNavigate)
+  cursor=4 scroll=1 itemCalls=1 viewportCalls=1 calls=["after(true)"] cmd={changed:true} lastG=0
+== key "j" from 3 (no AfterNavigate)
+  cursor=4 scroll=1 itemCalls=1 viewportCalls=1 calls=["on(true)"] cmd=nil lastG=0
+== key "j" from 3 (no OnNavigate, no AfterNavigate)
+  cursor=4 scroll=1 itemCalls=1 viewportCalls=1 calls=[] cmd=nil lastG=0
+== key "j" from 3 (unsupported)
+  cursor=3 scroll=0 itemCalls=0 viewportCalls=0 calls=[] cmd=nil lastG=0
+== key "g" from 3 lastG=far-future (unsupported)
+  cursor=3 scroll=0 itemCalls=0 viewportCalls=0 calls=[] cmd=nil lastG=unchanged

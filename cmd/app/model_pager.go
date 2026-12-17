@@ -99,31 +99,15 @@ func (m *Model) openInteractiveDiffViewer(leftFile, rightFile, cmdStr string) te
 
 // runDiffFormatterWithTitle runs a diff formatter with optional resource name for better headers
 func (m *Model) runDiffFormatterWithTitle(diffText string, resourceName string) (string, error) {
-	cmdStr := m.config.GetDiffFormatter()
 	cols := 0
 	if m.state != nil {
 		cols = m.state.Terminal.Cols
 	}
-
-	usingDelta := false
-	if cmdStr == "" {
-		if path, ok := findDelta(); ok {
-			usingDelta = true
-			cmdStr = defaultDeltaCommand(path, cols)
-		}
-	}
-
+	cmdStr, usingDelta := m.diffFormatterCommand(cols)
 	if cmdStr == "" {
 		return diffText, nil
 	}
-	c := exec.Command("sh", "-lc", cmdStr)
-	if cols > 0 {
-		c.Env = append(os.Environ(), fmt.Sprintf("COLUMNS=%d", cols), "DELTA_PAGER=cat")
-	} else {
-		c.Env = append(os.Environ(), "DELTA_PAGER=cat")
-	}
-	c.Stdin = strings.NewReader(diffText)
-	out, err := c.CombinedOutput()
+	out, err := newDiffFormatterProcess(cmdStr, cols, diffText).CombinedOutput()
 	if err != nil {
 		return diffText, err
 	}
@@ -136,36 +120,61 @@ func (m *Model) runDiffFormatterWithTitle(diffText string, resourceName string) 
 	return string(out), nil
 }
 
+// diffFormatterCommand returns the configured formatter command, or the
+// delta command when none is configured and delta is on PATH; "" when
+// there is neither.
+func (m *Model) diffFormatterCommand(cols int) (cmdStr string, usingDelta bool) {
+	if cmdStr = m.config.GetDiffFormatter(); cmdStr != "" {
+		return cmdStr, false
+	}
+	if path, ok := findDelta(); ok {
+		return defaultDeltaCommand(path, cols), true
+	}
+	return "", false
+}
+
+// newDiffFormatterProcess runs cmdStr in a login shell with diffText on
+// stdin. cols 0 leaves COLUMNS as inherited.
+func newDiffFormatterProcess(cmdStr string, cols int, diffText string) *exec.Cmd {
+	c := exec.Command("sh", "-lc", cmdStr)
+	if cols > 0 {
+		c.Env = append(os.Environ(), fmt.Sprintf("COLUMNS=%d", cols), "DELTA_PAGER=cat")
+	} else {
+		c.Env = append(os.Environ(), "DELTA_PAGER=cat")
+	}
+	c.Stdin = strings.NewReader(diffText)
+	return c
+}
+
 // rewriteDeltaHeader replaces delta's temp-file-path header line with a clean
 // "<resource>: Live ⟶ Desired" header, preserving surrounding ANSI codes.
 func rewriteDeltaHeader(output, resourceName string) string {
 	lines := strings.Split(output, "\n")
-
-	// Look for the delta header line (contains the file paths)
 	for i, line := range lines {
 		// Delta's header typically contains "Δ" and the file paths
 		if strings.Contains(line, "Δ") && strings.Contains(line, os.TempDir()) {
-			// Extract ANSI codes to preserve colors
-			// Delta typically uses color codes at the start and resets at the end
-			ansiPrefix := ""
-			if idx := strings.Index(line, "Δ"); idx > 0 {
-				ansiPrefix = line[:idx]
-			}
-
-			// Check if line ends with ANSI reset code
-			ansiSuffix := ""
-			if strings.HasSuffix(line, "\x1b[0m") || strings.HasSuffix(line, "[0m") {
-				// Line already has reset code, we'll add it back
-				ansiSuffix = "\x1b[0m"
-			}
-
-			// Replace with clean header
-			lines[i] = fmt.Sprintf("%sΔ %s: Live ⟶ Desired%s", ansiPrefix, resourceName, ansiSuffix)
+			lines[i] = cleanDeltaHeader(line, resourceName)
 			break
 		}
 	}
 
 	return strings.Join(lines, "\n")
+}
+
+// cleanDeltaHeader turns one delta header line into
+// "Δ <resource>: Live ⟶ Desired", keeping the colour codes before "Δ" and
+// a reset at the end.
+func cleanDeltaHeader(line, resourceName string) string {
+	// Delta typically uses color codes at the start and resets at the end
+	ansiPrefix := ""
+	if idx := strings.Index(line, "Δ"); idx > 0 {
+		ansiPrefix = line[:idx]
+	}
+	ansiSuffix := ""
+	if strings.HasSuffix(line, "\x1b[0m") || strings.HasSuffix(line, "[0m") {
+		ansiSuffix = "\x1b[0m"
+	}
+	return fmt.Sprintf("%sΔ %s: Live ⟶ Desired%s", ansiPrefix, resourceName, ansiSuffix)
 }
 
 // findDelta returns the absolute path of the delta on PATH. The formatter

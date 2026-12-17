@@ -1,0 +1,54 @@
+### ok
+== msg model.ChangelogLoadedMsg
+  msg.Content = "# Changelog\n\n## [1.0.0]\n* first\n"
+requests = ["GET https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md deadline=10s"]
+body closed = true
+logs:
+  INFO Fetching changelog component=changelog
+  INFO Changelog fetched successfully component=changelog size=32
+### empty body
+== msg model.ChangelogLoadedMsg
+requests = ["GET https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md deadline=10s"]
+body closed = true
+logs:
+  INFO Fetching changelog component=changelog
+  INFO Changelog fetched successfully component=changelog size=0
+### not found
+== msg model.ChangelogLoadedMsg
+  msg.Error = error(*errors.errorString) "HTTP 404 - changelog unavailable"
+requests = ["GET https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md deadline=10s"]
+body closed = true
+logs:
+  INFO Fetching changelog component=changelog
+  ERRO Changelog fetch returned non-200 component=changelog status=404
+### server error
+== msg model.ChangelogLoadedMsg
+  msg.Error = error(*errors.errorString) "HTTP 500 - changelog unavailable"
+requests = ["GET https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md deadline=10s"]
+body closed = true
+logs:
+  INFO Fetching changelog component=changelog
+  ERRO Changelog fetch returned non-200 component=changelog status=500
+### created is not ok
+== msg model.ChangelogLoadedMsg
+  msg.Error = error(*errors.errorString) "HTTP 201 - changelog unavailable"
+requests = ["GET https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md deadline=10s"]
+body closed = true
+logs:
+  INFO Fetching changelog component=changelog
+  ERRO Changelog fetch returned non-200 component=changelog status=201
+### transport error
+== msg model.ChangelogLoadedMsg
+  msg.Error = error(*fmt.wrapError) "network error: Get \"https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md\": connection refused"
+requests = ["GET https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md deadline=10s"]
+logs:
+  INFO Fetching changelog component=changelog
+  ERRO Failed to fetch changelog component=changelog err="Get \"https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md\": connection refused"
+### read error
+== msg model.ChangelogLoadedMsg
+  msg.Error = error(*fmt.wrapError) "read error: connection reset"
+requests = ["GET https://raw.githubusercontent.com/darksworm/argonaut/refs/heads/main/CHANGELOG.md deadline=10s"]
+body closed = true
+logs:
+  INFO Fetching changelog component=changelog
+  ERRO Failed to read changelog component=changelog err="connection reset"

@@ -1,0 +1,27 @@
+Changelog
+#NoSpace header
+
+2.8.0 (2025-11-29)
+
+plain link and **bold** in a version
+  Features
+#### Deep header
+    • add bold and code and link
+    • dash item with two links
+    • indented bullet
+*not a bullet
+-also not
+    • bold with code inside
+    • code with bold inside
+    • link with code and **bold link**
+    • unclosed **bold and `code
+    • [](empty) ****  ``
+
+Regular text with bold and a link
+   indented regular text keeps its spaces
+	tab-indented text
+* 
+
+[1.0.0]
+windows line
+

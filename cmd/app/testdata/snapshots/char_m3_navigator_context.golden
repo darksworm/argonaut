@@ -1,0 +1,140 @@
+== theme, options not loaded
+get:
+  - themeOptions = nil
+  + themeOptions.len = 20
+  + themeOptions[0].Name = "catppuccin-latte"
+  + themeOptions[0].Display = "catppuccin-latte"
+  + themeOptions[1].Name = "catppuccin-mocha"
+  + themeOptions[1].Display = "catppuccin-mocha"
+  + themeOptions[2].Name = "colorblind-safe"
+  + themeOptions[2].Display = "colorblind-safe"
+  + themeOptions[3].Name = "dracula"
+  + themeOptions[3].Display = "dracula"
+  + themeOptions[4].Name = "grayscale-lowchroma"
+  + themeOptions[4].Display = "grayscale-lowchroma"
+  + themeOptions[5].Name = "gruvbox"
+  + themeOptions[5].Display = "gruvbox"
+  + themeOptions[6].Name = "gruvbox-dark"
+  + themeOptions[6].Display = "gruvbox-dark"
+  + themeOptions[7].Name = "gruvbox-light"
+  + themeOptions[7].Display = "gruvbox-light"
+  + themeOptions[8].Name = "high-contrast"
+  + themeOptions[8].Display = "high-contrast"
+  + themeOptions[9].Name = "inherit-terminal"
+  + themeOptions[9].Display = "inherit-terminal"
+  + themeOptions[10].Name = "monokai"
+  + themeOptions[10].Display = "monokai"
+  + themeOptions[11].Name = "nord"
+  + themeOptions[11].Display = "nord"
+  + themeOptions[12].Name = "one-dark"
+  + themeOptions[12].Display = "one-dark"
+  + themeOptions[13].Name = "one-light"
+  + themeOptions[13].Display = "one-light"
+  + themeOptions[14].Name = "onehalf-light"
+  + themeOptions[14].Display = "onehalf-light"
+  + themeOptions[15].Name = "oxocarbon"
+  + themeOptions[15].Display = "oxocarbon"
+  + themeOptions[16].Name = "solarized-dark"
+  + themeOptions[16].Display = "solarized-dark"
+  + themeOptions[17].Name = "solarized-light"
+  + themeOptions[17].Display = "solarized-light"
+  + themeOptions[18].Name = "tokyo-night"
+  + themeOptions[18].Display = "tokyo-night"
+  + themeOptions[19].Name = "tokyo-storm"
+  + themeOptions[19].Display = "tokyo-storm"
+context: supports=true navigator=themeNav directOffset=nil
+  items=20 viewport=set pageSize=nil maxOffset=nil onNavigate=set afterNavigate=nil
+  items after a change=21
+OnNavigate(false): unchanged
+OnNavigate(true):
+  ~ state.UI.ThemeSelectedIndex: 0 -> 1
+  palette: default -> catppuccin-mocha
+== theme, 3 options loaded
+get: unchanged
+context: supports=true navigator=themeNav directOffset=nil
+  items=3 viewport=set pageSize=nil maxOffset=nil onNavigate=set afterNavigate=nil
+  items after a change=2
+OnNavigate(false): unchanged
+OnNavigate(true):
+  ~ state.UI.ThemeSelectedIndex: 0 -> 1
+  palette: default -> catppuccin-mocha
+== rollback, no session
+get: unchanged
+context: supports=false navigator=nil directOffset=nil
+  items=nil viewport=nil pageSize=nil maxOffset=nil onNavigate=nil afterNavigate=nil
+== rollback, loading
+get: unchanged
+context: supports=false navigator=nil directOffset=nil
+  items=nil viewport=nil pageSize=nil maxOffset=nil onNavigate=nil afterNavigate=nil
+== rollback, confirm
+get: unchanged
+context: supports=false navigator=nil directOffset=nil
+  items=nil viewport=nil pageSize=nil maxOffset=nil onNavigate=nil afterNavigate=nil
+== rollback, list with a stale navigator
+get:
+  ~ rollbackNav.cursor: 0 -> 2
+  ~ rollbackNav.itemCount: 0 -> 3
+context: supports=true navigator=rollbackNav directOffset=nil
+  items=3 viewport=set pageSize=nil maxOffset=nil onNavigate=set afterNavigate=set
+  items after a change=4
+OnNavigate(false): unchanged
+AfterNavigate(false): unchanged
+  cmd: nil
+OnNavigate(true):
+  ~ state.Rollback.SelectedIdx: 2 -> 1
+AfterNavigate(true):
+  ~ state.Rollback.LoadSeq: 7 -> 8
+  ~ state.Rollback.DetailOffset: 4 -> 0
+  ~ state.Rollback.Notice: "stale" -> ""
+  cmd: set
+== diff, no diff loaded
+get: unchanged
+context: supports=false navigator=nil directOffset=nil
+  items=nil viewport=nil pageSize=nil maxOffset=nil onNavigate=nil afterNavigate=nil
+== diff, loaded
+get: unchanged
+context: supports=true navigator=nil directOffset=state.Diff.Offset
+  items=nil viewport=nil pageSize=set maxOffset=nil onNavigate=nil afterNavigate=nil
+== normal, tree view
+get:
+  ~ treeNav.cursor: 3 -> 0
+  ~ treeNav.itemCount: 5 -> 0
+context: supports=true navigator=treeNav directOffset=nil
+  items=0 viewport=set pageSize=nil maxOffset=nil onNavigate=set afterNavigate=set
+OnNavigate(false): unchanged
+AfterNavigate(false): unchanged
+  cmd: nil
+OnNavigate(true): unchanged
+AfterNavigate(true): unchanged
+  cmd: nil
+== normal, apps view
+get: unchanged
+context: supports=true navigator=listNav directOffset=nil
+  items=4 viewport=set pageSize=nil maxOffset=nil onNavigate=set afterNavigate=nil
+  items after a change=3
+OnNavigate(false): unchanged
+OnNavigate(true):
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+== normal, clusters view
+get: unchanged
+context: supports=true navigator=listNav directOffset=nil
+  items=2 viewport=set pageSize=nil maxOffset=nil onNavigate=set afterNavigate=nil
+OnNavigate(false): unchanged
+OnNavigate(true):
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+== search
+get: unchanged
+context: supports=false navigator=nil directOffset=nil
+  items=nil viewport=nil pageSize=nil maxOffset=nil onNavigate=nil afterNavigate=nil
+== command
+get: unchanged
+context: supports=false navigator=nil directOffset=nil
+  items=nil viewport=nil pageSize=nil maxOffset=nil onNavigate=nil afterNavigate=nil
+== confirm sync
+get: unchanged
+context: supports=false navigator=nil directOffset=nil
+  items=nil viewport=nil pageSize=nil maxOffset=nil onNavigate=nil afterNavigate=nil
+== loading
+get: unchanged
+context: supports=false navigator=nil directOffset=nil
+  items=nil viewport=nil pageSize=nil maxOffset=nil onNavigate=nil afterNavigate=nil

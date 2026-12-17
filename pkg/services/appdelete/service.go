@@ -36,23 +36,14 @@ func NewAppDeleteServiceWithAPI(appService ApplicationAPI) AppDeleteService {
 
 // DeleteApplication orchestrates the deletion of an application
 func (s *appDeleteServiceImpl) DeleteApplication(ctx context.Context, server *model.Server, req AppDeleteRequest) (*AppDeleteResponse, error) {
-	// Validate the request first
 	if err := s.ValidateDeleteRequest(req); err != nil {
 		return nil, err
 	}
 
-	// Convert to API request
-	apiReq := api.DeleteRequest{
-		AppName:           req.AppName,
-		AppNamespace:      req.AppNamespace,
-		Cascade:           req.Cascade,
-		PropagationPolicy: req.PropagationPolicy,
-	}
+	apiReq := toAPIDeleteRequest(req)
 
-	// Call the API to delete the application
 	err := s.appService.DeleteApplication(ctx, apiReq)
 	if err != nil {
-		// Handle API error and return structured response
 		deleteErr := s.handleAPIError(err)
 		return &AppDeleteResponse{
 			Success: false,
@@ -60,11 +51,20 @@ func (s *appDeleteServiceImpl) DeleteApplication(ctx context.Context, server *mo
 		}, nil // Return error in response, not as function error
 	}
 
-	// Success
 	return &AppDeleteResponse{
 		Success: true,
 		Error:   nil,
 	}, nil
+}
+
+// toAPIDeleteRequest converts a delete request to the API request. Force is not sent.
+func toAPIDeleteRequest(req AppDeleteRequest) api.DeleteRequest {
+	return api.DeleteRequest{
+		AppName:           req.AppName,
+		AppNamespace:      req.AppNamespace,
+		Cascade:           req.Cascade,
+		PropagationPolicy: req.PropagationPolicy,
+	}
 }
 
 // ValidateDeleteRequest validates a delete request before execution
@@ -73,86 +73,90 @@ func (s *appDeleteServiceImpl) ValidateDeleteRequest(req AppDeleteRequest) error
 		return fmt.Errorf("application name is required")
 	}
 
-	// Validate propagation policy if specified
-	if req.PropagationPolicy != "" {
-		validPolicies := []string{"foreground", "background", "orphan"}
-		valid := false
-		for _, policy := range validPolicies {
-			if req.PropagationPolicy == policy {
-				valid = true
-				break
-			}
-		}
-		if !valid {
-			return fmt.Errorf("invalid propagation policy")
-		}
+	if req.PropagationPolicy != "" && !isValidPropagationPolicy(req.PropagationPolicy) {
+		return fmt.Errorf("invalid propagation policy")
 	}
 
 	return nil
+}
+
+// isValidPropagationPolicy reports whether propagationPolicy is foreground, background or orphan.
+func isValidPropagationPolicy(propagationPolicy string) bool {
+	validPolicies := []string{"foreground", "background", "orphan"}
+	for _, policy := range validPolicies {
+		if propagationPolicy == policy {
+			return true
+		}
+	}
+	return false
 }
 
 // handleAPIError converts API errors to structured DeleteError
 func (s *appDeleteServiceImpl) handleAPIError(err error) *AppDeleteError {
 	errStr := err.Error()
 
-	// Try to extract status code from error message
-	statusCode := 0
-	if strings.Contains(errStr, "404") {
-		statusCode = 404
-		return &AppDeleteError{
-			Code:       "NOT_FOUND",
-			Message:    "Application no longer exists",
-			Retryable:  false,
-			StatusCode: statusCode,
-		}
+	if known := knownDeleteError(errStr); known != nil {
+		return known
 	}
 
-	if strings.Contains(errStr, "403") || strings.Contains(errStr, "Forbidden") {
-		statusCode = 403
-		return &AppDeleteError{
-			Code:       "FORBIDDEN",
-			Message:    "Permission denied to delete application",
-			Retryable:  false,
-			StatusCode: statusCode,
-		}
-	}
-
-	if strings.Contains(errStr, "409") || strings.Contains(errStr, "Conflict") {
-		statusCode = 409
-		return &AppDeleteError{
-			Code:       "CONFLICT",
-			Message:    "Application has finalizers or cannot be deleted",
-			Retryable:  true,
-			StatusCode: statusCode,
-		}
-	}
-
-	if strings.Contains(errStr, "500") || strings.Contains(errStr, "Internal Server Error") {
-		statusCode = 500
-		return &AppDeleteError{
-			Code:       "SERVER_ERROR",
-			Message:    "Server error occurred during deletion",
-			Retryable:  true,
-			StatusCode: statusCode,
-		}
-	}
-
-	// Try to extract status code from error string
-	parts := strings.Fields(errStr)
-	for _, part := range parts {
-		if code, err := strconv.Atoi(part); err == nil && code >= 400 && code < 600 {
-			statusCode = code
-			break
-		}
-	}
-
-	// Default unknown error
 	return &AppDeleteError{
 		Code:       "UNKNOWN",
 		Message:    err.Error(),
 		Retryable:  true,
-		StatusCode: statusCode,
+		StatusCode: statusCodeFromText(errStr),
 	}
+}
+
+// knownDeleteErrors maps marker texts in an API error to a delete error.
+// The first entry with a matching marker wins, so the order matters.
+var knownDeleteErrors = []struct {
+	markers   []string
+	deleteErr AppDeleteError
+}{
+	{[]string{"404"}, AppDeleteError{
+		Code: "NOT_FOUND", Message: "Application no longer exists", Retryable: false, StatusCode: 404,
+	}},
+	{[]string{"403", "Forbidden"}, AppDeleteError{
+		Code: "FORBIDDEN", Message: "Permission denied to delete application", Retryable: false, StatusCode: 403,
+	}},
+	{[]string{"409", "Conflict"}, AppDeleteError{
+		Code: "CONFLICT", Message: "Application has finalizers or cannot be deleted", Retryable: true, StatusCode: 409,
+	}},
+	{[]string{"500", "Internal Server Error"}, AppDeleteError{
+		Code: "SERVER_ERROR", Message: "Server error occurred during deletion", Retryable: true, StatusCode: 500,
+	}},
+}
+
+// knownDeleteError returns a new copy of the first known delete error whose marker errStr contains, or nil.
+func knownDeleteError(errStr string) *AppDeleteError {
+	for _, known := range knownDeleteErrors {
+		if containsAnyMarker(errStr, known.markers) {
+			deleteErr := known.deleteErr
+			return &deleteErr
+		}
+	}
+	return nil
+}
+
+// containsAnyMarker reports whether errStr contains at least one of markers.
+func containsAnyMarker(errStr string, markers []string) bool {
+	for _, marker := range markers {
+		if strings.Contains(errStr, marker) {
+			return true
+		}
+	}
+	return false
+}
+
+// statusCodeFromText returns the first word of errStr that is an HTTP error status (400-599), or 0.
+func statusCodeFromText(errStr string) int {
+	parts := strings.Fields(errStr)
+	for _, part := range parts {
+		if code, err := strconv.Atoi(part); err == nil && code >= 400 && code < 600 {
+			return code
+		}
+	}
+	return 0
 }
 
 // removeAppFromList removes an application from the list by name

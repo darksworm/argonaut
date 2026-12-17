@@ -1,0 +1,142 @@
+== executeUpgrade method="brew" failure=<nil>
+state:
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via brew"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=brew
+  WARN User proceeding with binary upgrade on Homebrew installation component=upgrade
+  WARN User proceeding with binary upgrade on AUR installation component=upgrade
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+== executeUpgrade method="brew" failure=permission denied
+state:
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via brew"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "binary upgrade failed: permission denied\n\nThis may be due to Homebrew file protection.\nRecommended solution: brew upgrade argonaut\n\nOr download manually from:\nhttps://github.com/darksworm/argonaut/releases/latest"
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=brew
+  WARN User proceeding with binary upgrade on Homebrew installation component=upgrade
+  WARN User proceeding with binary upgrade on AUR installation component=upgrade
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  ERRO Binary upgrade failed component=upgrade err="permission denied"
+== executeUpgrade method="aur" failure=<nil>
+state:
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via aur"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=aur
+  WARN User proceeding with binary upgrade on AUR installation component=upgrade
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+== executeUpgrade method="aur" failure=permission denied
+state:
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via aur"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "binary upgrade failed: permission denied\n\nThis may be due to pacman file protection.\nRecommended solution: yay -Syu argonaut\n\nOr download manually from:\nhttps://github.com/darksworm/argonaut/releases/latest"
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=aur
+  WARN User proceeding with binary upgrade on AUR installation component=upgrade
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  ERRO Binary upgrade failed component=upgrade err="permission denied"
+== executeUpgrade method="docker" failure=<nil>
+state:
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via docker"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=docker
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+== executeUpgrade method="docker" failure=permission denied
+state:
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via docker"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "binary upgrade failed: permission denied\n\nContainer filesystem may be read-only or temporary.\nRecommended solution: docker pull ghcr.io/darksworm/argonaut:latest\n\nOr use a persistent volume mount"
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=docker
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  ERRO Binary upgrade failed component=upgrade err="permission denied"
+== executeUpgrade method="manual" failure=<nil>
+state:
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via manual"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+== executeUpgrade method="manual" failure=permission denied
+state:
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via manual"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "automatic upgrade failed: permission denied\n\nPlease upgrade manually by downloading the latest release from:\nhttps://github.com/darksworm/argonaut/releases/latest\n\nRefer to the installation instructions in the README for your platform"
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  ERRO Binary upgrade failed component=upgrade err="permission denied"
+== executeUpgrade method="unknown" failure=<nil>
+state: unchanged
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "unknown install method: unknown"
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=unknown
+== executeUpgrade method="unknown" failure=permission denied
+state: unchanged
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "unknown install method: unknown"
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=unknown
+== executeUpgrade method="" failure=<nil>
+state: unchanged
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "unknown install method: "
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=""
+== executeUpgrade method="" failure=permission denied
+state: unchanged
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "unknown install method: "
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=""
+== executeUpgrade without update info
+state: unchanged
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "no update information available"
+logs: none

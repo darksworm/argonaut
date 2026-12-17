@@ -16,11 +16,9 @@ func (m *Model) cleanupAppWatcher() *Model {
 // another app), so the side pane — a lens over that session — closes with it;
 // auto-open reopens it against whatever tree loads next.
 func (m *Model) cleanupTreeWatchers() *Model {
-	if len(m.treeWatchCleanups) > 0 {
-		for _, c := range m.treeWatchCleanups {
-			if c != nil {
-				c()
-			}
+	for _, c := range m.treeWatchCleanups {
+		if c != nil {
+			c()
 		}
 	}
 	m.treeWatchCleanups = nil

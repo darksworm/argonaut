@@ -1,0 +1,120 @@
+### apps :project shop
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.Command: "project shop" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="project shop" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeProjects["shop"] = true
+cmd: nil
+
+### apps :proj batch
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.Command: "proj batch" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="proj batch" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeProjects["batch"] = true
+cmd: nil
+
+### apps :projects shop
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.Command: "projects shop" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="projects shop" focused=true pos=13 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeProjects["shop"] = true
+cmd: nil
+
+### apps :proj SHOP x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.Command: "proj SHOP x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="proj SHOP x" focused=true pos=11 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeProjects["shop"] = true
+cmd: nil
+
+### apps :PROJECT batch x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.Command: "PROJECT batch x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="PROJECT batch x" focused=true pos=15 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeProjects["batch"] = true
+cmd: nil
+
+### apps :project nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### apps :project
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.UI.Command: "project" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="project" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :proj shop
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "proj shop" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="proj shop" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :proj batch
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### scoped :projects
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "projects" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="projects" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :project batch
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.Command: "project batch" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="project batch" focused=true pos=13 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+  + state.Selections.ScopeProjects["batch"] = true
+cmd: nil
+
+### tree :proj
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "projects"
+  ~ state.UI.Command: "proj" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="proj" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+cmd: nil
+

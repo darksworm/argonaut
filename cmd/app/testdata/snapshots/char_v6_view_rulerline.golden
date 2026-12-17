@@ -1,0 +1,9 @@
+=== rulerline @ 80x24
+|Office supply manager - TODO: implement 1:1|
+raw: "\x1b[90mOffice supply manager - TODO: implement 1:1\x1b[m"
+=== rulerline @ 100x30
+|Office supply manager - TODO: implement 1:1|
+raw: "\x1b[90mOffice supply manager - TODO: implement 1:1\x1b[m"
+=== rulerline @ 40x24
+|Office supply manager - TODO: implement 1:1|
+raw: "\x1b[90mOffice supply manager - TODO: implement 1:1\x1b[m"

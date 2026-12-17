@@ -1,0 +1,82 @@
+=== dry_run_only @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │              Sync web?               │ |
+| │                                      │ |
+| │    p  Prune     Off                  │ |
+| │    f  Force     Off                  │ |
+| │    d  Dry run   On  validates only   │ |
+| │    w  Watch     Off                  │ |
+| │                                      │ |
+| │          Sync        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m              \x1b[90mSync \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mf\x1b[m  \x1b[90mForce     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93md\x1b[m  \x1b[90mDry run   \x1b[m\x1b[1;96mOn\x1b[m  \x1b[90mvalidates only\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mw\x1b[m  \x1b[90mWatch     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSync\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== dry_run_only @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                   Sync web?                    │ |
+| │                                                │ |
+| │    p  Prune     Off                            │ |
+| │    f  Force     Off                            │ |
+| │    d  Dry run   On  validates only             │ |
+| │    w  Watch     Off                            │ |
+| │                                                │ |
+| │               Sync        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                   \x1b[90mSync \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mf\x1b[m  \x1b[90mForce     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93md\x1b[m  \x1b[90mDry run   \x1b[m\x1b[1;96mOn\x1b[m  \x1b[90mvalidates only\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mw\x1b[m  \x1b[90mWatch     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSync\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== dry_run_only @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │           Sync web?            │ |
+| │                                │ |
+| │    p  Prune     Off            │ |
+| │    f  Force     Off            │ |
+| │    d  Dry run   On             │ |
+| │    w  Watch     Off            │ |
+| │                                │ |
+| │       Sync        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mf\x1b[m  \x1b[90mForce     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93md\x1b[m  \x1b[90mDry run   \x1b[m\x1b[1;96mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mw\x1b[m  \x1b[90mWatch     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSync\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== dry_run_only @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  web?    │ |
+| │          │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    f     │ |
+| │  Forc    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    d     │ |
+| │  Dry     │ |
+| │  run     │ |
+| │  On      │ |
+| │    w     │ |
+| │  Watc    │ |
+| │  h       │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Sync    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mf\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mForc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93md\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mDry\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mrun\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;96mOn\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mw\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mWatc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mh\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSync\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "

@@ -14,65 +14,78 @@ import (
 func (m *Model) renderStatusLine() string {
 	leftText := m.statusLeftText()
 	position := m.statusPosition()
+	rightText := m.statusRightText(leftText, position)
+	statusText := m.statusReadyText(position)
+	if hints := m.statusHints(); hints != "" && rightText == "" {
+		statusText = m.fitStatusHints(leftText, hints, statusText)
+	}
+	return m.renderStatusBarLine(leftText, rightText+statusText)
+}
 
-	// Build the right side text with upgrade notification or what's new notification
-	var rightText string
-
-	// Get upgrade notification text based on screen width
-	if m.state.UI.IsVersionOutdated && m.shouldShowUpgradeNotification() {
-		available := max(0, m.state.Terminal.Cols-2)
-
-		// Progressive text shortening based on available space
-		upgradeCmd := commandChip(":upgrade")
-
-		// Calculate base width (left text + ready + position + spacing)
-		baseWidth := lipgloss.Width(leftText) + len("Ready") + 10 // rough estimate for spacing
-		if position != "" {
-			baseWidth += len(position) + 3 // " • " + position
-		}
-
-		remainingSpace := available - baseWidth
-
-		if remainingSpace >= len("New version available, run ")+10 { // +10 for styled command
-			rightText = fmt.Sprintf("New version available, run %s • ", upgradeCmd)
-		} else if remainingSpace >= len("please ")+10 {
-			rightText = fmt.Sprintf("please %s • ", upgradeCmd)
-		} else if remainingSpace >= len("pls ")+10 {
-			rightText = fmt.Sprintf("pls %s • ", upgradeCmd)
-		} else if remainingSpace >= 10 {
-			rightText = fmt.Sprintf("%s • ", upgradeCmd)
-		}
-		// If even that doesn't fit, rightText stays empty (removes notification entirely)
-	} else if m.state.UI.ShowWhatsNew && m.shouldShowWhatsNewNotification() {
-		// Show what's new notification (only if upgrade notification isn't showing)
-		available := max(0, m.state.Terminal.Cols-2)
-
-		// Progressive text shortening based on available space
-		changelogCmd := commandChip(":changelog")
-
-		// Calculate base width (left text + ready + position + spacing)
-		baseWidth := lipgloss.Width(leftText) + len("Ready") + 10 // rough estimate for spacing
-		if position != "" {
-			baseWidth += len(position) + 3 // " • " + position
-		}
-
-		remainingSpace := available - baseWidth
-
-		if remainingSpace >= len("Upgraded to vX.Y.Z, run ")+15 { // +15 for styled command
-			rightText = fmt.Sprintf("Upgraded! Run %s to see what's new • ", changelogCmd)
-		} else if remainingSpace >= len("what's new: ")+15 {
-			rightText = fmt.Sprintf("What's new: %s • ", changelogCmd)
-		} else if remainingSpace >= 15 {
-			rightText = fmt.Sprintf("%s • ", changelogCmd)
-		}
-		// If even that doesn't fit, rightText stays empty (removes notification entirely)
-	} else if m.deltaHintVisible() {
+// statusRightText is the right side of the status line before "Ready": the
+// upgrade notification, else the what's new notification, else the delta tip.
+func (m *Model) statusRightText(leftText, position string) string {
+	switch {
+	case m.state.UI.IsVersionOutdated && m.shouldShowUpgradeNotification():
+		return upgradeNoticeText(m.statusNoticeRoom(leftText, position))
+	case m.state.UI.ShowWhatsNew && m.shouldShowWhatsNewNotification():
+		return whatsNewNoticeText(m.statusNoticeRoom(leftText, position))
+	case m.deltaHintVisible():
 		if tip := deltaHintText(m.deltaHint, m.deltaHintWidth()); tip != "" {
-			rightText = styleDeltaHint(tip, m.deltaHint) + " • "
+			return styleDeltaHint(tip, m.deltaHint) + " • "
 		}
 	}
+	return ""
+}
 
-	// Always show Ready, ignore status messages
+// statusNoticeRoom is the space left for a notification beside the left
+// text, "Ready" and the position.
+func (m *Model) statusNoticeRoom(leftText, position string) int {
+	available := max(0, m.state.Terminal.Cols-2)
+	baseWidth := lipgloss.Width(leftText) + len("Ready") + 10 // rough estimate for spacing
+	if position != "" {
+		baseWidth += len(position) + 3 // " • " + position
+	}
+	return available - baseWidth
+}
+
+// upgradeNoticeText shortens the upgrade notification progressively to fit
+// remainingSpace.
+func upgradeNoticeText(remainingSpace int) string {
+	upgradeCmd := commandChip(":upgrade")
+	switch {
+	case remainingSpace >= len("New version available, run ")+10: // +10 for styled command
+		return fmt.Sprintf("New version available, run %s • ", upgradeCmd)
+	case remainingSpace >= len("please ")+10:
+		return fmt.Sprintf("please %s • ", upgradeCmd)
+	case remainingSpace >= len("pls ")+10:
+		return fmt.Sprintf("pls %s • ", upgradeCmd)
+	case remainingSpace >= 10:
+		return fmt.Sprintf("%s • ", upgradeCmd)
+	}
+	// If even that doesn't fit, the notification is removed entirely
+	return ""
+}
+
+// whatsNewNoticeText shortens the what's new notification progressively to
+// fit remainingSpace.
+func whatsNewNoticeText(remainingSpace int) string {
+	changelogCmd := commandChip(":changelog")
+	switch {
+	case remainingSpace >= len("Upgraded to vX.Y.Z, run ")+15: // +15 for styled command
+		return fmt.Sprintf("Upgraded! Run %s to see what's new • ", changelogCmd)
+	case remainingSpace >= len("what's new: ")+15:
+		return fmt.Sprintf("What's new: %s • ", changelogCmd)
+	case remainingSpace >= 15:
+		return fmt.Sprintf("%s • ", changelogCmd)
+	}
+	// If even that doesn't fit, the notification is removed entirely
+	return ""
+}
+
+// statusReadyText is "Ready" with the transient notices before it and the
+// position after it. Status messages are ignored.
+func (m *Model) statusReadyText(position string) string {
 	statusText := "Ready"
 
 	// Show "Copied!" briefly after text selection copy
@@ -90,30 +103,36 @@ func (m *Model) renderStatusLine() string {
 	if position != "" {
 		statusText += fmt.Sprintf(" • %s", position)
 	}
+	return statusText
+}
 
-	// Advertise the side-pane hotkeys in the tree view. The hint yields to
-	// upgrade/changelog notices and to narrow terminals.
+// statusHints advertises the side-pane hotkeys in the tree view and the
+// rollback keys. The caller drops them for upgrade/changelog notices and in
+// narrow terminals.
+func (m *Model) statusHints() string {
 	hints := ""
-	if m.state.Navigation.View == model.ViewTree && m.state.Mode == model.ModeNormal && rightText == "" {
+	if m.state.Navigation.View == model.ViewTree && m.state.Mode == model.ModeNormal {
 		hints = "e: events"
 		if m.paneOpen() {
 			hints = "u/i: scroll events"
 		}
 	}
-	if m.state.Mode == model.ModeRollback && m.state.Rollback != nil && rightText == "" {
+	if m.state.Mode == model.ModeRollback && m.state.Rollback != nil {
 		hints = "enter: select • d: diff • u/i: scroll • esc: close"
 		if m.state.Rollback.Mode == "confirm" {
 			hints = "p: prune • w: watch • h/l: choose • enter: confirm • esc: back"
 		}
 	}
-	if hints != "" {
-		available := max(0, m.state.Terminal.Cols-2)
-		if lipgloss.Width(leftText)+lipgloss.Width(hints)+lipgloss.Width(statusText)+len(" • ")+2 <= available {
-			statusText = hints + " • " + statusText
-		}
-	}
+	return hints
+}
 
-	return m.renderStatusBarLine(leftText, rightText+statusText)
+// fitStatusHints puts hints before statusText when the whole line fits.
+func (m *Model) fitStatusHints(leftText, hints, statusText string) string {
+	available := max(0, m.state.Terminal.Cols-2)
+	if lipgloss.Width(leftText)+lipgloss.Width(hints)+lipgloss.Width(statusText)+len(" • ")+2 <= available {
+		return hints + " • " + statusText
+	}
+	return statusText
 }
 
 // statusLeftText is the left side of the status line: view and filter info.
@@ -121,32 +140,41 @@ func (m *Model) statusLeftText() string {
 	leftText := fmt.Sprintf("<%s>", m.state.Navigation.View)
 	// Show ApplicationSet scope in the breadcrumb when filtering apps by ApplicationSet
 	if m.state.Navigation.View == model.ViewApps && len(m.state.Selections.ScopeApplicationSets) > 0 {
-		// Get ApplicationSet names sorted for deterministic display
-		appsetNames := make([]string, 0, len(m.state.Selections.ScopeApplicationSets))
-		for name := range m.state.Selections.ScopeApplicationSets {
-			appsetNames = append(appsetNames, name)
-		}
-		sort.Strings(appsetNames)
-		appsetName := appsetNames[0] // Use first name alphabetically
-		if m.state.UI.ActiveFilter != "" {
-			leftText = fmt.Sprintf("<apps in %s:%s>", appsetName, m.state.UI.ActiveFilter)
-		} else {
-			leftText = fmt.Sprintf("<apps in %s>", appsetName)
-		}
+		leftText = m.appSetScopeText()
 	} else if m.state.UI.ActiveFilter != "" && m.state.Navigation.View == model.ViewApps {
 		leftText = fmt.Sprintf("<%s:%s>", m.state.Navigation.View, m.state.UI.ActiveFilter)
 	}
 	// Show tree filter info if active
 	if m.state.Navigation.View == model.ViewTree && m.treeView != nil && m.treeView.GetFilter() != "" {
-		matchCount := m.treeView.MatchCount()
-		currentMatch := m.treeView.CurrentMatchIndex()
-		if matchCount > 0 {
-			leftText = fmt.Sprintf("<%s> [%d/%d matches]", m.state.Navigation.View, currentMatch, matchCount)
-		} else {
-			leftText = fmt.Sprintf("<%s> [no matches]", m.state.Navigation.View)
-		}
+		leftText = m.treeFilterText()
 	}
 	return leftText
+}
+
+// appSetScopeText names the first ApplicationSet in scope, with the active
+// filter if there is one.
+func (m *Model) appSetScopeText() string {
+	// Get ApplicationSet names sorted for deterministic display
+	appsetNames := make([]string, 0, len(m.state.Selections.ScopeApplicationSets))
+	for name := range m.state.Selections.ScopeApplicationSets {
+		appsetNames = append(appsetNames, name)
+	}
+	sort.Strings(appsetNames)
+	appsetName := appsetNames[0] // Use first name alphabetically
+	if m.state.UI.ActiveFilter != "" {
+		return fmt.Sprintf("<apps in %s:%s>", appsetName, m.state.UI.ActiveFilter)
+	}
+	return fmt.Sprintf("<apps in %s>", appsetName)
+}
+
+// treeFilterText shows the tree filter's current match and match count.
+func (m *Model) treeFilterText() string {
+	matchCount := m.treeView.MatchCount()
+	currentMatch := m.treeView.CurrentMatchIndex()
+	if matchCount > 0 {
+		return fmt.Sprintf("<%s> [%d/%d matches]", m.state.Navigation.View, currentMatch, matchCount)
+	}
+	return fmt.Sprintf("<%s> [no matches]", m.state.Navigation.View)
 }
 
 // statusPosition is the cursor position shown on the right of the status line.

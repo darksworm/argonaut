@@ -1,0 +1,518 @@
+== unscoped
+in="" invalid=false width=80
+"\x1b[90m> \x1b[m\x1b[90m..\x1b[m                                                                            "
+in="" invalid=true width=80
+"\x1b[91m⚠ \x1b[m\x1b[90m..\x1b[m                                                                            "
+in="c" invalid=false width=80
+"\x1b[90m> \x1b[mc\x1b[90mhangelog\x1b[m                                                                     "
+in="c" invalid=true width=80
+"\x1b[91m⚠ \x1b[mc\x1b[90mhangelog\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                        "
+in="cl" invalid=false width=80
+"\x1b[90m> \x1b[mcl\x1b[90mear\x1b[m                                                                         "
+in="cl" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcl\x1b[90mear\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                            "
+in="cluster" invalid=false width=80
+"\x1b[90m> \x1b[mcluster                                                                       "
+in="cluster" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster\x1b[90m (unknown command, see :help)\x1b[m                                          "
+in="cluster " invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[90mprod\x1b[m                                                                  "
+in="cluster " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[90mprod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster  " invalid=false width=80
+"\x1b[90m> \x1b[mcluster  \x1b[90mprod\x1b[m                                                                 "
+in="cluster  " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster  \x1b[90mprod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="cluster p" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m                                                                  "
+in="cluster p" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster prod" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
+in="cluster prod" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mprod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster PROD" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[96mPROD\x1b[m                                                                  "
+in="cluster PROD" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mPROD\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster prod " invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
+in="cluster prod " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mprod\x1b[m \x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="cluster nope" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[91mnope\x1b[m                                                                  "
+in="cluster nope" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster nope " invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[91mnope\x1b[m                                                                  "
+in="cluster nope " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m \x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="cluster\tprod" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
+in="cluster\tprod" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mprod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="ns  team-a  extra  more" invalid=false width=80
+"\x1b[90m> \x1b[mns \x1b[96mteam-a\x1b[m extra more                                                          "
+in="ns  team-a  extra  more" invalid=true width=80
+"\x1b[91m⚠ \x1b[mns \x1b[96mteam-a\x1b[m extra more\x1b[90m (unknown command, see :help)\x1b[m                             "
+in="ns team-a x " invalid=false width=80
+"\x1b[90m> \x1b[mns \x1b[96mteam-a\x1b[m x                                                                   "
+in="ns team-a x " invalid=true width=80
+"\x1b[91m⚠ \x1b[mns \x1b[96mteam-a\x1b[m x \x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="sy" invalid=false width=80
+"\x1b[90m> \x1b[msy\x1b[90mnc\x1b[m                                                                          "
+in="sy" invalid=true width=80
+"\x1b[91m⚠ \x1b[msy\x1b[90mnc\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                             "
+in="sync" invalid=false width=80
+"\x1b[90m> \x1b[msync                                                                          "
+in="sync" invalid=true width=80
+"\x1b[91m⚠ \x1b[msync\x1b[90m (unknown command, see :help)\x1b[m                                             "
+in="sync " invalid=false width=80
+"\x1b[90m> \x1b[msync \x1b[90mDB\x1b[m                                                                       "
+in="sync " invalid=true width=80
+"\x1b[91m⚠ \x1b[msync \x1b[90mDB\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                          "
+in="sync web" invalid=false width=80
+"\x1b[90m> \x1b[msync \x1b[96mweb\x1b[m                                                                      "
+in="sync web" invalid=true width=80
+"\x1b[91m⚠ \x1b[msync \x1b[96mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                         "
+in="sync nope" invalid=false width=80
+"\x1b[90m> \x1b[msync \x1b[91mnope\x1b[m                                                                     "
+in="sync nope" invalid=true width=80
+"\x1b[91m⚠ \x1b[msync \x1b[91mnope\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                        "
+in="s web" invalid=false width=80
+"\x1b[90m> \x1b[ms \x1b[96mweb\x1b[m                                                                         "
+in="s web" invalid=true width=80
+"\x1b[91m⚠ \x1b[ms \x1b[96mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                            "
+in="syncpolicy argocd/web" invalid=false width=80
+"\x1b[90m> \x1b[msyncpolicy \x1b[91margocd/web\x1b[m                                                         "
+in="syncpolicy argocd/web" invalid=true width=80
+"\x1b[91m⚠ \x1b[msyncpolicy \x1b[91margocd/web\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                            "
+in="logs" invalid=false width=80
+"\x1b[90m> \x1b[mlogs                                                                          "
+in="logs" invalid=true width=80
+"\x1b[91m⚠ \x1b[mlogs\x1b[90m (unknown command, see :help)\x1b[m                                             "
+in="logs x" invalid=false width=80
+"\x1b[90m> \x1b[mlogs x                                                                        "
+in="logs x" invalid=true width=80
+"\x1b[91m⚠ \x1b[mlogs x\x1b[90m (unknown command, see :help)\x1b[m                                           "
+in="zzz" invalid=false width=80
+"\x1b[90m> \x1b[mzzz                                                                           "
+in="zzz" invalid=true width=80
+"\x1b[91m⚠ \x1b[mzzz\x1b[90m (unknown command, see :help)\x1b[m                                              "
+in="zzz x" invalid=false width=80
+"\x1b[90m> \x1b[mzzz x                                                                         "
+in="zzz x" invalid=true width=80
+"\x1b[91m⚠ \x1b[mzzz x\x1b[90m (unknown command, see :help)\x1b[m                                            "
+in="ev" invalid=false width=80
+"\x1b[90m> \x1b[mev\x1b[90ments on|off\x1b[m                                                                 "
+in="ev" invalid=true width=80
+"\x1b[91m⚠ \x1b[mev\x1b[90ments on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="eve" invalid=false width=80
+"\x1b[90m> \x1b[meve\x1b[90mnts on|off\x1b[m                                                                 "
+in="eve" invalid=true width=80
+"\x1b[91m⚠ \x1b[meve\x1b[90mnts on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="events" invalid=false width=80
+"\x1b[90m> \x1b[mevents\x1b[90m on|off\x1b[m                                                                 "
+in="events" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents\x1b[90m on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="events " invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[90mon|off\x1b[m                                                                 "
+in="events " invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[90mon|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="events  " invalid=false width=80
+"\x1b[90m> \x1b[mevents  \x1b[90mon|off\x1b[m                                                                "
+in="events  " invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents  \x1b[90mon|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                   "
+in="events o" invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[91mo\x1b[m\x1b[90mn\x1b[m                                                                     "
+in="events o" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[91mo\x1b[m\x1b[90mn\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                        "
+in="events off" invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[96moff\x1b[m\x1b[90m always\x1b[m                                                             "
+in="events off" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[96moff\x1b[m\x1b[90m always\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                "
+in="events off " invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[96moff\x1b[m \x1b[90malways\x1b[m                                                             "
+in="events off " invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[96moff\x1b[m \x1b[90malways\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                "
+in="events off al" invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[96moff\x1b[m al\x1b[90mways\x1b[m                                                             "
+in="events off al" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[96moff\x1b[m al\x1b[90mways\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                "
+in="events off always" invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[96moff\x1b[m always                                                             "
+in="events off always" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[96moff\x1b[m always\x1b[90m (unknown command, see :help)\x1b[m                                "
+in="EVENTS " invalid=false width=80
+"\x1b[90m> \x1b[mEVENTS \x1b[90mon|off\x1b[m                                                                 "
+in="EVENTS " invalid=true width=80
+"\x1b[91m⚠ \x1b[mEVENTS \x1b[90mon|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="Ev" invalid=false width=80
+"\x1b[90m> \x1b[mEv\x1b[90ments on|off\x1b[m                                                                 "
+in="Ev" invalid=true width=80
+"\x1b[91m⚠ \x1b[mEv\x1b[90ments on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="sort " invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[90mhealth\x1b[m                                                                   "
+in="sort " invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[90mhealth\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                      "
+in="sort name" invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m\x1b[90m asc\x1b[m                                                                 "
+in="sort name" invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m\x1b[90m asc\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="sort name " invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m \x1b[90masc\x1b[m                                                                 "
+in="sort name " invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m \x1b[90masc\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="sort  name " invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m                                                                     "
+in="sort  name " invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m \x1b[90m (unknown command, see :help)\x1b[m                                       "
+in="sort name asc" invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m asc                                                                 "
+in="sort name asc" invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m asc\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="sort name desc x" invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m desc x                                                              "
+in="sort name desc x" invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m desc x\x1b[90m (unknown command, see :help)\x1b[m                                 "
+in="theme " invalid=false width=80
+"\x1b[90m> \x1b[mtheme \x1b[90mcatppuccin-latte\x1b[m                                                        "
+in="theme " invalid=true width=80
+"\x1b[91m⚠ \x1b[mtheme \x1b[90mcatppuccin-latte\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                           "
+in="context " invalid=false width=80
+"\x1b[90m> \x1b[mcontext \x1b[90mProd-Ctx\x1b[m                                                              "
+in="context " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcontext \x1b[90mProd-Ctx\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                 "
+in="context d" invalid=false width=80
+"\x1b[90m> \x1b[mcontext \x1b[91md\x1b[m\x1b[90mev\x1b[m                                                                   "
+in="context d" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcontext \x1b[91md\x1b[m\x1b[90mev\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                      "
+in="context dev" invalid=false width=80
+"\x1b[90m> \x1b[mcontext \x1b[96mdev\x1b[m                                                                   "
+in="context dev" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcontext \x1b[96mdev\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                      "
+in="delta-hint " invalid=false width=80
+"\x1b[90m> \x1b[mdelta-hint \x1b[90mon\x1b[m                                                                 "
+in="delta-hint " invalid=true width=80
+"\x1b[91m⚠ \x1b[mdelta-hint \x1b[90mon\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="delta-hint o" invalid=false width=80
+"\x1b[90m> \x1b[mdelta-hint \x1b[91mo\x1b[m\x1b[90mn\x1b[m                                                                 "
+in="delta-hint o" invalid=true width=80
+"\x1b[91m⚠ \x1b[mdelta-hint \x1b[91mo\x1b[m\x1b[90mn\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="q" invalid=false width=80
+"\x1b[90m> \x1b[mq                                                                             "
+in="q" invalid=true width=80
+"\x1b[91m⚠ \x1b[mq\x1b[90m (unknown command, see :help)\x1b[m                                                "
+in="r" invalid=false width=80
+"\x1b[90m> \x1b[mr                                                                             "
+in="r" invalid=true width=80
+"\x1b[91m⚠ \x1b[mr\x1b[90m (unknown command, see :help)\x1b[m                                                "
+in=":cl" invalid=false width=80
+"\x1b[90m> \x1b[m:cl                                                                           "
+in=":cl" invalid=true width=80
+"\x1b[91m⚠ \x1b[m:cl\x1b[90m (unknown command, see :help)\x1b[m                                              "
+in=":" invalid=false width=80
+"\x1b[90m> \x1b[m:                                                                             "
+in=":" invalid=true width=80
+"\x1b[91m⚠ \x1b[m:\x1b[90m (unknown command, see :help)\x1b[m                                                "
+in=" " invalid=false width=80
+"\x1b[90m> \x1b[m \x1b[90m..\x1b[m                                                                           "
+in=" " invalid=true width=80
+"\x1b[91m⚠ \x1b[m \x1b[90m..\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                              "
+in=" ev" invalid=false width=80
+"\x1b[90m> \x1b[m ev\x1b[90mnts on|off\x1b[m                                                                 "
+in=" ev" invalid=true width=80
+"\x1b[91m⚠ \x1b[m ev\x1b[90mnts on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="cluster\u00a0prod" invalid=false width=80
+"\x1b[90m> \x1b[mcluster\u00a0prod                                                                  "
+in="cluster\u00a0prod" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster\u00a0prod\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="zz" invalid=true width=0
+"\x1b[91m⚠ \x1b[mzz"
+in="cluster nope" invalid=true width=0
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m"
+in="zz" invalid=true width=10
+"\x1b[91m⚠ \x1b[mzz      "
+in="cluster nope" invalid=true width=10
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m"
+in="zz" invalid=true width=24
+"\x1b[91m⚠ \x1b[mzz                    "
+in="cluster nope" invalid=true width=24
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m          "
+in="zz" invalid=true width=25
+"\x1b[91m⚠ \x1b[mzz\x1b[90m (unknown command, see :help)\x1b[m"
+in="cluster nope" invalid=true width=25
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m           "
+in="zz" invalid=true width=26
+"\x1b[91m⚠ \x1b[mzz\x1b[90m (unknown command, see :help)\x1b[m"
+in="cluster nope" invalid=true width=26
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m            "
+in="zz" invalid=true width=27
+"\x1b[91m⚠ \x1b[mzz\x1b[90m (unknown command, see :help)\x1b[m"
+in="cluster nope" invalid=true width=27
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m             "
+in="zz" invalid=true width=40
+"\x1b[91m⚠ \x1b[mzz\x1b[90m (unknown command, see :help)\x1b[m       "
+in="cluster nope" invalid=true width=40
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m\x1b[90m (unknown command, see :help)\x1b[m"
+in="cluster prod" invalid=false width=5
+"\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m"
+== scoped
+in="" invalid=false width=80
+"\x1b[90m> \x1b[m\x1b[90m..\x1b[m                                                                            "
+in="" invalid=true width=80
+"\x1b[91m⚠ \x1b[m\x1b[90m..\x1b[m                                                                            "
+in="c" invalid=false width=80
+"\x1b[90m> \x1b[mc\x1b[90mhangelog\x1b[m                                                                     "
+in="c" invalid=true width=80
+"\x1b[91m⚠ \x1b[mc\x1b[90mhangelog\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                        "
+in="cl" invalid=false width=80
+"\x1b[90m> \x1b[mcl\x1b[90mear\x1b[m                                                                         "
+in="cl" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcl\x1b[90mear\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                            "
+in="cluster" invalid=false width=80
+"\x1b[90m> \x1b[mcluster                                                                       "
+in="cluster" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster\x1b[90m (unknown command, see :help)\x1b[m                                          "
+in="cluster " invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[90mprod\x1b[m                                                                  "
+in="cluster " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[90mprod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster  " invalid=false width=80
+"\x1b[90m> \x1b[mcluster  \x1b[90mprod\x1b[m                                                                 "
+in="cluster  " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster  \x1b[90mprod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="cluster p" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m                                                                  "
+in="cluster p" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster prod" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
+in="cluster prod" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mprod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster PROD" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[96mPROD\x1b[m                                                                  "
+in="cluster PROD" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mPROD\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster prod " invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
+in="cluster prod " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mprod\x1b[m \x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="cluster nope" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[91mnope\x1b[m                                                                  "
+in="cluster nope" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="cluster nope " invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[91mnope\x1b[m                                                                  "
+in="cluster nope " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m \x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="cluster\tprod" invalid=false width=80
+"\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
+in="cluster\tprod" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mprod\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="ns  team-a  extra  more" invalid=false width=80
+"\x1b[90m> \x1b[mns \x1b[91mteam-a\x1b[m extra more                                                          "
+in="ns  team-a  extra  more" invalid=true width=80
+"\x1b[91m⚠ \x1b[mns \x1b[91mteam-a\x1b[m extra more\x1b[90m (unknown command, see :help)\x1b[m                             "
+in="ns team-a x " invalid=false width=80
+"\x1b[90m> \x1b[mns \x1b[91mteam-a\x1b[m x                                                                   "
+in="ns team-a x " invalid=true width=80
+"\x1b[91m⚠ \x1b[mns \x1b[91mteam-a\x1b[m x \x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="sy" invalid=false width=80
+"\x1b[90m> \x1b[msy\x1b[90mnc\x1b[m                                                                          "
+in="sy" invalid=true width=80
+"\x1b[91m⚠ \x1b[msy\x1b[90mnc\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                             "
+in="sync" invalid=false width=80
+"\x1b[90m> \x1b[msync                                                                          "
+in="sync" invalid=true width=80
+"\x1b[91m⚠ \x1b[msync\x1b[90m (unknown command, see :help)\x1b[m                                             "
+in="sync " invalid=false width=80
+"\x1b[90m> \x1b[msync \x1b[90mDB\x1b[m                                                                       "
+in="sync " invalid=true width=80
+"\x1b[91m⚠ \x1b[msync \x1b[90mDB\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                          "
+in="sync web" invalid=false width=80
+"\x1b[90m> \x1b[msync \x1b[91mweb\x1b[m                                                                      "
+in="sync web" invalid=true width=80
+"\x1b[91m⚠ \x1b[msync \x1b[91mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                         "
+in="sync nope" invalid=false width=80
+"\x1b[90m> \x1b[msync \x1b[91mnope\x1b[m                                                                     "
+in="sync nope" invalid=true width=80
+"\x1b[91m⚠ \x1b[msync \x1b[91mnope\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                        "
+in="s web" invalid=false width=80
+"\x1b[90m> \x1b[ms \x1b[91mweb\x1b[m                                                                         "
+in="s web" invalid=true width=80
+"\x1b[91m⚠ \x1b[ms \x1b[91mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                            "
+in="syncpolicy argocd/web" invalid=false width=80
+"\x1b[90m> \x1b[msyncpolicy \x1b[91margocd/web\x1b[m                                                         "
+in="syncpolicy argocd/web" invalid=true width=80
+"\x1b[91m⚠ \x1b[msyncpolicy \x1b[91margocd/web\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                            "
+in="logs" invalid=false width=80
+"\x1b[90m> \x1b[mlogs                                                                          "
+in="logs" invalid=true width=80
+"\x1b[91m⚠ \x1b[mlogs\x1b[90m (unknown command, see :help)\x1b[m                                             "
+in="logs x" invalid=false width=80
+"\x1b[90m> \x1b[mlogs x                                                                        "
+in="logs x" invalid=true width=80
+"\x1b[91m⚠ \x1b[mlogs x\x1b[90m (unknown command, see :help)\x1b[m                                           "
+in="zzz" invalid=false width=80
+"\x1b[90m> \x1b[mzzz                                                                           "
+in="zzz" invalid=true width=80
+"\x1b[91m⚠ \x1b[mzzz\x1b[90m (unknown command, see :help)\x1b[m                                              "
+in="zzz x" invalid=false width=80
+"\x1b[90m> \x1b[mzzz x                                                                         "
+in="zzz x" invalid=true width=80
+"\x1b[91m⚠ \x1b[mzzz x\x1b[90m (unknown command, see :help)\x1b[m                                            "
+in="ev" invalid=false width=80
+"\x1b[90m> \x1b[mev\x1b[90ments on|off\x1b[m                                                                 "
+in="ev" invalid=true width=80
+"\x1b[91m⚠ \x1b[mev\x1b[90ments on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="eve" invalid=false width=80
+"\x1b[90m> \x1b[meve\x1b[90mnts on|off\x1b[m                                                                 "
+in="eve" invalid=true width=80
+"\x1b[91m⚠ \x1b[meve\x1b[90mnts on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="events" invalid=false width=80
+"\x1b[90m> \x1b[mevents\x1b[90m on|off\x1b[m                                                                 "
+in="events" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents\x1b[90m on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="events " invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[90mon|off\x1b[m                                                                 "
+in="events " invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[90mon|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="events  " invalid=false width=80
+"\x1b[90m> \x1b[mevents  \x1b[90mon|off\x1b[m                                                                "
+in="events  " invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents  \x1b[90mon|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                   "
+in="events o" invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[91mo\x1b[m\x1b[90mn\x1b[m                                                                     "
+in="events o" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[91mo\x1b[m\x1b[90mn\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                        "
+in="events off" invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[96moff\x1b[m\x1b[90m always\x1b[m                                                             "
+in="events off" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[96moff\x1b[m\x1b[90m always\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                "
+in="events off " invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[96moff\x1b[m \x1b[90malways\x1b[m                                                             "
+in="events off " invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[96moff\x1b[m \x1b[90malways\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                "
+in="events off al" invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[96moff\x1b[m al\x1b[90mways\x1b[m                                                             "
+in="events off al" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[96moff\x1b[m al\x1b[90mways\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                "
+in="events off always" invalid=false width=80
+"\x1b[90m> \x1b[mevents \x1b[96moff\x1b[m always                                                             "
+in="events off always" invalid=true width=80
+"\x1b[91m⚠ \x1b[mevents \x1b[96moff\x1b[m always\x1b[90m (unknown command, see :help)\x1b[m                                "
+in="EVENTS " invalid=false width=80
+"\x1b[90m> \x1b[mEVENTS \x1b[90mon|off\x1b[m                                                                 "
+in="EVENTS " invalid=true width=80
+"\x1b[91m⚠ \x1b[mEVENTS \x1b[90mon|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="Ev" invalid=false width=80
+"\x1b[90m> \x1b[mEv\x1b[90ments on|off\x1b[m                                                                 "
+in="Ev" invalid=true width=80
+"\x1b[91m⚠ \x1b[mEv\x1b[90ments on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="sort " invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[90mhealth\x1b[m                                                                   "
+in="sort " invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[90mhealth\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                      "
+in="sort name" invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m\x1b[90m asc\x1b[m                                                                 "
+in="sort name" invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m\x1b[90m asc\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="sort name " invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m \x1b[90masc\x1b[m                                                                 "
+in="sort name " invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m \x1b[90masc\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="sort  name " invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m                                                                     "
+in="sort  name " invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m \x1b[90m (unknown command, see :help)\x1b[m                                       "
+in="sort name asc" invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m asc                                                                 "
+in="sort name asc" invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m asc\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="sort name desc x" invalid=false width=80
+"\x1b[90m> \x1b[msort \x1b[96mname\x1b[m desc x                                                              "
+in="sort name desc x" invalid=true width=80
+"\x1b[91m⚠ \x1b[msort \x1b[96mname\x1b[m desc x\x1b[90m (unknown command, see :help)\x1b[m                                 "
+in="theme " invalid=false width=80
+"\x1b[90m> \x1b[mtheme \x1b[90mcatppuccin-latte\x1b[m                                                        "
+in="theme " invalid=true width=80
+"\x1b[91m⚠ \x1b[mtheme \x1b[90mcatppuccin-latte\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                           "
+in="context " invalid=false width=80
+"\x1b[90m> \x1b[mcontext \x1b[90mProd-Ctx\x1b[m                                                              "
+in="context " invalid=true width=80
+"\x1b[91m⚠ \x1b[mcontext \x1b[90mProd-Ctx\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                 "
+in="context d" invalid=false width=80
+"\x1b[90m> \x1b[mcontext \x1b[91md\x1b[m\x1b[90mev\x1b[m                                                                   "
+in="context d" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcontext \x1b[91md\x1b[m\x1b[90mev\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                      "
+in="context dev" invalid=false width=80
+"\x1b[90m> \x1b[mcontext \x1b[96mdev\x1b[m                                                                   "
+in="context dev" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcontext \x1b[96mdev\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                      "
+in="delta-hint " invalid=false width=80
+"\x1b[90m> \x1b[mdelta-hint \x1b[90mon\x1b[m                                                                 "
+in="delta-hint " invalid=true width=80
+"\x1b[91m⚠ \x1b[mdelta-hint \x1b[90mon\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="delta-hint o" invalid=false width=80
+"\x1b[90m> \x1b[mdelta-hint \x1b[91mo\x1b[m\x1b[90mn\x1b[m                                                                 "
+in="delta-hint o" invalid=true width=80
+"\x1b[91m⚠ \x1b[mdelta-hint \x1b[91mo\x1b[m\x1b[90mn\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="q" invalid=false width=80
+"\x1b[90m> \x1b[mq                                                                             "
+in="q" invalid=true width=80
+"\x1b[91m⚠ \x1b[mq\x1b[90m (unknown command, see :help)\x1b[m                                                "
+in="r" invalid=false width=80
+"\x1b[90m> \x1b[mr                                                                             "
+in="r" invalid=true width=80
+"\x1b[91m⚠ \x1b[mr\x1b[90m (unknown command, see :help)\x1b[m                                                "
+in=":cl" invalid=false width=80
+"\x1b[90m> \x1b[m:cl                                                                           "
+in=":cl" invalid=true width=80
+"\x1b[91m⚠ \x1b[m:cl\x1b[90m (unknown command, see :help)\x1b[m                                              "
+in=":" invalid=false width=80
+"\x1b[90m> \x1b[m:                                                                             "
+in=":" invalid=true width=80
+"\x1b[91m⚠ \x1b[m:\x1b[90m (unknown command, see :help)\x1b[m                                                "
+in=" " invalid=false width=80
+"\x1b[90m> \x1b[m \x1b[90m..\x1b[m                                                                           "
+in=" " invalid=true width=80
+"\x1b[91m⚠ \x1b[m \x1b[90m..\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                              "
+in=" ev" invalid=false width=80
+"\x1b[90m> \x1b[m ev\x1b[90mnts on|off\x1b[m                                                                 "
+in=" ev" invalid=true width=80
+"\x1b[91m⚠ \x1b[m ev\x1b[90mnts on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+in="cluster\u00a0prod" invalid=false width=80
+"\x1b[90m> \x1b[mcluster\u00a0prod                                                                  "
+in="cluster\u00a0prod" invalid=true width=80
+"\x1b[91m⚠ \x1b[mcluster\u00a0prod\x1b[90m (unknown command, see :help)\x1b[m                                     "
+in="zz" invalid=true width=0
+"\x1b[91m⚠ \x1b[mzz"
+in="cluster nope" invalid=true width=0
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m"
+in="zz" invalid=true width=10
+"\x1b[91m⚠ \x1b[mzz      "
+in="cluster nope" invalid=true width=10
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m"
+in="zz" invalid=true width=24
+"\x1b[91m⚠ \x1b[mzz                    "
+in="cluster nope" invalid=true width=24
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m          "
+in="zz" invalid=true width=25
+"\x1b[91m⚠ \x1b[mzz\x1b[90m (unknown command, see :help)\x1b[m"
+in="cluster nope" invalid=true width=25
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m           "
+in="zz" invalid=true width=26
+"\x1b[91m⚠ \x1b[mzz\x1b[90m (unknown command, see :help)\x1b[m"
+in="cluster nope" invalid=true width=26
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m            "
+in="zz" invalid=true width=27
+"\x1b[91m⚠ \x1b[mzz\x1b[90m (unknown command, see :help)\x1b[m"
+in="cluster nope" invalid=true width=27
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m             "
+in="zz" invalid=true width=40
+"\x1b[91m⚠ \x1b[mzz\x1b[90m (unknown command, see :help)\x1b[m       "
+in="cluster nope" invalid=true width=40
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mnope\x1b[m\x1b[90m (unknown command, see :help)\x1b[m"
+in="cluster prod" invalid=false width=5
+"\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m"

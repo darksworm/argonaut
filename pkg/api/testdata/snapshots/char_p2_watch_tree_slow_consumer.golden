@@ -1,0 +1,27 @@
+tree nodes=1 [Pod/web/web-1] (nil=false)
+tree nodes=1 [Pod/web/web-2] (nil=false)
+tree nodes=1 [Pod/web/web-3] (nil=false)
+tree nodes=1 [Pod/web/web-4] (nil=false)
+tree nodes=1 [Pod/web/web-5] (nil=false)
+return: <nil>
+body reads: 2 closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-1\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-1\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=1
+  DEBU Tree update sent component=api app=guestbook event=1
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-2\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-2\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=2
+  DEBU Tree update sent component=api app=guestbook event=2
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-3\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-3\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=3
+  DEBU Tree update sent component=api app=guestbook event=3
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-4\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-4\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=4
+  DEBU Tree update sent component=api app=guestbook event=4
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Pod\",\"name\":\"web-5\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web-5\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=5
+  DEBU Tree update sent component=api app=guestbook event=5
+  DEBU WatchResourceTree: stream ended normally component=api app=guestbook
