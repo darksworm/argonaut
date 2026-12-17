@@ -1,0 +1,2 @@
+err: <nil>
+"<tools>/delta args: --side-by-side --line-numbers --navigate --paging=never\nCOLUMNS=inherited DELTA_PAGER=cat\n\x1b[1mΔ api: Live ⟶ Desired\x1b[0m\n--- live\n+++ desired\n-a\n+b\n"

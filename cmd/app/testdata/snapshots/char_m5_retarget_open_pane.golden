@@ -1,0 +1,168 @@
+== retargetOpenPane: no pane
+state: unchanged
+cmd: nil
+
+== retargetOpenPane: same target
+state: unchanged
+cmd: nil
+
+== retargetOpenPane: to a resource, details carried
+state:
+  ~ state.Events.Target.Resource.Kind: "" -> "Pod"
+  ~ state.Events.Target.Resource.Namespace: "" -> "web"
+  ~ state.Events.Target.Resource.Name: "" -> "web-1"
+  ~ state.Events.Target.Resource.UID: "" -> "pod-uid"
+  ~ state.Events.Loading: false -> true
+  ~ state.Events.ResourceStatus: nil -> &model.ResourceStatusSummary
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+  + state.Events.ResourceStatus.Health = "Healthy"
+  + state.Events.ResourceStatus.Sync = "Synced"
+cmd: == msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 5
+
+== retargetOpenPane: to a resource, details carried, refresh on
+state:
+  ~ state.Events.Target.Resource.Kind: "" -> "Pod"
+  ~ state.Events.Target.Resource.Namespace: "" -> "web"
+  ~ state.Events.Target.Resource.Name: "" -> "web-1"
+  ~ state.Events.Target.Resource.UID: "" -> "pod-uid"
+  ~ state.Events.Loading: false -> true
+  ~ state.Events.ResourceStatus: nil -> &model.ResourceStatusSummary
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+  + state.Events.ResourceStatus.Health = "Healthy"
+  + state.Events.ResourceStatus.Sync = "Synced"
+cmd: tea.BatchMsg of 3
+
+== retargetOpenPane: details still loading
+state:
+  ~ state.Events.Target.Resource.Kind: "" -> "Pod"
+  ~ state.Events.Target.Resource.Namespace: "" -> "web"
+  ~ state.Events.Target.Resource.Name: "" -> "web-1"
+  ~ state.Events.Target.Resource.UID: "" -> "pod-uid"
+  ~ state.Events.Loading: false -> true
+  ~ state.Events.ResourceStatus: nil -> &model.ResourceStatusSummary
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+  + state.Events.ResourceStatus.Health = "Healthy"
+  + state.Events.ResourceStatus.Sync = "Synced"
+cmd: == msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 5
+
+== retargetOpenPane: details failed
+state:
+  ~ state.Events.Target.Resource.Kind: "" -> "Pod"
+  ~ state.Events.Target.Resource.Namespace: "" -> "web"
+  ~ state.Events.Target.Resource.Name: "" -> "web-1"
+  ~ state.Events.Target.Resource.UID: "" -> "pod-uid"
+  ~ state.Events.Loading: false -> true
+  ~ state.Events.ResourceStatus: nil -> &model.ResourceStatusSummary
+  ~ state.Events.Details: &model.SyncStatusDetails -> nil
+  ~ state.Events.DetailsLoading: false -> true
+  ~ state.Events.DetailsError: "boom" -> ""
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+  + state.Events.ResourceStatus.Health = "Healthy"
+  + state.Events.ResourceStatus.Sync = "Synced"
+cmd: == msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 5
+
+== retargetOpenPane: same name, other namespace
+state:
+  ~ state.Events.Target.AppNamespace: "team-a" -> "team-b"
+  ~ state.Events.Loading: false -> true
+  ~ state.Events.Details: &model.SyncStatusDetails -> nil
+  ~ state.Events.DetailsLoading: false -> true
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+cmd: == msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 5
+
+== retargetOpenPane: other app
+state:
+  ~ state.Events.Target.AppName: "api" -> "web"
+  ~ state.Events.Loading: false -> true
+  ~ state.Events.Details: &model.SyncStatusDetails -> nil
+  ~ state.Events.DetailsLoading: false -> true
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+cmd: == msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 5
+
+== retargetOpenPane: to a missing resource, details carried
+state:
+  ~ state.Events.Target.Resource.Kind: "" -> "ConfigMap"
+  ~ state.Events.Target.Resource.Namespace: "" -> "web"
+  ~ state.Events.Target.Resource.Name: "" -> "web-cm"
+  ~ state.Events.Notice: "" -> "No events: resource does not exist in the cluster."
+  ~ state.Events.ResourceStatus: nil -> &model.ResourceStatusSummary
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+  + state.Events.ResourceStatus.Health = "Missing"
+  + state.Events.ResourceStatus.Sync = "OutOfSync"
+  + state.Events.ResourceStatus.HealthMessage = "not found"
+cmd: nil
+
+== retargetOpenPane: to a missing resource, details carried, refresh on
+state:
+  ~ state.Events.Target.Resource.Kind: "" -> "ConfigMap"
+  ~ state.Events.Target.Resource.Namespace: "" -> "web"
+  ~ state.Events.Target.Resource.Name: "" -> "web-cm"
+  ~ state.Events.Notice: "" -> "No events: resource does not exist in the cluster."
+  ~ state.Events.ResourceStatus: nil -> &model.ResourceStatusSummary
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+  + state.Events.ResourceStatus.Health = "Missing"
+  + state.Events.ResourceStatus.Sync = "OutOfSync"
+  + state.Events.ResourceStatus.HealthMessage = "not found"
+cmd: tea.BatchMsg of 2
+
+== retargetOpenPane: to a missing resource, details loading
+state:
+  ~ state.Events.Target.Resource.Kind: "" -> "ConfigMap"
+  ~ state.Events.Target.Resource.Namespace: "" -> "web"
+  ~ state.Events.Target.Resource.Name: "" -> "web-cm"
+  ~ state.Events.Notice: "" -> "No events: resource does not exist in the cluster."
+  ~ state.Events.ResourceStatus: nil -> &model.ResourceStatusSummary
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+  + state.Events.ResourceStatus.Health = "Missing"
+  + state.Events.ResourceStatus.Sync = "OutOfSync"
+  + state.Events.ResourceStatus.HealthMessage = "not found"
+cmd: == msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 5
+
+== retargetOpenPane: to a missing resource, details loading, refresh on
+state:
+  ~ state.Events.Target.Resource.Kind: "" -> "ConfigMap"
+  ~ state.Events.Target.Resource.Namespace: "" -> "web"
+  ~ state.Events.Target.Resource.Name: "" -> "web-cm"
+  ~ state.Events.Notice: "" -> "No events: resource does not exist in the cluster."
+  ~ state.Events.ResourceStatus: nil -> &model.ResourceStatusSummary
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+  + state.Events.ResourceStatus.Health = "Missing"
+  + state.Events.ResourceStatus.Sync = "OutOfSync"
+  + state.Events.ResourceStatus.HealthMessage = "not found"
+cmd: tea.BatchMsg of 3
+
+== retargetOpenPane: back to the root from a resource
+state:
+  ~ state.Events.Target.Resource.Kind: "Pod" -> ""
+  ~ state.Events.Target.Resource.Namespace: "web" -> ""
+  ~ state.Events.Target.Resource.Name: "web-1" -> ""
+  ~ state.Events.Target.Resource.UID: "pod-uid" -> ""
+  ~ state.Events.Loading: false -> true
+  ~ state.Events.LoadSeq: 4 -> 5
+  ~ paneLoadSeq: 4 -> 5
+cmd: == msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 5
+
