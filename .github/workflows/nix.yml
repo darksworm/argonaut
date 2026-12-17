@@ -1,0 +1,32 @@
+name: nix
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "**" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24 # v31.11.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Runs the Go unit tests in the Nix build sandbox (no network, no
+      # writable HOME, no git unless the flake provides it), the same build
+      # that `nix run github:darksworm/argonaut` does.
+      - name: Build the flake
+        run: nix build .#default -L
+
+      - name: Run the built binary
+        run: ./result/bin/argonaut --help

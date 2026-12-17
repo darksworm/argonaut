@@ -195,6 +195,9 @@ func TestContextSwitchPreservedFields(t *testing.T) {
 	if newM.switchEpoch != 4 {
 		t.Errorf("switchEpoch not incremented: %d", newM.switchEpoch)
 	}
+	if newM.state.Modals.ConfigLoadWarning != nil {
+		t.Errorf("a dismissed config warning came back: %q", *newM.state.Modals.ConfigLoadWarning)
+	}
 
 	// Verify old state is NOT carried over
 	if len(newM.state.Apps) != 0 {
@@ -273,5 +276,22 @@ func TestContextSwitch_KeepsTheDeltaTipSessionFlag(t *testing.T) {
 
 	if !result.(*Model).deltaHintOffered {
 		t.Error("deltaHintOffered not carried across the context switch")
+	}
+}
+
+// An unreadable-config warning still waiting for the first apps load
+// shows after a context switch made before that load.
+func TestContextSwitch_KeepsThePendingConfigWarning(t *testing.T) {
+	m := NewModel(nil)
+	warning := "could not read config"
+	m.state.Modals.ConfigLoadWarning = &warning
+
+	result, _ := m.handleContextSwitchResult(model.ContextSwitchResultMsg{
+		Server:      &model.Server{BaseURL: "https://new.example.com"},
+		ContextName: "new-context",
+	})
+
+	if got := result.(*Model).modeAfterAppsLoad(); got != model.ModeDefaultViewWarning {
+		t.Errorf("mode after apps load = %s, want %s", got, model.ModeDefaultViewWarning)
 	}
 }

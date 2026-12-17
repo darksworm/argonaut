@@ -1,0 +1,71 @@
+== binary in a folder (https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz)
+err: <nil>
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "new binary"
+  tmp/ -rwx------
+logs:
+INFO Downloading and extracting archive component=update url=https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz
+INFO Found binary in archive component=update path=<root>/tmp/argonaut-update-<rand>/argonaut-2.0.0/argonaut
+INFO Binary replacement completed successfully component=update
+
+== binary at the top, no exec bit (https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz?x=1)
+err: <nil>
+tree:
+  bin/ -rwx------
+  bin/argonaut -rw------- "plain binary"
+  tmp/ -rwx------
+logs:
+INFO Downloading and extracting archive component=update url="https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz?x=1"
+INFO Found binary in archive component=update path=<root>/tmp/argonaut-update-<rand>/argonaut
+INFO Binary replacement completed successfully component=update
+
+== zip archive (https://dl.example/v2.0.0/argonaut-2.0.0.zip)
+err: unsupported archive format: https://dl.example/v2.0.0/argonaut-2.0.0.zip
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "old binary"
+  tmp/ -rwx------
+logs:
+INFO Downloading and extracting archive component=update url=https://dl.example/v2.0.0/argonaut-2.0.0.zip
+
+== not gzip (https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz)
+err: failed to extract tar.gz: failed to create gzip reader: gzip: invalid header
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "old binary"
+  tmp/ -rwx------
+logs:
+INFO Downloading and extracting archive component=update url=https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz
+
+== no binary in archive (https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz)
+err: failed to find binary in archive: binary 'argonaut' not found in directory
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "old binary"
+  tmp/ -rwx------
+logs:
+INFO Downloading and extracting archive component=update url=https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz
+
+== current binary missing (https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz)
+err: insufficient permissions to upgrade: cannot access executable: stat <root>/bin/argonaut: no such file or directory
+
+To fix this:
+• Run with sudo: sudo argonaut :upgrade
+• Or move argonaut to a user-writable location
+• Or upgrade manually from: https://github.com/darksworm/argonaut/releases/latest
+tree:
+  tmp/ -rwx------
+logs:
+INFO Downloading and extracting archive component=update url=https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz
+INFO Found binary in archive component=update path=<root>/tmp/argonaut-update-<rand>/argonaut-2.0.0/argonaut
+
+== temp dir cannot be made (https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz)
+err: failed to create temp directory: stat <root>/missing: no such file or directory
+tree:
+  bin/ -rwx------
+  bin/argonaut -rwx------ "old binary"
+  tmp/ -rwx------
+logs:
+INFO Downloading and extracting archive component=update url=https://dl.example/v2.0.0/argonaut-2.0.0.tar.gz
+

@@ -1,0 +1,48 @@
+### info replaced after build
+ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+first.calls = ["v1.0.0 -> v2.0.0 via manual"]
+later.calls = []
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+### info cleared after build
+ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+first.calls = ["v1.0.0 -> v2.0.0 via manual"]
+later.calls = []
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+### info set after build
+ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "no update information available"
+first.calls = []
+later.calls = []
+logs: none
+### same info edited after build
+ran
+  msg model.UpgradeCompletedMsg
+    msg.Success = true
+first.calls = ["v1.0.0 -> v2.5.0 via docker"]
+later.calls = []
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.5.0 install_method=docker
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  INFO Binary upgraded successfully component=upgrade
+### service replaced after build
+ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "automatic upgrade failed: later failed\n\nPlease upgrade manually by downloading the latest release from:\nhttps://github.com/darksworm/argonaut/releases/latest\n\nRefer to the installation instructions in the README for your platform"
+first.calls = []
+later.calls = ["v1.0.0 -> v2.0.0 via manual"]
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=manual
+  INFO Performing manual binary upgrade component=upgrade
+  ERRO Binary upgrade failed component=upgrade err="later failed"

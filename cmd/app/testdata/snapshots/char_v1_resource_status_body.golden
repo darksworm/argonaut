@@ -1,0 +1,350 @@
+=== full status and result, width 46 (7 lines)
+Health        Healthy
+Sync          Synced
+Age           34d
+Message       all replicas are available and t
+              he rollout has finished
+Last sync     Pending
+  waiting for       
+                  
+the hook to finish
+=== health and sync only, width 46 (2 lines)
+Health        Missing
+Sync          Unknown
+=== crashloop health, no sync, width 46 (1 lines)
+Health        CrashLoop
+=== result only, width 46 (2 lines)
+Last sync     Pending
+  waiting for       
+                  
+the hook to finish
+=== no result for the target, width 46 (0 lines)
+
+=== nothing, width 46 (0 lines)
+
+=== full status and result, width 28 (9 lines)
+Health        Healthy
+Sync          Synced
+Age           34d
+Message       all replicas a
+              re available a
+              nd the rollout
+               has finished
+Last sync     Pending
+  waiting for       
+                  
+the hook to finish
+=== health and sync only, width 28 (2 lines)
+Health        Missing
+Sync          Unknown
+=== crashloop health, no sync, width 28 (1 lines)
+Health        CrashLoop
+=== result only, width 28 (2 lines)
+Last sync     Pending
+  waiting for       
+                  
+the hook to finish
+=== no result for the target, width 28 (0 lines)
+
+=== nothing, width 28 (0 lines)
+
+=== full status and result, width 14 (80 lines)
+Health        H
+              e
+              a
+              l
+              t
+              h
+              y
+Sync          S
+              y
+              n
+              c
+              e
+              d
+Age           3
+              4
+              d
+Message       a
+              l
+              l
+               
+              r
+              e
+              p
+              l
+              i
+              c
+              a
+              s
+               
+              a
+              r
+              e
+               
+              a
+              v
+              a
+              i
+              l
+              a
+              b
+              l
+              e
+               
+              a
+              n
+              d
+               
+              t
+              h
+              e
+               
+              r
+              o
+              l
+              l
+              o
+              u
+              t
+               
+              h
+              a
+              s
+               
+              f
+              i
+              n
+              i
+              s
+              h
+              e
+              d
+Last sync     P
+              e
+              n
+              d
+              i
+              n
+              g
+  waiting for 
+            
+the hook to 
+  finish
+=== health and sync only, width 14 (14 lines)
+Health        M
+              i
+              s
+              s
+              i
+              n
+              g
+Sync          U
+              n
+              k
+              n
+              o
+              w
+              n
+=== crashloop health, no sync, width 14 (9 lines)
+Health        C
+              r
+              a
+              s
+              h
+              L
+              o
+              o
+              p
+=== result only, width 14 (9 lines)
+Last sync     P
+              e
+              n
+              d
+              i
+              n
+              g
+  waiting for 
+            
+the hook to 
+  finish
+=== no result for the target, width 14 (0 lines)
+
+=== nothing, width 14 (0 lines)
+
+=== full status and result, width 1 (106 lines)
+Health        H
+              e
+              a
+              l
+              t
+              h
+              y
+Sync          S
+              y
+              n
+              c
+              e
+              d
+Age           3
+              4
+              d
+Message       a
+              l
+              l
+               
+              r
+              e
+              p
+              l
+              i
+              c
+              a
+              s
+               
+              a
+              r
+              e
+               
+              a
+              v
+              a
+              i
+              l
+              a
+              b
+              l
+              e
+               
+              a
+              n
+              d
+               
+              t
+              h
+              e
+               
+              r
+              o
+              l
+              l
+              o
+              u
+              t
+               
+              h
+              a
+              s
+               
+              f
+              i
+              n
+              i
+              s
+              h
+              e
+              d
+Last sync     P
+              e
+              n
+              d
+              i
+              n
+              g
+  w
+  a
+  i
+  t
+  i
+  n
+  g
+   
+  f
+  o
+  r
+ 
+t
+  h
+  e
+   
+  h
+  o
+  o
+  k
+   
+  t
+  o
+   
+  f
+  i
+  n
+  i
+  s
+  h
+=== health and sync only, width 1 (14 lines)
+Health        M
+              i
+              s
+              s
+              i
+              n
+              g
+Sync          U
+              n
+              k
+              n
+              o
+              w
+              n
+=== crashloop health, no sync, width 1 (9 lines)
+Health        C
+              r
+              a
+              s
+              h
+              L
+              o
+              o
+              p
+=== result only, width 1 (35 lines)
+Last sync     P
+              e
+              n
+              d
+              i
+              n
+              g
+  w
+  a
+  i
+  t
+  i
+  n
+  g
+   
+  f
+  o
+  r
+ 
+t
+  h
+  e
+   
+  h
+  o
+  o
+  k
+   
+  t
+  o
+   
+  f
+  i
+  n
+  i
+  s
+  h
+=== no result for the target, width 1 (0 lines)
+
+=== nothing, width 1 (0 lines)
+

@@ -29,12 +29,15 @@ type NavigatorContext struct {
 	// pane's debounced refetch when the selection changed)
 	AfterNavigate func(changed bool) tea.Cmd
 
-	// Whether this context supports navigation (false for Search, Command, Help modes)
+	// Whether this context supports navigation (false for Search, Command modes)
 	SupportsNavigation bool
 
-	// For direct offset modes (Diff view) that don't use a navigator
+	// For direct offset modes (Diff view, Help) that don't use a navigator
 	DirectOffset *int
 	PageSize     func() int
+	// MaxOffset optionally caps DirectOffset after each key (nil: the
+	// renderer clamps instead)
+	MaxOffset func() int
 }
 
 // isNavigationKey returns true if the key is a list navigation key.
@@ -82,62 +85,17 @@ func (m *Model) treeNavigatorContext() *NavigatorContext {
 // This is the single source of truth for "which navigator handles navigation in this state".
 func (m *Model) getNavigatorContext() *NavigatorContext {
 	switch m.state.Mode {
-
 	case model.ModeTheme:
-		m.ensureThemeOptionsLoaded()
-		if len(m.themeOptions) == 0 {
-			return &NavigatorContext{SupportsNavigation: false}
-		}
-		return &NavigatorContext{
-			Navigator:         m.themeNav,
-			GetItemCount:      func() int { return len(m.themeOptions) },
-			GetViewportHeight: m.themePageSize,
-			OnNavigate: func(changed bool) {
-				if changed {
-					m.syncThemeNavToState()
-					m.applyThemePreview(m.themeOptions[m.themeNav.Cursor()].Name)
-				}
-			},
-			SupportsNavigation: true,
-		}
+		return m.themeNavigatorContext()
 
 	case model.ModeRollback:
-		// The confirm modal pins its target — no list navigation beneath it
-		if m.state.Rollback == nil || m.state.Rollback.Loading || m.state.Rollback.Mode == "confirm" {
-			return &NavigatorContext{SupportsNavigation: false}
-		}
-		// The navigator outlives rollback sessions — start from where the
-		// state actually is, not where the last session left the cursor
-		m.rollbackNav.SetItemCount(len(m.state.Rollback.Rows))
-		m.rollbackNav.SetCursor(m.state.Rollback.SelectedIdx)
-		return &NavigatorContext{
-			Navigator:         m.rollbackNav,
-			GetItemCount:      func() int { return len(m.state.Rollback.Rows) },
-			GetViewportHeight: m.rollbackPageSize,
-			OnNavigate: func(changed bool) {
-				if changed {
-					m.state.Rollback.SelectedIdx = m.rollbackNav.Cursor()
-				}
-			},
-			AfterNavigate: func(changed bool) tea.Cmd {
-				if changed {
-					// The detail pane is a lens over the selection
-					return m.retargetRollbackPane()
-				}
-				return nil
-			},
-			SupportsNavigation: true,
-		}
+		return m.rollbackNavigatorContext()
+
+	case model.ModeHelp:
+		return m.helpNavigatorContext()
 
 	case model.ModeDiff:
-		if m.state.Diff == nil {
-			return &NavigatorContext{SupportsNavigation: false}
-		}
-		return &NavigatorContext{
-			SupportsNavigation: true,
-			DirectOffset:       &m.state.Diff.Offset,
-			PageSize:           m.diffPageSize,
-		}
+		return m.diffNavigatorContext()
 
 	case model.ModeNormal:
 		// Check for tree view first
@@ -145,22 +103,105 @@ func (m *Model) getNavigatorContext() *NavigatorContext {
 			return m.treeNavigatorContext()
 		}
 		// Default: list navigation (apps, clusters, namespaces, projects)
-		return &NavigatorContext{
-			Navigator:         m.listNav,
-			GetItemCount:      func() int { return len(m.getVisibleItemsForCurrentView()) },
-			GetViewportHeight: m.listViewportHeight,
-			OnNavigate: func(changed bool) {
-				if changed {
-					m.state.Navigation.SelectedIdx = m.listNav.Cursor()
-				}
-			},
-			SupportsNavigation: true,
-		}
+		return m.listNavigatorContext()
 
 	default:
-		// ModeSearch, ModeCommand, ModeHelp, ModeConfirmSync, etc.
+		// ModeSearch, ModeCommand, ModeConfirmSync, etc.
 		// These modes don't support list navigation
 		return &NavigatorContext{SupportsNavigation: false}
+	}
+}
+
+// themeNavigatorContext moves through the theme picker and previews the
+// theme under the cursor.
+func (m *Model) themeNavigatorContext() *NavigatorContext {
+	m.ensureThemeOptionsLoaded()
+	if len(m.themeOptions) == 0 {
+		return &NavigatorContext{SupportsNavigation: false}
+	}
+	return &NavigatorContext{
+		Navigator:         m.themeNav,
+		GetItemCount:      func() int { return len(m.themeOptions) },
+		GetViewportHeight: m.themePageSize,
+		OnNavigate: func(changed bool) {
+			if changed {
+				m.syncThemeNavToState()
+				m.applyThemePreview(m.themeOptions[m.themeNav.Cursor()].Name)
+			}
+		},
+		SupportsNavigation: true,
+	}
+}
+
+// rollbackNavigatorContext moves through the rollback history list.
+func (m *Model) rollbackNavigatorContext() *NavigatorContext {
+	// The confirm modal pins its target — no list navigation beneath it
+	if m.state.Rollback == nil || m.state.Rollback.Loading || m.state.Rollback.Mode == "confirm" {
+		return &NavigatorContext{SupportsNavigation: false}
+	}
+	// The navigator outlives rollback sessions — start from where the
+	// state actually is, not where the last session left the cursor
+	m.rollbackNav.SetItemCount(len(m.state.Rollback.Rows))
+	m.rollbackNav.SetCursor(m.state.Rollback.SelectedIdx)
+	return &NavigatorContext{
+		Navigator:         m.rollbackNav,
+		GetItemCount:      func() int { return len(m.state.Rollback.Rows) },
+		GetViewportHeight: m.rollbackPageSize,
+		OnNavigate: func(changed bool) {
+			if changed {
+				m.state.Rollback.SelectedIdx = m.rollbackNav.Cursor()
+			}
+		},
+		AfterNavigate: func(changed bool) tea.Cmd {
+			if changed {
+				// The detail pane is a lens over the selection
+				return m.retargetRollbackPane()
+			}
+			return nil
+		},
+		SupportsNavigation: true,
+	}
+}
+
+// helpNavigatorContext scrolls the help modal's body when it is taller
+// than the terminal. The offset is clamped first, so a terminal that grew
+// since the last key does not leave it past the end.
+func (m *Model) helpNavigatorContext() *NavigatorContext {
+	offset := &m.state.Modals.HelpScrollOffset
+	*offset = min(*offset, m.helpMaxScroll())
+	return &NavigatorContext{
+		SupportsNavigation: true,
+		DirectOffset:       offset,
+		PageSize:           m.helpPageSize,
+		MaxOffset:          m.helpMaxScroll,
+	}
+}
+
+// diffNavigatorContext scrolls the diff view by its offset.
+func (m *Model) diffNavigatorContext() *NavigatorContext {
+	if m.state.Diff == nil {
+		return &NavigatorContext{SupportsNavigation: false}
+	}
+	return &NavigatorContext{
+		SupportsNavigation: true,
+		DirectOffset:       &m.state.Diff.Offset,
+		PageSize:           m.diffPageSize,
+	}
+}
+
+// listNavigatorContext moves through the apps, clusters, namespaces or
+// projects list.
+func (m *Model) listNavigatorContext() *NavigatorContext {
+	return &NavigatorContext{
+		Navigator:         m.listNav,
+		GetItemCount:      func() int { return len(m.getVisibleItemsForCurrentView()) },
+		GetViewportHeight: m.listViewportHeight,
+		OnNavigate: func(changed bool) {
+			if changed {
+				m.state.Navigation.SelectedIdx = m.listNav.Cursor()
+			}
+		},
+		SupportsNavigation: true,
 	}
 }
 
@@ -180,31 +221,11 @@ func (m *Model) executeNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Mo
 	ctx.Navigator.SetItemCount(ctx.GetItemCount())
 	ctx.Navigator.SetViewportHeight(ctx.GetViewportHeight())
 
-	var changed bool
-
-	switch msg.String() {
-	case "up", "k":
-		changed = ctx.Navigator.MoveUp()
-	case "down", "j":
-		changed = ctx.Navigator.MoveDown()
-	case "pgup":
-		changed = ctx.Navigator.PageUp()
-	case "pgdown":
-		changed = ctx.Navigator.PageDown()
-	case "g":
-		// Handle double-g timing for go-to-top
-		now := time.Now().UnixMilli()
-		if m.state.Navigation.LastGPressed > 0 && now-m.state.Navigation.LastGPressed < 500 {
-			changed = ctx.Navigator.GoToTop()
-			m.state.Navigation.LastGPressed = 0
-		} else {
-			m.state.Navigation.LastGPressed = now
-			// Don't invoke OnNavigate for first 'g' press
-			return m, nil
-		}
-	case "G":
-		changed = ctx.Navigator.GoToBottom()
+	if msg.String() == "g" && !m.doubleGPressed() {
+		// Don't invoke OnNavigate for first 'g' press
+		return m, nil
 	}
+	changed := moveListNavigator(ctx.Navigator, msg.String())
 
 	// Invoke post-navigation callback for side effects
 	if ctx.OnNavigate != nil {
@@ -217,7 +238,39 @@ func (m *Model) executeNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Mo
 	return m, nil
 }
 
-// executeDirectOffsetNavigation handles navigation for views using direct offset (Diff mode).
+// doubleGPressed reports whether this g completes a gg (go to top). A
+// first g only records when it was pressed.
+func (m *Model) doubleGPressed() bool {
+	now := time.Now().UnixMilli()
+	if m.state.Navigation.LastGPressed > 0 && now-m.state.Navigation.LastGPressed < 500 {
+		m.state.Navigation.LastGPressed = 0
+		return true
+	}
+	m.state.Navigation.LastGPressed = now
+	return false
+}
+
+// moveListNavigator moves the navigator for a navigation key and reports
+// whether the cursor moved. A g here is the second of a gg.
+func moveListNavigator(nav *listnav.ListNavigator, key string) bool {
+	switch key {
+	case "up", "k":
+		return nav.MoveUp()
+	case "down", "j":
+		return nav.MoveDown()
+	case "pgup":
+		return nav.PageUp()
+	case "pgdown":
+		return nav.PageDown()
+	case "g":
+		return nav.GoToTop()
+	case "G":
+		return nav.GoToBottom()
+	}
+	return false
+}
+
+// executeDirectOffsetNavigation handles navigation for views using direct offset (Diff, Help).
 func (m *Model) executeDirectOffsetNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "up", "k":
@@ -239,6 +292,9 @@ func (m *Model) executeDirectOffsetNavigation(ctx *NavigatorContext, msg tea.Key
 	case "G":
 		// Set to large value; clamped on render
 		*ctx.DirectOffset = 1 << 30
+	}
+	if ctx.MaxOffset != nil {
+		*ctx.DirectOffset = min(*ctx.DirectOffset, ctx.MaxOffset())
 	}
 	return m, nil
 }

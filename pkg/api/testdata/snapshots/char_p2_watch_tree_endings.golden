@@ -1,0 +1,76 @@
+== cut_mid_chunk
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"]
+tree nodes=1 [Deployment/web/web] (nil=false)
+return: <nil>
+body reads: 2 closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=1
+  DEBU Tree update sent component=api app=guestbook event=1
+  DEBU WatchResourceTree: stream ended normally component=api app=guestbook
+== plain_eof
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"]
+tree nodes=1 [Deployment/web/web] (nil=false)
+return: <nil>
+body reads: 2 closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=1
+  DEBU Tree update sent component=api app=guestbook event=1
+  DEBU WatchResourceTree: stream ended normally component=api app=guestbook
+== read_error
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"]
+tree nodes=1 [Deployment/web/web] (nil=false)
+return: "error reading SSE event: p2 boom" (canceled=false)
+body reads: 2 closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=1
+  DEBU Tree update sent component=api app=guestbook event=1
+== too_large
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"]
+tree nodes=1 [Deployment/web/web] (nil=false)
+return: "resource tree SSE event exceeds maximum size: SSE event exceeds maximum size: accumulated 32 MB exceeds max 32 MB" (canceled=false)
+body reads: 74 closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=1
+  DEBU Tree update sent component=api app=guestbook event=1
+  ERRO WatchResourceTree: SSE event too large component=api app=guestbook maxEventSize=127 bufferResizes=1 error="SSE event exceeds maximum size: accumulated 32 MB exceeds max 32 MB"
+== cancel_between_events
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"]
+tree nodes=1 [Deployment/web/web] (nil=false)
+return: "context canceled" (canceled=true)
+body reads: 2 closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=1
+  DEBU Tree update sent component=api app=guestbook event=1
+  DEBU Skipping non-data SSE line component=api line=": ping"
+  DEBU Context cancelled, stopping tree watch component=api app=guestbook
+== cancel_during_send
+requests: ["GET /api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"]
+return: "context canceled" (canceled=true)
+body reads: 1 closed: true
+logs:
+  DEBU Starting resource tree watch component=api app=guestbook path="/api/v1/stream/applications/guestbook/resource-tree?appNamespace=argocd"
+  DEBU Resource tree stream established component=api app=guestbook
+  DEBU WatchResourceTree: configured AccumulatingSSEReader component=api app=guestbook initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  DEBU Received tree stream event component=api app=guestbook data="{\"result\":{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"u-web\"}]}}"
+  DEBU Sending tree update component=api app=guestbook event=1
+  DEBU Context done while sending, stopping component=api app=guestbook

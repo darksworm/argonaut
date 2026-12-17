@@ -1,0 +1,109 @@
+== from "prod" to "prod", missing.yaml
+state: unchanged
+ran
+  msg model.StatusChangeMsg
+    msg.Status = "Already on context: prod"
+== from "" to "", missing.yaml
+state: unchanged
+ran
+  msg model.StatusChangeMsg
+    msg.Status = "Already on context: "
+== from "prod" to "dev", missing.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*fmt.wrapError) "failed to read ArgoCD config from TMP/missing.yaml: open TMP/missing.yaml: no such file or directory"
+== from "prod" to "dev", broken.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*fmt.wrapError) "failed to parse ArgoCD config: yaml: line 1: did not find expected node content"
+== from "prod" to "pf", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*errors.errorString) "context \"pf\" uses port-forward mode, which is not supported for live switching"
+== from "prod" to "core", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*errors.errorString) "context \"core\" uses core mode, which is not supported for live switching"
+== from "prod" to "ghost", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*errors.errorString) "context \"ghost\" not found in ArgoCD config"
+== from "prod" to "notoken", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*errors.errorString) "no auth token found for user ghost in context \"notoken\""
+== from "prod" to "nouser", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*errors.errorString) "no user specified for context \"nouser\""
+== from "prod" to "noserver", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*errors.errorString) "no server specified for context \"noserver\""
+== from "prod" to "noservercfg", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Error = error(*errors.errorString) "server configuration not found for unknown.example"
+== from "prod" to "dev", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Server = &model.Server
+    msg.Server.BaseURL = "http://dev.example"
+    msg.Server.Token = "dev-token"
+    msg.Server.GrpcWebRootPath = "/argo"
+    msg.ContextName = "dev"
+    msg.ContextNames.len = 8
+    msg.ContextNames[0] = "core"
+    msg.ContextNames[1] = "dev"
+    msg.ContextNames[2] = "noserver"
+    msg.ContextNames[3] = "noservercfg"
+    msg.ContextNames[4] = "notoken"
+    msg.ContextNames[5] = "nouser"
+    msg.ContextNames[6] = "pf"
+    msg.ContextNames[7] = "prod"
+== from "dev" to "prod", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Server = &model.Server
+    msg.Server.BaseURL = "https://prod.example:443"
+    msg.Server.Token = "prod-token"
+    msg.Server.Insecure = true
+    msg.ContextName = "prod"
+    msg.ContextNames.len = 8
+    msg.ContextNames[0] = "core"
+    msg.ContextNames[1] = "dev"
+    msg.ContextNames[2] = "noserver"
+    msg.ContextNames[3] = "noservercfg"
+    msg.ContextNames[4] = "notoken"
+    msg.ContextNames[5] = "nouser"
+    msg.ContextNames[6] = "pf"
+    msg.ContextNames[7] = "prod"
+== from "" to "prod", config.yaml
+state: unchanged
+ran
+  msg model.ContextSwitchResultMsg
+    msg.Server = &model.Server
+    msg.Server.BaseURL = "https://prod.example:443"
+    msg.Server.Token = "prod-token"
+    msg.Server.Insecure = true
+    msg.ContextName = "prod"
+    msg.ContextNames.len = 8
+    msg.ContextNames[0] = "core"
+    msg.ContextNames[1] = "dev"
+    msg.ContextNames[2] = "noserver"
+    msg.ContextNames[3] = "noservercfg"
+    msg.ContextNames[4] = "notoken"
+    msg.ContextNames[5] = "nouser"
+    msg.ContextNames[6] = "pf"
+    msg.ContextNames[7] = "prod"

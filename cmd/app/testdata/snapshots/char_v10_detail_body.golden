@@ -1,0 +1,1965 @@
+=== width 0, row 0: 319 lines ===
+DEPLOYMENT
+Deployed       1
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               8
+                
+               1
+               0
+               :
+               0
+               2
+Time to deploy 2
+               m
+               0
+               s
+Initiated by   y
+               o
+               u
+Active for     1
+               h
+               5
+               8
+               m
+                
+               —
+                
+               s
+               t
+               i
+               l
+               l
+                
+               a
+               c
+               t
+               i
+               v
+               e
+
+COMMIT         a1b2c3d4e5f60718
+Author         A
+               l
+               i
+               c
+               e
+                
+               E
+               x
+               a
+               m
+               p
+               l
+               e
+Date           2
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               8
+                
+               0
+               9
+               :
+               4
+               0
+
+f
+e
+a
+t
+:
+ 
+a
+d
+d
+ 
+t
+h
+e
+ 
+d
+e
+p
+l
+o
+y
+m
+e
+n
+t
+ 
+h
+i
+s
+t
+o
+r
+y
+ 
+p
+a
+n
+e
+ 
+w
+i
+t
+h
+ 
+a
+ 
+m
+u
+c
+h
+ 
+l
+o
+n
+g
+e
+r
+ 
+s
+u
+b
+j
+e
+c
+t
+ 
+l
+i
+n
+e
+ 
+t
+h
+a
+n
+ 
+f
+i
+t
+s
+
+T
+h
+e
+ 
+b
+o
+d
+y
+ 
+e
+x
+p
+l
+a
+i
+n
+s
+ 
+w
+h
+y
+.
+S
+e
+c
+o
+n
+d
+ 
+b
+o
+d
+y
+ 
+l
+i
+n
+e
+.
+
+SOURCE
+Repo           h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               e
+               x
+               a
+               m
+               p
+               l
+               e
+               -
+               a
+               p
+               p
+               s
+               -
+               w
+               i
+               t
+               h
+               -
+               a
+               -
+               r
+               e
+               a
+               l
+               l
+               y
+               -
+               l
+               o
+               n
+               g
+               -
+               r
+               e
+               p
+               o
+               s
+               i
+               t
+               o
+               r
+               y
+               -
+               n
+               a
+               m
+               e
+Path           a
+               p
+               p
+               s
+               /
+               d
+               e
+               m
+               o
+               /
+               o
+               v
+               e
+               r
+               l
+               a
+               y
+               s
+               /
+               p
+               r
+               o
+               d
+               u
+               c
+               t
+               i
+               o
+               n
+Target rev     m
+               a
+               i
+               n
+=== width 0, row 1: 125 lines ===
+DEPLOYMENT
+Deployed       2
+               1
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               7
+                
+               1
+               4
+               :
+               0
+               2
+Initiated by   b
+               o
+               b
+               .
+               s
+               m
+               i
+               t
+               h
+Active for     2
+               0
+               h
+               0
+               m
+
+COMMIT         1122334455aa
+Author         B
+               o
+               b
+                
+               S
+               m
+               i
+               t
+               h
+
+c
+h
+o
+r
+e
+:
+ 
+b
+u
+m
+p
+ 
+e
+v
+e
+r
+y
+ 
+d
+e
+p
+e
+n
+d
+e
+n
+c
+y
+ 
+i
+n
+ 
+t
+h
+e
+ 
+m
+o
+n
+o
+r
+e
+p
+o
+ 
+t
+o
+ 
+i
+t
+s
+ 
+l
+a
+t
+e
+s
+t
+ 
+m
+i
+n
+o
+r
+ 
+v
+e
+r
+s
+i
+o
+n
+=== width 0, row 2: 55 lines ===
+DEPLOYMENT
+Deployed       2
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               6
+                
+               0
+               9
+               :
+               0
+               2
+Initiated by   a
+               u
+               t
+               o
+               m
+               a
+               t
+               e
+               d
+                
+               s
+               y
+               n
+               c
+                
+               p
+               o
+               l
+               i
+               c
+               y
+Active for     2
+               9
+               h
+               0
+               m
+
+COMMIT         deadbeef0011
+Loading commit metadata…
+=== width 0, row 3: 101 lines ===
+DEPLOYMENT
+
+COMMIT         5566778899bb
+Metadata       r
+               p
+               c
+                
+               e
+               r
+               r
+               o
+               r
+               :
+                
+               c
+               o
+               d
+               e
+                
+               =
+                
+               N
+               o
+               t
+               F
+               o
+               u
+               n
+               d
+                
+               d
+               e
+               s
+               c
+                
+               =
+                
+               c
+               o
+               m
+               m
+               i
+               t
+                
+               5
+               5
+               6
+               6
+               7
+               7
+               8
+                
+               n
+               o
+               t
+                
+               f
+               o
+               u
+               n
+               d
+                
+               i
+               n
+                
+               h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               e
+               x
+               a
+               m
+               p
+               l
+               e
+               -
+               a
+               p
+               p
+               s
+=== width 0, row 4: 137 lines ===
+DEPLOYMENT
+Deployed       3
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               4
+                
+               1
+               6
+               :
+               3
+               0
+Initiated by   y
+               o
+               u
+
+COMMIT         abcdef123456
+Author         A
+               l
+               i
+               c
+               e
+                
+               E
+               x
+               a
+               m
+               p
+               l
+               e
+Date           3
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               4
+                
+               1
+               6
+               :
+               0
+               0
+
+f
+i
+x
+:
+ 
+r
+e
+t
+r
+y
+ 
+t
+h
+e
+ 
+w
+a
+t
+c
+h
+ 
+s
+t
+r
+e
+a
+m
+
+SOURCE
+Repo           h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               a
+               p
+               p
+               s
+Path           d
+               e
+               m
+               o
+Target rev     v
+               1
+               .
+               2
+               .
+               3
+=== width 15, row 0: 211 lines ===
+DEPLOYMENT
+Deployed       1
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               8
+                
+               1
+               0
+               :
+               0
+               2
+Time to deploy 2
+               m
+               0
+               s
+Initiated by   y
+               o
+               u
+Active for     1
+               h
+               5
+               8
+               m
+                
+               —
+                
+               s
+               t
+               i
+               l
+               l
+                
+               a
+               c
+               t
+               i
+               v
+               e
+
+COMMIT         a1b2c3d4e5f60718
+Author         A
+               l
+               i
+               c
+               e
+                
+               E
+               x
+               a
+               m
+               p
+               l
+               e
+Date           2
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               8
+                
+               0
+               9
+               :
+               4
+               0
+
+feat: add the d
+eployment histo
+ry pane with a 
+much longer sub
+ject line than 
+fits
+
+The body explai
+ns why.
+Second body lin
+e.
+
+SOURCE
+Repo           h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               e
+               x
+               a
+               m
+               p
+               l
+               e
+               -
+               a
+               p
+               p
+               s
+               -
+               w
+               i
+               t
+               h
+               -
+               a
+               -
+               r
+               e
+               a
+               l
+               l
+               y
+               -
+               l
+               o
+               n
+               g
+               -
+               r
+               e
+               p
+               o
+               s
+               i
+               t
+               o
+               r
+               y
+               -
+               n
+               a
+               m
+               e
+Path           a
+               p
+               p
+               s
+               /
+               d
+               e
+               m
+               o
+               /
+               o
+               v
+               e
+               r
+               l
+               a
+               y
+               s
+               /
+               p
+               r
+               o
+               d
+               u
+               c
+               t
+               i
+               o
+               n
+Target rev     m
+               a
+               i
+               n
+=== width 15, row 1: 58 lines ===
+DEPLOYMENT
+Deployed       2
+               1
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               7
+                
+               1
+               4
+               :
+               0
+               2
+Initiated by   b
+               o
+               b
+               .
+               s
+               m
+               i
+               t
+               h
+Active for     2
+               0
+               h
+               0
+               m
+
+COMMIT         1122334455aa
+Author         B
+               o
+               b
+                
+               S
+               m
+               i
+               t
+               h
+
+chore: bump eve
+ry dependency i
+n the monorepo 
+to its latest m
+inor version
+=== width 15, row 2: 55 lines ===
+DEPLOYMENT
+Deployed       2
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               6
+                
+               0
+               9
+               :
+               0
+               2
+Initiated by   a
+               u
+               t
+               o
+               m
+               a
+               t
+               e
+               d
+                
+               s
+               y
+               n
+               c
+                
+               p
+               o
+               l
+               i
+               c
+               y
+Active for     2
+               9
+               h
+               0
+               m
+
+COMMIT         deadbeef0011
+Loading commit metadata…
+=== width 15, row 3: 101 lines ===
+DEPLOYMENT
+
+COMMIT         5566778899bb
+Metadata       r
+               p
+               c
+                
+               e
+               r
+               r
+               o
+               r
+               :
+                
+               c
+               o
+               d
+               e
+                
+               =
+                
+               N
+               o
+               t
+               F
+               o
+               u
+               n
+               d
+                
+               d
+               e
+               s
+               c
+                
+               =
+                
+               c
+               o
+               m
+               m
+               i
+               t
+                
+               5
+               5
+               6
+               6
+               7
+               7
+               8
+                
+               n
+               o
+               t
+                
+               f
+               o
+               u
+               n
+               d
+                
+               i
+               n
+                
+               h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               e
+               x
+               a
+               m
+               p
+               l
+               e
+               -
+               a
+               p
+               p
+               s
+=== width 15, row 4: 112 lines ===
+DEPLOYMENT
+Deployed       3
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               4
+                
+               1
+               6
+               :
+               3
+               0
+Initiated by   y
+               o
+               u
+
+COMMIT         abcdef123456
+Author         A
+               l
+               i
+               c
+               e
+                
+               E
+               x
+               a
+               m
+               p
+               l
+               e
+Date           3
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               4
+                
+               1
+               6
+               :
+               0
+               0
+
+fix: retry the 
+watch stream
+
+SOURCE
+Repo           h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               a
+               p
+               p
+               s
+Path           d
+               e
+               m
+               o
+Target rev     v
+               1
+               .
+               2
+               .
+               3
+=== width 16, row 0: 210 lines ===
+DEPLOYMENT
+Deployed       1
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               8
+                
+               1
+               0
+               :
+               0
+               2
+Time to deploy 2
+               m
+               0
+               s
+Initiated by   y
+               o
+               u
+Active for     1
+               h
+               5
+               8
+               m
+                
+               —
+                
+               s
+               t
+               i
+               l
+               l
+                
+               a
+               c
+               t
+               i
+               v
+               e
+
+COMMIT         a1b2c3d4e5f60718
+Author         A
+               l
+               i
+               c
+               e
+                
+               E
+               x
+               a
+               m
+               p
+               l
+               e
+Date           2
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               8
+                
+               0
+               9
+               :
+               4
+               0
+
+feat: add the de
+ployment history
+ pane with a muc
+h longer subject
+ line than fits
+
+The body explain
+s why.
+Second body line
+.
+
+SOURCE
+Repo           h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               e
+               x
+               a
+               m
+               p
+               l
+               e
+               -
+               a
+               p
+               p
+               s
+               -
+               w
+               i
+               t
+               h
+               -
+               a
+               -
+               r
+               e
+               a
+               l
+               l
+               y
+               -
+               l
+               o
+               n
+               g
+               -
+               r
+               e
+               p
+               o
+               s
+               i
+               t
+               o
+               r
+               y
+               -
+               n
+               a
+               m
+               e
+Path           a
+               p
+               p
+               s
+               /
+               d
+               e
+               m
+               o
+               /
+               o
+               v
+               e
+               r
+               l
+               a
+               y
+               s
+               /
+               p
+               r
+               o
+               d
+               u
+               c
+               t
+               i
+               o
+               n
+Target rev     m
+               a
+               i
+               n
+=== width 16, row 1: 58 lines ===
+DEPLOYMENT
+Deployed       2
+               1
+               h
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               7
+                
+               1
+               4
+               :
+               0
+               2
+Initiated by   b
+               o
+               b
+               .
+               s
+               m
+               i
+               t
+               h
+Active for     2
+               0
+               h
+               0
+               m
+
+COMMIT         1122334455aa
+Author         B
+               o
+               b
+                
+               S
+               m
+               i
+               t
+               h
+
+chore: bump ever
+y dependency in 
+the monorepo to 
+its latest minor
+ version
+=== width 16, row 2: 55 lines ===
+DEPLOYMENT
+Deployed       2
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               6
+                
+               0
+               9
+               :
+               0
+               2
+Initiated by   a
+               u
+               t
+               o
+               m
+               a
+               t
+               e
+               d
+                
+               s
+               y
+               n
+               c
+                
+               p
+               o
+               l
+               i
+               c
+               y
+Active for     2
+               9
+               h
+               0
+               m
+
+COMMIT         deadbeef0011
+Loading commit metadata…
+=== width 16, row 3: 101 lines ===
+DEPLOYMENT
+
+COMMIT         5566778899bb
+Metadata       r
+               p
+               c
+                
+               e
+               r
+               r
+               o
+               r
+               :
+                
+               c
+               o
+               d
+               e
+                
+               =
+                
+               N
+               o
+               t
+               F
+               o
+               u
+               n
+               d
+                
+               d
+               e
+               s
+               c
+                
+               =
+                
+               c
+               o
+               m
+               m
+               i
+               t
+                
+               5
+               5
+               6
+               6
+               7
+               7
+               8
+                
+               n
+               o
+               t
+                
+               f
+               o
+               u
+               n
+               d
+                
+               i
+               n
+                
+               h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               e
+               x
+               a
+               m
+               p
+               l
+               e
+               -
+               a
+               p
+               p
+               s
+=== width 16, row 4: 112 lines ===
+DEPLOYMENT
+Deployed       3
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               4
+                
+               1
+               6
+               :
+               3
+               0
+Initiated by   y
+               o
+               u
+
+COMMIT         abcdef123456
+Author         A
+               l
+               i
+               c
+               e
+                
+               E
+               x
+               a
+               m
+               p
+               l
+               e
+Date           3
+               d
+                
+               a
+               g
+               o
+                
+               ·
+                
+               2
+               0
+               2
+               6
+               -
+               0
+               8
+               -
+               0
+               4
+                
+               1
+               6
+               :
+               0
+               0
+
+fix: retry the w
+atch stream
+
+SOURCE
+Repo           h
+               t
+               t
+               p
+               s
+               :
+               /
+               /
+               g
+               i
+               t
+               h
+               u
+               b
+               .
+               c
+               o
+               m
+               /
+               c
+               o
+               r
+               p
+               /
+               a
+               p
+               p
+               s
+Path           d
+               e
+               m
+               o
+Target rev     v
+               1
+               .
+               2
+               .
+               3
+=== width 30, row 0: 29 lines ===
+DEPLOYMENT
+Deployed       1h ago · 2026-0
+               8-08 10:02
+Time to deploy 2m0s
+Initiated by   you
+Active for     1h58m — still a
+               ctive
+
+COMMIT         a1b2c3d4e5f60718
+Author         Alice Example
+Date           2h ago · 2026-0
+               8-08 09:40
+
+feat: add the deployment histo
+ry pane with a much longer sub
+ject line than fits
+
+The body explains why.
+Second body line.
+
+SOURCE
+Repo           https://github.
+               com/corp/exampl
+               e-apps-with-a-r
+               eally-long-repo
+               sitory-name
+Path           apps/demo/overl
+               ays/production
+Target rev     main
+=== width 30, row 1: 12 lines ===
+DEPLOYMENT
+Deployed       21h ago · 2026-
+               08-07 14:02
+Initiated by   bob.smith
+Active for     20h0m
+
+COMMIT         1122334455aa
+Author         Bob Smith
+
+chore: bump every dependency i
+n the monorepo to its latest m
+inor version
+=== width 30, row 2: 9 lines ===
+DEPLOYMENT
+Deployed       2d ago · 2026-0
+               8-06 09:02
+Initiated by   automated sync 
+               policy
+Active for     29h0m
+
+COMMIT         deadbeef0011
+Loading commit metadata…
+=== width 30, row 3: 10 lines ===
+DEPLOYMENT
+
+COMMIT         5566778899bb
+Metadata       rpc error: code
+                = NotFound des
+               c = commit 5566
+               778 not found i
+               n https://githu
+               b.com/corp/exam
+               ple-apps
+=== width 30, row 4: 17 lines ===
+DEPLOYMENT
+Deployed       3d ago · 2026-0
+               8-04 16:30
+Initiated by   you
+
+COMMIT         abcdef123456
+Author         Alice Example
+Date           3d ago · 2026-0
+               8-04 16:00
+
+fix: retry the watch stream
+
+SOURCE
+Repo           https://github.
+               com/corp/apps
+Path           demo
+Target rev     v1.2.3
+=== width 120, row 0: 19 lines ===
+DEPLOYMENT
+Deployed       1h ago · 2026-08-08 10:02
+Time to deploy 2m0s
+Initiated by   you
+Active for     1h58m — still active
+
+COMMIT         a1b2c3d4e5f60718
+Author         Alice Example
+Date           2h ago · 2026-08-08 09:40
+
+feat: add the deployment history pane with a much longer subject line than fits
+
+The body explains why.
+Second body line.
+
+SOURCE
+Repo           https://github.com/corp/example-apps-with-a-really-long-repository-name
+Path           apps/demo/overlays/production
+Target rev     main
+=== width 120, row 1: 9 lines ===
+DEPLOYMENT
+Deployed       21h ago · 2026-08-07 14:02
+Initiated by   bob.smith
+Active for     20h0m
+
+COMMIT         1122334455aa
+Author         Bob Smith
+
+chore: bump every dependency in the monorepo to its latest minor version
+=== width 120, row 2: 7 lines ===
+DEPLOYMENT
+Deployed       2d ago · 2026-08-06 09:02
+Initiated by   automated sync policy
+Active for     29h0m
+
+COMMIT         deadbeef0011
+Loading commit metadata…
+=== width 120, row 3: 4 lines ===
+DEPLOYMENT
+
+COMMIT         5566778899bb
+Metadata       rpc error: code = NotFound desc = commit 5566778 not found in https://github.com/corp/example-apps
+=== width 120, row 4: 14 lines ===
+DEPLOYMENT
+Deployed       3d ago · 2026-08-04 16:30
+Initiated by   you
+
+COMMIT         abcdef123456
+Author         Alice Example
+Date           3d ago · 2026-08-04 16:00
+
+fix: retry the watch stream
+
+SOURCE
+Repo           https://github.com/corp/apps
+Path           demo
+Target rev     v1.2.3

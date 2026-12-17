@@ -1,0 +1,157 @@
+=== no_server @ 80x24
+|                                                                 Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ ArgoCD Core Installation Detected                                          │ |
+| │                                                                            │ |
+| │ Core mode doesn't include the API server required by argonaut. As a        │ |
+| │ workaround, you can run the dashboard locally:                             │ |
+| │                                                                            │ |
+| │ # 1. Get admin password                                                    │ |
+| │ ADMIN_PASS="$(kubectl -n argocd get secret argocd-initial-admin-secret \   │ |
+| │   -o jsonpath="{.data.password}" | base64 -d)"                             │ |
+| │                                                                            │ |
+| │ # 2. Start dashboard & login                                               │ |
+| │ argocd admin dashboard --namespace argocd --port 8080 &                    │ |
+| │ argocd login localhost:8080 --insecure --username admin --password         │ |
+| │ $ADMIN_PASS                                                                │ |
+| │                                                                            │ |
+| │ # 3. Run argonaut                                                          │ |
+| │ argonaut                                                                   │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+| Press q or Esc to exit                                                         |
+raw: "                                                                \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[93m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[93m│\x1b[m \x1b[1;93mArgoCD Core Installation Detected\x1b[m                                          \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                            \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[97mCore mode doesn't include the API server required by argonaut. As a\x1b[m        \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[97mworkaround, you can run the dashboard locally:\x1b[m                             \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                            \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 1. Get admin password\x1b[m                                                    \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92mADMIN_PASS=\"$(kubectl -n argocd get secret argocd-initial-admin-secret \\\x1b[m   \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92m  -o jsonpath=\"{.data.password}\" | base64 -d)\"\x1b[m                             \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                            \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 2. Start dashboard & login\x1b[m                                               \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margocd admin dashboard --namespace argocd --port 8080 &\x1b[m                    \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margocd login localhost:8080 --insecure --username admin --password\x1b[m         \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92m$ADMIN_PASS\x1b[m                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                            \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 3. Run argonaut\x1b[m                                                          \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margonaut\x1b[m                                                                   \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                            \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                            \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                            \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                            \x1b[93m│\x1b[m \n \x1b[93m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m \n \x1b[90mPress q or Esc to exit\x1b[m                                                         "
+=== no_server @ 100x30
+|                                                                                     Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ ArgoCD Core Installation Detected                                                              │ |
+| │                                                                                                │ |
+| │ Core mode doesn't include the API server required by argonaut. As a workaround, you can run    │ |
+| │ the dashboard locally:                                                                         │ |
+| │                                                                                                │ |
+| │ # 1. Get admin password                                                                        │ |
+| │ ADMIN_PASS="$(kubectl -n argocd get secret argocd-initial-admin-secret \                       │ |
+| │   -o jsonpath="{.data.password}" | base64 -d)"                                                 │ |
+| │                                                                                                │ |
+| │ # 2. Start dashboard & login                                                                   │ |
+| │ argocd admin dashboard --namespace argocd --port 8080 &                                        │ |
+| │ argocd login localhost:8080 --insecure --username admin --password $ADMIN_PASS                 │ |
+| │                                                                                                │ |
+| │ # 3. Run argonaut                                                                              │ |
+| │ argonaut                                                                                       │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+| Press q or Esc to exit                                                                             |
+raw: "                                                                                    \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[93m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[93m│\x1b[m \x1b[1;93mArgoCD Core Installation Detected\x1b[m                                                              \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[97mCore mode doesn't include the API server required by argonaut. As a workaround, you can run\x1b[m    \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[97mthe dashboard locally:\x1b[m                                                                         \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 1. Get admin password\x1b[m                                                                        \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92mADMIN_PASS=\"$(kubectl -n argocd get secret argocd-initial-admin-secret \\\x1b[m                       \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92m  -o jsonpath=\"{.data.password}\" | base64 -d)\"\x1b[m                                                 \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 2. Start dashboard & login\x1b[m                                                                   \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margocd admin dashboard --namespace argocd --port 8080 &\x1b[m                                        \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margocd login localhost:8080 --insecure --username admin --password $ADMIN_PASS\x1b[m                 \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 3. Run argonaut\x1b[m                                                                              \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margonaut\x1b[m                                                                                       \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                                                                                \x1b[93m│\x1b[m \n \x1b[93m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n \x1b[90mPress q or Esc to exit\x1b[m                                                                             "
+=== no_server @ 40x24
+|                             Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │ ArgoCD Core Installation Detected  │ |
+| │                                    │ |
+| │ Core mode doesn't include the API  │ |
+| │ server required by argonaut. As a  │ |
+| │ workaround, you can run the        │ |
+| │ dashboard locally:                 │ |
+| │                                    │ |
+| │ # 1. Get admin password            │ |
+| │ ADMIN_PASS="$(kubectl -n argocd    │ |
+| │ get secret argocd-initial-admin-   │ |
+| │ secret \                           │ |
+| │   -o jsonpath="{.data.password}" | │ |
+| │ base64 -d)"                        │ |
+| │                                    │ |
+| │ # 2. Start dashboard & login       │ |
+| │ argocd admin dashboard --namespace │ |
+| │ argocd --port 8080 &               │ |
+| │ argocd login localhost:8080 --     │ |
+| │ insecure --username admin --       │ |
+| │ password $ADMIN_PASS               │ |
+| │                                    │ |
+| │ # 3. Run argonaut                  │ |
+| │ argonaut                           │ |
+| ╰────────────────────────────────────╯ |
+| Press q or Esc to exit                 |
+raw: "                            \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[93m╭────────────────────────────────────╮\x1b[m \n \x1b[93m│\x1b[m \x1b[1;93mArgoCD Core Installation Detected\x1b[m  \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                    \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[97mCore mode doesn't include the API\x1b[m  \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[97mserver required by argonaut. As a\x1b[m  \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[97mworkaround, you can run the\x1b[m        \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[97mdashboard locally:\x1b[m                 \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                    \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 1. Get admin password\x1b[m            \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92mADMIN_PASS=\"$(kubectl -n argocd\x1b[m    \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92mget secret argocd-initial-admin-\x1b[m   \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92msecret \\\x1b[m                           \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92m  -o jsonpath=\"{.data.password}\" |\x1b[m \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92mbase64 -d)\"\x1b[m                        \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                    \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 2. Start dashboard & login\x1b[m       \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margocd admin dashboard --namespace\x1b[m \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margocd --port 8080 &\x1b[m               \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margocd login localhost:8080 --\x1b[m     \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92minsecure --username admin --\x1b[m       \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92mpassword $ADMIN_PASS\x1b[m               \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m                                    \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[90m# 3. Run argonaut\x1b[m                  \x1b[93m│\x1b[m \n \x1b[93m│\x1b[m \x1b[92margonaut\x1b[m                           \x1b[93m│\x1b[m \n \x1b[93m╰────────────────────────────────────╯\x1b[m \n \x1b[90mPress q or Esc to exit\x1b[m                 "
+=== no_server @ 16x24
+|     Argonaut           |
+| ╭────────────╮         |
+| │ ArgoCD     │         |
+| │ Core       │         |
+| │ Installati │         |
+| │ on         │         |
+| │ Detected   │         |
+| │            │         |
+| │ Core mode  │         |
+| │ doesn't    │         |
+| │ include    │         |
+| │ the API    │         |
+| │ server     │         |
+| │ required   │         |
+| │ by         │         |
+| │ argonaut.  │         |
+| │ As a       │         |
+| │ workaround │         |
+| │ , you can  │         |
+| │ run the    │         |
+| │ dashboard  │         |
+| │ locally:   │         |
+| │            │         |
+| │ # 1. Get   │         |
+| │ admin      │         |
+| │ password   │         |
+| │ ADMIN_PASS │         |
+| │ ="$(kubect │         |
+| │ l -n       │         |
+| │ argocd get │         |
+| │ secret     │         |
+| │ argocd-    │         |
+| │ initial-   │         |
+| │ admin-     │         |
+| │ secret \   │         |
+| │   -o       │         |
+| │ jsonpath=" │         |
+| │ {.data.pas │         |
+| │ sword}" |  │         |
+| │ base64 -   │         |
+| │ d)"        │         |
+| │            │         |
+| │ # 2. Start │         |
+| │ dashboard  │         |
+| │ & login    │         |
+| │ argocd     │         |
+| │ admin      │         |
+| │ dashboard  │         |
+| │ --namespac │         |
+| │ e argocd - │         |
+| │ -port 8080 │         |
+| │ &          │         |
+| │ argocd     │         |
+| │ login      │         |
+| │ localhost: │         |
+| │ 8080 --    │         |
+| │ insecure - │         |
+| │ -username  │         |
+| │ admin --   │         |
+| │ password   │         |
+| │ $ADMIN_PAS │         |
+| │ S          │         |
+| │            │         |
+| │ # 3. Run   │         |
+| │ argonaut   │         |
+| │ argonaut   │         |
+| ╰────────────╯         |
+| Press q or Esc to exit |
+raw: "    \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m          \n \x1b[93m╭────────────╮\x1b[m         \n \x1b[93m│\x1b[m \x1b[1;93mArgoCD\x1b[m     \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[1;93mCore\x1b[m       \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[1;93mInstallati\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[1;93mon\x1b[m         \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[1;93mDetected\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m            \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mCore mode\x1b[m  \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mdoesn't\x1b[m    \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97minclude\x1b[m    \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mthe API\x1b[m    \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mserver\x1b[m     \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mrequired\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mby\x1b[m         \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97margonaut.\x1b[m  \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mAs a\x1b[m       \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mworkaround\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97m, you can\x1b[m  \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mrun the\x1b[m    \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mdashboard\x1b[m  \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[97mlocally:\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m            \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[90m# 1. Get\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[90madmin\x1b[m      \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[90mpassword\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92mADMIN_PASS\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m=\"$(kubect\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92ml -n\x1b[m       \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92margocd get\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92msecret\x1b[m     \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92margocd-\x1b[m    \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92minitial-\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92madmin-\x1b[m     \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92msecret \\\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m  -o\x1b[m       \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92mjsonpath=\"\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m{.data.pas\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92msword}\" |\x1b[m  \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92mbase64 -\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92md)\"\x1b[m        \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m            \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[90m# 2. Start\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[90mdashboard\x1b[m  \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[90m& login\x1b[m    \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92margocd\x1b[m     \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92madmin\x1b[m      \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92mdashboard \x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m--namespac\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92me argocd -\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m-port 8080\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m&\x1b[m          \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92margocd\x1b[m     \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92mlogin\x1b[m      \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92mlocalhost:\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m8080 --\x1b[m    \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92minsecure -\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m-username\x1b[m  \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92madmin --\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92mpassword\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92m$ADMIN_PAS\x1b[m \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92mS\x1b[m          \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m            \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[90m# 3. Run\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[90margonaut\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m│\x1b[m \x1b[92margonaut\x1b[m   \x1b[93m│\x1b[m         \n \x1b[93m╰────────────╯\x1b[m         \n \x1b[90mPress q or Esc to exit\x1b[m "

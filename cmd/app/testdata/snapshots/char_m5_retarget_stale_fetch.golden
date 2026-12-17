@@ -1,0 +1,8 @@
+== msg model.PaneFetchDueMsg
+  msg.LoadSeq = 1
+state: unchanged
+cmd: nil
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil

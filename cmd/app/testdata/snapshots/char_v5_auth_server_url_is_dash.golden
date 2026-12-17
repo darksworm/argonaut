@@ -1,0 +1,117 @@
+=== server_url_is_dash @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                            │ |
+| │  AUTHENTICATION REQUIRED                                                   │ |
+| │                                                                            │ |
+| │ Please login to ArgoCD before running argonaut.                            │ |
+| │                                                                            │ |
+| │ - 1. Run: argocd login <your-argocd-server>                                │ |
+| │ - 2. Follow prompts to authenticate                                        │ |
+| │ - 3. Re-run argonaut                                                       │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+| Press l to view logs, q to quit.                                               |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mPlease login to ArgoCD before running argonaut.\x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 1. Run: argocd login <your-argocd-server>\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 2. Follow prompts to authenticate\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 3. Re-run argonaut\x1b[m                                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m                                               "
+=== server_url_is_dash @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                                                │ |
+| │  AUTHENTICATION REQUIRED                                                                       │ |
+| │                                                                                                │ |
+| │ Please login to ArgoCD before running argonaut.                                                │ |
+| │                                                                                                │ |
+| │ - 1. Run: argocd login <your-argocd-server>                                                    │ |
+| │ - 2. Follow prompts to authenticate                                                            │ |
+| │ - 3. Re-run argonaut                                                                           │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+| Press l to view logs, q to quit.                                                                   |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mPlease login to ArgoCD before running argonaut.\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 1. Run: argocd login <your-argocd-server>\x1b[m                                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 2. Follow prompts to authenticate\x1b[m                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 3. Re-run argonaut\x1b[m                                                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m                                                                   "
+=== server_url_is_dash @ 40x24
+| Context: prod               Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │                                    │ |
+| │  AUTHENTICATION REQUIRED           │ |
+| │                                    │ |
+| │ Please login to ArgoCD before      │ |
+| │ running argonaut.                  │ |
+| │                                    │ |
+| │ - 1. Run: argocd login <your-      │ |
+| │ argocd-server>                     │ |
+| │ - 2. Follow prompts to             │ |
+| │ authenticate                       │ |
+| │ - 3. Re-run argonaut               │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+| Press l to view logs, q to quit.       |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mPlease login to ArgoCD before\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mrunning argonaut.\x1b[m                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 1. Run: argocd login <your-\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90margocd-server>\x1b[m                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 2. Follow prompts to\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mauthenticate\x1b[m                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90m- 3. Re-run argonaut\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m       "
+=== server_url_is_dash @ 16x24
+| Context: prod    Argonaut        |
+| ╭─────────────╮                  |
+| │             │                  |
+| │  AUTHENTICA │                  |
+| │ TION        │                  |
+| │ REQUIRED    │                  |
+| │             │                  |
+| │ Please      │                  |
+| │ login to    │                  |
+| │ ArgoCD      │                  |
+| │ before      │                  |
+| │ running     │                  |
+| │ argonaut.   │                  |
+| │             │                  |
+| │ - 1. Run:   │                  |
+| │ argocd      │                  |
+| │ login       │                  |
+| │ <your-      │                  |
+| │ argocd-     │                  |
+| │ server>     │                  |
+| │ - 2.        │                  |
+| │ Follow      │                  |
+| │ prompts to  │                  |
+| │ authentica  │                  |
+| │ te          │                  |
+| │ - 3. Re-    │                  |
+| │ run         │                  |
+| │ argonaut    │                  |
+| │             │                  |
+| ╰─────────────╯                  |
+| Press l to view logs, q to quit. |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m       \n \x1b[91m╭─────────────╮\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICA\x1b[m \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101mTION\x1b[m        \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101mREQUIRED \x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mPlease\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mlogin to\x1b[m    \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mArgoCD\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mbefore\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mrunning\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91margonaut.\x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90m- 1. Run:\x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90margocd\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mlogin\x1b[m       \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90m<your-\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90margocd-\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mserver>\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90m- 2.\x1b[m        \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mFollow\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mprompts to\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mauthentica\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mte\x1b[m          \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90m- 3. Re-\x1b[m    \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mrun\x1b[m         \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90margonaut\x1b[m    \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m╰─────────────╯\x1b[m                  \n \x1b[90mPress l to view logs, q to quit.\x1b[m "

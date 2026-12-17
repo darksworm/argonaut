@@ -1,0 +1,324 @@
+=== no rollback state ===
+╭─ Deploym… ─╮
+│ Loading d… │
+╰────────────╯
+╭─ Deploym… ─╮
+│            │
+│ Nothing t… │
+│            │
+╰────────────╯
+DetailOffset=<nil state>
+=== loading ===
+╭─ Deploym… ─╮
+│ Loading d… │
+│            │
+│            │
+│            │
+│            │
+│            │
+│            │
+│            │
+│            │
+│            │
+╰────────────╯
+╭─ Deploym… ─╮
+│            │
+│ Nothing t… │
+│            │
+╰────────────╯
+DetailOffset=0
+=== load error ===
+╭─ Deploym… ─╮
+│ failed to  │
+│ load histo │
+│ ry: Get "h │
+│ ttps://arg │
+│ o.example. │
+│ com/api/v1 │
+│ /applicati │
+│ ons/demo-a │
+│ pp": dial  │
+│ tcp 10.0.0 │
+╰────────────╯
+╭─ Deploym… ─╮
+│            │
+│ Nothing t… │
+│            │
+╰────────────╯
+DetailOffset=0
+=== empty history ===
+╭─ Deploym… ─╮
+│ No deploy… │
+╰────────────╯
+╭─ Deploym… ─╮
+│            │
+│ Nothing t… │
+│            │
+╰────────────╯
+DetailOffset=0
+=== current row selected (the viewer deployed it) ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 1h ago ─╮
+│            │
+│ DEPLOYMENT │
+│ Deployed … │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== other user, no commit date ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 21h ago ─╮
+│            │
+│ DEPLOYMENT │
+│ Deployed … │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== automated, metadata loading ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 2d ago ─╮
+│            │
+│ DEPLOYMENT │
+│ Deployed … │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== no initiator, no timestamp, metadata error ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ #38 556… ─╮
+│            │
+│ DEPLOYMENT │
+│            │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== viewer row below the current one ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 3d ago ─╮
+│            │
+│ DEPLOYMENT │
+│ Deployed … │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== last row selected: window scrolled ===
+╭─ …  ▲ more above ─╮
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+│ #31  31ca… │
+│ #30  30ca… │
+╰────────────╯
+╭─ …  deployed 5d ago ─╮
+│            │
+│ DEPLOYMENT │
+│ Deployed … │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== middle row selected ===
+╭─ …  ▲ more above ─╮
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+│ #31  31ca… │
+│ #30  30ca… │
+╰────────────╯
+╭─ …  deployed 4d ago ─╮
+│            │
+│ DEPLOYMENT │
+│ Deployed … │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== newer row has no timestamp ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 2d ago ─╮
+│            │
+│ DEPLOYMENT │
+│ Deployed … │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== started time without deployed time ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ #41 a1b… ─╮
+│            │
+│ DEPLOYMENT │
+│ Initiated… │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== notice ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 1h ago ─╮
+│            │
+│ Revision a │
+│ 1b2c3d is  │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== detail offset negative ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 1h ago ─╮
+│            │
+│ DEPLOYMENT │
+│ Deployed … │
+╰ ▼ more below ─╯
+DetailOffset=0
+=== detail offset 1 ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 1h ago ─ ▲ more above ─╮
+│            │
+│ Deployed … │
+│          … │
+╰ ▼ more below ─╯
+DetailOffset=1
+=== detail offset in the middle ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 1h ago ─ ▲ more above ─╮
+│            │
+│          … │
+│          … │
+╰ ▼ more below ─╯
+DetailOffset=2
+=== detail offset past the end ===
+╭─ Deploym… ─╮
+│ #41  a1b2… │
+│ #40  1122… │
+│ #39  dead… │
+│ #38  5566… │
+│ #37  abcd… │
+│ #36  36ca… │
+│ #35  35ca… │
+│ #34  34ca… │
+│ #33  33ca… │
+│ #32  32ca… │
+╰ ▼ more below ─╯
+╭─ …  deployed 1h ago ─ ▲ more above ─╮
+│            │
+│          … │
+│          … │
+╰────────────╯
+DetailOffset=212

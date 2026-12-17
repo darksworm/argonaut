@@ -1,0 +1,20 @@
+ ╭────────────────────────────────────────────────────────────────────────────╮ 
+ │              :refresh [app] • :refresh! [app] (hard) • :terminate          │ 
+ │              :sort health|sync asc|desc                                    │ 
+ │              :resources [app] • :up • :all                                 │ 
+ │                                                                            │ 
+ │ TREE VIEW    / filter • n/N next/prev match •  d  diff • K open in k9s     │ 
+ │               Space  select •  s  sync •  a  actions (Rollouts)            │ 
+ │                 Ctrl+D  delete                                             │ 
+ │               e  toggle events •  t  terminate                             │ 
+ │                 u / i  or  ⇧↓ / ⇧↑  scroll events                          │ 
+ │               Ctrl+S  sync policy                                          │ 
+ │              :refresh|:refresh! • :up                                      │ 
+ │                                                                            │ 
+ │ COMMANDS     :events on|off [always]                                       │ 
+ │                :q (to exit, google how to exit vim)                        │ 
+ │              diffs: plain • install delta for coloured diffs               │ 
+ │                :delta-hint on|off                                          │ 
+ │ Press ?, q or Esc to close • j/k scroll • lines 16-31 of 31                │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ <apps>                                                             Ready • 0/0 

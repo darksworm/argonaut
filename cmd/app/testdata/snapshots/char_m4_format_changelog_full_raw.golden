@@ -1,0 +1,27 @@
+[1;96mChangelog[m
+#NoSpace header
+
+[1;93m2.8.0 (2025-11-29)[m
+
+[1;93mplain link and **bold** in a version[m
+  [1;92mFeatures[m
+#### Deep header
+    [96m•[m add [1;97mbold[m and [97;48;5;238mcode[m and [4;95;4ml[m[4;95;4mi[m[4;95;4mn[m[4;95;4mk[m
+    [96m•[m dash item with [4;95;4mt[m[4;95;4mw[m[4;95;4mo[m [4;95;4ml[m[4;95;4mi[m[4;95;4mn[m[4;95;4mk[m[4;95;4ms[m
+    [96m•[m indented bullet
+*not a bullet
+-also not
+    [96m•[m [1;97mbold with [97;48;5;238mcode[m inside[m
+    [96m•[m [97;48;5;238mcode with [1;97mbold[m inside[m
+    [96m•[m [4;95;4ml[m[4;95;4mi[m[4;95;4mn[m[4;95;4mk[m[95;4m [m[4;95;4mw[m[4;95;4mi[m[4;95;4mt[m[4;95;4mh[m[95;4m [m[4;95;4m[97;48;5;238m[m[4;95;4mc[m[4;95;4mo[m[4;95;4md[m[4;95;4me[m[4;95;4m[m[m and [4;95;4m*[m[4;95;4m*[m[4;95;4mb[m[4;95;4mo[m[4;95;4ml[m[4;95;4md[m[95;4m [m[4;95;4ml[m[4;95;4mi[m[4;95;4mn[m[4;95;4mk[m[4;95;4m*[m[4;95;4m*[m
+    [96m•[m unclosed **bold and `code
+    [96m•[m [](empty) ****  ``
+
+Regular text with [1;97mbold[m and [4;95;4ma[m[95;4m [m[4;95;4ml[m[4;95;4mi[m[4;95;4mn[m[4;95;4mk[m
+   indented regular text keeps its spaces
+	tab-indented text
+* 
+
+[1;93m[1.0.0][m
+windows line
+

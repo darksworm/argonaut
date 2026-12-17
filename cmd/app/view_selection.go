@@ -39,53 +39,49 @@ func (m *Model) applySelectionHighlight(content string) string {
 	}
 
 	lines := strings.Split(content, "\n")
-	startRow, startCol, endRow, endCol := m.selection.GetBounds()
+	var bounds selectionBounds
+	bounds.startRow, bounds.startCol, bounds.endRow, bounds.endCol = m.selection.GetBounds()
 
-	for row := startRow; row <= endRow && row < len(lines); row++ {
-		line := lines[row]
-
-		// Get plain text to calculate proper positions
-		plainLine := stripANSI(line)
-		plainRunes := []rune(plainLine)
-
-		// Determine selection bounds for this line
-		var colStart, colEnd int
-		if row == startRow {
-			colStart = startCol
-		} else {
-			colStart = 0
-		}
-		if row == endRow {
-			colEnd = endCol
-		} else {
-			colEnd = len(plainRunes)
-		}
-
-		// Clamp to line length
-		if colStart > len(plainRunes) {
-			colStart = len(plainRunes)
-		}
-		if colEnd > len(plainRunes) {
-			colEnd = len(plainRunes)
-		}
-		if colStart >= colEnd {
-			continue
-		}
-
-		// For simple highlighting, we replace the line with a version
-		// that has the selection portion highlighted.
-		// This is a simplified approach that works with plain text.
-		// For fully styled content, we'd need more complex ANSI parsing.
-
-		before := string(plainRunes[:colStart])
-		selected := string(plainRunes[colStart:colEnd])
-		after := string(plainRunes[colEnd:])
-
-		// Apply highlight to selected portion
-		highlighted := selectionStyle.Render(selected)
-
-		lines[row] = before + highlighted + after
+	for row := bounds.startRow; row <= bounds.endRow && row < len(lines); row++ {
+		lines[row] = highlightSelectedPart(lines[row], row, bounds)
 	}
 
 	return strings.Join(lines, "\n")
+}
+
+// selectionBounds is a normalized selection: rows and rune columns.
+type selectionBounds struct {
+	startRow, startCol, endRow, endCol int
+}
+
+// columns returns the selected rune columns [colStart, colEnd) of a row
+// whose plain text is width runes long, clamped to the line.
+func (b selectionBounds) columns(row, width int) (colStart, colEnd int) {
+	colStart, colEnd = 0, width
+	if row == b.startRow {
+		colStart = b.startCol
+	}
+	if row == b.endRow {
+		colEnd = b.endCol
+	}
+	return min(colStart, width), min(colEnd, width)
+}
+
+// highlightSelectedPart returns line with its selected columns highlighted,
+// or line unchanged when the row has no selected column.
+func highlightSelectedPart(line string, row int, bounds selectionBounds) string {
+	plainRunes := []rune(stripANSI(line))
+	colStart, colEnd := bounds.columns(row, len(plainRunes))
+	if colStart >= colEnd {
+		return line
+	}
+
+	// For simple highlighting, we replace the line with a version
+	// that has the selection portion highlighted.
+	// This is a simplified approach that works with plain text.
+	// For fully styled content, we'd need more complex ANSI parsing.
+	before := string(plainRunes[:colStart])
+	selected := string(plainRunes[colStart:colEnd])
+	after := string(plainRunes[colEnd:])
+	return before + selectionStyle.Render(selected) + after
 }

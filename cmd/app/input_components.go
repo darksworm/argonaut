@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"reflect"
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
@@ -119,26 +118,27 @@ func (m *Model) renderEnhancedSearchBar() string {
 	// Content matching SearchBar layout
 	searchLabel := lipgloss.NewStyle().Bold(true).Foreground(cyanBright).Render("Search")
 
-	// Compute widths to make input fill the full row (no trailing help text)
-	totalWidth := m.state.Terminal.Cols
 	// Make the OUTER width match the main bordered box outer width (cols-2)
-	// Inner content width is then outer - borders(2) - padding(2) = cols-6
-	styleWidth := maxInt(0, totalWidth-2)
-	innerWidth := maxInt(0, styleWidth-4)
+	styleWidth := maxInt(0, m.state.Terminal.Cols-2)
+	m.fitSearchInput(styleWidth, lipgloss.Width(searchLabel))
 
-	// Allocate remaining width to the input field
-	baseUsed := lipgloss.Width(searchLabel) + 1 /*space*/
+	searchInputView := m.inputComponents.searchInput.View()
+	content := fmt.Sprintf("%s %s", searchLabel, searchInputView)
+
+	return searchBarStyle.Width(styleWidth).Render(content)
+}
+
+// fitSearchInput makes the search input fill the row after the label, so the
+// bar has no trailing help text.
+func (m *Model) fitSearchInput(styleWidth, labelWidth int) {
+	// Inner content width is then outer - borders(2) - padding(2) = cols-6
+	innerWidth := maxInt(0, styleWidth-4)
+	baseUsed := labelWidth + 1 /*space*/
 	minInput := 5
 	inputWidth := maxInt(minInput, innerWidth-baseUsed)
 	if inputWidth != m.inputComponents.searchInput.Width() {
 		m.inputComponents.searchInput.SetWidth(inputWidth)
 	}
-
-	// Render
-	searchInputView := m.inputComponents.searchInput.View()
-	content := fmt.Sprintf("%s %s", searchLabel, searchInputView)
-
-	return searchBarStyle.Width(styleWidth).Render(content)
 }
 
 // renderEnhancedCommandBar renders an interactive command bar using bubbles textinput
@@ -183,8 +183,6 @@ func (m *Model) validateCommand(input string) bool {
 
 	cmd := strings.ToLower(parts[0])
 	canonical := m.autocompleteEngine.ResolveAlias(cmd)
-
-	// Check if command exists
 	if m.autocompleteEngine.GetCommandInfo(canonical) == nil {
 		return false
 	}
@@ -194,228 +192,239 @@ func (m *Model) validateCommand(input string) bool {
 		return false
 	}
 
-	// If command takes an argument and one is provided, validate it
 	if len(parts) >= 2 {
-		arg := parts[1]
-		switch canonical {
-		case "cluster":
-			all := m.autocompleteEngine.GetArgumentSuggestions("cluster", "", m.state)
-			names := make([]string, 0, len(all))
-			for _, s := range all {
-				names = append(names, strings.TrimPrefix(s, ":cluster "))
-			}
-			for _, name := range names {
-				if strings.EqualFold(name, arg) {
-					return true
-				}
-			}
-			return false
-		case "namespace":
-			all := m.autocompleteEngine.GetArgumentSuggestions("namespace", "", m.state)
-			names := make([]string, 0, len(all))
-			for _, s := range all {
-				names = append(names, strings.TrimPrefix(s, ":namespace "))
-			}
-			for _, name := range names {
-				if strings.EqualFold(name, arg) {
-					return true
-				}
-			}
-			return false
-		case "project":
-			all := m.autocompleteEngine.GetArgumentSuggestions("project", "", m.state)
-			names := make([]string, 0, len(all))
-			for _, s := range all {
-				names = append(names, strings.TrimPrefix(s, ":project "))
-			}
-			for _, name := range names {
-				if strings.EqualFold(name, arg) {
-					return true
-				}
-			}
-			return false
-		case "appset":
-			all := m.autocompleteEngine.GetArgumentSuggestions("appset", "", m.state)
-			names := make([]string, 0, len(all))
-			for _, s := range all {
-				names = append(names, strings.TrimPrefix(s, ":appset "))
-			}
-			for _, name := range names {
-				if strings.EqualFold(name, arg) {
-					return true
-				}
-			}
-			return false
-		case "syncpolicy":
-			return len(m.syncPolicyCommandMatches(arg)) > 0
-		case "app", "delete", "sync", "diff", "rollback", "resources":
-			for _, a := range m.state.Apps {
-				if strings.EqualFold(a.Name, arg) {
-					return true
-				}
-			}
-			return false
-		case "theme":
-			themeNames := theme.GetAvailableThemes()
-			for _, themeName := range themeNames {
-				if strings.EqualFold(themeName, arg) {
-					return true
-				}
-			}
-			return false
-		case "sort":
-			// Validate sort argument format: field direction (both required)
-			// Must be exactly 2 parts after the command: e.g., "sort name asc"
-			if len(parts) != 3 {
-				return false
-			}
-			field := strings.ToLower(parts[1])
-			direction := strings.ToLower(parts[2])
-			if !model.IsValidSortField(field) {
-				return false
-			}
-			if !model.IsValidSortDirection(direction) {
-				return false
-			}
+		return m.validateCommandArgs(canonical, parts)
+	}
+	return true
+}
+
+// validateCommandArgs checks the arguments of a known command. parts holds
+// the command word and at least 1 argument.
+func (m *Model) validateCommandArgs(canonical string, parts []string) bool {
+	arg := parts[1]
+	switch canonical {
+	case "cluster", "namespace", "project", "appset":
+		return m.isSuggestedArgument(canonical, arg)
+	case "syncpolicy":
+		return len(m.syncPolicyCommandMatches(arg)) > 0
+	case "app", "delete", "sync", "diff", "rollback", "resources":
+		return m.isAppName(arg)
+	case "theme":
+		return isThemeName(arg)
+	case "sort":
+		return isValidSortArgs(parts)
+	case "context":
+		// Context names are validated at execution time (re-reads config from disk)
+		// so any non-empty arg is syntactically valid here
+		return true
+	case "events":
+		return isValidEventsArgs(parts)
+	case "delta-hint":
+		return len(parts) == 2 && (strings.EqualFold(arg, "on") || strings.EqualFold(arg, "off"))
+	}
+	return true
+}
+
+// isSuggestedArgument reports whether arg, ignoring case, is one of the
+// autocomplete engine's argument suggestions for the command.
+func (m *Model) isSuggestedArgument(canonical, arg string) bool {
+	all := m.autocompleteEngine.GetArgumentSuggestions(canonical, "", m.state)
+	for _, s := range all {
+		cand := strings.TrimPrefix(s, ":"+canonical+" ")
+		if strings.EqualFold(cand, arg) {
 			return true
-		case "context":
-			// Context names are validated at execution time (re-reads config from disk)
-			// so any non-empty arg is syntactically valid here
-			return true
-		case "events":
-			if len(parts) > 3 {
-				return false
-			}
-			if !strings.EqualFold(arg, "on") && !strings.EqualFold(arg, "off") {
-				return false
-			}
-			if len(parts) == 3 && !strings.EqualFold(parts[2], "always") {
-				return false
-			}
-			return true
-		case "delta-hint":
-			return len(parts) == 2 && (strings.EqualFold(arg, "on") || strings.EqualFold(arg, "off"))
 		}
 	}
+	return false
+}
 
+// isAppName reports whether any loaded app has this name, ignoring case.
+func (m *Model) isAppName(arg string) bool {
+	for _, a := range m.state.Apps {
+		if strings.EqualFold(a.Name, arg) {
+			return true
+		}
+	}
+	return false
+}
+
+// isThemeName reports whether arg names a built-in theme, ignoring case.
+func isThemeName(arg string) bool {
+	themeNames := theme.GetAvailableThemes()
+	for _, themeName := range themeNames {
+		if strings.EqualFold(themeName, arg) {
+			return true
+		}
+	}
+	return false
+}
+
+// isValidSortArgs checks ":sort field direction": both are required and
+// nothing may follow, e.g. "sort name asc".
+func isValidSortArgs(parts []string) bool {
+	if len(parts) != 3 {
+		return false
+	}
+	field := strings.ToLower(parts[1])
+	direction := strings.ToLower(parts[2])
+	if !model.IsValidSortField(field) {
+		return false
+	}
+	return model.IsValidSortDirection(direction)
+}
+
+// isValidEventsArgs checks ":events on|off [always]".
+func isValidEventsArgs(parts []string) bool {
+	if len(parts) > 3 {
+		return false
+	}
+	if !strings.EqualFold(parts[1], "on") && !strings.EqualFold(parts[1], "off") {
+		return false
+	}
+	if len(parts) == 3 && !strings.EqualFold(parts[2], "always") {
+		return false
+	}
 	return true
 }
 
 // renderCommandInputWithAutocomplete renders the command input with dim autocomplete suggestions
 func (m *Model) renderCommandInputWithAutocomplete(maxWidth int) string {
-	currentInput := m.inputComponents.GetCommandValue()
+	line := commandLine{typed: m.inputComponents.GetCommandValue()}
+	line.suggestion = m.firstCommandSuggestion(line.typed)
+	line.styled = m.styleCommandInput(line.typed)
+	line.hint = line.completionHint()
+	line.prompt = m.commandPrompt()
 
-	// Build query for the autocomplete engine. The engine expects a leading ':',
-	// but our command mode does not include ':' in the text input; ':' is only
-	// used to enter the mode. So prepend it for querying suggestions.
-	query := currentInput
-	if !strings.HasPrefix(query, ":") {
-		query = ":" + query
-	}
-
-	// Get autocomplete suggestions
-	suggestions := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
-	var firstPlain string
-	if len(suggestions) > 0 {
-		firstPlain = strings.TrimPrefix(suggestions[0], ":")
-	}
-
-	// Style the current input, colorizing the argument validity for known commands
-	inputText := currentInput
-	hasTrailingSpace := strings.HasSuffix(currentInput, " ")
-	parts := strings.Fields(currentInput)
-	if len(parts) >= 1 {
-		cmdWord := strings.ToLower(parts[0])
-		canonical := m.autocompleteEngine.ResolveAlias(cmdWord)
-		if info := m.autocompleteEngine.GetCommandInfo(canonical); info != nil && info.TakesArg && len(parts) >= 2 {
-			arg := parts[1]
-			all := m.autocompleteEngine.GetArgumentSuggestions(canonical, "", m.state)
-			valid := false
-			for _, s := range all {
-				cand := strings.TrimPrefix(s, ":"+canonical+" ")
-				if strings.EqualFold(cand, arg) {
-					valid = true
-					break
-				}
-			}
-			argStyle := lipgloss.NewStyle().Foreground(outOfSyncColor) // red
-			if valid {
-				argStyle = lipgloss.NewStyle().Foreground(cyanBright)
-			} // blue
-			if strings.Contains(currentInput, " ") {
-				rest := ""
-				if len(parts) > 2 {
-					rest = " " + strings.Join(parts[2:], " ")
-				}
-				inputText = parts[0] + " " + argStyle.Render(arg) + rest
-				// Preserve trailing space if original input had one
-				if hasTrailingSpace && !strings.HasSuffix(inputText, " ") {
-					inputText += " "
-				}
-			}
-		}
-	}
-
-	// Optional dim suggestion suffix
-	dimSuggestion := ""
-	if firstPlain != "" && len(firstPlain) > len(currentInput) {
-		// Check if suggestion starts with input (case-insensitive)
-		if strings.HasPrefix(strings.ToLower(firstPlain), strings.ToLower(currentInput)) {
-			suggestionSuffix := firstPlain[len(currentInput):]
-			dimSuggestion = lipgloss.NewStyle().Foreground(dimColor).Render(suggestionSuffix)
-		} else if strings.HasSuffix(currentInput, " ") {
-			// If input ends with space, check if suggestion matches input without trailing space
-			// This handles cases like input "sort name " matching suggestion "sort name asc"
-			inputTrimmed := strings.TrimRight(currentInput, " ")
-			if strings.HasPrefix(strings.ToLower(firstPlain), strings.ToLower(inputTrimmed)) {
-				// Get the suffix after the trimmed input, but skip the leading space
-				// since we already added a trailing space to inputText
-				suggestionSuffix := firstPlain[len(inputTrimmed):]
-				suggestionSuffix = strings.TrimPrefix(suggestionSuffix, " ")
-				dimSuggestion = lipgloss.NewStyle().Foreground(dimColor).Render(suggestionSuffix)
-			}
-		}
-	}
-
-	// :events takes a fixed flag; hint both options instead of the first completion,
-	// already while the command name itself is still being completed
-	if len(parts) == 1 {
-		dimStyle := lipgloss.NewStyle().Foreground(dimColor)
-		if hasTrailingSpace && strings.EqualFold(parts[0], "events") {
-			dimSuggestion = dimStyle.Render("on|off")
-		} else if !hasTrailingSpace && strings.EqualFold(firstPlain, "events") {
-			dimSuggestion = dimStyle.Render(firstPlain[len(currentInput):] + " on|off")
-		}
-	}
-
-	// Determine prompt symbol and style based on command validity
-	var prompt string
-	if m.state.UI.CommandInvalid {
-		// Red warning triangle for invalid commands
-		promptStyle := lipgloss.NewStyle().Foreground(outOfSyncColor) // red
-		prompt = promptStyle.Render("⚠ ")
-	} else {
-		// Normal prompt
-		promptStyle := lipgloss.NewStyle().Foreground(dimColor) // light gray
-		prompt = promptStyle.Render("> ")
-	}
-
-	// Add invalid command message if needed
-	invalidMessage := ""
-	if m.state.UI.CommandInvalid && currentInput != "" {
-		availableWidth := maxWidth - lipgloss.Width(prompt) - lipgloss.Width(inputText) - lipgloss.Width(dimSuggestion)
-		if availableWidth > 20 { // Only show if there's enough space
-			messageStyle := lipgloss.NewStyle().Foreground(dimColor) // dim gray
-			invalidMessage = messageStyle.Render(" (unknown command, see :help)")
-		}
-	}
-
-	// Combine all parts
-	content := prompt + inputText + dimSuggestion + invalidMessage
+	content := line.prompt + line.styled + line.hint + m.invalidCommandMessage(line, maxWidth)
 	if w := lipgloss.Width(content); w < maxWidth {
 		content += strings.Repeat(" ", maxWidth-w)
 	}
 	return content
+}
+
+// commandLine holds the typed command text and the parts of the command bar
+// rendered from it: prompt, styled input (argument colored), dim hint.
+type commandLine struct {
+	typed      string // text input value, without the ':'
+	suggestion string // first autocomplete suggestion, without the ':'
+	prompt     string
+	styled     string
+	hint       string
+}
+
+// firstCommandSuggestion returns the first autocomplete suggestion for the
+// typed text, without its ':', or "" when there is none.
+func (m *Model) firstCommandSuggestion(typed string) string {
+	// Build query for the autocomplete engine. The engine expects a leading ':',
+	// but our command mode does not include ':' in the text input; ':' is only
+	// used to enter the mode. So prepend it for querying suggestions.
+	query := typed
+	if !strings.HasPrefix(query, ":") {
+		query = ":" + query
+	}
+	suggestions := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
+	if len(suggestions) == 0 {
+		return ""
+	}
+	return strings.TrimPrefix(suggestions[0], ":")
+}
+
+// styleCommandInput colors the first argument of a command that takes one:
+// cyan when it is a suggested value, red otherwise.
+func (m *Model) styleCommandInput(typed string) string {
+	parts := strings.Fields(typed)
+	if len(parts) < 2 {
+		return typed
+	}
+	canonical := m.autocompleteEngine.ResolveAlias(strings.ToLower(parts[0]))
+	if info := m.autocompleteEngine.GetCommandInfo(canonical); info == nil || !info.TakesArg {
+		return typed
+	}
+	arg := parts[1]
+	argStyle := lipgloss.NewStyle().Foreground(outOfSyncColor)
+	if m.isSuggestedArgument(canonical, arg) {
+		argStyle = lipgloss.NewStyle().Foreground(cyanBright)
+	}
+	if !strings.Contains(typed, " ") {
+		return typed
+	}
+	rest := ""
+	if len(parts) > 2 {
+		rest = " " + strings.Join(parts[2:], " ")
+	}
+	inputText := parts[0] + " " + argStyle.Render(arg) + rest
+	// Preserve trailing space if original input had one
+	if strings.HasSuffix(typed, " ") && !strings.HasSuffix(inputText, " ") {
+		inputText += " "
+	}
+	return inputText
+}
+
+// completionHint is the dim text after the input: the rest of the first
+// suggestion, or the on|off flags of :events.
+func (l commandLine) completionHint() string {
+	hint := l.suggestionSuffix()
+
+	// :events takes a fixed flag; hint both options instead of the first completion,
+	// already while the command name itself is still being completed
+	parts := strings.Fields(l.typed)
+	if len(parts) != 1 {
+		return hint
+	}
+	hasTrailingSpace := strings.HasSuffix(l.typed, " ")
+	dimStyle := lipgloss.NewStyle().Foreground(dimColor)
+	if hasTrailingSpace && strings.EqualFold(parts[0], "events") {
+		return dimStyle.Render("on|off")
+	}
+	if !hasTrailingSpace && strings.EqualFold(l.suggestion, "events") {
+		return dimStyle.Render(l.suggestion[len(l.typed):] + " on|off")
+	}
+	return hint
+}
+
+// suggestionSuffix is the dim rest of the first suggestion when the
+// suggestion continues the typed text.
+func (l commandLine) suggestionSuffix() string {
+	if l.suggestion == "" || len(l.suggestion) <= len(l.typed) {
+		return ""
+	}
+	if strings.HasPrefix(strings.ToLower(l.suggestion), strings.ToLower(l.typed)) {
+		return lipgloss.NewStyle().Foreground(dimColor).Render(l.suggestion[len(l.typed):])
+	}
+	if !strings.HasSuffix(l.typed, " ") {
+		return ""
+	}
+	// If input ends with space, check if suggestion matches input without trailing space
+	// This handles cases like input "sort name " matching suggestion "sort name asc"
+	inputTrimmed := strings.TrimRight(l.typed, " ")
+	if !strings.HasPrefix(strings.ToLower(l.suggestion), strings.ToLower(inputTrimmed)) {
+		return ""
+	}
+	// Get the suffix after the trimmed input, but skip the leading space
+	// since we already added a trailing space to inputText
+	suffix := strings.TrimPrefix(l.suggestion[len(inputTrimmed):], " ")
+	return lipgloss.NewStyle().Foreground(dimColor).Render(suffix)
+}
+
+// commandPrompt is a red warning triangle while the command is marked
+// invalid, and a dim "> " otherwise.
+func (m *Model) commandPrompt() string {
+	if m.state.UI.CommandInvalid {
+		return lipgloss.NewStyle().Foreground(outOfSyncColor).Render("⚠ ")
+	}
+	return lipgloss.NewStyle().Foreground(dimColor).Render("> ")
+}
+
+// invalidCommandMessage explains the warning prompt when the bar has room.
+func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
+	if !m.state.UI.CommandInvalid || line.typed == "" {
+		return ""
+	}
+	availableWidth := maxWidth - lipgloss.Width(line.prompt) - lipgloss.Width(line.styled) - lipgloss.Width(line.hint)
+	if availableWidth <= 20 {
+		return ""
+	}
+	return lipgloss.NewStyle().Foreground(dimColor).Render(" (unknown command, see :help)")
 }
 
 // Enhanced input handling for bubbles integration
@@ -537,174 +546,18 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 
 	switch msg.String() {
 	case "paste":
-		// Handle paste event from terminal/OS
-		cblog.With("component", "command").Info("Paste event detected in command mode")
-		cmd := m.inputComponents.UpdateCommandInput(msg)
-		// Sync the command with the input value
-		m.state.UI.Command = m.inputComponents.GetCommandValue()
-		// Clear invalid flag when user pastes (any change resets the warning)
-		m.state.UI.CommandInvalid = false
-		return m, cmd
+		return m.handleCommandPaste(msg)
 	case "ctrl+c", "esc":
-		// Close the input (Ctrl+C does not quit the app); an open rollback
-		// session gets the focus back, like search does for diff
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearCommandInput()
-		if m.state.Rollback != nil {
-			m.state.Mode = model.ModeRollback
-		} else {
-			m.state.Mode = model.ModeNormal
-		}
-		m.state.UI.Command = ""
-		m.state.UI.CommandInvalid = false
-		return m, nil
+		return m.closeCommandInput()
 	case "tab":
-		// Tab completion - accept the first autocomplete suggestion
-		currentInput := m.inputComponents.GetCommandValue()
-		// Build query with ':' prefix for the engine
-		query := currentInput
-		if !strings.HasPrefix(query, ":") {
-			query = ":" + query
-		}
-		suggestions := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
-		if len(suggestions) > 0 {
-			// Apply the suggestion text to the input without the leading ':'
-			applied := strings.TrimPrefix(suggestions[0], ":")
-			m.inputComponents.SetCommandValue(applied)
-			m.state.UI.Command = applied
-			// Move the cursor to the end of the newly-applied text so the
-			// user can continue typing immediately (e.g., ":ns <completed>")
-			m.inputComponents.commandInput.CursorEnd()
-		}
-		return m, nil
+		return m.completeCommandInput()
 	case "enter":
-		// Execute simple navigation commands (clusters/namespaces/projects/apps) with aliases
-		// but first, if there's an autocomplete suggestion that extends the input,
-		// accept it implicitly so Enter completes rather than errors.
-		typed := strings.TrimSpace(m.inputComponents.GetCommandValue())
-		// Build query with ':' prefix
-		q := typed
-		if !strings.HasPrefix(q, ":") {
-			q = ":" + q
+		call, stop, ok := m.resolveCommandInput()
+		if !ok {
+			return m, stop
 		}
-		sugg := m.autocompleteEngine.GetCommandAutocomplete(q, m.state)
-		raw := typed
-		if len(sugg) > 0 {
-			applied := strings.TrimPrefix(sugg[0], ":")
-			// Only accept if it continues what was typed (prefix match)
-			if strings.HasPrefix(strings.ToLower(applied), strings.ToLower(typed)) {
-				raw = applied
-			}
-		}
-		if raw == "" {
-			return m, nil
-		}
-
-		// Validate command before proceeding
-		if !m.validateCommand(raw) {
-			// Mark as invalid and stay in command mode
-			m.state.UI.CommandInvalid = true
-			return m, nil
-		}
-
-		parts := strings.Fields(raw)
-		cmd := strings.ToLower(parts[0])
-		arg := ""
-		if len(parts) > 1 {
-			arg = parts[1]
-		}
-		// For commands that accept multiple arguments (like :sort field direction),
-		// join all arguments after the command
-		allArgs := ""
-		if len(parts) > 1 {
-			allArgs = strings.Join(parts[1:], " ")
-		}
-
-		// Pre-validate existence for arg-based commands before blurring input
-		existsIn := func(list []string, name string) bool {
-			for _, it := range list {
-				if strings.EqualFold(it, name) {
-					return true
-				}
-			}
-			return false
-		}
-		canonical := m.autocompleteEngine.ResolveAlias(cmd)
-		if arg != "" {
-			switch canonical {
-			case "cluster":
-				all := m.autocompleteEngine.GetArgumentSuggestions("cluster", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":cluster "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown cluster: " + arg} }
-				}
-			case "namespace":
-				all := m.autocompleteEngine.GetArgumentSuggestions("namespace", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":namespace "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown namespace: " + arg} }
-				}
-			case "project":
-				all := m.autocompleteEngine.GetArgumentSuggestions("project", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":project "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown project: " + arg} }
-				}
-			case "app", "delete":
-				ok := false
-				for _, a := range m.state.Apps {
-					if strings.EqualFold(a.Name, arg) {
-						ok = true
-						break
-					}
-				}
-				if !ok {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
-				}
-			case "syncpolicy":
-				if len(m.syncPolicyCommandMatches(arg)) == 0 {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
-				}
-			}
-		}
-
-		m.inputComponents.BlurInputs()
-		m.state.Mode = model.ModeNormal
-		m.state.UI.Command = ""
-		m.state.UI.CommandInvalid = false
-		m.inputComponents.ClearCommandInput()
-
-		// A command is a jump somewhere else — close any open rollback
-		// session rather than leaving it dangling under the new view
-		m.state.Rollback = nil
-		m.state.Modals.RollbackAppName = nil
-
-		// Clear UI state for all commands. SelectedIdx is relative to the
-		// filtered list, so re-point it at the same item in the unfiltered
-		// one — otherwise selection-based commands target the wrong app.
-		var selectedItem interface{}
-		if items := m.getVisibleItems(); m.state.Navigation.SelectedIdx < len(items) {
-			selectedItem = items[m.state.Navigation.SelectedIdx]
-		}
-		m.state.UI.ActiveFilter = ""
-		m.state.UI.SearchQuery = ""
-		if selectedItem != nil {
-			for i, item := range m.getVisibleItems() {
-				if reflect.DeepEqual(item, selectedItem) {
-					m.state.Navigation.SelectedIdx = i
-					break
-				}
-			}
-		}
+		raw, arg, allArgs, canonical := call.raw, call.arg, call.allArgs, call.name
+		m.closeCommandBarForRun()
 
 		// IMPORTANT: When adding new commands here, also add them to pkg/autocomplete/autocomplete.go
 		// to ensure they appear in autocomplete and validation works correctly.
@@ -955,10 +808,7 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 			m.treeLoading = true
 			return m, tea.Batch(m.startLoadingResourceTree(*selectedApp), m.startWatchingResourceTree(*selectedApp), m.consumeTreeEvent())
 		case "all":
-			m.state.Selections = *model.NewSelectionState()
-			m.state.UI.SearchQuery = ""
-			m.state.UI.ActiveFilter = ""
-			return m, func() tea.Msg { return model.StatusChangeMsg{Status: "All filtering cleared."} }
+			return m.runAllCommand()
 		case "up":
 			return m.handleEscape()
 		case "diff":
@@ -1000,152 +850,15 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 			m.state.Diff.Loading = true
 			return m, m.startDiffSession(target, targetNamespace)
 		case "cluster", "clusters", "cls":
-			// Exit deep views and clear lower-level scopes
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewClusters)
-			if arg != "" {
-				// Validate cluster exists
-				all := m.autocompleteEngine.GetArgumentSuggestions("cluster", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":cluster "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown cluster: " + arg} }
-				}
-				m.state.Selections.ScopeClusters = model.StringSetFromSlice([]string{arg})
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-				m = m.safeChangeView(model.ViewNamespaces)
-			} else {
-				m.state.Selections.ScopeClusters = model.NewStringSet()
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
+			return m.runClusterCommand(arg)
 		case "namespace", "namespaces", "ns":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewNamespaces)
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				all := m.autocompleteEngine.GetArgumentSuggestions("namespace", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":namespace "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown namespace: " + arg} }
-				}
-				m.state.Selections.ScopeNamespaces = model.StringSetFromSlice([]string{arg})
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-				m = m.safeChangeView(model.ViewProjects)
-			} else {
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
+			return m.runNamespaceCommand(arg)
 		case "project", "projects", "proj":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewProjects)
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				all := m.autocompleteEngine.GetArgumentSuggestions("project", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":project "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown project: " + arg} }
-				}
-				m.state.Selections.ScopeProjects = model.StringSetFromSlice([]string{arg})
-				m = m.safeChangeView(model.ViewApps)
-			} else {
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
+			return m.runProjectCommand(arg)
 		case "app", "apps":
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewApps)
-			if arg != "" {
-				// Select the app and move cursor to it if found
-				m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{arg})
-				idx := -1
-				for i, a := range m.state.Apps {
-					if a.Name == arg {
-						idx = i
-						break
-					}
-				}
-				if idx >= 0 {
-					m.state.Navigation.SelectedIdx = idx
-				}
-			} else {
-				m.state.Selections.SelectedApps = model.NewStringSet()
-			}
-			return m, nil
+			return m.runAppCommand(arg)
 		case "appset", "appsets", "applicationset", "applicationsets", "as":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				// Validate ApplicationSet exists
-				all := m.autocompleteEngine.GetArgumentSuggestions("appset", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":appset "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown ApplicationSet: " + arg} }
-				}
-				// Filter apps by ApplicationSet
-				m.state.Selections.ScopeApplicationSets = model.StringSetFromSlice([]string{arg})
-				m = m.safeChangeView(model.ViewApps)
-			} else {
-				// Show ApplicationSets list
-				m.state.Selections.ScopeApplicationSets = model.NewStringSet()
-				m = m.safeChangeView(model.ViewApplicationSets)
-			}
-			return m, nil
+			return m.runAppSetCommand(arg)
 		case "help":
 			return m.handleShowHelp()
 		case "theme":
@@ -1195,6 +908,30 @@ func (m *Model) handleEnhancedEnterSearchMode() (tea.Model, tea.Cmd) {
 	m.inputComponents.ClearSearchInput()
 	m.inputComponents.FocusSearchInput()
 	return m, nil
+}
+
+// commandToRun returns the command Enter runs for the typed input. It takes
+// the first autocomplete suggestion when that continues the input, so Enter
+// finishes a partly typed word. It never adds an argument to a command that
+// is already valid: ":events off" must not run as ":events off always".
+func (m *Model) commandToRun(typed string) string {
+	query := typed
+	if !strings.HasPrefix(query, ":") {
+		query = ":" + query
+	}
+	sugg := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
+	if len(sugg) == 0 {
+		return typed
+	}
+	applied := strings.TrimPrefix(sugg[0], ":")
+	if !strings.HasPrefix(strings.ToLower(applied), strings.ToLower(typed)) {
+		return typed
+	}
+	addsArgument := typed != "" && len(strings.Fields(applied)) > len(strings.Fields(typed))
+	if addsArgument && m.validateCommand(typed) {
+		return typed
+	}
+	return applied
 }
 
 // handleEnhancedEnterCommandMode switches to command mode and activates textinput

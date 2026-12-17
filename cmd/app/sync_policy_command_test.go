@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/darksworm/argonaut/pkg/model"
@@ -13,7 +14,7 @@ func TestSyncPolicyCommand_OneMatchOpensThatApp(t *testing.T) {
 	ns := "argocd"
 	m.state.Apps = []model.App{{Name: "guestbook", AppNamespace: &ns}}
 
-	next, _ := m.handleSyncPolicyCommand("guestbook")
+	next, _ := m.handleSyncPolicyCommand("GuestBook")
 	m = next.(*Model)
 
 	if m.state.Mode != model.ModeConfirmSyncPolicy {
@@ -104,11 +105,13 @@ func TestSyncPolicySelection_DuplicateNameDoesNotOpen(t *testing.T) {
 	}
 }
 
-// TestSyncPolicySelection_DistinctNamesOpen verifies several different app
-// names still open together
-func TestSyncPolicySelection_DistinctNamesOpen(t *testing.T) {
+// Untouched Mixed controls keep each app's value when other controls change.
+func TestSyncPolicySelection_MixedControls(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
-	m.state.Apps = []model.App{{Name: "web"}, {Name: "api"}}
+	m.state.Apps = []model.App{
+		{Name: "web", AutoSyncPrune: true},
+		{Name: "api", AutoSyncEnabled: true, AutoSyncSelfHeal: true},
+	}
 	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
 	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "api")
 
@@ -118,5 +121,49 @@ func TestSyncPolicySelection_DistinctNamesOpen(t *testing.T) {
 	st := m.state.Modals.SyncPolicy
 	if m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || len(st.Targets) != 2 {
 		t.Fatalf("expected two targets, mode %s state %+v", m.state.Mode, st)
+	}
+	if !st.EnabledMixed || !st.PruneMixed || !st.SelfHealMixed {
+		t.Fatalf("expected all three controls to be Mixed, got %+v", st)
+	}
+
+	want := []syncPolicyWrite{
+		{target: model.AppActionTarget{AppName: "web"}, prune: true},
+		{target: model.AppActionTarget{AppName: "api"}, enabled: true, selfHeal: true},
+	}
+	if got := m.syncPolicyWrites(st); !slices.Equal(got, want) {
+		t.Fatalf("untouched controls: got %+v, want %+v", got, want)
+	}
+
+	// Set Auto-sync and Prune, leaving only Self heal Mixed.
+	m.handleKeyMsg(testKeyMsg("a"))
+	m.handleKeyMsg(testKeyMsg("p"))
+	want[0].enabled = true
+	want[1].prune = true
+	if got := m.syncPolicyWrites(st); !slices.Equal(got, want) {
+		t.Fatalf("after setting Auto-sync and Prune: got %+v, want %+v", got, want)
+	}
+}
+
+func TestSyncPolicyCommand_ValidateAndDispatch(t *testing.T) {
+	m := buildSyncTestModel(100, 30)
+	m.state.Apps = []model.App{{Name: "api"}, {Name: "web"}}
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+
+	m = runCommand(t, m, "syncpolicy missing")
+	if m.state.Mode != model.ModeCommand || !m.state.UI.CommandInvalid || m.state.Modals.SyncPolicy != nil {
+		t.Fatalf("unknown app should stay in command mode, mode %s invalid %v", m.state.Mode, m.state.UI.CommandInvalid)
+	}
+
+	m = runCommand(t, m, "syncpolicy web")
+	st := m.state.Modals.SyncPolicy
+	if m.state.Mode != model.ModeConfirmSyncPolicy || st == nil || len(st.Targets) != 1 || st.Targets[0].AppName != "web" {
+		t.Fatalf("expected the named app instead of the cursor row, mode %s state %+v", m.state.Mode, st)
+	}
+}
+
+func TestSplitSyncPolicyTarget_ExtraSlash(t *testing.T) {
+	ns, name, qualified := splitSyncPolicyTarget("a/b/c")
+	if qualified || ns != "" || name != "a/b/c" {
+		t.Fatalf("expected an unqualified argument, got namespace=%q name=%q qualified=%v", ns, name, qualified)
 	}
 }

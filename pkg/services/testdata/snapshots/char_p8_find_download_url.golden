@@ -1,0 +1,46 @@
+== 1 exact match after others
+url: "https://dl.example/argonaut-<os>-<arch>.tar.gz"
+logs:
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=argonaut-plan9-<arch>.tar.gz
+DEBU Checking asset component=update name=argonaut-<os>-mips.tar.gz
+DEBU Checking asset component=update name=argonaut-<os>-<arch>.tar.gz
+DEBU Found matching asset component=update name=argonaut-<os>-<arch>.tar.gz url=https://dl.example/argonaut-<os>-<arch>.tar.gz
+
+== 2 upper-case name
+url: "https://dl.example/ARGONAUT-<OS>-<ARCH>.TAR.GZ"
+logs:
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=ARGONAUT-<OS>-<ARCH>.TAR.GZ
+DEBU Found matching asset component=update name=ARGONAUT-<OS>-<ARCH>.TAR.GZ url=https://dl.example/ARGONAUT-<OS>-<ARCH>.TAR.GZ
+
+== 3 exact beats an alias
+url: "https://dl.example/argonaut-<os>-<arch>.tar.gz"
+logs:
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=argonaut-<os>-<alias>.tar.gz
+DEBU Checking asset component=update name=argonaut-<os>-<arch>.tar.gz
+DEBU Found matching asset component=update name=argonaut-<os>-<arch>.tar.gz url=https://dl.example/argonaut-<os>-<arch>.tar.gz
+
+== 4 alias only
+url: "https://dl.example/ARGONAUT-<OS>-<ALIAS>.tar.gz"
+logs:
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=argonaut-plan9-<alias>.tar.gz
+DEBU Checking asset component=update name=ARGONAUT-<OS>-<ALIAS>.tar.gz
+DEBU Found matching asset with alias component=update name=ARGONAUT-<OS>-<ALIAS>.tar.gz alias=<alias>
+
+== 5 no match
+url: ""
+logs:
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=argonaut-plan9-mips.tar.gz
+DEBU Checking asset component=update name=checksums.txt
+WARN No matching asset found component=update os=<os> arch=<arch>
+
+== 6 no assets
+url: ""
+logs:
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+WARN No matching asset found component=update os=<os> arch=<arch>
+

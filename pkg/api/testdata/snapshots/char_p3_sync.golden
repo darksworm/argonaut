@@ -1,0 +1,54 @@
+== nil options
+request: POST /api/v1/applications/guestbook/sync
+  body: {"appNamespace":"","dryRun":false,"prune":false}
+error: <nil>
+== empty options
+request: POST /api/v1/applications/guestbook/sync
+  body: {"appNamespace":"","dryRun":false,"prune":false}
+error: <nil>
+== guestbook in argocd
+request: POST /api/v1/applications/guestbook/sync?appNamespace=argocd
+  body: {"appNamespace":"argocd","dryRun":false,"prune":false}
+error: <nil>
+== guestbook in team-b
+request: POST /api/v1/applications/guestbook/sync?appNamespace=team-b
+  body: {"appNamespace":"team-b","dryRun":false,"prune":false}
+error: <nil>
+== prune and dry run
+request: POST /api/v1/applications/guestbook/sync
+  body: {"appNamespace":"","dryRun":true,"prune":true}
+error: <nil>
+== prune only
+request: POST /api/v1/applications/guestbook/sync
+  body: {"appNamespace":"","dryRun":false,"prune":true}
+error: <nil>
+== dry run only
+request: POST /api/v1/applications/guestbook/sync
+  body: {"appNamespace":"","dryRun":true,"prune":false}
+error: <nil>
+== force only
+request: POST /api/v1/applications/guestbook/sync
+  body: {"appNamespace":"","dryRun":false,"prune":false,"strategy":{"hook":{"force":true}}}
+error: <nil>
+== empty resources slice
+request: POST /api/v1/applications/guestbook/sync
+  body: {"appNamespace":"","dryRun":false,"prune":false}
+error: <nil>
+== every option
+request: POST /api/v1/applications/guestbook/sync?appNamespace=team+b%2Fx%26y
+  body: {"appNamespace":"team b/x\u0026y","dryRun":true,"prune":true,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"prod"},{"group":"","kind":"ConfigMap","name":"cfg","namespace":""}],"strategy":{"hook":{"force":true}}}
+error: <nil>
+== name with path characters
+request: POST /api/v1/applications/a%2Fb%20c%3Fd%23e%25f/sync?appNamespace=ns%3Fx%3D1
+  body: {"appNamespace":"ns?x=1","dryRun":false,"prune":false}
+error: <nil>
+== server conflict
+request: POST /api/v1/applications/guestbook/sync?appNamespace=team-b
+  body: {"appNamespace":"team-b","dryRun":false,"prune":false}
+error: "failed to sync application guestbook: [validation:CONFLICT] another operation is already in progress: {\"error\":\"another operation is already in progress\",\"code\":9,\"message\":\"another operation is already in progress\"}"
+  chain: ArgonautError validation/CONFLICT
+== server plain-text failure
+request: POST /api/v1/applications/guestbook/sync
+  body: {"appNamespace":"","dryRun":false,"prune":false}
+error: "failed to sync application guestbook: [api:API_ERROR] API request failed with status 400: plain text failure"
+  chain: ArgonautError api/API_ERROR

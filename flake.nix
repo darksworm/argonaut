@@ -46,6 +46,8 @@
           checkFlags = [
             "-skip=TestLoadPool|TestNewHTTP"
           ];
+          # The rollback diff tests run `git diff --no-index`; the build sandbox has no git.
+          nativeCheckInputs = [ pkgs.gitMinimal ];
           nativeBuildInputs = [ pkgs.makeWrapper ];
           # delta formats diffs. --suffix keeps a delta the user installed first on PATH.
           postInstall = ''

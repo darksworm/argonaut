@@ -1,0 +1,59 @@
+NewModel(nil) against a zero Model:
+  ~ state: nil -> &model.AppState
+  ~ argoService: nil -> &services.ArgoApiServiceImpl
+  ~ navigationService: nil -> &services.NavigationServiceImpl
+  ~ statusService: nil -> &services.StatusServiceImpl
+  ~ updateService: nil -> &services.UpdateServiceImpl
+  ~ config: nil -> &config.ArgonautConfig
+  ~ inputComponents: nil -> &main.InputComponentState
+  ~ autocompleteEngine: nil -> &autocomplete.AutocompleteEngine
+  ~ now: nil -> set
+  ~ treeView: nil -> &treeview.TreeView
+  ~ treeStream: nil -> set
+  ~ treeStreamDone: nil -> set
+  ~ listNav: nil -> &listnav.ListNavigator
+  ~ treeNav: nil -> &listnav.ListNavigator
+  ~ themeNav: nil -> &listnav.ListNavigator
+  ~ rollbackNav: nil -> &listnav.ListNavigator
+  ~ selection: nil -> &selection.Selection
+  + state.Mode = "normal"
+  + state.Terminal.Rows = 24
+  + state.Terminal.Cols = 80
+  + state.Navigation.View = "apps"
+  + state.UI.Sort.Field = "name"
+  + state.UI.Sort.Direction = "asc"
+  + state.Modals.ConfirmSyncWatch = true
+  + argoService.mu = sync.RWMutex
+  + statusService.handler = set
+  + statusService.debugEnabled = true
+  + updateService.httpClient = set *http.Client
+  + updateService.githubRepo = "darksworm/argonaut"
+  + updateService.checkIntervalMin = 60
+  + config.Appearance.Theme = "tokyo-night"
+  + config.Sort.Field = "name"
+  + config.Sort.Direction = "asc"
+  + inputComponents.searchInput = textinput.Model value="" focused=false pos=0
+  + inputComponents.commandInput = textinput.Model value="" focused=false pos=0
+  + treeView.Model = set tea.Model
+  + treeView.palette.Accent = set color.Color
+  + treeView.palette.Warning = set color.Color
+  + treeView.palette.Dim = set color.Color
+  + treeView.palette.Success = set color.Color
+  + treeView.palette.Danger = set color.Color
+  + treeView.palette.Progress = set color.Color
+  + treeView.palette.Unknown = set color.Color
+  + treeView.palette.Info = set color.Color
+  + treeView.palette.Text = set color.Color
+  + treeView.palette.Gray = set color.Color
+  + treeView.palette.SelectedBG = set color.Color
+  + treeView.palette.CursorSelectedBG = set color.Color
+  + treeView.palette.CursorBG = set color.Color
+  + treeView.palette.Border = set color.Color
+  + treeView.palette.MutedBG = set color.Color
+  + treeView.palette.ShadeBG = set color.Color
+  + treeView.palette.DarkBG = set color.Color
+  + treeView.now = set
+  + listNav.viewportHeight = 10
+  + treeNav.viewportHeight = 10
+  + themeNav.viewportHeight = 10
+  + rollbackNav.viewportHeight = 10

@@ -1,0 +1,152 @@
+=== no_error @ 80x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ○ No actions available      │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[92m╭──────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[92m○ \x1b[m\x1b[90mNo actions available\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                              \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────╯\x1b[m \n                                  "
+=== no_error @ 10x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ○ No actions available      │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[92m╭──────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[92m○ \x1b[m\x1b[90mNo actions available\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                              \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────╯\x1b[m \n                                  "
+=== no_actions_sentinel @ 80x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ○ No actions available      │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[92m╭──────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[92m○ \x1b[m\x1b[90mNo actions available\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                              \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────╯\x1b[m \n                                  "
+=== no_actions_sentinel @ 10x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ○ No actions available      │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[92m╭──────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[92m○ \x1b[m\x1b[90mNo actions available\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                              \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────╯\x1b[m \n                                  "
+=== sentinel_with_dot @ 80x24
+|                                               |
+| ╭───────────────────────────────────────────╮ |
+| │                                           │ |
+| │  ✗ No actions available for this          │ |
+| │  resource.                                │ |
+| │                                           │ |
+| ╰───────────────────────────────────────────╯ |
+|                                               |
+raw: "                                               \n \x1b[91m╭───────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗ \x1b[m\x1b[97mNo actions available for this\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mresource.\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────────╯\x1b[m \n                                               "
+=== sentinel_with_dot @ 10x24
+|                                               |
+| ╭───────────────────────────────────────────╮ |
+| │                                           │ |
+| │  ✗ No actions available for this          │ |
+| │  resource.                                │ |
+| │                                           │ |
+| ╰───────────────────────────────────────────╯ |
+|                                               |
+raw: "                                               \n \x1b[91m╭───────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗ \x1b[m\x1b[97mNo actions available for this\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mresource.\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────────╯\x1b[m \n                                               "
+=== error_one_char @ 80x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ✗ x                         │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[91m╭──────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗ \x1b[m\x1b[97mx\x1b[m                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────╯\x1b[m \n                                  "
+=== error_one_char @ 10x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ✗ x                         │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[91m╭──────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗ \x1b[m\x1b[97mx\x1b[m                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────╯\x1b[m \n                                  "
+=== error_short @ 80x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ✗ permission denied         │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[91m╭──────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗ \x1b[m\x1b[97mpermission denied\x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────╯\x1b[m \n                                  "
+=== error_short @ 10x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ✗ permission denied         │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[91m╭──────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗ \x1b[m\x1b[97mpermission denied\x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────╯\x1b[m \n                                  "
+=== error_at_min_width @ 80x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ✗                           │ |
+| │  eeeeeeeeeeeeeeeeeeeeeeeeee  │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[91m╭──────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗\x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m\x1b[m\x1b[97meeeeeeeeeeeeeeeeeeeeeeeeee\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────╯\x1b[m \n                                  "
+=== error_at_min_width @ 10x24
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ✗                           │ |
+| │  eeeeeeeeeeeeeeeeeeeeeeeeee  │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+raw: "                                  \n \x1b[91m╭──────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗\x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m\x1b[m\x1b[97meeeeeeeeeeeeeeeeeeeeeeeeee\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────╯\x1b[m \n                                  "
+=== error_one_past_min_width @ 80x24
+|                                   |
+| ╭───────────────────────────────╮ |
+| │                               │ |
+| │  ✗                            │ |
+| │  eeeeeeeeeeeeeeeeeeeeeeeeeee  │ |
+| │                               │ |
+| ╰───────────────────────────────╯ |
+|                                   |
+raw: "                                   \n \x1b[91m╭───────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗\x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m\x1b[m\x1b[97meeeeeeeeeeeeeeeeeeeeeeeeeee\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────╯\x1b[m \n                                   "
+=== error_one_past_min_width @ 10x24
+|                                   |
+| ╭───────────────────────────────╮ |
+| │                               │ |
+| │  ✗                            │ |
+| │  eeeeeeeeeeeeeeeeeeeeeeeeeee  │ |
+| │                               │ |
+| ╰───────────────────────────────╯ |
+|                                   |
+raw: "                                   \n \x1b[91m╭───────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗\x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m\x1b[m\x1b[97meeeeeeeeeeeeeeeeeeeeeeeeeee\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────╯\x1b[m \n                                   "
+=== error_long @ 80x24
+|                                                                                                                             |
+| ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                                                                         │ |
+| │  ✗ rpc error: code = PermissionDenied desc = permission denied: applications, action/apps/Deployment/restart, team-     │ |
+| │  a/web                                                                                                                  │ |
+| │                                                                                                                         │ |
+| ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+|                                                                                                                             |
+raw: "                                                                                                                             \n \x1b[91m╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                                                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗ \x1b[m\x1b[97mrpc error: code = PermissionDenied desc = permission denied: applications, action/apps/Deployment/restart, team-\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97ma/web\x1b[m                                                                                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                                         \x1b[91m│\x1b[m \n \x1b[91m╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n                                                                                                                             "
+=== error_long @ 10x24
+|                                                                                                                             |
+| ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                                                                         │ |
+| │  ✗ rpc error: code = PermissionDenied desc = permission denied: applications, action/apps/Deployment/restart, team-     │ |
+| │  a/web                                                                                                                  │ |
+| │                                                                                                                         │ |
+| ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+|                                                                                                                             |
+raw: "                                                                                                                             \n \x1b[91m╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                                                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m✗ \x1b[m\x1b[97mrpc error: code = PermissionDenied desc = permission denied: applications, action/apps/Deployment/restart, team-\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97ma/web\x1b[m                                                                                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                                         \x1b[91m│\x1b[m \n \x1b[91m╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n                                                                                                                             "

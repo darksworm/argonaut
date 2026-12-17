@@ -1,0 +1,136 @@
+### apps :appset shop-set
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ state.UI.Command: "appset shop-set" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="appset shop-set" focused=true pos=15 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeApplicationSets["shop-set"] = true
+cmd: nil
+
+### apps :as Batch-Set
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ state.UI.Command: "as Batch-Set" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="as Batch-Set" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeApplicationSets["Batch-Set"] = true
+cmd: nil
+
+### apps :appsets shop-set
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ state.UI.Command: "appsets shop-set" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="appsets shop-set" focused=true pos=16 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeApplicationSets["shop-set"] = true
+cmd: nil
+
+### apps :applicationset Batch-Set
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ state.UI.Command: "applicationset Batch-Set" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="applicationset Batch-Set" focused=true pos=24 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeApplicationSets["Batch-Set"] = true
+cmd: nil
+
+### apps :applicationsets shop-set
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ state.UI.Command: "applicationsets shop-set" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="applicationsets shop-set" focused=true pos=24 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeApplicationSets["shop-set"] = true
+cmd: nil
+
+### apps :as SHOP-SET x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ state.UI.Command: "as SHOP-SET x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="as SHOP-SET x" focused=true pos=13 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeApplicationSets["shop-set"] = true
+cmd: nil
+
+### apps :AS batch-set x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ state.UI.Command: "AS batch-set x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="AS batch-set x" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeApplicationSets["Batch-Set"] = true
+cmd: nil
+
+### apps :appset nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### apps :appset
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "applicationsets"
+  ~ state.UI.Command: "appset" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="appset" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :appset Batch-Set
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  - state.Selections.ScopeApplicationSets["shop-set"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "appset Batch-Set" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="appset Batch-Set" focused=true pos=16 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeApplicationSets["Batch-Set"] = true
+cmd: nil
+
+### scoped :as
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "applicationsets"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeApplicationSets.len: 1 -> 0
+  - state.Selections.ScopeApplicationSets["shop-set"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "as" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="as" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :appset shop-set
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ state.UI.Command: "appset shop-set" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="appset shop-set" focused=true pos=15 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+  + state.Selections.ScopeApplicationSets["shop-set"] = true
+cmd: nil
+
+### tree :applicationsets
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "applicationsets"
+  ~ state.UI.Command: "applicationsets" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="applicationsets" focused=true pos=15 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+cmd: nil
+

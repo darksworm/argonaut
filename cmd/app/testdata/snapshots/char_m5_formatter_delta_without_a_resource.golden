@@ -1,0 +1,2 @@
+err: <nil>
+"<tools>/delta args: --side-by-side --line-numbers --navigate --paging=never --width=120\nCOLUMNS=120 DELTA_PAGER=cat\n\x1b[1mΔ <tmp>/argonaut-diff/live.yaml ⟶ desired\x1b[0m\n--- live\n+++ desired\n-a\n+b\n"

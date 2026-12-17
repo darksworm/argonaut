@@ -1,0 +1,20 @@
+ ╭────────────────────────────────────────────────────────────────────────────╮ 
+ │ GENERAL      : command • / search • ? help                                 │ 
+ │                                                                            │ 
+ │ NAVIGATION   j/k up/down •  Space  select •  Enter  drill down             │ 
+ │                 Esc  clear/up                                              │ 
+ │               PgUp / PgDn  page up/down                                    │ 
+ │                                                                            │ 
+ │ VIEWS        :cls|:clusters • :ns|:namespaces • :proj|:projects • :apps    │ 
+ │              :appsets|:applicationsets • :theme • :logs                    │ 
+ │              :context|:contexts|:ctx|:argocd [name]                        │ 
+ │                                                                            │ 
+ │ APPS VIEW     s  sync •  t  terminate •  R  rollback •  r  resources       │ 
+ │                 d  diff                                                    │ 
+ │               K  open in k9s •  Ctrl+S  sync policy •  Ctrl+D  delete      │ 
+ │              :diff [app] • :sync [app] • :syncpolicy [app]                 │ 
+ │                :rollback [app] • :delete [app]                             │ 
+ │              :refresh [app] • :refresh! [app] (hard) • :terminate          │ 
+ │ Press ?, q or Esc to close • j/k scroll • lines 1-16 of 31                 │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ <apps>                                                             Ready • 0/0 

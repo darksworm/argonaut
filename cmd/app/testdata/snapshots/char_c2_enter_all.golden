@@ -1,0 +1,92 @@
+### apps :all
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "all" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### apps :all x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "all x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="all x" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### apps :ALL x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "ALL x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="ALL x" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### apps :clear x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "clear x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="clear x" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### apps :reset x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "reset x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="reset x" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### scoped :all
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.Selections.ScopeApplicationSets.len: 1 -> 0
+  - state.Selections.ScopeApplicationSets["shop-set"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "all" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### tree :all
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "all" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### rollback :all
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "all" -> ""
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+

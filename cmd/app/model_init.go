@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -29,76 +30,97 @@ func NewModel(cfg *config.ArgonautConfig) *Model {
 		cfg = config.GetDefaultConfig()
 	}
 
+	m := &Model{
+		config:  cfg,
+		ready:   false,
+		err:     nil,
+		now:     time.Now,
+		spinner: newModelSpinner(),
+		program: nil,
+		inPager: false,
+	}
+	m.initModelTables()
+	m.initModelServices()
+	m.state = model.NewAppState()
+	m.pendingDefaultViewScope = applyConfigDefaultView(cfg, m.state)
+	m.initModelNavigation()
+	return m
+}
+
+// newModelSpinner is the loading spinner of a new model.
+func newModelSpinner() spinner.Model {
 	s := spinner.New()
 	s.Spinner = spinner.Dot
 	s.Style = lipgloss.NewStyle().Foreground(magentaBright)
+	return s
+}
 
-	// Initialize tables using helpers
-	appsTable := newAppsTable()
-	clustersTable := newSimpleTable()
-	namespacesTable := newSimpleTable()
-	projectsTable := newSimpleTable()
+// initModelTables gives a new model its list tables.
+func (m *Model) initModelTables() {
+	m.appsTable = newAppsTable()
+	m.clustersTable = newSimpleTable()
+	m.namespacesTable = newSimpleTable()
+	m.projectsTable = newSimpleTable()
+}
 
-	// Initialize update service
-	updateService := services.NewUpdateService(services.UpdateServiceConfig{
+// initModelServices gives a new model its services and input helpers.
+func (m *Model) initModelServices() {
+	m.updateService = services.NewUpdateService(services.UpdateServiceConfig{
 		HTTPClient:       nil, // Use default HTTP client
 		GitHubRepo:       "darksworm/argonaut",
 		CheckIntervalMin: 60, // Check every hour
 	})
+	m.argoService = services.NewArgoApiService(nil)
+	m.navigationService = services.NewNavigationService()
+	m.statusService = services.NewStatusService(services.StatusServiceConfig{Handler: createFileStatusHandler(), DebugEnabled: true})
+	m.inputComponents = NewInputComponents()
+	m.autocompleteEngine = autocomplete.NewAutocompleteEngine()
+}
 
-	state := model.NewAppState()
-
-	// Apply default view from config
-	var pendingDefaultViewScope *defaultViewScope
-	if view, scopeType, scopeValue, errMsg := cfg.ParseDefaultView(); errMsg != "" {
+// applyConfigDefaultView applies the configured default_view to a new state.
+// It returns the scope to check once apps are loaded, or nil.
+func applyConfigDefaultView(cfg *config.ArgonautConfig, state *model.AppState) *defaultViewScope {
+	view, scopeType, scopeValue, errMsg := cfg.ParseDefaultView()
+	if errMsg != "" {
 		// Malformed default_view — store warning to show after app loads
 		state.Modals.DefaultViewWarning = &errMsg
-	} else if view != "" {
-		state.Navigation.View = model.View(view)
-		if scopeType != "" && scopeValue != "" {
-			switch scopeType {
-			case "cluster":
-				state.Selections.ScopeClusters = model.StringSetFromSlice([]string{scopeValue})
-			case "namespace":
-				state.Selections.ScopeNamespaces = model.StringSetFromSlice([]string{scopeValue})
-			case "project":
-				state.Selections.ScopeProjects = model.StringSetFromSlice([]string{scopeValue})
-			case "appset":
-				state.Selections.ScopeApplicationSets = model.StringSetFromSlice([]string{scopeValue})
-			}
-			pendingDefaultViewScope = &defaultViewScope{scopeType: scopeType, scopeValue: scopeValue}
-		}
+		return nil
 	}
+	if view == "" {
+		return nil
+	}
+	state.Navigation.View = model.View(view)
+	if scopeType == "" || scopeValue == "" {
+		return nil
+	}
+	scopeDefaultViewSelection(&state.Selections, scopeType, scopeValue)
+	return &defaultViewScope{scopeType: scopeType, scopeValue: scopeValue}
+}
 
-	return &Model{
-		state:                   state,
-		argoService:             services.NewArgoApiService(nil),
-		navigationService:       services.NewNavigationService(),
-		statusService:           services.NewStatusService(services.StatusServiceConfig{Handler: createFileStatusHandler(), DebugEnabled: true}),
-		updateService:           updateService,
-		config:                  cfg,
-		inputComponents:         NewInputComponents(),
-		autocompleteEngine:      autocomplete.NewAutocompleteEngine(),
-		ready:                   false,
-		err:                     nil,
-		now:                     time.Now,
-		spinner:                 s,
-		appsTable:               appsTable,
-		clustersTable:           clustersTable,
-		namespacesTable:         namespacesTable,
-		projectsTable:           projectsTable,
-		program:                 nil,
-		inPager:                 false,
-		treeView:                treeview.NewTreeView(0, 0),
-		treeStream:              make(chan model.ResourceTreeStreamMsg, 64),
-		treeStreamDone:          make(chan struct{}),
-		listNav:                 listnav.New(),
-		treeNav:                 listnav.New(),
-		themeNav:                listnav.New(),
-		rollbackNav:             listnav.New(),
-		selection:               selection.New(),
-		pendingDefaultViewScope: pendingDefaultViewScope,
+// scopeDefaultViewSelection scopes the selection to the default_view's entity.
+func scopeDefaultViewSelection(selections *model.SelectionState, scopeType, scopeValue string) {
+	switch scopeType {
+	case "cluster":
+		selections.ScopeClusters = model.StringSetFromSlice([]string{scopeValue})
+	case "namespace":
+		selections.ScopeNamespaces = model.StringSetFromSlice([]string{scopeValue})
+	case "project":
+		selections.ScopeProjects = model.StringSetFromSlice([]string{scopeValue})
+	case "appset":
+		selections.ScopeApplicationSets = model.StringSetFromSlice([]string{scopeValue})
 	}
+}
+
+// initModelNavigation gives a new model its tree view, tree stream and navigators.
+func (m *Model) initModelNavigation() {
+	m.treeView = treeview.NewTreeView(0, 0)
+	m.treeStream = make(chan model.ResourceTreeStreamMsg, 64)
+	m.treeStreamDone = make(chan struct{})
+	m.listNav = listnav.New()
+	m.treeNav = listnav.New()
+	m.themeNav = listnav.New()
+	m.rollbackNav = listnav.New()
+	m.selection = selection.New()
 }
 
 // defaultViewScope holds pending scope validation info from default_view config.
@@ -122,43 +144,7 @@ func (m *Model) validateDefaultViewScope() {
 	scope := m.pendingDefaultViewScope
 	m.pendingDefaultViewScope = nil
 
-	var exists bool
-	var label string
-	switch scope.scopeType {
-	case "cluster":
-		label = "Cluster"
-		for _, c := range m.state.Index.Clusters {
-			if c == scope.scopeValue {
-				exists = true
-				break
-			}
-		}
-	case "namespace":
-		label = "Namespace"
-		for _, n := range m.state.Index.Namespaces {
-			if n == scope.scopeValue {
-				exists = true
-				break
-			}
-		}
-	case "project":
-		label = "Project"
-		for _, p := range m.state.Index.Projects {
-			if p == scope.scopeValue {
-				exists = true
-				break
-			}
-		}
-	case "appset":
-		label = "ApplicationSet"
-		for _, a := range m.state.Index.ApplicationSets {
-			if a == scope.scopeValue {
-				exists = true
-				break
-			}
-		}
-	}
-
+	label, exists := defaultViewScopeLabel(m.state.Index, scope)
 	if !exists {
 		warning := fmt.Sprintf("%s %q from default_view not found.\nFalling back to default view.", label, scope.scopeValue)
 		m.state.Modals.DefaultViewWarning = &warning
@@ -167,6 +153,22 @@ func (m *Model) validateDefaultViewScope() {
 		m.state.Navigation.SelectedIdx = 0
 		m.state.Selections = *model.NewSelectionState()
 	}
+}
+
+// defaultViewScopeLabel returns the label of the scope's entity type and
+// whether the index holds the scoped entity.
+func defaultViewScopeLabel(index *model.AppIndex, scope *defaultViewScope) (string, bool) {
+	switch scope.scopeType {
+	case "cluster":
+		return "Cluster", slices.Contains(index.Clusters, scope.scopeValue)
+	case "namespace":
+		return "Namespace", slices.Contains(index.Namespaces, scope.scopeValue)
+	case "project":
+		return "Project", slices.Contains(index.Projects, scope.scopeValue)
+	case "appset":
+		return "ApplicationSet", slices.Contains(index.ApplicationSets, scope.scopeValue)
+	}
+	return "", false
 }
 
 // preserve imports used by other files in this package
@@ -211,42 +213,53 @@ func (m *Model) validateAuthentication() tea.Cmd {
 	currentMode := m.state.Mode // capture at call time
 	return func() tea.Msg {
 		if server == nil {
-			// Check if we're already in core detected mode (set during config loading)
-			if currentMode == model.ModeCoreDetected {
-				return model.AuthValidationResultMsg{Mode: model.ModeCoreDetected, SwitchEpoch: epoch}
-			}
-			cblog.With("component", "auth").Info("No server configured - showing auth required")
-			return model.AuthValidationResultMsg{Mode: model.ModeAuthRequired, SwitchEpoch: epoch}
+			return noServerAuthResult(currentMode, epoch)
 		}
-
-		// Create API service to validate authentication
-		appService := api.NewApplicationService(server)
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
-
-		// Validate user info (similar to TypeScript getUserInfo call)
-		username, err := appService.GetUserInfo(ctx)
-		if err != nil {
-			cblog.With("component", "auth").Error("Authentication validation failed", "err", err)
-
-			// Check if this is a connection error rather than authentication error
-			errStr := err.Error()
-			if strings.Contains(errStr, "connection refused") ||
-				strings.Contains(errStr, "no such host") ||
-				strings.Contains(errStr, "network is unreachable") ||
-				strings.Contains(errStr, "timeout") ||
-				strings.Contains(errStr, "dial tcp") ||
-				strings.Contains(errStr, "tls:") ||
-				strings.Contains(errStr, "x509:") ||
-				strings.Contains(errStr, "certificate") {
-				return model.AuthValidationResultMsg{Mode: model.ModeConnectionError, SwitchEpoch: epoch}
-			}
-
-			// Otherwise, it's likely an authentication issue
-			return model.AuthValidationResultMsg{Mode: model.ModeAuthRequired, SwitchEpoch: epoch}
-		}
-
-		cblog.With("component", "auth").Info("Authentication validated successfully")
-		return model.AuthValidationResultMsg{Mode: model.ModeLoading, Username: username, SwitchEpoch: epoch}
+		return checkServerAuth(server, epoch)
 	}
+}
+
+// noServerAuthResult is the auth result when no server is configured.
+func noServerAuthResult(currentMode model.Mode, epoch int) tea.Msg {
+	// Check if we're already in core detected mode (set during config loading)
+	if currentMode == model.ModeCoreDetected {
+		return model.AuthValidationResultMsg{Mode: model.ModeCoreDetected, SwitchEpoch: epoch}
+	}
+	cblog.With("component", "auth").Info("No server configured - showing auth required")
+	return model.AuthValidationResultMsg{Mode: model.ModeAuthRequired, SwitchEpoch: epoch}
+}
+
+// checkServerAuth asks the server who the user is and returns the auth result.
+func checkServerAuth(server *model.Server, epoch int) tea.Msg {
+	appService := api.NewApplicationService(server)
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	username, err := appService.GetUserInfo(ctx)
+	if err != nil {
+		cblog.With("component", "auth").Error("Authentication validation failed", "err", err)
+		return model.AuthValidationResultMsg{Mode: authFailureMode(err), SwitchEpoch: epoch}
+	}
+
+	cblog.With("component", "auth").Info("Authentication validated successfully")
+	return model.AuthValidationResultMsg{Mode: model.ModeLoading, Username: username, SwitchEpoch: epoch}
+}
+
+// authFailureMode is the mode to show for a failed auth check.
+func authFailureMode(err error) model.Mode {
+	// Check if this is a connection error rather than authentication error
+	errStr := err.Error()
+	if strings.Contains(errStr, "connection refused") ||
+		strings.Contains(errStr, "no such host") ||
+		strings.Contains(errStr, "network is unreachable") ||
+		strings.Contains(errStr, "timeout") ||
+		strings.Contains(errStr, "dial tcp") ||
+		strings.Contains(errStr, "tls:") ||
+		strings.Contains(errStr, "x509:") ||
+		strings.Contains(errStr, "certificate") {
+		return model.ModeConnectionError
+	}
+
+	// Otherwise, it's likely an authentication issue
+	return model.ModeAuthRequired
 }
