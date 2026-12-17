@@ -16,11 +16,16 @@ func (m *Model) resolveAppNamespace(appName string) string {
 	}
 	for i := range m.state.Apps {
 		if m.state.Apps[i].Name == appName {
-			if m.state.Apps[i].AppNamespace != nil {
-				return *m.state.Apps[i].AppNamespace
-			}
-			return ""
+			return appNamespaceOrEmpty(m.state.Apps[i].AppNamespace)
 		}
+	}
+	return ""
+}
+
+// appNamespaceOrEmpty returns the namespace, or "" when it is unset.
+func appNamespaceOrEmpty(ns *string) string {
+	if ns != nil {
+		return *ns
 	}
 	return ""
 }
@@ -199,18 +204,24 @@ func (m *Model) retargetOpenPane() tea.Cmd {
 		ResourceStatus: resourceStatus,
 		LoadSeq:        m.paneLoadSeq,
 	}
-	// The app details are identical for every row of the same app —
-	// carry them over instead of refetching on each cursor move
-	if prev.Target.AppName == target.AppName && prev.Target.AppNamespace == target.AppNamespace &&
-		!prev.DetailsLoading && prev.DetailsError == "" {
-		st.Details = prev.Details
-		st.DetailsLoading = false
-	}
+	carryPaneDetails(prev, st)
 	m.state.Events = st
 	if !st.Loading && !st.DetailsLoading {
 		return tea.Batch(m.schedulePaneRefresh(m.paneLoadSeq), m.schedulePaneAgeTick(m.paneLoadSeq))
 	}
 	return tea.Batch(m.schedulePaneFetch(m.paneLoadSeq), m.schedulePaneRefresh(m.paneLoadSeq), m.schedulePaneAgeTick(m.paneLoadSeq))
+}
+
+// carryPaneDetails copies loaded app details from the previous pane state
+// when the new target is the same app (name and namespace).
+func carryPaneDetails(prev, st *model.EventsState) {
+	// The app details are identical for every row of the same app —
+	// carry them over instead of refetching on each cursor move
+	if prev.Target.AppName == st.Target.AppName && prev.Target.AppNamespace == st.Target.AppNamespace &&
+		!prev.DetailsLoading && prev.DetailsError == "" {
+		st.Details = prev.Details
+		st.DetailsLoading = false
+	}
 }
 
 // closePane closes the side pane; the tree keeps the input focus it already
