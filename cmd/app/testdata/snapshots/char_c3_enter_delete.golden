@@ -1,0 +1,210 @@
+### apps :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"api"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"api"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### cursor-web-a :del
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "del" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="del" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### cursor-web-b :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### cursor-worker :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"worker"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"jobs"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### empty :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "delete" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for deletion"
+
+### out-of-range :rm
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "rm" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="rm" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for deletion"
+
+### one :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"__MULTI__"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### several :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"__MULTI__"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "delete" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for deletion"
+
+### tree-several :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "delete" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for deletion"
+
+### projects :delete
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "delete" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for deletion"
+
+### apps :delete web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete web" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete web" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :delete WEB
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete WEB" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete WEB" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :delete WEB x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete WEB x" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"WEB"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete WEB x" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### cursor-web-b :delete web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete web" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete web" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :delete api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "delete api" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"api"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"api"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="delete api" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### several :del worker
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "del worker" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"worker"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"jobs"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="del worker" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :rm api x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.UI.Command: "rm api x" -> ""
+  ~ state.Modals.DeleteAppName: nil -> &"api"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"api"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ inputComponents.commandInput: textinput.Model value="rm api x" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :delete nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+

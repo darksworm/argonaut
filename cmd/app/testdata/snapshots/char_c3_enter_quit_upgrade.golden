@@ -1,0 +1,70 @@
+### apps :quit
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "quit" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="quit" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.QuitMsg
+    
+
+### tree :q
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "q" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="q" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.QuitMsg
+    
+
+### apps :q!
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "q!" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="q!" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.QuitMsg
+    
+
+### apps :wq
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "wq" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="wq" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.QuitMsg
+    
+
+### several :exit x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "exit x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="exit x" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.QuitMsg
+    
+
+### apps :upgrade
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "upgrade" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="upgrade" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.UpgradeRequestedMsg
+    
+
+### tree :update
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "update" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="update" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.UpgradeRequestedMsg
+    
+

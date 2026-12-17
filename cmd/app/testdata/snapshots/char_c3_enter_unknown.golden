@@ -1,0 +1,20 @@
+### apps :zz-unknown
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "zz-unknown" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="zz-unknown" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Unknown command: zz-unknown"
+
+### apps :zz-unknown now
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "zz-unknown now" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="zz-unknown now" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Unknown command: zz-unknown now"
+

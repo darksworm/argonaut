@@ -1,0 +1,27 @@
+### apps :changelog
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "changelog" -> ""
+  ~ state.Modals.ChangelogLoading: false -> true
+  ~ inputComponents.commandInput: textinput.Model value="changelog" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### tree :whatsnew
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "whatsnew" -> ""
+  ~ state.Modals.ChangelogLoading: false -> true
+  ~ inputComponents.commandInput: textinput.Model value="whatsnew" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### several :news x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "news x" -> ""
+  ~ state.Modals.ChangelogLoading: false -> true
+  ~ inputComponents.commandInput: textinput.Model value="news x" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
