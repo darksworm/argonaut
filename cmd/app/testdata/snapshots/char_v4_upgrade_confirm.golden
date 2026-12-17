@@ -1,0 +1,81 @@
+=== no_update_info @ 80x24
+||
+raw: ""
+=== upgrade_selected @ 80x24
+|╭──────────────────────────────────────────────────────────────────╮|
+|│                                                                  │|
+|│                       🚀 Upgrade Available                       │|
+|│                                                                  │|
+|│                 Current: 2.20.1 → Latest: 2.21.0                 │|
+|│     If you installed argonaut using a package manager            │|
+|│     please use it to upgrade instead of this in-app upgrade.     │|
+|│                                                                  │|
+|│                     Upgrade          Cancel                      │|
+|│                                                                  │|
+|╰──────────────────────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                       \x1b[1;96m🚀 Upgrade Available\x1b[m                       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                 Current: \x1b[90m2.20.1\x1b[m \x1b[93m→\x1b[m Latest: \x1b[1;96m2.21.0\x1b[m                 \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mIf you installed argonaut using a package manager\x1b[m            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mplease use it to upgrade instead of this in-app upgrade.\x1b[m     \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                   \x1b[106m\x1b[m\x1b[106m  \x1b[m\x1b[1;38;2;0;0;0;106mUpgrade\x1b[m\x1b[106m  \x1b[m\x1b[106m \x1b[m    \x1b[48;5;240m \x1b[m\x1b[48;5;240m  \x1b[m\x1b[38;2;255;255;255;48;5;240mCancel\x1b[m\x1b[48;5;240m  \x1b[m\x1b[48;5;240m \x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────────────────────────────╯\x1b[m"
+=== cancel_selected @ 80x24
+|╭──────────────────────────────────────────────────────────────────╮|
+|│                                                                  │|
+|│                       🚀 Upgrade Available                       │|
+|│                                                                  │|
+|│                 Current: 2.20.1 → Latest: 2.21.0                 │|
+|│     If you installed argonaut using a package manager            │|
+|│     please use it to upgrade instead of this in-app upgrade.     │|
+|│                                                                  │|
+|│                     Upgrade          Cancel                      │|
+|│                                                                  │|
+|╰──────────────────────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                       \x1b[1;96m🚀 Upgrade Available\x1b[m                       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                 Current: \x1b[90m2.20.1\x1b[m \x1b[93m→\x1b[m Latest: \x1b[1;96m2.21.0\x1b[m                 \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mIf you installed argonaut using a package manager\x1b[m            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mplease use it to upgrade instead of this in-app upgrade.\x1b[m     \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                   \x1b[48;5;240m\x1b[m\x1b[48;5;240m  \x1b[m\x1b[38;2;255;255;255;48;5;240mUpgrade\x1b[m\x1b[48;5;240m  \x1b[m\x1b[48;5;240m \x1b[m    \x1b[101m \x1b[m\x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mCancel\x1b[m\x1b[101m  \x1b[m\x1b[101m \x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────────────────────────────╯\x1b[m"
+=== selected_2 @ 80x24
+|╭──────────────────────────────────────────────────────────────────╮|
+|│                                                                  │|
+|│                       🚀 Upgrade Available                       │|
+|│                                                                  │|
+|│                 Current: 2.20.1 → Latest: 2.21.0                 │|
+|│     If you installed argonaut using a package manager            │|
+|│     please use it to upgrade instead of this in-app upgrade.     │|
+|│                                                                  │|
+|│                     Upgrade          Cancel                      │|
+|│                                                                  │|
+|╰──────────────────────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                       \x1b[1;96m🚀 Upgrade Available\x1b[m                       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                 Current: \x1b[90m2.20.1\x1b[m \x1b[93m→\x1b[m Latest: \x1b[1;96m2.21.0\x1b[m                 \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mIf you installed argonaut using a package manager\x1b[m            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mplease use it to upgrade instead of this in-app upgrade.\x1b[m     \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                   \x1b[48;5;240m\x1b[m\x1b[48;5;240m  \x1b[m\x1b[38;2;255;255;255;48;5;240mUpgrade\x1b[m\x1b[48;5;240m  \x1b[m\x1b[48;5;240m \x1b[m    \x1b[101m \x1b[m\x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mCancel\x1b[m\x1b[101m  \x1b[m\x1b[101m \x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────────────────────────────╯\x1b[m"
+=== versions_without_v @ 80x24
+|╭──────────────────────────────────────────────────────────────────╮|
+|│                                                                  │|
+|│                       🚀 Upgrade Available                       │|
+|│                                                                  │|
+|│                 Current: 2.20.1 → Latest: 2.21.0                 │|
+|│     If you installed argonaut using a package manager            │|
+|│     please use it to upgrade instead of this in-app upgrade.     │|
+|│                                                                  │|
+|│                     Upgrade          Cancel                      │|
+|│                                                                  │|
+|╰──────────────────────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                       \x1b[1;96m🚀 Upgrade Available\x1b[m                       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                 Current: \x1b[90m2.20.1\x1b[m \x1b[93m→\x1b[m Latest: \x1b[1;96m2.21.0\x1b[m                 \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mIf you installed argonaut using a package manager\x1b[m            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mplease use it to upgrade instead of this in-app upgrade.\x1b[m     \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                   \x1b[106m\x1b[m\x1b[106m  \x1b[m\x1b[1;38;2;0;0;0;106mUpgrade\x1b[m\x1b[106m  \x1b[m\x1b[106m \x1b[m    \x1b[48;5;240m \x1b[m\x1b[48;5;240m  \x1b[m\x1b[38;2;255;255;255;48;5;240mCancel\x1b[m\x1b[48;5;240m  \x1b[m\x1b[48;5;240m \x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────────────────────────────╯\x1b[m"
+=== versions_vv_prefix @ 80x24
+|╭──────────────────────────────────────────────────────────────────╮|
+|│                                                                  │|
+|│                       🚀 Upgrade Available                       │|
+|│                                                                  │|
+|│                  Current: v1.0.0 → Latest: dev                   │|
+|│     If you installed argonaut using a package manager            │|
+|│     please use it to upgrade instead of this in-app upgrade.     │|
+|│                                                                  │|
+|│                     Upgrade          Cancel                      │|
+|│                                                                  │|
+|╰──────────────────────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                       \x1b[1;96m🚀 Upgrade Available\x1b[m                       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                  Current: \x1b[90mv1.0.0\x1b[m \x1b[93m→\x1b[m Latest: \x1b[1;96mdev\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mIf you installed argonaut using a package manager\x1b[m            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mplease use it to upgrade instead of this in-app upgrade.\x1b[m     \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                   \x1b[48;5;240m\x1b[m\x1b[48;5;240m  \x1b[m\x1b[38;2;255;255;255;48;5;240mUpgrade\x1b[m\x1b[48;5;240m  \x1b[m\x1b[48;5;240m \x1b[m    \x1b[101m \x1b[m\x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mCancel\x1b[m\x1b[101m  \x1b[m\x1b[101m \x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────────────────────────────╯\x1b[m"
+=== empty_versions @ 80x24
+|╭──────────────────────────────────────────────────────────────────╮|
+|│                                                                  │|
+|│                       🚀 Upgrade Available                       │|
+|│                                                                  │|
+|│                       Current:  → Latest:                        │|
+|│     If you installed argonaut using a package manager            │|
+|│     please use it to upgrade instead of this in-app upgrade.     │|
+|│                                                                  │|
+|│                     Upgrade          Cancel                      │|
+|│                                                                  │|
+|╰──────────────────────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                       \x1b[1;96m🚀 Upgrade Available\x1b[m                       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                       Current: \x1b[90m\x1b[m \x1b[93m→\x1b[m Latest: \x1b[1;96m\x1b[m                       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mIf you installed argonaut using a package manager\x1b[m            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m     \x1b[90mplease use it to upgrade instead of this in-app upgrade.\x1b[m     \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                   \x1b[106m\x1b[m\x1b[106m  \x1b[m\x1b[1;38;2;0;0;0;106mUpgrade\x1b[m\x1b[106m  \x1b[m\x1b[106m \x1b[m    \x1b[48;5;240m \x1b[m\x1b[48;5;240m  \x1b[m\x1b[38;2;255;255;255;48;5;240mCancel\x1b[m\x1b[48;5;240m  \x1b[m\x1b[48;5;240m \x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                                  \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────────────────────────────╯\x1b[m"

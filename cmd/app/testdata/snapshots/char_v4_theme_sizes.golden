@@ -1,0 +1,147 @@
+=== twenty_middle @ 80x24
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│    ▲ more themes above                   │|
+|│    theme-04                              │|
+|│    theme-05                              │|
+|│    theme-06                              │|
+|│    theme-07                              │|
+|│    theme-08                              │|
+|│    theme-09                              │|
+|│   ► theme-10                             │|
+|│    theme-11                              │|
+|│    theme-12                              │|
+|│    theme-13                              │|
+|│    theme-14                              │|
+|│    theme-15                              │|
+|│    theme-16                              │|
+|│    ▼ more themes below                   │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Theme\x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more themes above\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-04                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-05                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-06                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-07                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-08                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-09                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[105m \x1b[m\x1b[38;2;0;0;0;105m► theme-10\x1b[m\x1b[105m \x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-11                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-12                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-13                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-14                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-15                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-16                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more themes below\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────╯\x1b[m"
+=== twenty_middle @ 100x30
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│    ▲ more themes above                   │|
+|│    theme-04                              │|
+|│    theme-05                              │|
+|│    theme-06                              │|
+|│    theme-07                              │|
+|│    theme-08                              │|
+|│    theme-09                              │|
+|│   ► theme-10                             │|
+|│    theme-11                              │|
+|│    theme-12                              │|
+|│    theme-13                              │|
+|│    theme-14                              │|
+|│    theme-15                              │|
+|│    theme-16                              │|
+|│    theme-17                              │|
+|│    theme-18                              │|
+|│    theme-19                              │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Theme\x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more themes above\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-04                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-05                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-06                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-07                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-08                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-09                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[105m \x1b[m\x1b[38;2;0;0;0;105m► theme-10\x1b[m\x1b[105m \x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-11                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-12                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-13                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-14                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-15                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-16                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-17                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-18                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-19                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────╯\x1b[m"
+=== twenty_middle @ 40x24
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│    ▲ more themes above                   │|
+|│    theme-04                              │|
+|│    theme-05                              │|
+|│    theme-06                              │|
+|│    theme-07                              │|
+|│    theme-08                              │|
+|│    theme-09                              │|
+|│   ► theme-10                             │|
+|│    theme-11                              │|
+|│    theme-12                              │|
+|│    theme-13                              │|
+|│    theme-14                              │|
+|│    theme-15                              │|
+|│    theme-16                              │|
+|│    ▼ more themes below                   │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Theme\x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more themes above\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-04                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-05                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-06                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-07                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-08                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-09                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[105m \x1b[m\x1b[38;2;0;0;0;105m► theme-10\x1b[m\x1b[105m \x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-11                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-12                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-13                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-14                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-15                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-16                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more themes below\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────╯\x1b[m"
+=== twenty_middle @ 16x24
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│    ▲ more themes above                   │|
+|│    theme-04                              │|
+|│    theme-05                              │|
+|│    theme-06                              │|
+|│    theme-07                              │|
+|│    theme-08                              │|
+|│    theme-09                              │|
+|│   ► theme-10                             │|
+|│    theme-11                              │|
+|│    theme-12                              │|
+|│    theme-13                              │|
+|│    theme-14                              │|
+|│    theme-15                              │|
+|│    theme-16                              │|
+|│    ▼ more themes below                   │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Theme\x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more themes above\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-04                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-05                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-06                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-07                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-08                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-09                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[105m \x1b[m\x1b[38;2;0;0;0;105m► theme-10\x1b[m\x1b[105m \x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-11                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-12                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-13                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-14                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-15                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-16                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more themes below\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────╯\x1b[m"
+=== twenty_middle @ 80x15
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│    ▲ more themes above                   │|
+|│    theme-04                              │|
+|│    theme-05                              │|
+|│    theme-06                              │|
+|│    theme-07                              │|
+|│    ▼ more themes below                   │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Theme\x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more themes above\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-04                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-05                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-06                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-07                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more themes below\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────╯\x1b[m"
+=== twenty_middle @ 80x14
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│    ▲ more themes above                   │|
+|│    theme-04                              │|
+|│    theme-05                              │|
+|│    theme-06                              │|
+|│    ▼ more themes below                   │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Theme\x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more themes above\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-04                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-05                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-06                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more themes below\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────╯\x1b[m"
+=== twenty_middle @ 80x13
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│    ▲ more themes above                   │|
+|│    theme-04                              │|
+|│    theme-05                              │|
+|│    theme-06                              │|
+|│    ▼ more themes below                   │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Theme\x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more themes above\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-04                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-05                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-06                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more themes below\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────╯\x1b[m"
+=== twenty_middle @ 80x0
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│    ▲ more themes above                   │|
+|│    theme-04                              │|
+|│    theme-05                              │|
+|│    theme-06                              │|
+|│    ▼ more themes below                   │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+raw: "\x1b[92m╭──────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Theme\x1b[m                            \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more themes above\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-04                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-05                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    theme-06                              \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more themes below\x1b[m                   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m\n\x1b[92m╰──────────────────────────────────────────╯\x1b[m"

@@ -1,0 +1,50 @@
+=== no_error @ 80x24
+||
+raw: ""
+=== short @ 80x24
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                       ✗ k9s Error                        │|
+|│                                                          │|
+|│                  k9s not found in PATH                   │|
+|│                                                          │|
+|│             Press  Enter  or  Esc  to close              │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+raw: "\x1b[91m╭──────────────────────────────────────────────────────────╮\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                       \x1b[1;91m✗ k9s Error\x1b[m                        \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                  \x1b[97mk9s not found in PATH\x1b[m                   \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m             \x1b[90mPress\x1b[m \x1b[48;5;238m \x1b[m\x1b[97;48;5;238mEnter\x1b[m\x1b[48;5;238m \x1b[m \x1b[90mor\x1b[m \x1b[48;5;238m \x1b[m\x1b[97;48;5;238mEsc\x1b[m\x1b[48;5;238m \x1b[m \x1b[90mto close\x1b[m              \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m╰──────────────────────────────────────────────────────────╯\x1b[m"
+=== empty @ 80x24
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                       ✗ k9s Error                        │|
+|│                                                          │|
+|│                                                          │|
+|│                                                          │|
+|│             Press  Enter  or  Esc  to close              │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+raw: "\x1b[91m╭──────────────────────────────────────────────────────────╮\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                       \x1b[1;91m✗ k9s Error\x1b[m                        \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                             \x1b[97m\x1b[m                             \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m             \x1b[90mPress\x1b[m \x1b[48;5;238m \x1b[m\x1b[97;48;5;238mEnter\x1b[m\x1b[48;5;238m \x1b[m \x1b[90mor\x1b[m \x1b[48;5;238m \x1b[m\x1b[97;48;5;238mEsc\x1b[m\x1b[48;5;238m \x1b[m \x1b[90mto close\x1b[m              \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m╰──────────────────────────────────────────────────────────╯\x1b[m"
+=== long_wrapping @ 80x24
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                       ✗ k9s Error                        │|
+|│                                                          │|
+|│  failed to start k9s: exec: "k9s": executable file not   │|
+|│             found in $PATH; install it from              │|
+|│     https://k9scli.io/topics/install/ and try again      │|
+|│                                                          │|
+|│             Press  Enter  or  Esc  to close              │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+raw: "\x1b[91m╭──────────────────────────────────────────────────────────╮\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                       \x1b[1;91m✗ k9s Error\x1b[m                        \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m  \x1b[97mfailed to start k9s: exec: \"k9s\": executable file not\x1b[m   \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m             \x1b[97mfound in $PATH; install it from\x1b[m              \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m     \x1b[97mhttps://k9scli.io/topics/install/ and try again\x1b[m      \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m             \x1b[90mPress\x1b[m \x1b[48;5;238m \x1b[m\x1b[97;48;5;238mEnter\x1b[m\x1b[48;5;238m \x1b[m \x1b[90mor\x1b[m \x1b[48;5;238m \x1b[m\x1b[97;48;5;238mEsc\x1b[m\x1b[48;5;238m \x1b[m \x1b[90mto close\x1b[m              \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m╰──────────────────────────────────────────────────────────╯\x1b[m"
+=== multi_line @ 80x24
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                       ✗ k9s Error                        │|
+|│                                                          │|
+|│          k9s exited with status 1                        │|
+|│          context "prod" not found in kubeconfig          │|
+|│                                                          │|
+|│             Press  Enter  or  Esc  to close              │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+raw: "\x1b[91m╭──────────────────────────────────────────────────────────╮\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                       \x1b[1;91m✗ k9s Error\x1b[m                        \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m          \x1b[97mk9s exited with status 1\x1b[m                        \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m          \x1b[97mcontext \"prod\" not found in kubeconfig\x1b[m          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m             \x1b[90mPress\x1b[m \x1b[48;5;238m \x1b[m\x1b[97;48;5;238mEnter\x1b[m\x1b[48;5;238m \x1b[m \x1b[90mor\x1b[m \x1b[48;5;238m \x1b[m\x1b[97;48;5;238mEsc\x1b[m\x1b[48;5;238m \x1b[m \x1b[90mto close\x1b[m              \x1b[91m│\x1b[m\n\x1b[91m│\x1b[m                                                          \x1b[91m│\x1b[m\n\x1b[91m╰──────────────────────────────────────────────────────────╯\x1b[m"
