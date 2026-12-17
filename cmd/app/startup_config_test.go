@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -50,7 +51,7 @@ func TestStartup_UnparsableConfigIsNotOverwritten(t *testing.T) {
 	if s.cfg.DefaultView != "" {
 		t.Errorf("default_view = %q, want the apps default for an unreadable file", s.cfg.DefaultView)
 	}
-	if w := m.state.Modals.ConfigLoadWarning; w == nil || !strings.Contains(*w, path) {
+	if w := m.state.Modals.ConfigLoadWarning; w == nil || !strings.Contains(*w, strconv.Quote(path)) {
 		t.Errorf("want a warning that names %s, got %v", path, w)
 	}
 }

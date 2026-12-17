@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/darksworm/argonaut/pkg/config"
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
@@ -200,6 +201,49 @@ func TestHelpModal_ScrollsWithKeys(t *testing.T) {
 	m = pressHelpKeys(t, m, "g", "g")
 	if got := m.state.Modals.HelpScrollOffset; got != 0 {
 		t.Fatalf("offset after gg = %d, want 0", got)
+	}
+}
+
+// A g pressed in help must not pair with a g in the list after help
+// closes (or the other way round): they share the gg timer.
+func TestHelpModal_GTimerStaysInHelp(t *testing.T) {
+	pinDiffTool(t, false)
+	m := buildBaseModel(80, 20)
+	m.state.Mode = model.ModeNormal
+	m.state.Navigation.View = model.ViewApps
+	m.state.Apps = []model.App{{Name: "a"}, {Name: "b"}, {Name: "c"}}
+
+	m = pressHelpKeys(t, m, "j", "j", "?", "g", "q", "g")
+	if got := m.state.Navigation.SelectedIdx; got != 2 {
+		t.Fatalf("list g after help g moved the cursor to %d, want 2", got)
+	}
+
+	m = pressHelpKeys(t, m, "?", "j", "j", "g")
+	if got := m.state.Modals.HelpScrollOffset; got != 2 {
+		t.Fatalf("help g after list g scrolled to %d, want 2", got)
+	}
+}
+
+// A diff formatter command with a newline in it still counts as the lines
+// it takes on screen, so the frame keeps its height.
+func TestHelpModal_MultilineFormatterKeepsFrame(t *testing.T) {
+	pinDiffTool(t, false)
+	for _, formatter := range []string{"cat\n", "sed 1d\ncat"} {
+		for _, sz := range [][2]int{{80, 20}, {120, 40}, {50, 30}} {
+			cols, rows := sz[0], sz[1]
+			m := buildBaseModel(cols, rows)
+			m.config = config.GetDefaultConfig()
+			m.config.Diff.Formatter = formatter
+			m.handleShowHelp()
+			for i, line := range m.helpBodyLines(m.helpTextArea(m.renderStatusLine()).width) {
+				if strings.Contains(line, "\n") {
+					t.Fatalf("%q at %dx%d: body line %d spans several lines: %q", formatter, cols, rows, i, line)
+				}
+			}
+			assertHelpFits(t, stripANSI(m.renderHelpModal()), cols, rows)
+			m = pressHelpKeys(t, m, "G")
+			assertHelpFits(t, stripANSI(m.renderHelpModal()), cols, rows)
+		}
 	}
 }
 

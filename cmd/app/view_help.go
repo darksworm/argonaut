@@ -223,7 +223,7 @@ func hardWrapHelpLines(lines []string, width int) []string {
 	hang := strings.Repeat(" ", helpHangIndent)
 	wrapper := lipgloss.NewStyle().Width(max(1, width-helpHangIndent))
 	var out []string
-	for _, line := range lines {
+	for _, line := range splitHelpLines(lines, hang) {
 		if lipgloss.Width(line) <= width {
 			out = append(out, line)
 			continue
@@ -233,6 +233,22 @@ func hardWrapHelpLines(lines []string, width int) []string {
 		out = append(out, lead+pieces[0])
 		for _, piece := range pieces[1:] {
 			out = append(out, hang+piece)
+		}
+	}
+	return out
+}
+
+// splitHelpLines breaks lines at embedded newlines (a diff formatter
+// command may hold one) so each line is measured as it shows on screen;
+// the pieces after the first get the hanging indent.
+func splitHelpLines(lines []string, hang string) []string {
+	var out []string
+	for _, line := range lines {
+		for i, piece := range strings.Split(line, "\n") {
+			if i > 0 {
+				piece = hang + piece
+			}
+			out = append(out, piece)
 		}
 	}
 	return out

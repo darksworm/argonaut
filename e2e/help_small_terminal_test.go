@@ -38,18 +38,18 @@ func TestHelpModalFitsSmallTerminal(t *testing.T) {
 	}
 
 	_ = tf.Send("?")
-	if !tf.WaitForPlain("lines 1-", 2*time.Second) {
+	if !tf.WaitForScreen("lines 1-", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("help did not open with a scroll position")
 	}
-	assertHelpFrame(t, tf.SnapshotPlain())
+	assertHelpFrame(t, tf.Screen())
 
 	_ = tf.Send("G")
-	if !tf.WaitForPlain("COMMANDS", 2*time.Second) {
+	if !tf.WaitForScreen("COMMANDS", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("G did not scroll to the last section")
 	}
-	assertHelpFrame(t, tf.SnapshotPlain())
+	assertHelpFrame(t, tf.Screen())
 
 	_ = tf.Send("q")
 	_ = tf.CtrlC()
