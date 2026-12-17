@@ -257,6 +257,15 @@ var p4ReadCases = []p4ReadCase{
 			"  scanner=false size=24 buf=24 pooled=false acc=\"\" accNil=false metrics={BufferResizes:1 MaxEventSize:0 CurrentBuffer:24 AccumulatedBytes:51 EventsProcessed:0}",
 			"kept=[\"data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\n\\n\" \"data: z\\n\\n\" \"\"]",
 		}},
+	{name: "event completing past the overflow limit stays in scanner mode", cfg: p4Config(64, 64, 4096), steps: 2,
+		reads: []p4Read{{data: "data: " + strings.Repeat("q", 20) + "\n\n"}},
+		want: []string{
+			"event=\"data: qqqqqqqqqqqqqqqqqqqq\\n\\n\" nil=false err=<nil>",
+			"  scanner=true size=64 buf=64 pooled=false acc=\"\" accNil=false metrics={BufferResizes:0 MaxEventSize:28 CurrentBuffer:64 AccumulatedBytes:28 EventsProcessed:1}",
+			"event=\"\" nil=true err=EOF",
+			"  scanner=true size=64 buf=64 pooled=false acc=\"\" accNil=false metrics={BufferResizes:0 MaxEventSize:28 CurrentBuffer:64 AccumulatedBytes:28 EventsProcessed:1}",
+			"kept=[\"data: qqqqqqqqqqqqqqqqqqqq\\n\\n\" \"\"]",
+		}},
 	{name: "scanner overflow at the cap does not grow", cfg: p4Config(64, 64, 4096), steps: 2,
 		reads: []p4Read{{data: "data: " + strings.Repeat("y", 34)}},
 		want: []string{
