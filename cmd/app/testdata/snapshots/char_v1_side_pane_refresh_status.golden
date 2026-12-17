@@ -1,0 +1,196 @@
+##### interval ""
+=== never refreshed (offset 0 -> 0)
+╭─ Application shop ───────────────────── ⟳ 10s ─╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Error                            │
+│ Started       1 minute ago                     │
+│ Duration      1s                               │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+│                                                │
+│                                                │
+│                                                │
+│                                                │
+╰────────────────────────────────────────────────╯
+=== refreshed 12s ago (offset 0 -> 0)
+╭─ Application shop ───────── ⟳ updated 12s ago ─╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Error                            │
+│ Started       1 minute ago                     │
+│ Duration      1s                               │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+│                                                │
+│                                                │
+│                                                │
+│                                                │
+╰────────────────────────────────────────────────╯
+##### interval "30s"
+=== never refreshed (offset 0 -> 0)
+╭─ Application shop ───────────────────── ⟳ 30s ─╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Error                            │
+│ Started       1 minute ago                     │
+│ Duration      1s                               │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+│                                                │
+│                                                │
+│                                                │
+│                                                │
+╰────────────────────────────────────────────────╯
+=== refreshed 12s ago (offset 0 -> 0)
+╭─ Application shop ───────── ⟳ updated 12s ago ─╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Error                            │
+│ Started       1 minute ago                     │
+│ Duration      1s                               │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+│                                                │
+│                                                │
+│                                                │
+│                                                │
+╰────────────────────────────────────────────────╯
+##### interval "0"
+=== never refreshed (offset 0 -> 0)
+╭─ Application shop ─────────────────────────────╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Error                            │
+│ Started       1 minute ago                     │
+│ Duration      1s                               │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+│                                                │
+│                                                │
+│                                                │
+│                                                │
+╰────────────────────────────────────────────────╯
+=== refreshed 12s ago (offset 0 -> 0)
+╭─ Application shop ─────────────────────────────╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Error                            │
+│ Started       1 minute ago                     │
+│ Duration      1s                               │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+│                                                │
+│                                                │
+│                                                │
+│                                                │
+╰────────────────────────────────────────────────╯
+##### interval "-5s"
+=== never refreshed (offset 0 -> 0)
+╭─ Application shop ─────────────────────────────╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Error                            │
+│ Started       1 minute ago                     │
+│ Duration      1s                               │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+│                                                │
+│                                                │
+│                                                │
+│                                                │
+╰────────────────────────────────────────────────╯
+=== refreshed 12s ago (offset 0 -> 0)
+╭─ Application shop ─────────────────────────────╮
+│                                                │
+│ Operation     Sync                             │
+│ Phase         Error                            │
+│ Started       1 minute ago                     │
+│ Duration      1s                               │
+│                                                │
+│ EVENTS                                         │
+│ OperationStarted                   x1 · 3m ago │
+│   you initiated sync to a1b2c3d4               │
+│                                                │
+│ BackOff                            x7 · 1m ago │
+│   Back-off restarting failed container web     │
+│                                                │
+│ SYNC POLICY                                    │
+│ Auto-Sync     Enabled                          │
+│ Prune         Enabled                          │
+│ Self heal     Off                              │
+│                                                │
+│                                                │
+│                                                │
+│                                                │
+╰────────────────────────────────────────────────╯
