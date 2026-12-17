@@ -1,0 +1,113 @@
+=== namespaced_first_selected @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │   Actions on Deployment/team-    │ |
+| │              a/web               │ |
+| │                                  │ |
+| │       restart       pause        │ |
+| │             resume               │ |
+| │                                  │ |
+| │    type to select • Enter run    │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[97mActions on \x1b[m\x1b[1;97mDeployment/team-\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m              \x1b[1;97ma/web\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[1;38;2;0;0;0;102m  restart  \x1b[m  \x1b[97;48;5;238m   pause   \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[97;48;5;238m  resume   \x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mtype to select • Enter run\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== namespaced_first_selected @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │   Actions on Deployment/team-    │ |
+| │              a/web               │ |
+| │                                  │ |
+| │       restart       pause        │ |
+| │             resume               │ |
+| │                                  │ |
+| │    type to select • Enter run    │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[97mActions on \x1b[m\x1b[1;97mDeployment/team-\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m              \x1b[1;97ma/web\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[1;38;2;0;0;0;102m  restart  \x1b[m  \x1b[97;48;5;238m   pause   \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[97;48;5;238m  resume   \x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mtype to select • Enter run\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== namespaced_first_selected @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │    Actions on Deployment/team-    │ |
+| │               a/web               │ |
+| │                                   │ |
+| │       restart       pause         │ |
+| │              resume               │ |
+| │                                   │ |
+| │    type to select • Enter run     │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[92m╭───────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[97mActions on \x1b[m\x1b[1;97mDeployment/team-\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m               \x1b[1;97ma/web\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[1;38;2;0;0;0;102m  restart  \x1b[m  \x1b[97;48;5;238m   pause   \x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[97;48;5;238m  resume   \x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mtype to select • Enter run\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== namespaced_first_selected @ 120x30
+|                                                              |
+| ╭──────────────────────────────────────────────────────────╮ |
+| │                                                          │ |
+| │             Actions on Deployment/team-a/web             │ |
+| │                                                          │ |
+| │            restart       pause       resume              │ |
+| │                                                          │ |
+| │                type to select • Enter run                │ |
+| │                                                          │ |
+| ╰──────────────────────────────────────────────────────────╯ |
+|                                                              |
+raw: "                                                              \n \x1b[92m╭──────────────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[97mActions on \x1b[m\x1b[1;97mDeployment/team-a/web\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[1;38;2;0;0;0;102m  restart  \x1b[m  \x1b[97;48;5;238m   pause   \x1b[m  \x1b[97;48;5;238m  resume   \x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mtype to select • Enter run\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────────────────────────╯\x1b[m \n                                                              "
+=== cluster_scoped_second_selected @ 42x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │    Actions on ClusterRole/web    │ |
+| │                                  │ |
+| │       restart       pause        │ |
+| │             resume               │ |
+| │                                  │ |
+| │    type to select • Enter run    │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[97mActions on \x1b[m\x1b[1;97mClusterRole/web\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[97;48;5;238m  restart  \x1b[m  \x1b[1;38;2;0;0;0;102m   pause   \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[97;48;5;238m  resume   \x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mtype to select • Enter run\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== cluster_scoped_second_selected @ 60x24
+|                                      |
+| ╭──────────────────────────────────╮ |
+| │                                  │ |
+| │    Actions on ClusterRole/web    │ |
+| │                                  │ |
+| │       restart       pause        │ |
+| │             resume               │ |
+| │                                  │ |
+| │    type to select • Enter run    │ |
+| │                                  │ |
+| ╰──────────────────────────────────╯ |
+|                                      |
+raw: "                                      \n \x1b[92m╭──────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[97mActions on \x1b[m\x1b[1;97mClusterRole/web\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[97;48;5;238m  restart  \x1b[m  \x1b[1;38;2;0;0;0;102m   pause   \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[97;48;5;238m  resume   \x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mtype to select • Enter run\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                  \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────╯\x1b[m \n                                      "
+=== cluster_scoped_second_selected @ 75x24
+|                                       |
+| ╭───────────────────────────────────╮ |
+| │                                   │ |
+| │    Actions on ClusterRole/web     │ |
+| │                                   │ |
+| │       restart       pause         │ |
+| │              resume               │ |
+| │                                   │ |
+| │    type to select • Enter run     │ |
+| │                                   │ |
+| ╰───────────────────────────────────╯ |
+|                                       |
+raw: "                                       \n \x1b[92m╭───────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[97mActions on \x1b[m\x1b[1;97mClusterRole/web\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[97;48;5;238m  restart  \x1b[m  \x1b[1;38;2;0;0;0;102m   pause   \x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[97;48;5;238m  resume   \x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mtype to select • Enter run\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                   \x1b[92m│\x1b[m \n \x1b[92m╰───────────────────────────────────╯\x1b[m \n                                       "
+=== cluster_scoped_second_selected @ 120x30
+|                                                              |
+| ╭──────────────────────────────────────────────────────────╮ |
+| │                                                          │ |
+| │                Actions on ClusterRole/web                │ |
+| │                                                          │ |
+| │            restart       pause       resume              │ |
+| │                                                          │ |
+| │                type to select • Enter run                │ |
+| │                                                          │ |
+| ╰──────────────────────────────────────────────────────────╯ |
+|                                                              |
+raw: "                                                              \n \x1b[92m╭──────────────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[97mActions on \x1b[m\x1b[1;97mClusterRole/web\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[97;48;5;238m  restart  \x1b[m  \x1b[1;38;2;0;0;0;102m   pause   \x1b[m  \x1b[97;48;5;238m  resume   \x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mtype to select • Enter run\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────────────────────────╯\x1b[m \n                                                              "
