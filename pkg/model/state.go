@@ -155,6 +155,9 @@ type ModalState struct {
 	InitialLoading  bool    `json:"initialLoading"`
 	RollbackAppName *string `json:"rollbackAppName,omitempty"`
 	SyncViewApp     *string `json:"syncViewApp,omitempty"`
+	// HelpScrollOffset is the first visible body line of the help modal
+	// when it is taller than the terminal
+	HelpScrollOffset int `json:"helpScrollOffset"`
 	// Upgrade confirmation modal state
 	UpgradeSelected int     `json:"upgradeSelected"` // 0 = Continue, 1 = Cancel
 	UpgradeLoading  bool    `json:"upgradeLoading"`

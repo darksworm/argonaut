@@ -29,12 +29,15 @@ type NavigatorContext struct {
 	// pane's debounced refetch when the selection changed)
 	AfterNavigate func(changed bool) tea.Cmd
 
-	// Whether this context supports navigation (false for Search, Command, Help modes)
+	// Whether this context supports navigation (false for Search, Command modes)
 	SupportsNavigation bool
 
-	// For direct offset modes (Diff view) that don't use a navigator
+	// For direct offset modes (Diff view, Help) that don't use a navigator
 	DirectOffset *int
 	PageSize     func() int
+	// MaxOffset optionally caps DirectOffset after each key (nil: the
+	// renderer clamps instead)
+	MaxOffset func() int
 }
 
 // isNavigationKey returns true if the key is a list navigation key.
@@ -129,6 +132,9 @@ func (m *Model) getNavigatorContext() *NavigatorContext {
 			SupportsNavigation: true,
 		}
 
+	case model.ModeHelp:
+		return m.helpNavigatorContext()
+
 	case model.ModeDiff:
 		if m.state.Diff == nil {
 			return &NavigatorContext{SupportsNavigation: false}
@@ -158,9 +164,23 @@ func (m *Model) getNavigatorContext() *NavigatorContext {
 		}
 
 	default:
-		// ModeSearch, ModeCommand, ModeHelp, ModeConfirmSync, etc.
+		// ModeSearch, ModeCommand, ModeConfirmSync, etc.
 		// These modes don't support list navigation
 		return &NavigatorContext{SupportsNavigation: false}
+	}
+}
+
+// helpNavigatorContext scrolls the help modal's body when it is taller
+// than the terminal. The offset is clamped first, so a terminal that grew
+// since the last key does not leave it past the end.
+func (m *Model) helpNavigatorContext() *NavigatorContext {
+	offset := &m.state.Modals.HelpScrollOffset
+	*offset = min(*offset, m.helpMaxScroll())
+	return &NavigatorContext{
+		SupportsNavigation: true,
+		DirectOffset:       offset,
+		PageSize:           m.helpPageSize,
+		MaxOffset:          m.helpMaxScroll,
 	}
 }
 
@@ -217,7 +237,7 @@ func (m *Model) executeNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Mo
 	return m, nil
 }
 
-// executeDirectOffsetNavigation handles navigation for views using direct offset (Diff mode).
+// executeDirectOffsetNavigation handles navigation for views using direct offset (Diff, Help).
 func (m *Model) executeDirectOffsetNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "up", "k":
@@ -239,6 +259,9 @@ func (m *Model) executeDirectOffsetNavigation(ctx *NavigatorContext, msg tea.Key
 	case "G":
 		// Set to large value; clamped on render
 		*ctx.DirectOffset = 1 << 30
+	}
+	if ctx.MaxOffset != nil {
+		*ctx.DirectOffset = min(*ctx.DirectOffset, ctx.MaxOffset())
 	}
 	return m, nil
 }
