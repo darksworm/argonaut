@@ -1,0 +1,9 @@
+=== starting @ 80x24
+|Starting…|
+raw: "\x1b[90mStarting…\x1b[m"
+=== starting @ 100x30
+|Starting…|
+raw: "\x1b[90mStarting…\x1b[m"
+=== starting @ 40x24
+|Starting…|
+raw: "\x1b[90mStarting…\x1b[m"

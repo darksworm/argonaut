@@ -270,47 +270,7 @@ const (
 func (m *Model) View() tea.View {
 	m.renderCount++
 
-	var content string
-	// Don't show plain "Starting..." - let renderMainLayout handle the loading modal
-	if !m.ready && m.state.Mode != model.ModeNormal {
-		content = statusStyle.Render("Starting…")
-	} else {
-		// Map React App.tsx switch statement exactly
-		switch m.state.Mode {
-		case model.ModeLoading:
-			// Show regular layout with the initial loading modal overlay instead of a separate loading view
-			content = m.renderMainLayout()
-		case model.ModeAuthRequired:
-			content = m.renderAuthRequiredView()
-		case model.ModeHelp:
-			content = m.renderHelpModal()
-		case model.ModeRollback:
-			content = m.renderRollbackLayout()
-		case model.ModeCommand:
-			// The command bar renders inside whichever layout owns the screen
-			if m.state.Rollback != nil {
-				content = m.renderRollbackLayout()
-			} else {
-				content = m.renderMainLayout()
-			}
-		case model.ModeConfirmAppDelete:
-			content = m.renderMainLayout()
-		case model.ModeExternal:
-			content = ""
-		case model.ModeDiff:
-			content = m.renderDiffView()
-		case model.ModeRulerLine:
-			content = m.renderOfficeSupplyManager()
-		case model.ModeError:
-			content = m.renderErrorView()
-		case model.ModeConnectionError:
-			content = m.renderConnectionErrorView()
-		case model.ModeCoreDetected:
-			content = m.renderCoreDetectedView()
-		default:
-			content = m.renderMainLayout()
-		}
-	}
+	content := m.viewScreen()
 
 	// Store plain text content for text selection extraction
 	m.storeRenderedContent(content)
@@ -322,6 +282,55 @@ func (m *Model) View() tea.View {
 	v.AltScreen = true
 	v.MouseMode = tea.MouseModeAllMotion // Track all motion for better selection support
 	return v
+}
+
+// viewScreen renders the screen for the current mode.
+func (m *Model) viewScreen() string {
+	// Don't show plain "Starting..." - let renderMainLayout handle the loading modal
+	if !m.ready && m.state.Mode != model.ModeNormal {
+		return statusStyle.Render("Starting…")
+	}
+	return m.viewModeScreen()
+}
+
+// viewModeScreen maps the React App.tsx switch statement exactly. Modes
+// without an arm, ModeLoading and ModeConfirmAppDelete among them, get the
+// main layout, which draws their overlay (the initial loading modal, the
+// delete confirmation) instead of a separate view.
+func (m *Model) viewModeScreen() string {
+	switch m.state.Mode {
+	case model.ModeAuthRequired:
+		return m.renderAuthRequiredView()
+	case model.ModeHelp:
+		return m.renderHelpModal()
+	case model.ModeRollback:
+		return m.renderRollbackLayout()
+	case model.ModeCommand:
+		return m.viewCommandScreen()
+	case model.ModeExternal:
+		return ""
+	case model.ModeDiff:
+		return m.renderDiffView()
+	case model.ModeRulerLine:
+		return m.renderOfficeSupplyManager()
+	case model.ModeError:
+		return m.renderErrorView()
+	case model.ModeConnectionError:
+		return m.renderConnectionErrorView()
+	case model.ModeCoreDetected:
+		return m.renderCoreDetectedView()
+	default:
+		return m.renderMainLayout()
+	}
+}
+
+// viewCommandScreen: the command bar renders inside whichever layout owns the
+// screen.
+func (m *Model) viewCommandScreen() string {
+	if m.state.Rollback != nil {
+		return m.renderRollbackLayout()
+	}
+	return m.renderMainLayout()
 }
 
 // countLines returns the number of lines in a rendered string
@@ -341,38 +350,13 @@ type FullScreenViewOptions struct {
 // renderFullScreenViewWithOptions provides the full-screen layout with customizable options
 func (m *Model) renderFullScreenViewWithOptions(header, content, status string, opts FullScreenViewOptions) string {
 	var sections []string
-
-	// Header section
 	if header != "" {
 		sections = append(sections, header)
 	}
-
-	// Content section - apply border if requested
 	if opts.ContentBordered {
-		// Calculate available space for bordered content
-		// lipgloss Height() sets total visual height including borders
-		headerLines := countLines(header)
-		statusLines := countLines(status)
-		overhead := headerLines + statusLines
-		availableRows := max(1, m.state.Terminal.Rows-overhead)
-
-		// Apply bordered styling with custom color if specified
-		contentWidth := max(0, m.state.Terminal.Cols-2) // Adjusted to fill space properly
-		borderStyle := lipgloss.NewStyle().
-			Border(lipgloss.RoundedBorder()).
-			BorderForeground(opts.BorderColor).
-			Width(contentWidth).
-			Height(availableRows).
-			PaddingLeft(1).
-			PaddingRight(1).
-			AlignVertical(lipgloss.Top) // Align content to top for help/everywhere
-
-		content = borderStyle.Render(content)
+		content = m.fullScreenContentBorder(header, status, opts.BorderColor).Render(content)
 	}
-
 	sections = append(sections, content)
-
-	// Status section
 	if status != "" {
 		sections = append(sections, status)
 	}
@@ -381,6 +365,23 @@ func (m *Model) renderFullScreenViewWithOptions(header, content, status string, 
 	finalContent := strings.Join(sections, "\n")
 	totalHeight := m.state.Terminal.Rows
 	return mainContainerStyle.Height(totalHeight).Render(finalContent)
+}
+
+// fullScreenContentBorder is the rounded border around full-screen content.
+// It fills the rows that the header and the status line leave free.
+func (m *Model) fullScreenContentBorder(header, status string, borderColor color.Color) lipgloss.Style {
+	// lipgloss Height() sets total visual height including borders
+	overhead := countLines(header) + countLines(status)
+	availableRows := max(1, m.state.Terminal.Rows-overhead)
+	contentWidth := max(0, m.state.Terminal.Cols-2) // Adjusted to fill space properly
+	return lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(borderColor).
+		Width(contentWidth).
+		Height(availableRows).
+		PaddingLeft(1).
+		PaddingRight(1).
+		AlignVertical(lipgloss.Top) // Align content to top for help/everywhere
 }
 
 // normalizeLinesToWidth pads or trims each line to an exact width (ANSI-aware)
@@ -535,69 +536,8 @@ func padRight(s string, width int) string {
 }
 
 func (m *Model) getVisibleItems() []interface{} {
-	idx := m.state.Index
-	// Defensive: build index lazily if apps exist but index hasn't been built
-	if idx == nil && len(m.state.Apps) > 0 {
-		idx = model.BuildAppIndex(m.state.Apps)
-		m.state.Index = idx
-	}
+	base := m.visibleBaseItems(m.visibleItemsIndex())
 
-	// 1) Build base list depending on current view, using pre-computed index
-	var base []interface{}
-	switch m.state.Navigation.View {
-	case model.ViewClusters:
-		// Pre-computed sorted unique clusters from ALL apps
-		if idx != nil {
-			for _, c := range idx.Clusters {
-				base = append(base, c)
-			}
-		}
-	case model.ViewNamespaces:
-		// Unique namespaces from apps filtered by cluster scope
-		if idx != nil {
-			nss := idx.ScopedNamespaces(m.state.Apps, m.state.Selections.ScopeClusters)
-			for _, ns := range nss {
-				base = append(base, ns)
-			}
-		}
-	case model.ViewProjects:
-		// Unique projects from apps filtered by cluster+namespace scopes
-		if idx != nil {
-			projs := idx.ScopedProjects(m.state.Apps, m.state.Selections.ScopeClusters, m.state.Selections.ScopeNamespaces)
-			for _, pj := range projs {
-				base = append(base, pj)
-			}
-		}
-	case model.ViewApplicationSets:
-		// Pre-computed sorted unique ApplicationSets from ALL apps
-		if idx != nil {
-			for _, as := range idx.ApplicationSets {
-				base = append(base, as)
-			}
-		}
-	case model.ViewApps:
-		// Get scoped apps using index-based filtering, then sort
-		var apps []model.App
-		if idx != nil {
-			apps = idx.ScopedApps(m.state.Apps, &m.state.Selections)
-		} else {
-			apps = m.state.Apps
-		}
-		appsCopy := make([]model.App, len(apps))
-		copy(appsCopy, apps)
-		sort.Sort(appsCopy, m.state.UI.Sort)
-		for _, app := range appsCopy {
-			base = append(base, app)
-		}
-	case model.ViewContexts:
-		for _, name := range m.state.ContextNames {
-			base = append(base, name)
-		}
-	default:
-		// No-op
-	}
-
-	// 2) Apply text filter or search
 	filter := m.state.UI.ActiveFilter
 	if m.state.Mode == model.ModeSearch {
 		filter = m.state.UI.SearchQuery
@@ -606,31 +546,122 @@ func (m *Model) getVisibleItems() []interface{} {
 	if f == "" {
 		return base
 	}
-
-	filtered := make([]interface{}, 0, len(base))
 	if m.state.Navigation.View == model.ViewApps {
-		for _, it := range base {
-			app := it.(model.App)
-			name := strings.ToLower(app.Name)
-			sync := strings.ToLower(app.Sync)
-			health := strings.ToLower(app.Health)
-			var ns, prj string
-			if app.Namespace != nil {
-				ns = strings.ToLower(*app.Namespace)
-			}
-			if app.Project != nil {
-				prj = strings.ToLower(*app.Project)
-			}
-			if strings.Contains(name, f) || strings.Contains(sync, f) || strings.Contains(health, f) || strings.Contains(ns, f) || strings.Contains(prj, f) {
-				filtered = append(filtered, it)
-			}
-		}
+		return filterVisibleApps(base, f)
+	}
+	return filterVisibleStrings(base, f)
+}
+
+// visibleItemsIndex returns the pre-computed app index.
+func (m *Model) visibleItemsIndex() *model.AppIndex {
+	idx := m.state.Index
+	// Defensive: build index lazily if apps exist but index hasn't been built
+	if idx == nil && len(m.state.Apps) > 0 {
+		idx = model.BuildAppIndex(m.state.Apps)
+		m.state.Index = idx
+	}
+	return idx
+}
+
+// visibleBaseItems builds the base list of the current view from the index.
+func (m *Model) visibleBaseItems(idx *model.AppIndex) []interface{} {
+	sel := &m.state.Selections
+	switch m.state.Navigation.View {
+	case model.ViewClusters:
+		// Pre-computed sorted unique clusters from ALL apps
+		return visibleIndexItems(idx, func(i *model.AppIndex) []string { return i.Clusters })
+	case model.ViewNamespaces:
+		// Unique namespaces from apps filtered by cluster scope
+		return visibleIndexItems(idx, func(i *model.AppIndex) []string {
+			return i.ScopedNamespaces(m.state.Apps, sel.ScopeClusters)
+		})
+	case model.ViewProjects:
+		// Unique projects from apps filtered by cluster+namespace scopes
+		return visibleIndexItems(idx, func(i *model.AppIndex) []string {
+			return i.ScopedProjects(m.state.Apps, sel.ScopeClusters, sel.ScopeNamespaces)
+		})
+	case model.ViewApplicationSets:
+		// Pre-computed sorted unique ApplicationSets from ALL apps
+		return visibleIndexItems(idx, func(i *model.AppIndex) []string { return i.ApplicationSets })
+	case model.ViewApps:
+		return m.visibleAppItems(idx)
+	case model.ViewContexts:
+		return visibleStringItems(m.state.ContextNames)
+	}
+	return nil
+}
+
+// visibleIndexItems lists the values that values reads from the index, or
+// nil when there is no index.
+func visibleIndexItems(idx *model.AppIndex, values func(*model.AppIndex) []string) []interface{} {
+	if idx == nil {
+		return nil
+	}
+	return visibleStringItems(values(idx))
+}
+
+// visibleStringItems turns strings into items; no strings give nil.
+func visibleStringItems(values []string) []interface{} {
+	var items []interface{}
+	for _, v := range values {
+		items = append(items, v)
+	}
+	return items
+}
+
+// visibleAppItems gets the scoped apps using index-based filtering, then
+// sorts a copy, so m.state.Apps keeps its order.
+func (m *Model) visibleAppItems(idx *model.AppIndex) []interface{} {
+	var apps []model.App
+	if idx != nil {
+		apps = idx.ScopedApps(m.state.Apps, &m.state.Selections)
 	} else {
-		for _, it := range base {
-			s := strings.ToLower(fmt.Sprintf("%v", it))
-			if strings.Contains(s, f) {
-				filtered = append(filtered, it)
-			}
+		apps = m.state.Apps
+	}
+	appsCopy := make([]model.App, len(apps))
+	copy(appsCopy, apps)
+	sort.Sort(appsCopy, m.state.UI.Sort)
+	var items []interface{}
+	for _, app := range appsCopy {
+		items = append(items, app)
+	}
+	return items
+}
+
+// filterVisibleApps keeps the apps whose name, sync, health, namespace or
+// project contains f.
+func filterVisibleApps(items []interface{}, f string) []interface{} {
+	filtered := make([]interface{}, 0, len(items))
+	for _, it := range items {
+		if visibleAppMatches(it.(model.App), f) {
+			filtered = append(filtered, it)
+		}
+	}
+	return filtered
+}
+
+// visibleAppMatches compares f with each searched field of app in lower case.
+func visibleAppMatches(app model.App, f string) bool {
+	name := strings.ToLower(app.Name)
+	sync := strings.ToLower(app.Sync)
+	health := strings.ToLower(app.Health)
+	var ns, prj string
+	if app.Namespace != nil {
+		ns = strings.ToLower(*app.Namespace)
+	}
+	if app.Project != nil {
+		prj = strings.ToLower(*app.Project)
+	}
+	return strings.Contains(name, f) || strings.Contains(sync, f) || strings.Contains(health, f) || strings.Contains(ns, f) || strings.Contains(prj, f)
+}
+
+// filterVisibleStrings keeps the items whose text contains f in lower case.
+func filterVisibleStrings(items []interface{}, f string) []interface{} {
+	filtered := make([]interface{}, 0, len(items))
+	for _, it := range items {
+		s := strings.ToLower(fmt.Sprintf("%v", it))
+		if strings.Contains(s, f) {
+			filtered = append(filtered, it)
 		}
 	}
 	return filtered
@@ -722,23 +753,39 @@ func (m *Model) renderConfirmSyncModal() string {
 	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
 	innerWidth := max(0, modalWidth-6) // border(2) + padding(2*2)
 
-	// Message: de-emphasize the "Sync" verb and highlight the subject
-	var titleLine string
-	{
-		// Build parts with different emphasis, then center as a whole
-		syncPart := statusStyle.Render("Sync ") // dim
-		var subject string
-		if isMulti {
-			subject = fmt.Sprintf("%d application(s)", len(m.state.Selections.SelectedApps))
-		} else {
-			subject = target
-		}
-		subjectStyled := lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
-		qmark := statusStyle.Render("?")
-		titleLine = syncPart + subjectStyled + qmark
-	}
+	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
+	title := center.Render(confirmSyncTitle(m.confirmSyncSubject(target)))
+	buttons := center.Render(m.confirmSyncButtons())
 
-	// Buttons: highlight selected using stronger contrast
+	// Left-aligned so the eye scans one column of values; the title and
+	// buttons stay centered, because they are not a list.
+	aux := renderSyncOptions(m.confirmSyncOptions(), innerWidth)
+
+	// Lines are already centered to innerWidth; avoid re-normalizing which can
+	// introduce asymmetric trailing padding.
+	body := strings.Join([]string{title, "", aux, "", buttons}, "\n")
+	return confirmSyncFrame(body, modalWidth)
+}
+
+// confirmSyncSubject is what the modal syncs: the app, or the count of
+// selected apps.
+func (m *Model) confirmSyncSubject(target string) string {
+	if target == "__MULTI__" {
+		return fmt.Sprintf("%d application(s)", len(m.state.Selections.SelectedApps))
+	}
+	return target
+}
+
+// confirmSyncTitle de-emphasizes the "Sync" verb and highlights the subject.
+func confirmSyncTitle(subject string) string {
+	syncPart := statusStyle.Render("Sync ")
+	subjectStyled := lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
+	qmark := statusStyle.Render("?")
+	return syncPart + subjectStyled + qmark
+}
+
+// confirmSyncButtons highlights the selected button using stronger contrast.
+func (m *Model) confirmSyncButtons() string {
 	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
 	active := lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true).Padding(0, 2)
 	inactive := lipgloss.NewStyle().Background(inactiveBG).Foreground(inactiveFG).Padding(0, 2)
@@ -750,43 +797,33 @@ func (m *Model) renderConfirmSyncModal() string {
 	if m.state.Modals.ConfirmSyncSelected == 1 {
 		cancelBtn = active.Render("Cancel")
 	}
+	return lipgloss.JoinHorizontal(lipgloss.Center, syncBtn, strings.Repeat(" ", 4), cancelBtn)
+}
 
-	// Options line (prune/watch) rendered below piecewise; no prebuilt string
-
-	// Simple rounded border; cyan accent
-	wrapper := lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(syncedColor).
-		Padding(1, 2).
-		Width(modalWidth)
-
-	// Center helpers
-	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
-
-	title := center.Render(titleLine)
-
-	buttons := lipgloss.JoinHorizontal(lipgloss.Center, syncBtn, strings.Repeat(" ", 4), cancelBtn)
-	buttons = center.Render(buttons)
-
-	// Left-aligned so the eye scans one column of values; the title and
-	// buttons stay centered, because they are not a list.
+// confirmSyncOptions are the prune, force, dry run and watch toggles.
+func (m *Model) confirmSyncOptions() []syncOption {
 	// A client-side dry run never touches a live resource, so force cannot
 	// delete or recreate anything: say so rather than leaving it looking armed.
 	force := syncOption{Key: "f", Label: "Force", On: m.state.Modals.ConfirmSyncForce, Clause: "delete & recreate", Danger: true}
 	if m.state.Modals.ConfirmSyncDryRun {
 		force.Clause, force.Danger, force.Inert = "inert in dry run", false, true
 	}
-
-	aux := renderSyncOptions([]syncOption{
+	return []syncOption{
 		{Key: "p", Label: "Prune", On: m.state.Modals.ConfirmSyncPrune, Clause: "removes extras", Danger: true},
 		force,
 		{Key: "d", Label: "Dry run", On: m.state.Modals.ConfirmSyncDryRun, Clause: "validates only", Info: true},
 		{Key: "w", Label: "Watch", On: m.state.Modals.ConfirmSyncWatch},
-	}, innerWidth)
+	}
+}
 
-	// Lines are already centered to innerWidth; avoid re-normalizing which can
-	// introduce asymmetric trailing padding.
-	body := strings.Join([]string{title, "", aux, "", buttons}, "\n")
+// confirmSyncFrame puts the body in a simple rounded border with a cyan
+// accent.
+func confirmSyncFrame(body string, modalWidth int) string {
+	wrapper := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(syncedColor).
+		Padding(1, 2).
+		Width(modalWidth)
 
 	// Add outer whitespace so the modal doesn't sit directly on top of content
 	outer := lipgloss.NewStyle().Padding(1, 1) // 1 blank line top/bottom, 1 space left/right
