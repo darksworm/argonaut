@@ -247,6 +247,7 @@ func (m *Model) handleEnterCommandMode() (tea.Model, tea.Cmd) {
 func (m *Model) handleShowHelp() (tea.Model, tea.Cmd) {
 	m.state.Mode = model.ModeHelp
 	m.state.Modals.HelpScrollOffset = 0
+	m.state.Navigation.LastGPressed = 0
 	m.diffToolLabel = "" // look up the diff tool again for this opening
 	return m, nil
 }
@@ -599,6 +600,7 @@ func (m *Model) handleHelpModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc", "q", "?":
 		m.state.Mode = model.ModeNormal
+		m.state.Navigation.LastGPressed = 0
 		return m, nil
 	}
 	return m, nil

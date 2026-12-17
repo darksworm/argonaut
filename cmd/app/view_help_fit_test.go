@@ -203,6 +203,26 @@ func TestHelpModal_ScrollsWithKeys(t *testing.T) {
 	}
 }
 
+// A g pressed in help must not pair with a g in the list after help
+// closes (or the other way round): they share the gg timer.
+func TestHelpModal_GTimerStaysInHelp(t *testing.T) {
+	pinDiffTool(t, false)
+	m := buildBaseModel(80, 20)
+	m.state.Mode = model.ModeNormal
+	m.state.Navigation.View = model.ViewApps
+	m.state.Apps = []model.App{{Name: "a"}, {Name: "b"}, {Name: "c"}}
+
+	m = pressHelpKeys(t, m, "j", "j", "?", "g", "q", "g")
+	if got := m.state.Navigation.SelectedIdx; got != 2 {
+		t.Fatalf("list g after help g moved the cursor to %d, want 2", got)
+	}
+
+	m = pressHelpKeys(t, m, "?", "j", "j", "g")
+	if got := m.state.Modals.HelpScrollOffset; got != 2 {
+		t.Fatalf("help g after list g scrolled to %d, want 2", got)
+	}
+}
+
 func TestHelpModal_ReopenStartsAtTop(t *testing.T) {
 	pinDiffTool(t, false)
 	m := pressHelpKeys(t, helpModel(80, 20), "G", "q")
