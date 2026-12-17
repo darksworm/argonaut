@@ -1,0 +1,1524 @@
+=== one_team_a_all_off_save @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== one_team_a_all_off_save @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== one_team_a_all_off_save @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== one_team_a_all_off_save @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== one_team_a_all_off_save @ 10x24
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  Sync policy web?        │ |
+| │                          │ |
+| │    a  Auto-sync Off      │ |
+| │    p  Prune     Off      │ |
+| │    s  Self heal Off      │ |
+| │                          │ |
+| │    Save        Cancel    │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+raw: "                              \n \x1b[92m╭──────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────╯\x1b[m \n                              "
+=== one_team_b_all_on_cancel @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync On                   │ |
+| │    p  Prune     On                   │ |
+| │    s  Self heal On                   │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== one_team_b_all_on_cancel @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync On                             │ |
+| │    p  Prune     On                             │ |
+| │    s  Self heal On                             │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== one_team_b_all_on_cancel @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync On             │ |
+| │    p  Prune     On             │ |
+| │    s  Self heal On             │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== one_team_b_all_on_cancel @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c On    │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  On      │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  On      │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc \x1b[m\x1b[1;93mOn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;91mOn\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mOn\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[48;5;238m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m\x1b[102m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;38;2;0;0;0;102mel\x1b[m\x1b[102m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== one_team_b_all_on_cancel @ 10x24
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  Sync policy web?        │ |
+| │                          │ |
+| │    a  Auto-sync On       │ |
+| │    p  Prune     On       │ |
+| │    s  Self heal On       │ |
+| │                          │ |
+| │    Save        Cancel    │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+raw: "                              \n \x1b[92m╭──────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mCancel\x1b[m\x1b[102m  \x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────╯\x1b[m \n                              "
+=== selected_2_no_button_active @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync On                   │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== selected_2_no_button_active @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync On                             │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== selected_2_no_button_active @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync On             │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== selected_2_no_button_active @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c On    │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc \x1b[m\x1b[1;93mOn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[48;5;238m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== selected_2_no_button_active @ 10x24
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  Sync policy web?        │ |
+| │                          │ |
+| │    a  Auto-sync On       │ |
+| │    p  Prune     Off      │ |
+| │    s  Self heal Off      │ |
+| │                          │ |
+| │    Save        Cancel    │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+raw: "                              \n \x1b[92m╭──────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────╯\x1b[m \n                              "
+=== selected_negative @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     On                   │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== selected_negative @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     On                             │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== selected_negative @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     On             │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== selected_negative @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  On      │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;91mOn\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[48;5;238m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== selected_negative @ 10x24
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  Sync policy web?        │ |
+| │                          │ |
+| │    a  Auto-sync Off      │ |
+| │    p  Prune     On       │ |
+| │    s  Self heal Off      │ |
+| │                          │ |
+| │    Save        Cancel    │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+raw: "                              \n \x1b[92m╭──────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mSave\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────╯\x1b[m \n                              "
+=== prune_only @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     On                   │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== prune_only @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     On                             │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== prune_only @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     On             │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== prune_only @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  On      │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;91mOn\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== prune_only @ 10x24
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  Sync policy web?        │ |
+| │                          │ |
+| │    a  Auto-sync Off      │ |
+| │    p  Prune     On       │ |
+| │    s  Self heal Off      │ |
+| │                          │ |
+| │    Save        Cancel    │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+raw: "                              \n \x1b[92m╭──────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────╯\x1b[m \n                              "
+=== self_heal_only @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal On                   │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== self_heal_only @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal On                             │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== self_heal_only @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal On             │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== self_heal_only @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  On      │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mOn\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== self_heal_only @ 10x24
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  Sync policy web?        │ |
+| │                          │ |
+| │    a  Auto-sync Off      │ |
+| │    p  Prune     Off      │ |
+| │    s  Self heal On       │ |
+| │                          │ |
+| │    Save        Cancel    │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+raw: "                              \n \x1b[92m╭──────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[1;93mOn\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────╯\x1b[m \n                              "
+=== prune_mixed_only @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │    Sync policy 2 application(s)?     │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     Mixed                │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== prune_mixed_only @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │         Sync policy 2 application(s)?          │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     Mixed                          │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== prune_mixed_only @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │         Sync policy 2          │ |
+| │        application(s)?         │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     Mixed          │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m2\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[1;97mapplication(s)\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== prune_mixed_only @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │  cy 2    │ |
+| │  appl    │ |
+| │  icat    │ |
+| │  ion(    │ |
+| │  s)?     │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Mixe    │ |
+| │  d       │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mcy \x1b[m\x1b[1;97m2\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mappl\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97micat\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mion(\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ms)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[93mMixe\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[93md\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== prune_mixed_only @ 10x24
+|                                     |
+| ╭─────────────────────────────────╮ |
+| │                                 │ |
+| │  Sync policy 2 application(s)?  │ |
+| │                                 │ |
+| │    a  Auto-sync Off             │ |
+| │    p  Prune     Mixed           │ |
+| │    s  Self heal Off             │ |
+| │                                 │ |
+| │    Save        Cancel           │ |
+| │                                 │ |
+| ╰─────────────────────────────────╯ |
+|                                     |
+raw: "                                     \n \x1b[92m╭─────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m╰─────────────────────────────────╯\x1b[m \n                                     "
+=== self_heal_mixed_only @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │    Sync policy 2 application(s)?     │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal Mixed                │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[93mMixed\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== self_heal_mixed_only @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │         Sync policy 2 application(s)?          │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Mixed                          │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[93mMixed\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== self_heal_mixed_only @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │         Sync policy 2          │ |
+| │        application(s)?         │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal Mixed          │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m2\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[1;97mapplication(s)\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[93mMixed\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== self_heal_mixed_only @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │  cy 2    │ |
+| │  appl    │ |
+| │  icat    │ |
+| │  ion(    │ |
+| │  s)?     │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Mixe    │ |
+| │  d       │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mcy \x1b[m\x1b[1;97m2\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mappl\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97micat\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mion(\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ms)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[93mMixe\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[93md\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== self_heal_mixed_only @ 10x24
+|                                     |
+| ╭─────────────────────────────────╮ |
+| │                                 │ |
+| │  Sync policy 2 application(s)?  │ |
+| │                                 │ |
+| │    a  Auto-sync Off             │ |
+| │    p  Prune     Off             │ |
+| │    s  Self heal Mixed           │ |
+| │                                 │ |
+| │    Save        Cancel           │ |
+| │                                 │ |
+| ╰─────────────────────────────────╯ |
+|                                     |
+raw: "                                     \n \x1b[92m╭─────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[93mMixed\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m╰─────────────────────────────────╯\x1b[m \n                                     "
+=== mixed_all @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │    Sync policy 2 application(s)?     │ |
+| │                                      │ |
+| │    a  Auto-sync Mixed                │ |
+| │    p  Prune     Mixed                │ |
+| │    s  Self heal Mixed                │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[93mMixed\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[93mMixed\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== mixed_all @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │         Sync policy 2 application(s)?          │ |
+| │                                                │ |
+| │    a  Auto-sync Mixed                          │ |
+| │    p  Prune     Mixed                          │ |
+| │    s  Self heal Mixed                          │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[93mMixed\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[93mMixed\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== mixed_all @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │         Sync policy 2          │ |
+| │        application(s)?         │ |
+| │                                │ |
+| │    a  Auto-sync Mixed          │ |
+| │    p  Prune     Mixed          │ |
+| │    s  Self heal Mixed          │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m2\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[1;97mapplication(s)\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[93mMixed\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[93mMixed\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== mixed_all @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │  cy 2    │ |
+| │  appl    │ |
+| │  icat    │ |
+| │  ion(    │ |
+| │  s)?     │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Mixe    │ |
+| │  d       │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Mixe    │ |
+| │  d       │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Mixe    │ |
+| │  d       │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mcy \x1b[m\x1b[1;97m2\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mappl\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97micat\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mion(\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ms)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[93mMixe\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[93md\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[93mMixe\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[93md\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[93mMixe\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[93md\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== mixed_all @ 10x24
+|                                     |
+| ╭─────────────────────────────────╮ |
+| │                                 │ |
+| │  Sync policy 2 application(s)?  │ |
+| │                                 │ |
+| │    a  Auto-sync Mixed           │ |
+| │    p  Prune     Mixed           │ |
+| │    s  Self heal Mixed           │ |
+| │                                 │ |
+| │    Save        Cancel           │ |
+| │                                 │ |
+| ╰─────────────────────────────────╯ |
+|                                     |
+raw: "                                     \n \x1b[92m╭─────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[93mMixed\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[93mMixed\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m╰─────────────────────────────────╯\x1b[m \n                                     "
+=== no_targets @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │    Sync policy 0 application(s)?     │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mSync policy \x1b[m\x1b[1;97m0 application(s)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== no_targets @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │         Sync policy 0 application(s)?          │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m0 application(s)\x1b[m\x1b[90m?\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== no_targets @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │         Sync policy 0          │ |
+| │        application(s)?         │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m0\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[1;97mapplication(s)\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== no_targets @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │  cy 0    │ |
+| │  appl    │ |
+| │  icat    │ |
+| │  ion(    │ |
+| │  s)?     │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mcy \x1b[m\x1b[1;97m0\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mappl\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97micat\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mion(\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ms)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== no_targets @ 10x24
+|                                     |
+| ╭─────────────────────────────────╮ |
+| │                                 │ |
+| │  Sync policy 0 application(s)?  │ |
+| │                                 │ |
+| │    a  Auto-sync Off             │ |
+| │    p  Prune     Off             │ |
+| │    s  Self heal Off             │ |
+| │                                 │ |
+| │    Save        Cancel           │ |
+| │                                 │ |
+| ╰─────────────────────────────────╯ |
+|                                     |
+raw: "                                     \n \x1b[92m╭─────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97m0 application(s)\x1b[m\x1b[90m?\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m╰─────────────────────────────────╯\x1b[m \n                                     "
+=== two_same_name @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │    Sync policy 2 application(s)?     │ |
+| │                                      │ |
+| │    a  Auto-sync On                   │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== two_same_name @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │         Sync policy 2 application(s)?          │ |
+| │                                                │ |
+| │    a  Auto-sync On                             │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== two_same_name @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │         Sync policy 2          │ |
+| │        application(s)?         │ |
+| │                                │ |
+| │    a  Auto-sync On             │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[90mSync policy \x1b[m\x1b[1;97m2\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[1;97mapplication(s)\x1b[m\x1b[90m?\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== two_same_name @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │  cy 2    │ |
+| │  appl    │ |
+| │  icat    │ |
+| │  ion(    │ |
+| │  s)?     │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c On    │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mcy \x1b[m\x1b[1;97m2\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mappl\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97micat\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mion(\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ms)\x1b[m\x1b[90m?\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc \x1b[m\x1b[1;93mOn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== two_same_name @ 10x24
+|                                     |
+| ╭─────────────────────────────────╮ |
+| │                                 │ |
+| │  Sync policy 2 application(s)?  │ |
+| │                                 │ |
+| │    a  Auto-sync On              │ |
+| │    p  Prune     Off             │ |
+| │    s  Self heal Off             │ |
+| │                                 │ |
+| │    Save        Cancel           │ |
+| │                                 │ |
+| ╰─────────────────────────────────╯ |
+|                                     |
+raw: "                                     \n \x1b[92m╭─────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97m2 application(s)\x1b[m\x1b[90m?\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                 \x1b[92m│\x1b[m \n \x1b[92m╰─────────────────────────────────╯\x1b[m \n                                     "
+=== loading_flag_ignored @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== loading_flag_ignored @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== loading_flag_ignored @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== loading_flag_ignored @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== loading_flag_ignored @ 10x24
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  Sync policy web?        │ |
+| │                          │ |
+| │    a  Auto-sync Off      │ |
+| │    p  Prune     Off      │ |
+| │    s  Self heal Off      │ |
+| │                          │ |
+| │    Save        Cancel    │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+raw: "                              \n \x1b[92m╭──────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────╯\x1b[m \n                              "
+=== error @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| │       Error: permission denied       │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[91mError: permission denied\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== error @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| │            Error: permission denied            │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[91mError: permission denied\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== error @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| │    Error: permission denied    │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[91mError: permission denied\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== error @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| │  Erro    │ |
+| │   r:     │ |
+| │  perm    │ |
+| │  issi    │ |
+| │   on     │ |
+| │  deni    │ |
+| │   ed     │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mErro\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91mr:\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mperm\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91missi\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91mon\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mdeni\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91med\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== error @ 10x24
+|                                |
+| ╭────────────────────────────╮ |
+| │                            │ |
+| │  Sync policy web?          │ |
+| │                            │ |
+| │    a  Auto-sync Off        │ |
+| │    p  Prune     Off        │ |
+| │    s  Self heal Off        │ |
+| │                            │ |
+| │    Save        Cancel      │ |
+| │                            │ |
+| │  Error: permission denied  │ |
+| │                            │ |
+| ╰────────────────────────────╯ |
+|                                |
+raw: "                                \n \x1b[92m╭────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mError: permission denied\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────╯\x1b[m \n                                "
+=== error_one_char @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │           Sync policy web?           │ |
+| │                                      │ |
+| │    a  Auto-sync Off                  │ |
+| │    p  Prune     Off                  │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| │               Error: x               │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m           \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m           \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m               \x1b[91mError: x\x1b[m               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== error_one_char @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync Off                            │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| │                    Error: x                    │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                    \x1b[91mError: x\x1b[m                    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== error_one_char @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │        Sync policy web?        │ |
+| │                                │ |
+| │    a  Auto-sync Off            │ |
+| │    p  Prune     Off            │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| │            Error: x            │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m            \x1b[91mError: x\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== error_one_char @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  web?    │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c       │ |
+| │  Off     │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  Off     │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| │  Erro    │ |
+| │  r: x    │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mErro\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mr: x\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== error_one_char @ 10x24
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  Sync policy web?        │ |
+| │                          │ |
+| │    a  Auto-sync Off      │ |
+| │    p  Prune     Off      │ |
+| │    s  Self heal Off      │ |
+| │                          │ |
+| │    Save        Cancel    │ |
+| │                          │ |
+| │  Error: x                │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+raw: "                              \n \x1b[92m╭──────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mweb\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mError: x\x1b[m                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                          \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────╯\x1b[m \n                              "
+=== long_name_and_error @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │    Sync policy payments-payments-    │ |
+| │     payments-payments-payments-      │ |
+| │        payments-payments-api?        │ |
+| │                                      │ |
+| │    a  Auto-sync On                   │ |
+| │    p  Prune     On                   │ |
+| │    s  Self heal Off                  │ |
+| │                                      │ |
+| │          Save        Cancel          │ |
+| │                                      │ |
+| │       Error: rpc error: code =       │ |
+| │  PermissionDenied desc = permission  │ |
+| │    denied: applications, delete,     │ |
+| │    default/web, sub: alice, iat:     │ |
+| │         2026-12-17T04:00:00Z         │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[92m╭──────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mSync policy \x1b[m\x1b[1;97mpayments-payments-\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[1;97mpayments-payments-payments-\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[1;97mpayments-payments-api\x1b[m\x1b[90m?\x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m        \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[91mError: rpc error: code =\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mPermissionDenied desc = permission\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[91mdenied: applications, delete,\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[91mdefault/web, sub: alice, iat: \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m         \x1b[91m2026-12-17T04:00:00Z\x1b[m         \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                      \x1b[92m│\x1b[m \n \x1b[92m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== long_name_and_error @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │    Sync policy payments-payments-payments-     │ |
+| │    payments-payments-payments-payments-api?    │ |
+| │                                                │ |
+| │    a  Auto-sync On                             │ |
+| │    p  Prune     On                             │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| │   Error: rpc error: code = PermissionDenied    │ |
+| │    desc = permission denied: applications,     │ |
+| │  delete, default/web, sub: alice, iat: 2026-   │ |
+| │                12-17T04:00:00Z                 │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[92m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[90mSync policy \x1b[m\x1b[1;97mpayments-payments-payments-\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[1;97mpayments-payments-payments-payments-api\x1b[m\x1b[90m?\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m             \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91mError: rpc error: code = PermissionDenied\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[91mdesc = permission denied: applications,\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mdelete, default/web, sub: alice, iat: 2026-\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                \x1b[91m12-17T04:00:00Z\x1b[m                 \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== long_name_and_error @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │     Sync policy payments-      │ |
+| │  payments-payments-payments-   │ |
+| │  payments-payments-payments-   │ |
+| │              api?              │ |
+| │                                │ |
+| │    a  Auto-sync On             │ |
+| │    p  Prune     On             │ |
+| │    s  Self heal Off            │ |
+| │                                │ |
+| │       Save        Cancel       │ |
+| │                                │ |
+| │    Error: rpc error: code =    │ |
+| │    PermissionDenied desc =     │ |
+| │       permission denied:       │ |
+| │     applications, delete,      │ |
+| │    default/web, sub: alice,    │ |
+| │   iat: 2026-12-17T04:00:00Z    │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[92m╭────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[90mSync policy \x1b[m\x1b[1;97mpayments-\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mpayments-payments-payments-\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mpayments-payments-payments-\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m              \x1b[1;97mapi\x1b[m\x1b[90m?\x1b[m              \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[91mError: rpc error: code =\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[91mPermissionDenied desc =\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[91mpermission denied:\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m     \x1b[91mapplications, delete,\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[91mdefault/web, sub: alice,\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91miat: 2026-12-17T04:00:00Z\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────╯\x1b[m \n                                    "
+=== long_name_and_error @ 16x24
+|              |
+| ╭──────────╮ |
+| │          │ |
+| │  Sync    │ |
+| │  poli    │ |
+| │   cy     │ |
+| │  paym    │ |
+| │  ents    │ |
+| │  -pay    │ |
+| │  ment    │ |
+| │   s-     │ |
+| │  paym    │ |
+| │  ents    │ |
+| │  -pay    │ |
+| │  ment    │ |
+| │   s-     │ |
+| │  paym    │ |
+| │  ents    │ |
+| │  -pay    │ |
+| │  ment    │ |
+| │   s-     │ |
+| │  paym    │ |
+| │  ents    │ |
+| │  -api    │ |
+| │   ?      │ |
+| │          │ |
+| │    a     │ |
+| │  Auto    │ |
+| │  -syn    │ |
+| │  c On    │ |
+| │    p     │ |
+| │  Prun    │ |
+| │  e       │ |
+| │  On      │ |
+| │    s     │ |
+| │  Self    │ |
+| │  heal    │ |
+| │  Off     │ |
+| │          │ |
+| │          │ |
+| │  Save    │ |
+| │          │ |
+| │  Canc    │ |
+| │          │ |
+| │  el      │ |
+| │          │ |
+| │  Erro    │ |
+| │   r:     │ |
+| │  rpc     │ |
+| │  erro    │ |
+| │   r:     │ |
+| │  code    │ |
+| │   =      │ |
+| │  Perm    │ |
+| │  issi    │ |
+| │  onDe    │ |
+| │  nied    │ |
+| │  desc    │ |
+| │   =      │ |
+| │  perm    │ |
+| │  issi    │ |
+| │   on     │ |
+| │  deni    │ |
+| │  ed:     │ |
+| │  appl    │ |
+| │  icat    │ |
+| │  ions    │ |
+| │   ,      │ |
+| │  dele    │ |
+| │  te,     │ |
+| │  defa    │ |
+| │  ult/    │ |
+| │  web,    │ |
+| │  sub:    │ |
+| │  alic    │ |
+| │   e,     │ |
+| │  iat:    │ |
+| │  2026    │ |
+| │  -12-    │ |
+| │  17T0    │ |
+| │  4:00    │ |
+| │  :00Z    │ |
+| │          │ |
+| ╰──────────╯ |
+|              |
+raw: "              \n \x1b[92m╭──────────╮\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mpoli\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[90mcy\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;97mpaym\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ments\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97m-pay\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mment\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[1;97ms-\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mpaym\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ments\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97m-pay\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mment\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[1;97ms-\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mpaym\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ments\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97m-pay\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mment\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[1;97ms-\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97mpaym\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97ments\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[1;97m-api\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[1;97m\x1b[m\x1b[90m?\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mAuto\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m-syn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mc \x1b[m\x1b[1;93mOn\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mPrun\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90me\x1b[m       \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[1;91mOn\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSelf\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mheal\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m       \x1b[102m\x1b[m   \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m\x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m\x1b[48;5;238m\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mCanc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[97;48;5;238mel\x1b[m\x1b[48;5;238m  \x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mErro\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91mr:\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mrpc\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91merro\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91mr:\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mcode\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91m=\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mPerm\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91missi\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91monDe\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mnied\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mdesc\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91m=\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mperm\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91missi\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91mon\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mdeni\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91med:\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mappl\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91micat\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mions\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91m,\x1b[m      \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mdele\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mte,\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mdefa\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mult/\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mweb,\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91msub:\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91malic\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m   \x1b[91me,\x1b[m     \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91miat:\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91m2026\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91m-12-\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91m17T0\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91m4:00\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91m:00Z\x1b[m    \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m          \x1b[92m│\x1b[m \n \x1b[92m╰──────────╯\x1b[m \n              "
+=== long_name_and_error @ 10x24
+|                                                                                                                                                    |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                                                                                                │ |
+| │  Sync policy payments-payments-payments-payments-payments-payments-payments-api?                                                               │ |
+| │                                                                                                                                                │ |
+| │    a  Auto-sync On                                                                                                                             │ |
+| │    p  Prune     On                                                                                                                             │ |
+| │    s  Self heal Off                                                                                                                            │ |
+| │                                                                                                                                                │ |
+| │    Save        Cancel                                                                                                                          │ |
+| │                                                                                                                                                │ |
+| │  Error: rpc error: code = PermissionDenied desc = permission denied: applications, delete, default/web, sub: alice, iat: 2026-12-17T04:00:00Z  │ |
+| │                                                                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+|                                                                                                                                                    |
+raw: "                                                                                                                                                    \n \x1b[92m╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[92m│\x1b[m                                                                                                                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[90mSync policy \x1b[m\x1b[1;97mpayments-payments-payments-payments-payments-payments-payments-api\x1b[m\x1b[90m?\x1b[m                                                               \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                                                                                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[1;93mOn\x1b[m                                                                                                                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m                                                                                                                             \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m    \x1b[93ms\x1b[m  \x1b[90mSelf heal \x1b[m\x1b[90mOff\x1b[m                                                                                                                            \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                                                                                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[102m  \x1b[m\x1b[1;38;2;0;0;0;102mSave\x1b[m\x1b[102m  \x1b[m    \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mCancel\x1b[m\x1b[48;5;238m  \x1b[m                                                                                                                        \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                                                                                                                \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m  \x1b[91mError: rpc error: code = PermissionDenied desc = permission denied: applications, delete, default/web, sub: alice, iat: 2026-12-17T04:00:00Z\x1b[m  \x1b[92m│\x1b[m \n \x1b[92m│\x1b[m                                                                                                                                                \x1b[92m│\x1b[m \n \x1b[92m╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n                                                                                                                                                    "

@@ -1,0 +1,60 @@
+=== nil width=40
+||
+raw: ""
+=== empty width=40
+||
+raw: ""
+=== off_with_clause width=40
+|  p  Prune     Off|
+raw: "  \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[90mOff\x1b[m"
+=== on_plain width=40
+|  w  Watch     On|
+raw: "  \x1b[93mw\x1b[m  \x1b[90mWatch     \x1b[m\x1b[1;93mOn\x1b[m"
+=== on_clause_fits width=40
+|  p  Prune     On  removes extras|
+raw: "  \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m  \x1b[90mremoves extras\x1b[m"
+=== on_clause_exact_fit width=33
+|  p  Prune     On  removes extras|
+raw: "  \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m  \x1b[90mremoves extras\x1b[m"
+=== on_clause_one_short width=32
+|  p  Prune     On|
+raw: "  \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m"
+=== on_clause_width_0 width=0
+|  p  Prune     On|
+raw: "  \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m"
+=== multibyte_clause_byte_fit width=23
+|  x  Größe     On  für|
+raw: "  \x1b[93mx\x1b[m  \x1b[90mGröße     \x1b[m\x1b[1;93mOn\x1b[m  \x1b[90mfür\x1b[m"
+=== multibyte_clause_rune_fit_only width=22
+|  x  Größe     On|
+raw: "  \x1b[93mx\x1b[m  \x1b[90mGröße     \x1b[m\x1b[1;93mOn\x1b[m"
+=== mixed_on_with_clause width=60
+|  p  Prune     Mixed|
+raw: "  \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[93mMixed\x1b[m"
+=== mixed_off width=60
+|  a  Auto-sync Mixed|
+raw: "  \x1b[93ma\x1b[m  \x1b[90mAuto-sync \x1b[m\x1b[93mMixed\x1b[m"
+=== on_danger width=60
+|  f  Force     On|
+raw: "  \x1b[93mf\x1b[m  \x1b[90mForce     \x1b[m\x1b[1;91mOn\x1b[m"
+=== on_info width=60
+|  d  Dry run   On  validates only|
+raw: "  \x1b[93md\x1b[m  \x1b[90mDry run   \x1b[m\x1b[1;96mOn\x1b[m  \x1b[90mvalidates only\x1b[m"
+=== on_inert_beats_danger width=60
+|  f  Force     On  inert in dry run|
+raw: "  \x1b[93mf\x1b[m  \x1b[90mForce     \x1b[m\x1b[90mOn\x1b[m  \x1b[90minert in dry run\x1b[m"
+=== on_danger_beats_info width=60
+|  z  Zap       On|
+raw: "  \x1b[93mz\x1b[m  \x1b[90mZap       \x1b[m\x1b[1;91mOn\x1b[m"
+=== off_flags_ignored width=60
+|  f  Force     Off|
+raw: "  \x1b[93mf\x1b[m  \x1b[90mForce     \x1b[m\x1b[90mOff\x1b[m"
+=== long_label_and_key width=60
+|  ctrl+p  Prune propagationOn  x|
+raw: "  \x1b[93mctrl+p\x1b[m  \x1b[90mPrune propagation\x1b[m\x1b[1;93mOn\x1b[m  \x1b[90mx\x1b[m"
+=== confirm_sync_rows width=34
+|  p  Prune     On  removes extras|
+|  f  Force     On|
+|  d  Dry run   On  validates only|
+|  w  Watch     Off|
+raw: "  \x1b[93mp\x1b[m  \x1b[90mPrune     \x1b[m\x1b[1;91mOn\x1b[m  \x1b[90mremoves extras\x1b[m\n  \x1b[93mf\x1b[m  \x1b[90mForce     \x1b[m\x1b[90mOn\x1b[m\n  \x1b[93md\x1b[m  \x1b[90mDry run   \x1b[m\x1b[1;96mOn\x1b[m  \x1b[90mvalidates only\x1b[m\n  \x1b[93mw\x1b[m  \x1b[90mWatch     \x1b[m\x1b[90mOff\x1b[m"
