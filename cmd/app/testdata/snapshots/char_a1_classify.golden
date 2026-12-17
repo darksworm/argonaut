@@ -1,0 +1,162 @@
+== app-updated, web in team-b, with resources (epoch 6)
+  result.update = &model.AppUpdatedMsg
+  result.update.App.Name = "web"
+  result.update.App.Sync = "OutOfSync"
+  result.update.App.Health = "Degraded"
+  result.update.App.Project = &"shop"
+  result.update.App.ClusterID = &"prod"
+  result.update.App.ClusterLabel = &"prod"
+  result.update.App.Namespace = &"web"
+  result.update.App.AppNamespace = &"team-b"
+  result.update.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+
+== app-updated, status only (epoch 6)
+  result.update = &model.AppUpdatedMsg
+  result.update.App.Name = "web"
+  result.update.App.Sync = "Synced"
+  result.update.App.Health = "Missing"
+  result.update.App.Project = &"shop"
+  result.update.App.ClusterID = &"prod"
+  result.update.App.ClusterLabel = &"prod"
+  result.update.App.Namespace = &"web"
+  result.update.App.AppNamespace = &"team-b"
+
+== app-updated, no app (epoch 6)
+  result = empty
+
+== app-deleted, web in team-a (epoch 6)
+  result.delete = &model.AppDeletedMsg
+  result.delete.AppName = "web"
+  result.delete.AppNamespace = &"team-a"
+
+== app-deleted, no namespace (epoch 6)
+  result.delete = &model.AppDeletedMsg
+  result.delete.AppName = "web"
+
+== app-deleted, no name (epoch 6)
+  result = empty
+
+== apps-loaded (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AppsLoadedMsg
+    msg.Apps.len = 2
+    msg.Apps[0].Name = "web"
+    msg.Apps[0].Sync = "Synced"
+    msg.Apps[0].Health = "Healthy"
+    msg.Apps[0].Project = &"shop"
+    msg.Apps[0].ClusterID = &"in-cluster"
+    msg.Apps[0].ClusterLabel = &"in-cluster"
+    msg.Apps[0].Namespace = &"web"
+    msg.Apps[0].AppNamespace = &"team-a"
+    msg.Apps[1].Name = "api"
+    msg.Apps[1].Sync = "OutOfSync"
+    msg.Apps[1].Health = "Degraded"
+    msg.Apps[1].Project = &"shop"
+    msg.Apps[1].ClusterID = &"in-cluster"
+    msg.Apps[1].ClusterLabel = &"in-cluster"
+    msg.Apps[1].Namespace = &"api"
+    msg.Apps[1].AppNamespace = &"argocd"
+    msg.SwitchEpoch = 6
+
+== apps-loaded, empty (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AppsLoadedMsg
+    msg.SwitchEpoch = 6
+
+== apps-loaded, nil (epoch 6)
+  result = empty
+
+== status-change (epoch 6)
+  result.immediate = set uv.Event
+  msg model.StatusChangeMsg
+    msg.Status = "Auth required"
+
+== status-change, empty (epoch 6)
+  result = empty
+
+== auth-error (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.errorString) "token expired"
+    msg.SwitchEpoch = 6
+
+== auth-error, no error (epoch 6)
+  result = empty
+
+== api-error, status 401 only (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.ArgonautError) "[api:X] char failure"
+    msg.SwitchEpoch = 6
+
+== api-error, status 403 only (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.ArgonautError) "[api:X] char failure"
+    msg.SwitchEpoch = 6
+
+== api-error, auth category only (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.ArgonautError) "[auth:X] char failure"
+    msg.SwitchEpoch = 6
+
+== api-error, code UNAUTHORIZED only (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.ArgonautError) "[api:UNAUTHORIZED] char failure"
+    msg.SwitchEpoch = 6
+
+== api-error, code AUTHENTICATION_FAILED only (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.ArgonautError) "[api:AUTHENTICATION_FAILED] char failure"
+    msg.SwitchEpoch = 6
+
+== api-error, status 500 (epoch 6)
+  result.immediate = set uv.Event
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "SERVER_ERROR"
+    msg.Error.Message = "char failure"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 1
+    msg.Error.Context["statusCode"] = (int) 500
+    msg.SwitchEpoch = 6
+
+== api-error, wrapped status 500 (epoch 6)
+  result.immediate = set uv.Event
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "SERVER_ERROR"
+    msg.Error.Message = "char failure"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 1
+    msg.Error.Context["statusCode"] = (int) 500
+    msg.SwitchEpoch = 6
+
+== api-error, plain error with an auth word (epoch 6)
+  result.immediate = set uv.Event
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.errorString) "access denied by proxy"
+    msg.SwitchEpoch = 6
+
+== api-error, plain error (epoch 6)
+  result.immediate = set uv.Event
+  msg model.ApiErrorMsg
+    msg.Message = "connection reset"
+    msg.SwitchEpoch = 6
+
+== api-error, no error (epoch 6)
+  result = empty
+
+== unknown type (epoch 6)
+  result = empty
+
+== empty type (epoch 6)
+  result = empty
+

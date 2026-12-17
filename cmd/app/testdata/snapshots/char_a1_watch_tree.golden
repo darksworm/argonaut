@@ -1,0 +1,172 @@
+== build stream of 2 trees for web in team-b (last listed)
+state: unchanged
+cmd: set
+run:
+  msg main.treeWatchStartedMsg
+    msg.cleanup = set
+delivered:
+  msg model.ResourceTreeStreamMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+  msg model.ResourceTreeStreamMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.TreeJSON = "{\"nodes\":[]}"
+requests:
+  GET /api/v1/stream/applications/web/resource-tree?appNamespace=team-b
+logs:
+  INFO Starting tree watch component=ui app=web
+  DEBU Received tree event component=ui app=web event=1
+  DEBU Tree event delivered to channel component=ui app=web
+  DEBU Received tree event component=ui app=web event=2
+  DEBU Tree event delivered to channel component=ui app=web
+  INFO Tree watch channel closed component=ui app=web events=2
+== msg main.treeWatchStartedMsg
+  msg.cleanup = set
+state:
+  ~ statusService.currentStatus: "" -> "Watching tree…"
+  - treeWatchCleanups = nil
+  + treeWatchCleanups.len = 1
+  + treeWatchCleanups[0] = set
+cmd: nil
+
+== build stream of 2 trees for web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg main.treeWatchStartedMsg
+    msg.cleanup = set
+delivered:
+  msg model.ResourceTreeStreamMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-a"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+  msg model.ResourceTreeStreamMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-a"
+    msg.TreeJSON = "{\"nodes\":[]}"
+requests:
+  GET /api/v1/stream/applications/web/resource-tree?appNamespace=team-a
+logs:
+  INFO Starting tree watch component=ui app=web
+  DEBU Received tree event component=ui app=web event=1
+  DEBU Tree event delivered to channel component=ui app=web
+  DEBU Received tree event component=ui app=web event=2
+  DEBU Tree event delivered to channel component=ui app=web
+  INFO Tree watch channel closed component=ui app=web events=2
+
+== build app without a namespace
+state: unchanged
+cmd: set
+run:
+  msg main.treeWatchStartedMsg
+    msg.cleanup = set
+delivered:
+  msg model.ResourceTreeStreamMsg
+    msg.AppName = "web"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+  msg model.ResourceTreeStreamMsg
+    msg.AppName = "web"
+    msg.TreeJSON = "{\"nodes\":[]}"
+requests:
+  GET /api/v1/stream/applications/web/resource-tree
+logs:
+  INFO Starting tree watch component=ui app=web
+  DEBU Received tree event component=ui app=web event=1
+  DEBU Tree event delivered to channel component=ui app=web
+  DEBU Received tree event component=ui app=web event=2
+  DEBU Tree event delivered to channel component=ui app=web
+  INFO Tree watch channel closed component=ui app=web events=2
+
+== build empty stream
+state: unchanged
+cmd: set
+run:
+  msg main.treeWatchStartedMsg
+    msg.cleanup = set
+delivered: none
+requests:
+  GET /api/v1/stream/applications/web/resource-tree?appNamespace=team-b
+logs:
+  INFO Starting tree watch component=ui app=web
+  INFO Tree watch channel closed component=ui app=web events=0
+
+== build 500
+state: unchanged
+cmd: set
+run:
+  msg main.treeWatchStartedMsg
+    msg.cleanup = set
+delivered: none
+requests:
+  GET /api/v1/stream/applications/web/resource-tree?appNamespace=team-b
+logs:
+  INFO Starting tree watch component=ui app=web
+  INFO Tree watch channel closed component=ui app=web events=0
+
+== build app without a name
+state: unchanged
+cmd: set
+run:
+  msg model.StatusChangeMsg
+    msg.Status = "Tree watch failed: [validation:APP_NAME_MISSING] Application name is required"
+delivered: none
+requests: none
+logs:
+  INFO Starting tree watch component=ui app=""
+  ERRO Tree watch failed component=ui err="[validation:APP_NAME_MISSING] Application name is required" app=""
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg main.treeWatchStartedMsg
+    msg.cleanup = set
+delivered:
+  msg model.ResourceTreeStreamMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+  msg model.ResourceTreeStreamMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.TreeJSON = "{\"nodes\":[]}"
+requests:
+  GET /api/v1/stream/applications/web/resource-tree?appNamespace=team-b
+logs:
+  INFO Starting tree watch component=ui app=web
+  DEBU Received tree event component=ui app=web event=1
+  DEBU Tree event delivered to channel component=ui app=web
+  DEBU Received tree event component=ui app=web event=2
+  DEBU Tree event delivered to channel component=ui app=web
+  INFO Tree watch channel closed component=ui app=web events=2
+
+== build tree left after the build
+state: unchanged
+cmd: set
+then: cleanupTreeWatchers (the old done channel closes)
+run:
+  msg main.treeWatchStartedMsg
+    msg.cleanup = set
+delivered: none
+requests:
+  GET /api/v1/stream/applications/web/resource-tree?appNamespace=team-b
+logs:
+  INFO Starting tree watch component=ui app=web
+  INFO Tree watch cancelled via done signal component=ui app=web
+== msg main.treeWatchStartedMsg
+  msg.cleanup = set
+state:
+  ~ statusService.currentStatus: "" -> "Watching tree…"
+  - treeWatchCleanups = nil
+  + treeWatchCleanups.len = 1
+  + treeWatchCleanups[0] = set
+cmd: nil
+
+== build no server
+state: unchanged
+cmd: nil
+logs: none
+

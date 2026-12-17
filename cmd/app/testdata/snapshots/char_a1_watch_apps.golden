@@ -1,0 +1,447 @@
+== build stream with an update of web in team-b and a delete (projects shop, batch; generation 5)
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+then: the caller's projects[0] -> "changed"
+run:
+  msg main.watchStartedMsg
+    msg.eventChan = set
+    msg.cleanup = set
+    msg.generation = 5
+    msg.scopeProjects.len = 2
+    msg.scopeProjects[0] = "shop"
+    msg.scopeProjects[1] = "batch"
+    msg.startSequenceNum = 4
+events:
+  event[0].Type = "app-updated"
+  event[0].App = &model.App
+  event[0].App.Name = "web"
+  event[0].App.Sync = "Synced"
+  event[0].App.Health = "Healthy"
+  event[0].App.Project = &"shop"
+  event[0].App.ClusterID = &"prod"
+  event[0].App.ClusterLabel = &"prod"
+  event[0].App.Namespace = &"web"
+  event[0].App.AppNamespace = &"team-b"
+  event[0].Resources.len = 1
+  event[0].Resources[0].Group = "apps"
+  event[0].Resources[0].Kind = "Deployment"
+  event[0].Resources[0].Name = "web"
+  event[0].Resources[0].Namespace = "web"
+  event[0].Resources[0].Status = "Synced"
+  event[0].Resources[0].Version = "v1"
+  event[1].Type = "app-deleted"
+  event[1].AppName = "worker"
+  event[1].AppNamespace = &"argocd"
+requests:
+  GET /api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7
+logs:
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects="[shop batch]" generation=5
+  INFO startWatchingApplications: executing watch setup component=api_integration resourceVersion=7 projects="[shop batch]" generation=5 start_seq=4
+  INFO Watch started successfully, returning watchStartedMsg component=watch
+consumed:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 1
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "Synced"
+    msg.Updates[0].App.Health = "Healthy"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-b"
+    msg.Updates[0].ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"Synced\",\"version\":\"v1\"}]"
+    msg.Deletes.len = 1
+    msg.Deletes[0].AppName = "worker"
+    msg.Deletes[0].AppNamespace = &"argocd"
+    msg.Operations.len = 2
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "Synced"
+    msg.Operations[0].Update.App.Health = "Healthy"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"prod"
+    msg.Operations[0].Update.App.ClusterLabel = &"prod"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-b"
+    msg.Operations[0].Update.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"Synced\",\"version\":\"v1\"}]"
+    msg.Operations[1].Type = "delete"
+    msg.Operations[1].Delete = &model.AppDeletedMsg
+    msg.Operations[1].Delete.AppName = "worker"
+    msg.Operations[1].Delete.AppNamespace = &"argocd"
+    msg.Generation = 4
+    msg.SwitchEpoch = 2
+== msg model.AppsBatchUpdateMsg
+  msg.Updates.len = 1
+  msg.Updates[0].App.Name = "web"
+  msg.Updates[0].App.Sync = "Synced"
+  msg.Updates[0].App.Health = "Healthy"
+  msg.Updates[0].App.Project = &"shop"
+  msg.Updates[0].App.ClusterID = &"prod"
+  msg.Updates[0].App.ClusterLabel = &"prod"
+  msg.Updates[0].App.Namespace = &"web"
+  msg.Updates[0].App.AppNamespace = &"team-b"
+  msg.Updates[0].ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"Synced\",\"version\":\"v1\"}]"
+  msg.Deletes.len = 1
+  msg.Deletes[0].AppName = "worker"
+  msg.Deletes[0].AppNamespace = &"argocd"
+  msg.Operations.len = 2
+  msg.Operations[0].Type = "update"
+  msg.Operations[0].Update = &model.AppUpdatedMsg
+  msg.Operations[0].Update.App.Name = "web"
+  msg.Operations[0].Update.App.Sync = "Synced"
+  msg.Operations[0].Update.App.Health = "Healthy"
+  msg.Operations[0].Update.App.Project = &"shop"
+  msg.Operations[0].Update.App.ClusterID = &"prod"
+  msg.Operations[0].Update.App.ClusterLabel = &"prod"
+  msg.Operations[0].Update.App.Namespace = &"web"
+  msg.Operations[0].Update.App.AppNamespace = &"team-b"
+  msg.Operations[0].Update.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"Synced\",\"version\":\"v1\"}]"
+  msg.Operations[1].Type = "delete"
+  msg.Operations[1].Delete = &model.AppDeletedMsg
+  msg.Operations[1].Delete.AppName = "worker"
+  msg.Operations[1].Delete.AppNamespace = &"argocd"
+  msg.Generation = 4
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Health: "Progressing" -> "Healthy"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Namespaces.len: 3 -> 2
+  ~ state.Index.Namespaces[1]: "jobs" -> "web"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.Projects.len: 2 -> 1
+  ~ state.Index.Projects[0]: "batch" -> "shop"
+  - state.Index.Projects[1] = "shop"
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace.len: 3 -> 2
+  - state.Index.ByNamespace["jobs"].len = 1
+  - state.Index.ByNamespace["jobs"][0] = 2
+  ~ state.Index.ByNamespace["web"][1]: 3 -> 2
+  ~ state.Index.ByProject.len: 2 -> 1
+  - state.Index.ByProject["batch"].len = 1
+  - state.Index.ByProject["batch"][0] = 2
+  ~ state.Index.ByProject["shop"][2]: 3 -> 2
+  ~ state.Index.NameToIndex.len: 3 -> 2
+  ~ state.Index.NameToIndex["web"]: 3 -> 2
+  - state.Index.NameToIndex["worker"] = 2
+  ~ state.Index.Total: 4 -> 3
+cmd: set
+
+== build stream with an update of web in team-a (first listed) (projects shop, batch; generation 5)
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+then: the caller's projects[0] -> "changed"
+run:
+  msg main.watchStartedMsg
+    msg.eventChan = set
+    msg.cleanup = set
+    msg.generation = 5
+    msg.scopeProjects.len = 2
+    msg.scopeProjects[0] = "shop"
+    msg.scopeProjects[1] = "batch"
+    msg.startSequenceNum = 4
+events:
+  event[0].Type = "app-updated"
+  event[0].App = &model.App
+  event[0].App.Name = "web"
+  event[0].App.Sync = "OutOfSync"
+  event[0].App.Health = "Degraded"
+  event[0].App.Project = &"shop"
+  event[0].App.ClusterID = &"prod"
+  event[0].App.ClusterLabel = &"prod"
+  event[0].App.Namespace = &"web"
+  event[0].App.AppNamespace = &"team-a"
+  event[0].Resources.len = 1
+  event[0].Resources[0].Group = "apps"
+  event[0].Resources[0].Kind = "Deployment"
+  event[0].Resources[0].Name = "web"
+  event[0].Resources[0].Namespace = "web"
+  event[0].Resources[0].Status = "OutOfSync"
+  event[0].Resources[0].Version = "v1"
+requests:
+  GET /api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7
+logs:
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects="[shop batch]" generation=5
+  INFO startWatchingApplications: executing watch setup component=api_integration resourceVersion=7 projects="[shop batch]" generation=5 start_seq=4
+  INFO Watch started successfully, returning watchStartedMsg component=watch
+consumed:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 1
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "OutOfSync"
+    msg.Updates[0].App.Health = "Degraded"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-a"
+    msg.Updates[0].ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+    msg.Operations.len = 1
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "OutOfSync"
+    msg.Operations[0].Update.App.Health = "Degraded"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"prod"
+    msg.Operations[0].Update.App.ClusterLabel = &"prod"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-a"
+    msg.Operations[0].Update.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+    msg.Generation = 4
+    msg.SwitchEpoch = 2
+== msg model.AppsBatchUpdateMsg
+  msg.Updates.len = 1
+  msg.Updates[0].App.Name = "web"
+  msg.Updates[0].App.Sync = "OutOfSync"
+  msg.Updates[0].App.Health = "Degraded"
+  msg.Updates[0].App.Project = &"shop"
+  msg.Updates[0].App.ClusterID = &"prod"
+  msg.Updates[0].App.ClusterLabel = &"prod"
+  msg.Updates[0].App.Namespace = &"web"
+  msg.Updates[0].App.AppNamespace = &"team-a"
+  msg.Updates[0].ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+  msg.Operations.len = 1
+  msg.Operations[0].Type = "update"
+  msg.Operations[0].Update = &model.AppUpdatedMsg
+  msg.Operations[0].Update.App.Name = "web"
+  msg.Operations[0].Update.App.Sync = "OutOfSync"
+  msg.Operations[0].Update.App.Health = "Degraded"
+  msg.Operations[0].Update.App.Project = &"shop"
+  msg.Operations[0].Update.App.ClusterID = &"prod"
+  msg.Operations[0].Update.App.ClusterLabel = &"prod"
+  msg.Operations[0].Update.App.Namespace = &"web"
+  msg.Operations[0].Update.App.AppNamespace = &"team-a"
+  msg.Operations[0].Update.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+  msg.Generation = 4
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Apps[0].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[0].Health: "Healthy" -> "Degraded"
+  ~ state.Apps[0].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[0].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Index.ByCluster["in-cluster"].len: 2 -> 1
+  ~ state.Index.ByCluster["in-cluster"][0]: 0 -> 1
+  - state.Index.ByCluster["in-cluster"][1] = 1
+  ~ state.Index.ByCluster["prod"].len: 2 -> 3
+  ~ state.Index.ByCluster["prod"][0]: 2 -> 0
+  ~ state.Index.ByCluster["prod"][1]: 3 -> 2
+  + state.Index.ByCluster["prod"][2] = 3
+cmd: set
+
+== build empty stream (projects shop, batch; generation 5)
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+then: the caller's projects[0] -> "changed"
+run:
+  msg main.watchStartedMsg
+    msg.eventChan = set
+    msg.cleanup = set
+    msg.generation = 5
+    msg.scopeProjects.len = 2
+    msg.scopeProjects[0] = "shop"
+    msg.scopeProjects[1] = "batch"
+    msg.startSequenceNum = 4
+events: none
+requests:
+  GET /api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7
+logs:
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects="[shop batch]" generation=5
+  INFO startWatchingApplications: executing watch setup component=api_integration resourceVersion=7 projects="[shop batch]" generation=5 start_seq=4
+  INFO Watch started successfully, returning watchStartedMsg component=watch
+
+== build 401 (projects shop, batch; generation 5)
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+then: the caller's projects[0] -> "changed"
+run:
+  msg main.watchStartedMsg
+    msg.eventChan = set
+    msg.cleanup = set
+    msg.generation = 5
+    msg.scopeProjects.len = 2
+    msg.scopeProjects[0] = "shop"
+    msg.scopeProjects[1] = "batch"
+    msg.startSequenceNum = 4
+events:
+  event[0].Type = "auth-error"
+  event[0].Error = error(*fmt.wrapError) "failed to start watch stream: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+  event[1].Type = "status-change"
+  event[1].Status = "Auth required"
+requests:
+  GET /api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7
+logs:
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects="[shop batch]" generation=5
+  INFO startWatchingApplications: executing watch setup component=api_integration resourceVersion=7 projects="[shop batch]" generation=5 start_seq=4
+  INFO Watch started successfully, returning watchStartedMsg component=watch
+consumed:
+  msg model.AppsBatchUpdateMsg
+    msg.Immediate = set uv.Event
+    msg.Generation = 4
+    msg.SwitchEpoch = 2
+consumed immediate:
+  msg model.AuthErrorMsg
+    msg.Error = error(*fmt.wrapError) "failed to start watch stream: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+    msg.SwitchEpoch = 2
+== msg model.AppsBatchUpdateMsg
+  msg.Immediate = set uv.Event
+  msg.Generation = 4
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: set
+
+== build 403 (projects shop, batch; generation 5)
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+then: the caller's projects[0] -> "changed"
+run:
+  msg main.watchStartedMsg
+    msg.eventChan = set
+    msg.cleanup = set
+    msg.generation = 5
+    msg.scopeProjects.len = 2
+    msg.scopeProjects[0] = "shop"
+    msg.scopeProjects[1] = "batch"
+    msg.startSequenceNum = 4
+events:
+  event[0].Type = "auth-error"
+  event[0].Error = error(*fmt.wrapError) "failed to start watch stream: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  event[1].Type = "status-change"
+  event[1].Status = "Auth required"
+requests:
+  GET /api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7
+logs:
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects="[shop batch]" generation=5
+  INFO startWatchingApplications: executing watch setup component=api_integration resourceVersion=7 projects="[shop batch]" generation=5 start_seq=4
+  INFO Watch started successfully, returning watchStartedMsg component=watch
+consumed:
+  msg model.AppsBatchUpdateMsg
+    msg.Immediate = set uv.Event
+    msg.Generation = 4
+    msg.SwitchEpoch = 2
+consumed immediate:
+  msg model.AuthErrorMsg
+    msg.Error = error(*fmt.wrapError) "failed to start watch stream: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+    msg.SwitchEpoch = 2
+== msg model.AppsBatchUpdateMsg
+  msg.Immediate = set uv.Event
+  msg.Generation = 4
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: set
+
+== build 500 (projects shop, batch; generation 5)
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+then: the caller's projects[0] -> "changed"
+run:
+  msg main.watchStartedMsg
+    msg.eventChan = set
+    msg.cleanup = set
+    msg.generation = 5
+    msg.scopeProjects.len = 2
+    msg.scopeProjects[0] = "shop"
+    msg.scopeProjects[1] = "batch"
+    msg.startSequenceNum = 4
+events:
+  event[0].Type = "api-error"
+  event[0].Error = error(*fmt.wrapError) "failed to start watch stream: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+requests:
+  GET /api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7
+logs:
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects="[shop batch]" generation=5
+  INFO startWatchingApplications: executing watch setup component=api_integration resourceVersion=7 projects="[shop batch]" generation=5 start_seq=4
+  INFO Watch started successfully, returning watchStartedMsg component=watch
+consumed:
+  msg model.AppsBatchUpdateMsg
+    msg.Immediate = set uv.Event
+    msg.Generation = 4
+    msg.SwitchEpoch = 2
+consumed immediate:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "SERVER_ERROR"
+    msg.Error.Message = "internal error"
+    msg.Error.Details = "{\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check ArgoCD server status and try again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 4
+    msg.Error.Context["method"] = (string) "GET"
+    msg.Error.Context["path"] = (string) "/api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7"
+    msg.Error.Context["statusCode"] = (int) 500
+    msg.Error.Context["url"] = (string) "<srv>/api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7"
+    msg.SwitchEpoch = 2
+== msg model.AppsBatchUpdateMsg
+  msg.Immediate = set uv.Event
+  msg.Generation = 4
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: set
+
+== build no server
+state: unchanged
+cmd: nil
+logs:
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects="[shop batch]" generation=5
+
+== build first watch
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+== build second watch, not run
+state:
+  ~ watchStartSequence: 4 -> 5
+cmd: set
+then: switchEpoch 2 -> 3
+run first:
+  msg main.watchStartedMsg
+    msg.eventChan = set
+    msg.cleanup = set
+    msg.generation = 5
+    msg.scopeProjects.len = 2
+    msg.scopeProjects[0] = "shop"
+    msg.scopeProjects[1] = "batch"
+    msg.startSequenceNum = 4
+== msg main.watchStartedMsg
+  msg.eventChan = set
+  msg.cleanup = set
+  msg.generation = 5
+  msg.scopeProjects.len = 2
+  msg.scopeProjects[0] = "shop"
+  msg.scopeProjects[1] = "batch"
+  msg.startSequenceNum = 4
+state: unchanged
+cmd: nil
+stream closed by the cleanup, events: 0
+requests:
+  GET /api/v1/stream/applications?projects=shop&projects=batch&resourceVersion=7
+logs:
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects="[shop batch]" generation=5
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=7 scopeProjects=[] generation=6
+  INFO startWatchingApplications: executing watch setup component=api_integration resourceVersion=7 projects="[shop batch]" generation=5 start_seq=4
+  INFO Watch started successfully, returning watchStartedMsg component=watch
+  DEBU watchStartedMsg: ignoring stale start component=watch msg_start_seq=4 current_start_seq=5
+

@@ -1,0 +1,648 @@
+== build no channel
+state: unchanged
+cmd: set
+run:
+  msg <nil>
+logs:
+  DEBU consumeWatchEvents: watchChan is nil component=watch
+
+== build channel closed
+state: unchanged
+cmd: set
+run:
+  msg <nil>
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: watchChan closed component=watch
+
+== build one update of web in team-b, then the drain timer
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 1
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "OutOfSync"
+    msg.Updates[0].App.Health = "Degraded"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-b"
+    msg.Operations.len = 1
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "OutOfSync"
+    msg.Operations[0].Update.App.Health = "Degraded"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"prod"
+    msg.Operations[0].Update.App.ClusterLabel = &"prod"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-b"
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=1 deletes=0 has_immediate=false generation=2
+== msg model.AppsBatchUpdateMsg
+  msg.Updates.len = 1
+  msg.Updates[0].App.Name = "web"
+  msg.Updates[0].App.Sync = "OutOfSync"
+  msg.Updates[0].App.Health = "Degraded"
+  msg.Updates[0].App.Project = &"shop"
+  msg.Updates[0].App.ClusterID = &"prod"
+  msg.Updates[0].App.ClusterLabel = &"prod"
+  msg.Updates[0].App.Namespace = &"web"
+  msg.Updates[0].App.AppNamespace = &"team-b"
+  msg.Operations.len = 1
+  msg.Operations[0].Type = "update"
+  msg.Operations[0].Update = &model.AppUpdatedMsg
+  msg.Operations[0].Update.App.Name = "web"
+  msg.Operations[0].Update.App.Sync = "OutOfSync"
+  msg.Operations[0].Update.App.Health = "Degraded"
+  msg.Operations[0].Update.App.Project = &"shop"
+  msg.Operations[0].Update.App.ClusterID = &"prod"
+  msg.Operations[0].Update.App.ClusterLabel = &"prod"
+  msg.Operations[0].Update.App.Namespace = &"web"
+  msg.Operations[0].Update.App.AppNamespace = &"team-b"
+  msg.Generation = 2
+  msg.SwitchEpoch = 4
+state:
+  ~ state.Apps[3].Health: "Missing" -> "Degraded"
+cmd: set
+
+== build burst of update, delete, update, then closed
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 2
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "OutOfSync"
+    msg.Updates[0].App.Health = "Degraded"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-b"
+    msg.Updates[1].App.Name = "api"
+    msg.Updates[1].App.Sync = "OutOfSync"
+    msg.Updates[1].App.Health = "Healthy"
+    msg.Updates[1].App.Project = &"shop"
+    msg.Updates[1].App.ClusterID = &"in-cluster"
+    msg.Updates[1].App.ClusterLabel = &"in-cluster"
+    msg.Updates[1].App.Namespace = &"api"
+    msg.Updates[1].App.AppNamespace = &"argocd"
+    msg.Deletes.len = 1
+    msg.Deletes[0].AppName = "worker"
+    msg.Deletes[0].AppNamespace = &"argocd"
+    msg.Operations.len = 3
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "OutOfSync"
+    msg.Operations[0].Update.App.Health = "Degraded"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"prod"
+    msg.Operations[0].Update.App.ClusterLabel = &"prod"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-b"
+    msg.Operations[1].Type = "delete"
+    msg.Operations[1].Delete = &model.AppDeletedMsg
+    msg.Operations[1].Delete.AppName = "worker"
+    msg.Operations[1].Delete.AppNamespace = &"argocd"
+    msg.Operations[2].Type = "update"
+    msg.Operations[2].Update = &model.AppUpdatedMsg
+    msg.Operations[2].Update.App.Name = "api"
+    msg.Operations[2].Update.App.Sync = "OutOfSync"
+    msg.Operations[2].Update.App.Health = "Healthy"
+    msg.Operations[2].Update.App.Project = &"shop"
+    msg.Operations[2].Update.App.ClusterID = &"in-cluster"
+    msg.Operations[2].Update.App.ClusterLabel = &"in-cluster"
+    msg.Operations[2].Update.App.Namespace = &"api"
+    msg.Operations[2].Update.App.AppNamespace = &"argocd"
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=2 deletes=1 has_immediate=false generation=2
+== msg model.AppsBatchUpdateMsg
+  msg.Updates.len = 2
+  msg.Updates[0].App.Name = "web"
+  msg.Updates[0].App.Sync = "OutOfSync"
+  msg.Updates[0].App.Health = "Degraded"
+  msg.Updates[0].App.Project = &"shop"
+  msg.Updates[0].App.ClusterID = &"prod"
+  msg.Updates[0].App.ClusterLabel = &"prod"
+  msg.Updates[0].App.Namespace = &"web"
+  msg.Updates[0].App.AppNamespace = &"team-b"
+  msg.Updates[1].App.Name = "api"
+  msg.Updates[1].App.Sync = "OutOfSync"
+  msg.Updates[1].App.Health = "Healthy"
+  msg.Updates[1].App.Project = &"shop"
+  msg.Updates[1].App.ClusterID = &"in-cluster"
+  msg.Updates[1].App.ClusterLabel = &"in-cluster"
+  msg.Updates[1].App.Namespace = &"api"
+  msg.Updates[1].App.AppNamespace = &"argocd"
+  msg.Deletes.len = 1
+  msg.Deletes[0].AppName = "worker"
+  msg.Deletes[0].AppNamespace = &"argocd"
+  msg.Operations.len = 3
+  msg.Operations[0].Type = "update"
+  msg.Operations[0].Update = &model.AppUpdatedMsg
+  msg.Operations[0].Update.App.Name = "web"
+  msg.Operations[0].Update.App.Sync = "OutOfSync"
+  msg.Operations[0].Update.App.Health = "Degraded"
+  msg.Operations[0].Update.App.Project = &"shop"
+  msg.Operations[0].Update.App.ClusterID = &"prod"
+  msg.Operations[0].Update.App.ClusterLabel = &"prod"
+  msg.Operations[0].Update.App.Namespace = &"web"
+  msg.Operations[0].Update.App.AppNamespace = &"team-b"
+  msg.Operations[1].Type = "delete"
+  msg.Operations[1].Delete = &model.AppDeletedMsg
+  msg.Operations[1].Delete.AppName = "worker"
+  msg.Operations[1].Delete.AppNamespace = &"argocd"
+  msg.Operations[2].Type = "update"
+  msg.Operations[2].Update = &model.AppUpdatedMsg
+  msg.Operations[2].Update.App.Name = "api"
+  msg.Operations[2].Update.App.Sync = "OutOfSync"
+  msg.Operations[2].Update.App.Health = "Healthy"
+  msg.Operations[2].Update.App.Project = &"shop"
+  msg.Operations[2].Update.App.ClusterID = &"in-cluster"
+  msg.Operations[2].Update.App.ClusterLabel = &"in-cluster"
+  msg.Operations[2].Update.App.Namespace = &"api"
+  msg.Operations[2].Update.App.AppNamespace = &"argocd"
+  msg.Generation = 2
+  msg.SwitchEpoch = 4
+state:
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[1].Health: "Degraded" -> "Healthy"
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Degraded"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Namespaces.len: 3 -> 2
+  ~ state.Index.Namespaces[1]: "jobs" -> "web"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.Projects.len: 2 -> 1
+  ~ state.Index.Projects[0]: "batch" -> "shop"
+  - state.Index.Projects[1] = "shop"
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace.len: 3 -> 2
+  - state.Index.ByNamespace["jobs"].len = 1
+  - state.Index.ByNamespace["jobs"][0] = 2
+  ~ state.Index.ByNamespace["web"][1]: 3 -> 2
+  ~ state.Index.ByProject.len: 2 -> 1
+  - state.Index.ByProject["batch"].len = 1
+  - state.Index.ByProject["batch"][0] = 2
+  ~ state.Index.ByProject["shop"][2]: 3 -> 2
+  ~ state.Index.NameToIndex.len: 3 -> 2
+  ~ state.Index.NameToIndex["web"]: 3 -> 2
+  - state.Index.NameToIndex["worker"] = 2
+  ~ state.Index.Total: 4 -> 3
+cmd: set
+
+== build burst of update, delete, update, then the drain timer
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 2
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "OutOfSync"
+    msg.Updates[0].App.Health = "Degraded"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-b"
+    msg.Updates[1].App.Name = "api"
+    msg.Updates[1].App.Sync = "OutOfSync"
+    msg.Updates[1].App.Health = "Healthy"
+    msg.Updates[1].App.Project = &"shop"
+    msg.Updates[1].App.ClusterID = &"in-cluster"
+    msg.Updates[1].App.ClusterLabel = &"in-cluster"
+    msg.Updates[1].App.Namespace = &"api"
+    msg.Updates[1].App.AppNamespace = &"argocd"
+    msg.Deletes.len = 1
+    msg.Deletes[0].AppName = "worker"
+    msg.Deletes[0].AppNamespace = &"argocd"
+    msg.Operations.len = 3
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "OutOfSync"
+    msg.Operations[0].Update.App.Health = "Degraded"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"prod"
+    msg.Operations[0].Update.App.ClusterLabel = &"prod"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-b"
+    msg.Operations[1].Type = "delete"
+    msg.Operations[1].Delete = &model.AppDeletedMsg
+    msg.Operations[1].Delete.AppName = "worker"
+    msg.Operations[1].Delete.AppNamespace = &"argocd"
+    msg.Operations[2].Type = "update"
+    msg.Operations[2].Update = &model.AppUpdatedMsg
+    msg.Operations[2].Update.App.Name = "api"
+    msg.Operations[2].Update.App.Sync = "OutOfSync"
+    msg.Operations[2].Update.App.Health = "Healthy"
+    msg.Operations[2].Update.App.Project = &"shop"
+    msg.Operations[2].Update.App.ClusterID = &"in-cluster"
+    msg.Operations[2].Update.App.ClusterLabel = &"in-cluster"
+    msg.Operations[2].Update.App.Namespace = &"api"
+    msg.Operations[2].Update.App.AppNamespace = &"argocd"
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=2 deletes=1 has_immediate=false generation=2
+
+== build first event is a delete, then an update
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 1
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "OutOfSync"
+    msg.Updates[0].App.Health = "Degraded"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-b"
+    msg.Deletes.len = 1
+    msg.Deletes[0].AppName = "worker"
+    msg.Deletes[0].AppNamespace = &"argocd"
+    msg.Operations.len = 2
+    msg.Operations[0].Type = "delete"
+    msg.Operations[0].Delete = &model.AppDeletedMsg
+    msg.Operations[0].Delete.AppName = "worker"
+    msg.Operations[0].Delete.AppNamespace = &"argocd"
+    msg.Operations[1].Type = "update"
+    msg.Operations[1].Update = &model.AppUpdatedMsg
+    msg.Operations[1].Update.App.Name = "web"
+    msg.Operations[1].Update.App.Sync = "OutOfSync"
+    msg.Operations[1].Update.App.Health = "Degraded"
+    msg.Operations[1].Update.App.Project = &"shop"
+    msg.Operations[1].Update.App.ClusterID = &"prod"
+    msg.Operations[1].Update.App.ClusterLabel = &"prod"
+    msg.Operations[1].Update.App.Namespace = &"web"
+    msg.Operations[1].Update.App.AppNamespace = &"team-b"
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=1 deletes=1 has_immediate=false generation=2
+
+== build update of web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 1
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "Synced"
+    msg.Updates[0].App.Health = "Missing"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"in-cluster"
+    msg.Updates[0].App.ClusterLabel = &"in-cluster"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-a"
+    msg.Operations.len = 1
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "Synced"
+    msg.Operations[0].Update.App.Health = "Missing"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"in-cluster"
+    msg.Operations[0].Update.App.ClusterLabel = &"in-cluster"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-a"
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=1 deletes=0 has_immediate=false generation=2
+== msg model.AppsBatchUpdateMsg
+  msg.Updates.len = 1
+  msg.Updates[0].App.Name = "web"
+  msg.Updates[0].App.Sync = "Synced"
+  msg.Updates[0].App.Health = "Missing"
+  msg.Updates[0].App.Project = &"shop"
+  msg.Updates[0].App.ClusterID = &"in-cluster"
+  msg.Updates[0].App.ClusterLabel = &"in-cluster"
+  msg.Updates[0].App.Namespace = &"web"
+  msg.Updates[0].App.AppNamespace = &"team-a"
+  msg.Operations.len = 1
+  msg.Operations[0].Type = "update"
+  msg.Operations[0].Update = &model.AppUpdatedMsg
+  msg.Operations[0].Update.App.Name = "web"
+  msg.Operations[0].Update.App.Sync = "Synced"
+  msg.Operations[0].Update.App.Health = "Missing"
+  msg.Operations[0].Update.App.Project = &"shop"
+  msg.Operations[0].Update.App.ClusterID = &"in-cluster"
+  msg.Operations[0].Update.App.ClusterLabel = &"in-cluster"
+  msg.Operations[0].Update.App.Namespace = &"web"
+  msg.Operations[0].Update.App.AppNamespace = &"team-a"
+  msg.Generation = 2
+  msg.SwitchEpoch = 4
+state:
+  ~ state.Apps[0].Health: "Healthy" -> "Missing"
+cmd: set
+
+== build first event is an auth error
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Immediate = set uv.Event
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+run immediate:
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.errorString) "token expired"
+    msg.SwitchEpoch = 4
+left in watchChan: 1
+logs: none
+== msg model.AppsBatchUpdateMsg
+  msg.Immediate = set uv.Event
+  msg.Generation = 2
+  msg.SwitchEpoch = 4
+state: unchanged
+cmd: set
+
+== build status change in the middle of a burst
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 1
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "OutOfSync"
+    msg.Updates[0].App.Health = "Degraded"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-b"
+    msg.Deletes.len = 1
+    msg.Deletes[0].AppName = "worker"
+    msg.Deletes[0].AppNamespace = &"argocd"
+    msg.Operations.len = 2
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "OutOfSync"
+    msg.Operations[0].Update.App.Health = "Degraded"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"prod"
+    msg.Operations[0].Update.App.ClusterLabel = &"prod"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-b"
+    msg.Operations[1].Type = "delete"
+    msg.Operations[1].Delete = &model.AppDeletedMsg
+    msg.Operations[1].Delete.AppName = "worker"
+    msg.Operations[1].Delete.AppNamespace = &"argocd"
+    msg.Immediate = set uv.Event
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+run immediate:
+  msg model.StatusChangeMsg
+    msg.Status = "Connected"
+left in watchChan: 1
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=1 deletes=1 has_immediate=true generation=2
+
+== build events that classify to nothing are dropped
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Deletes.len = 1
+    msg.Deletes[0].AppName = "worker"
+    msg.Deletes[0].AppNamespace = &"argocd"
+    msg.Operations.len = 1
+    msg.Operations[0].Type = "delete"
+    msg.Operations[0].Delete = &model.AppDeletedMsg
+    msg.Operations[0].Delete.AppName = "worker"
+    msg.Operations[0].Delete.AppNamespace = &"argocd"
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=0 deletes=1 has_immediate=false generation=2
+
+== build done, stream ended
+state: unchanged
+cmd: set
+run:
+  msg main.watchEndedMsg
+    msg.startSequenceNum = 7
+    msg.switchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: watchDone signaled component=watch
+== msg main.watchEndedMsg
+  msg.startSequenceNum = 7
+  msg.switchEpoch = 4
+state: unchanged
+cmd: set
+
+== build done, stream not ended
+state: unchanged
+cmd: set
+run:
+  msg <nil>
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: watchDone signaled component=watch
+
+== build done, no stream-ended flag
+state: unchanged
+cmd: set
+run:
+  msg <nil>
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: watchDone signaled component=watch
+
+== build done and a buffered event (100 runs)
+state: unchanged
+cmd: set
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 1
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "OutOfSync"
+    msg.Updates[0].App.Health = "Degraded"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-b"
+    msg.Operations.len = 1
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "OutOfSync"
+    msg.Operations[0].Update.App.Health = "Degraded"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"prod"
+    msg.Operations[0].Update.App.ClusterLabel = &"prod"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-b"
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=1 deletes=0 has_immediate=false generation=2
+
+== build done and a closed channel (100 runs)
+state: unchanged
+cmd: set
+run:
+  msg <nil>
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: watchChan closed component=watch
+
+== build context switched and watch restarted after the build
+state: unchanged
+cmd: set
+then: switchEpoch 4 -> 5, watchGeneration 2 -> 3, new watchChan
+run:
+  msg model.AppsBatchUpdateMsg
+    msg.Updates.len = 2
+    msg.Updates[0].App.Name = "web"
+    msg.Updates[0].App.Sync = "OutOfSync"
+    msg.Updates[0].App.Health = "Degraded"
+    msg.Updates[0].App.Project = &"shop"
+    msg.Updates[0].App.ClusterID = &"prod"
+    msg.Updates[0].App.ClusterLabel = &"prod"
+    msg.Updates[0].App.Namespace = &"web"
+    msg.Updates[0].App.AppNamespace = &"team-b"
+    msg.Updates[1].App.Name = "api"
+    msg.Updates[1].App.Sync = "OutOfSync"
+    msg.Updates[1].App.Health = "Healthy"
+    msg.Updates[1].App.Project = &"shop"
+    msg.Updates[1].App.ClusterID = &"in-cluster"
+    msg.Updates[1].App.ClusterLabel = &"in-cluster"
+    msg.Updates[1].App.Namespace = &"api"
+    msg.Updates[1].App.AppNamespace = &"argocd"
+    msg.Deletes.len = 1
+    msg.Deletes[0].AppName = "worker"
+    msg.Deletes[0].AppNamespace = &"argocd"
+    msg.Operations.len = 3
+    msg.Operations[0].Type = "update"
+    msg.Operations[0].Update = &model.AppUpdatedMsg
+    msg.Operations[0].Update.App.Name = "web"
+    msg.Operations[0].Update.App.Sync = "OutOfSync"
+    msg.Operations[0].Update.App.Health = "Degraded"
+    msg.Operations[0].Update.App.Project = &"shop"
+    msg.Operations[0].Update.App.ClusterID = &"prod"
+    msg.Operations[0].Update.App.ClusterLabel = &"prod"
+    msg.Operations[0].Update.App.Namespace = &"web"
+    msg.Operations[0].Update.App.AppNamespace = &"team-b"
+    msg.Operations[1].Type = "delete"
+    msg.Operations[1].Delete = &model.AppDeletedMsg
+    msg.Operations[1].Delete.AppName = "worker"
+    msg.Operations[1].Delete.AppNamespace = &"argocd"
+    msg.Operations[2].Type = "update"
+    msg.Operations[2].Update = &model.AppUpdatedMsg
+    msg.Operations[2].Update.App.Name = "api"
+    msg.Operations[2].Update.App.Sync = "OutOfSync"
+    msg.Operations[2].Update.App.Health = "Healthy"
+    msg.Operations[2].Update.App.Project = &"shop"
+    msg.Operations[2].Update.App.ClusterID = &"in-cluster"
+    msg.Operations[2].Update.App.ClusterLabel = &"in-cluster"
+    msg.Operations[2].Update.App.Namespace = &"api"
+    msg.Operations[2].Update.App.AppNamespace = &"argocd"
+    msg.Generation = 2
+    msg.SwitchEpoch = 4
+left in watchChan: 1
+logs:
+  DEBU consumeWatchEvents: batch complete component=watch updates=2 deletes=1 has_immediate=false generation=2
+== msg model.AppsBatchUpdateMsg
+  msg.Updates.len = 2
+  msg.Updates[0].App.Name = "web"
+  msg.Updates[0].App.Sync = "OutOfSync"
+  msg.Updates[0].App.Health = "Degraded"
+  msg.Updates[0].App.Project = &"shop"
+  msg.Updates[0].App.ClusterID = &"prod"
+  msg.Updates[0].App.ClusterLabel = &"prod"
+  msg.Updates[0].App.Namespace = &"web"
+  msg.Updates[0].App.AppNamespace = &"team-b"
+  msg.Updates[1].App.Name = "api"
+  msg.Updates[1].App.Sync = "OutOfSync"
+  msg.Updates[1].App.Health = "Healthy"
+  msg.Updates[1].App.Project = &"shop"
+  msg.Updates[1].App.ClusterID = &"in-cluster"
+  msg.Updates[1].App.ClusterLabel = &"in-cluster"
+  msg.Updates[1].App.Namespace = &"api"
+  msg.Updates[1].App.AppNamespace = &"argocd"
+  msg.Deletes.len = 1
+  msg.Deletes[0].AppName = "worker"
+  msg.Deletes[0].AppNamespace = &"argocd"
+  msg.Operations.len = 3
+  msg.Operations[0].Type = "update"
+  msg.Operations[0].Update = &model.AppUpdatedMsg
+  msg.Operations[0].Update.App.Name = "web"
+  msg.Operations[0].Update.App.Sync = "OutOfSync"
+  msg.Operations[0].Update.App.Health = "Degraded"
+  msg.Operations[0].Update.App.Project = &"shop"
+  msg.Operations[0].Update.App.ClusterID = &"prod"
+  msg.Operations[0].Update.App.ClusterLabel = &"prod"
+  msg.Operations[0].Update.App.Namespace = &"web"
+  msg.Operations[0].Update.App.AppNamespace = &"team-b"
+  msg.Operations[1].Type = "delete"
+  msg.Operations[1].Delete = &model.AppDeletedMsg
+  msg.Operations[1].Delete.AppName = "worker"
+  msg.Operations[1].Delete.AppNamespace = &"argocd"
+  msg.Operations[2].Type = "update"
+  msg.Operations[2].Update = &model.AppUpdatedMsg
+  msg.Operations[2].Update.App.Name = "api"
+  msg.Operations[2].Update.App.Sync = "OutOfSync"
+  msg.Operations[2].Update.App.Health = "Healthy"
+  msg.Operations[2].Update.App.Project = &"shop"
+  msg.Operations[2].Update.App.ClusterID = &"in-cluster"
+  msg.Operations[2].Update.App.ClusterLabel = &"in-cluster"
+  msg.Operations[2].Update.App.Namespace = &"api"
+  msg.Operations[2].Update.App.AppNamespace = &"argocd"
+  msg.Generation = 2
+  msg.SwitchEpoch = 4
+state: unchanged
+cmd: nil
+
+== build done, stream ended, watch restarted after the build
+state: unchanged
+cmd: set
+then: watchStartSequence 7 -> 8, new watchDone and flag
+run:
+  msg main.watchEndedMsg
+    msg.startSequenceNum = 7
+    msg.switchEpoch = 4
+left in watchChan: 0
+logs:
+  DEBU consumeWatchEvents: watchDone signaled component=watch
+== msg main.watchEndedMsg
+  msg.startSequenceNum = 7
+  msg.switchEpoch = 4
+state: unchanged
+cmd: nil
+
