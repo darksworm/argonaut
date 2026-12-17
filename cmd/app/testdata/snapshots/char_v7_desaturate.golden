@@ -1,0 +1,124 @@
+--- empty
+in:  ""
+out: "\x1b[90m\x1b[m"
+txt: ""
+--- plain
+in:  "plain text"
+out: "\x1b[90mplain text\x1b[m"
+txt: "plain text"
+--- plain_lines
+in:  "a\nb\n\nc"
+out: "\x1b[90ma\x1b[m\n\x1b[90mb\x1b[m\n\x1b[90m\x1b[m\n\x1b[90mc\x1b[m"
+txt: "a\nb\n\nc"
+--- trailing_newline
+in:  "a\n"
+out: "\x1b[90ma\x1b[m\n\x1b[90m\x1b[m"
+txt: "a\n"
+--- fg_reset0
+in:  "\x1b[31mred\x1b[0m"
+out: "\x1b[90mred\x1b[m"
+txt: "red"
+--- fg_reset_short
+in:  "\x1b[31mred\x1b[m tail"
+out: "\x1b[90mred\x1b[m\x1b[90m tail\x1b[m"
+txt: "red tail"
+--- fg_no_reset
+in:  "\x1b[31mred"
+out: "\x1b[90mred\x1b[m"
+txt: "red"
+--- bg_reset0
+in:  "\x1b[42mbg\x1b[0m tail"
+out: "\x1b[42mbg\x1b[0m\x1b[90m tail\x1b[m"
+txt: "bg tail"
+--- bg_reset_short
+in:  "\x1b[42mbg\x1b[m tail"
+out: "\x1b[42mbg\x1b[m\x1b[90m tail\x1b[m"
+txt: "bg tail"
+--- bg_no_reset
+in:  "\x1b[42mbg no reset"
+out: "\x1b[42mbg no reset"
+txt: "bg no reset"
+--- bg_then_fg
+in:  "\x1b[44mA\x1b[0m\x1b[31mB\x1b[0m C"
+out: "\x1b[44mA\x1b[0m\x1b[90mB\x1b[m\x1b[90m C\x1b[m"
+txt: "AB C"
+--- fg_then_bg
+in:  "\x1b[31mA\x1b[0m\x1b[44mB\x1b[0m"
+out: "\x1b[90mA\x1b[m\x1b[44mB\x1b[0m"
+txt: "AB"
+--- double_reset
+in:  "\x1b[0m\x1b[0m"
+out: "\x1b[90m\x1b[m\x1b[90m\x1b[m"
+txt: ""
+--- only_reset
+in:  "\x1b[0m"
+out: "\x1b[90m\x1b[m"
+txt: ""
+--- only_short_reset
+in:  "\x1b[m"
+out: "\x1b[90m\x1b[m"
+txt: ""
+--- text_then_reset
+in:  "x\x1b[0m"
+out: "\x1b[90mx\x1b[m"
+txt: "x"
+--- reset_then_text
+in:  "\x1b[0mx"
+out: "\x1b[90m\x1b[m\x1b[90mx\x1b[m"
+txt: "x"
+--- nested
+in:  "\x1b[44m\x1b[31mA\x1b[0m rest"
+out: "\x1b[44m\x1b[31mA\x1b[0m\x1b[90m rest\x1b[m"
+txt: "A rest"
+--- bg_attr_change
+in:  "\x1b[1;44mtext\x1b[22;49m rest"
+out: "\x1b[1;44mtext\x1b[22;49m rest"
+txt: "text rest"
+--- bare_esc
+in:  "a\x1bb"
+out: "\x1b[90ma\x1bb\x1b[m"
+txt: "a\x1bb"
+--- non_sgr_csi
+in:  "\x1b[2Jclear"
+out: "\x1b[90m\x1b[2Jclear\x1b[m"
+txt: "clear"
+--- non_sgr_with_reset
+in:  "\x1b[2Ja\x1b[0mb"
+out: "\x1b[90m\x1b[2Ja\x1b[m\x1b[90mb\x1b[m"
+txt: "ab"
+--- truecolor_fg_blue_106
+in:  "\x1b[38;2;158;206;106mgreen\x1b[0m"
+out: "\x1b[90mgreen\x1b[m"
+txt: "green"
+--- truecolor_bg
+in:  "\x1b[48;2;1;2;3mbg\x1b[0m x"
+out: "\x1b[48;2;1;2;3mbg\x1b[0m\x1b[90m x\x1b[m"
+txt: "bg x"
+--- mixed_lines
+in:  "plain\n\x1b[31mred\x1b[0m\n\n\x1b[44mbg\x1b[0m"
+out: "\x1b[90mplain\x1b[m\n\x1b[90mred\x1b[m\n\x1b[90m\x1b[m\n\x1b[44mbg\x1b[0m"
+txt: "plain\nred\n\nbg"
+--- carriage_return
+in:  "a\r\x1b[31mb\x1b[0m"
+out: "\x1b[90ma\rb\x1b[m"
+txt: "a\rb"
+--- lipgloss_fg
+in:  "\x1b[91mfg\x1b[m and \x1b[91mfg\x1b[m"
+out: "\x1b[90mfg\x1b[m\x1b[90m and fg\x1b[m"
+txt: "fg and fg"
+--- lipgloss_bg
+in:  "x \x1b[97;44mbg\x1b[m y"
+out: "x \x1b[97;44mbg\x1b[m\x1b[90m y\x1b[m"
+txt: "x bg y"
+--- lipgloss_truecolor
+in:  "\x1b[38;2;158;206;106mtruecolor\x1b[m"
+out: "\x1b[90mtruecolor\x1b[m"
+txt: "truecolor"
+--- lipgloss_mixed_lines
+in:  "\x1b[91mfg\x1b[m\n\x1b[97;44mbg\x1b[m\n\x1b[38;2;158;206;106mtruecolor\x1b[m\x1b[97;44mbg\x1b[m"
+out: "\x1b[90mfg\x1b[m\n\x1b[97;44mbg\x1b[m\n\x1b[90mtruecolor\x1b[m\x1b[97;44mbg\x1b[m"
+txt: "fg\nbg\ntruecolorbg"
+--- unicode
+in:  "\x1b[31mü\x1b[0mñ 日本"
+out: "\x1b[90mü\x1b[m\x1b[90mñ 日本\x1b[m"
+txt: "üñ 日本"
