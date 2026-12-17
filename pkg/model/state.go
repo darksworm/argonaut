@@ -325,30 +325,40 @@ func NewAppState() *AppState {
 			LastEscPressed: 0,
 			LastZPressed:   0,
 		},
-		Selections: *NewSelectionState(),
-		UI: UIState{
-			SearchQuery:       "",
-			ActiveFilter:      "",
-			Command:           "",
-			IsVersionOutdated: false,
-			LatestVersion:     nil,
-			CommandInputKey:   0,
-			Sort:              DefaultSortConfig(),
-		},
-		Modals: ModalState{
-			ConfirmTarget:       nil,
-			ConfirmSyncPrune:    false,
-			ConfirmSyncWatch:    true,
-			ConfirmSyncSelected: 0,
-			ConfirmSyncLoading:  false,
-			InitialLoading:      false,
-			RollbackAppName:     nil,
-			SyncViewApp:         nil,
-		},
+		Selections:      *NewSelectionState(),
+		UI:              newUIState(),
+		Modals:          newModalState(),
 		Server:          nil,
 		Apps:            []App{},
 		APIVersion:      "",
 		SavedNavigation: nil, // nil slice is valid zero value
 		SavedSelections: nil,
+	}
+}
+
+// newUIState returns the UI state of a new AppState.
+func newUIState() UIState {
+	return UIState{
+		SearchQuery:       "",
+		ActiveFilter:      "",
+		Command:           "",
+		IsVersionOutdated: false,
+		LatestVersion:     nil,
+		CommandInputKey:   0,
+		Sort:              DefaultSortConfig(),
+	}
+}
+
+// newModalState returns the modal state of a new AppState.
+func newModalState() ModalState {
+	return ModalState{
+		ConfirmTarget:       nil,
+		ConfirmSyncPrune:    false,
+		ConfirmSyncWatch:    true,
+		ConfirmSyncSelected: 0,
+		ConfirmSyncLoading:  false,
+		InitialLoading:      false,
+		RollbackAppName:     nil,
+		SyncViewApp:         nil,
 	}
 }

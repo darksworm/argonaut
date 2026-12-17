@@ -394,35 +394,7 @@ func (c *ArgonautConfig) ParseDefaultView() (view string, scopeType string, scop
 		arg = parts[1]
 	}
 
-	// Alias lookup: maps all aliases to a canonical command name
-	type viewDef struct {
-		view      string // view to show (without arg)
-		drillView string // view to show when arg is provided
-		scopeType string // scope type when arg is provided
-	}
-
-	aliases := map[string]viewDef{
-		"app":             {view: "apps"},
-		"apps":            {view: "apps"},
-		"application":     {view: "apps"},
-		"applications":    {view: "apps"},
-		"cluster":         {view: "clusters", drillView: "namespaces", scopeType: "cluster"},
-		"clusters":        {view: "clusters", drillView: "namespaces", scopeType: "cluster"},
-		"cls":             {view: "clusters", drillView: "namespaces", scopeType: "cluster"},
-		"namespace":       {view: "namespaces", drillView: "projects", scopeType: "namespace"},
-		"namespaces":      {view: "namespaces", drillView: "projects", scopeType: "namespace"},
-		"ns":              {view: "namespaces", drillView: "projects", scopeType: "namespace"},
-		"project":         {view: "projects", drillView: "apps", scopeType: "project"},
-		"projects":        {view: "projects", drillView: "apps", scopeType: "project"},
-		"proj":            {view: "projects", drillView: "apps", scopeType: "project"},
-		"appset":          {view: "applicationsets", drillView: "apps", scopeType: "appset"},
-		"appsets":         {view: "applicationsets", drillView: "apps", scopeType: "appset"},
-		"applicationset":  {view: "applicationsets", drillView: "apps", scopeType: "appset"},
-		"applicationsets": {view: "applicationsets", drillView: "apps", scopeType: "appset"},
-		"as":              {view: "applicationsets", drillView: "apps", scopeType: "appset"},
-	}
-
-	def, ok := aliases[cmd]
+	def, ok := defaultViewAliases[cmd]
 	if !ok {
 		return "", "", "", fmt.Sprintf("Malformed default_view in config: %q\nValid options: apps, clusters, ns, proj, appset\nExample: default_view = \"cluster production\"", input)
 	}
@@ -432,6 +404,35 @@ func (c *ArgonautConfig) ParseDefaultView() (view string, scopeType string, scop
 	}
 
 	return def.drillView, def.scopeType, arg, ""
+}
+
+// defaultViewDef is what a default_view command opens.
+type defaultViewDef struct {
+	view      string // view to show (without arg)
+	drillView string // view to show when arg is provided
+	scopeType string // scope type when arg is provided
+}
+
+// defaultViewAliases maps all aliases to a canonical command name.
+var defaultViewAliases = map[string]defaultViewDef{
+	"app":             {view: "apps"},
+	"apps":            {view: "apps"},
+	"application":     {view: "apps"},
+	"applications":    {view: "apps"},
+	"cluster":         {view: "clusters", drillView: "namespaces", scopeType: "cluster"},
+	"clusters":        {view: "clusters", drillView: "namespaces", scopeType: "cluster"},
+	"cls":             {view: "clusters", drillView: "namespaces", scopeType: "cluster"},
+	"namespace":       {view: "namespaces", drillView: "projects", scopeType: "namespace"},
+	"namespaces":      {view: "namespaces", drillView: "projects", scopeType: "namespace"},
+	"ns":              {view: "namespaces", drillView: "projects", scopeType: "namespace"},
+	"project":         {view: "projects", drillView: "apps", scopeType: "project"},
+	"projects":        {view: "projects", drillView: "apps", scopeType: "project"},
+	"proj":            {view: "projects", drillView: "apps", scopeType: "project"},
+	"appset":          {view: "applicationsets", drillView: "apps", scopeType: "appset"},
+	"appsets":         {view: "applicationsets", drillView: "apps", scopeType: "appset"},
+	"applicationset":  {view: "applicationsets", drillView: "apps", scopeType: "appset"},
+	"applicationsets": {view: "applicationsets", drillView: "apps", scopeType: "appset"},
+	"as":              {view: "applicationsets", drillView: "apps", scopeType: "appset"},
 }
 
 // GetRequestTimeout returns the parsed duration for request timeout, defaulting to 10s
