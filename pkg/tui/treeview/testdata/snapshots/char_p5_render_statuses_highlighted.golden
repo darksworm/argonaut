@@ -1,0 +1,21 @@
+== raw 100x30 ==
+[97;105m[m[97;105mApplication[m[105m [m[30;105m[hl][m[105m [m[105m                                                                                   [m
+[97;105m├── [m[97;105mPod[m[105m [m[30;105m[both][m[105m [m[30;105m(Degraded, OutOfSync)[m[105m                                                                [m
+[97;105m├── [m[97;105mPod[m[105m [m[30;105m[health-only][m[105m [m[30;105m(Suspended)[m[105m                                                                   [m
+[97;105m├── [m[97;105mPod[m[105m [m[30;105m[none][m[105m [m[105m                                                                                     [m
+[97;105m├── [m[97;105mPod[m[105m [m[30;105m[same][m[105m [m[30;105m(Synced)[m[105m                                                                             [m
+[97;105m└── [m[97;105mPod[m[105m [m[30;105m[sync-only][m[105m [m[30;105m(OutOfSync)[m[105m                                                                     [m
+== stripped 100x30 ==
+Application [hl]                                                                                    |
+├── Pod [both] (Degraded, OutOfSync)                                                                |
+├── Pod [health-only] (Suspended)                                                                   |
+├── Pod [none]                                                                                      |
+├── Pod [same] (Synced)                                                                             |
+└── Pod [sync-only] (OutOfSync)                                                                     |
+== stripped 40x24 ==
+Application [hl]                        |
+├── Pod [both] (Degraded, OutOfSync)    |
+├── Pod [health-only] (Suspended)       |
+├── Pod [none]                          |
+├── Pod [same] (Synced)                 |
+└── Pod [sync-only] (OutOfSync)         |

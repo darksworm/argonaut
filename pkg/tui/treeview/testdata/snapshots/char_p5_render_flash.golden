@@ -1,0 +1,39 @@
+== raw 100x30 ==
+[97;102m[m[97;102mApplication[m[102m [m[30;102m[alpha][m[102m [m[30;102m(Degraded, OutOfSync)[m[102m                                                           [m
+[97;102m├── [m[97;102mApplication[m[102m [m[30;102m[argocd/alpha-child][m[102m [m[30;102m(Healthy, Synced)[m[102m                                              [m
+[97;102m└── [m[97;102mJob[m[102m [m[30;102m[db/migrate][m[102m [m[30;102m(Degraded, OutOfSync)[m[102m                                                          [m
+[97;102m    └── [m[97;102mPod[m[102m [m[30;102m[db/migrate-x][m[102m [m[30;102m(Degraded)[m[102m                                                               [m
+
+[97;102m[m[97;102mApplication[m[102m [m[30;102m[demo][m[102m [m[30;102m(Healthy, Synced)[m[102m [m[30;102m· ✖ sync failed 2m ago[m[102m                                         [m
+[97;102m├── [m[97;102mConfigMap[m[102m [m[30;102m[prod/settings][m[102m [m[30;102m(Synced)[m[102m                                                              [m
+[97;102m├── [m[97;102mDeployment[m[102m [m[30;102m[prod/web][m[102m [m[30;102m(Healthy, Synced)[m[102m                                                         [m
+[97;102m│   └── [m[97;102mReplicaSet[m[102m [m[30;102m[prod/web-6d4][m[102m [m[30;102m(Healthy)[m[102m                                                         [m
+[97;102m│       ├── [m[97;102mPod[m[102m [m[30;102m[prod/web-6d4-a][m[102m [m[30;102m(Healthy)[m[102m                                                          [m
+[97;102m│       └── [m[97;102mPod[m[102m [m[30;102m[prod/web-6d4-b][m[102m [m[30;102m(Progressing)[m[102m                                                      [m
+[97;102m└── [m[97;102mService[m[102m [m[30;102m[prod/web][m[102m [m[30;102m(Healthy, OutOfSync)[m[102m                                                         [m
+== stripped 100x30 ==
+Application [alpha] (Degraded, OutOfSync)                                                           |
+├── Application [argocd/alpha-child] (Healthy, Synced)                                              |
+└── Job [db/migrate] (Degraded, OutOfSync)                                                          |
+    └── Pod [db/migrate-x] (Degraded)                                                               |
+|
+Application [demo] (Healthy, Synced) · ✖ sync failed 2m ago                                         |
+├── ConfigMap [prod/settings] (Synced)                                                              |
+├── Deployment [prod/web] (Healthy, Synced)                                                         |
+│   └── ReplicaSet [prod/web-6d4] (Healthy)                                                         |
+│       ├── Pod [prod/web-6d4-a] (Healthy)                                                          |
+│       └── Pod [prod/web-6d4-b] (Progressing)                                                      |
+└── Service [prod/web] (Healthy, OutOfSync)                                                         |
+== stripped 40x24 ==
+Application [alpha] (Degraded, OutOfSync)|
+├── Application [argocd/alpha-child] (Healthy, Synced)|
+└── Job [db/migrate] (Degraded, OutOfSync)|
+    └── Pod [db/migrate-x] (Degraded)   |
+|
+Application [demo] (Healthy, Synced) · ✖ sync failed 2m ago|
+├── ConfigMap [prod/settings] (Synced)  |
+├── Deployment [prod/web] (Healthy, Synced)|
+│   └── ReplicaSet [prod/web-6d4] (Healthy)|
+│       ├── Pod [prod/web-6d4-a] (Healthy)|
+│       └── Pod [prod/web-6d4-b] (Progressing)|
+└── Service [prod/web] (Healthy, OutOfSync)|

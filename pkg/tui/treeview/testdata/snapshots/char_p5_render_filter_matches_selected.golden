@@ -1,0 +1,39 @@
+== raw 100x30 ==
+[97m[m[97mApplication[m [90m[alpha][m ([91mDegraded[m, [91mOutOfSync[m)
+[97m├── [m[97mApplication[m [90m[argocd/alpha-child][m ([92mHealthy[m, [92mSynced[m)
+[97m└── [m[97mJob[m [90m[db/migrate][m ([91mDegraded[m, [91mOutOfSync[m)
+[97m    └── [m[97mPod[m [90m[db/migrate-x][m [91m(Degraded)[m
+
+[97m[m[97mApplication[m [90m[demo][m ([92mHealthy[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[prod/settings][m [92m(Synced)[m
+[97;103m├── [m[30;103mDeployment[m[103m [m[30;103m[prod/web][m[103m [m[30;103m(Healthy, Synced)[m[103m                                                         [m
+[97;106m│   └── [m[97;106mReplicaSet[m[106m [m[30;106m[prod/web-6d4][m[106m [m[30;106m(Healthy)[m[106m                                                         [m
+[97;103m│       ├── [m[30;103mPod[m[103m [m[30;103m[prod/web-6d4-a][m[103m [m[30;103m(Healthy)[m[103m                                                          [m
+[97;103m│       └── [m[30;103mPod[m[103m [m[30;103m[prod/web-6d4-b][m[103m [m[30;103m(Progressing)[m[103m                                                      [m
+[97;106m└── [m[97;106mService[m[106m [m[30;106m[prod/web][m[106m [m[30;106m(Healthy, OutOfSync)[m[106m                                                         [m
+== stripped 100x30 ==
+Application [alpha] (Degraded, OutOfSync)|
+├── Application [argocd/alpha-child] (Healthy, Synced)|
+└── Job [db/migrate] (Degraded, OutOfSync)|
+    └── Pod [db/migrate-x] (Degraded)|
+|
+Application [demo] (Healthy, Synced)|
+├── ConfigMap [prod/settings] (Synced)|
+├── Deployment [prod/web] (Healthy, Synced)                                                         |
+│   └── ReplicaSet [prod/web-6d4] (Healthy)                                                         |
+│       ├── Pod [prod/web-6d4-a] (Healthy)                                                          |
+│       └── Pod [prod/web-6d4-b] (Progressing)                                                      |
+└── Service [prod/web] (Healthy, OutOfSync)                                                         |
+== stripped 40x24 ==
+Application [alpha] (Degraded, OutOfSync)|
+├── Application [argocd/alpha-child] (Healthy, Synced)|
+└── Job [db/migrate] (Degraded, OutOfSync)|
+    └── Pod [db/migrate-x] (Degraded)|
+|
+Application [demo] (Healthy, Synced)|
+├── ConfigMap [prod/settings] (Synced)|
+├── Deployment [prod/web] (Healthy, Synced)|
+│   └── ReplicaSet [prod/web-6d4] (Healthy)|
+│       ├── Pod [prod/web-6d4-a] (Healthy)|
+│       └── Pod [prod/web-6d4-b] (Progressing)|
+└── Service [prod/web] (Healthy, OutOfSync)|
