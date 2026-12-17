@@ -1,0 +1,15 @@
+== release 1
+url: ""
+logs:
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=argonaut-<os>-<arch>
+DEBU Found matching asset component=update name=argonaut-<os>-<arch> url=""
+
+== release 2
+url: ""
+logs:
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=argonaut-<os>-<alias>
+DEBU Checking asset component=update name=argonaut-<os>-<alias>-2
+DEBU Found matching asset with alias component=update name=argonaut-<os>-<alias> alias=<alias>
+
