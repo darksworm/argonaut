@@ -1,0 +1,10 @@
+== "" inputWidth=5
+╭────────────╮
+│ Search >   │
+│ Search     │
+╰────────────╯
+== "web" inputWidth=5
+╭────────────╮
+│ Search >   │
+│ web        │
+╰────────────╯
