@@ -101,39 +101,51 @@ func CopyWithOSC52(text string) tea.Cmd {
 
 // copyNative uses the system clipboard directly, or a custom command if configured.
 func copyNative(text string) error {
-	// Check for custom copy command (from config)
 	if customCmd := GetCopyCommand(); customCmd != "" {
-		// Parse the command (supports arguments like "xclip -selection clipboard")
-		parts := strings.Fields(customCmd)
-		if len(parts) == 0 {
-			return exec.ErrNotFound
-		}
-		cmd := exec.Command(parts[0], parts[1:]...)
-		cmd.Stdin = strings.NewReader(text)
-		return cmd.Run()
+		return runCustomCopyCommand(customCmd, text)
 	}
 
-	// Auto-detect clipboard command based on OS
-	var cmd *exec.Cmd
-
-	switch runtime.GOOS {
-	case "darwin":
-		cmd = exec.Command("pbcopy")
-	case "linux":
-		// Try xclip first, then xsel
-		if _, err := exec.LookPath("xclip"); err == nil {
-			cmd = exec.Command("xclip", "-selection", "clipboard")
-		} else if _, err := exec.LookPath("xsel"); err == nil {
-			cmd = exec.Command("xsel", "--clipboard", "--input")
-		} else {
-			return exec.ErrNotFound
-		}
-	default:
-		return exec.ErrNotFound
+	cmd, err := detectCopyCommand()
+	if err != nil {
+		return err
 	}
-
 	cmd.Stdin = strings.NewReader(text)
 	return cmd.Run()
+}
+
+// runCustomCopyCommand runs the configured command with text on stdin.
+// The command may carry arguments, like "xclip -selection clipboard".
+func runCustomCopyCommand(customCmd, text string) error {
+	parts := strings.Fields(customCmd)
+	if len(parts) == 0 {
+		return exec.ErrNotFound
+	}
+	cmd := exec.Command(parts[0], parts[1:]...)
+	cmd.Stdin = strings.NewReader(text)
+	return cmd.Run()
+}
+
+// detectCopyCommand picks the clipboard command for the OS.
+func detectCopyCommand() (*exec.Cmd, error) {
+	switch runtime.GOOS {
+	case "darwin":
+		return exec.Command("pbcopy"), nil
+	case "linux":
+		return detectLinuxCopyCommand()
+	default:
+		return nil, exec.ErrNotFound
+	}
+}
+
+// detectLinuxCopyCommand tries xclip first, then xsel.
+func detectLinuxCopyCommand() (*exec.Cmd, error) {
+	if _, err := exec.LookPath("xclip"); err == nil {
+		return exec.Command("xclip", "-selection", "clipboard"), nil
+	}
+	if _, err := exec.LookPath("xsel"); err == nil {
+		return exec.Command("xsel", "--clipboard", "--input"), nil
+	}
+	return nil, exec.ErrNotFound
 }
 
 // Copy is a synchronous version for simple use cases.

@@ -65,11 +65,7 @@ func NewNavigationService() NavigationService {
 
 // DrillDown implements NavigationService.DrillDown
 func (s *NavigationServiceImpl) DrillDown(currentView model.View, selectedItem interface{}, visibleItems []interface{}, selectedIdx int) *NavigationUpdate {
-	if selectedIdx >= len(visibleItems) || selectedIdx < 0 {
-		return nil
-	}
-
-	item := visibleItems[selectedIdx]
+	item := navItemAt(visibleItems, selectedIdx)
 	if item == nil {
 		return nil
 	}
@@ -82,6 +78,24 @@ func (s *NavigationServiceImpl) DrillDown(currentView model.View, selectedItem i
 		ShouldClearLowerLevelSelections: true,
 	}
 
+	if !setDrillDownTarget(result, currentView, next) {
+		return nil
+	}
+
+	return result
+}
+
+// navItemAt returns the item at selectedIdx, or nil when selectedIdx is out of range.
+func navItemAt(visibleItems []interface{}, selectedIdx int) interface{} {
+	if selectedIdx >= len(visibleItems) || selectedIdx < 0 {
+		return nil
+	}
+	return visibleItems[selectedIdx]
+}
+
+// setDrillDownTarget sets the view below currentView and puts next in that level's scope.
+// It returns false when there is no level below currentView.
+func setDrillDownTarget(result *NavigationUpdate, currentView model.View, next map[string]bool) bool {
 	switch currentView {
 	case model.ViewClusters:
 		newView := model.ViewNamespaces
@@ -100,10 +114,9 @@ func (s *NavigationServiceImpl) DrillDown(currentView model.View, selectedItem i
 		result.NewView = &newView
 		result.ScopeApplicationSets = next
 	default:
-		return nil // Can't drill down from apps view
+		return false // Can't drill down from apps view
 	}
-
-	return result
+	return true
 }
 
 // ToggleSelection implements NavigationService.ToggleSelection
@@ -113,11 +126,7 @@ func (s *NavigationServiceImpl) ToggleSelection(currentView model.View, selected
 		return nil
 	}
 
-	if selectedIdx >= len(visibleItems) || selectedIdx < 0 {
-		return nil
-	}
-
-	item := visibleItems[selectedIdx]
+	item := navItemAt(visibleItems, selectedIdx)
 	if item == nil {
 		return nil
 	}

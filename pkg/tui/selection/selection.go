@@ -103,7 +103,6 @@ func (s *Selection) ExtractText(lines []string) string {
 
 	startRow, startCol, endRow, endCol := s.GetBounds()
 
-	// Clamp to available lines
 	if startRow >= len(lines) {
 		return ""
 	}
@@ -111,40 +110,13 @@ func (s *Selection) ExtractText(lines []string) string {
 		endRow = len(lines) - 1
 	}
 
+	bounds := textBounds{startRow: startRow, startCol: startCol, endRow: endRow, endCol: endCol}
 	var result []byte
-
 	for row := startRow; row <= endRow; row++ {
 		if row >= len(lines) {
 			break
 		}
-		line := lines[row]
-		lineRunes := []rune(line)
-
-		var colStart, colEnd int
-
-		if row == startRow {
-			colStart = startCol
-		} else {
-			colStart = 0
-		}
-
-		if row == endRow {
-			colEnd = endCol
-		} else {
-			colEnd = len(lineRunes)
-		}
-
-		// Clamp to line length
-		if colStart > len(lineRunes) {
-			colStart = len(lineRunes)
-		}
-		if colEnd > len(lineRunes) {
-			colEnd = len(lineRunes)
-		}
-
-		if colStart < colEnd {
-			result = append(result, string(lineRunes[colStart:colEnd])...)
-		}
+		result = append(result, bounds.rowText(row, lines[row])...)
 
 		// Add newline between lines (but not after the last line)
 		if row < endRow {
@@ -153,4 +125,42 @@ func (s *Selection) ExtractText(lines []string) string {
 	}
 
 	return string(result)
+}
+
+// textBounds holds the normalized selection bounds, with endRow clamped to the last line.
+type textBounds struct {
+	startRow, startCol, endRow, endCol int
+}
+
+// rowText returns the selected part of one line.
+func (b textBounds) rowText(row int, line string) string {
+	lineRunes := []rune(line)
+	colStart, colEnd := b.rowColumns(row, len(lineRunes))
+	if colStart < colEnd {
+		return string(lineRunes[colStart:colEnd])
+	}
+	return ""
+}
+
+// rowColumns returns the selected rune range of a row, clamped to the line length.
+func (b textBounds) rowColumns(row, lineLen int) (colStart, colEnd int) {
+	if row == b.startRow {
+		colStart = b.startCol
+	} else {
+		colStart = 0
+	}
+
+	if row == b.endRow {
+		colEnd = b.endCol
+	} else {
+		colEnd = lineLen
+	}
+
+	if colStart > lineLen {
+		colStart = lineLen
+	}
+	if colEnd > lineLen {
+		colEnd = lineLen
+	}
+	return colStart, colEnd
 }
