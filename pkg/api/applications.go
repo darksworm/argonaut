@@ -436,6 +436,22 @@ func (s *ApplicationService) SyncApplication(ctx context.Context, appName string
 		opts = &SyncOptions{}
 	}
 
+	reqBody := syncRequestBody(opts)
+
+	path := fmt.Sprintf("/api/v1/applications/%s/sync", url.PathEscape(appName))
+	if opts.AppNamespace != "" {
+		path += "?appNamespace=" + url.QueryEscape(opts.AppNamespace)
+	}
+
+	_, err := s.client.Post(ctx, path, reqBody)
+	if err != nil {
+		return fmt.Errorf("failed to sync application %s: %w", appName, err)
+	}
+
+	return nil
+}
+
+func syncRequestBody(opts *SyncOptions) map[string]interface{} {
 	reqBody := map[string]interface{}{
 		"prune":        opts.Prune,
 		"dryRun":       opts.DryRun,
@@ -456,18 +472,7 @@ func (s *ApplicationService) SyncApplication(ctx context.Context, appName string
 			},
 		}
 	}
-
-	path := fmt.Sprintf("/api/v1/applications/%s/sync", url.PathEscape(appName))
-	if opts.AppNamespace != "" {
-		path += "?appNamespace=" + url.QueryEscape(opts.AppNamespace)
-	}
-
-	_, err := s.client.Post(ctx, path, reqBody)
-	if err != nil {
-		return fmt.Errorf("failed to sync application %s: %w", appName, err)
-	}
-
-	return nil
+	return reqBody
 }
 
 // isStreamClosed reports whether err means the SSE connection simply ended.
@@ -668,7 +673,6 @@ func (s *ApplicationService) ConvertToApp(argoApp ArgoApplication) model.App {
 		AutoSyncSelfHeal: automatedSelfHeal(argoApp.Spec),
 	}
 
-	// Set optional fields
 	if argoApp.Spec.Project != "" {
 		app.Project = &argoApp.Spec.Project
 	}
@@ -681,60 +685,71 @@ func (s *ApplicationService) ConvertToApp(argoApp ArgoApplication) model.App {
 		app.Namespace = &argoApp.Spec.Destination.Namespace
 	}
 
-	// Extract cluster info preferring destination.name, else from destination.server host
-	if argoApp.Spec.Destination.Name != "" || argoApp.Spec.Destination.Server != "" {
-		var id string
-		var label string
-		if argoApp.Spec.Destination.Name != "" {
-			id = argoApp.Spec.Destination.Name
-			label = id
-		} else {
-			server := argoApp.Spec.Destination.Server
-			if server == "https://kubernetes.default.svc" {
-				id = "in-cluster"
-				label = id
-			} else {
-				if u, err := url.Parse(server); err == nil && u.Host != "" {
-					id = u.Host
-					label = u.Host
-				} else {
-					id = server
-					label = server
-				}
-			}
-		}
-		app.ClusterID = &id
-		app.ClusterLabel = &label
-	}
+	app.ClusterID, app.ClusterLabel = destinationCluster(argoApp.Spec.Destination)
+	app.SyncOp = syncOpSummary(argoApp.Status.OperationState)
+	app.ApplicationSet = applicationSetOwner(argoApp.Metadata.OwnerReferences)
+	normalizeAppStatus(&app)
 
-	if opState := argoApp.Status.OperationState; opState.Phase != "" {
-		app.SyncOp = &model.SyncOpSummary{
-			Phase:       opState.Phase,
-			StartedAt:   opState.StartedAt,
-			FinishedAt:  opState.FinishedAt,
-			Revision:    opState.resolvedRevision(),
-			InitiatedBy: opState.Operation.InitiatedBy.Username,
-			Automated:   opState.Operation.InitiatedBy.Automated,
-		}
-	}
+	return app
+}
 
-	// Extract ApplicationSet from ownerReferences
-	for _, ref := range argoApp.Metadata.OwnerReferences {
+// destinationCluster extracts cluster info preferring destination.name, else
+// from destination.server host. id and label are 2 separate strings.
+func destinationCluster(dest ApplicationDestination) (id, label *string) {
+	if dest.Name == "" && dest.Server == "" {
+		return nil, nil
+	}
+	clusterID := destinationClusterID(dest)
+	clusterLabel := clusterID
+	return &clusterID, &clusterLabel
+}
+
+func destinationClusterID(dest ApplicationDestination) string {
+	if dest.Name != "" {
+		return dest.Name
+	}
+	if dest.Server == "https://kubernetes.default.svc" {
+		return "in-cluster"
+	}
+	if u, err := url.Parse(dest.Server); err == nil && u.Host != "" {
+		return u.Host
+	}
+	return dest.Server
+}
+
+func syncOpSummary(opState OperationState) *model.SyncOpSummary {
+	if opState.Phase == "" {
+		return nil
+	}
+	return &model.SyncOpSummary{
+		Phase:       opState.Phase,
+		StartedAt:   opState.StartedAt,
+		FinishedAt:  opState.FinishedAt,
+		Revision:    opState.resolvedRevision(),
+		InitiatedBy: opState.Operation.InitiatedBy.Username,
+		Automated:   opState.Operation.InitiatedBy.Automated,
+	}
+}
+
+// applicationSetOwner extracts the ApplicationSet from ownerReferences. It
+// returns a copy of the name, not a pointer into the references.
+func applicationSetOwner(refs []OwnerReference) *string {
+	for _, ref := range refs {
 		if ref.Kind == "ApplicationSet" {
-			app.ApplicationSet = &ref.Name
-			break
+			return &ref.Name
 		}
 	}
+	return nil
+}
 
-	// Normalize status values to match TypeScript app
+// normalizeAppStatus normalizes status values to match TypeScript app
+func normalizeAppStatus(app *model.App) {
 	if app.Sync == "" {
 		app.Sync = "Unknown"
 	}
 	if app.Health == "" {
 		app.Health = "Unknown"
 	}
-
-	return app
 }
 
 // ConvertOperationState converts an application's last-operation state into
@@ -745,24 +760,7 @@ func ConvertOperationState(argoApp ArgoApplication) *model.SyncStatusDetails {
 		return nil
 	}
 
-	var resources []model.SyncResourceResult
-	if opState.SyncResult != nil {
-		for _, r := range opState.SyncResult.Resources {
-			// Hooks report an operation phase instead of a sync result
-			// code, but a pending hook may not have a phase yet
-			status := r.Status
-			if r.HookType != "" && r.HookPhase != "" {
-				status = r.HookPhase
-			}
-			resources = append(resources, model.SyncResourceResult{
-				Kind:      r.Kind,
-				Namespace: r.Namespace,
-				Name:      r.Name,
-				Status:    status,
-				Message:   shortenShas(flattenWhitespace(r.Message)),
-			})
-		}
-	}
+	resources := syncResourceResults(opState.SyncResult)
 	operation, note := describeOperation(argoApp)
 	return &model.SyncStatusDetails{
 		AwaitingPruneConfirmation: awaitingPruneConfirmation(argoApp),
@@ -777,6 +775,34 @@ func ConvertOperationState(argoApp ArgoApplication) *model.SyncStatusDetails {
 		Automated:                 opState.Operation.InitiatedBy.Automated,
 		Resources:                 resources,
 	}
+}
+
+// syncResourceResults returns nil when the operation has no result rows.
+func syncResourceResults(result *SyncOperationResult) []model.SyncResourceResult {
+	if result == nil {
+		return nil
+	}
+	var resources []model.SyncResourceResult
+	for _, r := range result.Resources {
+		resources = append(resources, model.SyncResourceResult{
+			Kind:      r.Kind,
+			Namespace: r.Namespace,
+			Name:      r.Name,
+			Status:    syncResourceStatus(r),
+			Message:   shortenShas(flattenWhitespace(r.Message)),
+		})
+	}
+	return resources
+}
+
+// syncResourceStatus returns the hook phase for a hook row, else the sync
+// result code. Hooks report an operation phase instead of a sync result code,
+// but a pending hook may not have a phase yet
+func syncResourceStatus(r ResourceResult) string {
+	if r.HookType != "" && r.HookPhase != "" {
+		return r.HookPhase
+	}
+	return r.Status
 }
 
 // awaitingPruneConfirmation reports a sync that has stopped and is waiting on
@@ -1297,37 +1323,41 @@ func (s *ApplicationService) DeleteApplication(ctx context.Context, req DeleteRe
 		return fmt.Errorf("application name is required")
 	}
 
-	// Build the endpoint path
 	endpoint := fmt.Sprintf("/api/v1/applications/%s", url.PathEscape(req.AppName))
-
-	// Build query parameters
-	params := url.Values{}
-
-	// Set cascade parameter
-	params.Set("cascade", fmt.Sprintf("%t", req.Cascade))
-
-	// Set propagation policy if specified
-	if req.PropagationPolicy != "" {
-		params.Set("propagationPolicy", req.PropagationPolicy)
-	}
-
-	// Add app namespace if specified
-	if req.AppNamespace != nil && *req.AppNamespace != "" {
-		params.Set("appNamespace", *req.AppNamespace)
-	}
-
-	// Add query parameters to endpoint if any
+	params := deleteApplicationParams(req)
 	if len(params) > 0 {
 		endpoint += "?" + params.Encode()
 	}
 
-	// Perform the DELETE request
 	_, err := s.client.Delete(ctx, endpoint)
 	if err != nil {
 		return fmt.Errorf("failed to delete application %s: %w", req.AppName, err)
 	}
 
 	return nil
+}
+
+func deleteApplicationParams(req DeleteRequest) url.Values {
+	params := url.Values{}
+	params.Set("cascade", fmt.Sprintf("%t", req.Cascade))
+	setQueryIfSet(params, "propagationPolicy", req.PropagationPolicy)
+	setQueryIfSet(params, "appNamespace", appNamespaceValue(req.AppNamespace))
+	return params
+}
+
+// setQueryIfSet adds key to params unless value is empty.
+func setQueryIfSet(params url.Values, key, value string) {
+	if value != "" {
+		params.Set(key, value)
+	}
+}
+
+// appNamespaceValue reads an optional app namespace; nil reads as empty.
+func appNamespaceValue(appNamespace *string) string {
+	if appNamespace == nil {
+		return ""
+	}
+	return *appNamespace
 }
 
 // DeleteResourceRequest represents a request to delete a resource from an application
@@ -1352,41 +1382,32 @@ func (s *ApplicationService) DeleteResource(ctx context.Context, req DeleteResou
 		return fmt.Errorf("resource kind and name are required")
 	}
 
-	// Build the endpoint path
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/resource", url.PathEscape(req.AppName))
+	endpoint += "?" + deleteResourceParams(req).Encode()
 
-	// Build query parameters
-	params := url.Values{}
-	params.Set("resourceName", req.ResourceName)
-	params.Set("kind", req.Kind)
-	if req.Namespace != "" {
-		params.Set("namespace", req.Namespace)
-	}
-	if req.Version != "" {
-		params.Set("version", req.Version)
-	}
-	if req.Group != "" {
-		params.Set("group", req.Group)
-	}
-	if req.Orphan {
-		params.Set("orphan", "true")
-	}
-	if req.Force {
-		params.Set("force", "true")
-	}
-	if req.AppNamespace != nil && *req.AppNamespace != "" {
-		params.Set("appNamespace", *req.AppNamespace)
-	}
-
-	endpoint += "?" + params.Encode()
-
-	// Perform the DELETE request
 	_, err := s.client.Delete(ctx, endpoint)
 	if err != nil {
 		return fmt.Errorf("failed to delete resource %s/%s: %w", req.Kind, req.ResourceName, err)
 	}
 
 	return nil
+}
+
+func deleteResourceParams(req DeleteResourceRequest) url.Values {
+	params := url.Values{}
+	params.Set("resourceName", req.ResourceName)
+	params.Set("kind", req.Kind)
+	setQueryIfSet(params, "namespace", req.Namespace)
+	setQueryIfSet(params, "version", req.Version)
+	setQueryIfSet(params, "group", req.Group)
+	if req.Orphan {
+		params.Set("orphan", "true")
+	}
+	if req.Force {
+		params.Set("force", "true")
+	}
+	setQueryIfSet(params, "appNamespace", appNamespaceValue(req.AppNamespace))
+	return params
 }
 
 // ConvertDeploymentHistoryToRollbackRows converts ArgoCD deployment history to rollback rows
@@ -1431,36 +1452,36 @@ func (s *ApplicationService) RunResourceAction(ctx context.Context, req Resource
 		return fmt.Errorf("action is required")
 	}
 
-	// Build the endpoint path for v2 resource actions API
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/resource/actions/v2", url.PathEscape(req.AppName))
 
-	// Build the request body (v2 API uses JSON body instead of query params)
+	_, err := s.client.Post(ctx, endpoint, resourceActionBody(req))
+	if err != nil {
+		return fmt.Errorf("failed to run action %s on %s/%s: %w", req.Action, req.Kind, req.ResourceName, err)
+	}
+
+	return nil
+}
+
+// resourceActionBody builds the request body (v2 API uses JSON body instead of query params)
+func resourceActionBody(req ResourceActionRequest) map[string]interface{} {
 	body := map[string]interface{}{
 		"name":         req.AppName,
 		"resourceName": req.ResourceName,
 		"kind":         req.Kind,
 		"action":       req.Action,
 	}
+	setFieldIfSet(body, "namespace", req.Namespace)
+	setFieldIfSet(body, "group", req.Group)
+	setFieldIfSet(body, "version", req.Version)
+	setFieldIfSet(body, "appNamespace", appNamespaceValue(req.AppNamespace))
+	return body
+}
 
-	if req.Namespace != "" {
-		body["namespace"] = req.Namespace
+// setFieldIfSet adds key to body unless value is empty.
+func setFieldIfSet(body map[string]interface{}, key, value string) {
+	if value != "" {
+		body[key] = value
 	}
-	if req.Group != "" {
-		body["group"] = req.Group
-	}
-	if req.Version != "" {
-		body["version"] = req.Version
-	}
-	if req.AppNamespace != nil && *req.AppNamespace != "" {
-		body["appNamespace"] = *req.AppNamespace
-	}
-
-	_, err := s.client.Post(ctx, endpoint, body)
-	if err != nil {
-		return fmt.Errorf("failed to run action %s on %s/%s: %w", req.Action, req.Kind, req.ResourceName, err)
-	}
-
-	return nil
 }
 
 // ListResourceActions retrieves available actions for a specific resource
@@ -1475,34 +1496,30 @@ func (s *ApplicationService) ListResourceActions(ctx context.Context, params Lis
 		return nil, fmt.Errorf("resource kind is required")
 	}
 
-	// Build the endpoint path
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/resource/actions", url.PathEscape(params.AppName))
-
-	// Build query parameters
-	queryParams := url.Values{}
-	queryParams.Set("resourceName", params.ResourceName)
-	queryParams.Set("kind", params.Kind)
-	if params.Namespace != "" {
-		queryParams.Set("namespace", params.Namespace)
-	}
-	if params.Group != "" {
-		queryParams.Set("group", params.Group)
-	}
-	if params.Version != "" {
-		queryParams.Set("version", params.Version)
-	}
-	if params.AppNamespace != nil && *params.AppNamespace != "" {
-		queryParams.Set("appNamespace", *params.AppNamespace)
-	}
-
-	endpoint += "?" + queryParams.Encode()
+	endpoint += "?" + resourceActionsQuery(params).Encode()
 
 	resp, err := s.client.Get(ctx, endpoint)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list actions for %s/%s: %w", params.Kind, params.ResourceName, err)
 	}
 
-	// Parse the response - ArgoCD returns { "actions": [...] }
+	return enabledActionNames(resp)
+}
+
+func resourceActionsQuery(params ListResourceActionsParams) url.Values {
+	queryParams := url.Values{}
+	queryParams.Set("resourceName", params.ResourceName)
+	queryParams.Set("kind", params.Kind)
+	setQueryIfSet(queryParams, "namespace", params.Namespace)
+	setQueryIfSet(queryParams, "group", params.Group)
+	setQueryIfSet(queryParams, "version", params.Version)
+	setQueryIfSet(queryParams, "appNamespace", appNamespaceValue(params.AppNamespace))
+	return queryParams
+}
+
+// enabledActionNames parses the response - ArgoCD returns { "actions": [...] }
+func enabledActionNames(resp []byte) ([]string, error) {
 	var result struct {
 		Actions []struct {
 			Name     string `json:"name"`
@@ -1513,7 +1530,6 @@ func (s *ApplicationService) ListResourceActions(ctx context.Context, params Lis
 		return nil, fmt.Errorf("failed to parse actions response: %w", err)
 	}
 
-	// Extract enabled action names
 	var actions []string
 	for _, action := range result.Actions {
 		if !action.Disabled {

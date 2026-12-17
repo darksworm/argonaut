@@ -1,0 +1,50 @@
+== never synced
+  <nil>
+== phase only
+  operation="Sync" note="" awaitingPruneConfirmation=false
+  phase="Error" message=""
+  started=zero finished=zero revision="" initiatedBy="" automated=false
+  resources: nil
+== sync result without rows
+  operation="Sync" note="" awaitingPruneConfirmation=false
+  phase="Succeeded" message=""
+  started=zero finished=zero revision="r1" initiatedBy="" automated=false
+  resources: nil
+== guestbook in argocd, hook rows
+  operation="Sync" note="" awaitingPruneConfirmation=false
+  phase="Failed" message="one or more objects failed: sha 01234567 end"
+  started=2026-12-01T10:00:00Z finished=2026-12-01T10:02:00.5Z revision="synced" initiatedBy="alice" automated=true
+  resource: Job "web"/"pre" status="Succeeded" message="job completed"
+  resource: Job "web"/"pending" status="Synced" message="waiting"
+  resource: Pod "web"/"phase-no-type" status="SyncFailed" message="rev 01234567"
+  resource: Deployment "web"/"web" status="Synced" message=""
+== guestbook in team-b, running
+  operation="Sync" note="" awaitingPruneConfirmation=false
+  phase="Running" message=""
+  started=2026-12-01T11:00:00Z finished=zero revision="abc" initiatedBy="" automated=false
+  resources: nil
+== being deleted
+  operation="Deleting" note="" awaitingPruneConfirmation=false
+  phase="Running" message=""
+  started=zero finished=zero revision="" initiatedBy="" automated=false
+  resources: nil
+== dry run of a subset
+  operation="Sync" note="dry run, partial" awaitingPruneConfirmation=false
+  phase="Succeeded" message=""
+  started=zero finished=zero revision="" initiatedBy="" automated=false
+  resources: nil
+== dry run
+  operation="Sync" note="dry run" awaitingPruneConfirmation=false
+  phase="Succeeded" message=""
+  started=zero finished=zero revision="" initiatedBy="" automated=false
+  resources: nil
+== subset
+  operation="Sync" note="partial" awaitingPruneConfirmation=false
+  phase="Succeeded" message=""
+  started=zero finished=zero revision="" initiatedBy="" automated=false
+  resources: nil
+== waiting on prune confirmation
+  operation="Sync" note="" awaitingPruneConfirmation=true
+  phase="Running" message=""
+  started=zero finished=zero revision="" initiatedBy="" automated=false
+  resources: nil
