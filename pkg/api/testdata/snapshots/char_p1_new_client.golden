@@ -1,0 +1,80 @@
+=== default secure
+fields: baseURL="https://p1.example" token="tok" insecure=false grpcWebRootPath="/grpc"
+http: timeout=0s jar=false checkRedirect=false sameAsCustom=false
+http transport: *http.Transport dial=true tlsHandshake=10s responseHeader=10s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls=<nil>
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=true tlsHandshake=10s responseHeader=0s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls=<nil>
+identity: streamSameAsHTTP=false
+
+=== default insecure
+fields: baseURL="https://p1.example" token="tok" insecure=true grpcWebRootPath="/grpc"
+http: timeout=0s jar=false checkRedirect=false sameAsCustom=false
+http transport: *http.Transport dial=true tlsHandshake=10s responseHeader=10s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls.insecure=true tls.serverName=""
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=true tlsHandshake=10s responseHeader=0s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls.insecure=true tls.serverName=""
+identity: streamSameAsHTTP=false
+
+=== custom transport with tls, secure
+fields: baseURL="https://p1.example" token="tok" insecure=false grpcWebRootPath="/grpc"
+http: timeout=11s jar=true checkRedirect=true sameAsCustom=false
+http transport: *http.Transport dial=false tlsHandshake=3s responseHeader=7s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=false tls.serverName="p1.custom"
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=false tlsHandshake=3s responseHeader=0s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=false tls.serverName="p1.custom"
+identity: streamSameAsHTTP=false httpTransportIsCustom=true streamTransportIsCustom=false custom.tls=true custom.tls.insecure=false httpTLSIsCustom=true custom.responseHeader=7s
+
+=== custom transport with tls, insecure
+fields: baseURL="https://p1.example" token="tok" insecure=true grpcWebRootPath="/grpc"
+http: timeout=11s jar=true checkRedirect=true sameAsCustom=false
+http transport: *http.Transport dial=false tlsHandshake=3s responseHeader=7s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=true tls.serverName="p1.custom"
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=false tlsHandshake=3s responseHeader=0s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=true tls.serverName="p1.custom"
+identity: streamSameAsHTTP=false httpTransportIsCustom=false streamTransportIsCustom=false custom.tls=true custom.tls.insecure=false httpTLSIsCustom=false custom.responseHeader=7s
+
+=== custom transport without tls, secure
+fields: baseURL="https://p1.example" token="tok" insecure=false grpcWebRootPath="/grpc"
+http: timeout=11s jar=true checkRedirect=true sameAsCustom=false
+http transport: *http.Transport dial=false tlsHandshake=3s responseHeader=7s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=false tls.serverName=""
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=false tlsHandshake=3s responseHeader=0s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=false tls.serverName=""
+identity: streamSameAsHTTP=false httpTransportIsCustom=true streamTransportIsCustom=false custom.tls=true custom.responseHeader=7s
+
+=== custom transport without tls, insecure
+fields: baseURL="https://p1.example" token="tok" insecure=true grpcWebRootPath="/grpc"
+http: timeout=11s jar=true checkRedirect=true sameAsCustom=false
+http transport: *http.Transport dial=false tlsHandshake=3s responseHeader=7s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=true tls.serverName=""
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=false tlsHandshake=3s responseHeader=0s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=true tls.serverName=""
+identity: streamSameAsHTTP=false httpTransportIsCustom=false streamTransportIsCustom=false custom.tls=true custom.responseHeader=7s
+
+=== custom transport without http2 or tls, secure
+fields: baseURL="https://p1.example" token="tok" insecure=false grpcWebRootPath="/grpc"
+http: timeout=11s jar=true checkRedirect=true sameAsCustom=false
+http transport: *http.Transport dial=false tlsHandshake=3s responseHeader=7s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls=<nil>
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=false tlsHandshake=3s responseHeader=0s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls=<nil>
+identity: streamSameAsHTTP=false httpTransportIsCustom=true streamTransportIsCustom=false custom.tls=false custom.responseHeader=7s
+
+=== custom transport without http2 or tls, insecure
+fields: baseURL="https://p1.example" token="tok" insecure=true grpcWebRootPath="/grpc"
+http: timeout=11s jar=true checkRedirect=true sameAsCustom=false
+http transport: *http.Transport dial=false tlsHandshake=3s responseHeader=7s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=true tls.serverName=""
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=false tlsHandshake=3s responseHeader=0s idleConn=0s maxIdle=4 maxIdlePerHost=0 tls.insecure=true tls.serverName=""
+identity: streamSameAsHTTP=false httpTransportIsCustom=false streamTransportIsCustom=false custom.tls=false custom.responseHeader=7s
+
+=== custom non-transport round tripper, secure
+fields: baseURL="https://p1.example" token="tok" insecure=false grpcWebRootPath="/grpc"
+http: timeout=5s jar=false checkRedirect=false sameAsCustom=false
+http transport: api.p1RoundTrip
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=true tlsHandshake=10s responseHeader=0s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls=<nil>
+identity: streamSameAsHTTP=false
+
+=== custom non-transport round tripper, insecure
+fields: baseURL="https://p1.example" token="tok" insecure=true grpcWebRootPath="/grpc"
+http: timeout=5s jar=false checkRedirect=false sameAsCustom=false
+http transport: api.p1RoundTrip
+stream: timeout=0s jar=false checkRedirect=false
+stream transport: *http.Transport dial=true tlsHandshake=10s responseHeader=0s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls.insecure=true tls.serverName=""
+identity: streamSameAsHTTP=false
+
