@@ -1,0 +1,62 @@
+requests: ["GET /api/v1/stream/applications?projects=default&resourceVersion=101"]
+event type="ADDED" app=argocd/guestbook sync="Synced" health="Healthy"
+event type="ADDED" app=team-b/guestbook sync="OutOfSync" health="Degraded"
+event type="MODIFIED" app=team-b/guestbook sync="Synced" health="Progressing"
+event type="DELETED" app=argocd/guestbook sync="Synced" health="Healthy"
+event type="ADDED" app=argocd/billing sync="Synced" health="Healthy"
+event type="MODIFIED" app=argocd/billing sync="OutOfSync" health="Healthy"
+event type="MODIFIED" app=argocd/billing sync="Synced" health="Healthy"
+event type="MODIFIED" app=argocd/billing sync="Unknown" health="Missing"
+event type="MODIFIED" app=argocd/billing sync="Synced" health="Missing"
+event type="" app=/ sync="" health=""
+event type="ADDED" app=argocd/last sync="Synced" health="Healthy"
+return: <nil>
+logs:
+  INFO WatchApplications: attempting to establish stream component=api endpoint="/api/v1/stream/applications?projects=default&resourceVersion=101"
+  INFO WatchApplications: stream established successfully component=api
+  INFO WatchApplications: configured AccumulatingSSEReader component=api initialBuffer=262144 maxBuffer=16777216 maxAccumulated=33554432
+  INFO WatchApplications: starting to read from stream component=api
+  DEBU WatchApplications: processing line from event component=api line=": ping"
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"team-b\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"OutOfSync\"},\"health\":{\"status\":\"Degraded\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"team-b\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Progressing\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="event: message"
+  DEBU WatchApplications: skipping non-data line component=api line="event: message"
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"DELETED\",\"application\":{\"metadata\":{\"name\":\"guestbook\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=DELETED app=guestbook
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="id: 5"
+  DEBU WatchApplications: skipping non-data line component=api line="id: 5"
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"billing\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=billing
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {not json}"
+  WARN WatchApplications: failed to unmarshal event component=api error="invalid character 'n' looking for beginning of object key string" line="{not json}"
+  DEBU WatchApplications: processing line from event component=api line="data:{\"result\":{}}"
+  DEBU WatchApplications: skipping non-data line component=api line="data:{\"result\":{}}"
+  DEBU WatchApplications: processing line from event component=api line=": comment"
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"billing\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"OutOfSync\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=billing
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"billing\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=billing
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"billing\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Unknown\"},\"health\":{\"status\":\"Missing\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=billing
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"MODIFIED\",\"application\":{\"metadata\":{\"name\":\"billing\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Missing\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=MODIFIED app=billing
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {}"
+  DEBU WatchApplications: parsed event component=api type="" app=""
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: processing line from event component=api line="data: {\"result\":{\"type\":\"ADDED\",\"application\":{\"metadata\":{\"name\":\"last\",\"namespace\":\"argocd\"},\"spec\":{\"project\":\"default\",\"destination\":{\"namespace\":\"web\"}},\"status\":{\"sync\":{\"status\":\"Synced\"},\"health\":{\"status\":\"Healthy\"}}}}}"
+  DEBU WatchApplications: parsed event component=api type=ADDED app=last
+  DEBU WatchApplications: sent event to channel component=api
+  DEBU WatchApplications: stream ended normally component=api

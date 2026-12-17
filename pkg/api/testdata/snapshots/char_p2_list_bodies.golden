@@ -1,0 +1,42 @@
+== items_and_version
+err: <nil>
+resourceVersion: "101"
+apps: 12 (nil=false)
+  app name="guestbook" appNamespace=argocd sync="Synced" health="Healthy"
+  app name="" appNamespace=<nil> sync="Unknown" health="Unknown"
+  app name="guestbook" appNamespace=team-b sync="OutOfSync" health="Degraded"
+  app name="no-status" appNamespace=argocd sync="Unknown" health="Unknown"
+  app name="explicit-unknown" appNamespace=argocd sync="Unknown" health="Unknown"
+  app name="case-sync" appNamespace=<nil> sync="Synced" health="Healthy"
+  app name="case-health" appNamespace=<nil> sync="Synced" health="Progressing"
+  app name="case-both" appNamespace=<nil> sync="OutOfSync" health="Missing"
+  app name="raw-empty" appNamespace=<nil> sync="Unknown" health="Unknown"
+  app name="raw-no-sync-map" appNamespace=<nil> sync="Unknown" health="Healthy"
+  app name="raw-no-health-map" appNamespace=<nil> sync="Synced" health="Unknown"
+  app name="raw-status-null" appNamespace=<nil> sync="Unknown" health="Unknown"
+== null_body
+err: <nil>
+resourceVersion: ""
+apps: 0 (nil=false)
+== bare_array
+err: "failed to parse applications response" wraps *json.UnmarshalTypeError
+result: <nil>
+== empty_items
+err: "failed to parse applications array" wraps *json.UnmarshalTypeError
+result: <nil>
+== no_items
+err: "failed to parse applications array" wraps *json.UnmarshalTypeError
+result: <nil>
+== null_items
+err: "failed to parse applications array" wraps *json.UnmarshalTypeError
+result: <nil>
+== items_not_array
+err: "failed to parse applications response" wraps *json.UnmarshalTypeError
+result: <nil>
+== not_json
+err: "failed to parse applications response" wraps *json.SyntaxError
+result: <nil>
+== only_malformed_items
+err: <nil>
+resourceVersion: "9"
+apps: 0 (nil=false)

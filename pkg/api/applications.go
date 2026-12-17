@@ -293,13 +293,7 @@ func (s *ApplicationService) ListApplications(ctx context.Context) ([]model.App,
 // ListApplicationsWithMeta retrieves all applications with metadata (resourceVersion)
 // for coordinating with watch streams
 func (s *ApplicationService) ListApplicationsWithMeta(ctx context.Context) (*ListApplicationsResult, error) {
-	// Build URL with field selection
-	endpoint := "/api/v1/applications"
-	if len(AppListFields) > 0 {
-		endpoint += "?fields=" + url.QueryEscape(strings.Join(AppListFields, ","))
-	}
-
-	data, err := s.client.Get(ctx, endpoint)
+	data, err := s.client.Get(ctx, appListEndpoint())
 	if err != nil {
 		return nil, fmt.Errorf("failed to list applications: %w", err)
 	}
@@ -315,65 +309,99 @@ func (s *ApplicationService) ListApplicationsWithMeta(ctx context.Context) (*Lis
 		return nil, fmt.Errorf("failed to parse applications response: %w", err)
 	}
 
-	resourceVersion := withItems.Metadata.ResourceVersion
-
-	var rawItems []json.RawMessage
-	if len(withItems.Items) > 0 {
-		rawItems = withItems.Items
-	} else {
-		// Some servers may return a bare array instead of an object with items
-		if err := json.Unmarshal(data, &rawItems); err != nil {
-			return nil, fmt.Errorf("failed to parse applications array: %w", err)
-		}
+	rawItems, err := appListItems(data, withItems.Items)
+	if err != nil {
+		return nil, err
 	}
 
+	return &ListApplicationsResult{
+		Apps:            s.convertAppListItems(rawItems),
+		ResourceVersion: withItems.Metadata.ResourceVersion,
+	}, nil
+}
+
+// appListEndpoint is the list URL with field selection
+func appListEndpoint() string {
+	endpoint := "/api/v1/applications"
+	if len(AppListFields) > 0 {
+		endpoint += "?fields=" + url.QueryEscape(strings.Join(AppListFields, ","))
+	}
+	return endpoint
+}
+
+// appListItems returns the list items, or the whole response parsed as an array
+func appListItems(data []byte, items []json.RawMessage) ([]json.RawMessage, error) {
+	if len(items) > 0 {
+		return items, nil
+	}
+	// Some servers may return a bare array instead of an object with items
+	var rawItems []json.RawMessage
+	if err := json.Unmarshal(data, &rawItems); err != nil {
+		return nil, fmt.Errorf("failed to parse applications array: %w", err)
+	}
+	return rawItems, nil
+}
+
+// convertAppListItems converts the raw list items to apps, skipping malformed entries
+func (s *ApplicationService) convertAppListItems(rawItems []json.RawMessage) []model.App {
 	apps := make([]model.App, 0, len(rawItems))
 	for _, raw := range rawItems {
-		// Unmarshal into our typed struct first
 		var argoApp ArgoApplication
 		if err := json.Unmarshal(raw, &argoApp); err != nil {
-			// Skip malformed entry
 			continue
 		}
 
 		app := s.ConvertToApp(argoApp)
-
-		// Fallback: if sync/health are empty, extract directly from raw JSON
-		if app.Sync == "" || app.Health == "" || app.Sync == "Unknown" || app.Health == "Unknown" {
-			var root map[string]interface{}
-			if err := json.Unmarshal(raw, &root); err == nil {
-				if sMap, ok := root["status"].(map[string]interface{}); ok {
-					if app.Sync == "" || app.Sync == "Unknown" {
-						if syncMap, ok := sMap["sync"].(map[string]interface{}); ok {
-							if v, ok := syncMap["status"].(string); ok && v != "" {
-								app.Sync = v
-							}
-						}
-					}
-					if app.Health == "" || app.Health == "Unknown" {
-						if healthMap, ok := sMap["health"].(map[string]interface{}); ok {
-							if v, ok := healthMap["status"].(string); ok && v != "" {
-								app.Health = v
-							}
-						}
-					}
-				}
-			}
-			if app.Sync == "" {
-				app.Sync = "Unknown"
-			}
-			if app.Health == "" {
-				app.Health = "Unknown"
-			}
-		}
-
+		fillAppStatusFromRaw(&app, raw)
 		apps = append(apps, app)
 	}
+	return apps
+}
 
-	return &ListApplicationsResult{
-		Apps:            apps,
-		ResourceVersion: resourceVersion,
-	}, nil
+// fillAppStatusFromRaw is the fallback for an empty or Unknown sync/health:
+// it extracts the status directly from the raw JSON
+func fillAppStatusFromRaw(app *model.App, raw json.RawMessage) {
+	if !isUnknownAppStatus(app.Sync) && !isUnknownAppStatus(app.Health) {
+		return
+	}
+	if sMap, ok := rawAppStatusMap(raw); ok {
+		if v, ok := rawAppStatus(sMap, "sync"); ok && isUnknownAppStatus(app.Sync) {
+			app.Sync = v
+		}
+		if v, ok := rawAppStatus(sMap, "health"); ok && isUnknownAppStatus(app.Health) {
+			app.Health = v
+		}
+	}
+	if app.Sync == "" {
+		app.Sync = "Unknown"
+	}
+	if app.Health == "" {
+		app.Health = "Unknown"
+	}
+}
+
+func isUnknownAppStatus(status string) bool {
+	return status == "" || status == "Unknown"
+}
+
+// rawAppStatusMap returns the "status" object of a raw application
+func rawAppStatusMap(raw json.RawMessage) (map[string]interface{}, bool) {
+	var root map[string]interface{}
+	if err := json.Unmarshal(raw, &root); err != nil {
+		return nil, false
+	}
+	sMap, ok := root["status"].(map[string]interface{})
+	return sMap, ok
+}
+
+// rawAppStatus returns status.<key>.status when it is a non-empty string
+func rawAppStatus(sMap map[string]interface{}, key string) (string, bool) {
+	m, ok := sMap[key].(map[string]interface{})
+	if !ok {
+		return "", false
+	}
+	v, ok := m["status"].(string)
+	return v, ok && v != ""
 }
 
 // GetManagedResourceDiffs fetches managed resource diffs for an application
@@ -465,7 +493,31 @@ func (s *ApplicationService) WatchApplications(ctx context.Context, eventChan ch
 
 // WatchApplicationsWithOptions starts watching with configurable options
 func (s *ApplicationService) WatchApplicationsWithOptions(ctx context.Context, eventChan chan<- ApplicationWatchEvent, opts *WatchOptions) error {
-	// Build the stream URL with query parameters
+	endpoint := appWatchEndpoint(opts)
+
+	cblog.With("component", "api").Info("WatchApplications: attempting to establish stream", "endpoint", endpoint)
+	streamResp, err := s.client.Stream(ctx, endpoint)
+	if err != nil {
+		cblog.With("component", "api").Error("WatchApplications: failed to establish stream", "error", err)
+		return fmt.Errorf("failed to start watch stream: %w", err)
+	}
+	cblog.With("component", "api").Info("WatchApplications: stream established successfully")
+
+	sseReader := newAppWatchReader(streamResp.Body)
+	defer sseReader.Close()
+
+	cblog.With("component", "api").Info("WatchApplications: starting to read from stream")
+
+	w := &appWatchLoop{sseReader: sseReader, events: eventChan}
+	for {
+		if stop, err := w.step(ctx); stop {
+			return err
+		}
+	}
+}
+
+// appWatchEndpoint builds the stream URL with query parameters
+func appWatchEndpoint(opts *WatchOptions) string {
 	endpoint := "/api/v1/stream/applications"
 	params := url.Values{}
 
@@ -484,94 +536,107 @@ func (s *ApplicationService) WatchApplicationsWithOptions(ctx context.Context, e
 	if len(params) > 0 {
 		endpoint += "?" + params.Encode()
 	}
+	return endpoint
+}
 
-	cblog.With("component", "api").Info("WatchApplications: attempting to establish stream", "endpoint", endpoint)
-	streamResp, err := s.client.Stream(ctx, endpoint)
-	if err != nil {
-		cblog.With("component", "api").Error("WatchApplications: failed to establish stream", "error", err)
-		return fmt.Errorf("failed to start watch stream: %w", err)
-	}
-	cblog.With("component", "api").Info("WatchApplications: stream established successfully")
-
-	// Create AccumulatingSSEReader for reliable event processing
+// newAppWatchReader creates the AccumulatingSSEReader for reliable event processing
+func newAppWatchReader(body io.ReadCloser) *AccumulatingSSEReader {
 	sseConfig := DefaultSSEConfig()
-	sseReader := NewAccumulatingSSEReader(streamResp.Body, sseConfig)
-	defer sseReader.Close()
+	sseReader := NewAccumulatingSSEReader(body, sseConfig)
 
 	cblog.With("component", "api").Info("WatchApplications: configured AccumulatingSSEReader",
 		"initialBuffer", sseConfig.InitialBuffer,
 		"maxBuffer", sseConfig.MaxBuffer,
 		"maxAccumulated", sseConfig.MaxAccumulated)
+	return sseReader
+}
 
-	cblog.With("component", "api").Info("WatchApplications: starting to read from stream")
+// appWatchLoop reads the application watch stream and sends its events
+type appWatchLoop struct {
+	sseReader *AccumulatingSSEReader
+	events    chan<- ApplicationWatchEvent
+}
 
-	for {
-		if ctx.Err() != nil {
-			cblog.With("component", "api").Debug("WatchApplications: context cancelled")
-			return ctx.Err()
-		}
+// step reads and handles one SSE event. stop reports that the watch returns err.
+func (w *appWatchLoop) step(ctx context.Context) (stop bool, err error) {
+	if ctx.Err() != nil {
+		cblog.With("component", "api").Debug("WatchApplications: context cancelled")
+		return true, ctx.Err()
+	}
 
-		// Read next SSE event
-		eventData, err := sseReader.ReadEvent()
-		if err != nil {
-			if isStreamClosed(err) {
-				// Stream ended (cleanly or cut by the server/proxy); the caller reconnects
-				cblog.With("component", "api").Debug("WatchApplications: stream ended normally")
-				return nil
-			}
+	eventData, err := w.sseReader.ReadEvent()
+	if err != nil {
+		return true, w.readError(err)
+	}
 
-			// Check for event too large error
-			if errors.Is(err, ErrEventTooLarge) {
-				metrics := sseReader.Metrics()
-				cblog.With("component", "api").Error("WatchApplications: SSE event too large",
-					"maxEventSize", metrics.MaxEventSize,
-					"bufferResizes", metrics.BufferResizes,
-					"error", err)
-				return fmt.Errorf("SSE event exceeds maximum size: %w", err)
-			}
+	if len(eventData) == 0 {
+		return false, nil
+	}
 
-			return fmt.Errorf("error reading SSE event: %w", err)
-		}
+	err = w.handleEvent(ctx, eventData)
+	return err != nil, err
+}
 
-		if len(eventData) == 0 {
+func (w *appWatchLoop) readError(err error) error {
+	if isStreamClosed(err) {
+		// Stream ended (cleanly or cut by the server/proxy); the caller reconnects
+		cblog.With("component", "api").Debug("WatchApplications: stream ended normally")
+		return nil
+	}
+
+	if errors.Is(err, ErrEventTooLarge) {
+		metrics := w.sseReader.Metrics()
+		cblog.With("component", "api").Error("WatchApplications: SSE event too large",
+			"maxEventSize", metrics.MaxEventSize,
+			"bufferResizes", metrics.BufferResizes,
+			"error", err)
+		return fmt.Errorf("SSE event exceeds maximum size: %w", err)
+	}
+
+	return fmt.Errorf("error reading SSE event: %w", err)
+}
+
+func (w *appWatchLoop) handleEvent(ctx context.Context, eventData []byte) error {
+	for _, line := range strings.Split(string(eventData), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || line == ":" {
+			// Skip empty lines and keep-alive messages
 			continue
 		}
 
-		// Process SSE event lines
-		lines := strings.Split(string(eventData), "\n")
-		for _, line := range lines {
-			line = strings.TrimSpace(line)
-			if line == "" || line == ":" {
-				// Skip empty lines and keep-alive messages
-				continue
-			}
-
-			cblog.With("component", "api").Debug("WatchApplications: processing line from event", "line", line)
-
-			// Handle Server-Sent Events format (lines starting with "data: ")
-			if strings.HasPrefix(line, "data: ") {
-				dataLine := strings.TrimPrefix(line, "data: ")
-
-				var eventResult WatchEventResult
-				if err := json.Unmarshal([]byte(dataLine), &eventResult); err != nil {
-					cblog.With("component", "api").Warn("WatchApplications: failed to unmarshal event", "error", err, "line", dataLine)
-					// Skip malformed lines
-					continue
-				}
-				cblog.With("component", "api").Debug("WatchApplications: parsed event", "type", eventResult.Result.Type, "app", eventResult.Result.Application.Metadata.Name)
-
-				select {
-				case eventChan <- eventResult.Result:
-					cblog.With("component", "api").Debug("WatchApplications: sent event to channel")
-				case <-ctx.Done():
-					cblog.With("component", "api").Debug("WatchApplications: context cancelled during send")
-					return ctx.Err()
-				}
-			} else if !strings.HasPrefix(line, ":") {
-				// Skip comment lines (starting with ":" ) but log unexpected lines
-				cblog.With("component", "api").Debug("WatchApplications: skipping non-data line", "line", line)
-			}
+		cblog.With("component", "api").Debug("WatchApplications: processing line from event", "line", line)
+		if err := w.handleLine(ctx, line); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+// handleLine sends the event of a "data: " line. Only a cancelled send returns an error.
+func (w *appWatchLoop) handleLine(ctx context.Context, line string) error {
+	if !strings.HasPrefix(line, "data: ") {
+		if !strings.HasPrefix(line, ":") {
+			// Skip comment lines (starting with ":" ) but log unexpected lines
+			cblog.With("component", "api").Debug("WatchApplications: skipping non-data line", "line", line)
+		}
+		return nil
+	}
+
+	dataLine := strings.TrimPrefix(line, "data: ")
+	var eventResult WatchEventResult
+	if err := json.Unmarshal([]byte(dataLine), &eventResult); err != nil {
+		cblog.With("component", "api").Warn("WatchApplications: failed to unmarshal event", "error", err, "line", dataLine)
+		return nil
+	}
+	cblog.With("component", "api").Debug("WatchApplications: parsed event", "type", eventResult.Result.Type, "app", eventResult.Result.Application.Metadata.Name)
+
+	select {
+	case w.events <- eventResult.Result:
+		cblog.With("component", "api").Debug("WatchApplications: sent event to channel")
+		return nil
+	case <-ctx.Done():
+		cblog.With("component", "api").Debug("WatchApplications: context cancelled during send")
+		return ctx.Err()
 	}
 }
 
@@ -876,10 +941,7 @@ func (s *ApplicationService) WatchResourceTree(ctx context.Context, appName, app
 	if appName == "" {
 		return fmt.Errorf("application name is required")
 	}
-	path := fmt.Sprintf("/api/v1/stream/applications/%s/resource-tree", url.PathEscape(appName))
-	if appNamespace != "" {
-		path += "?appNamespace=" + url.QueryEscape(appNamespace)
-	}
+	path := resourceTreeStreamPath(appName, appNamespace)
 	cblog.With("component", "api").Debug("Starting resource tree watch", "app", appName, "path", path)
 	streamResp, err := s.client.Stream(ctx, path)
 	if err != nil {
@@ -887,10 +949,29 @@ func (s *ApplicationService) WatchResourceTree(ctx context.Context, appName, app
 		return fmt.Errorf("failed to start resource tree watch: %w", err)
 	}
 
-	// Create AccumulatingSSEReader for reliable event processing
-	sseConfig := DefaultSSEConfig()
-	sseReader := NewAccumulatingSSEReader(streamResp.Body, sseConfig)
+	sseReader := newTreeWatchReader(streamResp.Body, appName)
 	defer sseReader.Close()
+
+	w := &treeWatchLoop{appName: appName, sseReader: sseReader, out: out}
+	for {
+		if stop, err := w.step(ctx); stop {
+			return err
+		}
+	}
+}
+
+func resourceTreeStreamPath(appName, appNamespace string) string {
+	path := fmt.Sprintf("/api/v1/stream/applications/%s/resource-tree", url.PathEscape(appName))
+	if appNamespace != "" {
+		path += "?appNamespace=" + url.QueryEscape(appNamespace)
+	}
+	return path
+}
+
+// newTreeWatchReader creates the AccumulatingSSEReader for reliable event processing
+func newTreeWatchReader(body io.ReadCloser, appName string) *AccumulatingSSEReader {
+	sseConfig := DefaultSSEConfig()
+	sseReader := NewAccumulatingSSEReader(body, sseConfig)
 	cblog.With("component", "api").Debug("Resource tree stream established", "app", appName)
 
 	cblog.With("component", "api").Debug("WatchResourceTree: configured AccumulatingSSEReader",
@@ -898,76 +979,98 @@ func (s *ApplicationService) WatchResourceTree(ctx context.Context, appName, app
 		"initialBuffer", sseConfig.InitialBuffer,
 		"maxBuffer", sseConfig.MaxBuffer,
 		"maxAccumulated", sseConfig.MaxAccumulated)
+	return sseReader
+}
 
-	eventCount := 0
+// treeWatchLoop reads a resource tree stream and sends each tree. eventCount
+// numbers the trees across events, for the logs.
+type treeWatchLoop struct {
+	appName    string
+	sseReader  *AccumulatingSSEReader
+	out        chan<- ResourceTree
+	eventCount int
+}
 
-	for {
-		if ctx.Err() != nil {
-			cblog.With("component", "api").Debug("Context cancelled, stopping tree watch", "app", appName)
-			return ctx.Err()
-		}
+// step reads and handles one SSE event. stop reports that the watch returns err.
+func (w *treeWatchLoop) step(ctx context.Context) (stop bool, err error) {
+	if ctx.Err() != nil {
+		cblog.With("component", "api").Debug("Context cancelled, stopping tree watch", "app", w.appName)
+		return true, ctx.Err()
+	}
 
-		// Read next SSE event
-		eventData, err := sseReader.ReadEvent()
-		if err != nil {
-			if isStreamClosed(err) {
-				// Stream ended (cleanly or cut by the server/proxy); the caller reconnects
-				cblog.With("component", "api").Debug("WatchResourceTree: stream ended normally", "app", appName)
-				return nil
-			}
+	eventData, err := w.sseReader.ReadEvent()
+	if err != nil {
+		return true, w.readError(err)
+	}
 
-			// Check for event too large error
-			if errors.Is(err, ErrEventTooLarge) {
-				metrics := sseReader.Metrics()
-				cblog.With("component", "api").Error("WatchResourceTree: SSE event too large",
-					"app", appName,
-					"maxEventSize", metrics.MaxEventSize,
-					"bufferResizes", metrics.BufferResizes,
-					"error", err)
-				return fmt.Errorf("resource tree SSE event exceeds maximum size: %w", err)
-			}
+	if len(eventData) == 0 {
+		return false, nil
+	}
 
-			return fmt.Errorf("error reading SSE event: %w", err)
-		}
+	err = w.handleEvent(ctx, eventData)
+	return err != nil, err
+}
 
-		if len(eventData) == 0 {
+func (w *treeWatchLoop) readError(err error) error {
+	if isStreamClosed(err) {
+		// Stream ended (cleanly or cut by the server/proxy); the caller reconnects
+		cblog.With("component", "api").Debug("WatchResourceTree: stream ended normally", "app", w.appName)
+		return nil
+	}
+
+	if errors.Is(err, ErrEventTooLarge) {
+		metrics := w.sseReader.Metrics()
+		cblog.With("component", "api").Error("WatchResourceTree: SSE event too large",
+			"app", w.appName,
+			"maxEventSize", metrics.MaxEventSize,
+			"bufferResizes", metrics.BufferResizes,
+			"error", err)
+		return fmt.Errorf("resource tree SSE event exceeds maximum size: %w", err)
+	}
+
+	return fmt.Errorf("error reading SSE event: %w", err)
+}
+
+func (w *treeWatchLoop) handleEvent(ctx context.Context, eventData []byte) error {
+	for _, line := range strings.Split(string(eventData), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || line == ":" {
+			// Skip empty lines and keep-alive messages
 			continue
 		}
 
-		// Process SSE event lines
-		lines := strings.Split(string(eventData), "\n")
-		for _, line := range lines {
-			line = strings.TrimSpace(line)
-			if line == "" || line == ":" {
-				// Skip empty lines and keep-alive messages
-				continue
-			}
-
-			// SSE format: lines starting with "data: " contain the JSON payload
-			if !strings.HasPrefix(line, "data: ") {
-				cblog.With("component", "api").Debug("Skipping non-data SSE line", "line", line)
-				continue
-			}
-
-			// Strip the "data: " prefix to get the JSON
-			jsonData := strings.TrimPrefix(line, "data: ")
-			cblog.With("component", "api").Debug("Received tree stream event", "app", appName, "data", jsonData)
-
-			var res ResourceTreeStreamResult
-			if err := json.Unmarshal([]byte(jsonData), &res); err != nil {
-				cblog.With("component", "api").Warn("Failed to parse tree stream event", "err", err, "data", jsonData)
-				continue
-			}
-			eventCount++
-			cblog.With("component", "api").Debug("Sending tree update", "app", appName, "event", eventCount)
-			select {
-			case out <- res.Result:
-				cblog.With("component", "api").Debug("Tree update sent", "app", appName, "event", eventCount)
-			case <-ctx.Done():
-				cblog.With("component", "api").Debug("Context done while sending, stopping", "app", appName)
-				return ctx.Err()
-			}
+		if err := w.handleLine(ctx, line); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+// handleLine sends the tree of a "data: " line. Only a cancelled send returns an error.
+func (w *treeWatchLoop) handleLine(ctx context.Context, line string) error {
+	// SSE format: lines starting with "data: " contain the JSON payload
+	if !strings.HasPrefix(line, "data: ") {
+		cblog.With("component", "api").Debug("Skipping non-data SSE line", "line", line)
+		return nil
+	}
+
+	jsonData := strings.TrimPrefix(line, "data: ")
+	cblog.With("component", "api").Debug("Received tree stream event", "app", w.appName, "data", jsonData)
+
+	var res ResourceTreeStreamResult
+	if err := json.Unmarshal([]byte(jsonData), &res); err != nil {
+		cblog.With("component", "api").Warn("Failed to parse tree stream event", "err", err, "data", jsonData)
+		return nil
+	}
+	w.eventCount++
+	cblog.With("component", "api").Debug("Sending tree update", "app", w.appName, "event", w.eventCount)
+	select {
+	case w.out <- res.Result:
+		cblog.With("component", "api").Debug("Tree update sent", "app", w.appName, "event", w.eventCount)
+		return nil
+	case <-ctx.Done():
+		cblog.With("component", "api").Debug("Context done while sending, stopping", "app", w.appName)
+		return ctx.Err()
 	}
 }
 
