@@ -689,3 +689,13 @@ func TestChar_H4_CommandsCaptureEpochAndTarget(t *testing.T) {
 	}
 	compareWithGolden(t, "char_h4_capture", b.String())
 }
+
+var h4MultiDeleteFlows = []h4Flow{
+	{"2 selected: ctrl+d, c, y", h3Model, h3Selected("api", "worker"), []string{"ctrl+d", "c", "y"}},
+	{"2 selected: ctrl+d, c, p, p, Y", h3Model, h3Selected("api", "worker"), []string{"ctrl+d", "c", "p", "p", "Y"}},
+	{"2 selected: ctrl+d, p, p, y", h3Model, h3Selected("api", "worker"), []string{"ctrl+d", "p", "p", "y"}},
+}
+
+func TestChar_H4_MultiAppDeleteFlags(t *testing.T) {
+	compareWithGolden(t, "char_h4_multi_app_delete_flags", h4RunFlows(t, h4MultiDeleteFlows))
+}
