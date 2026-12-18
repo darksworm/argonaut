@@ -571,3 +571,22 @@ func TestChar_U5_ChangelogLoaded(t *testing.T) {
 	}
 	compareWithGolden(t, "char_u5_changelog_loaded", u5Run(t, cases))
 }
+
+func TestChar_U5_PaneRefreshInFlight(t *testing.T) {
+	due := model.PaneRefreshDueMsg{SwitchEpoch: 2, LoadSeq: 7}
+	cases := []u5Case{
+		{name: "events loading only, refresh off: nothing", setup: u4All(u5Pane, u5Loading, u5RefreshOff), msg: due},
+		{name: "details loading only, refresh off: nothing", setup: u4All(u5Pane, u5DetailsLoading, u5RefreshOff), msg: due},
+	}
+	compareWithGolden(t, "char_u5_pane_refresh_in_flight", u5Run(t, cases))
+}
+
+func TestChar_U5_ResourceActionsStableSort(t *testing.T) {
+	var actions []string
+	for _, name := range []string{"zeta", "eta", "theta", "delta", "gamma", "beta", "alpha", "iota", "kappa", "lambda"} {
+		actions = append(actions, strings.ToUpper(name), name, strings.ToUpper(name[:1])+name[1:])
+	}
+	cases := []u5Case{{name: "30 actions with case-only ties: the input order kept within each tie", setup: u5ActionModal,
+		msg: model.ResourceActionsLoadedMsg{Target: u5ActionTarget("web"), Actions: actions, SwitchEpoch: 2}}}
+	compareWithGolden(t, "char_u5_resource_actions_stable_sort", u5Run(t, cases))
+}
