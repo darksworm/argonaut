@@ -396,3 +396,25 @@ func TestChar_A4_SyncSelectedResources(t *testing.T) {
 	shots = append(shots, a4ResourceShots()...)
 	a4Golden(t, "sync_resources", a4RunShots(t, shots, a4OneWebTarget(a4Flags{})))
 }
+
+func TestChar_A4_SyncSelectedApplicationsStopsAtFirstFailure(t *testing.T) {
+	a1ShortDelays(t)
+	a1Logs(t)
+	s := a1API(t)
+	m := a1Model(s)
+	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"api", "worker", "web"})
+	from := s.mark()
+	msg := charRunWithTimeout(t, m.syncSelectedApplications(false, false, false))
+	failed, ok := msg.(model.StructuredErrorMsg)
+	if !ok {
+		t.Fatalf("every sync answers 404: want a StructuredErrorMsg, got %T", msg)
+	}
+	reqs := s.log.Requests()[from:]
+	if len(reqs) != 1 {
+		t.Fatalf("multi-sync stops at the first failure: want 1 request, got %d: %v", len(reqs), reqs)
+	}
+	want := "/api/v1/applications/" + failed.Context["appName"].(string) + "/sync"
+	if reqs[0].Path != want {
+		t.Fatalf("the failure names %q, the request went to %q", want, reqs[0].Path)
+	}
+}
