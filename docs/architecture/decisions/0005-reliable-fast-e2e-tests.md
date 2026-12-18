@@ -148,7 +148,7 @@ To reproduce CI failures locally: `taskset -c 0,1 go test -tags e2e ./e2e -count
 - New tests that follow the rules: <200ms each, deterministic across local and CI.
 - Adding a new async flow with timing knobs is a checklist: extract the constant to a `var`, read it from `ARGONAUT_<NAME>` (with `>= 0` guard), set the test-friendly value in `StartAppArgs`.
 - Mechanical cost: a handful of env-var indirections in `pkg/retry`, `pkg/portforward`, and `cmd/app/api_integration.go`. Production behaviour is unchanged when the env var is unset.
-- Reviewers can grep for `time.Sleep(` in `e2e/*_test.go` — every remaining call should take a named duration, or sit in a named helper, whose name says why a poll won't work (almost always: a bounded negative assertion), for example `time.Sleep(longEnoughToShowNoModal)`. The name replaces a comment; see [Comments](../../../CONTRIBUTING.md#comments).
+- Reviewers can grep for `time.Sleep(` in `e2e/*_test.go` — every remaining call should have an explicit comment justifying why a poll won't work (almost always: a bounded negative assertion).
 
 ## References
 

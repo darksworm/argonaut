@@ -19,8 +19,8 @@ it within these limits in the same PR. Split it into helpers if needed.
   options to a series of boolean flags like `prune`, `force` and `dryRun`.
 
 Write no comments in Go code. Say it in a name, a type or a test; see
-[Comments](#comments). Edits to formatting or `go.sum` checksums alone don't
-trigger cleanup.
+[Comments](#comments). Deleting comments, edits to formatting, or `go.sum`
+checksums alone don't trigger cleanup.
 
 For a large function like `Model.Update`, apply the limits to just the part
 you're changing. For example, if you change how search handles pasted text,
@@ -43,7 +43,7 @@ the code:
 | how the code behaves in a special case | Write a test with that name. |
 | why the code is the way it is | Write a test that fails when someone changes it, and name the test after the reason. A long reason goes into an ADR under `docs/architecture/decisions/`. |
 | that this code must match or change together with other code | Make it one piece of code. If you can't, write a test that fails when the two drift apart. |
-| why an e2e test sleeps instead of polling | Give the duration a name that says so: `time.Sleep(longEnoughToShowNoModal)` (ADR-0005). |
+| why an e2e test sleeps instead of polling | Give the duration a name that says so: `time.Sleep(longEnoughToShowNoModal)` ([ADR-0006](./docs/architecture/decisions/0006-go-code-carries-no-comments.md)). |
 | TODO or FIXME | Open an issue. |
 
 Don't leave commented-out code, section banners or notes about history; git
@@ -62,11 +62,6 @@ What may stay:
    (how an Argo CD version, a terminal, the OS or a dependency behaves) or a
    hazard that no deterministic test catches (a race, a lock order). Name the
    outside thing and its version. A workaround links its upstream issue.
-
-`go run ./tools/commentguard` checks this, and CI runs it. Files that are
-not cleaned yet have an allowance in `.comment-baseline.tsv`; that number
-only goes down. A new why-comment needs the `why-budget` line in that file
-raised by 1 in the same PR.
 
 ## How to Contribute a New Theme
 
