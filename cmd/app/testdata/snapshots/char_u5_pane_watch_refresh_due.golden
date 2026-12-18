@@ -1,0 +1,140 @@
+### armed for this load: disarmed, the refresh runs
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 7
+state:
+  ~ paneWatchRefreshArmedSeq: 7 -> 0
+cmd: ran
+  -> tea.BatchMsg of 2
+  msg model.SyncStatusLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Details = &model.SyncStatusDetails
+    msg.Details.Phase = "Succeeded"
+    msg.Details.Message = "sync done"
+    msg.Details.Operation = "Sync"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Target.Resource.Kind = "Deployment"
+    msg.Target.Resource.Namespace = "web"
+    msg.Target.Resource.Name = "web"
+    msg.Target.Resource.UID = "dep-uid"
+    msg.Items.len = 1
+    msg.Items[0].Type = "Normal"
+    msg.Items[0].Reason = "Synced"
+    msg.Items[0].Message = "fresh event"
+    msg.Items[0].Count = 2
+    msg.Items[0].LastSeen = 2026-12-18T11:30:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/events?appNamespace=team-b&resourceName=web&resourceNamespace=web&resourceUID=dep-uid
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+### armed for another load: stays armed, the refresh runs
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 7
+state: unchanged
+cmd: ran
+  -> tea.BatchMsg of 2
+  msg model.SyncStatusLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Details = &model.SyncStatusDetails
+    msg.Details.Phase = "Succeeded"
+    msg.Details.Message = "sync done"
+    msg.Details.Operation = "Sync"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Target.Resource.Kind = "Deployment"
+    msg.Target.Resource.Namespace = "web"
+    msg.Target.Resource.Name = "web"
+    msg.Target.Resource.UID = "dep-uid"
+    msg.Items.len = 1
+    msg.Items[0].Type = "Normal"
+    msg.Items[0].Reason = "Synced"
+    msg.Items[0].Message = "fresh event"
+    msg.Items[0].Count = 2
+    msg.Items[0].LastSeen = 2026-12-18T11:30:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/events?appNamespace=team-b&resourceName=web&resourceNamespace=web&resourceUID=dep-uid
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+### stale epoch, armed for this load: disarmed, nothing else
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 1
+  msg.loadSeq = 7
+state:
+  ~ paneWatchRefreshArmedSeq: 7 -> 0
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### stale epoch, armed for another load: nothing
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 1
+  msg.loadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### events loading: disarmed, no refresh
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 7
+state:
+  ~ paneWatchRefreshArmedSeq: 7 -> 0
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### details loading: disarmed, no refresh
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 7
+state:
+  ~ paneWatchRefreshArmedSeq: 7 -> 0
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### the pane moved to another load: disarmed, no refresh
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 6
+state:
+  ~ paneWatchRefreshArmedSeq: 6 -> 0
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no pane: disarmed, no refresh
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 7
+state:
+  ~ paneWatchRefreshArmedSeq: 7 -> 0
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

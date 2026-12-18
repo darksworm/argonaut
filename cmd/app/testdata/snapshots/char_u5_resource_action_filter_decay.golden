@@ -1,0 +1,120 @@
+### stale epoch: dropped
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.SwitchEpoch = 1
+  msg.Seq = 4
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no modal: dropped
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.SwitchEpoch = 2
+  msg.Seq = 4
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### modal kept but normal mode: dropped
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.SwitchEpoch = 2
+  msg.Seq = 4
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another resource: dropped
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "api"
+  msg.SwitchEpoch = 2
+  msg.Seq = 4
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same namespace text in another pointer: dropped (the target compares pointers)
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.SwitchEpoch = 2
+  msg.Seq = 4
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same seq: filter cleared
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.SwitchEpoch = 2
+  msg.Seq = 4
+state:
+  ~ state.Modals.ResourceAction.Filter: "ot" -> ""
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### older seq: filter kept
+== msg model.ResourceActionFilterDecayMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.SwitchEpoch = 2
+  msg.Seq = 3
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

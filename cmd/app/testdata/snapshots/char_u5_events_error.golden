@@ -1,0 +1,104 @@
+### stale epoch: dropped
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Error = "events forbidden"
+  msg.SwitchEpoch = 1
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another load: dropped
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Error = "events forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 6
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no pane: dropped
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Error = "events forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another resource of the same app: dropped (whole target compared)
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web-canary"
+  msg.Target.Resource.UID = "canary-uid"
+  msg.Error = "events forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same app name in team-a: dropped
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-a"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Error = "events forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### applied: error, loading off, refresh time kept
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Error = "events forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state:
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.Error: "old error" -> "events forbidden"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

@@ -1,0 +1,201 @@
+### stale epoch: dropped
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same target, apps view: status, modal closed, no reload
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+  ~ statusService.currentStatus: "" -> "Ran restart on Deployment/web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Ran restart on Deployment/web component=status
+  INFO Ran restart on Deployment/web component=status
+
+### another target, apps view: status only, modal kept
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "api"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Ran restart on Deployment/api"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Ran restart on Deployment/api component=status
+  INFO Ran restart on Deployment/api component=status
+
+### same target, search mode: modal closed, mode normal all the same
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+  ~ statusService.currentStatus: "" -> "Ran restart on Deployment/web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Ran restart on Deployment/web component=status
+  INFO Ran restart on Deployment/web component=status
+
+### no modal: status only
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Ran restart on Deployment/web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Ran restart on Deployment/web component=status
+  INFO Ran restart on Deployment/web component=status
+
+### tree view, web in team-b: modal closed, web in team-b reloads
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+  ~ statusService.currentStatus: "" -> "Ran restart on Deployment/web"
+cmd: ran
+  loaded app="web" namespace="team-b" health="Missing" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs:
+  INFO Ran restart on Deployment/web component=status
+  INFO Ran restart on Deployment/web component=status
+
+### tree view, web in team-a: modal kept, web in team-a reloads
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-a"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Ran restart on Deployment/web"
+cmd: ran
+  loaded app="web" namespace="team-a" health="Healthy" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+logs:
+  INFO Ran restart on Deployment/web component=status
+  INFO Ran restart on Deployment/web component=status
+
+### tree view, no namespace: a bare web reloads
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Ran restart on Deployment/web"
+cmd: ran
+  loaded app="web" namespace="" health="" sync="" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web
+  GET /api/v1/applications/web/resource-tree
+logs:
+  INFO Ran restart on Deployment/web component=status
+  INFO Ran restart on Deployment/web component=status
+
+### tree view, no app name: no reload
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+  ~ statusService.currentStatus: "" -> "Ran restart on Deployment/web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Ran restart on Deployment/web component=status
+  INFO Ran restart on Deployment/web component=status
+

@@ -1,0 +1,132 @@
+### loaded, stale epoch: dropped
+== msg model.RollbackMetadataLoadedMsg
+  msg.RowIndex = 2
+  msg.Metadata.Author = "cid"
+  msg.Metadata.Date = 2026-12-18T11:00:00Z
+  msg.Metadata.Message = "third change"
+  msg.AppName = "web"
+  msg.Revision = "ccc333"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### loaded, no session: dropped
+== msg model.RollbackMetadataLoadedMsg
+  msg.RowIndex = 2
+  msg.Metadata.Author = "cid"
+  msg.Metadata.Date = 2026-12-18T11:00:00Z
+  msg.Metadata.Message = "third change"
+  msg.AppName = "web"
+  msg.Revision = "ccc333"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### loaded, another app: dropped
+== msg model.RollbackMetadataLoadedMsg
+  msg.RowIndex = 2
+  msg.Metadata.Author = "cid"
+  msg.Metadata.Date = 2026-12-18T11:00:00Z
+  msg.Metadata.Message = "third change"
+  msg.AppName = "api"
+  msg.Revision = "ccc333"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### loaded, another revision at the index: dropped
+== msg model.RollbackMetadataLoadedMsg
+  msg.Metadata.Author = "cid"
+  msg.Metadata.Date = 2026-12-18T11:00:00Z
+  msg.Metadata.Message = "third change"
+  msg.AppName = "web"
+  msg.Revision = "ccc333"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### loaded, index out of range: dropped
+== msg model.RollbackMetadataLoadedMsg
+  msg.RowIndex = 3
+  msg.Metadata.Author = "cid"
+  msg.Metadata.Date = 2026-12-18T11:00:00Z
+  msg.Metadata.Message = "third change"
+  msg.AppName = "web"
+  msg.Revision = "ccc333"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### loaded: author, date and message set
+== msg model.RollbackMetadataLoadedMsg
+  msg.RowIndex = 2
+  msg.Metadata.Author = "cid"
+  msg.Metadata.Date = 2026-12-18T11:00:00Z
+  msg.Metadata.Message = "third change"
+  msg.AppName = "web"
+  msg.Revision = "ccc333"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Rows[2].Author: nil -> &"cid"
+  ~ state.Rollback.Rows[2].Date: nil -> &2026-12-18T11:00:00Z
+  ~ state.Rollback.Rows[2].Message: nil -> &"third change"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### error, stale epoch: dropped
+== msg model.RollbackMetadataErrorMsg
+  msg.RowIndex = 2
+  msg.Error = "git unavailable"
+  msg.AppName = "web"
+  msg.Revision = "ccc333"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### error, another revision at the index: dropped
+== msg model.RollbackMetadataErrorMsg
+  msg.RowIndex = 2
+  msg.Error = "git unavailable"
+  msg.AppName = "web"
+  msg.Revision = "bbb222"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### error: meta error set
+== msg model.RollbackMetadataErrorMsg
+  msg.RowIndex = 2
+  msg.Error = "git unavailable"
+  msg.AppName = "web"
+  msg.Revision = "ccc333"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Rows[2].MetaError: nil -> &"git unavailable"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

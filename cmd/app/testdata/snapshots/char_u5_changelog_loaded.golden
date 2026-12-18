@@ -1,0 +1,34 @@
+### error: loading off, the status message runs
+== msg model.ChangelogLoadedMsg
+  msg.Error = error(*errors.errorString) "rate limited"
+state:
+  ~ state.Modals.ChangelogLoading: true -> false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not fetch changelog: rate limited"
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### error, after a context switch: applied all the same
+== msg model.ChangelogLoadedMsg
+  msg.Error = error(*errors.errorString) "rate limited"
+state:
+  ~ state.Modals.ChangelogLoading: true -> false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not fetch changelog: rate limited"
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### loaded: loading off, the pager command (not run)
+== msg model.ChangelogLoadedMsg
+  msg.Content = "## v2.0.0\n\n- new things\n"
+state:
+  ~ state.Modals.ChangelogLoading: true -> false
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

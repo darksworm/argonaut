@@ -1,0 +1,21 @@
+### off from on
+== msg model.SetInitialLoadingMsg
+state:
+  ~ state.Modals.InitialLoading: true -> false
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO SetInitialLoadingMsg received component=model loading=false
+
+### on, after a context switch: applied all the same
+== msg model.SetInitialLoadingMsg
+  msg.Loading = true
+state:
+  ~ state.Modals.InitialLoading: false -> true
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO SetInitialLoadingMsg received component=model loading=true
+

@@ -1,0 +1,80 @@
+### stale epoch: dropped
+== msg model.SyncStatusErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "app forbidden"
+  msg.SwitchEpoch = 1
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another load: dropped
+== msg model.SyncStatusErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "app forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 6
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no pane: dropped
+== msg model.SyncStatusErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "app forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same app name in team-a: dropped
+== msg model.SyncStatusErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-a"
+  msg.Error = "app forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another app in team-b: dropped
+== msg model.SyncStatusErrorMsg
+  msg.Target.AppName = "api"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "app forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### pane on a resource of web: applied, refresh time kept
+== msg model.SyncStatusErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "app forbidden"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state:
+  ~ state.Events.DetailsLoading: true -> false
+  ~ state.Events.DetailsError: "old details error" -> "app forbidden"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
