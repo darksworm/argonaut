@@ -785,3 +785,14 @@ func p11LowestFreeFDs(t *testing.T, n int) []int {
 	}
 	return fds
 }
+
+func TestChar_P11_ReconnectWithoutCallback(t *testing.T) {
+	p11SetDelay(t, time.Millisecond)
+	fake := p11NewFake(t, []string{"ok pod-a"}, []string{"readyexit 31001", "ready 31002"})
+	m := p11Manager(t, Options{})
+	p11Check(t, p11Start(t, context.Background(), m), "31001 <nil>")
+	p11WaitFor(t, "reconnect", func() bool { return m.LocalPort() == 31002 })
+	time.Sleep(200 * time.Millisecond)
+	p11Check(t, p11State(m), "running=true port=31002 reconnects=0 addr=127.0.0.1:31002")
+	p11Check(t, fmt.Sprint(len(fake.calls(t)), p11Alive(fake.pid(t, 3))), "4 true")
+}
