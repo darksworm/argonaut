@@ -1,0 +1,14 @@
+rows=5 width=100
+|╭────────────────────────────────────────────────────────────────────────────────────────────────╮|
+|│ Application [web] (Healthy, Synced)                                                            │|
+|│ ├── ConfigMap [web-a/cfg-00] (Healthy)                                                         │|
+|│ ├── ConfigMap [web-a/cfg-01] (Healthy)                                                         │|
+|│ ├── ConfigMap [web-a/cfg-02] (Healthy)                                                         │|
+|│ ├── ConfigMap [web-a/cfg-03] (Healthy)                                                         │|
+|╰────────────────────────────────────────────────────────────────────────────────────────────────╯|
+raw: "\x1b[95m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m\n\x1b[95m│\x1b[m \x1b[97m\x1b[m\x1b[97mApplication\x1b[m \x1b[90m[web]\x1b[m (\x1b[92mHealthy\x1b[m, \x1b[92mSynced\x1b[m)                                                            \x1b[95m│\x1b[m\n\x1b[95m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-00]\x1b[m \x1b[92m(Healthy)\x1b[m                                                         \x1b[95m│\x1b[m\n\x1b[95m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-01]\x1b[m \x1b[92m(Healthy)\x1b[m                                                         \x1b[95m│\x1b[m\n\x1b[95m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-02]\x1b[m \x1b[92m(Healthy)\x1b[m                                                         \x1b[95m│\x1b[m\n\x1b[95m│\x1b[m \x1b[97;105m├── \x1b[m\x1b[97;105mConfigMap\x1b[m\x1b[105m \x1b[m\x1b[30;105m[web-a/cfg-03]\x1b[m\x1b[105m \x1b[m\x1b[30;105m(Healthy)\x1b[m\x1b[105m                                                        \x1b[m \x1b[95m│\x1b[m\n\x1b[95m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m"
+treeNav = &listnav.ListNavigator
+treeNav.cursor = 0
+treeNav.scrollOffset = 0
+treeNav.itemCount = 15
+treeNav.viewportHeight = 5

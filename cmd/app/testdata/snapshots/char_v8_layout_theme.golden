@@ -1,0 +1,57 @@
+100x30
+| Context: prod                                                                       Argonaut dev |
+| Namespace: web-a|
+| Project: alpha             ╭──────────────────────────────────────────╮|
+| ╭──────────────────────────│                                          │──────────────────────────╮|
+| │ Application [web] (Health│  Select Theme                            │                          │|
+| │ ├── ConfigMap [web-a/cfg-│                                          │                          │|
+| │ ├── ConfigMap [web-a/cfg-│   ► catppuccin-latte                     │                          │|
+| │ ├── ConfigMap [web-a/cfg-│    catppuccin-mocha                      │                          │|
+| │ ├── Deployment [web-a/web│    colorblind-safe                       │                          │|
+| │ └── Service [web-a/web] (│    dracula                               │                          │|
+| │                          │    grayscale-lowchroma                   │                          │|
+| │                          │    gruvbox                               │                          │|
+| │                          │    gruvbox-dark                          │                          │|
+| │                          │    gruvbox-light                         │                          │|
+| │                          │    high-contrast                         │                          │|
+| │                          │    inherit-terminal                      │                          │|
+| │                          │    monokai                               │                          │|
+| │                          │    nord                                  │                          │|
+| │                          │    one-dark                              │                          │|
+| │                          │    one-light                             │                          │|
+| │                          │    onehalf-light                         │                          │|
+| │                          │    oxocarbon                             │                          │|
+| │                          │    solarized-dark                        │                          │|
+| │                          │    solarized-light                       │                          │|
+| │                          │    tokyo-night                           │                          │|
+| │                          │    tokyo-storm                           │                          │|
+| │                          │                                          │                          │|
+| ╰──────────────────────────╰──────────────────────────────────────────╯──────────────────────────╯|
+| <tree>                                                                                 Ready • 3/6|
+||
+raw: " \x1b[97;1mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[38;2;0;0;0;1mArgonaut dev\x1b[39;22m \x1b[m\n \x1b[97;1mNamespace:\x1b[m web-a\n \x1b[97;1mProject:\x1b[m alpha             \x1b[92m╭──────────────────────────────────────────╮\x1b[m\n \x1b[95m╭──────────────────────────\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[95m──────────────────────────╮\x1b[m\n \x1b[95m│\x1b[m \x1b[97mApplication\x1b[m \x1b[90m[web]\x1b[m (\x1b[92mHealth│\x1b[m  \x1b[93;1mSelect Theme\x1b[m                            \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m \x1b[97m├── ConfigMap\x1b[m \x1b[90m[web-a/cfg-\x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m \x1b[97;105m├── ConfigMap\x1b[39m \x1b[30m[web-a/cfg-\x1b[92;49m│\x1b[m  \x1b[105m \x1b[38;2;0;0;0m► catppuccin-latte\x1b[39m \x1b[m                    \x1b[92m│\x1b[39;105m                         \x1b[m \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m \x1b[97m├── ConfigMap\x1b[m \x1b[90m[web-a/cfg-\x1b[92m│\x1b[m    catppuccin-mocha                      \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m \x1b[97m├── Deployment\x1b[m \x1b[90m[web-a/web\x1b[92m│\x1b[m    colorblind-safe                       \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m \x1b[97m└── Service\x1b[m \x1b[90m[web-a/web]\x1b[m \x1b[93m(\x1b[92m│\x1b[m    dracula                               \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    grayscale-lowchroma                   \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    gruvbox                               \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    gruvbox-dark                          \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    gruvbox-light                         \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    high-contrast                         \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    inherit-terminal                      \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    monokai                               \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    nord                                  \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    one-dark                              \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    one-light                             \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    onehalf-light                         \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    oxocarbon                             \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    solarized-dark                        \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    solarized-light                       \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    tokyo-night                           \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m    tokyo-storm                           \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m│\x1b[m                          \x1b[92m│\x1b[m                                          \x1b[92m│\x1b[m                          \x1b[95m│\x1b[m\n \x1b[95m╰──────────────────────────\x1b[92m╰──────────────────────────────────────────╯\x1b[95m──────────────────────────╯\x1b[m\n \x1b[90m<tree>\x1b[m                                                                                 \x1b[90mReady • 3/6\x1b[m\n"
+40x24
+| Context: prod               Argonaut |
+|────────────────────────────────────────|
+||
+| Select Theme|
+||
+||
+|  ► catppuccin-latte |
+|   catppuccin-mocha|
+|   colorblind-safe|
+|   dracula|
+|   grayscale-lowchroma|
+|   gruvbox|
+|   gruvbox-dark|
+|   gruvbox-light|
+|   high-contrast|
+|   inherit-terminal|
+|   monokai|
+|   nord|
+|   one-dark|
+|   ▼ more themes below|
+||
+|────────────────────────────────────────|
+| <tree>                     Ready • 3/6|
+||

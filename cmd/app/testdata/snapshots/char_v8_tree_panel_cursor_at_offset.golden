@@ -1,0 +1,14 @@
+rows=5 width=100
+|╭────────────────────────────────────────────────────────────────────────────────────────────────╮|
+|│ ├── ConfigMap [web-a/cfg-07] (Healthy)                                                         │|
+|│ ├── ConfigMap [web-a/cfg-08] (Healthy)                                                         │|
+|│ ├── ConfigMap [web-a/cfg-09] (Healthy)                                                         │|
+|│ ├── ConfigMap [web-a/cfg-10] (Healthy)                                                         │|
+|│ ├── ConfigMap [web-a/cfg-11] (Healthy)                                                         │|
+|╰────────────────────────────────────────────────────────────────────────────────────────────────╯|
+raw: "\x1b[95m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m\n\x1b[95m│\x1b[m \x1b[97;105m├── \x1b[m\x1b[97;105mConfigMap\x1b[m\x1b[105m \x1b[m\x1b[30;105m[web-a/cfg-07]\x1b[m\x1b[105m \x1b[m\x1b[30;105m(Healthy)\x1b[m\x1b[105m                                                        \x1b[m \x1b[95m│\x1b[m\n\x1b[95m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-08]\x1b[m \x1b[92m(Healthy)\x1b[m                                                         \x1b[95m│\x1b[m\n\x1b[95m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-09]\x1b[m \x1b[92m(Healthy)\x1b[m                                                         \x1b[95m│\x1b[m\n\x1b[95m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-10]\x1b[m \x1b[92m(Healthy)\x1b[m                                                         \x1b[95m│\x1b[m\n\x1b[95m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-11]\x1b[m \x1b[92m(Healthy)\x1b[m                                                         \x1b[95m│\x1b[m\n\x1b[95m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m"
+treeNav = &listnav.ListNavigator
+treeNav.cursor = 12
+treeNav.scrollOffset = 8
+treeNav.itemCount = 15
+treeNav.viewportHeight = 5
