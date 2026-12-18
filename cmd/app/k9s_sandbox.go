@@ -25,185 +25,249 @@ import (
 // openK9s runs k9s in a PTY with a status bar at the bottom showing Argonaut context
 func (m *Model) openK9s(params K9sResourceParams) tea.Cmd {
 	return func() tea.Msg {
-		if m.program != nil {
-			m.program.Send(pauseRenderingMsg{})
-			_ = m.program.ReleaseTerminal()
-		}
-		defer func() {
-			// Clear screen and restore terminal to Bubble Tea
-			fmt.Print("\x1b[2J\x1b[H")
-			time.Sleep(150 * time.Millisecond)
-			if m.program != nil {
-				_ = m.program.RestoreTerminal()
-				m.program.Send(resumeRenderingMsg{})
-			}
-		}()
+		m.releaseTerminalForK9s()
+		defer m.restoreTerminalAfterK9s()
 
-		// Check if k9s is available
 		k9sCmd := m.config.GetK9sCommand()
 		if !inPath(k9sCmd) {
 			cblog.With("component", "k9s").Error("k9s not found in PATH")
 			return k9sDoneMsg{Err: fmt.Errorf("k9s not found in PATH")}
 		}
 
-		// Map the kind to k9s resource alias
-		resourceAlias := strings.ToLower(params.Kind)
-		if alias, ok := k9sResourceMap[params.Kind]; ok {
-			resourceAlias = alias
-		}
-
-		// Build args - include filter if name is provided
-		var args []string
-		if params.Name != "" {
-			args = []string{"-c", fmt.Sprintf("%s /%s", resourceAlias, params.Name)}
-		} else {
-			args = []string{"-c", resourceAlias}
-		}
-		if params.Namespace != "" {
-			args = append(args, "-n", params.Namespace)
-		}
-
-		// Allow context override via config
-		context := params.Context
-		if cfgCtx := m.config.GetK9sContext(); cfgCtx != "" {
-			context = cfgCtx
-		}
-		if context != "" {
-			args = append(args, "--context", context)
-		}
-
+		args := m.k9sLaunchArgs(params)
 		cblog.With("component", "k9s").Info("Launching k9s sandboxed", "args", args)
 
-		// Get terminal size
-		rows, cols := getTerminalSize()
-		if rows < 3 {
-			rows = 24
+		return runK9sInPTY(k9sCmd, args, params)
+	}
+}
+
+func (m *Model) releaseTerminalForK9s() {
+	if m.program != nil {
+		m.program.Send(pauseRenderingMsg{})
+		_ = m.program.ReleaseTerminal()
+	}
+}
+
+func (m *Model) restoreTerminalAfterK9s() {
+	fmt.Print("\x1b[2J\x1b[H")
+	time.Sleep(150 * time.Millisecond)
+	if m.program != nil {
+		_ = m.program.RestoreTerminal()
+		m.program.Send(resumeRenderingMsg{})
+	}
+}
+
+func (m *Model) k9sLaunchArgs(params K9sResourceParams) []string {
+	args := k9sResourceFilterArgs(params)
+	if params.Namespace != "" {
+		args = append(args, "-n", params.Namespace)
+	}
+
+	context := m.k9sContextWithConfigOverride(params)
+	if context != "" {
+		args = append(args, "--context", context)
+	}
+	return args
+}
+
+func k9sResourceFilterArgs(params K9sResourceParams) []string {
+	resourceAlias := k9sResourceAlias(params.Kind)
+	if params.Name != "" {
+		return []string{"-c", fmt.Sprintf("%s /%s", resourceAlias, params.Name)}
+	}
+	return []string{"-c", resourceAlias}
+}
+
+func k9sResourceAlias(kind string) string {
+	if alias, ok := k9sResourceMap[kind]; ok {
+		return alias
+	}
+	return strings.ToLower(kind)
+}
+
+func (m *Model) k9sContextWithConfigOverride(params K9sResourceParams) string {
+	if cfgCtx := m.config.GetK9sContext(); cfgCtx != "" {
+		return cfgCtx
+	}
+	return params.Context
+}
+
+type k9sScreenSize struct {
+	mu   sync.Mutex
+	rows int
+	cols int
+}
+
+type k9sSession struct {
+	cmd       *exec.Cmd
+	ptmx      *os.File
+	size      *k9sScreenSize
+	params    K9sResourceParams
+	startRows int
+	startCols int
+}
+
+func runK9sInPTY(k9sCmd string, args []string, params K9sResourceParams) tea.Msg {
+	rows, cols := k9sTerminalSize()
+	cmd := exec.Command(k9sCmd, args...)
+	ptmx, err := startK9sPTY(cmd, rows, cols)
+	if err != nil {
+		cblog.With("component", "k9s").Error("Failed to start k9s PTY", "err", err)
+		return k9sDoneMsg{Err: err}
+	}
+	size := &k9sScreenSize{rows: rows, cols: cols}
+
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGWINCH)
+	defer signal.Stop(sigCh)
+	defer close(sigCh) // Close channel to allow goroutine to exit
+
+	go watchK9sResize(sigCh, ptmx, size)
+
+	return relayK9sSession(&k9sSession{cmd: cmd, ptmx: ptmx, size: size, params: params, startRows: rows, startCols: cols})
+}
+
+func k9sTerminalSize() (int, int) {
+	rows, cols := getTerminalSize()
+	if rows < 3 {
+		rows = 24
+	}
+	if cols < 10 {
+		cols = 80
+	}
+	return rows, cols
+}
+
+func startK9sPTY(cmd *exec.Cmd, rows, cols int) (*os.File, error) {
+	// Reserve 1 row for our status bar at the bottom
+	k9sRows := rows - 1
+
+	cmd.Env = os.Environ()
+	return pty.StartWithSize(cmd, &pty.Winsize{
+		Rows: uint16(k9sRows),
+		Cols: uint16(cols),
+	})
+}
+
+func watchK9sResize(sigCh chan os.Signal, ptmx *os.File, size *k9sScreenSize) {
+	for range sigCh {
+		newRows, newCols := getTerminalSize()
+		if newRows >= 3 && newCols >= 10 {
+			size.mu.Lock()
+			size.rows = newRows
+			size.cols = newCols
+			size.mu.Unlock()
+
+			k9sRows := newRows - 1
+			_ = pty.Setsize(ptmx, &pty.Winsize{
+				Rows: uint16(k9sRows),
+				Cols: uint16(newCols),
+			})
 		}
-		if cols < 10 {
-			cols = 80
+	}
+}
+
+func relayK9sSession(s *k9sSession) tea.Msg {
+	// Put stdin into raw mode so keystrokes are passed through immediately
+	oldState, err := makeRaw(int(os.Stdin.Fd()))
+	if err != nil {
+		cblog.With("component", "k9s").Error("Failed to set raw mode", "err", err)
+		return k9sDoneMsg{Err: err}
+	}
+	defer restoreTerminal(int(os.Stdin.Fd()), oldState)
+
+	drawK9sFirstFrame(s)
+
+	cancelW, stdinDone, err := startK9sStdinForwarder(s.ptmx)
+	if err != nil {
+		cblog.With("component", "k9s").Error("Failed to create cancel pipe", "err", err)
+		s.ptmx.Close()
+		return k9sDoneMsg{Err: fmt.Errorf("failed to create cancel pipe: %w", err)}
+	}
+
+	return finishK9sSession(s, cancelW, stdinDone)
+}
+
+func drawK9sFirstFrame(s *k9sSession) {
+	fmt.Print("\x1b[2J\x1b[H")
+	drawStatusBarBottom(s.startRows, s.startCols, s.params)
+}
+
+func startK9sStdinForwarder(ptmx *os.File) (*os.File, chan struct{}, error) {
+	// Set up input forwarding from stdin to the PTY using
+	// unix.Select with a cancellation pipe. This lets us unblock
+	// the goroutine deterministically after k9s exits without
+	// modifying fd flags (SetNonblock corrupts the shared file
+	// description) or relying on Go's poller (SetReadDeadline
+	// doesn't work on dup'd terminal fds on macOS).
+	cancelR, cancelW, err := os.Pipe()
+	if err != nil {
+		return nil, nil, err
+	}
+
+	stdinDone := make(chan struct{})
+	go forwardStdinToK9s(ptmx, cancelR, stdinDone)
+	return cancelW, stdinDone, nil
+}
+
+func forwardStdinToK9s(ptmx, cancelR *os.File, stdinDone chan struct{}) {
+	defer close(stdinDone)
+	defer cancelR.Close()
+	stdinFd := int(os.Stdin.Fd())
+	cancelFd := int(cancelR.Fd())
+	buf := make([]byte, 1024)
+	for {
+		rfds, err := selectK9sInput(stdinFd, cancelFd)
+		if err == syscall.EINTR {
+			continue
 		}
-
-		// Reserve 1 row for our status bar at the bottom
-		k9sRows := rows - 1
-
-		// Create PTY for k9s with reduced height
-		cmd := exec.Command(k9sCmd, args...)
-		cmd.Env = os.Environ()
-
-		ptmx, err := pty.StartWithSize(cmd, &pty.Winsize{
-			Rows: uint16(k9sRows),
-			Cols: uint16(cols),
-		})
-		if err != nil {
-			cblog.With("component", "k9s").Error("Failed to start k9s PTY", "err", err)
-			return k9sDoneMsg{Err: err}
+		if err != nil || rfds.IsSet(cancelFd) {
+			return
 		}
-		// Shared state for current terminal size
-		var sizeMu sync.Mutex
-		currentRows := rows
-		currentCols := cols
-
-		// Handle window resize
-		sigCh := make(chan os.Signal, 1)
-		signal.Notify(sigCh, syscall.SIGWINCH)
-		defer signal.Stop(sigCh)
-		defer close(sigCh) // Close channel to allow goroutine to exit
-
-		go func() {
-			for range sigCh {
-				newRows, newCols := getTerminalSize()
-				if newRows >= 3 && newCols >= 10 {
-					sizeMu.Lock()
-					currentRows = newRows
-					currentCols = newCols
-					sizeMu.Unlock()
-
-					k9sRows := newRows - 1
-					_ = pty.Setsize(ptmx, &pty.Winsize{
-						Rows: uint16(k9sRows),
-						Cols: uint16(newCols),
-					})
-				}
-			}
-		}()
-
-		// Put stdin into raw mode so keystrokes are passed through immediately
-		oldState, err := makeRaw(int(os.Stdin.Fd()))
-		if err != nil {
-			cblog.With("component", "k9s").Error("Failed to set raw mode", "err", err)
-			return k9sDoneMsg{Err: err}
+		if rfds.IsSet(stdinFd) && !copyK9sKeystrokes(stdinFd, ptmx, buf) {
+			return
 		}
-		defer restoreTerminal(int(os.Stdin.Fd()), oldState)
+	}
+}
 
-		// Clear screen and draw initial status bar
-		fmt.Print("\x1b[2J\x1b[H")
-		drawStatusBarBottom(rows, cols, params)
+func selectK9sInput(stdinFd, cancelFd int) (*unix.FdSet, error) {
+	rfds := &unix.FdSet{}
+	rfds.Set(stdinFd)
+	rfds.Set(cancelFd)
+	maxFd := stdinFd
+	if cancelFd > maxFd {
+		maxFd = cancelFd
+	}
+	_, err := unix.Select(maxFd+1, rfds, nil, nil, nil)
+	return rfds, err
+}
 
-		// Set up input forwarding from stdin to the PTY using
-		// unix.Select with a cancellation pipe. This lets us unblock
-		// the goroutine deterministically after k9s exits without
-		// modifying fd flags (SetNonblock corrupts the shared file
-		// description) or relying on Go's poller (SetReadDeadline
-		// doesn't work on dup'd terminal fds on macOS).
-		cancelR, cancelW, err := os.Pipe()
-		if err != nil {
-			cblog.With("component", "k9s").Error("Failed to create cancel pipe", "err", err)
-			ptmx.Close()
-			return k9sDoneMsg{Err: fmt.Errorf("failed to create cancel pipe: %w", err)}
-		}
+func copyK9sKeystrokes(stdinFd int, ptmx *os.File, buf []byte) bool {
+	n, err := syscall.Read(stdinFd, buf)
+	if err != nil || n <= 0 {
+		return false
+	}
+	_, err = ptmx.Write(buf[:n])
+	return err == nil
+}
 
-		stdinDone := make(chan struct{})
-		go func() {
-			defer close(stdinDone)
-			defer cancelR.Close()
-			stdinFd := int(os.Stdin.Fd())
-			cancelFd := int(cancelR.Fd())
-			buf := make([]byte, 1024)
-			for {
-				rfds := &unix.FdSet{}
-				rfds.Set(stdinFd)
-				rfds.Set(cancelFd)
-				maxFd := stdinFd
-				if cancelFd > maxFd {
-					maxFd = cancelFd
-				}
-				_, err := unix.Select(maxFd+1, rfds, nil, nil, nil)
-				if err != nil {
-					if err == syscall.EINTR {
-						continue
-					}
-					return
-				}
-				if rfds.IsSet(cancelFd) {
-					return
-				}
-				if rfds.IsSet(stdinFd) {
-					n, err := syscall.Read(stdinFd, buf)
-					if err != nil || n <= 0 {
-						return
-					}
-					if _, err := ptmx.Write(buf[:n]); err != nil {
-						return
-					}
-				}
-			}
-		}()
+func finishK9sSession(s *k9sSession, cancelW *os.File, stdinDone chan struct{}) tea.Msg {
+	processK9sOutputWithStatusBar(s.ptmx, &s.size.mu, &s.size.rows, &s.size.cols, s.params)
 
-		// Process k9s output and inject status bar at frame boundaries
-		processK9sOutputWithStatusBar(ptmx, &sizeMu, &currentRows, &currentCols, params)
+	waitK9sExit(s.cmd)
 
-		// Wait for k9s to exit
-		if err := cmd.Wait(); err != nil {
-			cblog.With("component", "k9s").Debug("k9s exited", "err", err)
-		}
+	// Close the cancel pipe to unblock the goroutine's select(),
+	// then wait for it to exit deterministically.
+	s.ptmx.Close()
+	cancelW.Close()
+	<-stdinDone
 
-		// Close the cancel pipe to unblock the goroutine's select(),
-		// then wait for it to exit deterministically.
-		ptmx.Close()
-		cancelW.Close()
-		<-stdinDone
+	return k9sDoneMsg{Err: nil}
+}
 
-		return k9sDoneMsg{Err: nil}
+func waitK9sExit(cmd *exec.Cmd) {
+	if err := cmd.Wait(); err != nil {
+		cblog.With("component", "k9s").Debug("k9s exited", "err", err)
 	}
 }
 
@@ -234,7 +298,6 @@ func processK9sOutputWithStatusBar(ptmx *os.File, sizeMu *sync.Mutex, rows, cols
 
 // injectStatusBarAtFrameBoundaries finds frame boundary sequences and injects status bar after them
 func injectStatusBarAtFrameBoundaries(data []byte, rows, cols int, params K9sResourceParams) []byte {
-	// Build the status bar injection sequence
 	statusBar := buildStatusBarSequence(rows, cols, params)
 
 	// Patterns that indicate frame boundaries:
@@ -247,40 +310,43 @@ func injectStatusBarAtFrameBoundaries(data []byte, rows, cols int, params K9sRes
 	cursorHomeExplicit := []byte("\x1b[;H")
 	cursorHome11 := []byte("\x1b[1;1H")
 
-	var result bytes.Buffer
-	i := 0
+	injector := &k9sFrameInjector{
+		statusBar:   statusBar,
+		clearScreen: clearScreen,
+		cursorHomes: [][]byte{cursorHome11, cursorHomeExplicit, cursorHome},
+	}
+	for i := 0; i < len(data); {
+		i += injector.injectAt(data[i:])
+	}
 
-	for i < len(data) {
-		matched := false
+	return injector.result.Bytes()
+}
 
-		// Check for clear screen - inject status bar AFTER it
-		if i+len(clearScreen) <= len(data) && bytes.Equal(data[i:i+len(clearScreen)], clearScreen) {
-			result.Write(clearScreen)
-			result.Write(statusBar)
-			i += len(clearScreen)
-			matched = true
-		}
+type k9sFrameInjector struct {
+	statusBar   []byte
+	clearScreen []byte
+	cursorHomes [][]byte
+	result      bytes.Buffer
+}
 
-		// Check for cursor home patterns - inject status bar BEFORE them (end of previous frame)
-		if !matched {
-			for _, pattern := range [][]byte{cursorHome11, cursorHomeExplicit, cursorHome} {
-				if i+len(pattern) <= len(data) && bytes.Equal(data[i:i+len(pattern)], pattern) {
-					result.Write(statusBar)
-					result.Write(pattern)
-					i += len(pattern)
-					matched = true
-					break
-				}
-			}
-		}
+func (f *k9sFrameInjector) injectAt(rest []byte) int {
+	if bytes.HasPrefix(rest, f.clearScreen) {
+		f.result.Write(f.clearScreen)
+		f.result.Write(f.statusBar)
+		return len(f.clearScreen)
+	}
 
-		if !matched {
-			result.WriteByte(data[i])
-			i++
+	// Check for cursor home patterns - inject status bar BEFORE them (end of previous frame)
+	for _, pattern := range f.cursorHomes {
+		if bytes.HasPrefix(rest, pattern) {
+			f.result.Write(f.statusBar)
+			f.result.Write(pattern)
+			return len(pattern)
 		}
 	}
 
-	return result.Bytes()
+	f.result.WriteByte(rest[0])
+	return 1
 }
 
 // buildStatusBarSequence creates the ANSI sequence to draw the status bar on the last row
