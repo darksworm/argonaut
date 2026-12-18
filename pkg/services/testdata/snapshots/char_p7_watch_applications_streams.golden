@@ -1,0 +1,105 @@
+== event sequence then clean end
+request: GET /api/v1/stream/applications?fields=result.type%2Cresult.application.metadata&projects=shop&projects=team+b&resourceVersion=4242 auth="Bearer p7-token" body=""
+event type=app-updated appName="" appNamespace=<nil> status="" apps=null app={"name":"payments","sync":"Synced","health":"Healthy","project":"shop","clusterId":"in-cluster","clusterLabel":"in-cluster","namespace":"pay","appNamespace":"argocd"} resources=[{"group":"","kind":"Deployment","name":"web","namespace":"pay","status":"Synced","version":""}]
+  error: <nil>
+event type=app-updated appName="" appNamespace=<nil> status="" apps=null app={"name":"payments","sync":"OutOfSync","health":"Healthy","project":"shop","clusterId":"in-cluster","clusterLabel":"in-cluster","namespace":"pay","appNamespace":"team-b"} resources=[{"group":"","kind":"Deployment","name":"web","namespace":"pay","status":"OutOfSync","version":""}]
+  error: <nil>
+event type=app-deleted appName="payments" appNamespace=team-b status="" apps=null app=null resources=null
+  error: <nil>
+event type=app-deleted appName="orphan" appNamespace=<nil> status="" apps=null app=null resources=null
+  error: <nil>
+channel closed
+logs:
+  debug startWatchStream: received event from watch app= type=MODIFIED
+  debug startWatchStream: received event from watch app=orphan type=DELETED
+  debug startWatchStream: received event from watch app=payments type=ADDED
+  debug startWatchStream: received event from watch app=payments type=DELETED
+  debug startWatchStream: received event from watch app=payments type=MODIFIED
+  debug startWatchStream: watch channel closed, exiting
+  info startWatchStream: calling WatchApplications
+  info startWatchStream: entering event loop
+  info startWatchStream: starting watch stream
+
+== unexpected EOF after one event
+request: GET /api/v1/stream/applications auth="Bearer p7-token" body=""
+event type=app-updated appName="" appNamespace=<nil> status="" apps=null app={"name":"payments","sync":"Synced","health":"Healthy","project":"shop","clusterId":"in-cluster","clusterLabel":"in-cluster","namespace":"pay","appNamespace":"team-b"} resources=[{"group":"","kind":"Deployment","name":"web","namespace":"pay","status":"Synced","version":""}]
+  error: <nil>
+channel closed
+logs:
+  debug startWatchStream: received event from watch app=payments type=ADDED
+  debug startWatchStream: watch channel closed, exiting
+  info startWatchStream: calling WatchApplications
+  info startWatchStream: entering event loop
+  info startWatchStream: starting watch stream
+
+== 401 with argocd error body
+request: GET /api/v1/stream/applications auth="Bearer p7-token" body=""
+event type=auth-error appName="" appNamespace=<nil> status="" apps=null app=null resources=null
+  error: *fmt.wrapError "failed to start watch stream: [auth:UNAUTHORIZED] token is expired: {\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}"
+  caused by: argonaut cat=auth sev=medium code=UNAUTHORIZED msg="token is expired" details="{\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}" recoverable=false action="Please run 'argocd login' to authenticate" ctx=map[method:GET path:/api/v1/stream/applications statusCode:401 url:<srv>/api/v1/stream/applications] ts=true
+event type=status-change appName="" appNamespace=<nil> status="Auth required" apps=null app=null resources=null
+  error: <nil>
+channel closed
+logs:
+  debug startWatchStream: watch channel closed, exiting
+  error Watch stream error err=failed to start watch stream: [auth:UNAUTHORIZED] token is expired: {"error":"token is expired","code":16,"message":"token is expired"}
+  info startWatchStream: calling WatchApplications
+  info startWatchStream: entering event loop
+  info startWatchStream: starting watch stream
+
+== 403 plain body
+request: GET /api/v1/stream/applications auth="Bearer p7-token" body=""
+event type=auth-error appName="" appNamespace=<nil> status="" apps=null app=null resources=null
+  error: *fmt.wrapError "failed to start watch stream: [permission:FORBIDDEN] Insufficient permissions for this operation: permission denied"
+  caused by: argonaut cat=permission sev=medium code=FORBIDDEN msg="Insufficient permissions for this operation" details="permission denied" recoverable=false action="Check your ArgoCD user permissions" ctx=map[method:GET path:/api/v1/stream/applications statusCode:403 url:<srv>/api/v1/stream/applications] ts=true
+event type=status-change appName="" appNamespace=<nil> status="Auth required" apps=null app=null resources=null
+  error: <nil>
+channel closed
+logs:
+  debug startWatchStream: watch channel closed, exiting
+  error Watch stream error err=failed to start watch stream: [permission:FORBIDDEN] Insufficient permissions for this operation: permission denied
+  info startWatchStream: calling WatchApplications
+  info startWatchStream: entering event loop
+  info startWatchStream: starting watch stream
+
+== 404 empty body
+request: GET /api/v1/stream/applications auth="Bearer p7-token" body=""
+event type=api-error appName="" appNamespace=<nil> status="" apps=null app=null resources=null
+  error: *fmt.wrapError "failed to start watch stream: [api:NOT_FOUND] Requested resource not found"
+  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:GET path:/api/v1/stream/applications statusCode:404 url:<srv>/api/v1/stream/applications] ts=true
+channel closed
+logs:
+  debug startWatchStream: watch channel closed, exiting
+  error Watch stream error err=failed to start watch stream: [api:NOT_FOUND] Requested resource not found
+  info startWatchStream: calling WatchApplications
+  info startWatchStream: entering event loop
+  info startWatchStream: starting watch stream
+
+== 500 plain body
+request: GET /api/v1/stream/applications auth="Bearer p7-token" body=""
+event type=api-error appName="" appNamespace=<nil> status="" apps=null app=null resources=null
+  error: *fmt.wrapError "failed to start watch stream: [api:SERVER_ERROR] ArgoCD server error: boom"
+  caused by: argonaut cat=api sev=medium code=SERVER_ERROR msg="ArgoCD server error" details="boom" recoverable=true action="Check ArgoCD server status and try again" ctx=map[method:GET path:/api/v1/stream/applications statusCode:500 url:<srv>/api/v1/stream/applications] ts=true
+channel closed
+logs:
+  debug startWatchStream: watch channel closed, exiting
+  error Watch stream error err=failed to start watch stream: [api:SERVER_ERROR] ArgoCD server error: boom
+  info startWatchStream: calling WatchApplications
+  info startWatchStream: entering event loop
+  info startWatchStream: starting watch stream
+
+== 502 body that says login
+request: GET /api/v1/stream/applications auth="Bearer p7-token" body=""
+event type=auth-error appName="" appNamespace=<nil> status="" apps=null app=null resources=null
+  error: *fmt.wrapError "failed to start watch stream: [api:SERVER_ERROR] ArgoCD server error: redirecting to login page"
+  caused by: argonaut cat=api sev=medium code=SERVER_ERROR msg="ArgoCD server error" details="redirecting to login page" recoverable=true action="Check ArgoCD server status and try again" ctx=map[method:GET path:/api/v1/stream/applications statusCode:502 url:<srv>/api/v1/stream/applications] ts=true
+event type=status-change appName="" appNamespace=<nil> status="Auth required" apps=null app=null resources=null
+  error: <nil>
+channel closed
+logs:
+  debug startWatchStream: watch channel closed, exiting
+  error Watch stream error err=failed to start watch stream: [api:SERVER_ERROR] ArgoCD server error: redirecting to login page
+  info startWatchStream: calling WatchApplications
+  info startWatchStream: entering event loop
+  info startWatchStream: starting watch stream
+

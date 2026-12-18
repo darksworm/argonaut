@@ -1,0 +1,6 @@
+at least 32 trees: true
+log lines:
+  debug Forwarding tree event
+  debug Watch context done app=payments
+  error WatchResourceTree error app=payments err=context canceled
+  info Starting resource tree watch app=payments namespace=team-b

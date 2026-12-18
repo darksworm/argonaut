@@ -1,0 +1,69 @@
+== nil server
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: argonaut cat=config sev=high code=SERVER_MISSING msg="Server configuration is required" details="" recoverable=false action="Please run 'argocd login' to configure the server" ctx=map[] ts=true
+
+== empty app name
+call: name="" ns=null opts={Prune:false DryRun:false Force:false AppNamespace: Resources:[]}
+error: argonaut cat=validation sev=medium code=APP_NAME_MISSING msg="Application name is required" details="" recoverable=false action="Specify an application name for the sync operation" ctx=map[] ts=true
+
+== 401 with argocd error body
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: argonaut cat=api sev=medium code=SYNC_FAILED msg="Failed to sync application" details="" recoverable=true action="Check the application status and try syncing again" ctx=map[appName:payments force:true prune:true server:<srv>] ts=true
+  caused by: *fmt.wrapError "failed to sync application payments: [auth:UNAUTHORIZED] token is expired: {\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}"
+  caused by: argonaut cat=auth sev=medium code=UNAUTHORIZED msg="token is expired" details="{\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}" recoverable=false action="Please run 'argocd login' to authenticate" ctx=map[method:POST path:/api/v1/applications/payments/sync?appNamespace=team-b statusCode:401 url:<srv>/api/v1/applications/payments/sync?appNamespace=team-b] ts=true
+
+== 403 plain body
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: argonaut cat=api sev=medium code=SYNC_FAILED msg="Failed to sync application" details="" recoverable=true action="Check the application status and try syncing again" ctx=map[appName:payments force:true prune:true server:<srv>] ts=true
+  caused by: *fmt.wrapError "failed to sync application payments: [permission:FORBIDDEN] Insufficient permissions for this operation: permission denied"
+  caused by: argonaut cat=permission sev=medium code=FORBIDDEN msg="Insufficient permissions for this operation" details="permission denied" recoverable=false action="Check your ArgoCD user permissions" ctx=map[method:POST path:/api/v1/applications/payments/sync?appNamespace=team-b statusCode:403 url:<srv>/api/v1/applications/payments/sync?appNamespace=team-b] ts=true
+
+== 404 empty body
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: argonaut cat=api sev=medium code=SYNC_FAILED msg="Failed to sync application" details="" recoverable=true action="Check the application status and try syncing again" ctx=map[appName:payments force:true prune:true server:<srv>] ts=true
+  caused by: *fmt.wrapError "failed to sync application payments: [api:NOT_FOUND] Requested resource not found"
+  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:POST path:/api/v1/applications/payments/sync?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/sync?appNamespace=team-b] ts=true
+
+== 500 plain body
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: argonaut cat=api sev=medium code=SYNC_FAILED msg="Failed to sync application" details="" recoverable=true action="Check the application status and try syncing again" ctx=map[appName:payments force:true prune:true server:<srv>] ts=true
+  caused by: *fmt.wrapError "failed to sync application payments: [api:SERVER_ERROR] ArgoCD server error: boom"
+  caused by: argonaut cat=api sev=medium code=SERVER_ERROR msg="ArgoCD server error" details="boom" recoverable=true action="Check ArgoCD server status and try again" ctx=map[method:POST path:/api/v1/applications/payments/sync?appNamespace=team-b statusCode:500 url:<srv>/api/v1/applications/payments/sync?appNamespace=team-b] ts=true
+
+== own timeout
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: argonaut cat=api sev=medium code=SYNC_FAILED msg="Failed to sync application" details="" recoverable=true action="Check the application status and try syncing again" ctx=map[appName:payments force:true prune:true server:<srv>] ts=true
+  caused by: *fmt.wrapError "failed to sync application payments: [timeout:REQUEST_TIMEOUT] Request timed out after 0s - server did not respond in time"
+  caused by: argonaut cat=timeout sev=medium code=REQUEST_TIMEOUT msg="Request timed out after 0s - server did not respond in time" details="" recoverable=true action="Check network connection and server status. For slow servers, increase request_timeout in config" ctx=map[method:POST timeout:0s url:<srv>/api/v1/applications/payments/sync?appNamespace=team-b] ts=true
+
+== broken json
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: <nil>
+
+== retry policy that retries every error
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: argonaut cat=api sev=medium code=SYNC_FAILED msg="Failed to sync application" details="" recoverable=true action="Check the application status and try syncing again" ctx=map[appName:payments force:true prune:true server:<srv>] ts=true
+  caused by: *fmt.wrapError "failed to sync application payments: [api:NOT_FOUND] Requested resource not found"
+  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:POST path:/api/v1/applications/payments/sync?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/sync?appNamespace=team-b] ts=true
+
+== service built for another server
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: argonaut cat=api sev=medium code=SYNC_FAILED msg="Failed to sync application" details="" recoverable=true action="Check the application status and try syncing again" ctx=map[appName:payments force:true prune:true server:http://p7-other.invalid] ts=true
+  caused by: *fmt.wrapError "failed to sync application payments: [api:NOT_FOUND] Requested resource not found"
+  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:POST path:/api/v1/applications/payments/sync?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/sync?appNamespace=team-b] ts=true
+
+== no flags in error context
+request: POST /api/v1/applications/payments/sync auth="Bearer p7-token" body="{\"appNamespace\":\"\",\"dryRun\":false,\"prune\":false}"
+call: name="payments" ns=null opts={Prune:false DryRun:false Force:false AppNamespace: Resources:[]}
+error: argonaut cat=api sev=medium code=SYNC_FAILED msg="Failed to sync application" details="" recoverable=true action="Check the application status and try syncing again" ctx=map[appName:payments force:false prune:false server:<srv>] ts=true
+  caused by: *fmt.wrapError "failed to sync application payments: [api:SERVER_ERROR] ArgoCD server error: boom"
+  caused by: argonaut cat=api sev=medium code=SERVER_ERROR msg="ArgoCD server error" details="boom" recoverable=true action="Check ArgoCD server status and try again" ctx=map[method:POST path:/api/v1/applications/payments/sync statusCode:500 url:<srv>/api/v1/applications/payments/sync] ts=true
+
