@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -78,7 +79,8 @@ func scanTree(root string) report {
 	rep := report{unmarked: map[string][]finding{}}
 	filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
-			return err
+			rep.invalid = append(rep.invalid, finding{filepath.ToSlash(path), 0, "cannot read: " + err.Error()})
+			return nil
 		}
 		if d.IsDir() && (d.Name() == ".git" || d.Name() == "vendor") {
 			return filepath.SkipDir
@@ -263,9 +265,21 @@ func raised(now, before baseline) int {
 			failed++
 		}
 	}
+	for _, file := range sortedNames(numbered(before)) {
+		if now.allowed(file) == unguarded {
+			fmt.Printf("%s: the base branch allowed %d, and now the file is on the not-guarded list. A numbered file never moves there.\n", file, before.exact[file])
+			failed++
+		}
+	}
+	for _, glob := range now.globs {
+		if !slices.Contains(before.globs, glob) {
+			fmt.Printf("%s: a new pattern on the not-guarded list. Only a new file of a refactor slice may be added, by its full name.\n", glob)
+			failed++
+		}
+	}
 	for _, file := range sortedNames(unguardedFiles(now)) {
-		if before.allowed(file) != unguarded {
-			fmt.Printf("notice: %s is new on the not-guarded list; only a file that a refactor slice owns or creates belongs there\n", file)
+		if _, hadEntry := before.exact[file]; !hadEntry && before.allowed(file) != unguarded {
+			fmt.Printf("notice: %s is new on the not-guarded list; only a file that a refactor slice creates belongs there\n", file)
 		}
 	}
 	if now.whyBudget > before.whyBudget && before.whyBudget != unguarded {
@@ -291,9 +305,6 @@ func unguardedFiles(b baseline) map[string]bool {
 			files[file] = true
 		}
 	}
-	for _, glob := range b.globs {
-		files[glob] = true
-	}
 	return files
 }
 
@@ -309,7 +320,11 @@ func writeBaseline(path string, base baseline, rep report, seed bool) {
 	var out strings.Builder
 	out.WriteString(baselineHeader)
 	if base.whyBudget != unguarded {
-		fmt.Fprintf(&out, "why-budget\t%d\n", rep.whys)
+		budget := rep.whys
+		if !seed {
+			budget = min(base.whyBudget, rep.whys)
+		}
+		fmt.Fprintf(&out, "why-budget\t%d\n", budget)
 	}
 	for _, glob := range base.globs {
 		fmt.Fprintf(&out, "%s\t*\n", glob)

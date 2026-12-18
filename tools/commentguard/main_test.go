@@ -239,7 +239,12 @@ var againstCases = []againstCase{
 	{name: "a new numbered file fails", now: "pkg/a.go\t5\npkg/new.go\t2\n", before: "pkg/a.go\t5\n", wantFailed: 1},
 	{name: "a starred file turned into a number passes", now: "pkg/a.go\t5\n", before: "pkg/a.go\t*\n"},
 	{name: "a file under a base pattern passes", now: "cmd/app/model_update_x.go\t3\n", before: "model_update_*.go\t*\n"},
-	{name: "a new star is only a notice", now: "pkg/a.go\t*\n", before: "pkg/a.go\t5\n"},
+	{name: "a new star is only a notice", now: "pkg/a.go\t5\npkg/new.go\t*\n", before: "pkg/a.go\t5\n"},
+	{name: "a numbered file moved to a star fails", now: "pkg/api/client.go\t*\n", before: "pkg/api/client.go\t3\n", wantFailed: 1},
+	{name: "a starred file that stays starred passes", now: "cmd/app/model.go\t*\n", before: "cmd/app/model.go\t*\n"},
+	{name: "a new pattern fails", now: "pkg/a.go\t5\n*.go\t*\n", before: "pkg/a.go\t5\n", wantFailed: 1},
+	{name: "a kept pattern passes", now: "char_*_test.go\t*\npkg/a.go\t5\n", before: "char_*_test.go\t*\npkg/a.go\t5\n"},
+	{name: "a numbered file moved to a star under a new pattern fails twice", now: "pkg/*.go\t*\n", before: "pkg/a.go\t5\n", wantFailed: 2},
 	{name: "a raised why budget is only a notice", now: "why-budget\t2\npkg/a.go\t5\n", before: "why-budget\t1\npkg/a.go\t5\n"},
 	{name: "no base baseline skips the comparison", now: "pkg/a.go\t99\n", before: ""},
 }
@@ -272,7 +277,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-func runGuard(t *testing.T, root string, args ...string) int {
+func runGuard(t *testing.T, root string, args ...string) (int, string) {
 	t.Helper()
 	cmd := exec.Command(os.Args[0], append(args, root)...)
 	cmd.Env = append(os.Environ(), runMainEnv+"=1")
@@ -280,23 +285,29 @@ func runGuard(t *testing.T, root string, args ...string) int {
 	var exit *exec.ExitError
 	switch {
 	case err == nil:
-		return 0
+		return 0, string(out)
 	case errors.As(err, &exit):
-		return exit.ExitCode()
+		return exit.ExitCode(), string(out)
 	}
 	t.Fatalf("run guard: %v\n%s", err, out)
-	return -1
+	return -1, ""
 }
 
 type exitCase struct {
-	name     string
-	comments int
-	baseline string
-	before   string
-	args     []string
-	tighten  bool
-	wantExit int
+	name         string
+	comments     int
+	extra        map[string]string
+	baseline     string
+	before       string
+	args         []string
+	tighten      bool
+	wantExit     int
+	wantOutput   string
+	notOutput    string
+	wantBaseline string
 }
+
+const whyFile = "package a\n\n// why: zero means unset in the Argo CD API\nvar w = 0\n"
 
 var exitCases = []exitCase{
 	{name: "clean tree exits 0", comments: 0, baseline: "pkg/a.go\t1\n", wantExit: 0},
@@ -307,6 +318,11 @@ var exitCases = []exitCase{
 	{name: "number raised by hand exits 1 with against", comments: 2, baseline: "pkg/a.go\t2\n", before: "pkg/a.go\t1\n", args: []string{"-against"}, wantExit: 1},
 	{name: "same number exits 0 with against", comments: 1, baseline: "pkg/a.go\t1\n", before: "pkg/a.go\t1\n", args: []string{"-against"}, wantExit: 0},
 	{name: "missing base baseline exits 0 with against", comments: 1, baseline: "pkg/a.go\t1\n", args: []string{"-against"}, wantExit: 0},
+	{name: "a new why still exits 1 after tighten, which keeps the budget", extra: map[string]string{"pkg/w.go": whyFile}, baseline: "why-budget\t0\n", tighten: true, wantExit: 1, wantOutput: "1 why-comments, the budget is 0", wantBaseline: baselineHeader + "why-budget\t0\n"},
+	{name: "a why budget raised by hand exits 0 with the notice", comments: 1, extra: map[string]string{"pkg/w.go": whyFile}, baseline: "why-budget\t1\npkg/a.go\t1\n", before: "why-budget\t0\npkg/a.go\t1\n", args: []string{"-against"}, wantExit: 0, wantOutput: "notice: why-budget rose from 0 to 1"},
+	{name: "a numbered file moved to a star exits 1 with against", extra: map[string]string{"pkg/api/client.go": src("// note\nvar c = 1\n\n// more\nvar d = 2\n")}, baseline: "pkg/api/client.go\t*\n", before: "pkg/api/client.go\t1\n", args: []string{"-against"}, wantExit: 1, wantOutput: "pkg/api/client.go: the base branch allowed 1, and now the file is on the not-guarded list", notOutput: "notice:"},
+	{name: "an added pattern exits 1 with against", comments: 2, baseline: "*.go\t*\n", before: "pkg/a.go\t1\n", args: []string{"-against"}, wantExit: 1, wantOutput: "*.go: a new pattern on the not-guarded list", notOutput: "notice:"},
+	{name: "a new file named with a star exits 0 with the notice", comments: 1, extra: map[string]string{"cmd/app/x.go": src("// note\nvar x = 1\n")}, baseline: "cmd/app/x.go\t*\npkg/a.go\t1\n", before: "pkg/a.go\t1\n", args: []string{"-against"}, wantExit: 0, wantOutput: "notice: cmd/app/x.go is new on the not-guarded list"},
 }
 
 func TestExitCode(t *testing.T) {
@@ -329,22 +345,104 @@ func writeBefore(t *testing.T, before string) string {
 	return path
 }
 
-func checkExit(t *testing.T, tc exitCase) {
+func exitTree(t *testing.T, tc exitCase) string {
+	t.Helper()
 	body := "var x = 0\n"
 	for i := 0; i < tc.comments; i++ {
 		body += "\n// note\nvar _ = 0\n"
 	}
-	root := writeTree(t, map[string]string{"pkg/a.go": src(body)}, tc.baseline)
+	files := map[string]string{"pkg/a.go": src(body)}
+	for name, text := range tc.extra {
+		files[name] = text
+	}
+	return writeTree(t, files, tc.baseline)
+}
+
+func checkExit(t *testing.T, tc exitCase) {
+	root := exitTree(t, tc)
 	args := tc.args
 	if len(args) > 0 {
 		args = append(args, writeBefore(t, tc.before))
 	}
 	if tc.tighten {
-		if got := runGuard(t, root, "-tighten"); got != 0 {
-			t.Fatalf("-tighten exit = %d, want 0", got)
+		if got, out := runGuard(t, root, "-tighten"); got != 0 {
+			t.Fatalf("-tighten exit = %d, want 0\n%s", got, out)
 		}
 	}
-	if got := runGuard(t, root, args...); got != tc.wantExit {
-		t.Errorf("exit = %d, want %d", got, tc.wantExit)
+	got, out := runGuard(t, root, args...)
+	if got != tc.wantExit {
+		t.Errorf("exit = %d, want %d\n%s", got, tc.wantExit, out)
+	}
+	checkOutput(t, tc, out)
+	if tc.wantBaseline != "" {
+		if baseline := readFile(t, filepath.Join(root, ".comment-baseline.tsv")); baseline != tc.wantBaseline {
+			t.Errorf("baseline:\n%s\nwant:\n%s", baseline, tc.wantBaseline)
+		}
+	}
+}
+
+func checkOutput(t *testing.T, tc exitCase, out string) {
+	t.Helper()
+	if !strings.Contains(out, tc.wantOutput) {
+		t.Errorf("output does not hold %q:\n%s", tc.wantOutput, out)
+	}
+	if tc.notOutput != "" && strings.Contains(out, tc.notOutput) {
+		t.Errorf("output holds %q:\n%s", tc.notOutput, out)
+	}
+}
+
+type whyBudgetCase struct {
+	name   string
+	whys   int
+	budget string
+	seed   bool
+	want   string
+}
+
+var whyBudgetCases = []whyBudgetCase{
+	{name: "tighten keeps the budget when a why was added", whys: 1, budget: "0", want: "why-budget\t0\n"},
+	{name: "tighten lowers the budget when a why was removed", whys: 1, budget: "3", want: "why-budget\t1\n"},
+	{name: "seed writes today's count", whys: 2, budget: "0", seed: true, want: "why-budget\t2\n"},
+}
+
+func TestWhyBudgetOnlyGoesDownWithTighten(t *testing.T) {
+	for _, tc := range whyBudgetCases {
+		t.Run(tc.name, func(t *testing.T) {
+			body := "var x = 0\n"
+			for i := 0; i < tc.whys; i++ {
+				body += "\n// why: zero means unset in the Argo CD API\nvar _ = 0\n"
+			}
+			root := writeTree(t, map[string]string{"pkg/a.go": src(body)}, "why-budget\t"+tc.budget+"\n")
+			path := filepath.Join(root, ".comment-baseline.tsv")
+			writeBaseline(path, readBaseline(path), scanTree(root), tc.seed)
+			if got := readFile(t, path); got != baselineHeader+tc.want {
+				t.Errorf("baseline:\n%s\nwant:\n%s", got, baselineHeader+tc.want)
+			}
+		})
+	}
+}
+
+func TestUnreadableDirectoryFails(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root reads every directory")
+	}
+	root := writeTree(t, map[string]string{"pkg/a.go": src("// note\nvar x = 0\n")}, "pkg/a.go\t1\n")
+	locked := filepath.Join(root, "cmd", "locked")
+	if err := os.MkdirAll(locked, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(locked, 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Chmod(locked, 0o755) })
+	rep := scanTree(root)
+	if !strings.Contains(invalidTexts(rep), "cannot read") {
+		t.Errorf("invalid findings %q do not hold %q", invalidTexts(rep), "cannot read")
+	}
+	if len(rep.unmarked["pkg/a.go"]) != 1 {
+		t.Errorf("the scan stopped at the locked directory: unmarked = %v", rep.unmarked)
+	}
+	if got, out := runGuard(t, root); got != 1 || !strings.Contains(out, "cmd/locked:0: cannot read") {
+		t.Errorf("exit = %d, want 1 with a cannot-read finding\n%s", got, out)
 	}
 }
