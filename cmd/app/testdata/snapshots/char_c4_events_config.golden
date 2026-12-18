@@ -1,0 +1,87 @@
+### apps, broken file
+== direct handleEventsCommand("on always")
+state:
+  ~ state.UI.FooterNotice: "" -> "Could not read config; events pane on for this session only"
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: set
+config after:
+  # mine
+  [sort
+  field = "sync"
+logs:
+  WARN Could not read config, not saving err="could not read config: failed to parse config: toml: expected ']' to close table name"
+
+### apps-pane-open, broken file
+== direct handleEventsCommand("off always")
+state:
+  ~ state.UI.FooterNotice: "" -> "Could not read config; events pane off for this session only"
+  ~ state.Events: &model.EventsState -> nil
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: set
+config after:
+  # mine
+  [sort
+  field = "sync"
+logs:
+  WARN Could not read config, not saving err="could not read config: failed to parse config: toml: expected ']' to close table name"
+
+### tree, broken file
+== direct handleEventsCommand("on always")
+state:
+  ~ state.UI.FooterNotice: "" -> "Could not read config; events pane on for this session only"
+  ~ state.Events: nil -> &model.EventsState
+  ~ eventsAutoOpenOverride: nil -> &true
+  ~ paneLoadSeq: 0 -> 1
+  + state.Events.Target.AppName = "web"
+  + state.Events.Target.AppNamespace = "team-b"
+  + state.Events.Loading = true
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+cmd: set
+config after:
+  # mine
+  [sort
+  field = "sync"
+logs:
+  WARN Could not read config, not saving err="could not read config: failed to parse config: toml: expected ']' to close table name"
+
+### apps, directory is a regular file
+== direct handleEventsCommand("off always")
+state:
+  ~ state.UI.FooterNotice: "" -> "Could not read config; events pane off for this session only"
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: set
+config after: open $DIR/plain/config.toml: not a directory
+logs:
+  WARN Could not read config, not saving err="could not read config: failed to read config from $DIR/plain/config.toml: open $DIR/plain/config.toml: not a directory"
+
+### apps, symlink into a missing directory
+== direct handleEventsCommand("on always")
+state:
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not save config: failed to write config to $DIR/config.toml: open $DIR/config.toml: no such file or directory"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### tree-pane-open, symlink into a missing directory
+== direct handleEventsCommand("off always")
+state:
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not save config: failed to write config to $DIR/config.toml: open $DIR/config.toml: no such file or directory"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### tree, symlink into a missing directory
+== direct handleEventsCommand("on always")
+state:
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not save config: failed to write config to $DIR/config.toml: open $DIR/config.toml: no such file or directory"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+

@@ -1,0 +1,137 @@
+### diff-mode /needle
+== direct "enter"
+state:
+  ~ state.Diff.Offset: 7 -> 0
+  ~ state.Diff.SearchQuery: "old" -> "needle"
+  ~ inputComponents.searchInput: textinput.Model value="needle" focused=true pos=6 -> textinput.Model value="needle" focused=false pos=6
+cmd: nil
+search input: "needle" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### diff-mode-nil /needle
+== direct "enter"
+state:
+  ~ inputComponents.searchInput: textinput.Model value="needle" focused=true pos=6 -> textinput.Model value="needle" focused=false pos=6
+cmd: nil
+search input: "needle" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree /zzz
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ inputComponents.searchInput: textinput.Model value="zzz" focused=true pos=3 -> textinput.Model value="zzz" focused=false pos=3
+  ~ treeView.filterQuery: "" -> "zzz"
+cmd: nil
+search input: "zzz" focused=false
+tree: filter="zzz" matches=0 selected=0 nav=0
+
+### tree /svc
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ inputComponents.searchInput: textinput.Model value="svc" focused=true pos=3 -> textinput.Model value="svc" focused=false pos=3
+  ~ treeView.SelectedUID: "web::__app_root__" -> "web::svc-uid"
+  ~ treeView.selIdx: 0 -> 2
+  ~ treeView.filterQuery: "" -> "svc"
+  - treeView.matchIndices = nil
+  ~ treeNav.cursor: 0 -> 2
+  + treeView.matchIndices.len = 1
+  + treeView.matchIndices[0] = 2
+cmd: nil
+search input: "svc" focused=false
+tree: filter="svc" matches=1 selected=2 nav=2
+
+### tree /
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree-bare /svc
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ inputComponents.searchInput: textinput.Model value="svc" focused=true pos=3 -> textinput.Model value="svc" focused=false pos=3
+cmd: nil
+search input: "svc" focused=false
+
+### tree-filtered-diff /roll
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ inputComponents.searchInput: textinput.Model value="roll" focused=true pos=4 -> textinput.Model value="roll" focused=false pos=4
+  ~ treeView.SelectedUID: "web::__app_root__" -> "web::roll-uid"
+  ~ treeView.selIdx: 0 -> 1
+  ~ treeView.filterQuery: "svc" -> "roll"
+  ~ treeView.matchIndices[0]: 2 -> 1
+  ~ treeNav.cursor: 0 -> 1
+cmd: nil
+search input: "roll" focused=false
+tree: filter="roll" matches=1 selected=1 nav=1
+
+### apps-cursor /web
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.UI.SearchQuery: "stale" -> "web"
+  ~ state.UI.ActiveFilter: "" -> "web"
+  ~ inputComponents.searchInput: textinput.Model value="web" focused=true pos=3 -> textinput.Model value="web" focused=false pos=3
+cmd: nil
+search input: "web" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-diff /api
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.UI.SearchQuery: "stale" -> "api"
+  ~ state.UI.ActiveFilter: "" -> "api"
+  ~ inputComponents.searchInput: textinput.Model value="api" focused=true pos=3 -> textinput.Model value="api" focused=false pos=3
+cmd: nil
+search input: "api" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### projects /batch
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.SearchQuery: "stale" -> ""
+  ~ inputComponents.searchInput: textinput.Model value="batch" focused=true pos=5 -> textinput.Model value="batch" focused=false pos=5
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeProjects["batch"] = true
+cmd: set
+search input: "batch" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### projects-cursor /
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.SearchQuery: "stale" -> ""
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="" focused=false pos=0
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeProjects["shop"] = true
+cmd: set
+search input: "" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### projects /zzz
+== direct "enter"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.UI.SearchQuery: "stale" -> "zzz"
+  ~ inputComponents.searchInput: textinput.Model value="zzz" focused=true pos=3 -> textinput.Model value="zzz" focused=false pos=3
+cmd: nil
+search input: "zzz" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
