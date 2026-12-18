@@ -1,7 +1,9 @@
 package main
 
 import (
+	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -130,6 +132,13 @@ var verdictCases = []verdictCase{
 	{name: "why within budget passes", files: map[string]string{"a.go": src("// why: zero means unset in the Argo CD API\nvar x = 0\n")}, baseline: "why-budget\t1\n"},
 	{name: "why over budget fails", files: map[string]string{"a.go": src("// why: zero means unset in the Argo CD API\nvar x = 0\n")}, baseline: "why-budget\t0\n", wantFailed: 1},
 	{name: "vendor folder is skipped", files: map[string]string{"vendor/v/v.go": "// Package v is vendored.\npackage v\n"}},
+	{name: "four-line why passes", files: map[string]string{"a.go": src("// why: Argo CD before 3.1 ignores automated.enabled and treats any\n// automated object as on, so off must remove the object, and the\n// API returns no error for the ignored field, so the client sees\n// a success that changed nothing.\nfunc patch() {}\n")}},
+	{name: "why with exactly four words passes", files: map[string]string{"a.go": src("// why: Argo ignores empty fields\nfunc f() {}\n")}},
+	{name: "why with three words fails", files: map[string]string{"a.go": src("// why: Argo ignores fields\nfunc f() {}\n")}, wantFailed: 1, wantInvalid: "gives a reason, in a sentence"},
+	{name: "capitalised workaround without link fails", files: map[string]string{"a.go": src("// why: Works Around a lipgloss bug with odd widths\nfunc f() {}\n")}, wantFailed: 1, wantInvalid: "names its upstream issue"},
+	{name: "line directive passes", files: map[string]string{"a.go": src("//line a.go:1\nvar x = 1\n")}},
+	{name: "export directive passes", files: map[string]string{"a.go": src("//export F\nfunc F() {}\n")}},
+	{name: "git folder is skipped", files: map[string]string{".git/g.go": "// Package g sits in git data.\npackage g\n"}},
 }
 
 func TestVerdictOnComments(t *testing.T) {
@@ -250,5 +259,92 @@ func TestAgainstTheBaseBranch(t *testing.T) {
 				t.Errorf("failed = %d, want %d", failed, tc.wantFailed)
 			}
 		})
+	}
+}
+
+const runMainEnv = "COMMENTGUARD_RUN_MAIN"
+
+func TestMain(m *testing.M) {
+	if os.Getenv(runMainEnv) == "1" {
+		main()
+		os.Exit(0)
+	}
+	os.Exit(m.Run())
+}
+
+func runGuard(t *testing.T, root string, args ...string) int {
+	t.Helper()
+	cmd := exec.Command(os.Args[0], append(args, root)...)
+	cmd.Env = append(os.Environ(), runMainEnv+"=1")
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	switch {
+	case err == nil:
+		return 0
+	case errors.As(err, &exit):
+		return exit.ExitCode()
+	}
+	t.Fatalf("run guard: %v\n%s", err, out)
+	return -1
+}
+
+type exitCase struct {
+	name     string
+	comments int
+	baseline string
+	before   string
+	args     []string
+	tighten  bool
+	wantExit int
+}
+
+var exitCases = []exitCase{
+	{name: "clean tree exits 0", comments: 0, baseline: "pkg/a.go\t1\n", wantExit: 0},
+	{name: "file at its baseline exits 0", comments: 1, baseline: "pkg/a.go\t1\n", wantExit: 0},
+	{name: "one comment over the baseline exits 1", comments: 2, baseline: "pkg/a.go\t1\n", wantExit: 1},
+	{name: "one comment over the baseline still exits 1 after tighten", comments: 2, baseline: "pkg/a.go\t1\n", tighten: true, wantExit: 1},
+	{name: "number raised by hand exits 0 without against", comments: 2, baseline: "pkg/a.go\t2\n", wantExit: 0},
+	{name: "number raised by hand exits 1 with against", comments: 2, baseline: "pkg/a.go\t2\n", before: "pkg/a.go\t1\n", args: []string{"-against"}, wantExit: 1},
+	{name: "same number exits 0 with against", comments: 1, baseline: "pkg/a.go\t1\n", before: "pkg/a.go\t1\n", args: []string{"-against"}, wantExit: 0},
+	{name: "missing base baseline exits 0 with against", comments: 1, baseline: "pkg/a.go\t1\n", args: []string{"-against"}, wantExit: 0},
+}
+
+func TestExitCode(t *testing.T) {
+	for _, tc := range exitCases {
+		t.Run(tc.name, func(t *testing.T) {
+			checkExit(t, tc)
+		})
+	}
+}
+
+func writeBefore(t *testing.T, before string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "before.tsv")
+	if before == "" {
+		return path
+	}
+	if err := os.WriteFile(path, []byte(before), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func checkExit(t *testing.T, tc exitCase) {
+	body := "var x = 0\n"
+	for i := 0; i < tc.comments; i++ {
+		body += "\n// note\nvar _ = 0\n"
+	}
+	root := writeTree(t, map[string]string{"pkg/a.go": src(body)}, tc.baseline)
+	args := tc.args
+	if len(args) > 0 {
+		args = append(args, writeBefore(t, tc.before))
+	}
+	if tc.tighten {
+		if got := runGuard(t, root, "-tighten"); got != 0 {
+			t.Fatalf("-tighten exit = %d, want 0", got)
+		}
+	}
+	if got := runGuard(t, root, args...); got != tc.wantExit {
+		t.Errorf("exit = %d, want %d", got, tc.wantExit)
 	}
 }
