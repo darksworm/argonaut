@@ -1,4 +1,5 @@
 ## :delete vs ctrl+d, no selection
+returned commands: same function
 command: cmd nil
   ~ state.Mode: "normal" -> "confirm-app-delete"
   ~ state.Modals.DeleteAppName: nil -> &"api"
@@ -16,6 +17,7 @@ same
 ## :delete vs ctrl+d, 3 apps selected
 same
 ## :delete vs ctrl+d, tree view
+returned commands: different functions
 command: cmd set
   state unchanged
 key: cmd nil
@@ -46,6 +48,7 @@ same
 ## :resources vs r, 3 apps selected
 same
 ## :resources vs r, tree view
+returned commands: different functions
 command: cmd set
   state unchanged
 key: cmd nil

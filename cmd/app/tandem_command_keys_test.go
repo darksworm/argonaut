@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -104,14 +106,31 @@ func tandemCmdShape(cmd tea.Cmd) string {
 	return "set"
 }
 
+func tandemCmdFunc(cmd tea.Cmd) string {
+	if cmd == nil {
+		return "nil"
+	}
+	if fn := runtime.FuncForPC(reflect.ValueOf(cmd).Pointer()); fn != nil {
+		return fn.Name()
+	}
+	return "unknown"
+}
+
+func tandemSameFunc(a, b tea.Cmd) string {
+	if tandemCmdFunc(a) == tandemCmdFunc(b) {
+		return "same function"
+	}
+	return "different functions"
+}
+
 func tandemCompareCommandAndKey(command, key string, s tandemStart) string {
 	viaCommand, commandCmd := tandemRunKeys(s.build(), tandemCommandKeys(command))
 	viaKey, keyCmd := tandemRunKeys(s.build(), []tea.KeyPressMsg{charKey(key)})
 	head := fmt.Sprintf("## :%s vs %s, %s\n", command, key, s.name)
-	if viaCommand == viaKey && tandemCmdShape(commandCmd) == tandemCmdShape(keyCmd) {
+	if viaCommand == viaKey && tandemCmdFunc(commandCmd) == tandemCmdFunc(keyCmd) {
 		return head + "same\n"
 	}
-	return head + fmt.Sprintf("command: cmd %s\n%skey: cmd %s\n%s",
+	return head + fmt.Sprintf("returned commands: %s\ncommand: cmd %s\n%skey: cmd %s\n%s", tandemSameFunc(commandCmd, keyCmd),
 		tandemCmdShape(commandCmd), tandemDiffBlock(viaCommand), tandemCmdShape(keyCmd), tandemDiffBlock(viaKey))
 }
 

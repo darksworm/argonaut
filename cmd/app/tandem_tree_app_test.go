@@ -48,6 +48,33 @@ func tandemSortedKeys(set map[string]int) []string {
 type tandemTreeAppUse struct {
 	writers  map[string]int
 	builders map[string]int
+	aliases  map[string]bool
+}
+
+func tandemTreeAppAliases(body *ast.BlockStmt) map[string]bool {
+	aliases := map[string]bool{}
+	ast.Inspect(body, func(n ast.Node) bool {
+		if as, ok := n.(*ast.AssignStmt); ok && len(as.Lhs) == len(as.Rhs) {
+			for i, rhs := range as.Rhs {
+				tandemNoteAlias(aliases, as.Lhs[i], rhs)
+			}
+		}
+		return true
+	})
+	return aliases
+}
+
+func tandemNoteAlias(aliases map[string]bool, lhs, rhs ast.Expr) {
+	id, ok := lhs.(*ast.Ident)
+	if ok && strings.HasSuffix(tandemExprPath(rhs), ".UI.TreeApp") {
+		aliases[id.Name] = true
+	}
+}
+
+func tandemWritesTreeApp(target ast.Expr, aliases map[string]bool) bool {
+	path := tandemExprPath(target)
+	root, _, nested := strings.Cut(path, ".")
+	return tandemTreeAppTarget.MatchString(path) || nested && aliases[root]
 }
 
 func (u *tandemTreeAppUse) visit(fn string, n ast.Node) {
@@ -66,7 +93,7 @@ func (u *tandemTreeAppUse) visit(fn string, n ast.Node) {
 }
 
 func (u *tandemTreeAppUse) noteWrite(fn string, target ast.Expr) {
-	if tandemTreeAppTarget.MatchString(tandemExprPath(target)) {
+	if tandemWritesTreeApp(target, u.aliases) {
 		u.writers[fn]++
 	}
 }
@@ -76,6 +103,7 @@ func (u *tandemTreeAppUse) visitDecl(decl ast.Decl) {
 	if !ok || fn.Body == nil {
 		return
 	}
+	u.aliases = tandemTreeAppAliases(fn.Body)
 	ast.Inspect(fn.Body, func(n ast.Node) bool {
 		u.visit(fn.Name.Name, n)
 		return true
