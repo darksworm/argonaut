@@ -1,0 +1,394 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state: unchanged
+cmd: nil
+
+== build no server, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build web in team-b (last listed), all flags off
+state: unchanged
+cmd: set
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+logs:
+  INFO Starting sync component=api app=web
+  INFO Sync completed component=api app=web
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-b"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+cmd: set
+
+== build web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false}
+logs:
+  INFO Starting sync component=api app=web
+  INFO Sync completed component=api app=web
+
+== build api without an app namespace
+state: unchanged
+cmd: set
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs:
+  INFO Starting sync component=api app=api
+  INFO Sync completed component=api app=api
+
+== build prune
+state: unchanged
+cmd: set
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":true}
+logs:
+  INFO Starting sync component=api app=web
+  INFO Sync completed component=api app=web
+
+== build force
+state: unchanged
+cmd: set
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false,"strategy":{"hook":{"force":true}}}
+logs:
+  INFO Starting sync component=api app=web
+  INFO Sync completed component=api app=web
+
+== build dry run
+state: unchanged
+cmd: set
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":true,"prune":false}
+logs:
+  INFO Starting sync component=api app=web
+  INFO Sync completed component=api app=web
+
+== build prune, force and dry run
+state: unchanged
+cmd: set
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
+logs:
+  INFO Starting sync component=api app=web
+  INFO Sync completed component=api app=web
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "SYNC_FAILED"
+    msg.Error.Message = "Failed to sync application"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to sync application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check the application status and try syncing again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 4
+    msg.Error.Context["appName"] = (string) "web"
+    msg.Error.Context["force"] = (bool) false
+    msg.Error.Context["prune"] = (bool) false
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.Context.len = 2
+    msg.Context["appName"] = (string) "web"
+    msg.Context["operation"] = (string) "sync"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+logs:
+  INFO Starting sync component=api app=web
+  ERRO Sync failed component=api app=web err="[api:SYNC_FAILED] Failed to sync application"
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "api"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "SYNC_FAILED"
+  msg.Error.Message = "Failed to sync application"
+  msg.Error.Cause = error(*fmt.wrapError) "failed to sync application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  msg.Error.Recoverable = true
+  msg.Error.UserAction = "Check the application status and try syncing again"
+  msg.Error.Timestamp = <set>
+  msg.Error.Context.len = 4
+  msg.Error.Context["appName"] = (string) "web"
+  msg.Error.Context["force"] = (bool) false
+  msg.Error.Context["prune"] = (bool) false
+  msg.Error.Context["server"] = (string) "<srv>"
+  msg.Context.len = 2
+  msg.Context["appName"] = (string) "web"
+  msg.Context["operation"] = (string) "sync"
+  msg.Retry = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "api"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "SYNC_FAILED"
+  + state.ErrorState.Current.Message = "Failed to sync application"
+  + state.ErrorState.Current.Cause = error(*fmt.wrapError) "failed to sync application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  + state.ErrorState.Current.Recoverable = true
+  + state.ErrorState.Current.UserAction = "Check the application status and try syncing again"
+  + state.ErrorState.Current.Timestamp = <set>
+  + state.ErrorState.Current.Context.len = 4
+  + state.ErrorState.Current.Context["appName"] = (string) "web"
+  + state.ErrorState.Current.Context["force"] = (bool) false
+  + state.ErrorState.Current.Context["prune"] = (bool) false
+  + state.ErrorState.Current.Context["server"] = (string) "<srv>"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "api"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "SYNC_FAILED"
+  + state.ErrorState.History[0].Message = "Failed to sync application"
+  + state.ErrorState.History[0].Cause = error(*fmt.wrapError) "failed to sync application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  + state.ErrorState.History[0].Recoverable = true
+  + state.ErrorState.History[0].UserAction = "Check the application status and try syncing again"
+  + state.ErrorState.History[0].Timestamp = <set>
+  + state.ErrorState.History[0].Context.len = 4
+  + state.ErrorState.History[0].Context["appName"] = (string) "web"
+  + state.ErrorState.History[0].Context["force"] = (bool) false
+  + state.ErrorState.History[0].Context["prune"] = (bool) false
+  + state.ErrorState.History[0].Context["server"] = (string) "<srv>"
+cmd: nil
+
+== build empty app name: the service fails before a request
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "validation"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "APP_NAME_MISSING"
+    msg.Error.Message = "Application name is required"
+    msg.Error.UserAction = "Specify an application name for the sync operation"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 2
+    msg.Context["appName"] = (string) ""
+    msg.Context["operation"] = (string) "sync"
+    msg.SwitchEpoch = 2
+requests: none
+logs:
+  INFO Starting sync component=api app=""
+  ERRO Sync failed component=api app="" err="[validation:APP_NAME_MISSING] Application name is required"
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "validation"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "APP_NAME_MISSING"
+  msg.Error.Message = "Application name is required"
+  msg.Error.UserAction = "Specify an application name for the sync operation"
+  msg.Error.Timestamp = <set>
+  msg.Context.len = 2
+  msg.Context["appName"] = (string) ""
+  msg.Context["operation"] = (string) "sync"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "validation"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "APP_NAME_MISSING"
+  + state.ErrorState.Current.Message = "Application name is required"
+  + state.ErrorState.Current.UserAction = "Specify an application name for the sync operation"
+  + state.ErrorState.Current.Timestamp = <set>
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "validation"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "APP_NAME_MISSING"
+  + state.ErrorState.History[0].Message = "Application name is required"
+  + state.ErrorState.History[0].UserAction = "Specify an application name for the sync operation"
+  + state.ErrorState.History[0].Timestamp = <set>
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+logs:
+  INFO Starting sync component=api app=web
+  INFO Sync completed component=api app=web
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+logs:
+  INFO Starting sync component=api app=web
+  INFO Sync completed component=api app=web
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build 403, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "SYNC_FAILED"
+    msg.Error.Message = "Failed to sync application"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to sync application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check the application status and try syncing again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 4
+    msg.Error.Context["appName"] = (string) "web"
+    msg.Error.Context["force"] = (bool) false
+    msg.Error.Context["prune"] = (bool) false
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.Context.len = 2
+    msg.Context["appName"] = (string) "web"
+    msg.Context["operation"] = (string) "sync"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+logs:
+  INFO Starting sync component=api app=web
+  ERRO Sync failed component=api app=web err="[api:SYNC_FAILED] Failed to sync application"
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "api"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "SYNC_FAILED"
+  msg.Error.Message = "Failed to sync application"
+  msg.Error.Cause = error(*fmt.wrapError) "failed to sync application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  msg.Error.Recoverable = true
+  msg.Error.UserAction = "Check the application status and try syncing again"
+  msg.Error.Timestamp = <set>
+  msg.Error.Context.len = 4
+  msg.Error.Context["appName"] = (string) "web"
+  msg.Error.Context["force"] = (bool) false
+  msg.Error.Context["prune"] = (bool) false
+  msg.Error.Context["server"] = (string) "<srv>"
+  msg.Context.len = 2
+  msg.Context["appName"] = (string) "web"
+  msg.Context["operation"] = (string) "sync"
+  msg.Retry = true
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+

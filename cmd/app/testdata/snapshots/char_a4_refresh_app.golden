@@ -1,0 +1,385 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state: unchanged
+cmd: nil
+
+== build no server, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build web in team-b (last listed)
+state: unchanged
+cmd: set
+run:
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs:
+  INFO Starting refresh component=api app=web
+  INFO Refresh completed component=api app=web hard=false
+== msg model.RefreshCompletedMsg
+  msg.AppName = "web"
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for web"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["web"] = true
+cmd: set
+
+== build web in team-b, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs:
+  INFO Starting refresh component=api app=web
+  INFO Refresh completed component=api app=web hard=false
+== msg model.RefreshCompletedMsg
+  msg.AppName = "web"
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for web"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["web"] = true
+cmd: set
+
+== build hard
+state: unchanged
+cmd: set
+run:
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+    msg.Hard = true
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=hard
+logs:
+  INFO Starting hard refresh component=api app=web
+  INFO Refresh completed component=api app=web hard=true
+== msg model.RefreshCompletedMsg
+  msg.AppName = "web"
+  msg.Success = true
+  msg.Hard = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Hard refresh initiated for web"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["web"] = true
+cmd: set
+
+== build web in team-a (first listed), hard
+state: unchanged
+cmd: set
+run:
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+    msg.Hard = true
+requests:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=hard
+logs:
+  INFO Starting hard refresh component=api app=web
+  INFO Refresh completed component=api app=web hard=true
+
+== build api without an app namespace
+state: unchanged
+cmd: set
+run:
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+requests:
+  GET /api/v1/applications/api?refresh=true
+logs:
+  INFO Starting refresh component=api app=api
+  INFO Refresh completed component=api app=api hard=false
+
+== build api with an empty app namespace
+state: unchanged
+cmd: set
+run:
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+requests:
+  GET /api/v1/applications/api?refresh=true
+logs:
+  INFO Starting refresh component=api app=api
+  INFO Refresh completed component=api app=api hard=false
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "REFRESH_FAILED"
+    msg.Error.Message = "Failed to refresh web: failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 3
+    msg.Context["appName"] = (string) "web"
+    msg.Context["hard"] = (bool) false
+    msg.Context["operation"] = (string) "refresh"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs:
+  INFO Starting refresh component=api app=web
+  ERRO Refresh failed component=api app=web err="failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "api"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "REFRESH_FAILED"
+  msg.Error.Message = "Failed to refresh web: failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  msg.Error.Recoverable = true
+  msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+  msg.Error.Timestamp = <set>
+  msg.Context.len = 3
+  msg.Context["appName"] = (string) "web"
+  msg.Context["hard"] = (bool) false
+  msg.Context["operation"] = (string) "refresh"
+  msg.Retry = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "api"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "REFRESH_FAILED"
+  + state.ErrorState.Current.Message = "Failed to refresh web: failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  + state.ErrorState.Current.Recoverable = true
+  + state.ErrorState.Current.UserAction = "Check your connection to ArgoCD and try again"
+  + state.ErrorState.Current.Timestamp = <set>
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "api"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "REFRESH_FAILED"
+  + state.ErrorState.History[0].Message = "Failed to refresh web: failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  + state.ErrorState.History[0].Recoverable = true
+  + state.ErrorState.History[0].UserAction = "Check your connection to ArgoCD and try again"
+  + state.ErrorState.History[0].Timestamp = <set>
+cmd: nil
+
+== build 403, hard
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "REFRESH_FAILED"
+    msg.Error.Message = "Failed to refresh web: failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 3
+    msg.Context["appName"] = (string) "web"
+    msg.Context["hard"] = (bool) true
+    msg.Context["operation"] = (string) "refresh"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=hard
+logs:
+  INFO Starting hard refresh component=api app=web
+  ERRO Refresh failed component=api app=web err="failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+
+== build 500, retried
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "REFRESH_FAILED"
+    msg.Error.Message = "Failed to refresh web: failed to refresh application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 3
+    msg.Context["appName"] = (string) "web"
+    msg.Context["hard"] = (bool) false
+    msg.Context["operation"] = (string) "refresh"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs:
+  INFO Starting refresh component=api app=web
+  ERRO Refresh failed component=api app=web err="failed to refresh application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+
+== build empty app name: the service fails before a request
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "REFRESH_FAILED"
+    msg.Error.Message = "Failed to refresh : application name is required"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 3
+    msg.Context["appName"] = (string) ""
+    msg.Context["hard"] = (bool) false
+    msg.Context["operation"] = (string) "refresh"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests: none
+logs:
+  INFO Starting refresh component=api app=""
+  ERRO Refresh failed component=api app="" err="application name is required"
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "api"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "REFRESH_FAILED"
+  msg.Error.Message = "Failed to refresh : application name is required"
+  msg.Error.Recoverable = true
+  msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+  msg.Error.Timestamp = <set>
+  msg.Context.len = 3
+  msg.Context["appName"] = (string) ""
+  msg.Context["hard"] = (bool) false
+  msg.Context["operation"] = (string) "refresh"
+  msg.Retry = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "api"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "REFRESH_FAILED"
+  + state.ErrorState.Current.Message = "Failed to refresh : application name is required"
+  + state.ErrorState.Current.Recoverable = true
+  + state.ErrorState.Current.UserAction = "Check your connection to ArgoCD and try again"
+  + state.ErrorState.Current.Timestamp = <set>
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "api"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "REFRESH_FAILED"
+  + state.ErrorState.History[0].Message = "Failed to refresh : application name is required"
+  + state.ErrorState.History[0].Recoverable = true
+  + state.ErrorState.History[0].UserAction = "Check your connection to ArgoCD and try again"
+  + state.ErrorState.History[0].Timestamp = <set>
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs:
+  INFO Starting refresh component=api app=web
+  INFO Refresh completed component=api app=web hard=false
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs:
+  INFO Starting refresh component=api app=web
+  INFO Refresh completed component=api app=web hard=false
+== msg model.RefreshCompletedMsg
+  msg.AppName = "web"
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for web"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["web"] = true
+cmd: set
+
+== build 403, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "REFRESH_FAILED"
+    msg.Error.Message = "Failed to refresh web: failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 3
+    msg.Context["appName"] = (string) "web"
+    msg.Context["hard"] = (bool) false
+    msg.Context["operation"] = (string) "refresh"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs:
+  INFO Starting refresh component=api app=web
+  ERRO Refresh failed component=api app=web err="failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "api"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "REFRESH_FAILED"
+  msg.Error.Message = "Failed to refresh web: failed to refresh application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  msg.Error.Recoverable = true
+  msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+  msg.Error.Timestamp = <set>
+  msg.Context.len = 3
+  msg.Context["appName"] = (string) "web"
+  msg.Context["hard"] = (bool) false
+  msg.Context["operation"] = (string) "refresh"
+  msg.Retry = true
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
