@@ -1,0 +1,36 @@
+### cascade, foreground, web in team-b: loading, the delete runs
+== msg model.AppDeleteRequestMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Cascade = true
+  msg.PropagationPolicy = "foreground"
+state:
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: ran
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  INFO Delete completed component=app-delete app=web
+
+### no cascade, background, no namespace
+== msg model.AppDeleteRequestMsg
+  msg.AppName = "web"
+  msg.PropagationPolicy = "background"
+state:
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: ran
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  DELETE /api/v1/applications/web?cascade=false&propagationPolicy=background
+logs:
+  INFO Starting delete component=app-delete app=web cascade=false
+  INFO Delete completed component=app-delete app=web
+

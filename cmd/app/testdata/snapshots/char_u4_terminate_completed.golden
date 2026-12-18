@@ -1,0 +1,96 @@
+### error, modal waits on web: error shown, loading cleared
+== msg model.TerminateCompletedMsg
+  msg.AppName = "web"
+  msg.Error = "no operation"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.Terminate.Loading: true -> false
+  ~ state.Modals.Terminate.Error: "old" -> "no operation"
+  ~ statusService.currentStatus: "" -> "Failed to terminate web: no operation"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### error for another app: status only
+== msg model.TerminateCompletedMsg
+  msg.AppName = "api"
+  msg.Error = "no operation"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Failed to terminate api: no operation"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### error, stale epoch: status only
+== msg model.TerminateCompletedMsg
+  msg.AppName = "web"
+  msg.Error = "no operation"
+  msg.SwitchEpoch = 1
+state:
+  ~ statusService.currentStatus: "" -> "Failed to terminate web: no operation"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### error, no modal: status only
+== msg model.TerminateCompletedMsg
+  msg.AppName = "web"
+  msg.Error = "no operation"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Failed to terminate web: no operation"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, modal waits on web: modal closed
+== msg model.TerminateCompletedMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-terminate" -> "normal"
+  ~ state.Modals.Terminate: &model.TerminateState -> nil
+  ~ statusService.currentStatus: "" -> "Terminating operation for web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success for another app: status only
+== msg model.TerminateCompletedMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Terminating operation for api"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, stale epoch: status only, modal kept
+== msg model.TerminateCompletedMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 1
+state:
+  ~ statusService.currentStatus: "" -> "Terminating operation for web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, no modal: status only
+== msg model.TerminateCompletedMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Terminating operation for web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

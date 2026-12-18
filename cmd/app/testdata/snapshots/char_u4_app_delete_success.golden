@@ -1,0 +1,659 @@
+### stale epoch: dropped
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### index fresh, api, cursor in the middle: removed, cursor kept
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Namespaces.len: 3 -> 2
+  ~ state.Index.Namespaces[0]: "api" -> "jobs"
+  ~ state.Index.Namespaces[1]: "jobs" -> "web"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.ByCluster["in-cluster"].len: 2 -> 1
+  - state.Index.ByCluster["in-cluster"][1] = 1
+  ~ state.Index.ByCluster["prod"][0]: 2 -> 1
+  ~ state.Index.ByCluster["prod"][1]: 3 -> 2
+  ~ state.Index.ByNamespace.len: 3 -> 2
+  - state.Index.ByNamespace["api"].len = 1
+  - state.Index.ByNamespace["api"][0] = 1
+  ~ state.Index.ByNamespace["jobs"][0]: 2 -> 1
+  ~ state.Index.ByNamespace["web"][1]: 3 -> 2
+  ~ state.Index.ByProject["batch"][0]: 2 -> 1
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  ~ state.Index.ByProject["shop"][1]: 1 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex.len: 3 -> 2
+  - state.Index.NameToIndex["api"] = 1
+  ~ state.Index.NameToIndex["web"]: 3 -> 2
+  ~ state.Index.NameToIndex["worker"]: 2 -> 1
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application api deleted successfully"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### index fresh, worker, cursor at the end: removed, cursor clamped
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "worker"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Navigation.SelectedIdx: 3 -> 2
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Namespaces.len: 3 -> 2
+  ~ state.Index.Namespaces[1]: "jobs" -> "web"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.Projects.len: 2 -> 1
+  ~ state.Index.Projects[0]: "batch" -> "shop"
+  - state.Index.Projects[1] = "shop"
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace.len: 3 -> 2
+  - state.Index.ByNamespace["jobs"].len = 1
+  - state.Index.ByNamespace["jobs"][0] = 2
+  ~ state.Index.ByNamespace["web"][1]: 3 -> 2
+  ~ state.Index.ByProject.len: 2 -> 1
+  - state.Index.ByProject["batch"].len = 1
+  - state.Index.ByProject["batch"][0] = 2
+  ~ state.Index.ByProject["shop"][2]: 3 -> 2
+  ~ state.Index.NameToIndex.len: 3 -> 2
+  ~ state.Index.NameToIndex["web"]: 3 -> 2
+  - state.Index.NameToIndex["worker"] = 2
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application worker deleted successfully"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### index stale (points at worker): linear scan removes api
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Namespaces.len: 3 -> 2
+  ~ state.Index.Namespaces[0]: "api" -> "jobs"
+  ~ state.Index.Namespaces[1]: "jobs" -> "web"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.ByCluster["in-cluster"].len: 2 -> 1
+  ~ state.Index.ByCluster["in-cluster"][0]: 2 -> 0
+  - state.Index.ByCluster["in-cluster"][1] = 3
+  ~ state.Index.ByCluster["prod"][0]: 0 -> 1
+  ~ state.Index.ByCluster["prod"][1]: 1 -> 2
+  ~ state.Index.ByNamespace.len: 3 -> 2
+  - state.Index.ByNamespace["api"].len = 1
+  - state.Index.ByNamespace["api"][0] = 2
+  ~ state.Index.ByNamespace["web"][1]: 3 -> 2
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex.len: 3 -> 2
+  - state.Index.NameToIndex["api"] = 2
+  ~ state.Index.NameToIndex["web"]: 3 -> 2
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application api deleted successfully"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### index stale (out of range): linear scan removes api
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Clusters.len: 0 -> 2
+  ~ state.Index.Namespaces.len: 0 -> 2
+  ~ state.Index.Projects.len: 0 -> 2
+  ~ state.Index.ByCluster.len: 0 -> 2
+  ~ state.Index.ByNamespace.len: 0 -> 2
+  ~ state.Index.ByProject.len: 0 -> 2
+  - state.Index.NameToIndex["api"] = 4
+  - state.Index.NameToIndex["x"] = 3
+  ~ state.Index.Total: 5 -> 3
+  ~ statusService.currentStatus: "" -> "Application api deleted successfully"
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces[0] = "jobs"
+  + state.Index.Namespaces[1] = "web"
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster["in-cluster"].len = 1
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 1
+  + state.Index.ByCluster["prod"][1] = 2
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 1
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 1
+  + state.Index.ByProject["shop"].len = 2
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 2
+  + state.Index.NameToIndex["web"] = 2
+  + state.Index.NameToIndex["worker"] = 1
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### index without the name: linear scan removes worker
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "worker"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Clusters.len: 1 -> 2
+  ~ state.Index.ByCluster.len: 1 -> 2
+  ~ state.Index.ByNamespace["web"].len: 1 -> 2
+  ~ state.Index.ByProject["shop"].len: 2 -> 3
+  ~ state.Index.NameToIndex["web"]: 0 -> 2
+  ~ state.Index.Total: 2 -> 3
+  ~ statusService.currentStatus: "" -> "Application worker deleted successfully"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.ByCluster["prod"].len = 1
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByNamespace["web"][1] = 2
+  + state.Index.ByProject["shop"][2] = 2
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no index: linear scan removes api
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index: nil -> &model.AppIndex
+  ~ statusService.currentStatus: "" -> "Application api deleted successfully"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 2
+  + state.Index.Namespaces[0] = "jobs"
+  + state.Index.Namespaces[1] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 1
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 1
+  + state.Index.ByCluster["prod"][1] = 2
+  + state.Index.ByNamespace.len = 2
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 1
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 2
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 1
+  + state.Index.ByProject["shop"].len = 2
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 2
+  + state.Index.NameToIndex.len = 2
+  + state.Index.NameToIndex["web"] = 2
+  + state.Index.NameToIndex["worker"] = 1
+  + state.Index.Total = 3
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### index fresh, name not in the list: nothing removed, cursor at the end kept
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "ghost"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ statusService.currentStatus: "" -> "Application ghost deleted successfully"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no index, name not in the list: nothing removed
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "ghost"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ statusService.currentStatus: "" -> "Application ghost deleted successfully"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same name, index fresh: the last web (team-b) is removed
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace["web"].len: 2 -> 1
+  - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex["web"]: 3 -> 0
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application web deleted successfully"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same name, no index: the first web (team-a) is removed
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[0].Name: "web" -> "api"
+  ~ state.Apps[0].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[0].Health: "Healthy" -> "Degraded"
+  ~ state.Apps[0].Namespace: &"web" -> &"api"
+  ~ state.Apps[0].AppNamespace: &"team-a" -> &"argocd"
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index: nil -> &model.AppIndex
+  ~ statusService.currentStatus: "" -> "Application web deleted successfully"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 1
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 1
+  + state.Index.ByCluster["prod"][1] = 2
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 0
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 1
+  + state.Index.ByNamespace["web"].len = 1
+  + state.Index.ByNamespace["web"][0] = 2
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 1
+  + state.Index.ByProject["shop"].len = 2
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 2
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 0
+  + state.Index.NameToIndex["web"] = 2
+  + state.Index.NameToIndex["worker"] = 1
+  + state.Index.Total = 3
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### last app removed: empty list, cursor not moved below 0
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 1 -> 0
+  - state.Apps[0].Name = "api"
+  - state.Apps[0].Sync = "OutOfSync"
+  - state.Apps[0].Health = "Degraded"
+  - state.Apps[0].Project = &"shop"
+  - state.Apps[0].ClusterID = &"in-cluster"
+  - state.Apps[0].ClusterLabel = &"in-cluster"
+  - state.Apps[0].Namespace = &"api"
+  - state.Apps[0].AppNamespace = &"argocd"
+  ~ state.Index.Clusters.len: 1 -> 0
+  - state.Index.Clusters[0] = "in-cluster"
+  ~ state.Index.Namespaces.len: 1 -> 0
+  - state.Index.Namespaces[0] = "api"
+  ~ state.Index.Projects.len: 1 -> 0
+  - state.Index.Projects[0] = "shop"
+  ~ state.Index.ByCluster.len: 1 -> 0
+  - state.Index.ByCluster["in-cluster"].len = 1
+  - state.Index.ByCluster["in-cluster"][0] = 0
+  ~ state.Index.ByNamespace.len: 1 -> 0
+  - state.Index.ByNamespace["api"].len = 1
+  - state.Index.ByNamespace["api"][0] = 0
+  ~ state.Index.ByProject.len: 1 -> 0
+  - state.Index.ByProject["shop"].len = 1
+  - state.Index.ByProject["shop"][0] = 0
+  ~ state.Index.NameToIndex.len: 1 -> 0
+  - state.Index.NameToIndex["api"] = 0
+  ~ state.Index.Total: 1 -> 0
+  ~ statusService.currentStatus: "" -> "Application api deleted successfully"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### search mode: mode reset to normal all the same
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Namespaces.len: 3 -> 2
+  ~ state.Index.Namespaces[0]: "api" -> "jobs"
+  ~ state.Index.Namespaces[1]: "jobs" -> "web"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.ByCluster["in-cluster"].len: 2 -> 1
+  - state.Index.ByCluster["in-cluster"][1] = 1
+  ~ state.Index.ByCluster["prod"][0]: 2 -> 1
+  ~ state.Index.ByCluster["prod"][1]: 3 -> 2
+  ~ state.Index.ByNamespace.len: 3 -> 2
+  - state.Index.ByNamespace["api"].len = 1
+  - state.Index.ByNamespace["api"][0] = 1
+  ~ state.Index.ByNamespace["jobs"][0]: 2 -> 1
+  ~ state.Index.ByNamespace["web"][1]: 3 -> 2
+  ~ state.Index.ByProject["batch"][0]: 2 -> 1
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  ~ state.Index.ByProject["shop"][1]: 1 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex.len: 3 -> 2
+  - state.Index.NameToIndex["api"] = 1
+  ~ state.Index.NameToIndex["web"]: 3 -> 2
+  ~ state.Index.NameToIndex["worker"]: 2 -> 1
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application api deleted successfully"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

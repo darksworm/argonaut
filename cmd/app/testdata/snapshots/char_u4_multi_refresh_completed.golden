@@ -1,0 +1,81 @@
+### failure: nothing
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 3
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, no flash map: selected apps flash, unselected not
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 3
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 3 app(s)"
+  + state.UI.RefreshFlashApps.len = 2
+  + state.UI.RefreshFlashApps["web"] = true
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### hard, existing flash map of an unselected app: selected apps added, the old entry kept
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.Hard = true
+state:
+  ~ state.UI.RefreshFlashApps.len: 1 -> 3
+  ~ statusService.currentStatus: "" -> "Hard refresh initiated for 2 app(s)"
+  + state.UI.RefreshFlashApps["web"] = true
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, no selection: empty map made
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 3
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 3 app(s)"
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, tree view: apps map only, no tree flash
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 3
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 3 app(s)"
+  + state.UI.RefreshFlashApps.len = 2
+  + state.UI.RefreshFlashApps["web"] = true
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### after a context switch: applied all the same
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 3
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 3 app(s)"
+  + state.UI.RefreshFlashApps.len = 2
+  + state.UI.RefreshFlashApps["web"] = true
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

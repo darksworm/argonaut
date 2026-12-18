@@ -1,0 +1,23 @@
+### with a tree view model: all flash cleared
+== msg model.ClearRefreshFlashMsg
+  
+state:
+  ~ state.UI.RefreshFlashTree: true -> false
+  ~ treeView.flashAll: true -> false
+  + state.UI.RefreshFlashApps = nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### without a tree view model
+== msg model.ClearRefreshFlashMsg
+  
+state:
+  ~ state.UI.RefreshFlashTree: true -> false
+  + state.UI.RefreshFlashApps = nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
