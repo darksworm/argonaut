@@ -1,0 +1,2 @@
+handleAppDelete: panic: runtime error: index out of range [-1]
+handleRollback: panic: runtime error: index out of range [-1]

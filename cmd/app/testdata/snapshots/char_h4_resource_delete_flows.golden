@@ -1,0 +1,159 @@
+### Deployment: ctrl+d, f, p, y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Group = "apps"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+== key "f"
+state:
+  ~ state.Modals.ResourceDeleteForce: false -> true
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceDeletePropagationPolicy: "foreground" -> "background"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: set
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 1
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "api"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"api" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 resource(s)"
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: set
+api:
+  DELETE /api/v1/applications/api/resource?force=true&group=apps&kind=Deployment&namespace=api&resourceName=api&version=v1
+
+### Service: ctrl+d, c, Y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Service"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api-svc"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+== key "c"
+state:
+  ~ state.Modals.ResourceDeleteCascade: true -> false
+cmd: nil
+== key "Y"
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "Y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: set
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 1
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "api"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"api" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "Y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 resource(s)"
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: set
+api:
+  DELETE /api/v1/applications/api/resource?kind=Service&namespace=api&orphan=true&resourceName=api-svc&version=v1
+
+### child tree resource: ctrl+d, p, p, y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"web"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "web"
+  + state.Modals.ResourceDeleteTargets[0].Group = "apps"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "web"
+  + state.Modals.ResourceDeleteTargets[0].Name = "web"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceDeletePropagationPolicy: "foreground" -> "background"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceDeletePropagationPolicy: "background" -> "orphan"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: set
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 1
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "web"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"web" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 resource(s)"
+  ~ treeView.selectedUIDs.len: 1 -> 0
+  - treeView.selectedUIDs["web::web-dep-uid"] = true
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: set
+api:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&orphan=true&resourceName=web&version=v1
+
+### Deployment: ctrl+d, x, esc
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Group = "apps"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+== key "x"
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "x"
+cmd: nil
+== key "esc"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Modals.ResourceDeleteAppName: &"api" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "x" -> ""
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: nil
+api: none
+

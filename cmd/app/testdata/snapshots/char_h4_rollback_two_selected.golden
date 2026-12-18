@@ -1,0 +1,5 @@
+== handleRollback()
+state:
+  ~ state.UI.FooterNotice: "" -> "Rollback works on one app at a time — clear the selection first"
+cmd: set
+api: none
