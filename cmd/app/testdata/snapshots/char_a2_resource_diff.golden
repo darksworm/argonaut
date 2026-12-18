@@ -1,0 +1,922 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build the first exact match among diffs that differ in group, kind, name or namespace (web in team-b)
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state: unchanged
+cmd: nil
+
+== build web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-a
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build no match
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build the match is a hook
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build the match is identical
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build the match has only the live side
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,7 +0,0 @@
+    -apiVersion: v1
+    -data:
+    -    value: only-live
+    -kind: Deployment
+    -metadata:
+    -    name: web
+    -    namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: only-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    (empty)
+logs: none
+
+== build the match has only the desired side
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -0,0 +1,7 @@
+    +apiVersion: v1
+    +data:
+    +    value: only-desired
+    +kind: Deployment
+    +metadata:
+    +    name: web
+    +    namespace: web
+temp files left:
+  current-N.yaml:
+    (empty)
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: only-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build cluster-scoped resource: title without a namespace
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  delta ran with: --side-by-side --line-numbers --navigate --paging=never --width=100
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    Δ ClusterRole/admin: Live ⟶ Desired
+    delta body:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: view
+    +    value: edit
+     kind: ClusterRole
+     metadata:
+         name: admin
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: view
+    kind: ClusterRole
+    metadata:
+        name: admin
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: edit
+    kind: ClusterRole
+    metadata:
+        name: admin
+        namespace: web
+logs: none
+
+== build 401
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build git exits 2
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "Diff failed: exit status 2"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build git missing from PATH
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build temp files cannot be written
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    error: Could not access ''
+temp files left: none
+logs: none
+
+== build viewer set
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  viewer ran with: <tmp>/current-N.yaml <tmp>/predicted-N.yaml
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build viewer set after the build
+state: unchanged
+cmd: set
+then: config.Diff.Viewer set
+run:
+  msg main.pagerDoneMsg
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  viewer ran with: <tmp>/current-N.yaml <tmp>/predicted-N.yaml
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build formatter set
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    formatted:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build formatter fails
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build formatter prints only blanks
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build delta found
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  delta ran with: --side-by-side --line-numbers --navigate --paging=never --width=100
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    Δ web/Deployment/web: Live ⟶ Desired
+    delta body:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state: unchanged
+cmd: nil
+
+== build delta found, terminal resized after the build
+state: unchanged
+cmd: set
+then: Terminal.Cols 100 -> 120
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  delta ran with: --side-by-side --line-numbers --navigate --paging=never --width=120
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    Δ web/Deployment/web: Live ⟶ Desired
+    delta body:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: first-live
+    +    value: first-desired
+     kind: Deployment
+     metadata:
+         name: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state: unchanged
+cmd: nil
+
+== build git exits 2, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-live
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: first-desired
+    kind: Deployment
+    metadata:
+        name: web
+        namespace: web
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build temp files cannot be written, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    error: Could not access ''
+temp files left: none
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state: unchanged
+cmd: nil
+

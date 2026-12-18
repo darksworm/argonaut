@@ -1,0 +1,382 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build history of 3 for web in team-b (last listed), revision and revisions set, auto-sync on
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc3333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[0].DeployStartedAt = &2026-08-03T09:59:00Z
+    msg.Rows[0].InitiatedBy = "bob"
+    msg.Rows[0].Source = &model.RollbackSource
+    msg.Rows[0].Source.RepoURL = "https://git.example/web.git"
+    msg.Rows[0].Source.Path = "deploy"
+    msg.Rows[0].Source.TargetRevision = "main"
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb2222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[1].Automated = true
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa1111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.Rows[2].InitiatedBy = "ann"
+    msg.CurrentRevision = "ccc3333"
+    msg.AutoSyncEnabled = true
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  INFO Loaded application history component=rollback app=web count=3
+  DEBU Rollback session loaded component=rollback app=web rows=3 currentRevision=ccc3333
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc3333"
+  msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.Rows[0].DeployStartedAt = &2026-08-03T09:59:00Z
+  msg.Rows[0].InitiatedBy = "bob"
+  msg.Rows[0].Source = &model.RollbackSource
+  msg.Rows[0].Source.RepoURL = "https://git.example/web.git"
+  msg.Rows[0].Source.Path = "deploy"
+  msg.Rows[0].Source.TargetRevision = "main"
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb2222"
+  msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.Rows[1].Automated = true
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa1111"
+  msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.Rows[2].InitiatedBy = "ann"
+  msg.CurrentRevision = "ccc3333"
+  msg.AutoSyncEnabled = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Rows.len = 3
+  + state.Rollback.Rows[0].ID = 3
+  + state.Rollback.Rows[0].Revision = "ccc3333"
+  + state.Rollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  + state.Rollback.Rows[0].DeployStartedAt = &2026-08-03T09:59:00Z
+  + state.Rollback.Rows[0].InitiatedBy = "bob"
+  + state.Rollback.Rows[0].Source = &model.RollbackSource
+  + state.Rollback.Rows[0].Source.RepoURL = "https://git.example/web.git"
+  + state.Rollback.Rows[0].Source.Path = "deploy"
+  + state.Rollback.Rows[0].Source.TargetRevision = "main"
+  + state.Rollback.Rows[1].ID = 2
+  + state.Rollback.Rows[1].Revision = "bbb2222"
+  + state.Rollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  + state.Rollback.Rows[1].Automated = true
+  + state.Rollback.Rows[2].ID = 1
+  + state.Rollback.Rows[2].Revision = "aaa1111"
+  + state.Rollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  + state.Rollback.Rows[2].InitiatedBy = "ann"
+  + state.Rollback.CurrentRevision = "ccc3333"
+  + state.Rollback.Mode = "list"
+  + state.Rollback.Watch = true
+  + state.Rollback.AutoSyncEnabled = true
+cmd: set
+
+== build web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc3333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[0].DeployStartedAt = &2026-08-03T09:59:00Z
+    msg.Rows[0].InitiatedBy = "bob"
+    msg.Rows[0].Source = &model.RollbackSource
+    msg.Rows[0].Source.RepoURL = "https://git.example/web.git"
+    msg.Rows[0].Source.Path = "deploy"
+    msg.Rows[0].Source.TargetRevision = "main"
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb2222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[1].Automated = true
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa1111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.Rows[2].InitiatedBy = "ann"
+    msg.CurrentRevision = "ccc3333"
+    msg.AutoSyncEnabled = true
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-a
+tools: none ran
+temp files left: none
+logs:
+  INFO Loaded application history component=rollback app=web count=3
+  DEBU Rollback session loaded component=rollback app=web rows=3 currentRevision=ccc3333
+
+== build history of 1, no revision, auto-sync turned off
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 1
+    msg.Rows[0].ID = 7
+    msg.Rows[0].Revision = "fff7777"
+    msg.Rows[0].DeployedAt = &2026-08-07T10:00:00Z
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  INFO Loaded application history component=rollback app=web count=1
+  DEBU Rollback session loaded component=rollback app=web rows=1 currentRevision=""
+
+== build history of 0, revisions only, no sync policy
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.CurrentRevision = "ddd4444"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  INFO Loaded application history component=rollback app=web count=0
+  DEBU Rollback session loaded component=rollback app=web rows=0 currentRevision=ddd4444
+
+== build answer is not JSON
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load application: failed to decode application response: invalid character 'o' in literal null (expecting 'u')"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  ERRO Rollback session failed component=rollback app=web err="failed to decode application response: invalid character 'o' in literal null (expecting 'u')"
+
+== build 401
+state: unchanged
+cmd: set
+run:
+  msg model.AuthErrorMsg
+    msg.Error = error(*fmt.wrapError) "failed to get application web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  ERRO Rollback session failed component=rollback app=web err="failed to get application web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+== msg model.AuthErrorMsg
+  msg.Error = error(*fmt.wrapError) "failed to get application web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+  msg.SwitchEpoch = 2
+state:
+  ~ err: nil -> error(*fmt.wrapError) "failed to get application web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+cmd: set
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.AuthErrorMsg
+    msg.Error = error(*fmt.wrapError) "failed to get application web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  ERRO Rollback session failed component=rollback app=web err="failed to get application web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+
+== build 500
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load application: failed to get application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  ERRO Rollback session failed component=rollback app=web err="failed to get application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+
+== build 500, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load application: failed to get application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  ERRO Rollback session failed component=rollback app=web err="failed to get application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to load application: failed to get application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc3333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[0].DeployStartedAt = &2026-08-03T09:59:00Z
+    msg.Rows[0].InitiatedBy = "bob"
+    msg.Rows[0].Source = &model.RollbackSource
+    msg.Rows[0].Source.RepoURL = "https://git.example/web.git"
+    msg.Rows[0].Source.Path = "deploy"
+    msg.Rows[0].Source.TargetRevision = "main"
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb2222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[1].Automated = true
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa1111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.Rows[2].InitiatedBy = "ann"
+    msg.CurrentRevision = "ccc3333"
+    msg.AutoSyncEnabled = true
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  INFO Loaded application history component=rollback app=web count=3
+  DEBU Rollback session loaded component=rollback app=web rows=3 currentRevision=ccc3333
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc3333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[0].DeployStartedAt = &2026-08-03T09:59:00Z
+    msg.Rows[0].InitiatedBy = "bob"
+    msg.Rows[0].Source = &model.RollbackSource
+    msg.Rows[0].Source.RepoURL = "https://git.example/web.git"
+    msg.Rows[0].Source.Path = "deploy"
+    msg.Rows[0].Source.TargetRevision = "main"
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb2222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[1].Automated = true
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa1111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.Rows[2].InitiatedBy = "ann"
+    msg.CurrentRevision = "ccc3333"
+    msg.AutoSyncEnabled = true
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs:
+  INFO Loaded application history component=rollback app=web count=3
+  DEBU Rollback session loaded component=rollback app=web rows=3 currentRevision=ccc3333
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc3333"
+  msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.Rows[0].DeployStartedAt = &2026-08-03T09:59:00Z
+  msg.Rows[0].InitiatedBy = "bob"
+  msg.Rows[0].Source = &model.RollbackSource
+  msg.Rows[0].Source.RepoURL = "https://git.example/web.git"
+  msg.Rows[0].Source.Path = "deploy"
+  msg.Rows[0].Source.TargetRevision = "main"
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb2222"
+  msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.Rows[1].Automated = true
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa1111"
+  msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.Rows[2].InitiatedBy = "ann"
+  msg.CurrentRevision = "ccc3333"
+  msg.AutoSyncEnabled = true
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
