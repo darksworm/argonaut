@@ -1,0 +1,341 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.EventsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Error = "No server configured"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests: none
+logs: none
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "No server configured"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state:
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.Error: "" -> "No server configured"
+cmd: nil
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.EventsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Error = "No server configured"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests: none
+logs: none
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "No server configured"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+
+== build app target, web in team-b
+state: unchanged
+cmd: set
+run:
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Items.len = 2
+    msg.Items[0].Type = "Warning"
+    msg.Items[0].Reason = "BackOff"
+    msg.Items[0].Message = "back-off restarting"
+    msg.Items[0].Count = 1
+    msg.Items[0].LastSeen = 2026-02-01T11:00:00Z
+    msg.Items[1].Type = "Normal"
+    msg.Items[1].Reason = "Synced"
+    msg.Items[1].Message = "sync ok"
+    msg.Items[1].Count = 2
+    msg.Items[1].LastSeen = 2026-02-01T10:00:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests:
+  GET /api/v1/applications/web/events?appNamespace=team-b
+logs: none
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Items.len = 2
+  msg.Items[0].Type = "Warning"
+  msg.Items[0].Reason = "BackOff"
+  msg.Items[0].Message = "back-off restarting"
+  msg.Items[0].Count = 1
+  msg.Items[0].LastSeen = 2026-02-01T11:00:00Z
+  msg.Items[1].Type = "Normal"
+  msg.Items[1].Reason = "Synced"
+  msg.Items[1].Message = "sync ok"
+  msg.Items[1].Count = 2
+  msg.Items[1].LastSeen = 2026-02-01T10:00:00Z
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state:
+  - state.Events.Items = nil
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.LastRefreshed: time.Time(zero) -> 2026-03-01T12:00:00Z
+  + state.Events.Items.len = 2
+  + state.Events.Items[0].Type = "Warning"
+  + state.Events.Items[0].Reason = "BackOff"
+  + state.Events.Items[0].Message = "back-off restarting"
+  + state.Events.Items[0].Count = 1
+  + state.Events.Items[0].LastSeen = 2026-02-01T11:00:00Z
+  + state.Events.Items[1].Type = "Normal"
+  + state.Events.Items[1].Reason = "Synced"
+  + state.Events.Items[1].Message = "sync ok"
+  + state.Events.Items[1].Count = 2
+  + state.Events.Items[1].LastSeen = 2026-02-01T10:00:00Z
+cmd: nil
+
+== build resource target, web in team-a
+state: unchanged
+cmd: set
+run:
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-a"
+    msg.Target.Resource.Kind = "Deployment"
+    msg.Target.Resource.Namespace = "web"
+    msg.Target.Resource.Name = "web"
+    msg.Target.Resource.UID = "dep-1"
+    msg.Items.len = 2
+    msg.Items[0].Type = "Warning"
+    msg.Items[0].Reason = "BackOff"
+    msg.Items[0].Message = "back-off restarting"
+    msg.Items[0].Count = 1
+    msg.Items[0].LastSeen = 2026-02-01T11:00:00Z
+    msg.Items[1].Type = "Normal"
+    msg.Items[1].Reason = "Synced"
+    msg.Items[1].Message = "sync ok"
+    msg.Items[1].Count = 2
+    msg.Items[1].LastSeen = 2026-02-01T10:00:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests:
+  GET /api/v1/applications/web/events?appNamespace=team-a&resourceName=web&resourceNamespace=web&resourceUID=dep-1
+logs: none
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-a"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-1"
+  msg.Items.len = 2
+  msg.Items[0].Type = "Warning"
+  msg.Items[0].Reason = "BackOff"
+  msg.Items[0].Message = "back-off restarting"
+  msg.Items[0].Count = 1
+  msg.Items[0].LastSeen = 2026-02-01T11:00:00Z
+  msg.Items[1].Type = "Normal"
+  msg.Items[1].Reason = "Synced"
+  msg.Items[1].Message = "sync ok"
+  msg.Items[1].Count = 2
+  msg.Items[1].LastSeen = 2026-02-01T10:00:00Z
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state:
+  - state.Events.Items = nil
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.LastRefreshed: time.Time(zero) -> 2026-03-01T12:00:00Z
+  + state.Events.Items.len = 2
+  + state.Events.Items[0].Type = "Warning"
+  + state.Events.Items[0].Reason = "BackOff"
+  + state.Events.Items[0].Message = "back-off restarting"
+  + state.Events.Items[0].Count = 1
+  + state.Events.Items[0].LastSeen = 2026-02-01T11:00:00Z
+  + state.Events.Items[1].Type = "Normal"
+  + state.Events.Items[1].Reason = "Synced"
+  + state.Events.Items[1].Message = "sync ok"
+  + state.Events.Items[1].Count = 2
+  + state.Events.Items[1].LastSeen = 2026-02-01T10:00:00Z
+cmd: nil
+
+== build app target without a namespace
+state: unchanged
+cmd: set
+run:
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests:
+  GET /api/v1/applications/web/events
+logs: none
+
+== build 403: the friendly text
+state: unchanged
+cmd: set
+run:
+  msg model.EventsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Error = "permission denied: events"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests:
+  GET /api/v1/applications/web/events?appNamespace=team-b
+logs:
+  ERRO Failed to list events component=events app=web kind="" name="" err="failed to list events for application web: [permission:FORBIDDEN] permission denied: events: {\"error\":\"permission denied: events\",\"code\":7,\"message\":\"permission denied: events\"}"
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "permission denied: events"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state:
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.Error: "" -> "permission denied: events"
+cmd: nil
+
+== build resource target, 403
+state: unchanged
+cmd: set
+run:
+  msg model.EventsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-a"
+    msg.Target.Resource.Kind = "Deployment"
+    msg.Target.Resource.Namespace = "web"
+    msg.Target.Resource.Name = "web"
+    msg.Target.Resource.UID = "dep-1"
+    msg.Error = "permission denied: events"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests:
+  GET /api/v1/applications/web/events?appNamespace=team-a&resourceName=web&resourceNamespace=web&resourceUID=dep-1
+logs:
+  ERRO Failed to list events component=events app=web kind=Deployment name=web err="failed to list events for application web: [permission:FORBIDDEN] permission denied: events: {\"error\":\"permission denied: events\",\"code\":7,\"message\":\"permission denied: events\"}"
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-a"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-1"
+  msg.Error = "permission denied: events"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state:
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.Error: "" -> "permission denied: events"
+cmd: nil
+
+== build a resource without a name fails before a request: the plain text
+state: unchanged
+cmd: set
+run:
+  msg model.EventsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.Resource.UID = "dep-1"
+    msg.Error = "resource events require uid and name (got uid=\"dep-1\" name=\"\" namespace=\"\")"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests: none
+logs:
+  ERRO Failed to list events component=events app=web kind="" name="" err="resource events require uid and name (got uid=\"dep-1\" name=\"\" namespace=\"\")"
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Items.len = 2
+    msg.Items[0].Type = "Warning"
+    msg.Items[0].Reason = "BackOff"
+    msg.Items[0].Message = "back-off restarting"
+    msg.Items[0].Count = 1
+    msg.Items[0].LastSeen = 2026-02-01T11:00:00Z
+    msg.Items[1].Type = "Normal"
+    msg.Items[1].Reason = "Synced"
+    msg.Items[1].Message = "sync ok"
+    msg.Items[1].Count = 2
+    msg.Items[1].LastSeen = 2026-02-01T10:00:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests:
+  GET /api/v1/applications/web/events?appNamespace=team-b
+logs: none
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Items.len = 2
+  msg.Items[0].Type = "Warning"
+  msg.Items[0].Reason = "BackOff"
+  msg.Items[0].Message = "back-off restarting"
+  msg.Items[0].Count = 1
+  msg.Items[0].LastSeen = 2026-02-01T11:00:00Z
+  msg.Items[1].Type = "Normal"
+  msg.Items[1].Reason = "Synced"
+  msg.Items[1].Message = "sync ok"
+  msg.Items[1].Count = 2
+  msg.Items[1].LastSeen = 2026-02-01T10:00:00Z
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+
+== build 403, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.EventsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Error = "permission denied: events"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests:
+  GET /api/v1/applications/web/events?appNamespace=team-b
+logs:
+  ERRO Failed to list events component=events app=web kind="" name="" err="failed to list events for application web: [permission:FORBIDDEN] permission denied: events: {\"error\":\"permission denied: events\",\"code\":7,\"message\":\"permission denied: events\"}"
+== msg model.EventsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Error = "permission denied: events"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Items.len = 2
+    msg.Items[0].Type = "Warning"
+    msg.Items[0].Reason = "BackOff"
+    msg.Items[0].Message = "back-off restarting"
+    msg.Items[0].Count = 1
+    msg.Items[0].LastSeen = 2026-02-01T11:00:00Z
+    msg.Items[1].Type = "Normal"
+    msg.Items[1].Reason = "Synced"
+    msg.Items[1].Message = "sync ok"
+    msg.Items[1].Count = 2
+    msg.Items[1].LastSeen = 2026-02-01T10:00:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+requests:
+  GET /api/v1/applications/web/events?appNamespace=team-b
+logs: none
+
