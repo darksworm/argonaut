@@ -997,3 +997,50 @@ func TestChar_M1_TUI_Theme(t *testing.T) {
 		})
 	}
 }
+
+func m1ExecReleased(t *testing.T, ws string, args ...string) m1Result {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, versionedBinPath, args...)
+	cmd.Dir = ws
+	cmd.Env = mergeEnv(os.Environ(), m1BaseEnv(ws))
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	err := cmd.Run()
+	if _, ok := err.(*exec.ExitError); err != nil && !ok {
+		t.Fatalf("run %v: %v", args, err)
+	}
+	return m1Result{code: cmd.ProcessState.ExitCode(), stdout: stdout.String(), stderr: stderr.String(), log: m1StartupLog(t, ws)}
+}
+
+func TestChar_M1_ReleasedVersionReachesOutputLogAndConfig(t *testing.T) {
+	t.Parallel()
+	ws := m1Workspace(t)
+	m1Write(t, m1ArgonautPath(ws), m1ArgonautConfig)
+	got := m1ExecReleased(t, ws, "--version").transcript("--version", m1Norm{ws: "<ws>"})
+	want := "=== --version\nexit: 0\n--- stdout\n" + releasedTestVersion + "\n--- stderr\n--- log\n" +
+		"INFO Argo CD Apps started component=app version=" + releasedTestVersion + " logFile=<ws>/tmp/a9s-<n>.log\n"
+	if got != want {
+		t.Fatalf("released --version:\n got: %q\nwant: %q", got, want)
+	}
+	ws = m1Workspace(t)
+	m1Write(t, m1ArgonautPath(ws), m1ArgonautConfig)
+	if res := m1ExecReleased(t, ws); res.code != 1 {
+		t.Fatalf("released run without terminal: exit %d, stderr %q", res.code, res.stderr)
+	}
+	if saved := m1Read(t, m1ArgonautPath(ws)); saved != m1ReleasedSavedConfig {
+		t.Fatalf("config saved by a released build:\n got: %q\nwant: %q", saved, m1ReleasedSavedConfig)
+	}
+}
+
+const m1ReleasedSavedConfig = "# Newer Argonaut versions open the apps view by default. This line was added\n" +
+	"# automatically on upgrade to keep the clusters view you were used to.\n" +
+	"# Delete the default_view = 'clusters' line to switch to the new default.\n" +
+	"default_view = 'clusters'\n" +
+	"last_seen_version = '" + releasedTestVersion + "'\n\n" +
+	"[appearance]\ntheme = 'tokyo-night'\n\n" +
+	"[sort]\nfield = 'name'\ndirection = 'asc'\n\n" +
+	"[http_timeouts]\nrequest_timeout = '7s'\n\n" +
+	"[updates]\ncheck_enabled = false\n"
