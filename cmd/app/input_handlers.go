@@ -119,16 +119,20 @@ func (m *Model) handleToggleSelection() (tea.Model, tea.Cmd) {
 	switch m.state.Navigation.View {
 	case model.ViewApps:
 		if app, ok := selectedItem.(model.App); ok {
-			if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
-				m.state.Selections.SelectedApps = model.RemoveFromStringSet(m.state.Selections.SelectedApps, app.Name)
-			} else {
-				m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, app.Name)
-			}
+			m.toggleSelectionOfApp(app.Name)
 		}
 		// For clusters/namespaces/projects views, Space has no effect by design.
 	}
 
 	return m, nil
+}
+
+func (m *Model) toggleSelectionOfApp(name string) {
+	if model.HasInStringSet(m.state.Selections.SelectedApps, name) {
+		m.state.Selections.SelectedApps = model.RemoveFromStringSet(m.state.Selections.SelectedApps, name)
+	} else {
+		m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, name)
+	}
 }
 
 // handleDrillDown implements drill-down navigation (enter key)
@@ -634,27 +638,34 @@ func (m *Model) handleThemeModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	switch msg.String() {
 	case "esc", "q":
-		// Restore original theme when cancelled
-		if m.state.UI.ThemeOriginalName != "" {
-			m.applyThemePreview(m.state.UI.ThemeOriginalName)
-		}
-		// Clear command state if any
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearCommandInput()
-		m.state.UI.Command = ""
+		m.themeModeKeyRestoreOriginal()
+		m.themeModeKeyClearCommand()
 		m.state.Mode = model.ModeNormal
 		return m, nil
 	case "enter":
-		selectedTheme := m.themeOptions[m.themeNav.Cursor()].Name
-		newModel, cmd := m.handleThemeCommand(selectedTheme)
-		// Clear command state if any
-		newModel.inputComponents.BlurInputs()
-		newModel.inputComponents.ClearCommandInput()
-		newModel.state.UI.Command = ""
-		newModel.state.Mode = model.ModeNormal
-		return newModel, cmd
+		return m.themeModeKeyApply()
 	}
 	return m, nil
+}
+
+func (m *Model) themeModeKeyRestoreOriginal() {
+	if m.state.UI.ThemeOriginalName != "" {
+		m.applyThemePreview(m.state.UI.ThemeOriginalName)
+	}
+}
+
+func (m *Model) themeModeKeyClearCommand() {
+	m.inputComponents.BlurInputs()
+	m.inputComponents.ClearCommandInput()
+	m.state.UI.Command = ""
+}
+
+func (m *Model) themeModeKeyApply() (tea.Model, tea.Cmd) {
+	selectedTheme := m.themeOptions[m.themeNav.Cursor()].Name
+	newModel, cmd := m.handleThemeCommand(selectedTheme)
+	newModel.themeModeKeyClearCommand()
+	newModel.state.Mode = model.ModeNormal
+	return newModel, cmd
 }
 
 // syncThemeNavToState syncs themeNav cursor/scroll to the legacy state fields for rendering
@@ -1982,69 +1993,79 @@ func (m *Model) handleAuthRequiredModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 	case "q", "ctrl+c":
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	case "l":
-		// Open logs pager with syntax highlighting
-		logFile := os.Getenv("ARGONAUT_LOG_FILE")
-		if strings.TrimSpace(logFile) == "" {
-			return m, func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
-		}
-		data, err := os.ReadFile(logFile)
-		if err != nil {
-			return m, func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
-		}
-
-		// Apply syntax highlighting to each log line
-		lines := strings.Split(string(data), "\n")
-		var highlightedLines []string
-		for _, line := range lines {
-			if strings.TrimSpace(line) != "" {
-				highlightedLines = append(highlightedLines, HighlightLogLine(line))
-			} else {
-				highlightedLines = append(highlightedLines, line)
-			}
-		}
-		highlightedContent := strings.Join(highlightedLines, "\n")
-
-		return m, m.openTextPager("Logs", highlightedContent)
+		return m, m.authModeKeyOpenLogsPager()
 	}
 	return m, nil
+}
+
+func (m *Model) authModeKeyOpenLogsPager() tea.Cmd {
+	logFile := os.Getenv("ARGONAUT_LOG_FILE")
+	if strings.TrimSpace(logFile) == "" {
+		return func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
+	}
+	data, err := os.ReadFile(logFile)
+	if err != nil {
+		return func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
+	}
+
+	highlightedContent := authModeKeyHighlightNonBlankLines(string(data))
+
+	return m.openTextPager("Logs", highlightedContent)
+}
+
+func authModeKeyHighlightNonBlankLines(text string) string {
+	lines := strings.Split(text, "\n")
+	var highlightedLines []string
+	for _, line := range lines {
+		if strings.TrimSpace(line) != "" {
+			highlightedLines = append(highlightedLines, HighlightLogLine(line))
+		} else {
+			highlightedLines = append(highlightedLines, line)
+		}
+	}
+	return strings.Join(highlightedLines, "\n")
 }
 
 // handleErrorModeKeys handles input when in error mode
 func (m *Model) handleErrorModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc":
-		// If no apps have been loaded (initial load failed), exit the application
-		// Otherwise, clear error state and return to normal mode
-		if len(m.state.Apps) == 0 {
-			return m, func() tea.Msg { return model.QuitMsg{} }
-		}
-
-		// Clear error state and return to normal mode
-		m.state.CurrentError = nil
-		if m.state.ErrorState != nil {
-			m.state.ErrorState.Current = nil
-		}
-		m.state.Mode = model.ModeNormal
-		return m, nil
+		return m.errorModeKeyClose()
 	case "l":
-		// Open system logs view to help debug the error
-		// Clear error state and open logs in pager
-		m.state.CurrentError = nil
-		if m.state.ErrorState != nil {
-			m.state.ErrorState.Current = nil
-		}
-		// Open logs in ov pager with syntax highlighting
-		logContent := m.readLogContent()
-		// Apply syntax highlighting
-		lines := strings.Split(logContent, "\n")
-		highlightedLines := make([]string, 0, len(lines))
-		for _, line := range lines {
-			highlightedLines = append(highlightedLines, HighlightLogLine(line))
-		}
-		highlightedContent := strings.Join(highlightedLines, "\n")
-		return m, m.openTextPager("Logs", highlightedContent)
+		m.errorModeKeyClearError()
+		return m, m.errorModeKeyOpenLogsPager()
 	}
 	return m, nil
+}
+
+func (m *Model) errorModeKeyClose() (tea.Model, tea.Cmd) {
+	// If no apps have been loaded (initial load failed), exit the application
+	// Otherwise, clear error state and return to normal mode
+	if len(m.state.Apps) == 0 {
+		return m, func() tea.Msg { return model.QuitMsg{} }
+	}
+
+	m.errorModeKeyClearError()
+	m.state.Mode = model.ModeNormal
+	return m, nil
+}
+
+func (m *Model) errorModeKeyClearError() {
+	m.state.CurrentError = nil
+	if m.state.ErrorState != nil {
+		m.state.ErrorState.Current = nil
+	}
+}
+
+func (m *Model) errorModeKeyOpenLogsPager() tea.Cmd {
+	logContent := m.readLogContent()
+	lines := strings.Split(logContent, "\n")
+	highlightedLines := make([]string, 0, len(lines))
+	for _, line := range lines {
+		highlightedLines = append(highlightedLines, HighlightLogLine(line))
+	}
+	highlightedContent := strings.Join(highlightedLines, "\n")
+	return m.openTextPager("Logs", highlightedContent)
 }
 
 // handleConnectionErrorModeKeys handles input when in connection error mode
@@ -2597,10 +2618,10 @@ func (m *Model) findAppByNameAndNamespace(name string, namespace string) *model.
 		if app.Name != name {
 			continue
 		}
+		if namespace == "" && fallback == nil {
+			fallback = app
+		}
 		if namespace == "" {
-			if fallback == nil {
-				fallback = app
-			}
 			continue
 		}
 		if app.AppNamespace != nil && *app.AppNamespace == namespace {
@@ -2703,37 +2724,20 @@ func (m *Model) handleOpenK9s() (tea.Model, tea.Cmd) {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No resource selected"} }
 	}
 
-	// Application nodes: open the ArgoCD Application CR itself
 	if kind == "Application" {
 		return m.openK9sForApplicationCR(name)
 	}
 
+	return m.k9sOpenResource(kind, namespace, name)
+}
+
+func (m *Model) k9sOpenResource(kind, namespace, name string) (tea.Model, tea.Cmd) {
 	cblog.With("component", "k9s").Debug("Opening k9s for resource",
 		"kind", kind,
 		"namespace", namespace,
 		"name", name)
 
-	// Try to find the context from the current app's cluster info.
-	// Use name + AppNamespace to disambiguate when multiple apps share the same name.
-	var context string
-	var contextFound bool
-	if m.state.UI.TreeApp != nil {
-		treeAppNS := ""
-		if m.state.UI.TreeApp.AppNamespace != nil {
-			treeAppNS = *m.state.UI.TreeApp.AppNamespace
-		}
-		if app := m.findAppByNameAndNamespace(m.state.UI.TreeApp.Name, treeAppNS); app != nil && app.ClusterID != nil {
-			clusterID := *app.ClusterID
-			ctx, err := m.findK9sContext(clusterID)
-			if err == nil {
-				context = ctx
-				contextFound = true
-			} else {
-				cblog.With("component", "k9s").Debug("Could not find context for cluster",
-					"clusterID", clusterID, "err", err)
-			}
-		}
-	}
+	context, contextFound := m.k9sOpenTreeAppContext()
 
 	// If we couldn't auto-detect the context, show the context picker
 	// IMPORTANT: Always prompt user to select - never auto-select to prevent
@@ -2750,6 +2754,32 @@ func (m *Model) handleOpenK9s() (tea.Model, tea.Cmd) {
 	})
 }
 
+func (m *Model) k9sOpenTreeAppContext() (string, bool) {
+	if m.state.UI.TreeApp == nil {
+		return "", false
+	}
+	// Use name + AppNamespace to disambiguate when multiple apps share the same name.
+	app := m.findAppByNameAndNamespace(m.state.UI.TreeApp.Name, k9sOpenTreeAppNamespace(m.state.UI.TreeApp))
+	if app == nil || app.ClusterID == nil {
+		return "", false
+	}
+	clusterID := *app.ClusterID
+	ctx, err := m.findK9sContext(clusterID)
+	if err != nil {
+		cblog.With("component", "k9s").Debug("Could not find context for cluster",
+			"clusterID", clusterID, "err", err)
+		return "", false
+	}
+	return ctx, true
+}
+
+func k9sOpenTreeAppNamespace(treeApp *model.TreeAppInfo) string {
+	if treeApp.AppNamespace == nil {
+		return ""
+	}
+	return *treeApp.AppNamespace
+}
+
 // openK9sForApplicationCR opens k9s for an ArgoCD Application CR.
 // We always show the context picker because we don't know which kubeconfig
 // context maps to the ArgoCD management cluster.
@@ -2759,13 +2789,14 @@ func (m *Model) openK9sForApplicationCR(appName string) (tea.Model, tea.Cmd) {
 	namespace := "argocd"
 	usingDefault := true
 	for i := range m.state.Apps {
-		if m.state.Apps[i].Name == appName {
-			if m.state.Apps[i].AppNamespace != nil {
-				namespace = *m.state.Apps[i].AppNamespace
-				usingDefault = false
-			}
-			break
+		if m.state.Apps[i].Name != appName {
+			continue
 		}
+		if m.state.Apps[i].AppNamespace != nil {
+			namespace = *m.state.Apps[i].AppNamespace
+			usingDefault = false
+		}
+		break
 	}
 
 	cblog.With("component", "k9s").Debug("Opening k9s for Application CR",
@@ -2788,24 +2819,31 @@ func (m *Model) showK9sContextPicker(kind, namespace, name string) (tea.Model, t
 	}
 
 	m.k9sContextOptions = contexts
-	m.k9sContextSelected = 0
 	// Pre-select current context for convenience so users who haven't
 	// switched contexts can just press Enter
-	if kc, kcErr := kubeconfig.Load(); kcErr == nil {
-		if current := kc.GetCurrentContext(); current != "" {
-			for i, c := range contexts {
-				if c == current {
-					m.k9sContextSelected = i
-					break
-				}
-			}
-		}
-	}
+	m.k9sContextSelected = k9sPickerCurrentIndex(contexts)
 	m.k9sPendingKind = kind
 	m.k9sPendingNamespace = namespace
 	m.k9sPendingName = name
 	m.state.Mode = model.ModeK9sContextSelect
 	return m, nil
+}
+
+func k9sPickerCurrentIndex(contexts []string) int {
+	kc, kcErr := kubeconfig.Load()
+	if kcErr != nil {
+		return 0
+	}
+	current := kc.GetCurrentContext()
+	if current == "" {
+		return 0
+	}
+	for i, c := range contexts {
+		if c == current {
+			return i
+		}
+	}
+	return 0
 }
 
 // handleOpenAppK9s opens k9s for the Application CR from the app list view
@@ -2847,46 +2885,55 @@ func (m *Model) handleK9sContextSelectKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 
 	switch msg.String() {
 	case "q", "esc":
-		// Cancel context selection
-		m.state.Mode = model.ModeNormal
-		m.k9sContextOptions = nil
-		m.k9sPendingKind = ""
-		m.k9sPendingNamespace = ""
-		m.k9sPendingName = ""
+		m.k9sPickerKeyClear()
 		return m, nil
 	case "up", "k":
-		if m.k9sContextSelected > 0 {
-			m.k9sContextSelected--
-		}
+		m.k9sPickerKeyUp()
 		return m, nil
 	case "down", "j":
-		if m.k9sContextSelected < len(m.k9sContextOptions)-1 {
-			m.k9sContextSelected++
-		}
+		m.k9sPickerKeyDown()
 		return m, nil
 	case "enter":
-		// Select context and launch k9s
-		selectedContext := m.k9sContextOptions[m.k9sContextSelected]
-		kind := m.k9sPendingKind
-		namespace := m.k9sPendingNamespace
-		name := m.k9sPendingName
-
-		// Clear state
-		m.k9sContextOptions = nil
-		m.k9sPendingKind = ""
-		m.k9sPendingNamespace = ""
-		m.k9sPendingName = ""
-		m.state.Mode = model.ModeNormal
-
-		return m, m.openK9s(K9sResourceParams{
-			Kind:      kind,
-			Namespace: namespace,
-			Context:   selectedContext,
-			Name:      name,
-		})
+		return m, m.k9sPickerKeyLaunch()
 	}
 
 	return m, nil
+}
+
+func (m *Model) k9sPickerKeyClear() {
+	m.state.Mode = model.ModeNormal
+	m.k9sContextOptions = nil
+	m.k9sPendingKind = ""
+	m.k9sPendingNamespace = ""
+	m.k9sPendingName = ""
+}
+
+func (m *Model) k9sPickerKeyUp() {
+	if m.k9sContextSelected > 0 {
+		m.k9sContextSelected--
+	}
+}
+
+func (m *Model) k9sPickerKeyDown() {
+	if m.k9sContextSelected < len(m.k9sContextOptions)-1 {
+		m.k9sContextSelected++
+	}
+}
+
+func (m *Model) k9sPickerKeyLaunch() tea.Cmd {
+	selectedContext := m.k9sContextOptions[m.k9sContextSelected]
+	kind := m.k9sPendingKind
+	namespace := m.k9sPendingNamespace
+	name := m.k9sPendingName
+
+	m.k9sPickerKeyClear()
+
+	return m.openK9s(K9sResourceParams{
+		Kind:      kind,
+		Namespace: namespace,
+		Context:   selectedContext,
+		Name:      name,
+	})
 }
 
 // findK9sContext tries to find a kubeconfig context for the given cluster ID.
