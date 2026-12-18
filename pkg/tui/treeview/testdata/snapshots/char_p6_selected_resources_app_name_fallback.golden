@@ -1,0 +1,11 @@
+== cursor on a node of the app with an empty name ==
+selIdx=1 nil=false len=1
+  {AppName:other Group: Version: Kind:Deployment Namespace:prod Name:web UID: Status:Synced Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+== cursor on a node whose uid has no app prefix ==
+selIdx=2 nil=false len=1
+  {AppName:other Group: Version: Kind:Pod Namespace: Name:bare UID: Status: Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+== explicit: empty prefix, no prefix, two separators ==
+selIdx=2 nil=false len=3
+  {AppName:other Group: Version: Kind:Deployment Namespace:prod Name:web UID: Status:Synced Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:other Group: Version: Kind:Pod Namespace: Name:bare UID: Status: Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:team Group: Version: Kind:Deployment Namespace: Name:web UID: Status: Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false

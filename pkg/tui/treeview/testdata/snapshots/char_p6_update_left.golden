@@ -1,0 +1,232 @@
+== cursor on demo::dep ==
+size=100x30 selIdx=6 SelectedUID="demo::dep"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== tea.KeyPressMsg "left": self=true nilCmd=true ==
+size=100x30 selIdx=6 SelectedUID="demo::dep"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=false
+row 7:   demo::svc expanded=true
+
+== tea.KeyPressMsg "left": self=true nilCmd=true ==
+size=100x30 selIdx=4 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=false
+row 7:   demo::svc expanded=true
+
+== tea.KeyPressMsg "h": self=true nilCmd=true ==
+size=100x30 selIdx=4 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=false
+
+== tea.KeyPressMsg "left": self=true nilCmd=true ==
+size=100x30 selIdx=4 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=false
+
+== tea.KeyPressMsg "right": self=true nilCmd=true ==
+size=100x30 selIdx=4 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=false
+row 7:   demo::svc expanded=true
+
+== cursor on demo::dep ==
+size=100x30 selIdx=6 SelectedUID="demo::dep"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=false
+row 7:   demo::svc expanded=true
+
+== tea.KeyPressMsg "l": self=true nilCmd=true ==
+size=100x30 selIdx=6 SelectedUID="demo::dep"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== cursor on demo::pod1 ==
+size=100x30 selIdx=8 SelectedUID="demo::pod1"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== tea.KeyPressMsg "left": self=true nilCmd=true ==
+size=100x30 selIdx=7 SelectedUID="demo::rs"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== cursor on alpha::child ==
+size=100x30 selIdx=1 SelectedUID="alpha::child"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== tea.KeyPressMsg "h": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="alpha::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== cursor on alpha::jpod ==
+size=100x30 selIdx=3 SelectedUID="alpha::jpod"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== tea.KeyPressMsg "h": self=true nilCmd=true ==
+size=100x30 selIdx=2 SelectedUID="alpha::job"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=false
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== cursor on demo::svc ==
+size=100x30 selIdx=10 SelectedUID="demo::svc"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=false
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+== tea.KeyPressMsg "left": self=true nilCmd=true ==
+size=100x30 selIdx=10 SelectedUID="demo::svc"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=false
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+

@@ -1,0 +1,55 @@
+== empty view with a stale SelectedUID ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "up": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "down": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "left": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "right": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "k": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "j": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "h": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "l": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.KeyPressMsg "x": self=true nilCmd=true ==
+size=100x30 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+
+== tea.WindowSizeMsg "{40 24}": self=true nilCmd=true ==
+size=40x24 selIdx=0 SelectedUID="stale"
+filter="" matches=nil currentMatch=0
+sort=nil
+

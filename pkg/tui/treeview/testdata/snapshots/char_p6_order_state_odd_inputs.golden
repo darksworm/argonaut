@@ -1,0 +1,108 @@
+snapshot={selectedUID:demo::rs matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::dep}
+== selIdx out of range, SelectedUID rs exists ==
+size=100x30 selIdx=7 SelectedUID="demo::rs"
+filter="web" matches=[6 7 8 9 10] currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID: matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::dep}
+== selIdx out of range, SelectedUID gone: clamp ==
+size=100x30 selIdx=10 SelectedUID="demo::svc"
+filter="web" matches=[6 7 8 9 10] currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID: matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::dep}
+== selIdx -1, no SelectedUID ==
+size=100x30 selIdx=-1 SelectedUID=""
+filter="web" matches=[6 7 8 9 10] currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::dep matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::dep}
+== selIdx -1, SelectedUID dep ==
+size=100x30 selIdx=6 SelectedUID="demo::dep"
+filter="web" matches=[6 7 8 9 10] currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::dep matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:}
+== match index and current match out of range ==
+size=100x30 selIdx=6 SelectedUID="demo::dep"
+filter="web" matches=[6 7 8 9 10] currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::dep matchUIDs:[demo::svc demo::dep] currentUID:demo::dep}
+== matches out of order ==
+size=100x30 selIdx=6 SelectedUID="demo::dep"
+filter="web" matches=[10 6] currentMatch=1
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID: matchUIDs:[] currentUID:}
+== empty view ==
+size=100x30 selIdx=0 SelectedUID=""
+filter="" matches=nil currentMatch=0
+sort=nil
+
