@@ -431,114 +431,131 @@ func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
 
 // handleEnhancedSearchModeKeys handles input when in search mode with bubbles textinput
 func (m *Model) handleEnhancedSearchModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-
 	switch msg.String() {
 	case "paste":
-		// Handle paste event from terminal/OS
-		cblog.With("component", "search").Info("Paste event detected in search mode")
-		cmd := m.inputComponents.UpdateSearchInput(msg)
-		// Sync the search query with the input value
-		m.state.UI.SearchQuery = m.inputComponents.GetSearchValue()
-		// Clamp selection within new filtered results
-		m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
-			m.state.Navigation.SelectedIdx,
-			len(m.getVisibleItems()),
-		)
-		return m, cmd
+		return m.pasteSearchKey(msg)
 	case "ctrl+c":
 		// Treat Ctrl+C as closing the input (do not quit app)
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearSearchInput()
-		if m.state.Diff != nil {
-			m.state.Mode = model.ModeDiff
-		} else {
-			m.state.Mode = model.ModeNormal
-			m.state.UI.SearchQuery = ""
-		}
+		m.closeSearchKeyInput()
 		return m, nil
 	case "up":
-		// Navigate results while search is active
 		return m.handleNavigationUp()
 	case "down":
-		// Navigate results while search is active
 		return m.handleNavigationDown()
 	case "esc":
-		// Exit search; if coming from diff mode, return to diff; else normal
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearSearchInput()
-		if m.state.Diff != nil {
-			m.state.Mode = model.ModeDiff
-		} else {
-			m.state.Mode = model.ModeNormal
-			m.state.UI.SearchQuery = ""
-			// Clear tree filter when exiting search mode via Esc
-			if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
-				m.treeView.ClearFilter()
-			}
-		}
-		return m, nil
+		return m.escapeSearchKey()
 	case "enter":
-		// Apply search filter and exit search mode or drill down for non-app views
-		searchValue := m.inputComponents.GetSearchValue()
-		if m.state.Mode == model.ModeDiff {
-			// Apply filter to diff view
-			if m.state.Diff != nil {
-				m.state.Diff.SearchQuery = searchValue
-				m.state.Diff.Offset = 0
-			}
-			m.inputComponents.BlurInputs()
-			m.state.Mode = model.ModeDiff
-			return m, nil
-		} else if m.state.Navigation.View == model.ViewTree {
-			// Apply filter to tree view and jump to first match
-			m.inputComponents.BlurInputs()
-			m.state.Mode = model.ModeNormal
-			if m.treeView != nil {
-				m.treeView.SetFilter(searchValue)
-				if m.treeView.MatchCount() > 0 {
-					m.treeView.JumpToFirstMatch()
-					m.treeNav.SetCursor(m.treeView.SelectedIndex())
-				}
-			}
-			return m, nil
-		} else if m.state.Navigation.View == model.ViewApps {
-			// Keep filter applied in apps view
-			m.inputComponents.BlurInputs()
-			m.state.Mode = model.ModeNormal
-			m.state.UI.SearchQuery = searchValue
-			m.state.UI.ActiveFilter = searchValue
-			m.state.Navigation.SelectedIdx = 0
-			return m, nil
-		}
-		// For other views, drill down using current filtered results
-		// Do NOT exit search mode until after drill-down so filtering remains active
-		m.state.UI.SearchQuery = searchValue
-		// Perform drill-down based on current selection under active search filter
-		newModel, cmd := m.handleDrillDown()
-		if modelPtr, ok := newModel.(*Model); ok {
-			modelPtr.inputComponents.BlurInputs()
-			modelPtr.state.Mode = model.ModeNormal
-			return modelPtr, cmd
-		}
-		return newModel, cmd
+		return m.enterSearchKey()
 	default:
-		// Let bubbles textinput handle the key
-		cmd := m.inputComponents.UpdateSearchInput(msg)
-		// Sync the search query with the input value
-		m.state.UI.SearchQuery = m.inputComponents.GetSearchValue()
-
-		// Handle real-time filtering for tree view
-		if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
-			m.treeView.SetFilter(m.state.UI.SearchQuery)
-		} else {
-			// Clamp selection within new filtered results for list views
-			m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
-				m.state.Navigation.SelectedIdx,
-				len(m.getVisibleItems()),
-			)
-		}
-		return m, cmd
+		return m.typeIntoSearchKey(msg)
 	}
+}
+
+func (m *Model) pasteSearchKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	cblog.With("component", "search").Info("Paste event detected in search mode")
+	cmd := m.updateSearchKeyInput(msg)
+	m.clampSearchKeySelection()
+	return m, cmd
+}
+
+func (m *Model) updateSearchKeyInput(msg tea.KeyMsg) tea.Cmd {
+	cmd := m.inputComponents.UpdateSearchInput(msg)
+	m.state.UI.SearchQuery = m.inputComponents.GetSearchValue()
+	return cmd
+}
+
+func (m *Model) clampSearchKeySelection() {
+	m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
+		m.state.Navigation.SelectedIdx,
+		len(m.getVisibleItems()),
+	)
+}
+
+func (m *Model) closeSearchKeyInput() bool {
+	m.inputComponents.BlurInputs()
+	m.inputComponents.ClearSearchInput()
+	if m.state.Diff != nil {
+		m.state.Mode = model.ModeDiff
+		return false
+	}
+	m.state.Mode = model.ModeNormal
+	m.state.UI.SearchQuery = ""
+	return true
+}
+
+func (m *Model) escapeSearchKey() (tea.Model, tea.Cmd) {
+	backToNormal := m.closeSearchKeyInput()
+	if backToNormal && m.state.Navigation.View == model.ViewTree && m.treeView != nil {
+		m.treeView.ClearFilter()
+	}
+	return m, nil
+}
+
+func (m *Model) enterSearchKey() (tea.Model, tea.Cmd) {
+	searchValue := m.inputComponents.GetSearchValue()
+	switch {
+	case m.state.Mode == model.ModeDiff:
+		return m.applySearchKeyToDiff(searchValue)
+	case m.state.Navigation.View == model.ViewTree:
+		return m.applySearchKeyToTree(searchValue)
+	case m.state.Navigation.View == model.ViewApps:
+		return m.applySearchKeyFilterToApps(searchValue)
+	}
+	return m.drillDownSearchKey(searchValue)
+}
+
+func (m *Model) applySearchKeyToDiff(searchValue string) (tea.Model, tea.Cmd) {
+	if m.state.Diff != nil {
+		m.state.Diff.SearchQuery = searchValue
+		m.state.Diff.Offset = 0
+	}
+	m.inputComponents.BlurInputs()
+	m.state.Mode = model.ModeDiff
+	return m, nil
+}
+
+func (m *Model) applySearchKeyToTree(searchValue string) (tea.Model, tea.Cmd) {
+	m.inputComponents.BlurInputs()
+	m.state.Mode = model.ModeNormal
+	if m.treeView != nil {
+		m.treeView.SetFilter(searchValue)
+		if m.treeView.MatchCount() > 0 {
+			m.treeView.JumpToFirstMatch()
+			m.treeNav.SetCursor(m.treeView.SelectedIndex())
+		}
+	}
+	return m, nil
+}
+
+func (m *Model) applySearchKeyFilterToApps(searchValue string) (tea.Model, tea.Cmd) {
+	m.inputComponents.BlurInputs()
+	m.state.Mode = model.ModeNormal
+	m.state.UI.SearchQuery = searchValue
+	m.state.UI.ActiveFilter = searchValue
+	m.state.Navigation.SelectedIdx = 0
+	return m, nil
+}
+
+func (m *Model) drillDownSearchKey(searchValue string) (tea.Model, tea.Cmd) {
+	// Do NOT exit search mode until after drill-down so filtering remains active
+	m.state.UI.SearchQuery = searchValue
+	newModel, cmd := m.handleDrillDown()
+	if modelPtr, ok := newModel.(*Model); ok {
+		modelPtr.inputComponents.BlurInputs()
+		modelPtr.state.Mode = model.ModeNormal
+		return modelPtr, cmd
+	}
+	return newModel, cmd
+}
+
+func (m *Model) typeIntoSearchKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	cmd := m.updateSearchKeyInput(msg)
+	if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
+		m.treeView.SetFilter(m.state.UI.SearchQuery)
+	} else {
+		m.clampSearchKeySelection()
+	}
+	return m, cmd
 }
 
 // handleEnhancedCommandModeKeys handles input when in command mode with bubbles textinput
@@ -713,37 +730,17 @@ func (m *Model) handleEnhancedEnterCommandMode() (tea.Model, tea.Cmd) {
 // opens by itself in the tree view. The choice lives for this session;
 // "always" also writes it to the config file.
 func (m *Model) handleEventsCommand(args string) (tea.Model, tea.Cmd) {
-	fields := strings.Fields(strings.ToLower(args))
-	switch strings.Join(fields, " ") {
-	case "on", "off", "on always", "off always":
-	default:
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Usage: :events on|off [always]"}
-		}
+	choice, ok := parseEventsCommand(args)
+	if !ok {
+		return m, eventsCommandStatus("Usage: :events on|off [always]")
 	}
-	on := fields[0] == "on"
-	m.eventsAutoOpenOverride = &on
+	m.eventsAutoOpenOverride = &choice.on
 
-	status := "Events pane " + fields[0]
-	var statusCmd tea.Cmd
-	if len(fields) == 2 {
-		err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Events.AutoOpen = &on })
-		switch {
-		case errors.Is(err, config.ErrUnreadableConfig):
-			cblog.Warn("Could not read config, not saving", "err", err)
-			statusCmd = m.showFooterNotice(unreadableConfigNotice("events pane " + fields[0]))
-		case err != nil:
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Could not save config: " + err.Error()}
-			}
-		default:
-			status += " (saved to config)"
-		}
+	statusCmd, ok := m.saveEventsCommand(choice)
+	if !ok {
+		return m, statusCmd
 	}
-	if statusCmd == nil {
-		statusCmd = func() tea.Msg { return model.StatusChangeMsg{Status: status} }
-	}
-	if !on {
+	if !choice.on {
 		m.closePane()
 		return m, statusCmd
 	}
@@ -754,155 +751,206 @@ func (m *Model) handleEventsCommand(args string) (tea.Model, tea.Cmd) {
 	return m, statusCmd
 }
 
+type eventsCommandChoice struct {
+	word   string
+	on     bool
+	always bool
+}
+
+func parseEventsCommand(args string) (eventsCommandChoice, bool) {
+	fields := strings.Fields(strings.ToLower(args))
+	switch strings.Join(fields, " ") {
+	case "on", "off", "on always", "off always":
+		return eventsCommandChoice{word: fields[0], on: fields[0] == "on", always: len(fields) == 2}, true
+	}
+	return eventsCommandChoice{}, false
+}
+
+func eventsCommandStatus(status string) tea.Cmd {
+	return func() tea.Msg { return model.StatusChangeMsg{Status: status} }
+}
+
+func (m *Model) saveEventsCommand(choice eventsCommandChoice) (tea.Cmd, bool) {
+	status := "Events pane " + choice.word
+	if !choice.always {
+		return eventsCommandStatus(status), true
+	}
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Events.AutoOpen = &choice.on })
+	switch {
+	case errors.Is(err, config.ErrUnreadableConfig):
+		cblog.Warn("Could not read config, not saving", "err", err)
+		return m.showFooterNotice(unreadableConfigNotice("events pane " + choice.word)), true
+	case err != nil:
+		return eventsCommandStatus("Could not save config: " + err.Error()), false
+	}
+	return eventsCommandStatus(status + " (saved to config)"), true
+}
+
 // handleThemeCommand handles the :theme command for switching UI themes
 func (m *Model) handleThemeCommand(arg string) (*Model, tea.Cmd) {
 	// Load current config for both selection and application paths
-	argonautConfig, err := config.LoadArgonautConfig()
-	if err != nil {
-		cblog.Warn("Could not load config, using defaults", "err", err)
-		argonautConfig = config.GetDefaultConfig()
-	}
-
-	// Build theme options
+	argonautConfig := loadThemeCommandConfig()
 	m.themeOptions = buildThemeOptions()
 
 	if arg == "" {
-		// Clear command input state first
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearCommandInput()
-		m.state.UI.Command = ""
-
-		// Switch to theme selection mode
-		m.state.Mode = model.ModeTheme
-
-		// Set initial selection to the theme this session uses: it can differ
-		// from the file (--theme flag, or an unreadable file that was not saved)
-		currentTheme := argonautConfig.Appearance.Theme
-		if m.config != nil && m.config.Appearance.Theme != "" {
-			currentTheme = m.config.Appearance.Theme
-		}
-		if currentTheme == "" {
-			currentTheme = config.DefaultThemeName
-		}
-
-		// Store original theme so we can restore it if cancelled
-		m.state.UI.ThemeOriginalName = currentTheme
-
-		selectedIndex := 0
-		for i, option := range m.themeOptions {
-			if option.Name == currentTheme {
-				selectedIndex = i
-				break
-			}
-		}
-		if len(m.themeOptions) > 0 && selectedIndex >= len(m.themeOptions) {
-			selectedIndex = len(m.themeOptions) - 1
-		}
-		m.state.UI.ThemeSelectedIndex = selectedIndex
-
-		// Initialize themeNav and scroll offset to show the selected theme
-		m.themeNav.SetItemCount(len(m.themeOptions))
-		m.themeNav.SetViewportHeight(m.themePageSize())
-		m.themeNav.SetCursor(selectedIndex)
-		m.state.UI.ThemeScrollOffset = m.themeNav.ScrollOffset()
-
-		return m, nil
+		return m.openThemeCommandPicker(argonautConfig)
 	}
-
-	// Validate theme name
 	if _, ok := theme.Get(arg); !ok {
 		return m, func() tea.Msg {
 			return model.StatusChangeMsg{Status: "Unknown theme: " + arg + ". Type ':theme' to see available themes."}
 		}
 	}
 
-	// Update theme in config
 	argonautConfig.Appearance.Theme = arg
+	notice, ok := m.saveThemeCommand(arg)
+	if !ok {
+		return m, notice
+	}
+	m.applyThemeCommand(argonautConfig, arg)
+	return m, notice
+}
 
-	// Save the updated config
-	var notice tea.Cmd
-	err = config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Appearance.Theme = arg })
-	if errors.Is(err, config.ErrUnreadableConfig) {
-		cblog.Warn("Could not read config, not saving theme", "err", err)
-		notice = m.showFooterNotice(unreadableConfigNotice("theme " + arg))
-	} else if err != nil {
-		cblog.Error("Failed to save config", "err", err)
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Failed to save theme configuration: " + err.Error()}
+func loadThemeCommandConfig() *config.ArgonautConfig {
+	argonautConfig, err := config.LoadArgonautConfig()
+	if err != nil {
+		cblog.Warn("Could not load config, using defaults", "err", err)
+		argonautConfig = config.GetDefaultConfig()
+	}
+	return argonautConfig
+}
+
+func (m *Model) openThemeCommandPicker(argonautConfig *config.ArgonautConfig) (*Model, tea.Cmd) {
+	m.inputComponents.BlurInputs()
+	m.inputComponents.ClearCommandInput()
+	m.state.UI.Command = ""
+	m.state.Mode = model.ModeTheme
+
+	currentTheme := m.themeCommandSessionTheme(argonautConfig)
+	// Store original theme so we can restore it if cancelled
+	m.state.UI.ThemeOriginalName = currentTheme
+
+	selectedIndex := m.themeCommandOptionIndex(currentTheme)
+	m.state.UI.ThemeSelectedIndex = selectedIndex
+	m.themeNav.SetItemCount(len(m.themeOptions))
+	m.themeNav.SetViewportHeight(m.themePageSize())
+	m.themeNav.SetCursor(selectedIndex)
+	m.state.UI.ThemeScrollOffset = m.themeNav.ScrollOffset()
+	return m, nil
+}
+
+func (m *Model) themeCommandSessionTheme(argonautConfig *config.ArgonautConfig) string {
+	// Set initial selection to the theme this session uses: it can differ
+	// from the file (--theme flag, or an unreadable file that was not saved)
+	currentTheme := argonautConfig.Appearance.Theme
+	if m.config != nil && m.config.Appearance.Theme != "" {
+		currentTheme = m.config.Appearance.Theme
+	}
+	if currentTheme == "" {
+		currentTheme = config.DefaultThemeName
+	}
+	return currentTheme
+}
+
+func (m *Model) themeCommandOptionIndex(currentTheme string) int {
+	selectedIndex := 0
+	for i, option := range m.themeOptions {
+		if option.Name == currentTheme {
+			selectedIndex = i
+			break
 		}
 	}
+	if len(m.themeOptions) > 0 && selectedIndex >= len(m.themeOptions) {
+		selectedIndex = len(m.themeOptions) - 1
+	}
+	return selectedIndex
+}
 
-	// Apply the new theme immediately
+func (m *Model) saveThemeCommand(arg string) (tea.Cmd, bool) {
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Appearance.Theme = arg })
+	if errors.Is(err, config.ErrUnreadableConfig) {
+		cblog.Warn("Could not read config, not saving theme", "err", err)
+		return m.showFooterNotice(unreadableConfigNotice("theme " + arg)), true
+	} else if err != nil {
+		cblog.Error("Failed to save config", "err", err)
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Failed to save theme configuration: " + err.Error()}
+		}, false
+	}
+	return nil, true
+}
+
+func (m *Model) applyThemeCommand(argonautConfig *config.ArgonautConfig, arg string) {
 	if m.config != nil {
 		m.config.Appearance.Theme = arg
 	}
 	palette := theme.FromConfig(argonautConfig)
 	applyTheme(palette)
 	m.applyThemeToModel()
-
-	return m, notice
 }
 
 // handleSortCommand handles the :sort command for sorting applications
 func (m *Model) handleSortCommand(arg string) (*Model, tea.Cmd) {
 	if arg == "" {
-		// Show current sort configuration
-		current := m.state.UI.Sort
+		return m, m.currentSortCommandStatus()
+	}
+	field, direction, problem := parseSortCommand(arg)
+	if problem != "" {
 		return m, func() tea.Msg {
-			return model.StatusChangeMsg{
-				Status: fmt.Sprintf("Current sort: %s %s. Usage: :sort field direction (e.g., :sort name asc)",
-					current.Field, current.Direction),
-			}
+			return model.StatusChangeMsg{Status: problem}
 		}
 	}
+	m.applySortCommand(field, direction)
+	return m, m.saveSortCommand(field, direction)
+}
 
-	// Parse "field direction" format - both are required
+func (m *Model) currentSortCommandStatus() tea.Cmd {
+	current := m.state.UI.Sort
+	return func() tea.Msg {
+		return model.StatusChangeMsg{
+			Status: fmt.Sprintf("Current sort: %s %s. Usage: :sort field direction (e.g., :sort name asc)",
+				current.Field, current.Direction),
+		}
+	}
+}
+
+func parseSortCommand(arg string) (field, direction, problem string) {
 	parts := strings.Fields(arg)
 	if len(parts) != 2 {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Invalid format. Use: :sort field direction (e.g., :sort name asc)"}
-		}
+		return "", "", "Invalid format. Use: :sort field direction (e.g., :sort name asc)"
 	}
-
-	field := strings.ToLower(parts[0])
-	direction := strings.ToLower(parts[1])
-
+	field = strings.ToLower(parts[0])
+	direction = strings.ToLower(parts[1])
 	if !model.IsValidSortField(field) {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Invalid field. Use: name, sync, or health"}
-		}
+		return "", "", "Invalid field. Use: name, sync, or health"
 	}
-
 	if !model.IsValidSortDirection(direction) {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Invalid direction. Use: asc or desc"}
-		}
+		return "", "", "Invalid direction. Use: asc or desc"
 	}
+	return field, direction, ""
+}
 
-	// Update state
+func (m *Model) applySortCommand(field, direction string) {
 	m.state.UI.Sort = model.SortConfig{
 		Field:     model.SortField(field),
 		Direction: model.SortDirection(direction),
 	}
-
-	// Propagate sort to tree view if active
 	if m.treeView != nil {
 		m.treeView.SetSort(m.state.UI.Sort)
 	}
+}
 
-	// Persist to config
+func (m *Model) saveSortCommand(field, direction string) tea.Cmd {
 	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) {
 		c.Sort = config.SortConfig{Field: field, Direction: direction}
 	})
 	if errors.Is(err, config.ErrUnreadableConfig) {
 		cblog.Warn("Could not read config, not saving sort preference", "err", err)
-		return m, m.showFooterNotice(unreadableConfigNotice("sort " + field + " " + direction))
+		return m.showFooterNotice(unreadableConfigNotice("sort " + field + " " + direction))
 	}
 	if err != nil {
 		cblog.Warn("Failed to save sort preference", "err", err)
 	}
-
-	return m, func() tea.Msg {
+	return func() tea.Msg {
 		return model.StatusChangeMsg{Status: fmt.Sprintf("Sorting by %s (%s)", field, direction)}
 	}
 }
