@@ -1,0 +1,120 @@
+### no options, enter
+== direct handleK9sContextSelectKeys("enter")
+state:
+  ~ state.Mode: "k9s-context-select" -> "normal"
+cmd: nil
+pager: not run
+
+### no options, x
+== direct handleK9sContextSelectKeys("x")
+state:
+  ~ state.Mode: "k9s-context-select" -> "normal"
+cmd: nil
+pager: not run
+
+### empty options, esc
+== direct handleK9sContextSelectKeys("esc")
+state:
+  ~ state.Mode: "k9s-context-select" -> "normal"
+cmd: nil
+pager: not run
+
+### q on staging
+== direct handleK9sContextSelectKeys("q")
+state:
+  ~ state.Mode: "k9s-context-select" -> "normal"
+  ~ k9sPendingKind: "Deployment" -> ""
+  ~ k9sPendingNamespace: "web" -> ""
+  ~ k9sPendingName: "web-deploy" -> ""
+  + k9sContextOptions = nil
+cmd: nil
+pager: not run
+
+### esc on prod
+== direct handleK9sContextSelectKeys("esc")
+state:
+  ~ state.Mode: "k9s-context-select" -> "normal"
+  ~ k9sPendingKind: "Deployment" -> ""
+  ~ k9sPendingNamespace: "web" -> ""
+  ~ k9sPendingName: "web-deploy" -> ""
+  + k9sContextOptions = nil
+cmd: nil
+pager: not run
+
+### up on staging
+== direct handleK9sContextSelectKeys("up")
+state:
+  ~ k9sContextSelected: 1 -> 0
+cmd: nil
+pager: not run
+
+### k on staging
+== direct handleK9sContextSelectKeys("k")
+state:
+  ~ k9sContextSelected: 1 -> 0
+cmd: nil
+pager: not run
+
+### up at the top
+== direct handleK9sContextSelectKeys("up")
+state: unchanged
+cmd: nil
+pager: not run
+
+### down on staging
+== direct handleK9sContextSelectKeys("down")
+state:
+  ~ k9sContextSelected: 1 -> 2
+cmd: nil
+pager: not run
+
+### j on dev
+== direct handleK9sContextSelectKeys("j")
+state:
+  ~ k9sContextSelected: 0 -> 1
+cmd: nil
+pager: not run
+
+### down at the bottom
+== direct handleK9sContextSelectKeys("down")
+state: unchanged
+cmd: nil
+pager: not run
+
+### j at the bottom
+== direct handleK9sContextSelectKeys("j")
+state: unchanged
+cmd: nil
+pager: not run
+
+### enter on staging
+== direct handleK9sContextSelectKeys("enter")
+state:
+  ~ state.Mode: "k9s-context-select" -> "normal"
+  ~ k9sPendingKind: "Deployment" -> ""
+  ~ k9sPendingNamespace: "web" -> ""
+  ~ k9sPendingName: "web-deploy" -> ""
+  + k9sContextOptions = nil
+cmd: set
+pager: not run
+
+### enter on dev, no pending resource
+== direct handleK9sContextSelectKeys("enter")
+state:
+  ~ state.Mode: "k9s-context-select" -> "normal"
+  + k9sContextOptions = nil
+cmd: set
+pager: not run
+
+### x
+== direct handleK9sContextSelectKeys("x")
+state: unchanged
+cmd: nil
+pager: not run
+
+### K
+== direct handleK9sContextSelectKeys("K")
+state: unchanged
+cmd: nil
+pager: not run
+
