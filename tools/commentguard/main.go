@@ -166,10 +166,12 @@ type baseline struct {
 	exact     map[string]int
 	globs     []string
 	whyBudget int
+	present   bool
+	invalid   []string
 }
 
 func readBaseline(path string) baseline {
-	base := baseline{exact: map[string]int{}, whyBudget: unguarded}
+	base := baseline{exact: map[string]int{}}
 	f, err := os.Open(path)
 	if err != nil {
 		return base
@@ -177,26 +179,38 @@ func readBaseline(path string) baseline {
 	defer f.Close()
 	lines := bufio.NewScanner(f)
 	for lines.Scan() {
-		name, value, ok := strings.Cut(lines.Text(), "\t")
-		if !ok || strings.HasPrefix(name, "#") {
+		line := lines.Text()
+		if strings.TrimSpace(line) == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		base.add(name, value)
+		base.present = true
+		name, value, ok := strings.Cut(line, "\t")
+		if !ok || !base.add(name, value) {
+			base.invalid = append(base.invalid, line)
+		}
 	}
 	return base
 }
 
-func (b *baseline) add(name, value string) {
-	switch {
-	case name == "why-budget":
-		b.whyBudget, _ = strconv.Atoi(value)
-	case value == "*" && strings.ContainsAny(name, "*?["):
-		b.globs = append(b.globs, name)
-	case value == "*":
-		b.exact[name] = unguarded
-	default:
-		b.exact[name], _ = strconv.Atoi(value)
+func (b *baseline) add(name, value string) bool {
+	if value == "*" && name != "why-budget" {
+		if strings.ContainsAny(name, "*?[") {
+			b.globs = append(b.globs, name)
+		} else {
+			b.exact[name] = unguarded
+		}
+		return true
 	}
+	n, err := strconv.Atoi(value)
+	if err != nil || n < 0 {
+		return false
+	}
+	if name == "why-budget" {
+		b.whyBudget = n
+	} else {
+		b.exact[name] = n
+	}
+	return true
 }
 
 func (b baseline) allowed(file string) int {
@@ -222,12 +236,12 @@ func (b baseline) globbed(file string) bool {
 	return false
 }
 
-func (b baseline) empty() bool {
-	return len(b.exact) == 0 && len(b.globs) == 0
-}
-
 func verdict(rep report, base baseline) int {
 	failed := 0
+	for _, line := range base.invalid {
+		fmt.Printf("baseline: %q is not a valid line. A value is '*' or a number from 0 up.\n", line)
+		failed++
+	}
 	for _, bad := range rep.invalid {
 		fmt.Printf("%s:%d: %s\n", bad.file, bad.line, bad.text)
 		failed++
@@ -254,7 +268,7 @@ func verdict(rep report, base baseline) int {
 }
 
 func raised(now, before baseline) int {
-	if before.empty() {
+	if !before.present {
 		return 0
 	}
 	failed := 0
@@ -282,7 +296,7 @@ func raised(now, before baseline) int {
 			fmt.Printf("notice: %s is new on the not-guarded list; only a file that a refactor slice creates belongs there\n", file)
 		}
 	}
-	if now.whyBudget > before.whyBudget && before.whyBudget != unguarded {
+	if now.whyBudget > before.whyBudget {
 		fmt.Printf("notice: why-budget rose from %d to %d; check each new why-comment against CONTRIBUTING.md\n", before.whyBudget, now.whyBudget)
 	}
 	return failed
@@ -342,10 +356,9 @@ func writeBaseline(path string, base baseline, rep report, seed bool) {
 		switch {
 		case isListed && listed == unguarded:
 			fmt.Fprintf(&out, "%s\t*\n", file)
-		case base.globbed(file):
-		case seed && count > 0:
+		case seed && !base.globbed(file) && count > 0:
 			fmt.Fprintf(&out, "%s\t%d\n", file, count)
-		case !seed && isListed && min(listed, count) > 0:
+		case !seed && isListed && (min(listed, count) > 0 || base.globbed(file)):
 			fmt.Fprintf(&out, "%s\t%d\n", file, min(listed, count))
 		}
 	}
