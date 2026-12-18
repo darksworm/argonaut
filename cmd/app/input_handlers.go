@@ -11,6 +11,7 @@ import (
 	"github.com/darksworm/argonaut/pkg/config"
 	"github.com/darksworm/argonaut/pkg/kubeconfig"
 	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/services"
 	"github.com/darksworm/argonaut/pkg/theme"
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
 )
@@ -132,103 +133,105 @@ func (m *Model) handleToggleSelection() (tea.Model, tea.Cmd) {
 
 // handleDrillDown implements drill-down navigation (enter key)
 func (m *Model) handleDrillDown() (tea.Model, tea.Cmd) {
-	// In contexts view, enter triggers a context switch
 	if m.state.Navigation.View == model.ViewContexts {
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
-			ctxName := fmt.Sprintf("%v", visibleItems[m.state.Navigation.SelectedIdx])
-			return m, m.performContextSwitch(ctxName)
-		}
-		return m, nil
+		return m, m.drillDownContextSwitch()
 	}
-
-	// In apps view, enter opens the resources/tree view for the selected app
 	if m.state.Navigation.View == model.ViewApps {
 		return m.handleOpenResourcesForSelection()
 	}
-
 	visibleItems := m.getVisibleItemsForCurrentView()
 	if len(visibleItems) == 0 || m.state.Navigation.SelectedIdx >= len(visibleItems) {
 		return m, nil
 	}
-
 	selectedItem := visibleItems[m.state.Navigation.SelectedIdx]
-
-	// Use navigation service to handle drill-down logic
 	result := m.navigationService.DrillDown(
 		m.state.Navigation.View,
 		selectedItem,
 		visibleItems,
 		m.state.Navigation.SelectedIdx,
 	)
-
 	if result == nil {
 		return m, nil
 	}
 
-	// Apply navigation updates
+	m.applyDrillDownResult(result)
 	var cmds []tea.Cmd
-	prevView := m.state.Navigation.View
-
-	if result.NewView != nil {
-		m.state.Navigation.View = *result.NewView
-	}
-
-	if result.ScopeClusters != nil {
-		m.state.Selections.ScopeClusters = result.ScopeClusters
-	}
-
-	if result.ScopeNamespaces != nil {
-		m.state.Selections.ScopeNamespaces = result.ScopeNamespaces
-	}
-
-	if result.ScopeProjects != nil {
-		m.state.Selections.ScopeProjects = result.ScopeProjects
-	}
-
-	if result.ScopeApplicationSets != nil {
-		m.state.Selections.ScopeApplicationSets = result.ScopeApplicationSets
-	}
-
-	if result.SelectedApps != nil {
-		m.state.Selections.SelectedApps = result.SelectedApps
-	}
-
-	if result.ShouldResetNavigation {
-		// Reset index and clear transient UI filters similar to TS resetNavigation()
-		m.state.Navigation.SelectedIdx = 0
-		m.state.UI.ActiveFilter = ""
-		m.state.UI.SearchQuery = ""
-		// Also reset the list navigator to keep cursor/scroll in sync
-		m.listNav.Reset()
-	}
-
-	if result.ShouldClearLowerLevelSelections {
-		// Clear lower-level selections based on the current view
-		cleared := m.navigationService.ClearLowerLevelSelections(prevView)
-		if v, ok := cleared["scopeNamespaces"]; ok {
-			if set, ok2 := v.(map[string]bool); ok2 {
-				m.state.Selections.ScopeNamespaces = set
-			}
-		}
-		if v, ok := cleared["scopeProjects"]; ok {
-			if set, ok2 := v.(map[string]bool); ok2 {
-				m.state.Selections.ScopeProjects = set
-			}
-		}
-		if v, ok := cleared["selectedApps"]; ok {
-			if set, ok2 := v.(map[string]bool); ok2 {
-				m.state.Selections.SelectedApps = set
-			}
-		}
-	}
-
-	// Phase 4: Check if project scope changed → restart watch with project filter
 	if cmd := m.maybeRestartWatchForScope(); cmd != nil {
 		cmds = append(cmds, cmd)
 	}
-
 	return m, tea.Batch(cmds...)
+}
+
+func (m *Model) drillDownContextSwitch() tea.Cmd {
+	visibleItems := m.getVisibleItemsForCurrentView()
+	if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
+		ctxName := fmt.Sprintf("%v", visibleItems[m.state.Navigation.SelectedIdx])
+		return m.performContextSwitch(ctxName)
+	}
+	return nil
+}
+
+func (m *Model) applyDrillDownResult(result *services.NavigationUpdate) {
+	prevView := m.state.Navigation.View
+	if result.NewView != nil {
+		m.state.Navigation.View = *result.NewView
+	}
+	m.applyDrillDownScopes(result)
+	if result.ShouldResetNavigation {
+		m.resetDrillDownNavigation()
+	}
+	if result.ShouldClearLowerLevelSelections {
+		m.clearDrillDownLowerSelections(prevView)
+	}
+}
+
+func (m *Model) applyDrillDownScopes(result *services.NavigationUpdate) {
+	if result.ScopeClusters != nil {
+		m.state.Selections.ScopeClusters = result.ScopeClusters
+	}
+	if result.ScopeNamespaces != nil {
+		m.state.Selections.ScopeNamespaces = result.ScopeNamespaces
+	}
+	if result.ScopeProjects != nil {
+		m.state.Selections.ScopeProjects = result.ScopeProjects
+	}
+	if result.ScopeApplicationSets != nil {
+		m.state.Selections.ScopeApplicationSets = result.ScopeApplicationSets
+	}
+	if result.SelectedApps != nil {
+		m.state.Selections.SelectedApps = result.SelectedApps
+	}
+}
+
+func (m *Model) resetDrillDownNavigation() {
+	// Reset index and clear transient UI filters similar to TS resetNavigation()
+	m.state.Navigation.SelectedIdx = 0
+	m.state.UI.ActiveFilter = ""
+	m.state.UI.SearchQuery = ""
+	// Also reset the list navigator to keep cursor/scroll in sync
+	m.listNav.Reset()
+}
+
+func (m *Model) clearDrillDownLowerSelections(prevView model.View) {
+	cleared := m.navigationService.ClearLowerLevelSelections(prevView)
+	if set, ok := drillDownClearedSet(cleared, "scopeNamespaces"); ok {
+		m.state.Selections.ScopeNamespaces = set
+	}
+	if set, ok := drillDownClearedSet(cleared, "scopeProjects"); ok {
+		m.state.Selections.ScopeProjects = set
+	}
+	if set, ok := drillDownClearedSet(cleared, "selectedApps"); ok {
+		m.state.Selections.SelectedApps = set
+	}
+}
+
+func drillDownClearedSet(cleared map[string]interface{}, key string) (map[string]bool, bool) {
+	v, ok := cleared[key]
+	if !ok {
+		return nil, false
+	}
+	set, ok := v.(map[string]bool)
+	return set, ok
 }
 
 // Mode switching handlers
@@ -2499,46 +2502,10 @@ func (m *Model) handleQuitChordQ() (tea.Model, tea.Cmd) {
 
 // handleOpenResourcesForSelection opens the resources (tree) view for the selected app
 func (m *Model) handleOpenResourcesForSelection() (tea.Model, tea.Cmd) {
-	// If multiple apps selected, open tree view and stream all
-	sel := m.state.Selections.SelectedApps
-	selected := make([]string, 0, len(sel))
-	for name, ok := range sel {
-		if ok {
-			selected = append(selected, name)
-		}
-	}
+	selected := openSelectionCheckedNames(m.state.Selections.SelectedApps)
 	if len(selected) > 1 {
-		// Clean up any existing tree watchers before starting new ones
-		m.cleanupTreeWatchers()
-		// Reset tree view to a fresh multi-app instance
-		m.treeView = m.newTreeView()
-		m.treeNav.Reset() // Reset scroll position
-		m.state.SaveNavigationState()
-		m.state.Navigation.View = model.ViewTree
-		// Clear single-app tracker (multi-app tree has no single owner)
-		m.clearTreeApp()
-		m.treeLoading = true
-		var cmds []tea.Cmd
-		for _, name := range selected {
-			// start initial load + watch stream for the tree view
-			var appObj *model.App
-			for i := range m.state.Apps {
-				if m.state.Apps[i].Name == name {
-					appObj = &m.state.Apps[i]
-					break
-				}
-			}
-			if appObj == nil {
-				tmp := model.App{Name: name}
-				appObj = &tmp
-			}
-			cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-			cmds = append(cmds, m.startWatchingResourceTree(*appObj))
-		}
-		cmds = append(cmds, m.consumeTreeEvent())
-		return m, tea.Batch(cmds...)
+		return m, m.openResourcesForCheckedApps(selected)
 	}
-	// Fallback to single app tree view
 	items := m.getVisibleItemsForCurrentView()
 	if len(items) == 0 || m.state.Navigation.SelectedIdx >= len(items) {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for resources"} }
@@ -2549,16 +2516,56 @@ func (m *Model) handleOpenResourcesForSelection() (tea.Model, tea.Cmd) {
 			return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for resources"}
 		}
 	}
-	// Clean up any existing tree watchers before starting new one
-	m.cleanupTreeWatchers()
-	// Reset tree view to a fresh single-app instance
-	m.treeView = m.newTreeView()
-	m.treeNav.Reset() // Reset scroll position
-	m.state.SaveNavigationState()
-	m.state.Navigation.View = model.ViewTree
+	return m, m.openResourcesForApp(app)
+}
+
+func openSelectionCheckedNames(sel map[string]bool) []string {
+	selected := make([]string, 0, len(sel))
+	for name, ok := range sel {
+		if ok {
+			selected = append(selected, name)
+		}
+	}
+	return selected
+}
+
+func (m *Model) openResourcesForCheckedApps(selected []string) tea.Cmd {
+	m.resetOpenResourcesTree()
+	// Clear single-app tracker (multi-app tree has no single owner)
+	m.clearTreeApp()
+	m.treeLoading = true
+	var cmds []tea.Cmd
+	for _, name := range selected {
+		app := m.openResourcesAppByName(name)
+		cmds = append(cmds, m.startLoadingResourceTree(app))
+		cmds = append(cmds, m.startWatchingResourceTree(app))
+	}
+	cmds = append(cmds, m.consumeTreeEvent())
+	return tea.Batch(cmds...)
+}
+
+func (m *Model) openResourcesAppByName(name string) model.App {
+	for i := range m.state.Apps {
+		if m.state.Apps[i].Name == name {
+			return m.state.Apps[i]
+		}
+	}
+	return model.App{Name: name}
+}
+
+func (m *Model) openResourcesForApp(app model.App) tea.Cmd {
+	m.resetOpenResourcesTree()
 	m.setTreeApp(app)
 	m.treeLoading = true
-	return m, tea.Batch(m.startLoadingResourceTree(app), m.startWatchingResourceTree(app), m.consumeTreeEvent())
+	return tea.Batch(m.startLoadingResourceTree(app), m.startWatchingResourceTree(app), m.consumeTreeEvent())
+}
+
+func (m *Model) resetOpenResourcesTree() {
+	m.cleanupTreeWatchers()
+	m.treeView = m.newTreeView()
+	m.treeNav.Reset()
+	m.state.SaveNavigationState()
+	m.state.Navigation.View = model.ViewTree
 }
 
 // handleNavigateToChildApp navigates from the current tree view to a child application's tree view.
@@ -2621,67 +2628,68 @@ func (m *Model) handleResourceDiff() (*Model, tea.Cmd) {
 		return m, nil
 	}
 
-	// For Application nodes
-	if kind == "Application" {
-		if m.treeView.IsSelectedSyntheticRoot() {
-			// This is the app we're currently viewing — show its full resource diff
-			if m.state.Diff == nil {
-				m.state.Diff = &model.DiffState{}
-			}
-			m.state.Diff.Loading = true
-			return m, m.startDiffSession(name, m.currentTreeAppNamespace())
-		}
-		// Child Application CR (app-of-apps): show diff of the Application CR itself
-		// as a resource within the parent app
-		parentApp := m.treeView.SelectedNodeApp()
-		if parentApp == "" {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Could not determine parent application name"}
-			}
-		}
-		if m.state.Diff == nil {
-			m.state.Diff = &model.DiffState{}
-		}
-		m.state.Diff.Loading = true
-		return m, m.startResourceDiffSession(ResourceIdentifier{
-			AppName:      parentApp,
-			AppNamespace: m.currentTreeAppNamespace(),
-			Group:        group,
-			Kind:         kind,
-			Namespace:    namespace,
-			Name:         name,
-		})
+	res := ResourceIdentifier{Group: group, Kind: kind, Namespace: namespace, Name: name}
+	switch {
+	case kind == "Application" && m.treeView.IsSelectedSyntheticRoot():
+		return m, m.resourceDiffOfViewedApp(name)
+	case kind == "Application":
+		return m, m.resourceDiffOfChildApp(res)
 	}
+	return m, m.resourceDiffOfResource(res)
+}
 
-	// Get the app name for resource-level diff
-	appName := ""
-	if m.state.UI.TreeApp != nil {
-		appName = m.state.UI.TreeApp.Name
-	} else if m.treeView != nil {
-		appName = m.treeView.GetAppName()
+func (m *Model) resourceDiffOfViewedApp(name string) tea.Cmd {
+	m.markDiffStateLoading()
+	return m.startDiffSession(name, m.currentTreeAppNamespace())
+}
+
+func (m *Model) resourceDiffOfChildApp(res ResourceIdentifier) tea.Cmd {
+	// Child Application CR (app-of-apps): show diff of the Application CR itself
+	// as a resource within the parent app
+	parentApp := m.treeView.SelectedNodeApp()
+	if parentApp == "" {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Could not determine parent application name"}
+		}
 	}
+	m.markDiffStateLoading()
+	res.AppName = parentApp
+	res.AppNamespace = m.currentTreeAppNamespace()
+	return m.startResourceDiffSession(res)
+}
+
+func (m *Model) resourceDiffOfResource(res ResourceIdentifier) tea.Cmd {
+	appName := m.resourceDiffAppName()
 	if appName == "" {
-		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Could not determine application name"} }
+		return func() tea.Msg { return model.StatusChangeMsg{Status: "Could not determine application name"} }
 	}
 
-	// Show loading spinner
-	if m.state.Diff == nil {
-		m.state.Diff = &model.DiffState{}
-	}
-	m.state.Diff.Loading = true
+	m.markDiffStateLoading()
 
 	var treeAppNS *string
 	if m.state.UI.TreeApp != nil {
 		treeAppNS = m.state.UI.TreeApp.AppNamespace
 	}
-	return m, m.startResourceDiffSession(ResourceIdentifier{
-		AppName:      appName,
-		AppNamespace: treeAppNS,
-		Group:        group,
-		Kind:         kind,
-		Namespace:    namespace,
-		Name:         name,
-	})
+	res.AppName = appName
+	res.AppNamespace = treeAppNS
+	return m.startResourceDiffSession(res)
+}
+
+func (m *Model) resourceDiffAppName() string {
+	if m.state.UI.TreeApp != nil {
+		return m.state.UI.TreeApp.Name
+	}
+	if m.treeView != nil {
+		return m.treeView.GetAppName()
+	}
+	return ""
+}
+
+func (m *Model) markDiffStateLoading() {
+	if m.state.Diff == nil {
+		m.state.Diff = &model.DiffState{}
+	}
+	m.state.Diff.Loading = true
 }
 
 // handleOpenK9s opens k9s for the currently selected resource in tree view
@@ -2909,53 +2917,54 @@ func (m *Model) findK9sContext(clusterID string) (string, error) {
 
 // handleOpenDiffForSelection opens the diff for the selected app
 func (m *Model) handleOpenDiffForSelection() (tea.Model, tea.Cmd) {
-	// Check if there are multiple selected apps first
-	sel := m.state.Selections.SelectedApps
-	selected := make([]string, 0, len(sel))
-	for name, ok := range sel {
-		if ok {
-			selected = append(selected, name)
-		}
-	}
+	selected := openSelectionCheckedNames(m.state.Selections.SelectedApps)
 
 	cblog.With("component", "diff").Debug("handleOpenDiffForSelection",
 		"selected_apps", selected,
 		"selected_count", len(selected),
 		"cursor_idx", m.state.Navigation.SelectedIdx)
 
-	var appName string
-	var appNamespace *string
-	if len(selected) == 1 {
-		// Use the single selected app — look up namespace from app list
-		appName = selected[0]
-		if found := m.findAppByNameAndNamespace(appName, ""); found != nil {
-			appNamespace = found.AppNamespace
-		}
-		cblog.With("component", "diff").Debug("Using single selected app", "app", appName)
-	} else if len(selected) > 1 {
-		// Multiple apps selected - cannot show diff for multiple apps
+	if len(selected) > 1 {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Cannot show diff for multiple apps"} }
-	} else {
-		// No apps selected via checkbox, use cursor position
-		items := m.getVisibleItemsForCurrentView()
-		if len(items) == 0 || m.state.Navigation.SelectedIdx >= len(items) {
-			return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for diff"} }
-		}
-		app, ok := items[m.state.Navigation.SelectedIdx].(model.App)
-		if !ok {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for diff"}
-			}
-		}
-		appName = app.Name
-		appNamespace = app.AppNamespace
-		cblog.With("component", "diff").Debug("Using cursor position", "app", appName, "idx", m.state.Navigation.SelectedIdx)
+	}
+	appName, appNamespace, failed := m.openDiffTarget(selected)
+	if failed != nil {
+		return m, failed
 	}
 
 	cblog.With("component", "diff").Debug("Starting diff session", "app", appName)
-	if m.state.Diff == nil {
-		m.state.Diff = &model.DiffState{}
-	}
-	m.state.Diff.Loading = true
+	m.markDiffStateLoading()
 	return m, m.startDiffSession(appName, appNamespace)
+}
+
+func (m *Model) openDiffTarget(selected []string) (string, *string, tea.Cmd) {
+	if len(selected) == 1 {
+		appName, appNamespace := m.openDiffCheckedApp(selected[0])
+		return appName, appNamespace, nil
+	}
+	return m.openDiffCursorApp()
+}
+
+func (m *Model) openDiffCheckedApp(appName string) (string, *string) {
+	var appNamespace *string
+	if found := m.findAppByNameAndNamespace(appName, ""); found != nil {
+		appNamespace = found.AppNamespace
+	}
+	cblog.With("component", "diff").Debug("Using single selected app", "app", appName)
+	return appName, appNamespace
+}
+
+func (m *Model) openDiffCursorApp() (string, *string, tea.Cmd) {
+	items := m.getVisibleItemsForCurrentView()
+	if len(items) == 0 || m.state.Navigation.SelectedIdx >= len(items) {
+		return "", nil, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for diff"} }
+	}
+	app, ok := items[m.state.Navigation.SelectedIdx].(model.App)
+	if !ok {
+		return "", nil, func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for diff"}
+		}
+	}
+	cblog.With("component", "diff").Debug("Using cursor position", "app", app.Name, "idx", m.state.Navigation.SelectedIdx)
+	return app.Name, app.AppNamespace, nil
 }
