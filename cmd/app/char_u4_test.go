@@ -439,3 +439,39 @@ func TestChar_U4_MultiDeleteCompleted(t *testing.T) {
 	}
 	compareWithGolden(t, "char_u4_multi_delete_completed", u4Run(t, cases))
 }
+
+func u4ScrolledTree(m *Model) {
+	m.treeNav.SetItemCount(50)
+	m.treeNav.SetViewportHeight(10)
+	m.treeNav.SetCursor(30)
+}
+
+func TestChar_U4_TreeScrollOnOpen(t *testing.T) {
+	ok := model.MultiSyncCompletedMsg{AppCount: 2, Success: true, SwitchEpoch: 2}
+	syncOK := u4SyncDone("web", charStr("team-b"), true, 2)
+	cases := []struct {
+		name  string
+		setup func(m *Model)
+		msg   tea.Msg
+	}{
+		{"multi sync, watch on, 2 selected: the multi tree resets the scroll", u4All(u4ConfirmSync, u4WatchOn, u4Select("web", "api")), ok},
+		{"multi sync, watch off: the scroll is kept", u4All(u4ConfirmSync, u4WatchOff, u4Select("web", "api")), ok},
+		{"multi sync, watch on, 1 selected: the scroll is kept", u4All(u4ConfirmSync, u4WatchOn, u4Select("api")), ok},
+		{"sync, watch on: the tree of web resets the scroll", u4All(u4ConfirmSync, u4WatchOn), syncOK},
+		{"sync, watch off: the scroll is kept", u4All(u4ConfirmSync, u4WatchOff), syncOK},
+	}
+	var b strings.Builder
+	for _, c := range cases {
+		server, _ := u4API(t)
+		m := u2Model()
+		m.state.Server = server
+		t.Cleanup(func() { m.cleanupTreeWatchers() })
+		u4ScrolledTree(m)
+		c.setup(m)
+		fmt.Fprintf(&b, "### %s\n", c.name)
+		fmt.Fprintf(&b, "before: tree cursor %d, scroll offset %d\n", m.treeNav.Cursor(), m.treeNav.ScrollOffset())
+		m.Update(c.msg)
+		fmt.Fprintf(&b, "after: tree cursor %d, scroll offset %d\n\n", m.treeNav.Cursor(), m.treeNav.ScrollOffset())
+	}
+	compareWithGolden(t, "char_u4_tree_scroll_on_open", b.String())
+}
