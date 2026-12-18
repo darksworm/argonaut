@@ -556,81 +556,62 @@ func (m *Model) startDiffSession(appName string, appNamespace *string) tea.Cmd {
 			return model.ApiErrorMsg{Message: "No server configured", SwitchEpoch: epoch}
 		}
 	}
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 45*time.Second)
-		defer cancel()
+	session := appDiffSession{m: m, epoch: m.switchEpoch, server: m.state.Server, appName: appName, appNamespace: appNamespace}
+	return session.run
+}
 
-		apiService := services.NewArgoApiService(server)
-		diffs, err := apiService.GetResourceDiffs(ctx, server, appName, appNamespace)
-		if err != nil {
-			return model.ApiErrorMsg{Message: "Failed to load diffs: " + err.Error(), SwitchEpoch: epoch}
-		}
+type appDiffSession struct {
+	m            *Model
+	epoch        int
+	server       *model.Server
+	appName      string
+	appNamespace *string
+}
 
-		normalizedDocs := make([]string, 0)
-		predictedDocs := make([]string, 0)
-		for _, d := range diffs {
-			// Filter out hook resources (like ArgoCD UI does)
-			if d.Hook {
-				continue
-			}
+func (s appDiffSession) run() tea.Msg {
+	ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 45*time.Second)
+	defer cancel()
 
-			// Use NormalizedLiveState and PredictedLiveState as per ArgoCD spec
-			normalizedYAML := ""
-			predictedYAML := ""
-
-			if d.NormalizedLiveState != "" {
-				normalizedYAML = cleanManifestToYAML(d.NormalizedLiveState)
-			}
-			if d.PredictedLiveState != "" {
-				predictedYAML = cleanManifestToYAML(d.PredictedLiveState)
-			}
-
-			// Filter out resources with identical states (like ArgoCD UI does)
-			if normalizedYAML == predictedYAML {
-				continue
-			}
-
-			if normalizedYAML != "" {
-				normalizedDocs = append(normalizedDocs, normalizedYAML)
-			}
-			if predictedYAML != "" {
-				predictedDocs = append(predictedDocs, predictedYAML)
-			}
-		}
-
-		if len(normalizedDocs) == 0 && len(predictedDocs) == 0 {
-			return model.SetModeMsg{Mode: model.ModeNoDiff}
-		}
-
-		leftFile, _ := writeTempYAML("current-", normalizedDocs)
-		rightFile, _ := writeTempYAML("predicted-", predictedDocs)
-
-		// Build raw unified diff via git (no color so delta can format it)
-		cmd := exec.Command("git", "--no-pager", "diff", "--no-index", "--no-color", "--", leftFile, rightFile)
-		out, err := cmd.CombinedOutput()
-		if err != nil && cmd.ProcessState != nil && cmd.ProcessState.ExitCode() != 1 {
-			return model.ApiErrorMsg{Message: "Diff failed: " + err.Error(), SwitchEpoch: epoch}
-		}
-		cleaned := stripDiffHeader(string(out))
-		if strings.TrimSpace(cleaned) == "" {
-			return model.SetModeMsg{Mode: model.ModeNoDiff}
-		}
-
-		// 1) Interactive diff viewer: replace the terminal (e.g., vimdiff, meld)
-		if viewer := m.config.GetDiffViewer(); viewer != "" {
-			return m.openInteractiveDiffViewer(leftFile, rightFile, viewer)
-		}
-
-		// 2) Non-interactive formatter: pipe to tool (e.g., delta) and then show via pager
-		formatted := cleaned
-		if formattedOut, ferr := m.runDiffFormatterWithTitle(cleaned, appName); ferr == nil && strings.TrimSpace(formattedOut) != "" {
-			formatted = formattedOut
-		}
-		title := fmt.Sprintf("%s - Live vs Desired", appName)
-		return m.openDiffPager(title, formatted)()
+	apiService := services.NewArgoApiService(s.server)
+	diffs, err := apiService.GetResourceDiffs(ctx, s.server, s.appName, s.appNamespace)
+	if err != nil {
+		return model.ApiErrorMsg{Message: "Failed to load diffs: " + err.Error(), SwitchEpoch: s.epoch}
 	}
+
+	normalizedDocs, predictedDocs := appDiffDocs(diffs)
+	if len(normalizedDocs) == 0 && len(predictedDocs) == 0 {
+		return model.SetModeMsg{Mode: model.ModeNoDiff}
+	}
+	return s.m.showLiveDiff(liveDiffDocs{epoch: s.epoch, title: s.appName, normalized: normalizedDocs, predicted: predictedDocs})
+}
+
+func appDiffDocs(diffs []services.ResourceDiff) ([]string, []string) {
+	normalizedDocs := make([]string, 0)
+	predictedDocs := make([]string, 0)
+	for _, d := range diffs {
+		// Filter out hook resources (like ArgoCD UI does)
+		if d.Hook {
+			continue
+		}
+
+		normalizedYAML, predictedYAML := resourceDiffYAML(d)
+
+		// Filter out resources with identical states (like ArgoCD UI does)
+		if normalizedYAML == predictedYAML {
+			continue
+		}
+
+		normalizedDocs = appendNonEmptyDiffDoc(normalizedDocs, normalizedYAML)
+		predictedDocs = appendNonEmptyDiffDoc(predictedDocs, predictedYAML)
+	}
+	return normalizedDocs, predictedDocs
+}
+
+func appendNonEmptyDiffDoc(docs []string, doc string) []string {
+	if doc != "" {
+		return append(docs, doc)
+	}
+	return docs
 }
 
 // startResourceDiffSession loads the diff for a specific resource and opens the diff pager
@@ -641,76 +622,99 @@ func (m *Model) startResourceDiffSession(res ResourceIdentifier) tea.Cmd {
 			return model.ApiErrorMsg{Message: "No server configured", SwitchEpoch: epoch}
 		}
 	}
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 45*time.Second)
-		defer cancel()
+	session := resourceDiffSession{m: m, epoch: m.switchEpoch, server: m.state.Server, res: res}
+	return session.run
+}
 
-		apiService := services.NewArgoApiService(server)
-		diffs, err := apiService.GetResourceDiffs(ctx, server, res.AppName, res.AppNamespace)
-		if err != nil {
-			return model.ApiErrorMsg{Message: "Failed to load diffs: " + err.Error(), SwitchEpoch: epoch}
-		}
+type resourceDiffSession struct {
+	m      *Model
+	epoch  int
+	server *model.Server
+	res    ResourceIdentifier
+}
 
-		// Find the matching resource diff
-		var targetDiff *services.ResourceDiff
-		for i := range diffs {
-			d := &diffs[i]
-			if d.Group == res.Group && d.Kind == res.Kind && d.Name == res.Name && d.Namespace == res.Namespace {
-				targetDiff = d
-				break
-			}
-		}
+func (s resourceDiffSession) run() tea.Msg {
+	ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 45*time.Second)
+	defer cancel()
 
-		if targetDiff == nil || targetDiff.Hook {
-			return model.SetModeMsg{Mode: model.ModeNoDiff}
-		}
-
-		normalizedYAML := ""
-		predictedYAML := ""
-		if targetDiff.NormalizedLiveState != "" {
-			normalizedYAML = cleanManifestToYAML(targetDiff.NormalizedLiveState)
-		}
-		if targetDiff.PredictedLiveState != "" {
-			predictedYAML = cleanManifestToYAML(targetDiff.PredictedLiveState)
-		}
-
-		if normalizedYAML == predictedYAML {
-			return model.SetModeMsg{Mode: model.ModeNoDiff}
-		}
-
-		// Use existing diff generation infrastructure
-		leftFile, _ := writeTempYAML("current-", []string{normalizedYAML})
-		rightFile, _ := writeTempYAML("predicted-", []string{predictedYAML})
-
-		cmd := exec.Command("git", "--no-pager", "diff", "--no-index", "--no-color", "--", leftFile, rightFile)
-		out, err := cmd.CombinedOutput()
-		if err != nil && cmd.ProcessState != nil && cmd.ProcessState.ExitCode() != 1 {
-			return model.ApiErrorMsg{Message: "Diff failed: " + err.Error(), SwitchEpoch: epoch}
-		}
-		cleaned := stripDiffHeader(string(out))
-		if strings.TrimSpace(cleaned) == "" {
-			return model.SetModeMsg{Mode: model.ModeNoDiff}
-		}
-
-		// Support interactive diff viewer
-		if viewer := m.config.GetDiffViewer(); viewer != "" {
-			return m.openInteractiveDiffViewer(leftFile, rightFile, viewer)
-		}
-
-		// Format and display
-		resourceTitle := fmt.Sprintf("%s/%s", res.Kind, res.Name)
-		if res.Namespace != "" {
-			resourceTitle = fmt.Sprintf("%s/%s/%s", res.Namespace, res.Kind, res.Name)
-		}
-		formatted := cleaned
-		if formattedOut, ferr := m.runDiffFormatterWithTitle(cleaned, resourceTitle); ferr == nil && strings.TrimSpace(formattedOut) != "" {
-			formatted = formattedOut
-		}
-		title := fmt.Sprintf("%s - Live vs Desired", resourceTitle)
-		return m.openDiffPager(title, formatted)()
+	apiService := services.NewArgoApiService(s.server)
+	diffs, err := apiService.GetResourceDiffs(ctx, s.server, s.res.AppName, s.res.AppNamespace)
+	if err != nil {
+		return model.ApiErrorMsg{Message: "Failed to load diffs: " + err.Error(), SwitchEpoch: s.epoch}
 	}
+
+	targetDiff := findResourceDiffTarget(diffs, s.res)
+	if targetDiff == nil || targetDiff.Hook {
+		return model.SetModeMsg{Mode: model.ModeNoDiff}
+	}
+
+	normalizedYAML, predictedYAML := resourceDiffYAML(*targetDiff)
+	if normalizedYAML == predictedYAML {
+		return model.SetModeMsg{Mode: model.ModeNoDiff}
+	}
+
+	docs := liveDiffDocs{epoch: s.epoch, title: resourceDiffTitle(s.res), normalized: []string{normalizedYAML}, predicted: []string{predictedYAML}}
+	return s.m.showLiveDiff(docs)
+}
+
+func findResourceDiffTarget(diffs []services.ResourceDiff, res ResourceIdentifier) *services.ResourceDiff {
+	for i := range diffs {
+		d := &diffs[i]
+		if d.Group == res.Group && d.Kind == res.Kind && d.Name == res.Name && d.Namespace == res.Namespace {
+			return d
+		}
+	}
+	return nil
+}
+
+func resourceDiffTitle(res ResourceIdentifier) string {
+	if res.Namespace != "" {
+		return fmt.Sprintf("%s/%s/%s", res.Namespace, res.Kind, res.Name)
+	}
+	return fmt.Sprintf("%s/%s", res.Kind, res.Name)
+}
+
+func resourceDiffYAML(d services.ResourceDiff) (string, string) {
+	normalizedYAML := ""
+	predictedYAML := ""
+	if d.NormalizedLiveState != "" {
+		normalizedYAML = cleanManifestToYAML(d.NormalizedLiveState)
+	}
+	if d.PredictedLiveState != "" {
+		predictedYAML = cleanManifestToYAML(d.PredictedLiveState)
+	}
+	return normalizedYAML, predictedYAML
+}
+
+type liveDiffDocs struct {
+	epoch      int
+	title      string
+	normalized []string
+	predicted  []string
+}
+
+func (m *Model) showLiveDiff(docs liveDiffDocs) tea.Msg {
+	leftFile, _ := writeTempYAML("current-", docs.normalized)
+	rightFile, _ := writeTempYAML("predicted-", docs.predicted)
+
+	// Build raw unified diff via git (no color so delta can format it)
+	cmd := sessionGitDiffCommand(leftFile, rightFile)
+	out, err := cmd.CombinedOutput()
+	if err != nil && cmd.ProcessState != nil && cmd.ProcessState.ExitCode() != 1 {
+		return model.ApiErrorMsg{Message: "Diff failed: " + err.Error(), SwitchEpoch: docs.epoch}
+	}
+	cleaned := stripDiffHeader(string(out))
+	if strings.TrimSpace(cleaned) == "" {
+		return model.SetModeMsg{Mode: model.ModeNoDiff}
+	}
+
+	if viewer := m.config.GetDiffViewer(); viewer != "" {
+		return m.openInteractiveDiffViewer(leftFile, rightFile, viewer)
+	}
+
+	formatted := m.formatSessionDiff(cleaned, docs.title)
+	title := fmt.Sprintf("%s - Live vs Desired", docs.title)
+	return m.openDiffPager(title, formatted)()
 }
 
 func writeTempYAML(prefix string, docs []string) (string, error) {
@@ -1227,53 +1231,72 @@ func (m *Model) startRollbackSession(appName string, appNamespace *string) tea.C
 			return model.ApiErrorMsg{Message: "No server configured", SwitchEpoch: epoch}
 		}
 	}
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 30*time.Second)
-		defer cancel()
+	load := rollbackHistoryLoad{epoch: m.switchEpoch, server: m.state.Server, appName: appName, appNamespace: appNamespace}
+	return load.run
+}
 
-		apiService := services.NewArgoApiService(server)
+type rollbackHistoryLoad struct {
+	epoch        int
+	server       *model.Server
+	appName      string
+	appNamespace *string
+}
 
-		// Get application with history
-		app, err := apiService.GetApplication(ctx, server, appName, appNamespace)
-		if err != nil {
-			errMsg := err.Error()
-			cblog.With("component", "rollback").Error("Rollback session failed", "app", appName, "err", err)
-			if isAuthenticationError(errMsg) {
-				return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
-			}
-			return model.ApiErrorMsg{Message: "Failed to load application: " + err.Error(), SwitchEpoch: epoch}
-		}
+func (l rollbackHistoryLoad) run() tea.Msg {
+	ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 30*time.Second)
+	defer cancel()
 
-		cblog.With("component", "rollback").Info("Loaded application history", "app", appName, "count", len(app.Status.History))
+	apiService := services.NewArgoApiService(l.server)
 
-		// Convert history to rollback rows, newest first so index 0 is the
-		// current deployment (the "redeploy" row)
-		rows := api.ConvertDeploymentHistoryToRollbackRows(app.Status.History)
-		for i, j := 0, len(rows)-1; i < j; i, j = i+1, j-1 {
-			rows[i], rows[j] = rows[j], rows[i]
-		}
-
-		// Get current revision from sync status
-		currentRevision := ""
-		if app.Status.Sync.Revision != "" {
-			currentRevision = app.Status.Sync.Revision
-		} else if len(app.Status.Sync.Revisions) > 0 {
-			currentRevision = app.Status.Sync.Revisions[0]
-		}
-
-		cblog.With("component", "rollback").Debug("Rollback session loaded", "app", appName, "rows", len(rows), "currentRevision", currentRevision)
-
-		return model.RollbackHistoryLoadedMsg{
-			AppName:         appName,
-			AppNamespace:    appNamespace,
-			Rows:            rows,
-			CurrentRevision: currentRevision,
-			AutoSyncEnabled: app.Spec.AutoSyncEnabled(),
-			SwitchEpoch:     epoch,
-		}
+	app, err := apiService.GetApplication(ctx, l.server, l.appName, l.appNamespace)
+	if err != nil {
+		return l.loadFailed(err)
 	}
+
+	cblog.With("component", "rollback").Info("Loaded application history", "app", l.appName, "count", len(app.Status.History))
+
+	rows := newestFirstRollbackRows(app.Status.History)
+	currentRevision := rollbackCurrentRevision(app.Status.Sync)
+
+	cblog.With("component", "rollback").Debug("Rollback session loaded", "app", l.appName, "rows", len(rows), "currentRevision", currentRevision)
+
+	return model.RollbackHistoryLoadedMsg{
+		AppName:         l.appName,
+		AppNamespace:    l.appNamespace,
+		Rows:            rows,
+		CurrentRevision: currentRevision,
+		AutoSyncEnabled: app.Spec.AutoSyncEnabled(),
+		SwitchEpoch:     l.epoch,
+	}
+}
+
+func (l rollbackHistoryLoad) loadFailed(err error) tea.Msg {
+	errMsg := err.Error()
+	cblog.With("component", "rollback").Error("Rollback session failed", "app", l.appName, "err", err)
+	if isAuthenticationError(errMsg) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: l.epoch}
+	}
+	return model.ApiErrorMsg{Message: "Failed to load application: " + err.Error(), SwitchEpoch: l.epoch}
+}
+
+func newestFirstRollbackRows(history []api.DeploymentHistory) []model.RollbackRow {
+	// Convert history to rollback rows, newest first so index 0 is the
+	// current deployment (the "redeploy" row)
+	rows := api.ConvertDeploymentHistoryToRollbackRows(history)
+	for i, j := 0, len(rows)-1; i < j; i, j = i+1, j-1 {
+		rows[i], rows[j] = rows[j], rows[i]
+	}
+	return rows
+}
+
+func rollbackCurrentRevision(sync api.SyncStatus) string {
+	if sync.Revision != "" {
+		return sync.Revision
+	}
+	if len(sync.Revisions) > 0 {
+		return sync.Revisions[0]
+	}
+	return ""
 }
 
 // loadRevisionMetadata loads git metadata for a specific rollback row
@@ -1283,32 +1306,42 @@ func (m *Model) loadRevisionMetadata(appName string, rowIndex int, revision stri
 			return model.ApiErrorMsg{Message: "No server configured"}
 		}
 	}
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
+	load := revisionMetadataLoad{epoch: m.switchEpoch, server: m.state.Server, appName: appName, rowIndex: rowIndex, revision: revision, appNamespace: appNamespace}
+	return load.run
+}
 
-		apiService := services.NewArgoApiService(server)
+type revisionMetadataLoad struct {
+	epoch        int
+	server       *model.Server
+	appName      string
+	rowIndex     int
+	revision     string
+	appNamespace *string
+}
 
-		metadata, err := apiService.GetRevisionMetadata(ctx, server, appName, revision, appNamespace)
-		if err != nil {
-			return model.RollbackMetadataErrorMsg{
-				RowIndex:    rowIndex,
-				Error:       err.Error(),
-				AppName:     appName,
-				Revision:    revision,
-				SwitchEpoch: epoch,
-			}
+func (l revisionMetadataLoad) run() tea.Msg {
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	apiService := services.NewArgoApiService(l.server)
+
+	metadata, err := apiService.GetRevisionMetadata(ctx, l.server, l.appName, l.revision, l.appNamespace)
+	if err != nil {
+		return model.RollbackMetadataErrorMsg{
+			RowIndex:    l.rowIndex,
+			Error:       err.Error(),
+			AppName:     l.appName,
+			Revision:    l.revision,
+			SwitchEpoch: l.epoch,
 		}
+	}
 
-		return model.RollbackMetadataLoadedMsg{
-			RowIndex:    rowIndex,
-			Metadata:    *metadata,
-			AppName:     appName,
-			Revision:    revision,
-			SwitchEpoch: epoch,
-		}
+	return model.RollbackMetadataLoadedMsg{
+		RowIndex:    l.rowIndex,
+		Metadata:    *metadata,
+		AppName:     l.appName,
+		Revision:    l.revision,
+		SwitchEpoch: l.epoch,
 	}
 }
 
@@ -1322,40 +1355,54 @@ func (m *Model) executeRollback(request model.RollbackRequest, disableAutoSync b
 			return model.ApiErrorMsg{Message: "No server configured", SwitchEpoch: epoch}
 		}
 	}
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	watchAfter := m.state.Rollback != nil && m.state.Rollback.Watch
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 60*time.Second)
-		defer cancel()
+	rollback := rollbackExecution{
+		epoch:           m.switchEpoch,
+		server:          m.state.Server,
+		request:         request,
+		disableAutoSync: disableAutoSync,
+		watchAfter:      m.state.Rollback != nil && m.state.Rollback.Watch,
+	}
+	return rollback.run
+}
 
-		apiService := services.NewArgoApiService(server)
+type rollbackExecution struct {
+	epoch           int
+	server          *model.Server
+	request         model.RollbackRequest
+	disableAutoSync bool
+	watchAfter      bool
+}
 
-		if disableAutoSync {
-			if err := apiService.DisableAutoSync(ctx, server, request.Name, request.AppNamespace); err != nil {
-				if isAuthenticationError(err.Error()) {
-					return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
-				}
-				return model.ApiErrorMsg{Message: "Failed to disable auto-sync: " + err.Error(), SwitchEpoch: epoch}
-			}
-		}
+func (r rollbackExecution) run() tea.Msg {
+	ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 60*time.Second)
+	defer cancel()
 
-		err := apiService.RollbackApplication(ctx, server, request)
-		if err != nil {
-			errMsg := err.Error()
-			if isAuthenticationError(errMsg) {
-				return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
-			}
-			return model.ApiErrorMsg{Message: "Failed to rollback application: " + err.Error(), SwitchEpoch: epoch}
-		}
+	apiService := services.NewArgoApiService(r.server)
 
-		return model.RollbackExecutedMsg{
-			AppName:      request.Name,
-			AppNamespace: request.AppNamespace,
-			Success:      true,
-			Watch:        watchAfter,
+	if r.disableAutoSync {
+		if err := apiService.DisableAutoSync(ctx, r.server, r.request.Name, r.request.AppNamespace); err != nil {
+			return r.rollbackFailed("Failed to disable auto-sync: ", err)
 		}
 	}
+
+	err := apiService.RollbackApplication(ctx, r.server, r.request)
+	if err != nil {
+		return r.rollbackFailed("Failed to rollback application: ", err)
+	}
+
+	return model.RollbackExecutedMsg{
+		AppName:      r.request.Name,
+		AppNamespace: r.request.AppNamespace,
+		Success:      true,
+		Watch:        r.watchAfter,
+	}
+}
+
+func (r rollbackExecution) rollbackFailed(prefix string, err error) tea.Msg {
+	if isAuthenticationError(err.Error()) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch}
+	}
+	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch}
 }
 
 // startRollbackDiffSession shows diff between current and selected revision
@@ -1369,78 +1416,126 @@ func (m *Model) startRollbackDiffSession(appName string, appNamespace *string, r
 			return model.ApiErrorMsg{Message: "No server configured", SwitchEpoch: epoch}
 		}
 	}
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 45*time.Second)
-		defer cancel()
-
-		apiService := services.NewArgoApiService(server)
-
-		cleanAll := func(manifests []string) []string {
-			docs := make([]string, 0, len(manifests))
-			for _, doc := range manifests {
-				if s := cleanManifestToYAML(doc); s != "" {
-					docs = append(docs, s)
-				}
-			}
-			return docs
-		}
-
-		selectedManifests, err := apiService.GetApplicationManifests(ctx, server, appName, revision, appNamespace)
-		if err != nil {
-			return model.ApiErrorMsg{Message: "Failed to load manifests at " + shortRevision(revision) + ": " + err.Error(), SwitchEpoch: epoch}
-		}
-		currentManifests, err := apiService.GetApplicationManifests(ctx, server, appName, currentRevision, appNamespace)
-		if err != nil {
-			return model.ApiErrorMsg{Message: "Failed to load manifests at " + shortRevision(currentRevision) + ": " + err.Error(), SwitchEpoch: epoch}
-		}
-
-		leftFile, err := writeTempYAML("current-", cleanAll(currentManifests))
-		if err != nil {
-			return model.ApiErrorMsg{Message: "Diff failed: " + err.Error(), SwitchEpoch: epoch}
-		}
-		rightFile, err := writeTempYAML("rollback-", cleanAll(selectedManifests))
-		if err != nil {
-			_ = os.Remove(leftFile)
-			return model.ApiErrorMsg{Message: "Diff failed: " + err.Error(), SwitchEpoch: epoch}
-		}
-		removeTempFiles := func() {
-			_ = os.Remove(leftFile)
-			_ = os.Remove(rightFile)
-		}
-
-		cmd := exec.Command("git", "--no-pager", "diff", "--no-index", "--no-color", "--", leftFile, rightFile)
-		out, err := cmd.CombinedOutput()
-		if err != nil {
-			// git exits 1 when the files differ; anything else — including
-			// a start failure with no process state — is a real error
-			var exitErr *exec.ExitError
-			if !stdErrors.As(err, &exitErr) || exitErr.ExitCode() != 1 {
-				removeTempFiles()
-				return model.ApiErrorMsg{Message: "Diff failed: " + err.Error(), SwitchEpoch: epoch}
-			}
-		}
-
-		cleaned := stripDiffHeader(string(out))
-		if strings.TrimSpace(cleaned) == "" {
-			removeTempFiles()
-			return rollbackDiffNoChangesMsg{switchEpoch: epoch, revision: shortRevision(revision)}
-		}
-
-		// The interactive viewer reads the files itself — leave them for it
-		if viewer := m.config.GetDiffViewer(); viewer != "" {
-			return m.openInteractiveDiffViewer(leftFile, rightFile, viewer)
-		}
-
-		title := fmt.Sprintf("%s - %s vs %s", appName, shortRevision(currentRevision), shortRevision(revision))
-		formatted := cleaned
-		if formattedOut, ferr := m.runDiffFormatterWithTitle(cleaned, appName); ferr == nil && strings.TrimSpace(formattedOut) != "" {
-			formatted = formattedOut
-		}
-		removeTempFiles()
-		return m.openDiffPager(title, formatted)()
+	session := rollbackDiffSession{
+		m:               m,
+		epoch:           m.switchEpoch,
+		server:          m.state.Server,
+		appName:         appName,
+		appNamespace:    appNamespace,
+		revision:        revision,
+		currentRevision: currentRevision,
 	}
+	return session.run
+}
+
+type rollbackDiffSession struct {
+	m               *Model
+	epoch           int
+	server          *model.Server
+	appName         string
+	appNamespace    *string
+	revision        string
+	currentRevision string
+}
+
+func (s rollbackDiffSession) run() tea.Msg {
+	ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 45*time.Second)
+	defer cancel()
+
+	apiService := services.NewArgoApiService(s.server)
+
+	selectedManifests, err := apiService.GetApplicationManifests(ctx, s.server, s.appName, s.revision, s.appNamespace)
+	if err != nil {
+		return model.ApiErrorMsg{Message: "Failed to load manifests at " + shortRevision(s.revision) + ": " + err.Error(), SwitchEpoch: s.epoch}
+	}
+	currentManifests, err := apiService.GetApplicationManifests(ctx, s.server, s.appName, s.currentRevision, s.appNamespace)
+	if err != nil {
+		return model.ApiErrorMsg{Message: "Failed to load manifests at " + shortRevision(s.currentRevision) + ": " + err.Error(), SwitchEpoch: s.epoch}
+	}
+
+	files, err := writeRollbackDiffFiles(currentManifests, selectedManifests)
+	if err != nil {
+		return model.ApiErrorMsg{Message: "Diff failed: " + err.Error(), SwitchEpoch: s.epoch}
+	}
+	return s.showRollbackDiff(files)
+}
+
+type rollbackDiffFiles struct {
+	left, right string
+}
+
+func writeRollbackDiffFiles(currentManifests, selectedManifests []string) (rollbackDiffFiles, error) {
+	leftFile, err := writeTempYAML("current-", rollbackDiffDocs(currentManifests))
+	if err != nil {
+		return rollbackDiffFiles{}, err
+	}
+	rightFile, err := writeTempYAML("rollback-", rollbackDiffDocs(selectedManifests))
+	if err != nil {
+		_ = os.Remove(leftFile)
+		return rollbackDiffFiles{}, err
+	}
+	return rollbackDiffFiles{left: leftFile, right: rightFile}, nil
+}
+
+func rollbackDiffDocs(manifests []string) []string {
+	docs := make([]string, 0, len(manifests))
+	for _, doc := range manifests {
+		if s := cleanManifestToYAML(doc); s != "" {
+			docs = append(docs, s)
+		}
+	}
+	return docs
+}
+
+func (s rollbackDiffSession) showRollbackDiff(files rollbackDiffFiles) tea.Msg {
+	out, err := sessionGitDiffCommand(files.left, files.right).CombinedOutput()
+	if rollbackGitDiffFailed(err) {
+		files.remove()
+		return model.ApiErrorMsg{Message: "Diff failed: " + err.Error(), SwitchEpoch: s.epoch}
+	}
+
+	cleaned := stripDiffHeader(string(out))
+	if strings.TrimSpace(cleaned) == "" {
+		files.remove()
+		return rollbackDiffNoChangesMsg{switchEpoch: s.epoch, revision: shortRevision(s.revision)}
+	}
+
+	// The interactive viewer reads the files itself — leave them for it
+	if viewer := s.m.config.GetDiffViewer(); viewer != "" {
+		return s.m.openInteractiveDiffViewer(files.left, files.right, viewer)
+	}
+
+	title := fmt.Sprintf("%s - %s vs %s", s.appName, shortRevision(s.currentRevision), shortRevision(s.revision))
+	formatted := s.m.formatSessionDiff(cleaned, s.appName)
+	files.remove()
+	return s.m.openDiffPager(title, formatted)()
+}
+
+func (f rollbackDiffFiles) remove() {
+	_ = os.Remove(f.left)
+	_ = os.Remove(f.right)
+}
+
+func rollbackGitDiffFailed(err error) bool {
+	if err == nil {
+		return false
+	}
+	// git exits 1 when the files differ; anything else — including
+	// a start failure with no process state — is a real error
+	var exitErr *exec.ExitError
+	return !stdErrors.As(err, &exitErr) || exitErr.ExitCode() != 1
+}
+
+func sessionGitDiffCommand(leftFile, rightFile string) *exec.Cmd {
+	return exec.Command("git", "--no-pager", "diff", "--no-index", "--no-color", "--", leftFile, rightFile)
+}
+
+func (m *Model) formatSessionDiff(cleaned, title string) string {
+	formatted := cleaned
+	if formattedOut, ferr := m.runDiffFormatterWithTitle(cleaned, title); ferr == nil && strings.TrimSpace(formattedOut) != "" {
+		formatted = formattedOut
+	}
+	return formatted
 }
 
 // shortRevision truncates a git revision for display without panicking on
