@@ -1,0 +1,612 @@
+### stale epoch: dropped
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "high"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+logs: none
+
+### nil error, normal mode: nothing to clear
+== msg model.StructuredErrorMsg
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+logs: none
+
+### nil error with every loading state: loading cleared, confirm-sync sets error mode
+== msg model.StructuredErrorMsg
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "loading" -> "error"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ state.Modals.InitialLoading: true -> false
+  ~ state.Diff.Loading: true -> false
+cmd: nil
+logs: none
+
+### error without user action, normal mode
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### error with user action, normal mode
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.Error.UserAction = "check the server"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.Current.UserAction = "check the server"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+  + state.ErrorState.History[0].UserAction = "check the server"
+cmd: nil
+logs:
+  ERRO Error: server said no - check the server component=status
+  ERRO Error: server said no - check the server component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### low severity error: auto hide armed
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "low"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "low"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "low"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+  + state.ErrorState.AutoHideAt = <set>
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### error on top of an earlier error
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState.Current.Severity: "low" -> "medium"
+  ~ state.ErrorState.History.len: 1 -> 2
+  + state.ErrorState.History[1].Category = "network"
+  + state.ErrorState.History[1].Severity = "medium"
+  + state.ErrorState.History[1].Code = "E42"
+  + state.ErrorState.History[1].Message = "server said no"
+  + state.ErrorState.History[1].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### diff loading
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Diff.Loading: true -> false
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### confirm-sync loading
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "normal" -> "error"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### initial loading modal
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### category auth, normal mode
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "auth"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "normal" -> "auth-required"
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "auth"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "auth"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=auth code=E42 message="server said no"
+
+### category auth, loading mode
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "auth"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "loading" -> "auth-required"
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "auth"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "auth"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=auth code=E42 message="server said no"
+
+### mode loading, network error
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "loading" -> "error"
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### another mode (search), network error: mode kept
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### high severity, normal mode
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "high"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "normal" -> "error"
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "high"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "high"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### high severity and category auth: high severity wins
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "auth"
+  msg.Error.Severity = "high"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "normal" -> "error"
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "auth"
+  + state.ErrorState.Current.Severity = "high"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "auth"
+  + state.ErrorState.History[0].Severity = "high"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=auth code=E42 message="server said no"
+
+### confirm-sync loading and category auth: auth wins
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "auth"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "normal" -> "auth-required"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "auth"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "auth"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=auth code=E42 message="server said no"
+
+### confirm-sync loading and high severity
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "high"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "normal" -> "error"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "high"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "high"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### contexts view, category auth: mode kept
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "auth"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "auth"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "auth"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=auth code=E42 message="server said no"
+
+### contexts view, loading mode: mode kept
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### contexts view, high severity: mode kept
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "network"
+  msg.Error.Severity = "high"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "network"
+  + state.ErrorState.Current.Severity = "high"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "network"
+  + state.ErrorState.History[0].Severity = "high"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=network code=E42 message="server said no"
+
+### contexts view, confirm-sync loading: error mode all the same
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "auth"
+  msg.Error.Severity = "high"
+  msg.Error.Code = "E42"
+  msg.Error.Message = "server said no"
+  msg.Error.Details = "detail text"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "normal" -> "error"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "auth"
+  + state.ErrorState.Current.Severity = "high"
+  + state.ErrorState.Current.Code = "E42"
+  + state.ErrorState.Current.Message = "server said no"
+  + state.ErrorState.Current.Details = "detail text"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "auth"
+  + state.ErrorState.History[0].Severity = "high"
+  + state.ErrorState.History[0].Code = "E42"
+  + state.ErrorState.History[0].Message = "server said no"
+  + state.ErrorState.History[0].Details = "detail text"
+cmd: nil
+logs:
+  ERRO Error: server said no component=status
+  ERRO Error: server said no component=status
+  DEBU StructuredErrorMsg component=tui category=auth code=E42 message="server said no"
+
+### contexts view, nil error with every loading state
+== msg model.StructuredErrorMsg
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "loading" -> "error"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ state.Modals.InitialLoading: true -> false
+  ~ state.Diff.Loading: true -> false
+cmd: nil
+logs: none
+

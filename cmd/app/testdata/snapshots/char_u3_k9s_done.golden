@@ -1,0 +1,19 @@
+### error: k9s error popup
+== msg main.k9sDoneMsg
+  msg.Err = error(*errors.errorString) "exit status 1"
+state:
+  ~ state.Mode: "loading" -> "k9s-error"
+  ~ state.Modals.K9sError: nil -> &"exit status 1"
+  ~ inPager: true -> false
+cmd: nil
+logs:
+  ERRO k9s error component=k9s err="exit status 1"
+
+### no error: normal mode
+== msg main.k9sDoneMsg
+state:
+  ~ state.Mode: "loading" -> "normal"
+  ~ inPager: true -> false
+cmd: nil
+logs: none
+
