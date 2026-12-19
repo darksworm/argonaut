@@ -1,17 +1,5 @@
 ## :delete vs ctrl+d, no selection
-returned commands: same function
-command: cmd nil
-  ~ state.Mode: "normal" -> "confirm-app-delete"
-  ~ state.Modals.DeleteAppName: nil -> &"api"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"api"
-  ~ state.Modals.DeleteCascade: false -> true
-  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
-key: cmd nil
-  ~ state.Mode: "normal" -> "confirm-app-delete"
-  ~ state.Modals.DeleteAppName: nil -> &"api"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
-  ~ state.Modals.DeleteCascade: false -> true
-  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+same
 ## :delete vs ctrl+d, 1 app selected
 same
 ## :delete vs ctrl+d, 3 apps selected
