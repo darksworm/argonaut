@@ -1,0 +1,57 @@
+### error: error state and a SetModeMsg command
+== msg main.pagerDoneMsg
+  msg.Err = error(*errors.errorString) "less: not found"
+  msg.Diff = true
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ inPager: true -> false
+  + state.CurrentError.Message = "Pager Error: less: not found"
+  + state.CurrentError.ErrorCode = 1001
+  + state.CurrentError.Details = "Failed to open text pager"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO Pager error component=pager err="less: not found"
+
+### no error, no diff state
+== msg main.pagerDoneMsg
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ inPager: true -> false
+cmd: nil
+logs: none
+
+### no error, diff state loading
+== msg main.pagerDoneMsg
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ state.Diff.Loading: true -> false
+  ~ inPager: true -> false
+cmd: nil
+logs: none
+
+### no error, diff shown: the delta tip is offered
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ state.Diff.Loading: true -> false
+  ~ config.Diff.DeltaHintShown: 0 -> 1
+  ~ inPager: true -> false
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: set
+logs: none
+
+### no error, diff shown, tip already offered this session
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ inPager: true -> false
+cmd: nil
+logs: none
+

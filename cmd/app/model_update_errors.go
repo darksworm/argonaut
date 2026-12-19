@@ -1,0 +1,271 @@
+package main
+
+import (
+	"fmt"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	cblog "github.com/charmbracelet/log"
+	apperrors "github.com/darksworm/argonaut/pkg/errors"
+	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/tui"
+)
+
+func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.Cmd) {
+	if msg.SwitchEpoch != m.switchEpoch {
+		return m, nil
+	}
+	if msg.Error != nil {
+		m.structuredErrorReport(msg.Error)
+	}
+	m.structuredErrorClearLoading()
+	m.structuredErrorSwitchMode(msg.Error)
+	return m, nil
+}
+
+func (m *Model) structuredErrorReport(err *apperrors.ArgonautError) {
+	errorMsg := fmt.Sprintf("Error: %s", err.Message)
+	if err.UserAction != "" {
+		errorMsg += fmt.Sprintf(" - %s", err.UserAction)
+	}
+	m.statusService.Error(errorMsg)
+
+	cblog.With("component", "tui").Debug("StructuredErrorMsg",
+		"category", err.Category, "code", err.Code, "message", err.Message)
+
+	tui.UpdateAppErrorState(m.state, err)
+}
+
+func (m *Model) structuredErrorClearLoading() {
+	if m.state.Diff != nil {
+		m.state.Diff.Loading = false
+	}
+	if m.state.Modals.ConfirmSyncLoading {
+		m.state.Modals.ConfirmSyncLoading = false
+		m.state.Modals.ConfirmTarget = nil
+		m.state.Mode = model.ModeError
+	}
+	m.state.Modals.InitialLoading = false
+}
+
+func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
+	// Don't override the mode if user is browsing contexts — let them pick a working one.
+	if err == nil || m.state.Navigation.View == model.ViewContexts {
+		return
+	}
+	if err.Category == apperrors.ErrorAuth {
+		m.state.Mode = model.ModeAuthRequired
+	} else if m.state.Mode == model.ModeLoading {
+		m.state.Mode = model.ModeError
+	}
+	if err.Severity == apperrors.SeverityHigh {
+		m.state.Mode = model.ModeError
+	}
+}
+
+func (m *Model) onApiError(msg model.ApiErrorMsg) (tea.Model, tea.Cmd) {
+	if msg.SwitchEpoch != m.switchEpoch {
+		return m, nil
+	}
+	m.cleanupAppWatcher()
+	// If we're already in auth-required mode, suppress generic API errors to avoid
+	// overriding the auth-required view with a generic error panel.
+	if m.state.Mode == model.ModeAuthRequired {
+		return m, nil
+	}
+	m.apiErrorReport(msg)
+	m.apiErrorClearLoading()
+	m = m.apiErrorLeaveTree()
+	if m.apiErrorShownInRollback(msg) {
+		return m, nil
+	}
+	m.apiErrorSetCurrent(msg)
+	return m, func() tea.Msg {
+		return model.SetModeMsg{Mode: model.ModeError}
+	}
+}
+
+func (m *Model) apiErrorReport(msg model.ApiErrorMsg) {
+	fullErrorMsg := fmt.Sprintf("API Error: %s", msg.Message)
+	if msg.StatusCode > 0 {
+		fullErrorMsg = fmt.Sprintf("API Error (%d): %s", msg.StatusCode, msg.Message)
+	}
+	m.statusService.Error(fullErrorMsg)
+}
+
+func (m *Model) apiErrorClearLoading() {
+	if m.state.Diff != nil {
+		m.state.Diff.Loading = false
+	}
+	if m.state.Modals.ConfirmSyncLoading {
+		m.state.Modals.ConfirmSyncLoading = false
+		m.state.Modals.ConfirmTarget = nil
+		if m.state.Mode == model.ModeConfirmSync {
+			m.state.Mode = model.ModeNormal
+		}
+	}
+	m.state.Modals.InitialLoading = false
+}
+
+func (m *Model) apiErrorLeaveTree() *Model {
+	if m.state.Navigation.View == model.ViewTree {
+		m = m.cleanupTreeWatchers()
+		m.state.Navigation.View = model.ViewApps
+	}
+	return m
+}
+
+func (m *Model) apiErrorShownInRollback(msg model.ApiErrorMsg) bool {
+	if m.state.Mode != model.ModeRollback {
+		return false
+	}
+	if m.state.Rollback != nil && !m.state.Rollback.Loading {
+		if m.state.Rollback == nil && m.state.Modals.RollbackAppName != nil {
+			m.state.Rollback = &model.RollbackState{
+				AppName: *m.state.Modals.RollbackAppName,
+				Loading: false,
+				Error:   msg.Message,
+				Mode:    "list",
+			}
+		} else {
+			m.state.Rollback.Loading = false
+			m.state.Rollback.Error = msg.Message
+		}
+		return true
+	}
+	// else: in active rollback execution, fall through to generic error screen below
+	return false
+}
+
+func (m *Model) apiErrorSetCurrent(msg model.ApiErrorMsg) {
+	m.state.CurrentError = &model.ApiError{
+		Message:    msg.Message,
+		StatusCode: msg.StatusCode,
+		ErrorCode:  msg.ErrorCode,
+		Details:    msg.Details,
+		Timestamp:  time.Now().Unix(),
+	}
+}
+
+func (m *Model) onPauseRendering(msg pauseRenderingMsg) (tea.Model, tea.Cmd) {
+	m.inPager = true
+	return m, nil
+}
+
+func (m *Model) onResumeRendering(msg resumeRenderingMsg) (tea.Model, tea.Cmd) {
+	m.inPager = false
+	return m, nil
+}
+
+func (m *Model) onPagerDone(msg pagerDoneMsg) (tea.Model, tea.Cmd) {
+	m.inPager = false
+
+	if msg.Err != nil {
+		return m, m.pagerDoneShowError(msg.Err)
+	}
+
+	// SetModeMsg is not used here so we clear Diff.Loading explicitly.
+	m.state.Mode = model.ModeNormal
+	if m.state.Diff != nil {
+		m.state.Diff.Loading = false
+	}
+	if msg.Diff {
+		return m, m.maybeOfferDeltaHint()
+	}
+	return m, nil
+}
+
+func (m *Model) pagerDoneShowError(err error) tea.Cmd {
+	cblog.With("component", "pager").Error("Pager error", "err", err)
+	m.state.CurrentError = &model.ApiError{
+		Message:    "Pager Error: " + err.Error(),
+		StatusCode: 0,
+		ErrorCode:  1001, // Custom error code for pager errors
+		Details:    "Failed to open text pager",
+		Timestamp:  time.Now().Unix(),
+	}
+	return func() tea.Msg {
+		return model.SetModeMsg{Mode: model.ModeError}
+	}
+}
+
+func (m *Model) onDeltaHintExpired(msg deltaHintExpiredMsg) (tea.Model, tea.Cmd) {
+	return m, nil // redraw without the expired tip
+}
+
+func (m *Model) onK9sDone(msg k9sDoneMsg) (tea.Model, tea.Cmd) {
+	m.inPager = false
+
+	if msg.Err != nil {
+		cblog.With("component", "k9s").Error("k9s error", "err", msg.Err)
+		errStr := msg.Err.Error()
+		m.state.Modals.K9sError = &errStr
+		m.state.Mode = model.ModeK9sError
+		return m, nil
+	}
+	m.state.Mode = model.ModeNormal
+	return m, nil
+}
+
+func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
+	if msg.SwitchEpoch != m.switchEpoch {
+		return m, nil
+	}
+	m.cleanupAppWatcher()
+	m.statusService.Error(msg.Error.Error())
+	m.err = msg.Error
+
+	m.state.Modals.InitialLoading = false
+
+	if m.state.Mode == model.ModeRollback {
+		m.authErrorShowInRollback(msg.Error)
+		return m, nil
+	}
+
+	return m, tea.Batch(func() tea.Msg { return model.SetModeMsg{Mode: model.ModeAuthRequired} })
+}
+
+func (m *Model) authErrorShowInRollback(err error) {
+	if m.state.Rollback == nil && m.state.Modals.RollbackAppName != nil {
+		m.state.Rollback = &model.RollbackState{
+			AppName: *m.state.Modals.RollbackAppName,
+			Loading: false,
+			Error:   "Authentication required: " + err.Error(),
+			Mode:    "list",
+		}
+	} else if m.state.Rollback != nil {
+		m.state.Rollback.Loading = false
+		m.state.Rollback.Error = "Authentication required: " + err.Error()
+	}
+}
+
+func (m *Model) onNavigationUpdate(msg model.NavigationUpdateMsg) (tea.Model, tea.Cmd) {
+	if msg.NewView != nil {
+		m.state.Navigation.View = *msg.NewView
+	}
+	if msg.ScopeClusters != nil {
+		m.state.Selections.ScopeClusters = msg.ScopeClusters
+	}
+	if msg.ScopeNamespaces != nil {
+		m.state.Selections.ScopeNamespaces = msg.ScopeNamespaces
+	}
+	if msg.ScopeProjects != nil {
+		m.state.Selections.ScopeProjects = msg.ScopeProjects
+	}
+	if msg.SelectedApps != nil {
+		m.state.Selections.SelectedApps = msg.SelectedApps
+	}
+	if msg.ShouldResetNavigation {
+		m.state.Navigation.SelectedIdx = 0
+		m.listNav.Reset()
+	}
+	return m, m.maybeRestartWatchForScope()
+}
+
+func (m *Model) onWatchScopeDebounce(msg watchScopeDebounceMsg) (tea.Model, tea.Cmd) {
+	if msg.version != m.scopeVersion {
+		// Stale debounce tick (scope changed again since this was scheduled)
+		return m, nil
+	}
+	return m, m.restartWatchWithScope()
+}

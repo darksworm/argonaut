@@ -15,10 +15,8 @@ import (
 	"github.com/darksworm/argonaut/pkg/api"
 	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/config"
-	apperrors "github.com/darksworm/argonaut/pkg/errors"
 	"github.com/darksworm/argonaut/pkg/model"
 	"github.com/darksworm/argonaut/pkg/services"
-	"github.com/darksworm/argonaut/pkg/tui"
 	"github.com/darksworm/argonaut/pkg/tui/clipboard"
 	"github.com/darksworm/argonaut/pkg/tui/listnav"
 	"github.com/darksworm/argonaut/pkg/tui/selection"
@@ -298,252 +296,34 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.onResourceTreeLoaded(msg)
 
 	case model.StructuredErrorMsg:
-		// Gate by switch epoch
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		// Handle structured errors with proper error state management
-		if msg.Error != nil {
-			errorMsg := fmt.Sprintf("Error: %s", msg.Error.Message)
-			if msg.Error.UserAction != "" {
-				errorMsg += fmt.Sprintf(" - %s", msg.Error.UserAction)
-			}
-			m.statusService.Error(errorMsg)
-
-			// Debug: Log structured error details
-			cblog.With("component", "tui").Debug("StructuredErrorMsg",
-				"category", msg.Error.Category, "code", msg.Error.Code, "message", msg.Error.Message)
-
-			// Update error state so the error view can show full details
-			tui.UpdateAppErrorState(m.state, msg.Error)
-		}
-
-		// Clear any loading states that might be active
-		if m.state.Diff != nil {
-			m.state.Diff.Loading = false
-		}
-		if m.state.Modals.ConfirmSyncLoading {
-			m.state.Modals.ConfirmSyncLoading = false
-			m.state.Modals.ConfirmTarget = nil
-			// Set mode to error to show the error immediately
-			m.state.Mode = model.ModeError
-		}
-		// Turn off initial loading modal if it was active
-		m.state.Modals.InitialLoading = false
-
-		// If we were in the loading mode when the structured error arrived, switch to error view.
-		// Don't override the mode if user is browsing contexts — let them pick a working one.
-		if msg.Error != nil && m.state.Navigation.View != model.ViewContexts {
-			if msg.Error.Category == apperrors.ErrorAuth {
-				m.state.Mode = model.ModeAuthRequired
-			} else if m.state.Mode == model.ModeLoading {
-				m.state.Mode = model.ModeError
-			}
-		}
-
-		// If we have a structured error with high severity, switch to error mode
-		if msg.Error != nil && msg.Error.Severity == apperrors.SeverityHigh && m.state.Navigation.View != model.ViewContexts {
-			m.state.Mode = model.ModeError
-		}
-
-		return m, nil
+		return m.onStructuredError(msg)
 
 	case model.ApiErrorMsg:
-		// Gate by switch epoch
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		m.cleanupAppWatcher()
-		// If we're already in auth-required mode, suppress generic API errors to avoid
-		// overriding the auth-required view with a generic error panel.
-		if m.state.Mode == model.ModeAuthRequired {
-			return m, nil
-		}
-		// Log error and store structured error in state for display
-		fullErrorMsg := fmt.Sprintf("API Error: %s", msg.Message)
-		if msg.StatusCode > 0 {
-			fullErrorMsg = fmt.Sprintf("API Error (%d): %s", msg.StatusCode, msg.Message)
-		}
-		m.statusService.Error(fullErrorMsg)
-
-		// Clear any loading states that might be active
-		if m.state.Diff != nil {
-			m.state.Diff.Loading = false
-		}
-		if m.state.Modals.ConfirmSyncLoading {
-			m.state.Modals.ConfirmSyncLoading = false
-			m.state.Modals.ConfirmTarget = nil
-			if m.state.Mode == model.ModeConfirmSync {
-				m.state.Mode = model.ModeNormal
-			}
-		}
-		// Turn off initial loading modal if it was active
-		m.state.Modals.InitialLoading = false
-
-		// If we were loading tree view, return to apps view
-		if m.state.Navigation.View == model.ViewTree {
-			m = m.cleanupTreeWatchers()
-			m.state.Navigation.View = model.ViewApps
-		}
-
-		// Handle rollback-specific errors
-		if m.state.Mode == model.ModeRollback {
-			// If we're not in an active rollback execution (i.e., not loading), keep error in modal
-			if m.state.Rollback != nil && !m.state.Rollback.Loading {
-				// Initialize rollback state with error if not exists
-				if m.state.Rollback == nil && m.state.Modals.RollbackAppName != nil {
-					m.state.Rollback = &model.RollbackState{
-						AppName: *m.state.Modals.RollbackAppName,
-						Loading: false,
-						Error:   msg.Message,
-						Mode:    "list",
-					}
-				} else {
-					// Update existing rollback state with error
-					m.state.Rollback.Loading = false
-					m.state.Rollback.Error = msg.Message
-				}
-				// Stay in rollback mode to show the error inline
-				return m, nil
-			}
-			// else: in active rollback execution, fall through to generic error screen below
-		}
-
-		// Store structured error information in state
-		m.state.CurrentError = &model.ApiError{
-			Message:    msg.Message,
-			StatusCode: msg.StatusCode,
-			ErrorCode:  msg.ErrorCode,
-			Details:    msg.Details,
-			Timestamp:  time.Now().Unix(),
-		}
-
-		return m, func() tea.Msg {
-			return model.SetModeMsg{Mode: model.ModeError}
-		}
+		return m.onApiError(msg)
 
 	case pauseRenderingMsg:
-		m.inPager = true
-		return m, nil
+		return m.onPauseRendering(msg)
 
 	case resumeRenderingMsg:
-		m.inPager = false
-		return m, nil
+		return m.onResumeRendering(msg)
 
 	case pagerDoneMsg:
-		// Restore pager state
-		m.inPager = false
-
-		// If there was an error, display it
-		if msg.Err != nil {
-			cblog.With("component", "pager").Error("Pager error", "err", msg.Err)
-			// Set error state and display the error on screen
-			m.state.CurrentError = &model.ApiError{
-				Message:    "Pager Error: " + msg.Err.Error(),
-				StatusCode: 0,
-				ErrorCode:  1001, // Custom error code for pager errors
-				Details:    "Failed to open text pager",
-				Timestamp:  time.Now().Unix(),
-			}
-			return m, func() tea.Msg {
-				return model.SetModeMsg{Mode: model.ModeError}
-			}
-		}
-
-		// No error, go back to normal mode and clear diff loading state.
-		// SetModeMsg is not used here so we clear Diff.Loading explicitly.
-		m.state.Mode = model.ModeNormal
-		if m.state.Diff != nil {
-			m.state.Diff.Loading = false
-		}
-		if msg.Diff {
-			return m, m.maybeOfferDeltaHint()
-		}
-		return m, nil
+		return m.onPagerDone(msg)
 
 	case deltaHintExpiredMsg:
-		return m, nil // redraw without the expired tip
+		return m.onDeltaHintExpired(msg)
 
 	case k9sDoneMsg:
-		// k9s exited - restore normal mode
-		m.inPager = false
-
-		// If there was an error, show error popup
-		if msg.Err != nil {
-			cblog.With("component", "k9s").Error("k9s error", "err", msg.Err)
-			errStr := msg.Err.Error()
-			m.state.Modals.K9sError = &errStr
-			m.state.Mode = model.ModeK9sError
-			return m, nil
-		}
-		m.state.Mode = model.ModeNormal
-		return m, nil
+		return m.onK9sDone(msg)
 
 	case model.AuthErrorMsg:
-		// Gate by switch epoch
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		m.cleanupAppWatcher()
-		// Log error and store in model for display
-		m.statusService.Error(msg.Error.Error())
-		m.err = msg.Error
+		return m.onAuthError(msg)
 
-		// Turn off initial loading modal if it was active
-		m.state.Modals.InitialLoading = false
-
-		// Handle rollback-specific auth errors
-		if m.state.Mode == model.ModeRollback {
-			// Initialize rollback state with error if not exists
-			if m.state.Rollback == nil && m.state.Modals.RollbackAppName != nil {
-				m.state.Rollback = &model.RollbackState{
-					AppName: *m.state.Modals.RollbackAppName,
-					Loading: false,
-					Error:   "Authentication required: " + msg.Error.Error(),
-					Mode:    "list",
-				}
-			} else if m.state.Rollback != nil {
-				// Update existing rollback state with auth error
-				m.state.Rollback.Loading = false
-				m.state.Rollback.Error = "Authentication required: " + msg.Error.Error()
-			}
-			// Stay in rollback mode to show the error
-			return m, nil
-		}
-
-		return m, tea.Batch(func() tea.Msg { return model.SetModeMsg{Mode: model.ModeAuthRequired} })
-
-	// Navigation update messages
 	case model.NavigationUpdateMsg:
-		if msg.NewView != nil {
-			m.state.Navigation.View = *msg.NewView
-		}
-		if msg.ScopeClusters != nil {
-			m.state.Selections.ScopeClusters = msg.ScopeClusters
-		}
-		if msg.ScopeNamespaces != nil {
-			m.state.Selections.ScopeNamespaces = msg.ScopeNamespaces
-		}
-		if msg.ScopeProjects != nil {
-			m.state.Selections.ScopeProjects = msg.ScopeProjects
-		}
-		if msg.SelectedApps != nil {
-			m.state.Selections.SelectedApps = msg.SelectedApps
-		}
-		if msg.ShouldResetNavigation {
-			m.state.Navigation.SelectedIdx = 0
-			m.listNav.Reset()
-		}
-		// Phase 4: Check if project scope changed → restart watch with project filter
-		return m, m.maybeRestartWatchForScope()
+		return m.onNavigationUpdate(msg)
 
-	// Phase 4: Scoped streaming — debounced watch restart on project scope change
 	case watchScopeDebounceMsg:
-		if msg.version != m.scopeVersion {
-			// Stale debounce tick (scope changed again since this was scheduled)
-			return m, nil
-		}
-		return m, m.restartWatchWithScope()
+		return m.onWatchScopeDebounce(msg)
 
 	case model.SyncCompletedMsg:
 		// Gate by switch epoch

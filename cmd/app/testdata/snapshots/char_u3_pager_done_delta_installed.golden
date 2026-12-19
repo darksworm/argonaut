@@ -1,0 +1,9 @@
+### no error, diff shown, delta installed: no tip
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ inPager: true -> false
+cmd: nil
+logs: none
+

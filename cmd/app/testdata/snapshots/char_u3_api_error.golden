@@ -1,0 +1,260 @@
+### stale epoch: dropped, the watch keeps running
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+logs: none
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+
+### auth-required mode: suppressed, the watch stops
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ appWatchCleanup: set -> nil
+cmd: nil
+logs: none
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### no status code
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### status code, error code and details
+== msg model.ApiErrorMsg
+  msg.Message = "unavailable"
+  msg.StatusCode = 503
+  msg.ErrorCode = 14
+  msg.Details = "upstream down"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "unavailable"
+  + state.CurrentError.StatusCode = 503
+  + state.CurrentError.ErrorCode = 14
+  + state.CurrentError.Details = "upstream down"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error (503): unavailable component=status
+  ERRO API Error (503): unavailable component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### diff loading
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Diff.Loading: true -> false
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### confirm-sync loading in confirm-sync mode
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### confirm-sync loading in loading mode: mode kept
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### confirm-sync mode without confirm-sync loading: mode kept
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### initial loading modal
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### tree view: tree watchers stop, pane closes, back to apps
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Events: &model.EventsState -> nil
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+  + treeWatchCleanups = nil
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 1, old tree stream done closed: true
+
+### rollback mode, state not loading: error inline
+== msg model.ApiErrorMsg
+  msg.Message = "unavailable"
+  msg.StatusCode = 503
+  msg.ErrorCode = 14
+  msg.Details = "upstream down"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Error: "old" -> "unavailable"
+  ~ appWatchCleanup: set -> nil
+cmd: nil
+logs:
+  ERRO API Error (503): unavailable component=status
+  ERRO API Error (503): unavailable component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### rollback mode, state not loading, in the tree view
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Rollback.Error: "old" -> "boom"
+  ~ state.Events: &model.EventsState -> nil
+  ~ appWatchCleanup: set -> nil
+  + treeWatchCleanups = nil
+cmd: nil
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 1, old tree stream done closed: true
+
+### rollback mode, state loading: generic error
+== msg model.ApiErrorMsg
+  msg.Message = "unavailable"
+  msg.StatusCode = 503
+  msg.ErrorCode = 14
+  msg.Details = "upstream down"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "unavailable"
+  + state.CurrentError.StatusCode = 503
+  + state.CurrentError.ErrorCode = 14
+  + state.CurrentError.Details = "upstream down"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error (503): unavailable component=status
+  ERRO API Error (503): unavailable component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### rollback mode, no state but an app name: generic error
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
+### rollback mode, no state and no app name: generic error
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  ~ appWatchCleanup: set -> nil
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.Timestamp = <set>
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "error"
+logs:
+  ERRO API Error: boom component=status
+  ERRO API Error: boom component=status
+app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+
