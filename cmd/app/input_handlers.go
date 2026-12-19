@@ -679,8 +679,8 @@ func (m *Model) applyThemePreview(themeName string) {
 }
 
 func (m *Model) themePageSize() int {
-	window := m.visibleThemes()
-	return window.end - window.start
+	rows, _ := m.themeRowBudget()
+	return rows
 }
 
 // handleHelpModeKeys handles input when in help mode
