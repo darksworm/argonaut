@@ -1,0 +1,123 @@
+### stale epoch: dropped
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 1
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another load: dropped
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 6
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no pane: dropped
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### events loading: the events fetch runs
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: ran
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Target.Resource.Kind = "Deployment"
+    msg.Target.Resource.Namespace = "web"
+    msg.Target.Resource.Name = "web"
+    msg.Target.Resource.UID = "dep-uid"
+    msg.Items.len = 1
+    msg.Items[0].Type = "Normal"
+    msg.Items[0].Reason = "Synced"
+    msg.Items[0].Message = "fresh event"
+    msg.Items[0].Count = 2
+    msg.Items[0].LastSeen = 2026-12-18T11:30:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/events?appNamespace=team-b&resourceName=web&resourceNamespace=web&resourceUID=dep-uid
+logs: none
+
+### details loading: the sync status fetch runs
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: ran
+  msg model.SyncStatusLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Details = &model.SyncStatusDetails
+    msg.Details.Phase = "Succeeded"
+    msg.Details.Message = "sync done"
+    msg.Details.Operation = "Sync"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+### both loading: both fetches run
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: ran
+  -> tea.BatchMsg of 2
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Target.Resource.Kind = "Deployment"
+    msg.Target.Resource.Namespace = "web"
+    msg.Target.Resource.Name = "web"
+    msg.Target.Resource.UID = "dep-uid"
+    msg.Items.len = 1
+    msg.Items[0].Type = "Normal"
+    msg.Items[0].Reason = "Synced"
+    msg.Items[0].Message = "fresh event"
+    msg.Items[0].Count = 2
+    msg.Items[0].LastSeen = 2026-12-18T11:30:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+  msg model.SyncStatusLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Details = &model.SyncStatusDetails
+    msg.Details.Phase = "Succeeded"
+    msg.Details.Message = "sync done"
+    msg.Details.Operation = "Sync"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/events?appNamespace=team-b&resourceName=web&resourceNamespace=web&resourceUID=dep-uid
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+### neither loading: nothing
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

@@ -1,0 +1,20 @@
+### events loading only, refresh off: nothing
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### details loading only, refresh off: nothing
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

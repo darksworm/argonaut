@@ -1,0 +1,134 @@
+### stale epoch: dropped
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 1
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another load: dropped
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 6
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no pane: dropped
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### events loading: only the interval tick (not run)
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### details loading: only the interval tick (not run)
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### both loading, refresh off: nothing
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### idle: the refresh and the tick, the refresh runs
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: batch of 2 commands, ran [0], results sorted
+  -> tea.BatchMsg of 2
+  msg model.SyncStatusLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Details = &model.SyncStatusDetails
+    msg.Details.Phase = "Succeeded"
+    msg.Details.Message = "sync done"
+    msg.Details.Operation = "Sync"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Target.Resource.Kind = "Deployment"
+    msg.Target.Resource.Namespace = "web"
+    msg.Target.Resource.Name = "web"
+    msg.Target.Resource.UID = "dep-uid"
+    msg.Items.len = 1
+    msg.Items[0].Type = "Normal"
+    msg.Items[0].Reason = "Synced"
+    msg.Items[0].Message = "fresh event"
+    msg.Items[0].Count = 2
+    msg.Items[0].LastSeen = 2026-12-18T11:30:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/events?appNamespace=team-b&resourceName=web&resourceNamespace=web&resourceUID=dep-uid
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+### idle, refresh off: only the refresh, it runs
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: ran
+  -> tea.BatchMsg of 2
+  msg model.SyncStatusLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Details = &model.SyncStatusDetails
+    msg.Details.Phase = "Succeeded"
+    msg.Details.Message = "sync done"
+    msg.Details.Operation = "Sync"
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+  msg model.EventsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = "team-b"
+    msg.Target.Resource.Kind = "Deployment"
+    msg.Target.Resource.Namespace = "web"
+    msg.Target.Resource.Name = "web"
+    msg.Target.Resource.UID = "dep-uid"
+    msg.Items.len = 1
+    msg.Items[0].Type = "Normal"
+    msg.Items[0].Reason = "Synced"
+    msg.Items[0].Message = "fresh event"
+    msg.Items[0].Count = 2
+    msg.Items[0].LastSeen = 2026-12-18T11:30:00Z
+    msg.SwitchEpoch = 2
+    msg.LoadSeq = 7
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/events?appNamespace=team-b&resourceName=web&resourceNamespace=web&resourceUID=dep-uid
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+

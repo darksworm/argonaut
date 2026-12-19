@@ -1,0 +1,172 @@
+### stale epoch: dropped
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Actions.len = 6
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Retry"
+  msg.Actions[2] = "abort"
+  msg.Actions[3] = "Pause"
+  msg.Actions[4] = "retry"
+  msg.Actions[5] = "resume"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no modal: dropped
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Actions.len = 6
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Retry"
+  msg.Actions[2] = "abort"
+  msg.Actions[3] = "Pause"
+  msg.Actions[4] = "retry"
+  msg.Actions[5] = "resume"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### modal kept but normal mode: dropped
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Actions.len = 6
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Retry"
+  msg.Actions[2] = "abort"
+  msg.Actions[3] = "Pause"
+  msg.Actions[4] = "retry"
+  msg.Actions[5] = "resume"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another resource: dropped
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "api"
+  msg.Actions.len = 6
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Retry"
+  msg.Actions[2] = "abort"
+  msg.Actions[3] = "Pause"
+  msg.Actions[4] = "retry"
+  msg.Actions[5] = "resume"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same namespace text in another pointer: dropped (the target compares pointers)
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Actions.len = 6
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Retry"
+  msg.Actions[2] = "abort"
+  msg.Actions[3] = "Pause"
+  msg.Actions[4] = "retry"
+  msg.Actions[5] = "resume"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### applied: sorted case-insensitively and stably, selection and filter reset, old error and executing kept
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Actions.len = 6
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Retry"
+  msg.Actions[2] = "abort"
+  msg.Actions[3] = "Pause"
+  msg.Actions[4] = "retry"
+  msg.Actions[5] = "resume"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Actions.len: 2 -> 6
+  ~ state.Modals.ResourceAction.Actions[0]: "old-action" -> "abort"
+  ~ state.Modals.ResourceAction.Actions[1]: "other" -> "Pause"
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 0
+  ~ state.Modals.ResourceAction.Filter: "ot" -> ""
+  ~ state.Modals.ResourceAction.FilterSeq: 4 -> 0
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  + state.Modals.ResourceAction.Actions[2] = "restart"
+  + state.Modals.ResourceAction.Actions[3] = "resume"
+  + state.Modals.ResourceAction.Actions[4] = "Retry"
+  + state.Modals.ResourceAction.Actions[5] = "retry"
+cmd: nil
+message actions after the step: ["restart" "Retry" "abort" "Pause" "retry" "resume"]
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### empty list: no actions error
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.SelectedIdx: 1 -> 0
+  ~ state.Modals.ResourceAction.Filter: "ot" -> ""
+  ~ state.Modals.ResourceAction.FilterSeq: 4 -> 0
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  ~ state.Modals.ResourceAction.Error: "old error" -> "No actions available for this resource"
+  + state.Modals.ResourceAction.Actions = nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

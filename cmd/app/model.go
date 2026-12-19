@@ -2,16 +2,12 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
-	"sort"
-	"strings"
 	"sync/atomic"
 	"time"
 
 	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
-	cblog "github.com/charmbracelet/log"
 	"github.com/darksworm/argonaut/pkg/api"
 	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/config"
@@ -359,198 +355,43 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.onResourceSyncError(msg)
 
 	case model.PaneFetchDueMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		// Fetch only if this debounce tick still matches the pane's load —
-		// a newer retarget or a close supersedes it.
-		if st := m.state.Events; st != nil && st.LoadSeq == msg.LoadSeq && (st.Loading || st.DetailsLoading) {
-			return m, m.paneFetchCmds()
-		}
-		return m, nil
+		return m.onPaneFetchDue(msg)
 
 	case paneAgeTickMsg:
-		if msg.switchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		if st := m.state.Events; st != nil && st.LoadSeq == msg.loadSeq {
-			// The re-render happens by virtue of this Update cycle
-			return m, m.schedulePaneAgeTick(st.LoadSeq)
-		}
-		return m, nil
+		return m.onPaneAgeTick(msg)
 
 	case paneWatchRefreshDueMsg:
-		// Each arm's tick fires exactly once; disarm only our own arm so a
-		// stale tick cannot release one armed for a newer load.
-		if m.paneWatchRefreshArmedSeq == msg.loadSeq {
-			m.paneWatchRefreshArmedSeq = 0
-		}
-		if msg.switchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Events
-		if st == nil || st.LoadSeq != msg.loadSeq || st.Loading || st.DetailsLoading {
-			return m, nil
-		}
-		return m, m.paneRefreshCmds()
+		return m.onPaneWatchRefreshDue(msg)
 
 	case model.PaneRefreshDueMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Events
-		if st == nil || st.LoadSeq != msg.LoadSeq {
-			return m, nil
-		}
-		// An initial or retarget fetch is still in flight: just keep the
-		// interval ticking
-		if st.Loading || st.DetailsLoading {
-			return m, m.schedulePaneRefresh(st.LoadSeq)
-		}
-		return m, tea.Batch(m.paneRefreshCmds(), m.schedulePaneRefresh(st.LoadSeq))
+		return m.onPaneRefreshDue(msg)
 
 	case model.EventsLoadedMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Events
-		if st == nil || st.Target != msg.Target || st.LoadSeq != msg.LoadSeq {
-			return m, nil
-		}
-		st.Loading = false
-		st.Items = msg.Items
-		st.LastRefreshed = m.now()
-		return m, nil
+		return m.onEventsLoaded(msg)
 
 	case model.EventsErrorMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Events
-		if st == nil || st.Target != msg.Target || st.LoadSeq != msg.LoadSeq {
-			return m, nil
-		}
-		st.Loading = false
-		st.Error = msg.Error
-		return m, nil
+		return m.onEventsError(msg)
 
 	case model.SyncStatusLoadedMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Events
-		if st == nil || st.LoadSeq != msg.LoadSeq ||
-			st.Target.AppName != msg.Target.AppName || st.Target.AppNamespace != msg.Target.AppNamespace {
-			return m, nil
-		}
-		st.DetailsLoading = false
-		st.Details = msg.Details
-		st.LastRefreshed = m.now()
-		return m, nil
+		return m.onSyncStatusLoaded(msg)
 
 	case model.SyncStatusErrorMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Events
-		if st == nil || st.LoadSeq != msg.LoadSeq ||
-			st.Target.AppName != msg.Target.AppName || st.Target.AppNamespace != msg.Target.AppNamespace {
-			return m, nil
-		}
-		st.DetailsLoading = false
-		st.DetailsError = msg.Error
-		return m, nil
+		return m.onSyncStatusError(msg)
 
 	case model.ResourceActionsLoadedMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Modals.ResourceAction
-		if st == nil || m.state.Mode != model.ModeResourceAction {
-			return m, nil
-		}
-		if st.Target != msg.Target {
-			return m, nil
-		}
-		actions := append([]string(nil), msg.Actions...)
-		sort.SliceStable(actions, func(i, j int) bool {
-			return strings.ToLower(actions[i]) < strings.ToLower(actions[j])
-		})
-		st.Loading = false
-		st.Actions = actions
-		st.SelectedIdx = 0
-		st.Filter = ""
-		st.FilterSeq = 0
-		if len(actions) == 0 {
-			st.Error = "No actions available for this resource"
-		}
-		return m, nil
+		return m.onResourceActionsLoaded(msg)
 
 	case model.ResourceActionFilterDecayMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Modals.ResourceAction
-		if st == nil || m.state.Mode != model.ModeResourceAction {
-			return m, nil
-		}
-		if st.Target != msg.Target {
-			return m, nil
-		}
-		// Only clear if no newer keypress has occurred since this tick was scheduled.
-		if msg.Seq == st.FilterSeq {
-			st.Filter = ""
-		}
-		return m, nil
+		return m.onResourceActionFilterDecay(msg)
 
 	case model.ResourceActionsErrorMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Modals.ResourceAction
-		if st == nil || m.state.Mode != model.ModeResourceAction {
-			return m, nil
-		}
-		if st.Target != msg.Target {
-			return m, nil
-		}
-		st.Loading = false
-		st.Error = msg.Error
-		return m, nil
+		return m.onResourceActionsError(msg)
 
 	case model.ResourceActionExecutedMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		m.statusService.Set(fmt.Sprintf("Ran %s on %s/%s", msg.Action, msg.Target.Kind, msg.Target.Name))
-		// Only tear down the modal if it still targets the same resource —
-		// the user may have closed the original modal and opened another one
-		// for a different resource before this completion arrived.
-		if st := m.state.Modals.ResourceAction; st != nil && st.Target == msg.Target {
-			m.state.Mode = model.ModeNormal
-			m.state.Modals.ResourceAction = nil
-		}
-		// Trigger a refresh of the app's resource tree
-		if m.state.Navigation.View == model.ViewTree && msg.AppName != "" {
-			appObj := m.resolveActionRefreshApp(msg)
-			return m, m.startLoadingResourceTree(*appObj)
-		}
-		return m, nil
+		return m.onResourceActionExecuted(msg)
 
 	case model.ResourceActionExecuteErrorMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		st := m.state.Modals.ResourceAction
-		if st == nil || m.state.Mode != model.ModeResourceAction {
-			return m, nil
-		}
-		if st.Target != msg.Target {
-			return m, nil
-		}
-		st.Executing = false
-		st.Error = msg.Error
-		return m, nil
+		return m.onResourceActionExecuteError(msg)
 
 	case model.MultiSyncCompletedMsg:
 		return m.onMultiSyncCompleted(msg)
@@ -567,59 +408,17 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case model.MultiDeleteCompletedMsg:
 		return m.onMultiDeleteCompleted(msg)
 
-	// Rollback Messages
 	case model.RollbackHistoryLoadedMsg:
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		m.state.Rollback = &model.RollbackState{
-			AppName:         msg.AppName,
-			AppNamespace:    msg.AppNamespace,
-			Rows:            msg.Rows,
-			CurrentRevision: msg.CurrentRevision,
-			Mode:            "list",
-			Watch:           true,
-			AutoSyncEnabled: msg.AutoSyncEnabled,
-		}
-
-		// Off-screen rows load as the cursor scrolls them into view.
-		return m, m.fetchVisibleRollbackMetadata()
+		return m.onRollbackHistoryLoaded(msg)
 
 	case model.RollbackMetadataLoadedMsg:
-		if row := m.rollbackRowForMetadataReply(msg.SwitchEpoch, msg.AppName, msg.Revision, msg.RowIndex); row != nil {
-			row.Author = &msg.Metadata.Author
-			row.Date = &msg.Metadata.Date
-			row.Message = &msg.Metadata.Message
-		}
-		return m, nil
+		return m.onRollbackMetadataLoaded(msg)
 
 	case model.RollbackMetadataErrorMsg:
-		if row := m.rollbackRowForMetadataReply(msg.SwitchEpoch, msg.AppName, msg.Revision, msg.RowIndex); row != nil {
-			row.MetaError = &msg.Error
-		}
-		return m, nil
+		return m.onRollbackMetadataError(msg)
 
 	case model.RollbackExecutedMsg:
-		// Handle rollback completion
-		if msg.Success {
-			m.statusService.Set(fmt.Sprintf("Rollback initiated for %s", msg.AppName))
-
-			// Clear rollback state and return to normal mode
-			m.state.Rollback = nil
-			m.state.Modals.RollbackAppName = nil
-			m.state.Mode = model.ModeNormal
-
-			// Start watching tree if requested
-			if msg.Watch {
-				cmd := m.switchToAppTreeWatch(msg.AppName, msg.AppNamespace)
-				// esc from this watch reopens the deployment history
-				m.rollbackWatchApp = &model.TreeAppInfo{Name: msg.AppName, AppNamespace: msg.AppNamespace}
-				return m, cmd
-			}
-		} else {
-			m.statusService.Error(fmt.Sprintf("Rollback failed for %s", msg.AppName))
-		}
-		return m, nil
+		return m.onRollbackExecuted(msg)
 
 	case rollbackMetaDueMsg:
 		return m, m.handleRollbackMetaDue(msg)
@@ -629,16 +428,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case model.AuthValidationResultMsg:
-		// Gate by switch epoch — discard auth results from a previous context
-		if msg.SwitchEpoch != m.switchEpoch {
-			cblog.With("component", "model").Debug("AuthValidationResultMsg: ignoring stale epoch",
-				"msg_epoch", msg.SwitchEpoch, "current_epoch", m.switchEpoch)
-			return m, nil
-		}
-		if msg.Username != "" {
-			m.currentUsername = msg.Username
-		}
-		return m, func() tea.Msg { return model.SetModeMsg{Mode: msg.Mode} }
+		return m.onAuthValidationResult(msg)
 
 	case model.ContextSwitchResultMsg:
 		return m.handleContextSwitchResult(msg)
@@ -647,78 +437,22 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 
 	case model.SetInitialLoadingMsg:
-		cblog.With("component", "model").Info("SetInitialLoadingMsg received", "loading", msg.Loading)
-		// Control the initial loading modal display
-		m.state.Modals.InitialLoading = msg.Loading
-		// Don't trigger load here - let SetModeMsg handle it to avoid duplicates
+		return m.onSetInitialLoading(msg)
 
-		return m, nil
-
-	// Update Messages
 	case model.UpdateCheckCompletedMsg:
-		if msg.Error != nil {
-			cblog.With("component", "update").Error("Update check failed", "err", msg.Error)
-			return m, nil
-		}
-		if msg.UpdateInfo != nil {
-			// Check if this is a new update notification (different version or first time)
-			isNewNotification := m.state.UI.UpdateInfo == nil ||
-				!m.state.UI.UpdateInfo.Available ||
-				m.state.UI.UpdateInfo.LatestVersion != msg.UpdateInfo.LatestVersion
-
-			m.state.UI.UpdateInfo = msg.UpdateInfo
-			m.state.UI.IsVersionOutdated = msg.UpdateInfo.Available
-
-			if msg.UpdateInfo.Available {
-				// Set notification timestamp for new notifications
-				if isNewNotification && msg.UpdateInfo.NotificationShownAt == nil {
-					now := time.Now()
-					msg.UpdateInfo.NotificationShownAt = &now
-					m.state.UI.UpdateInfo = msg.UpdateInfo
-				}
-
-				m.state.UI.LatestVersion = &msg.UpdateInfo.LatestVersion
-				cblog.With("component", "update").Info("Update available",
-					"current", msg.UpdateInfo.CurrentVersion,
-					"latest", msg.UpdateInfo.LatestVersion,
-					"install_method", msg.UpdateInfo.InstallMethod)
-			}
-		}
-		return m, nil
+		return m.onUpdateCheckCompleted(msg)
 
 	case model.UpgradeRequestedMsg:
 		return m, m.handleUpgradeRequest()
 
 	case model.UpgradeProgressMsg:
-		m.statusService.Set(msg.Message)
-		return m, nil
+		return m.onUpgradeProgress(msg)
 
 	case model.UpgradeCompletedMsg:
-		if msg.Success {
-			// Show upgrade success modal
-			m.state.Mode = model.ModeUpgradeSuccess
-			m.state.Modals.UpgradeLoading = false
-		} else {
-			// Show upgrade error modal with detailed instructions
-			errorMsg := msg.Error.Error()
-			m.state.Modals.UpgradeError = &errorMsg
-			m.state.Mode = model.ModeUpgradeError
-			m.state.Modals.UpgradeLoading = false
-		}
-		return m, nil
+		return m.onUpgradeCompleted(msg)
 
 	case model.ChangelogLoadedMsg:
-		m.state.Modals.ChangelogLoading = false
-		if msg.Error != nil {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{
-					Status: "Could not fetch changelog: " + msg.Error.Error(),
-				}
-			}
-		}
-		// Format and display in pager
-		formatted := FormatChangelog(msg.Content)
-		return m, m.openTextPager("Changelog", formatted)
+		return m.onChangelogLoaded(msg)
 	}
 
 	return m, nil
