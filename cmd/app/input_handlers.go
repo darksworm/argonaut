@@ -352,42 +352,59 @@ func (m *Model) openSyncConfirmOnYes() {
 
 // handleRollback initiates rollback for selected or current app
 func (m *Model) handleRollback() (tea.Model, tea.Cmd) {
-	var appName string
-	var appNamespace *string
-
 	switch m.state.Navigation.View {
 	case model.ViewTree:
-		// A hovered child Application (app-of-apps) is the target; any
-		// other row means the app the tree itself shows
-		if m.treeView != nil {
-			if _, kind, namespace, name, ok := m.treeView.SelectedResource(); ok &&
-				kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
-				ns := namespace
-				return m.openRollback(name, &ns)
-			}
-		}
-		if m.state.UI.TreeApp != nil {
-			appName = m.state.UI.TreeApp.Name
-			appNamespace = m.state.UI.TreeApp.AppNamespace
-		}
+		return m.openRollbackFromTree()
 	case model.ViewApps:
 		// Rollback is single-app: several deliberately-selected apps have
 		// no unambiguous target
 		if len(m.state.Selections.SelectedApps) > 1 {
 			return m, m.showFooterNotice("Rollback works on one app at a time — clear the selection first")
 		}
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
-			if app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App); ok {
-				appName = app.Name
-				appNamespace = app.AppNamespace
-			}
-		}
+		return m.openRollbackTarget(m.rollbackCursorApp())
 	default:
 		// Other views have no app under the cursor
 		return m, nil
 	}
+}
 
+func (m *Model) openRollbackFromTree() (tea.Model, tea.Cmd) {
+	// A hovered child Application (app-of-apps) is the target; any
+	// other row means the app the tree itself shows
+	if name, namespace, ok := m.rollbackTreeChildApp(); ok {
+		return m.openRollback(name, &namespace)
+	}
+	var appName string
+	var appNamespace *string
+	if m.state.UI.TreeApp != nil {
+		appName = m.state.UI.TreeApp.Name
+		appNamespace = m.state.UI.TreeApp.AppNamespace
+	}
+	return m.openRollbackTarget(appName, appNamespace)
+}
+
+func (m *Model) rollbackTreeChildApp() (string, string, bool) {
+	if m.treeView == nil {
+		return "", "", false
+	}
+	_, kind, namespace, name, ok := m.treeView.SelectedResource()
+	if ok && kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
+		return name, namespace, true
+	}
+	return "", "", false
+}
+
+func (m *Model) rollbackCursorApp() (string, *string) {
+	visibleItems := m.getVisibleItemsForCurrentView()
+	if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
+		if app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App); ok {
+			return app.Name, app.AppNamespace
+		}
+	}
+	return "", nil
+}
+
+func (m *Model) openRollbackTarget(appName string, appNamespace *string) (tea.Model, tea.Cmd) {
 	if appName == "" {
 		m.statusService.Set("No app selected for rollback")
 		return m, nil
@@ -891,98 +908,103 @@ func (m *Model) rollbackPageSize() int {
 func (m *Model) handleRollbackModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc", "q", "ctrl+c":
-		// Step back from confirm to the list; close the session from the
-		// list (also allowed while loading)
-		if m.state.Rollback != nil && !m.state.Rollback.Loading && m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.Mode = "list"
-			return m, nil
-		}
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.RollbackAppName = nil
-		m.state.Rollback = nil
-		return m, nil
+		return m.escapeRollbackMode()
 	}
 
-	// If still loading or no rollback state, only handle exit keys above
 	if m.state.Rollback == nil || m.state.Rollback.Loading {
 		return m, nil
 	}
 
-	switch msg.String() {
+	return m.handleLoadedRollbackKey(msg.String())
+}
+
+func (m *Model) escapeRollbackMode() (tea.Model, tea.Cmd) {
+	// Step back from confirm to the list; close the session from the
+	// list (also allowed while loading)
+	if m.state.Rollback != nil && !m.state.Rollback.Loading && m.state.Rollback.Mode == "confirm" {
+		m.state.Rollback.Mode = "list"
+		return m, nil
+	}
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.RollbackAppName = nil
+	m.state.Rollback = nil
+	return m, nil
+}
+
+func (m *Model) handleLoadedRollbackKey(key string) (tea.Model, tea.Cmd) {
+	switch key {
 	case ":":
 		if m.state.Rollback.Mode == "list" {
 			return m.handleEnterCommandMode()
 		}
-		return m, nil
 	case "u", "shift+down":
 		// Scroll the detail pane, mirroring the events pane keys
 		m.state.Rollback.DetailOffset++
-		return m, nil
 	case "i", "shift+up":
 		m.state.Rollback.DetailOffset = max(0, m.state.Rollback.DetailOffset-1)
-		return m, nil
-	case "p":
-		// Toggle prune option in confirmation view
-		if m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.Prune = !m.state.Rollback.Prune
-		}
-		return m, nil
-	case "w":
-		// Toggle watch option in confirmation view
-		if m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.Watch = !m.state.Rollback.Watch
-		}
-		return m, nil
-	case "left", "h":
-		if m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.ConfirmSelected = 0
-		}
-		return m, nil
-	case "right", "l":
-		if m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.ConfirmSelected = 1
-		}
-		return m, nil
 	case "R":
 		// R opened this view; in the list it selects, like enter
-		if m.state.Rollback.Mode == "list" && len(m.state.Rollback.Rows) > 0 {
-			m.state.Rollback.Mode = "confirm"
-			m.state.Rollback.ConfirmSelected = 1
-		}
-		return m, nil
+		m.openRollbackConfirmFromList()
 	case "enter":
-		// Confirm rollback or execute rollback
-		if m.state.Rollback.Mode == "list" && len(m.state.Rollback.Rows) > 0 {
-			// Switch to confirmation mode; Cancel is the safe default
-			m.state.Rollback.Mode = "confirm"
-			m.state.Rollback.ConfirmSelected = 1
-		} else if m.state.Rollback.Mode == "confirm" {
-			if m.state.Rollback.ConfirmSelected == 1 {
-				// Cancel steps back to the list, like esc
-				m.state.Rollback.Mode = "list"
-				return m, nil
-			}
-			return m.executeSelectedRollback()
-		}
-		return m, nil
+		return m.handleRollbackEnter()
 	case "y":
 		if m.state.Rollback.Mode == "confirm" {
 			return m.executeSelectedRollback()
 		}
-		return m, nil
 	case "d":
-		if m.state.Rollback.Mode == "list" && m.state.Rollback.SelectedIdx < len(m.state.Rollback.Rows) {
-			selectedRow := m.state.Rollback.Rows[m.state.Rollback.SelectedIdx]
-			return m, m.startRollbackDiffSession(
-				m.state.Rollback.AppName,
-				m.state.Rollback.AppNamespace,
-				selectedRow.Revision,
-				m.state.Rollback.CurrentRevision,
-			)
-		}
-		return m, nil
+		return m, m.rollbackDiffFromList()
+	default:
+		m.setRollbackConfirmOption(key)
 	}
 	return m, nil
+}
+
+func (m *Model) openRollbackConfirmFromList() bool {
+	if m.state.Rollback.Mode != "list" || len(m.state.Rollback.Rows) == 0 {
+		return false
+	}
+	// Switch to confirmation mode; Cancel is the safe default
+	m.state.Rollback.Mode = "confirm"
+	m.state.Rollback.ConfirmSelected = 1
+	return true
+}
+
+func (m *Model) handleRollbackEnter() (tea.Model, tea.Cmd) {
+	if m.openRollbackConfirmFromList() || m.state.Rollback.Mode != "confirm" {
+		return m, nil
+	}
+	if m.state.Rollback.ConfirmSelected == 1 {
+		// Cancel steps back to the list, like esc
+		m.state.Rollback.Mode = "list"
+		return m, nil
+	}
+	return m.executeSelectedRollback()
+}
+
+func (m *Model) rollbackDiffFromList() tea.Cmd {
+	rb := m.state.Rollback
+	if rb.Mode != "list" || rb.SelectedIdx >= len(rb.Rows) {
+		return nil
+	}
+	selectedRow := rb.Rows[rb.SelectedIdx]
+	return m.startRollbackDiffSession(rb.AppName, rb.AppNamespace, selectedRow.Revision, rb.CurrentRevision)
+}
+
+func (m *Model) setRollbackConfirmOption(key string) {
+	rb := m.state.Rollback
+	if rb.Mode != "confirm" {
+		return
+	}
+	switch key {
+	case "p":
+		rb.Prune = !rb.Prune
+	case "w":
+		rb.Watch = !rb.Watch
+	case "left", "h":
+		rb.ConfirmSelected = 0
+	case "right", "l":
+		rb.ConfirmSelected = 1
+	}
 }
 
 func (m *Model) executeSelectedRollback() (tea.Model, tea.Cmd) {
@@ -1005,97 +1027,88 @@ func (m *Model) executeSelectedRollback() (tea.Model, tea.Cmd) {
 func (m *Model) handleConfirmAppDeleteKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
-		// Cancel deletion and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.DeleteAppName = nil
-		m.state.Modals.DeleteAppNamespace = nil
-		m.state.Modals.DeleteConfirmationKey = ""
-		m.state.Modals.DeleteError = nil
-		m.state.Modals.DeleteLoading = false
-		return m, nil
+		m.cancelAppDeleteModal()
 	case "backspace":
-		// Remove the last character from confirmation key
-		if len(m.state.Modals.DeleteConfirmationKey) > 0 {
-			m.state.Modals.DeleteConfirmationKey = m.state.Modals.DeleteConfirmationKey[:len(m.state.Modals.DeleteConfirmationKey)-1]
-		}
-		return m, nil
+		m.state.Modals.DeleteConfirmationKey = trimDeleteConfirmationKey(m.state.Modals.DeleteConfirmationKey)
 	case "c":
-		// Toggle cascade option
 		m.state.Modals.DeleteCascade = !m.state.Modals.DeleteCascade
-		return m, nil
 	case "p":
-		// Cycle through propagation policies: foreground -> background -> orphan -> foreground
-		switch m.state.Modals.DeletePropagationPolicy {
-		case "foreground":
-			m.state.Modals.DeletePropagationPolicy = "background"
-		case "background":
-			m.state.Modals.DeletePropagationPolicy = "orphan"
-		case "orphan":
-			m.state.Modals.DeletePropagationPolicy = "foreground"
-		default:
-			m.state.Modals.DeletePropagationPolicy = "foreground"
-		}
-		return m, nil
+		m.state.Modals.DeletePropagationPolicy = nextDeletePropagationPolicy(m.state.Modals.DeletePropagationPolicy)
 	default:
-		// Record the key press, normalizing space handling for Bubble Tea v2
-		// where space may stringify as "space" instead of " ".
-		keyStr := msg.String()
-		if len(keyStr) == 1 {
-			m.state.Modals.DeleteConfirmationKey = keyStr
-			if keyStr == "y" || keyStr == "Y" {
-				return m.executeAppDeletion()
-			}
-		} else {
-			// Handle space explicitly
-			if msg.Key().Code == tea.KeySpace || keyStr == "space" {
-				m.state.Modals.DeleteConfirmationKey = " "
-			}
-		}
-		return m, nil
+		return m.recordAppDeleteKey(msg)
 	}
+	return m, nil
+}
+
+func (m *Model) cancelAppDeleteModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.DeleteAppName = nil
+	m.state.Modals.DeleteAppNamespace = nil
+	m.state.Modals.DeleteConfirmationKey = ""
+	m.state.Modals.DeleteError = nil
+	m.state.Modals.DeleteLoading = false
+}
+
+func (m *Model) recordAppDeleteKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	// Record the key press, normalizing space handling for Bubble Tea v2
+	// where space may stringify as "space" instead of " ".
+	keyStr := msg.String()
+	if len(keyStr) == 1 {
+		m.state.Modals.DeleteConfirmationKey = keyStr
+		if keyStr == "y" || keyStr == "Y" {
+			return m.executeAppDeletion()
+		}
+	} else if msg.Key().Code == tea.KeySpace || keyStr == "space" {
+		m.state.Modals.DeleteConfirmationKey = " "
+	}
+	return m, nil
 }
 
 // handleAppDelete initiates the app deletion confirmation
 func (m *Model) handleAppDelete() (tea.Model, tea.Cmd) {
-	// Only work in apps view
 	if m.state.Navigation.View != model.ViewApps {
 		return m, nil
 	}
 
 	if len(m.state.Selections.SelectedApps) == 0 {
-		// If no apps selected, delete current app
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
-			if app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App); ok {
-				// Single app deletion
-				m.state.Mode = model.ModeConfirmAppDelete
-				m.state.Modals.DeleteAppName = &app.Name
-				m.state.Modals.DeleteAppNamespace = app.AppNamespace
-				m.state.Modals.DeleteConfirmationKey = ""
-				m.state.Modals.DeleteError = nil
-				m.state.Modals.DeleteLoading = false
-				m.state.Modals.DeleteCascade = true // Default to cascade
-				m.state.Modals.DeletePropagationPolicy = "foreground"
-
-				cblog.With("component", "app-delete").Debug("Opening delete confirmation", "app", app.Name)
-			}
-		}
+		m.openAppDeleteForCursor()
 	} else {
-		// Multiple apps selected
-		multiTarget := "__MULTI__"
-		m.state.Mode = model.ModeConfirmAppDelete
-		m.state.Modals.DeleteAppName = &multiTarget
-		m.state.Modals.DeleteAppNamespace = nil // Not applicable for multi-delete
-		m.state.Modals.DeleteConfirmationKey = ""
-		m.state.Modals.DeleteError = nil
-		m.state.Modals.DeleteLoading = false
-		m.state.Modals.DeleteCascade = true // Default to cascade
-		m.state.Modals.DeletePropagationPolicy = "foreground"
-
-		cblog.With("component", "app-delete").Debug("Opening multi-delete confirmation", "count", len(m.state.Selections.SelectedApps))
+		m.openMultiAppDelete()
 	}
 
 	return m, nil
+}
+
+func (m *Model) openAppDeleteForCursor() {
+	visibleItems := m.getVisibleItemsForCurrentView()
+	if len(visibleItems) == 0 || m.state.Navigation.SelectedIdx >= len(visibleItems) {
+		return
+	}
+	app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App)
+	if !ok {
+		return
+	}
+	m.openAppDeleteModal(&app.Name, app.AppNamespace)
+
+	cblog.With("component", "app-delete").Debug("Opening delete confirmation", "app", app.Name)
+}
+
+func (m *Model) openMultiAppDelete() {
+	multiTarget := "__MULTI__"
+	m.openAppDeleteModal(&multiTarget, nil)
+
+	cblog.With("component", "app-delete").Debug("Opening multi-delete confirmation", "count", len(m.state.Selections.SelectedApps))
+}
+
+func (m *Model) openAppDeleteModal(appName, appNamespace *string) {
+	m.state.Mode = model.ModeConfirmAppDelete
+	m.state.Modals.DeleteAppName = appName
+	m.state.Modals.DeleteAppNamespace = appNamespace
+	m.state.Modals.DeleteConfirmationKey = ""
+	m.state.Modals.DeleteError = nil
+	m.state.Modals.DeleteLoading = false
+	m.state.Modals.DeleteCascade = true
+	m.state.Modals.DeletePropagationPolicy = "foreground"
 }
 
 // executeAppDeletion performs the actual deletion after confirmation
@@ -1126,7 +1139,6 @@ func (m *Model) executeAppDeletion() (tea.Model, tea.Cmd) {
 
 // handleResourceDelete initiates the resource deletion confirmation
 func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
-	// Only work in tree view
 	if m.state.Navigation.View != model.ViewTree {
 		return m, nil
 	}
@@ -1135,19 +1147,26 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	// Early check: if no multi-selection and cursor is on Missing resource, silently reject
 	if !m.treeView.HasSelection() && m.treeView.CurrentResourceIsMissing() {
 		return m, nil
 	}
 
-	// Get selected resources
 	selections := m.treeView.GetSelectedResources()
 	if len(selections) == 0 {
-		// No resources to delete (e.g., Application node selected)
 		return m, nil
 	}
 
-	// Filter out Missing resources (already deleted)
+	validSelections := liveResourceDeleteSelections(selections)
+	if len(validSelections) == 0 {
+		return m, nil
+	}
+
+	m.openResourceDeleteModal(resourceDeleteTargetsFrom(validSelections))
+
+	return m, nil
+}
+
+func liveResourceDeleteSelections(selections []treeview.ResourceSelection) []treeview.ResourceSelection {
 	var validSelections []treeview.ResourceSelection
 	for _, sel := range selections {
 		if sel.IsMissing() {
@@ -1155,13 +1174,10 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 		}
 		validSelections = append(validSelections, sel)
 	}
+	return validSelections
+}
 
-	// If all selections were Missing, silently reject
-	if len(validSelections) == 0 {
-		return m, nil
-	}
-
-	// Convert to ResourceDeleteTarget
+func resourceDeleteTargetsFrom(validSelections []treeview.ResourceSelection) []model.ResourceDeleteTarget {
 	targets := make([]model.ResourceDeleteTarget, 0, len(validSelections))
 	for _, sel := range validSelections {
 		targets = append(targets, model.ResourceDeleteTarget{
@@ -1173,14 +1189,15 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 			Name:      sel.Name,
 		})
 	}
+	return targets
+}
 
-	// Get app name for the modal
+func (m *Model) openResourceDeleteModal(targets []model.ResourceDeleteTarget) {
 	appName := m.treeView.GetAppName()
 	if len(targets) > 0 {
 		appName = targets[0].AppName
 	}
 
-	// Set up modal state
 	m.state.Mode = model.ModeConfirmResourceDelete
 	m.state.Modals.ResourceDeleteAppName = &appName
 	m.state.Modals.ResourceDeleteAppNamespace = nil // TODO: Get from app if needed
@@ -1188,64 +1205,69 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 	m.state.Modals.ResourceDeleteConfirmationKey = ""
 	m.state.Modals.ResourceDeleteError = nil
 	m.state.Modals.ResourceDeleteLoading = false
-	m.state.Modals.ResourceDeleteCascade = true // Default to cascade
+	m.state.Modals.ResourceDeleteCascade = true
 	m.state.Modals.ResourceDeletePropagationPolicy = "foreground"
 	m.state.Modals.ResourceDeleteForce = false
 
 	cblog.With("component", "resource-delete").Debug("Opening resource delete confirmation", "count", len(targets))
-
-	return m, nil
 }
 
 // handleConfirmResourceDeleteKeys handles input when in resource delete confirmation mode
 func (m *Model) handleConfirmResourceDeleteKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
-		// Cancel deletion and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceDeleteAppName = nil
-		m.state.Modals.ResourceDeleteTargets = nil
-		m.state.Modals.ResourceDeleteConfirmationKey = ""
-		m.state.Modals.ResourceDeleteError = nil
-		m.state.Modals.ResourceDeleteLoading = false
-		return m, nil
+		m.cancelResourceDeleteModal()
 	case "backspace":
-		// Remove the last character from confirmation key
-		if len(m.state.Modals.ResourceDeleteConfirmationKey) > 0 {
-			m.state.Modals.ResourceDeleteConfirmationKey = m.state.Modals.ResourceDeleteConfirmationKey[:len(m.state.Modals.ResourceDeleteConfirmationKey)-1]
-		}
-		return m, nil
+		m.state.Modals.ResourceDeleteConfirmationKey = trimDeleteConfirmationKey(m.state.Modals.ResourceDeleteConfirmationKey)
 	case "c":
-		// Toggle cascade option
 		m.state.Modals.ResourceDeleteCascade = !m.state.Modals.ResourceDeleteCascade
-		return m, nil
 	case "p":
-		// Cycle through propagation policies: foreground -> background -> orphan -> foreground
-		switch m.state.Modals.ResourceDeletePropagationPolicy {
-		case "foreground":
-			m.state.Modals.ResourceDeletePropagationPolicy = "background"
-		case "background":
-			m.state.Modals.ResourceDeletePropagationPolicy = "orphan"
-		case "orphan":
-			m.state.Modals.ResourceDeletePropagationPolicy = "foreground"
-		default:
-			m.state.Modals.ResourceDeletePropagationPolicy = "foreground"
-		}
-		return m, nil
+		m.state.Modals.ResourceDeletePropagationPolicy = nextDeletePropagationPolicy(m.state.Modals.ResourceDeletePropagationPolicy)
 	case "f":
-		// Toggle force option
 		m.state.Modals.ResourceDeleteForce = !m.state.Modals.ResourceDeleteForce
-		return m, nil
 	default:
-		// Record the key press
-		keyStr := msg.String()
-		if len(keyStr) == 1 {
-			m.state.Modals.ResourceDeleteConfirmationKey = keyStr
-			if keyStr == "y" || keyStr == "Y" {
-				return m.executeResourceDeletion()
-			}
-		}
+		return m.recordResourceDeleteKey(msg.String())
+	}
+	return m, nil
+}
+
+func (m *Model) cancelResourceDeleteModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.ResourceDeleteAppName = nil
+	m.state.Modals.ResourceDeleteTargets = nil
+	m.state.Modals.ResourceDeleteConfirmationKey = ""
+	m.state.Modals.ResourceDeleteError = nil
+	m.state.Modals.ResourceDeleteLoading = false
+}
+
+func (m *Model) recordResourceDeleteKey(keyStr string) (tea.Model, tea.Cmd) {
+	if len(keyStr) != 1 {
 		return m, nil
+	}
+	m.state.Modals.ResourceDeleteConfirmationKey = keyStr
+	if keyStr == "y" || keyStr == "Y" {
+		return m.executeResourceDeletion()
+	}
+	return m, nil
+}
+
+func trimDeleteConfirmationKey(key string) string {
+	if len(key) > 0 {
+		return key[:len(key)-1]
+	}
+	return key
+}
+
+func nextDeletePropagationPolicy(policy string) string {
+	switch policy {
+	case "foreground":
+		return "background"
+	case "background":
+		return "orphan"
+	case "orphan":
+		return "foreground"
+	default:
+		return "foreground"
 	}
 }
 

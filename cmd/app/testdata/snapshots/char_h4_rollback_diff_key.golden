@@ -1,0 +1,12 @@
+### list: d on the second row
+== handleRollbackModeKeys("d")
+state: unchanged
+cmd: set
+api: none
+
+### list: d on the first row, no namespace
+== handleRollbackModeKeys("d")
+state: unchanged
+cmd: set
+api: none
+

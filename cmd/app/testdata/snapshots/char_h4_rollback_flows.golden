@@ -1,0 +1,509 @@
+### apps: first-listed web, R, enter, p, y
+== key "R"
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-a"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: set
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc333"
+  msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa111"
+  msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.CurrentRevision = "ccc333"
+state:
+  - state.Rollback.Rows = nil
+  ~ state.Rollback.CurrentRevision: "" -> "ccc333"
+  ~ state.Rollback.Loading: true -> false
+  ~ state.Rollback.Watch: false -> true
+  + state.Rollback.Rows.len = 3
+  + state.Rollback.Rows[0].ID = 3
+  + state.Rollback.Rows[0].Revision = "ccc333"
+  + state.Rollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  + state.Rollback.Rows[1].ID = 2
+  + state.Rollback.Rows[1].Revision = "bbb222"
+  + state.Rollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  + state.Rollback.Rows[2].ID = 1
+  + state.Rollback.Rows[2].Revision = "aaa111"
+  + state.Rollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+cmd: set
+== key "enter"
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+  ~ state.Rollback.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "p"
+state:
+  ~ state.Rollback.Prune: false -> true
+cmd: nil
+== key "y"
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: set
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
+  msg.Success = true
+  msg.Watch = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  ~ rollbackWatchApp: nil -> &model.TreeAppInfo
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 1
+  + rollbackWatchApp.Name = "web"
+  + rollbackWatchApp.AppNamespace = &"team-a"
+cmd: set
+api:
+  GET /api/v1/applications/web?appNamespace=team-a
+  POST /api/v1/applications/web/rollback?appNamespace=team-a body={"appNamespace":"team-a","id":3,"name":"web","prune":true}
+
+### apps: last-listed web, R, down, R, left, enter
+== key "R"
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: set
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc333"
+  msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa111"
+  msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.CurrentRevision = "ccc333"
+state:
+  - state.Rollback.Rows = nil
+  ~ state.Rollback.CurrentRevision: "" -> "ccc333"
+  ~ state.Rollback.Loading: true -> false
+  ~ state.Rollback.Watch: false -> true
+  + state.Rollback.Rows.len = 3
+  + state.Rollback.Rows[0].ID = 3
+  + state.Rollback.Rows[0].Revision = "ccc333"
+  + state.Rollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  + state.Rollback.Rows[1].ID = 2
+  + state.Rollback.Rows[1].Revision = "bbb222"
+  + state.Rollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  + state.Rollback.Rows[2].ID = 1
+  + state.Rollback.Rows[2].Revision = "aaa111"
+  + state.Rollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+cmd: set
+== key "down"
+state:
+  ~ state.Rollback.SelectedIdx: 0 -> 1
+  ~ state.Rollback.LoadSeq: 0 -> 1
+  ~ rollbackNav.cursor: 0 -> 1
+  ~ rollbackNav.itemCount: 0 -> 3
+  ~ rollbackNav.viewportHeight: 10 -> 3
+cmd: set
+== key "R"
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+  ~ state.Rollback.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "left"
+state:
+  ~ state.Rollback.ConfirmSelected: 1 -> 0
+cmd: nil
+== key "enter"
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: set
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.Watch = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  ~ rollbackWatchApp: nil -> &model.TreeAppInfo
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-b"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 2
+  + rollbackWatchApp.Name = "web"
+  + rollbackWatchApp.AppNamespace = &"team-b"
+cmd: set
+api:
+  GET /api/v1/applications/web?appNamespace=team-b
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web"}
+
+### apps: api, R, enter, esc, esc
+== key "R"
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: set
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc333"
+  msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa111"
+  msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.CurrentRevision = "ccc333"
+state:
+  - state.Rollback.Rows = nil
+  ~ state.Rollback.CurrentRevision: "" -> "ccc333"
+  ~ state.Rollback.Loading: true -> false
+  ~ state.Rollback.Watch: false -> true
+  + state.Rollback.Rows.len = 3
+  + state.Rollback.Rows[0].ID = 3
+  + state.Rollback.Rows[0].Revision = "ccc333"
+  + state.Rollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  + state.Rollback.Rows[1].ID = 2
+  + state.Rollback.Rows[1].Revision = "bbb222"
+  + state.Rollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  + state.Rollback.Rows[2].ID = 1
+  + state.Rollback.Rows[2].Revision = "aaa111"
+  + state.Rollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+cmd: set
+== key "enter"
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+  ~ state.Rollback.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "esc"
+state:
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Rollback.Mode: "confirm" -> "list"
+cmd: nil
+== key "esc"
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Modals.RollbackAppName: &"api" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### tree: child web in team-b, R, enter, y
+== key "R"
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: set
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc333"
+  msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa111"
+  msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.CurrentRevision = "ccc333"
+state:
+  - state.Rollback.Rows = nil
+  ~ state.Rollback.CurrentRevision: "" -> "ccc333"
+  ~ state.Rollback.Loading: true -> false
+  ~ state.Rollback.Watch: false -> true
+  + state.Rollback.Rows.len = 3
+  + state.Rollback.Rows[0].ID = 3
+  + state.Rollback.Rows[0].Revision = "ccc333"
+  + state.Rollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  + state.Rollback.Rows[1].ID = 2
+  + state.Rollback.Rows[1].Revision = "bbb222"
+  + state.Rollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  + state.Rollback.Rows[2].ID = 1
+  + state.Rollback.Rows[2].Revision = "aaa111"
+  + state.Rollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+cmd: set
+== key "enter"
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+  ~ state.Rollback.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "y"
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: set
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.Watch = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.UI.TreeApp.Name: "api" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"argocd" -> &"team-b"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+  ~ treeView.SelectedUID: "api::child-uid" -> ""
+  ~ treeView.width: 100 -> 94
+  ~ treeView.nodesByUID.len: 5 -> 0
+  - treeView.nodesByUID["api::__app_root__"] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].uid = "api::__app_root__"
+  - treeView.nodesByUID["api::__app_root__"].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].status = "OutOfSync"
+  - treeView.nodesByUID["api::__app_root__"].health = "Degraded"
+  - treeView.nodesByUID["api::__app_root__"].children.len = 4
+  - treeView.nodesByUID["api::__app_root__"].children[0] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[0].uid = "api::dep-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[0].group = "apps"
+  - treeView.nodesByUID["api::__app_root__"].children[0].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[0].kind = "Deployment"
+  - treeView.nodesByUID["api::__app_root__"].children[0].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[1] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[1].uid = "api::cm-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[1].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[1].kind = "ConfigMap"
+  - treeView.nodesByUID["api::__app_root__"].children[1].name = "api-config"
+  - treeView.nodesByUID["api::__app_root__"].children[1].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[1].health = "Missing"
+  - treeView.nodesByUID["api::__app_root__"].children[1].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[2] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[2].uid = "api::svc-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[2].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[2].kind = "Service"
+  - treeView.nodesByUID["api::__app_root__"].children[2].name = "api-svc"
+  - treeView.nodesByUID["api::__app_root__"].children[2].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[2].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[3] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[3].uid = "api::child-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[3].group = "argoproj.io"
+  - treeView.nodesByUID["api::__app_root__"].children[3].version = "v1alpha1"
+  - treeView.nodesByUID["api::__app_root__"].children[3].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].children[3].name = "web"
+  - treeView.nodesByUID["api::__app_root__"].children[3].namespace = "team-b"
+  - treeView.nodesByUID["api::__app_root__"].children[3].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::child-uid"] = &treeView.nodesByUID["api::__app_root__"].children[3]
+  - treeView.nodesByUID["api::cm-uid"] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  - treeView.nodesByUID["api::dep-uid"] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  - treeView.nodesByUID["api::svc-uid"] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  ~ treeView.nodesByApp.len: 1 -> 0
+  - treeView.nodesByApp["api"].len = 5
+  - treeView.nodesByApp["api"][0] = "api::child-uid"
+  - treeView.nodesByApp["api"][1] = "api::dep-uid"
+  - treeView.nodesByApp["api"][2] = "api::cm-uid"
+  - treeView.nodesByApp["api"][3] = "api::svc-uid"
+  - treeView.nodesByApp["api"][4] = "api::__app_root__"
+  ~ treeView.rootByApp.len: 1 -> 0
+  - treeView.rootByApp["api"] = &treeView.nodesByUID["api::__app_root__"]
+  ~ treeView.expanded.len: 5 -> 0
+  - treeView.expanded["api::__app_root__"] = true
+  - treeView.expanded["api::child-uid"] = true
+  - treeView.expanded["api::cm-uid"] = true
+  - treeView.expanded["api::dep-uid"] = true
+  - treeView.expanded["api::svc-uid"] = true
+  ~ treeView.selIdx: 4 -> 0
+  ~ treeView.appName: "api" -> ""
+  ~ treeView.appHealth: "Degraded" -> ""
+  ~ treeView.appSync: "OutOfSync" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["api"].health = "Degraded"
+  - treeView.appMeta["api"].sync = "OutOfSync"
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  ~ rollbackWatchApp: nil -> &model.TreeAppInfo
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "tree"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "api"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"argocd"
+  + treeView.roots = nil
+  + treeView.order = nil
+  + rollbackWatchApp.Name = "web"
+  + rollbackWatchApp.AppNamespace = &"team-b"
+cmd: set
+api:
+  GET /api/v1/applications/web?appNamespace=team-b
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":3,"name":"web"}
+
+### tree: Deployment, R, R, w, y
+== key "R"
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: set
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc333"
+  msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa111"
+  msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.CurrentRevision = "ccc333"
+state:
+  - state.Rollback.Rows = nil
+  ~ state.Rollback.CurrentRevision: "" -> "ccc333"
+  ~ state.Rollback.Loading: true -> false
+  ~ state.Rollback.Watch: false -> true
+  + state.Rollback.Rows.len = 3
+  + state.Rollback.Rows[0].ID = 3
+  + state.Rollback.Rows[0].Revision = "ccc333"
+  + state.Rollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  + state.Rollback.Rows[1].ID = 2
+  + state.Rollback.Rows[1].Revision = "bbb222"
+  + state.Rollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  + state.Rollback.Rows[2].ID = 1
+  + state.Rollback.Rows[2].Revision = "aaa111"
+  + state.Rollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+cmd: set
+== key "R"
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+  ~ state.Rollback.ConfirmSelected: 0 -> 1
+cmd: nil
+== key "w"
+state:
+  ~ state.Rollback.Watch: true -> false
+cmd: nil
+== key "y"
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: set
+== msg model.RollbackExecutedMsg
+  msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
+  msg.Success = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"api" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  ~ statusService.currentStatus: "" -> "Rollback initiated for api"
+cmd: nil
+api:
+  GET /api/v1/applications/api?appNamespace=argocd
+  POST /api/v1/applications/api/rollback?appNamespace=argocd body={"appNamespace":"argocd","id":3,"name":"api"}
+
