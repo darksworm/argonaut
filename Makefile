@@ -52,11 +52,11 @@ goldens:
 
 # Regenerate selected characterization goldens; read the golden diff before committing it.
 char-goldens:
-	@if [ -z "$(strip $(RUN))" ]; then \
+	@if [ -z "$(strip $(value RUN))" ]; then \
 		echo "Usage: make char-goldens RUN='^TestChar_V5_'"; \
 		exit 1; \
 	fi
-	UPDATE_GOLDEN=1 go test ./cmd/... ./pkg/... -run '$(RUN)' -count=1
+	UPDATE_GOLDEN=1 go test ./cmd/... ./pkg/... -run '$(value RUN)' -count=1
 
 # --- k3d cluster management ---
 
