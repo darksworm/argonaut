@@ -1,5 +1,5 @@
 
-.PHONY: dev test unit e2e real-e2e goldens \
+.PHONY: dev test unit e2e real-e2e goldens char-goldens \
 	k3d-start k3d-stop k3d-restart k3d-delete \
 	argocd-up argocd-down argocd-restart \
 	argocd-portforward argocd-portforward-stop \
@@ -49,6 +49,14 @@ real-e2e:
 # Regenerate golden snapshots for app tests.
 goldens:
 	UPDATE_GOLDEN=1 go test ./cmd/app -run TestGolden_ -v
+
+# Regenerate selected characterization goldens; read the golden diff before committing it.
+char-goldens:
+	@if [ -z "$(strip $(RUN))" ]; then \
+		echo "Usage: make char-goldens RUN='^TestChar_V5_'"; \
+		exit 1; \
+	fi
+	UPDATE_GOLDEN=1 go test ./cmd/... ./pkg/... -run '$(RUN)' -count=1
 
 # --- k3d cluster management ---
 
