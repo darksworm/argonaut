@@ -1,0 +1,347 @@
+### tree view without a tree
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No application in tree view to refresh"
+api: none
+
+### tree view, tree without app name
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No application in tree view to refresh"
+api: none
+
+### tree of api
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+
+### tree of api, hard
+== handleRefreshCommand("", true)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=hard
+
+### tree of the last-listed web
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+api:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+
+### tree of the last-listed web, hard, arg worker ignored
+== handleRefreshCommand("worker", true)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=hard
+
+### tree of an app not in the list
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "REFRESH_FAILED"
+    msg.Error.Message = "Failed to refresh ghost: failed to refresh application ghost: [api:NOT_FOUND] charAPI: no canned answer: {\"error\":\"charAPI: no canned answer\",\"code\":5}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 3
+    msg.Context["appName"] = (string) "ghost"
+    msg.Context["hard"] = (bool) false
+    msg.Context["operation"] = (string) "refresh"
+    msg.Retry = true
+api:
+  GET /api/v1/applications/ghost?refresh=true
+
+### tree of a name that differs in case
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "REFRESH_FAILED"
+    msg.Error.Message = "Failed to refresh API: failed to refresh application API: [api:NOT_FOUND] charAPI: no canned answer: {\"error\":\"charAPI: no canned answer\",\"code\":5}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your connection to ArgoCD and try again"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 3
+    msg.Context["appName"] = (string) "API"
+    msg.Context["hard"] = (bool) false
+    msg.Context["operation"] = (string) "refresh"
+    msg.Retry = true
+api:
+  GET /api/v1/applications/API?refresh=true
+
+### apps view, arg api
+== handleRefreshCommand("api", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+
+### apps view, arg API, hard
+== handleRefreshCommand("API", true)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=hard
+
+### apps view, arg web
+== handleRefreshCommand("web", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+api:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+
+### apps view, arg web, hard, cursor on the last-listed web
+== handleRefreshCommand("web", true)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=hard
+
+### apps view, unknown arg
+== handleRefreshCommand("nope", false)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "App not found: nope"
+api: none
+
+### apps view, unknown arg, hard
+== handleRefreshCommand("nope", true)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "App not found: nope"
+api: none
+
+### projects view, arg worker
+== handleRefreshCommand("worker", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "worker"
+    msg.Success = true
+api:
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+
+### apps view, arg overrides 2 selected
+== handleRefreshCommand("web", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+api:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+
+### apps view, 2 selected
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 2
+    msg.Success = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+
+### apps view, 2 selected, hard
+== handleRefreshCommand("", true)
+state: unchanged
+cmd: ran
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 2
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=hard
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=hard
+
+### apps view, 3 selected with a web
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 3
+    msg.Success = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+
+### projects view, 2 selected
+== handleRefreshCommand("", true)
+state: unchanged
+cmd: ran
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 2
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=hard
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=hard
+
+### apps view, 1 selected, cursor elsewhere
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "worker"
+    msg.Success = true
+api:
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+
+### apps view, 1 true and 1 false entry
+== handleRefreshCommand("", true)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "worker"
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=hard
+
+### apps view, only false entries, cursor on row 0
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+
+### projects view, 1 selected
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "worker"
+    msg.Success = true
+api:
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+
+### apps view, 1 selected app that is gone
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "App not found: ghost"
+api: none
+
+### apps view, cursor on row 0
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+
+### apps view, cursor on the last-listed web, hard
+== handleRefreshCommand("", true)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=hard
+
+### apps view, cursor on the last row
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "worker"
+    msg.Success = true
+api:
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+
+### apps view, cursor past the end
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for refresh"
+api: none
+
+### apps view, filter leaves worker only
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "worker"
+    msg.Success = true
+api:
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+
+### apps view, no apps
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for refresh"
+api: none
+
+### projects view, nothing selected
+== handleRefreshCommand("", false)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps or tree view to refresh"
+api: none
+
+### clusters view, nothing selected, hard
+== handleRefreshCommand("", true)
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps or tree view to refresh"
+api: none
+

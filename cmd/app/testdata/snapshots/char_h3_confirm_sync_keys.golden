@@ -1,0 +1,287 @@
+### esc
+== handleConfirmSyncKeys("esc")
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmTargetNamespace: &"team-b" -> nil
+cmd: nil
+api: none
+
+### q with every option on
+== handleConfirmSyncKeys("q")
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmTargetNamespace: &"team-b" -> nil
+cmd: nil
+api: none
+
+### left on No
+== handleConfirmSyncKeys("left")
+state:
+  ~ state.Modals.ConfirmSyncSelected: 1 -> 0
+cmd: nil
+api: none
+
+### left on Yes
+== handleConfirmSyncKeys("left")
+state: unchanged
+cmd: nil
+api: none
+
+### h on No
+== handleConfirmSyncKeys("h")
+state:
+  ~ state.Modals.ConfirmSyncSelected: 1 -> 0
+cmd: nil
+api: none
+
+### left on a stray index 2
+== handleConfirmSyncKeys("left")
+state:
+  ~ state.Modals.ConfirmSyncSelected: 2 -> 0
+cmd: nil
+api: none
+
+### right on Yes
+== handleConfirmSyncKeys("right")
+state:
+  ~ state.Modals.ConfirmSyncSelected: 0 -> 1
+cmd: nil
+api: none
+
+### right on No
+== handleConfirmSyncKeys("right")
+state: unchanged
+cmd: nil
+api: none
+
+### l on Yes
+== handleConfirmSyncKeys("l")
+state:
+  ~ state.Modals.ConfirmSyncSelected: 0 -> 1
+cmd: nil
+api: none
+
+### right on a stray index -1
+== handleConfirmSyncKeys("right")
+state:
+  ~ state.Modals.ConfirmSyncSelected: -1 -> 1
+cmd: nil
+api: none
+
+### enter on No
+== handleConfirmSyncKeys("enter")
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmTargetNamespace: &"team-b" -> nil
+cmd: nil
+api: none
+
+### enter on Yes
+== handleConfirmSyncKeys("enter")
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+
+### enter on a stray index 2
+== handleConfirmSyncKeys("enter")
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+
+### y
+== handleConfirmSyncKeys("y")
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+
+### y on No
+== handleConfirmSyncKeys("y")
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+
+### y with prune and dry run
+== handleConfirmSyncKeys("y")
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":true,"prune":true}
+
+### y with force asks again
+== handleConfirmSyncKeys("y")
+state:
+  ~ state.Modals.ConfirmSyncForcePending: false -> true
+cmd: nil
+api: none
+
+### enter with force asks again
+== handleConfirmSyncKeys("enter")
+state:
+  ~ state.Modals.ConfirmSyncForcePending: false -> true
+cmd: nil
+api: none
+
+### y with force and dry run syncs
+== handleConfirmSyncKeys("y")
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":true,"prune":false,"strategy":{"hook":{"force":true}}}
+
+### p
+== handleConfirmSyncKeys("p")
+state:
+  ~ state.Modals.ConfirmSyncPrune: false -> true
+cmd: nil
+api: none
+
+### p with prune on
+== handleConfirmSyncKeys("p")
+state:
+  ~ state.Modals.ConfirmSyncPrune: true -> false
+cmd: nil
+api: none
+
+### f
+== handleConfirmSyncKeys("f")
+state:
+  ~ state.Modals.ConfirmSyncForce: false -> true
+cmd: nil
+api: none
+
+### f with force on
+== handleConfirmSyncKeys("f")
+state:
+  ~ state.Modals.ConfirmSyncForce: true -> false
+cmd: nil
+api: none
+
+### d
+== handleConfirmSyncKeys("d")
+state:
+  ~ state.Modals.ConfirmSyncDryRun: false -> true
+cmd: nil
+api: none
+
+### d with dry run on
+== handleConfirmSyncKeys("d")
+state:
+  ~ state.Modals.ConfirmSyncDryRun: true -> false
+cmd: nil
+api: none
+
+### w
+== handleConfirmSyncKeys("w")
+state:
+  ~ state.Modals.ConfirmSyncWatch: true -> false
+cmd: nil
+api: none
+
+### w with watch off
+== handleConfirmSyncKeys("w")
+state:
+  ~ state.Modals.ConfirmSyncWatch: false -> true
+cmd: nil
+api: none
+
+### unknown key
+== handleConfirmSyncKeys("x")
+state: unchanged
+cmd: nil
+api: none
+
+### force pending: esc
+== handleConfirmSyncKeys("esc")
+state:
+  ~ state.Modals.ConfirmSyncForcePending: true -> false
+cmd: nil
+api: none
+
+### force pending: f does not toggle
+== handleConfirmSyncKeys("f")
+state: unchanged
+cmd: nil
+api: none
+
+### force pending: d does not toggle
+== handleConfirmSyncKeys("d")
+state: unchanged
+cmd: nil
+api: none
+
+### force pending: right
+== handleConfirmSyncKeys("right")
+state:
+  ~ state.Modals.ConfirmSyncSelected: 0 -> 1
+cmd: nil
+api: none
+
+### force pending: y syncs with force
+== handleConfirmSyncKeys("y")
+state:
+  ~ state.Modals.ConfirmSyncForcePending: true -> false
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false,"strategy":{"hook":{"force":true}}}
+
+### multi target: y
+== handleConfirmSyncKeys("y")
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 2
+    msg.Success = true
+api:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":true}
+  POST /api/v1/applications/worker/sync body={"appNamespace":"","dryRun":false,"prune":true}
+
+### nil target: y
+== handleConfirmSyncKeys("y")
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: nil
+api: none
+
