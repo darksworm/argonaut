@@ -1,0 +1,134 @@
+### apps :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### cursor-web-a :d
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "d" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="d" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### cursor-web-b :d
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "d" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="d" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### empty :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for diff"
+
+### out-of-range :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for diff"
+
+### one :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### several :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### tree :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### tree-child :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### tree-bare :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### projects :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for diff"
+
+### apps :diff web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff web" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="diff web" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### tree :d api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "d api" -> ""
+  ~ state.Diff: nil -> &model.DiffState
+  ~ inputComponents.commandInput: textinput.Model value="d api" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+  + state.Diff.Loading = true
+cmd: set
+
+### apps :diff nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+

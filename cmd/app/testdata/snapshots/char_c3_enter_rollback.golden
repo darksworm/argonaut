@@ -1,0 +1,314 @@
+### apps :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### cursor-web-a :rb
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "rb" -> ""
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ inputComponents.commandInput: textinput.Model value="rb" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-a"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/web?appNamespace=team-a
+
+### cursor-web-b :revert
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "revert" -> ""
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ inputComponents.commandInput: textinput.Model value="revert" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### empty :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for rollback"
+
+### out-of-range :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for rollback"
+
+### one :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### several :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ state.UI.FooterNotice: "" -> "Rollback works on one app at a time — clear the selection first"
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### tree :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### tree-bare :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for rollback"
+
+### tree-several :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ state.UI.FooterNotice: "" -> "Rollback works on one app at a time — clear the selection first"
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### projects :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for rollback"
+
+### rollback-open :rollback
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "rollback" -> ""
+  ~ state.Rollback.Loading: false -> true
+  ~ inputComponents.commandInput: textinput.Model value="rollback" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### apps :rollback web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "rollback web" -> ""
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ inputComponents.commandInput: textinput.Model value="rollback web" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  + state.Rollback.AppName = "web"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/web
+
+### tree :rb api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "rb api" -> ""
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ inputComponents.commandInput: textinput.Model value="rb api" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+  + state.Rollback.AppName = "api"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api
+
+### apps :rollback WORKER
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "rollback"
+  ~ state.UI.Command: "rollback WORKER" -> ""
+  ~ state.Modals.RollbackAppName: nil -> &"worker"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ inputComponents.commandInput: textinput.Model value="rollback WORKER" focused=true pos=15 -> textinput.Model value="" focused=false pos=0
+  + state.Rollback.AppName = "worker"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "worker"
+    msg.Rows.len = 2
+    msg.Rows[0].ID = 2
+    msg.Rows[0].Revision = "bbb222"
+    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
+    msg.Rows[1].ID = 1
+    msg.Rows[1].Revision = "aaa111"
+    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
+    msg.CurrentRevision = "bbb222"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/worker
+
+### apps :rollback nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+

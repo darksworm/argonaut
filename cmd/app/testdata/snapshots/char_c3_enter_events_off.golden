@@ -1,0 +1,11 @@
+### apps :events off
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "events off" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="events off" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane off"
+

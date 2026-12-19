@@ -1,0 +1,57 @@
+### cursor-web-a :context
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "contexts"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  ~ state.UI.Command: "context" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="context" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :contexts
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "contexts"
+  ~ state.UI.Command: "contexts" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="contexts" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+cmd: nil
+
+### several :ctx
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "contexts"
+  ~ state.UI.Command: "ctx" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="ctx" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### cursor-web-a :context prod
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  ~ state.UI.Command: "context prod" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="context prod" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### tree :argocd staging
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "argocd staging" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="argocd staging" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+cmd: set
+
+### projects :ctx nope
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "ctx nope" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="ctx nope" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: set
+

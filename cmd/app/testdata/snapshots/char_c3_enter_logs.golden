@@ -1,0 +1,48 @@
+### apps :logs
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "logs" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="logs" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### one :log
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "log" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="log" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### several :l
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "l" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="l" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### tree :logs
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "logs" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="logs" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### apps :logs web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "logs web" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="logs web" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### apps :logs nope
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "logs nope" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="logs nope" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
