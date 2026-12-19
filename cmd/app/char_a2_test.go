@@ -109,6 +109,8 @@ func a2NewEnv(t *testing.T) *a2Env {
 	e := &a2Env{t: t, s: a2API(t), real: a2LookTools(t), bin: t.TempDir(), out: t.TempDir(), tmp: t.TempDir()}
 	e.link("git", e.real.git)
 	e.link("sh", e.real.sh)
+	e.script("id", "echo 1000")
+	e.script("run-parts", ":")
 	e.script("less", "printf '%s\\n' \"$*\" > {out}/less.args; {cat} > {out}/less.in; {ls} -1 {tmp} > {out}/less.tmp")
 	t.Setenv("PATH", e.bin)
 	t.Setenv("TMPDIR", e.tmp)
