@@ -5,7 +5,7 @@ state:
   ~ state.UI.ThemeSelectedIndex: 5 -> 0
   ~ state.UI.ThemeOriginalName: "" -> "no-such-theme"
   ~ themeNav.itemCount: 0 -> 20
-  ~ themeNav.viewportHeight: 10 -> 19
+  ~ themeNav.viewportHeight: 10 -> 20
   ~ themeOptions[3].Name: "stale" -> "dracula"
   ~ themeOptions[3].Display: "stale" -> "dracula"
 cmd: nil

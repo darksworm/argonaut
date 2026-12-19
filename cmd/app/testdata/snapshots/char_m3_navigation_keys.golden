@@ -47,7 +47,7 @@ state:
   ~ state.UI.ThemeSelectedIndex: 0 -> 1
   ~ themeNav.cursor: 0 -> 1
   ~ themeNav.itemCount: 0 -> 4
-  ~ themeNav.viewportHeight: 10 -> 19
+  ~ themeNav.viewportHeight: 10 -> 4
 cmd: nil
 palette: catppuccin-mocha
 == key "j"
