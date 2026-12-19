@@ -1,0 +1,143 @@
+snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::svc}
+== selected moves, all matches and the current one survive: after upsert ==
+size=100x30 selIdx=10 SelectedUID="demo::pod2"
+filter="web" matches=[6 7 8 9 10] currentMatch=4
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::aaa expanded=true
+row 6:   demo::cm expanded=true
+row 7:   demo::dep expanded=true
+row 8:     demo::rs expanded=true
+row 9:       demo::pod1 expanded=true
+row 10:       demo::pod2 expanded=true
+row 11:   demo::svc expanded=true
+
+== selected moves, all matches and the current one survive: after restore ==
+size=100x30 selIdx=11 SelectedUID="demo::svc"
+filter="web" matches=[7 8 9 10 11] currentMatch=4
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::aaa expanded=true
+row 6:   demo::cm expanded=true
+row 7:   demo::dep expanded=true
+row 8:     demo::rs expanded=true
+row 9:       demo::pod1 expanded=true
+row 10:       demo::pod2 expanded=true
+row 11:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::pod2 matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::pod2}
+== selected and current match gone, some matches survive: after upsert ==
+size=100x30 selIdx=8 SelectedUID="demo::svc"
+filter="web" matches=[6 7 8 9 10] currentMatch=3
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:   demo::svc expanded=true
+
+== selected and current match gone, some matches survive: after restore ==
+size=100x30 selIdx=8 SelectedUID="demo::svc"
+filter="web" matches=[6 7 8] currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::rs matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::rs}
+== no match survives: after upsert ==
+size=100x30 selIdx=5 SelectedUID="demo::cm"
+filter="web" matches=[6 7 8 9 10] currentMatch=1
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+
+== no match survives: after restore ==
+size=100x30 selIdx=5 SelectedUID="demo::cm"
+filter="web" matches=[] currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+
+snapshot={selectedUID:alpha::jpod matchUIDs:[] currentUID:}
+== no matches before: after upsert ==
+size=100x30 selIdx=3 SelectedUID="demo::cm"
+filter="zzz" matches=nil currentMatch=3
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::job expanded=true
+row 2: demo::__app_root__ expanded=true
+row 3:   demo::cm expanded=true
+row 4:   demo::dep expanded=true
+row 5:     demo::rs expanded=true
+row 6:       demo::pod1 expanded=true
+row 7:       demo::pod2 expanded=true
+row 8:   demo::svc expanded=true
+
+== no matches before: after restore ==
+size=100x30 selIdx=3 SelectedUID="demo::cm"
+filter="zzz" matches=nil currentMatch=0
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::job expanded=true
+row 2: demo::__app_root__ expanded=true
+row 3:   demo::cm expanded=true
+row 4:   demo::dep expanded=true
+row 5:     demo::rs expanded=true
+row 6:       demo::pod1 expanded=true
+row 7:       demo::pod2 expanded=true
+row 8:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::svc}
+== other app emptied, selection and matches move up: after upsert ==
+size=100x30 selIdx=7 SelectedUID="demo::svc"
+filter="web" matches=[6 7 8 9 10] currentMatch=4
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1: demo::__app_root__ expanded=true
+row 2:   demo::cm expanded=true
+row 3:   demo::dep expanded=true
+row 4:     demo::rs expanded=true
+row 5:       demo::pod1 expanded=true
+row 6:       demo::pod2 expanded=true
+row 7:   demo::svc expanded=true
+
+== other app emptied, selection and matches move up: after restore ==
+size=100x30 selIdx=7 SelectedUID="demo::svc"
+filter="web" matches=[3 4 5 6 7] currentMatch=4
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1: demo::__app_root__ expanded=true
+row 2:   demo::cm expanded=true
+row 3:   demo::dep expanded=true
+row 4:     demo::rs expanded=true
+row 5:       demo::pod1 expanded=true
+row 6:       demo::pod2 expanded=true
+row 7:   demo::svc expanded=true
+

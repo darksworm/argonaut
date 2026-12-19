@@ -135,21 +135,9 @@ type orderStateSnapshot struct {
 // snapshotOrderState captures selection and search state by node UID so it can
 // survive a rebuild that changes row ordering.
 func (v *TreeView) snapshotOrderState() orderStateSnapshot {
-	snapshot := orderStateSnapshot{}
-	if v.selIdx >= 0 && v.selIdx < len(v.order) {
-		snapshot.selectedUID = v.order[v.selIdx].uid
-	} else if v.SelectedUID != "" {
-		if _, ok := v.nodesByUID[v.SelectedUID]; ok {
-			snapshot.selectedUID = v.SelectedUID
-		}
-	}
+	snapshot := orderStateSnapshot{selectedUID: v.orderStateSelectedUID()}
 	if len(v.matchIndices) > 0 {
-		snapshot.matchUIDs = make([]string, 0, len(v.matchIndices))
-		for _, idx := range v.matchIndices {
-			if idx >= 0 && idx < len(v.order) {
-				snapshot.matchUIDs = append(snapshot.matchUIDs, v.order[idx].uid)
-			}
-		}
+		snapshot.matchUIDs = v.orderStateMatchUIDs()
 		if v.currentMatch >= 0 && v.currentMatch < len(snapshot.matchUIDs) {
 			snapshot.currentUID = snapshot.matchUIDs[v.currentMatch]
 		}
@@ -157,16 +145,53 @@ func (v *TreeView) snapshotOrderState() orderStateSnapshot {
 	return snapshot
 }
 
+func (v *TreeView) orderStateSelectedUID() string {
+	if v.selIdx >= 0 && v.selIdx < len(v.order) {
+		return v.order[v.selIdx].uid
+	}
+	if v.SelectedUID == "" {
+		return ""
+	}
+	if _, ok := v.nodesByUID[v.SelectedUID]; ok {
+		return v.SelectedUID
+	}
+	return ""
+}
+
+func (v *TreeView) orderStateMatchUIDs() []string {
+	matchUIDs := make([]string, 0, len(v.matchIndices))
+	for _, idx := range v.matchIndices {
+		if idx >= 0 && idx < len(v.order) {
+			matchUIDs = append(matchUIDs, v.order[idx].uid)
+		}
+	}
+	return matchUIDs
+}
+
 // restoreOrderState remaps preserved UIDs back onto the rebuilt row order,
 // restoring the selected row and active search matches if those nodes still exist.
 func (v *TreeView) restoreOrderState(snapshot orderStateSnapshot) {
+	uidToIndex := v.orderStateIndexByUID()
+	v.restoreOrderStateSelection(snapshot.selectedUID, uidToIndex)
+	if len(snapshot.matchUIDs) == 0 {
+		v.matchIndices = nil
+		v.currentMatch = 0
+		return
+	}
+	v.restoreOrderStateMatches(snapshot, uidToIndex)
+}
+
+func (v *TreeView) orderStateIndexByUID() map[string]int {
 	uidToIndex := make(map[string]int, len(v.order))
 	for idx, node := range v.order {
 		uidToIndex[node.uid] = idx
 	}
+	return uidToIndex
+}
 
-	if snapshot.selectedUID != "" {
-		if idx, ok := uidToIndex[snapshot.selectedUID]; ok {
+func (v *TreeView) restoreOrderStateSelection(selectedUID string, uidToIndex map[string]int) {
+	if selectedUID != "" {
+		if idx, ok := uidToIndex[selectedUID]; ok {
 			v.selIdx = idx
 		}
 	}
@@ -178,23 +203,10 @@ func (v *TreeView) restoreOrderState(snapshot orderStateSnapshot) {
 	} else {
 		v.SelectedUID = ""
 	}
+}
 
-	if len(snapshot.matchUIDs) == 0 {
-		v.matchIndices = nil
-		v.currentMatch = 0
-		return
-	}
-
-	matchIndices := make([]int, 0, len(snapshot.matchUIDs))
-	currentMatchIndex := -1
-	for _, uid := range snapshot.matchUIDs {
-		if idx, ok := uidToIndex[uid]; ok {
-			if uid == snapshot.currentUID {
-				currentMatchIndex = len(matchIndices)
-			}
-			matchIndices = append(matchIndices, idx)
-		}
-	}
+func (v *TreeView) restoreOrderStateMatches(snapshot orderStateSnapshot, uidToIndex map[string]int) {
+	matchIndices, currentMatchIndex := orderStateMatchIndices(snapshot, uidToIndex)
 	v.matchIndices = matchIndices
 	if len(v.matchIndices) == 0 {
 		v.currentMatch = 0
@@ -207,6 +219,22 @@ func (v *TreeView) restoreOrderState(snapshot orderStateSnapshot) {
 	if v.currentMatch >= len(v.matchIndices) {
 		v.currentMatch = len(v.matchIndices) - 1
 	}
+}
+
+func orderStateMatchIndices(snapshot orderStateSnapshot, uidToIndex map[string]int) ([]int, int) {
+	matchIndices := make([]int, 0, len(snapshot.matchUIDs))
+	currentMatchIndex := -1
+	for _, uid := range snapshot.matchUIDs {
+		idx, ok := uidToIndex[uid]
+		if !ok {
+			continue
+		}
+		if uid == snapshot.currentUID {
+			currentMatchIndex = len(matchIndices)
+		}
+		matchIndices = append(matchIndices, idx)
+	}
+	return matchIndices, currentMatchIndex
 }
 
 // rebuildOrderPreservingState wraps rebuildOrder for callers that reorder nodes
@@ -290,7 +318,24 @@ func (v *TreeView) SetData(tree *api.ResourceTree) {
 
 // UpsertAppTree replaces/adds a single application's tree under a synthetic root
 func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
-	// Remove existing app entries
+	v.removeUpsertApp(appName)
+	up := v.buildUpsertNodes(appName, tree)
+	up.linkUpsertParents(tree)
+	roots := v.filterUpsertRoots(appName, up.collectUpsertRoots())
+	v.sortUpsertNodes(up, roots)
+	v.addUpsertRoot(up, roots)
+	v.expandUpsertKeys(up.appKeys)
+	v.sortUpsertRootsByAppName()
+	v.rebuildOrder()
+}
+
+type upsertApp struct {
+	appName    string
+	nodesLocal map[string]*treeNode
+	appKeys    []string
+}
+
+func (v *TreeView) removeUpsertApp(appName string) {
 	if keys, ok := v.nodesByApp[appName]; ok {
 		for _, k := range keys {
 			delete(v.nodesByUID, k)
@@ -299,158 +344,209 @@ func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
 		delete(v.nodesByApp, appName)
 	}
 	if oldRoot, ok := v.rootByApp[appName]; ok {
-		idx := -1
-		for i, r := range v.roots {
-			if r == oldRoot {
-				idx = i
-				break
-			}
-		}
-		if idx >= 0 {
-			v.roots = append(v.roots[:idx], v.roots[idx+1:]...)
-		}
+		v.removeUpsertRoot(oldRoot)
 		delete(v.rootByApp, appName)
 	}
+}
 
-	// Key scoping to avoid collisions across apps
-	makeKey := func(uid string) string { return appName + "::" + uid }
-
-	// First pass: build nodes for this app
-	nodesLocal := make(map[string]*treeNode)
-	appKeys := make([]string, 0, len(tree.Nodes)+1)
-	for _, n := range tree.Nodes {
-		ns := ""
-		if n.Namespace != nil {
-			ns = *n.Namespace
+func (v *TreeView) removeUpsertRoot(oldRoot *treeNode) {
+	idx := -1
+	for i, r := range v.roots {
+		if r == oldRoot {
+			idx = i
+			break
 		}
-		health := ""
-		healthMsg := ""
-		if n.Health != nil {
-			if n.Health.Status != nil {
-				health = *n.Health.Status
-			}
-			if n.Health.Message != nil {
-				healthMsg = *n.Health.Message
-			}
-		}
-		createdAt := time.Time{}
-		if n.CreatedAt != nil {
-			createdAt = *n.CreatedAt
-		}
-		key := makeKey(n.UID)
-		tn := &treeNode{uid: key, group: n.Group, version: n.Version, kind: n.Kind, name: n.Name, status: n.Status, health: health, healthMsg: healthMsg, createdAt: createdAt, namespace: ns}
-		v.nodesByUID[key] = tn
-		nodesLocal[key] = tn
-		appKeys = append(appKeys, key)
 	}
+	if idx >= 0 {
+		v.roots = append(v.roots[:idx], v.roots[idx+1:]...)
+	}
+}
 
-	// Second pass: parent/child links in this app
+func (v *TreeView) buildUpsertNodes(appName string, tree *api.ResourceTree) *upsertApp {
+	up := &upsertApp{appName: appName, nodesLocal: make(map[string]*treeNode), appKeys: make([]string, 0, len(tree.Nodes)+1)}
 	for _, n := range tree.Nodes {
-		ckey := makeKey(n.UID)
-		child := nodesLocal[ckey]
+		key := treeKey(appName, n.UID)
+		tn := upsertTreeNode(key, n)
+		v.nodesByUID[key] = tn
+		up.nodesLocal[key] = tn
+		up.appKeys = append(up.appKeys, key)
+	}
+	return up
+}
+
+func treeKey(appName, uid string) string {
+	// Key scoping to avoid collisions across apps
+	return appName + "::" + uid
+}
+
+func upsertTreeNode(key string, n api.ResourceNode) *treeNode {
+	ns := ""
+	if n.Namespace != nil {
+		ns = *n.Namespace
+	}
+	health, healthMsg := upsertNodeHealth(n.Health)
+	createdAt := time.Time{}
+	if n.CreatedAt != nil {
+		createdAt = *n.CreatedAt
+	}
+	return &treeNode{uid: key, group: n.Group, version: n.Version, kind: n.Kind, name: n.Name, status: n.Status, health: health, healthMsg: healthMsg, createdAt: createdAt, namespace: ns}
+}
+
+func upsertNodeHealth(h *api.ResourceHealth) (string, string) {
+	health := ""
+	healthMsg := ""
+	if h == nil {
+		return health, healthMsg
+	}
+	if h.Status != nil {
+		health = *h.Status
+	}
+	if h.Message != nil {
+		healthMsg = *h.Message
+	}
+	return health, healthMsg
+}
+
+func (up *upsertApp) linkUpsertParents(tree *api.ResourceTree) {
+	for _, n := range tree.Nodes {
+		ckey := treeKey(up.appName, n.UID)
+		child := up.nodesLocal[ckey]
 		if child == nil {
 			continue
 		}
-		for _, pref := range n.ParentRefs {
-			pkey := makeKey(pref.UID)
-			if p, ok := nodesLocal[pkey]; ok {
-				child.parent = p
-				p.children = append(p.children, child)
-			}
+		up.linkUpsertChild(child, n.ParentRefs)
+	}
+}
+
+func (up *upsertApp) linkUpsertChild(child *treeNode, parentRefs []api.ResourceRef) {
+	for _, pref := range parentRefs {
+		pkey := treeKey(up.appName, pref.UID)
+		if p, ok := up.nodesLocal[pkey]; ok {
+			child.parent = p
+			p.children = append(p.children, child)
 		}
 	}
+}
 
-	// Collect roots for this app
+func (up *upsertApp) collectUpsertRoots() []*treeNode {
 	tempRoots := make([]*treeNode, 0)
-	for _, node := range nodesLocal {
+	for _, node := range up.nodesLocal {
 		if node.parent == nil {
 			tempRoots = append(tempRoots, node)
 		}
 	}
+	return tempRoots
+}
 
+func (v *TreeView) filterUpsertRoots(appName string, tempRoots []*treeNode) []*treeNode {
 	// Filter out Application nodes that would duplicate the synthetic root.
 	// ArgoCD's resource tree stream sometimes includes the Application CR itself.
 	// Promote any children of the filtered node to roots.
 	filtered := make([]*treeNode, 0, len(tempRoots))
 	for _, node := range tempRoots {
 		if node.kind == "Application" && node.name == appName {
-			for _, child := range node.children {
-				child.parent = nil
-				filtered = append(filtered, child)
-			}
-			delete(v.nodesByUID, node.uid)
+			filtered = v.dropUpsertAppCR(node, filtered)
 			continue
 		}
 		filtered = append(filtered, node)
 	}
-	tempRoots = filtered
+	return filtered
+}
 
-	// Sort roots and children according to current sort config
-	v.sortNodeChildren(tempRoots)
-	for _, n := range nodesLocal {
+func (v *TreeView) dropUpsertAppCR(node *treeNode, filtered []*treeNode) []*treeNode {
+	for _, child := range node.children {
+		child.parent = nil
+		filtered = append(filtered, child)
+	}
+	delete(v.nodesByUID, node.uid)
+	return filtered
+}
+
+func (v *TreeView) sortUpsertNodes(up *upsertApp, roots []*treeNode) {
+	v.sortNodeChildren(roots)
+	for _, n := range up.nodesLocal {
 		if len(n.children) > 0 {
 			v.sortNodeChildren(n.children)
 		}
 	}
+}
 
-	// Synthetic application root for this app
-	meta := v.appMeta[appName]
-	rootKey := makeKey("__app_root__")
-	root := &treeNode{uid: rootKey, kind: "Application", name: appName, status: meta.sync, health: meta.health}
-	for _, r := range tempRoots {
+func (v *TreeView) addUpsertRoot(up *upsertApp, roots []*treeNode) {
+	meta := v.appMeta[up.appName]
+	rootKey := treeKey(up.appName, "__app_root__")
+	root := &treeNode{uid: rootKey, kind: "Application", name: up.appName, status: meta.sync, health: meta.health}
+	for _, r := range roots {
 		r.parent = root
 		root.children = append(root.children, r)
 	}
 	v.nodesByUID[rootKey] = root
-	v.rootByApp[appName] = root
+	v.rootByApp[up.appName] = root
 	v.roots = append(v.roots, root)
-	appKeys = append(appKeys, rootKey)
-	v.nodesByApp[appName] = appKeys
+	up.appKeys = append(up.appKeys, rootKey)
+	v.nodesByApp[up.appName] = up.appKeys
+}
 
-	// Expand newly added nodes
+func (v *TreeView) expandUpsertKeys(appKeys []string) {
 	for _, k := range appKeys {
 		v.expanded[k] = true
 	}
+}
 
-	// Stable root ordering by app name
+func (v *TreeView) sortUpsertRootsByAppName() {
 	sort.SliceStable(v.roots, func(i, j int) bool { return v.roots[i].name < v.roots[j].name })
-	v.rebuildOrder()
 }
 
 // SetResourceStatuses updates sync and health status for nodes matching the given resources.
 // Resources are matched by (group, kind, namespace, name).
 func (v *TreeView) SetResourceStatuses(appName string, resources []api.ResourceStatus) {
-	// Build lookup by (group, kind, namespace, name)
-	statusByKey := make(map[string]string)
-	healthByKey := make(map[string]string)
+	v.applyResourceStatuses(appName, newResourceStatusLookup(resources))
+	v.rebuildMatches()
+	v.resortByResourceStatus(appName)
+}
+
+type resourceStatusLookup struct {
+	statusByKey map[string]string
+	healthByKey map[string]string
+}
+
+func newResourceStatusLookup(resources []api.ResourceStatus) resourceStatusLookup {
+	lookup := resourceStatusLookup{statusByKey: make(map[string]string), healthByKey: make(map[string]string)}
 	for _, r := range resources {
 		key := fmt.Sprintf("%s/%s/%s/%s", r.Group, r.Kind, r.Namespace, r.Name)
-		statusByKey[key] = r.Status
+		lookup.statusByKey[key] = r.Status
 		if r.Health != nil && r.Health.Status != nil {
-			healthByKey[key] = *r.Health.Status
+			lookup.healthByKey[key] = *r.Health.Status
 		}
 	}
+	return lookup
+}
 
-	// Update nodes for this app
-	if keys, ok := v.nodesByApp[appName]; ok {
-		for _, nodeKey := range keys {
-			if node, ok := v.nodesByUID[nodeKey]; ok {
-				lookupKey := fmt.Sprintf("%s/%s/%s/%s", node.group, node.kind, node.namespace, node.name)
-				if status, found := statusByKey[lookupKey]; found {
-					node.status = status
-				}
-				if health, found := healthByKey[lookupKey]; found {
-					node.health = health
-				}
-			}
+func (v *TreeView) applyResourceStatuses(appName string, lookup resourceStatusLookup) {
+	keys, ok := v.nodesByApp[appName]
+	if !ok {
+		return
+	}
+	for _, nodeKey := range keys {
+		if node, ok := v.nodesByUID[nodeKey]; ok {
+			lookup.applyResourceStatus(node)
 		}
 	}
-	v.rebuildMatches()
+}
 
-	// If sorting by sync or health status, re-sort to reflect updated values.
-	// Skip if this app has no nodes in the tree view (e.g. SSE event for a
-	// sibling app in an app-of-apps setup that isn't displayed here).
+func (lookup resourceStatusLookup) applyResourceStatus(node *treeNode) {
+	lookupKey := fmt.Sprintf("%s/%s/%s/%s", node.group, node.kind, node.namespace, node.name)
+	if status, found := lookup.statusByKey[lookupKey]; found {
+		node.status = status
+	}
+	if health, found := lookup.healthByKey[lookupKey]; found {
+		node.health = health
+	}
+}
+
+func (v *TreeView) resortByResourceStatus(appName string) {
 	if v.sortConfig != nil && (v.sortConfig.Field == model.SortFieldSync || v.sortConfig.Field == model.SortFieldHealth) {
+		// Skip if this app has no nodes in the tree view (e.g. SSE event for a
+		// sibling app in an app-of-apps setup that isn't displayed here).
 		if _, ok := v.nodesByApp[appName]; ok {
 			v.SetSort(*v.sortConfig)
 		}
@@ -485,48 +581,75 @@ func (v *TreeView) rebuildOrder() {
 func (v *TreeView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch m := msg.(type) {
 	case tea.KeyMsg:
-		switch m.String() {
-		case "up", "k":
-			if v.selIdx > 0 {
-				v.selIdx--
-			}
-		case "down", "j":
-			if v.selIdx < len(v.order)-1 {
-				v.selIdx++
-			}
-		case "left", "h":
-			if v.selIdx >= 0 && v.selIdx < len(v.order) {
-				cur := v.order[v.selIdx]
-				if v.expanded[cur.uid] && len(cur.children) > 0 {
-					// collapse
-					v.expanded[cur.uid] = false
-					v.rebuildOrder()
-				} else if cur.parent != nil {
-					// go to parent
-					// move selection up until we reach parent index
-					pidx := v.indexOf(cur.parent)
-					if pidx >= 0 {
-						v.selIdx = pidx
-					}
-				}
-			}
-		case "right", "l":
-			if v.selIdx >= 0 && v.selIdx < len(v.order) {
-				cur := v.order[v.selIdx]
-				if len(cur.children) > 0 {
-					v.expanded[cur.uid] = true
-					v.rebuildOrder()
-				}
-			}
-		}
-		if v.selIdx >= 0 && v.selIdx < len(v.order) {
-			v.SelectedUID = v.order[v.selIdx].uid
-		}
+		v.handleTreeKey(m.String())
 	case tea.WindowSizeMsg:
 		v.width = m.Width
 		v.height = m.Height
 	}
 	return v, nil
+}
+
+func (v *TreeView) handleTreeKey(key string) {
+	switch key {
+	case "up", "k":
+		v.treeKeyUp()
+	case "down", "j":
+		v.treeKeyDown()
+	case "left", "h":
+		v.treeKeyLeft()
+	case "right", "l":
+		v.treeKeyRight()
+	}
+	if v.selIdx >= 0 && v.selIdx < len(v.order) {
+		v.SelectedUID = v.order[v.selIdx].uid
+	}
+}
+
+func (v *TreeView) treeKeyUp() {
+	if v.selIdx > 0 {
+		v.selIdx--
+	}
+}
+
+func (v *TreeView) treeKeyDown() {
+	if v.selIdx < len(v.order)-1 {
+		v.selIdx++
+	}
+}
+
+func (v *TreeView) treeKeyLeft() {
+	if v.selIdx < 0 || v.selIdx >= len(v.order) {
+		return
+	}
+	cur := v.order[v.selIdx]
+	if v.expanded[cur.uid] && len(cur.children) > 0 {
+		v.treeKeyCollapse(cur)
+	} else if cur.parent != nil {
+		v.treeKeyToParent(cur)
+	}
+}
+
+func (v *TreeView) treeKeyCollapse(cur *treeNode) {
+	v.expanded[cur.uid] = false
+	v.rebuildOrder()
+}
+
+func (v *TreeView) treeKeyToParent(cur *treeNode) {
+	pidx := v.indexOf(cur.parent)
+	if pidx >= 0 {
+		v.selIdx = pidx
+	}
+}
+
+func (v *TreeView) treeKeyRight() {
+	if v.selIdx < 0 || v.selIdx >= len(v.order) {
+		return
+	}
+	cur := v.order[v.selIdx]
+	if len(cur.children) > 0 {
+		v.expanded[cur.uid] = true
+		v.rebuildOrder()
+	}
 }
 
 func (v *TreeView) indexOf(n *treeNode) int {
@@ -1273,53 +1396,50 @@ func (v *TreeView) nodeIsMissing(node *treeNode) bool {
 // GetSelectedResources returns all selected resources.
 // If no resources are explicitly selected, returns the current resource (if not an Application).
 func (v *TreeView) GetSelectedResources() []ResourceSelection {
-	var result []ResourceSelection
-
-	// If explicit selections exist, return those
 	if len(v.selectedUIDs) > 0 {
-		for uid := range v.selectedUIDs {
-			if node, ok := v.nodesByUID[uid]; ok {
-				// Extract app name from uid (format: "appName::uid")
-				appName := v.appName
-				if idx := strings.Index(uid, "::"); idx > 0 {
-					appName = uid[:idx]
-				}
-				result = append(result, ResourceSelection{
-					AppName:   appName,
-					Group:     node.group,
-					Version:   node.version,
-					Kind:      node.kind,
-					Namespace: node.namespace,
-					Name:      node.name,
-					Status:    node.status,
-					Health:    node.health,
-				})
-			}
-		}
-		return result
+		return v.explicitSelectedResources()
 	}
+	return v.cursorSelectedResource()
+}
 
-	// No explicit selection - return current resource if valid
-	if v.selIdx >= 0 && v.selIdx < len(v.order) {
-		node := v.order[v.selIdx]
-		if node.kind != "Application" {
-			appName := v.appName
-			if idx := strings.Index(node.uid, "::"); idx > 0 {
-				appName = node.uid[:idx]
-			}
-			result = append(result, ResourceSelection{
-				AppName:   appName,
-				Group:     node.group,
-				Version:   node.version,
-				Kind:      node.kind,
-				Namespace: node.namespace,
-				Name:      node.name,
-				Status:    node.status,
-				Health:    node.health,
-			})
+func (v *TreeView) explicitSelectedResources() []ResourceSelection {
+	var result []ResourceSelection
+	for uid := range v.selectedUIDs {
+		if node, ok := v.nodesByUID[uid]; ok {
+			result = append(result, v.selectedResourceOf(uid, node))
 		}
 	}
 	return result
+}
+
+func (v *TreeView) cursorSelectedResource() []ResourceSelection {
+	var result []ResourceSelection
+	if v.selIdx < 0 || v.selIdx >= len(v.order) {
+		return result
+	}
+	node := v.order[v.selIdx]
+	if node.kind != "Application" {
+		result = append(result, v.selectedResourceOf(node.uid, node))
+	}
+	return result
+}
+
+func (v *TreeView) selectedResourceOf(uid string, node *treeNode) ResourceSelection {
+	// Extract app name from uid (format: "appName::uid")
+	appName := v.appName
+	if idx := strings.Index(uid, "::"); idx > 0 {
+		appName = uid[:idx]
+	}
+	return ResourceSelection{
+		AppName:   appName,
+		Group:     node.group,
+		Version:   node.version,
+		Kind:      node.kind,
+		Namespace: node.namespace,
+		Name:      node.name,
+		Status:    node.status,
+		Health:    node.health,
+	}
 }
 
 // ClearSelection clears all resource selections.
