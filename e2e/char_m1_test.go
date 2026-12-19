@@ -514,6 +514,7 @@ func (s *m1TUI) env(extra []string) []string {
 		"ARGOCD_CONFIG_DIR=",
 		"SSL_CERT_FILE=",
 		"SSL_CERT_DIR=",
+		"COLORTERM=truecolor",
 	}, m1Expand(extra, s.ws)...)
 	if cover, coverEnv := m1CoverBin(); cover != "" {
 		s.tf.binOverride = cover
