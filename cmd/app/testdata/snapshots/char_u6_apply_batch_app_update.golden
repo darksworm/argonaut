@@ -1,0 +1,115 @@
+### new app appended, sync policy watch noted, tree unchanged
+state:
+  ~ state.Apps.len: 4 -> 5
+  - syncPolicyWatchSeq = nil
+  + state.Apps[4].Name = "billing"
+  + state.Apps[4].Sync = "Synced"
+  + state.Apps[4].Health = "Healthy"
+  + state.Apps[4].SyncOp = &model.SyncOpSummary
+  + state.Apps[4].SyncOp.Phase = "Succeeded"
+  + state.Apps[4].SyncOp.Revision = "bil111"
+  + state.Apps[4].AppNamespace = &"team-a"
+  + syncPolicyWatchSeq.len = 1
+  + syncPolicyWatchSeq[{name: "billing", namespace: "team-a"}] = 1
+
+### existing app with unchanged auto-sync, valid resources and summary update tree
+state:
+  ~ state.Apps[0].Health: "Healthy" -> "Progressing"
+  ~ state.Apps[0].SyncOp: nil -> &model.SyncOpSummary
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].status: "Synced" -> "OutOfSync"
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].health: "" -> "Healthy"
+  ~ treeView.syncSummaries["web"]: &model.SyncOpSummary -> &state.Apps[0].SyncOp
+  - treeView.syncSummaries["web"].Phase = "Running"
+  - treeView.syncSummaries["web"].StartedAt = time.Time(zero)
+  - treeView.syncSummaries["web"].FinishedAt = time.Time(zero)
+  - treeView.syncSummaries["web"].Revision = "old111"
+  - treeView.syncSummaries["web"].InitiatedBy = ""
+  - treeView.syncSummaries["web"].Automated = false
+  + state.Apps[0].SyncOp.Phase = "Succeeded"
+  + state.Apps[0].SyncOp.Revision = "new222"
+
+### existing app with changed auto-sync notes sync policy watch and updates tree
+state:
+  ~ state.Apps[0].SyncOp: nil -> &model.SyncOpSummary
+  ~ state.Apps[0].AutoSyncEnabled: false -> true
+  - syncPolicyWatchSeq = nil
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].status: "Synced" -> "OutOfSync"
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].health: "" -> "Healthy"
+  ~ treeView.syncSummaries["web"]: &model.SyncOpSummary -> &state.Apps[0].SyncOp
+  - treeView.syncSummaries["web"].Phase = "Running"
+  - treeView.syncSummaries["web"].StartedAt = time.Time(zero)
+  - treeView.syncSummaries["web"].FinishedAt = time.Time(zero)
+  - treeView.syncSummaries["web"].Revision = "old111"
+  - treeView.syncSummaries["web"].InitiatedBy = ""
+  - treeView.syncSummaries["web"].Automated = false
+  + state.Apps[0].SyncOp.Phase = "Succeeded"
+  + state.Apps[0].SyncOp.Revision = "new333"
+  + syncPolicyWatchSeq.len = 1
+  + syncPolicyWatchSeq[{name: "web", namespace: "team-a"}] = 1
+
+### tree shows web in team-a, update for web in team-b leaves tree unchanged
+state:
+  ~ state.Apps[3].Health: "Missing" -> "Healthy"
+  ~ state.Apps[3].SyncOp: nil -> &model.SyncOpSummary
+  + state.Apps[3].SyncOp.Phase = "Failed"
+  + state.Apps[3].SyncOp.Revision = "other999"
+
+### invalid ResourcesJSON keeps dirty statuses and updates summary
+state:
+  ~ state.Apps[0].Health: "Healthy" -> "Progressing"
+  ~ state.Apps[0].SyncOp: nil -> &model.SyncOpSummary
+  ~ treeView.syncSummaries["web"]: &model.SyncOpSummary -> &state.Apps[0].SyncOp
+  - treeView.syncSummaries["web"].Phase = "Running"
+  - treeView.syncSummaries["web"].StartedAt = time.Time(zero)
+  - treeView.syncSummaries["web"].FinishedAt = time.Time(zero)
+  - treeView.syncSummaries["web"].Revision = "old111"
+  - treeView.syncSummaries["web"].InitiatedBy = ""
+  - treeView.syncSummaries["web"].Automated = false
+  + state.Apps[0].SyncOp.Phase = "Succeeded"
+  + state.Apps[0].SyncOp.Revision = "new222"
+
+### empty ResourcesJSON keeps dirty statuses and clears dirty summary when SyncOp nil
+state:
+  ~ state.Apps[0].Health: "Healthy" -> "Degraded"
+  ~ treeView.syncSummaries.len: 1 -> 0
+  - treeView.syncSummaries["web"] = &model.SyncOpSummary
+  - treeView.syncSummaries["web"].Phase = "Running"
+  - treeView.syncSummaries["web"].Revision = "old111"
+
+### another view (apps) updates list only and leaves dirty tree unchanged
+state:
+  ~ state.Apps[0].Health: "Healthy" -> "Progressing"
+  ~ state.Apps[0].SyncOp: nil -> &model.SyncOpSummary
+  + state.Apps[0].SyncOp.Phase = "Succeeded"
+  + state.Apps[0].SyncOp.Revision = "new222"
+
+### no tree view model updates list without panic
+state:
+  ~ state.Apps[0].Health: "Healthy" -> "Progressing"
+  ~ state.Apps[0].SyncOp: nil -> &model.SyncOpSummary
+  + state.Apps[0].SyncOp.Phase = "Succeeded"
+  + state.Apps[0].SyncOp.Revision = "new222"
+
+### multi-app tree (UI.TreeApp nil) matches team-a by tree namespace
+state:
+  ~ state.Apps[0].Health: "Healthy" -> "Progressing"
+  ~ state.Apps[0].SyncOp: nil -> &model.SyncOpSummary
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].status: "Synced" -> "OutOfSync"
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].health: "" -> "Healthy"
+  ~ treeView.syncSummaries["web"]: &model.SyncOpSummary -> &state.Apps[0].SyncOp
+  - treeView.syncSummaries["web"].Phase = "Running"
+  - treeView.syncSummaries["web"].StartedAt = time.Time(zero)
+  - treeView.syncSummaries["web"].FinishedAt = time.Time(zero)
+  - treeView.syncSummaries["web"].Revision = "old111"
+  - treeView.syncSummaries["web"].InitiatedBy = ""
+  - treeView.syncSummaries["web"].Automated = false
+  + state.Apps[0].SyncOp.Phase = "Succeeded"
+  + state.Apps[0].SyncOp.Revision = "new222"
+
+### multi-app tree (UI.TreeApp nil) ignores same-name web in team-b
+state:
+  ~ state.Apps[3].Health: "Missing" -> "Healthy"
+  ~ state.Apps[3].SyncOp: nil -> &model.SyncOpSummary
+  + state.Apps[3].SyncOp.Phase = "Failed"
+  + state.Apps[3].SyncOp.Revision = "other999"
+

@@ -1,0 +1,16 @@
+### release "j"
+== msg tea.KeyReleaseMsg
+state:
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+  ~ listNav.cursor: 0 -> 1
+  ~ listNav.itemCount: 0 -> 4
+  ~ listNav.viewportHeight: 10 -> 24
+cmd: nil
+
+### release ":"
+== msg tea.KeyReleaseMsg
+state:
+  ~ state.Mode: "normal" -> "command"
+  ~ inputComponents.commandInput: textinput.Model value="" focused=false pos=0 -> textinput.Model value="" focused=true pos=0
+cmd: nil
+
