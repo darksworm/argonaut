@@ -1,0 +1,21 @@
+### search mode: appends to the query and clamps the cursor
+== msg tea.PasteMsg "eb"
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 1
+  ~ state.UI.SearchQuery: "w" -> "web"
+  ~ inputComponents.searchInput: textinput.Model value="w" focused=true pos=1 -> textinput.Model value="web" focused=true pos=1
+cmd: nil
+
+### command mode: appends to the command and clears invalid
+== msg tea.PasteMsg "nc"
+state:
+  ~ state.UI.Command: "sy" -> "sync"
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="sy" focused=true pos=2 -> textinput.Model value="sync" focused=true pos=2
+cmd: nil
+
+### normal mode: ignored
+== msg tea.PasteMsg "eb"
+state: unchanged
+cmd: nil
+

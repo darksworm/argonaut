@@ -1,0 +1,27 @@
+### clear copied status
+== msg main.clearCopiedStatusMsg
+  
+state:
+  ~ state.UI.SelectionCopied: true -> false
+cmd: nil
+
+### clear footer notice: the armed notice
+== msg main.clearFooterNoticeMsg
+  msg.notice = "Saved"
+state:
+  ~ state.UI.FooterNotice: "Saved" -> ""
+cmd: nil
+
+### clear footer notice: a newer notice stays
+== msg main.clearFooterNoticeMsg
+  msg.notice = "Saved"
+state: unchanged
+cmd: nil
+
+### clipboard copy done
+== msg clipboard.CopyMsg
+  msg.Success = true
+  msg.Text = "web"
+state: unchanged
+cmd: nil
+

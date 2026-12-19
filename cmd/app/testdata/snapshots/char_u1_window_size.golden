@@ -1,0 +1,38 @@
+### first size, no tree view (the Ready command runs)
+== msg tea.WindowSizeMsg 120x40
+state:
+  ~ state.Terminal.Rows: 30 -> 40
+  ~ state.Terminal.Cols: 100 -> 120
+  ~ ready: false -> true
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Ready"
+
+### later size, no tree view
+== msg tea.WindowSizeMsg 80x24
+state:
+  ~ state.Terminal.Rows: 40 -> 24
+  ~ state.Terminal.Cols: 120 -> 80
+cmd: nil
+
+### first size, tree view (the Ready command runs)
+== msg tea.WindowSizeMsg 120x40
+state:
+  ~ state.Terminal.Rows: 30 -> 40
+  ~ state.Terminal.Cols: 100 -> 120
+  ~ ready: false -> true
+  ~ treeView.width: 100 -> 114
+  ~ treeView.height: 30 -> 40
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Ready"
+
+### later size, tree view
+== msg tea.WindowSizeMsg 80x24
+state:
+  ~ state.Terminal.Rows: 40 -> 24
+  ~ state.Terminal.Cols: 120 -> 80
+  ~ treeView.width: 114 -> 74
+  ~ treeView.height: 40 -> 24
+cmd: nil
+

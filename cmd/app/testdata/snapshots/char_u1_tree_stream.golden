@@ -1,0 +1,168 @@
+### tree view, valid tree of the last-listed web (team-b)
+== msg model.ResourceTreeStreamMsg app="web" namespace="team-b" json="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+state:
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: set
+logs:
+  DEBU Processing tree stream message component=ui app=web hasData=true
+  DEBU Updating tree view component=ui app=web nodes=1
+
+### tree view, valid tree of the first-listed web (team-a)
+== msg model.ResourceTreeStreamMsg app="web" namespace="team-a" json="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+state:
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[0].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-a"
+cmd: set
+logs:
+  DEBU Processing tree stream message component=ui app=web hasData=true
+  DEBU Updating tree view component=ui app=web nodes=1
+
+### tree view, valid tree of an app not in the list
+== msg model.ResourceTreeStreamMsg app="gone" namespace="argocd" json="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+state:
+  ~ treeView.SelectedUID: "" -> "gone::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["gone::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["gone::__app_root__"].uid = "gone::__app_root__"
+  + treeView.nodesByUID["gone::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["gone::__app_root__"].name = "gone"
+  + treeView.nodesByUID["gone::__app_root__"].children.len = 1
+  + treeView.nodesByUID["gone::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["gone::__app_root__"].children[0].uid = "gone::svc-uid"
+  + treeView.nodesByUID["gone::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["gone::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["gone::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["gone::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["gone::__app_root__"].children[0].parent = &treeView.nodesByUID["gone::__app_root__"]
+  + treeView.nodesByUID["gone::svc-uid"] = &treeView.nodesByUID["gone::__app_root__"].children[0]
+  + treeView.nodesByApp["gone"].len = 2
+  + treeView.nodesByApp["gone"][0] = "gone::svc-uid"
+  + treeView.nodesByApp["gone"][1] = "gone::__app_root__"
+  + treeView.rootByApp["gone"] = &treeView.nodesByUID["gone::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["gone::__app_root__"]
+  + treeView.expanded["gone::__app_root__"] = true
+  + treeView.expanded["gone::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["gone::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["gone::__app_root__"].children[0]
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["gone"] = "argocd"
+cmd: set
+logs:
+  DEBU Processing tree stream message component=ui app=gone hasData=true
+  DEBU Updating tree view component=ui app=gone nodes=1
+
+### tree view, empty tree
+== msg model.ResourceTreeStreamMsg app="web" namespace="team-b" json=""
+state:
+  ~ treeLoading: true -> false
+cmd: set
+logs:
+  DEBU Processing tree stream message component=ui app=web hasData=false
+
+### tree view, broken JSON
+== msg model.ResourceTreeStreamMsg app="web" namespace="team-b" json="{not json"
+state:
+  ~ treeLoading: true -> false
+cmd: set
+logs:
+  DEBU Processing tree stream message component=ui app=web hasData=true
+  ERRO Failed to unmarshal tree component=ui err="invalid character 'n' looking for beginning of object key string" app=web
+
+### apps view, valid tree: dropped
+== msg model.ResourceTreeStreamMsg app="web" namespace="team-b" json="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+state:
+  ~ treeLoading: true -> false
+cmd: set
+logs:
+  DEBU Processing tree stream message component=ui app=web hasData=true
+
+### tree view without a tree view model
+== msg model.ResourceTreeStreamMsg app="web" namespace="team-b" json="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+state:
+  ~ treeLoading: true -> false
+cmd: set
+logs:
+  DEBU Processing tree stream message component=ui app=web hasData=true
+

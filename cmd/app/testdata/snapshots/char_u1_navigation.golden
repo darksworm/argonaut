@@ -1,0 +1,42 @@
+### set view
+== msg model.SetViewMsg
+  msg.View = "projects"
+state:
+  ~ state.Navigation.View: "apps" -> "projects"
+cmd: nil
+
+### set selected index in range
+== msg model.SetSelectedIdxMsg
+  msg.SelectedIdx = 2
+state:
+  ~ state.Navigation.SelectedIdx: 0 -> 2
+cmd: nil
+
+### set selected index past the end: clamped
+== msg model.SetSelectedIdxMsg
+  msg.SelectedIdx = 10
+state:
+  ~ state.Navigation.SelectedIdx: 0 -> 3
+cmd: nil
+
+### set selected index below 0: clamped
+== msg model.SetSelectedIdxMsg
+  msg.SelectedIdx = -1
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+cmd: nil
+
+### reset navigation without a view
+== msg model.ResetNavigationMsg
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+cmd: nil
+
+### reset navigation to the tree view
+== msg model.ResetNavigationMsg
+  msg.View = &"tree"
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+cmd: nil
+

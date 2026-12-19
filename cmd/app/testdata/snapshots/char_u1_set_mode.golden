@@ -1,0 +1,130 @@
+### contexts picker: loading from normal
+== msg model.SetModeMsg
+  msg.Mode = "loading"
+state:
+  ~ state.Mode: "normal" -> "loading"
+cmd: set
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=loading
+  INFO Triggering initial load (suppressed ModeLoading overlay for ViewContexts) component=model
+
+### contexts picker: loading again
+== msg model.SetModeMsg
+  msg.Mode = "loading"
+state: unchanged
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=loading new_mode=loading
+
+### contexts picker: connection error suppressed
+== msg model.SetModeMsg
+  msg.Mode = "connection-error"
+state: unchanged
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=connection-error
+  INFO Suppressed mode change for ViewContexts component=model suppressed_mode=connection-error
+
+### contexts picker: auth required suppressed
+== msg model.SetModeMsg
+  msg.Mode = "auth-required"
+state: unchanged
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=auth-required
+  INFO Suppressed mode change for ViewContexts component=model suppressed_mode=auth-required
+
+### contexts picker: error suppressed
+== msg model.SetModeMsg
+  msg.Mode = "error"
+state: unchanged
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=error
+  INFO Suppressed mode change for ViewContexts component=model suppressed_mode=error
+
+### contexts picker: another mode
+== msg model.SetModeMsg
+  msg.Mode = "normal"
+state:
+  ~ state.Mode: "loading" -> "normal"
+  ~ state.Diff.Loading: true -> false
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=loading new_mode=normal
+
+### apps view: loading from normal
+== msg model.SetModeMsg
+  msg.Mode = "loading"
+state:
+  ~ state.Mode: "normal" -> "loading"
+cmd: set
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=loading
+  INFO Triggering initial load for ModeLoading component=model
+
+### apps view: loading again
+== msg model.SetModeMsg
+  msg.Mode = "loading"
+state:
+  ~ state.Diff.Loading: true -> false
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=loading new_mode=loading
+
+### apps view: plain change without a diff
+== msg model.SetModeMsg
+  msg.Mode = "normal"
+state:
+  ~ state.Mode: "loading" -> "normal"
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=loading new_mode=normal
+
+### apps view: change clears diff loading
+== msg model.SetModeMsg
+  msg.Mode = "help"
+state:
+  ~ state.Mode: "normal" -> "help"
+  ~ state.Diff.Loading: true -> false
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=help
+
+### apps view: diff with content opens the pager
+== msg model.SetModeMsg
+  msg.Mode = "diff"
+state:
+  ~ state.Mode: "normal" -> "diff"
+  ~ state.Diff.Loading: true -> false
+cmd: set
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=diff
+
+### apps view: diff without content
+== msg model.SetModeMsg
+  msg.Mode = "diff"
+state:
+  ~ state.Mode: "normal" -> "diff"
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=diff
+
+### apps view: diff without a diff state
+== msg model.SetModeMsg
+  msg.Mode = "diff"
+state:
+  ~ state.Mode: "normal" -> "diff"
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=normal new_mode=diff
+
+### known startup race: normal overwrites an open command bar
+== msg model.SetModeMsg
+  msg.Mode = "normal"
+state:
+  ~ state.Mode: "command" -> "normal"
+cmd: nil
+logs:
+  INFO SetModeMsg received component=model old_mode=command new_mode=normal
+
