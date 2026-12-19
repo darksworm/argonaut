@@ -1,0 +1,258 @@
+### 1 checked web: the first-listed web is team-a
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[web] selected_count=1 cursor_idx=0
+  DEBU Using single selected app component=diff app=web
+  DEBU Starting diff session component=diff app=web
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-a
+
+### 1 checked web: the first-listed web is team-b
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[web] selected_count=1 cursor_idx=0
+  DEBU Using single selected app component=diff app=web
+  DEBU Starting diff session component=diff app=web
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+
+### 1 checked ghost, not in the list
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[ghost] selected_count=1 cursor_idx=0
+  DEBU Using single selected app component=diff app=ghost
+  DEBU Starting diff session component=diff app=ghost
+api:
+  GET /api/v1/applications/ghost/managed-resources
+
+### 1 checked worker, cursor on api
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[worker] selected_count=1 cursor_idx=0
+  DEBU Using single selected app component=diff app=worker
+  DEBU Starting diff session component=diff app=worker
+api:
+  GET /api/v1/applications/worker/managed-resources?appNamespace=argocd
+
+### 1 checked worker, old diff state
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff.Loading: false -> true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[worker] selected_count=1 cursor_idx=0
+  DEBU Using single selected app component=diff app=worker
+  DEBU Starting diff session component=diff app=worker
+api:
+  GET /api/v1/applications/worker/managed-resources?appNamespace=argocd
+
+### 1 checked in the clusters view
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[api] selected_count=1 cursor_idx=0
+  DEBU Using single selected app component=diff app=api
+  DEBU Starting diff session component=diff app=api
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### 1 true and 1 false entry
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[worker] selected_count=1 cursor_idx=0
+  DEBU Using single selected app component=diff app=worker
+  DEBU Starting diff session component=diff app=worker
+api:
+  GET /api/v1/applications/worker/managed-resources?appNamespace=argocd
+
+### 2 checked
+== handleOpenDiffForSelection()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Cannot show diff for multiple apps"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[api worker] selected_count=2 cursor_idx=0
+api: none
+
+### 2 checked, old diff state
+== handleOpenDiffForSelection()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Cannot show diff for multiple apps"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[api worker] selected_count=2 cursor_idx=0
+api: none
+
+### only false entries, cursor on the last-listed web
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=2
+  DEBU Using cursor position component=diff app=web idx=2
+  DEBU Starting diff session component=diff app=web
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+
+### cursor on row 0 (api)
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=0
+  DEBU Using cursor position component=diff app=api idx=0
+  DEBU Starting diff session component=diff app=api
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### cursor on the first-listed web
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=1
+  DEBU Using cursor position component=diff app=web idx=1
+  DEBU Starting diff session component=diff app=web
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-a
+
+### cursor on the last-listed web
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=2
+  DEBU Using cursor position component=diff app=web idx=2
+  DEBU Starting diff session component=diff app=web
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+
+### cursor on the last row, old diff state
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff.Loading: false -> true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=3
+  DEBU Using cursor position component=diff app=worker idx=3
+  DEBU Starting diff session component=diff app=worker
+api:
+  GET /api/v1/applications/worker/managed-resources?appNamespace=argocd
+
+### cursor past the end
+== handleOpenDiffForSelection()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=4
+api: none
+
+### no apps
+== handleOpenDiffForSelection()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=0
+api: none
+
+### filter leaves worker only
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=0
+  DEBU Using cursor position component=diff app=worker idx=0
+  DEBU Starting diff session component=diff app=worker
+api:
+  GET /api/v1/applications/worker/managed-resources?appNamespace=argocd
+
+### cursor on a non-app row (clusters view)
+== handleOpenDiffForSelection()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for diff"
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=0
+api: none
+
+### no server, cursor on api
+== handleOpenDiffForSelection()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 7
+logs:
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[] selected_count=0 cursor_idx=0
+  DEBU Using cursor position component=diff app=api idx=0
+  DEBU Starting diff session component=diff app=api
+api: none
+

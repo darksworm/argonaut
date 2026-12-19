@@ -1,0 +1,646 @@
+### contexts: cursor on prod
+== handleDrillDown()
+state: unchanged
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+cmd run: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Already on context: prod"
+logs: none
+api: none
+
+### contexts: cursor on dev
+== handleDrillDown()
+state: unchanged
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+cmd run: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Already on context: dev"
+logs: none
+api: none
+
+### contexts: cursor past the end
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+cmd run: nil
+logs: none
+api: none
+
+### contexts: empty list
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+cmd run: nil
+logs: none
+api: none
+
+### apps: cursor on the last-listed web
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"team-b"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 2
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=web ns="team-b" health=Missing sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+logs: none
+api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### apps: 2 checked
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 5
+  load -> ResourceTreeLoadedMsg app=api ns="argocd" health=Degraded sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+logs: none
+api:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### apps: cursor past the end
+== handleDrillDown()
+state: unchanged
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### clusters: cursor on prod
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "clusters" -> "namespaces"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  - state.Selections.ScopeClusters["old-cluster"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["old-ns"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["old-project"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["old-app"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### clusters: cursor past the end
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### clusters: empty list
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### clusters: filter prod, cursor on row 0
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "clusters" -> "namespaces"
+  - state.Selections.ScopeClusters["old-cluster"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["old-ns"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["old-project"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["old-app"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  ~ state.UI.ActiveFilter: "prod" -> ""
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### clusters: old project scope that the watch uses
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "clusters" -> "namespaces"
+  - state.Selections.ScopeClusters["old-cluster"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["old-ns"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["old-project"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["old-app"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  ~ scopeVersion: 0 -> 1
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeClusters["in-cluster"] = true
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[old-project] new=[]
+api: none
+
+### namespaces: cursor on row 1
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "namespaces" -> "projects"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  - state.Selections.ScopeNamespaces["old-ns"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["old-project"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["old-app"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeNamespaces["web"] = true
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### namespaces: cursor past the end
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### namespaces: empty list
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### projects: cursor on batch, the scope changes
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "projects" -> "apps"
+  - state.Selections.ScopeProjects["old-project"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["old-app"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  ~ scopeVersion: 0 -> 1
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeProjects["batch"] = true
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[batch]
+api: none
+
+### projects: cursor on shop, the watch already has shop
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  - state.Selections.ScopeProjects["old-project"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["old-app"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeProjects["shop"] = true
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### projects: cursor past the end
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### projects: empty list
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### application sets: cursor on row 1
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "applicationsets" -> "apps"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  - state.Selections.ScopeApplicationSets["old-set"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  ~ scopeVersion: 0 -> 1
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeApplicationSets["set-web"] = true
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### application sets: cursor past the end
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### application sets: empty list
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### tree view: no list items
+== handleDrillDown()
+state: unchanged
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+cmds: nil
+logs: none
+api: none
+
+### stub: nil result
+== handleDrillDown()
+state:
+  - navigationService.calls = nil
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+
+### stub: new view only
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "clusters" -> "projects"
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: scope clusters only
+== handleDrillDown()
+state:
+  - state.Selections.ScopeClusters["old-cluster"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeClusters["r-cluster"] = true
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: scope namespaces only
+== handleDrillDown()
+state:
+  - state.Selections.ScopeNamespaces["old-ns"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeNamespaces["r-ns"] = true
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: scope projects only, the scope changes
+== handleDrillDown()
+state:
+  - state.Selections.ScopeProjects["old-project"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeProjects["r-project"] = true
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[r-project]
+api: none
+
+### stub: scope application sets only
+== handleDrillDown()
+state:
+  - state.Selections.ScopeApplicationSets["old-set"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeApplicationSets["r-set"] = true
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: selected apps only
+== handleDrillDown()
+state:
+  - state.Selections.SelectedApps["old-app"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.SelectedApps["r-app"] = true
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: empty sets are applied
+== handleDrillDown()
+state:
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["old-cluster"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["old-app"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: reset only
+== handleDrillDown()
+state:
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  ~ state.UI.ActiveFilter: "r" -> ""
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  ~ listNav.cursor: 3 -> 0
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: clear only
+== handleDrillDown()
+state:
+  - state.Selections.ScopeNamespaces["old-ns"] = true
+  - state.Selections.ScopeProjects["old-project"] = true
+  - state.Selections.SelectedApps["old-app"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeNamespaces["c-ns"] = true
+  + state.Selections.ScopeProjects["c-project"] = true
+  + state.Selections.SelectedApps["c-app"] = true
+  + navigationService.calls.len = 2
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+  + navigationService.calls[1] = "ClearLowerLevelSelections(clusters)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[c-project]
+api: none
+
+### stub: clear with selected apps only
+== handleDrillDown()
+state:
+  - state.Selections.SelectedApps["old-app"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.SelectedApps["c-app"] = true
+  + navigationService.calls.len = 2
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+  + navigationService.calls[1] = "ClearLowerLevelSelections(clusters)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: clear with scope namespaces only
+== handleDrillDown()
+state:
+  - state.Selections.ScopeNamespaces["old-ns"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeNamespaces["c-ns"] = true
+  + navigationService.calls.len = 2
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+  + navigationService.calls[1] = "ClearLowerLevelSelections(clusters)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: clear with scope projects only
+== handleDrillDown()
+state:
+  - state.Selections.ScopeProjects["old-project"] = true
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeProjects["c-project"] = true
+  + navigationService.calls.len = 2
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+  + navigationService.calls[1] = "ClearLowerLevelSelections(clusters)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[c-project]
+api: none
+
+### stub: clear with values of the wrong type
+== handleDrillDown()
+state:
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + navigationService.calls.len = 2
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+  + navigationService.calls[1] = "ClearLowerLevelSelections(clusters)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: clear with an empty map
+== handleDrillDown()
+state:
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  + navigationService.calls.len = 2
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+  + navigationService.calls[1] = "ClearLowerLevelSelections(clusters)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[old-project]
+api: none
+
+### stub: every field, the clear wins over the result
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "clusters" -> "namespaces"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  - state.Selections.ScopeClusters["old-cluster"] = true
+  - state.Selections.ScopeNamespaces["old-ns"] = true
+  - state.Selections.ScopeProjects["old-project"] = true
+  - state.Selections.ScopeApplicationSets["old-set"] = true
+  - state.Selections.SelectedApps["old-app"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  - navigationService.calls = nil
+  ~ scopeVersion: 0 -> 1
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeClusters["r-cluster"] = true
+  + state.Selections.ScopeNamespaces["c-ns"] = true
+  + state.Selections.ScopeProjects["c-project"] = true
+  + state.Selections.ScopeApplicationSets["r-set"] = true
+  + state.Selections.SelectedApps["c-app"] = true
+  + navigationService.calls.len = 2
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+  + navigationService.calls[1] = "ClearLowerLevelSelections(clusters)"
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new=[c-project]
+api: none
+
+### stub: every field, the watch already has the new projects
+== handleDrillDown()
+state:
+  ~ state.Navigation.View: "clusters" -> "apps"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  - state.Selections.ScopeProjects["old-project"] = true
+  ~ state.UI.SearchQuery: "old-search" -> ""
+  - navigationService.calls = nil
+  ~ listNav.cursor: 3 -> 0
+  + state.Selections.ScopeProjects["r-project"] = true
+  + navigationService.calls.len = 1
+  + navigationService.calls[0] = "DrillDown(clusters, prod, 2 items, 1)"
+cmd: nil
+probe:
+  old tree done closed: false, replaced: false
+logs: none
+api: none
+

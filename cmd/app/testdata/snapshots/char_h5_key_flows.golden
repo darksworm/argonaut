@@ -1,0 +1,192 @@
+### enter in the projects view
+== key "enter"
+state:
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ scopeVersion: 0 -> 1
+  + state.Selections.ScopeProjects["batch"] = true
+cmd: set
+api: none
+
+### enter in the apps view
+== key "enter"
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"team-b"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 2
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=web ns="team-b" health=Missing sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### r in the apps view
+== key "r"
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"team-a"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 1
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=web ns="team-a" health=Healthy sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+
+### r in the apps view, 2 checked
+== key "r"
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["web"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 5
+  load -> ResourceTreeLoadedMsg app=api ns="argocd" health=Degraded sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=web ns="team-a" health=Healthy sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+
+### d in the apps view
+== key "d"
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: set
+cmd run: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+
+### d in the apps view, 1 checked
+== key "d"
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: set
+cmd run: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-a
+
+### d in the tree view on the root
+== key "d"
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: set
+cmd run: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### d in the tree view on the child app
+== key "d"
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: set
+cmd run: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### d in the tree view on a resource
+== key "d"
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: set
+cmd run: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+

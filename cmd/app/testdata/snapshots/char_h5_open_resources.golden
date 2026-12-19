@@ -1,0 +1,653 @@
+### cursor on row 0 (api)
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "api"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"argocd"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"api"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=api ns="argocd" health=Degraded sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### cursor on the first-listed web (team-a)
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"team-a"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 1
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=web ns="team-a" health=Healthy sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+
+### cursor on the last-listed web (team-b)
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"team-b"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 2
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=web ns="team-b" health=Missing sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### cursor on the last row
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "worker"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"argocd"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"jobs"
+  ~ state.UI.TreeApp.Project: nil -> &"batch"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 3
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### 1 checked (worker), cursor on api
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "api"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"argocd"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"api"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 1
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=api ns="argocd" health=Degraded sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### 1 true and 1 false entry, cursor on web team-b
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"team-b"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 2
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["worker"] = false
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=web ns="team-b" health=Missing sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### only false entries
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "worker"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"argocd"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"jobs"
+  ~ state.UI.TreeApp.Project: nil -> &"batch"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 3
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = false
+  + state.SavedSelections.SelectedApps["worker"] = false
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### 2 checked (api, worker)
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 5
+  load -> ResourceTreeLoadedMsg app=api ns="argocd" health=Degraded sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### 2 checked, ghost is not in the list
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["ghost"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 5
+  load -> ResourceTreeLoadedMsg app=ghost ns="" health= sync= epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/ghost
+  GET /api/v1/applications/ghost/resource-tree
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### 2 checked (web, worker): first-listed web is team-a
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["web"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 5
+  load -> ResourceTreeLoadedMsg app=web ns="team-a" health=Healthy sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### 2 checked (web, worker): first-listed web is team-b
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["web"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 5
+  load -> ResourceTreeLoadedMsg app=web ns="team-b" health=Missing sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### 3 checked
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 3
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["web"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 7
+  load -> ResourceTreeLoadedMsg app=api ns="argocd" health=Degraded sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=web ns="team-a" health=Healthy sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### 2 checked in the clusters view
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "clusters" -> "tree"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "clusters"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view clusters
+  old tree done closed: true, replaced: true
+cmds: batch of 5
+  load -> ResourceTreeLoadedMsg app=api ns="argocd" health=Degraded sync=OutOfSync epoch=7 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### cursor past the end
+== handleOpenResourcesForSelection()
+state: unchanged
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+cmds: one
+  -> model.StatusChangeMsg
+  msg.Status = "No app selected for resources"
+api: none
+
+### no apps
+== handleOpenResourcesForSelection()
+state: unchanged
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+cmds: one
+  -> model.StatusChangeMsg
+  msg.Status = "No app selected for resources"
+api: none
+
+### filter leaves worker only
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "worker"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"argocd"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"jobs"
+  ~ state.UI.TreeApp.Project: nil -> &"batch"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + state.SavedNavigation[0].SavedActiveFilter = "worker"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=7 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+api:
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### cursor on a non-app row (clusters view)
+== handleOpenResourcesForSelection()
+state: unchanged
+cmd: set
+probe:
+  old tree done closed: false, replaced: false
+cmds: one
+  -> model.StatusChangeMsg
+  msg.Status = "Navigate to apps view first to select an app for resources"
+api: none
+
+### no server, cursor on api
+== handleOpenResourcesForSelection()
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp.Name: "stale" -> "api"
+  ~ state.UI.TreeApp.AppNamespace: &"stale-ns" -> &"argocd"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"api"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ treeView.width: 10 -> 94
+  ~ treeView.height: 5 -> 30
+  ~ treeView.appName: "stale" -> ""
+  ~ treeView.appHealth: "Healthy" -> ""
+  ~ treeView.appSync: "Synced" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["stale"].health = "Healthy"
+  - treeView.appMeta["stale"].sync = "Synced"
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 4 -> 0
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "stale"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
+  + treeWatchCleanups = nil
+cmd: set
+probe:
+  tree watcher stopped in view apps
+  old tree done closed: true, replaced: true
+cmds: batch of 2
+  load -> model.ApiErrorMsg
+    msg.Message = "No server configured"
+  consume -> ResourceTreeStreamMsg app=marker
+api: none
+
