@@ -1,5 +1,5 @@
 # Unmarked comment groups allowed per Go file. A file that is not listed may have none. '*' means not guarded yet.
-why-budget	0
+why-budget	1
 char_*_test.go	*
 model_update_*.go	*
 cmd/app/api_integration.go	*
@@ -136,20 +136,15 @@ e2e/tls_cert_test.go	38
 e2e/tree_test.go	44
 e2e/unparsable_config_test.go	3
 packaging/nfpm_test.go	1
-pkg/api/applications.go	125
 pkg/api/applications_delete_test.go	2
 pkg/api/applications_sync_test.go	1
 pkg/api/applications_terminate_test.go	1
 pkg/api/applications_test.go	3
-pkg/api/client.go	43
+pkg/api/client.go	2
 pkg/api/client_retry_test.go	1
 pkg/api/client_test.go	5
-pkg/api/events.go	12
 pkg/api/events_test.go	4
-pkg/api/resource_action_types.go	9
-pkg/api/sse_reader.go	61
 pkg/api/sse_reader_test.go	40
-pkg/api/sync_policy_patch.go	6
 pkg/api/sync_policy_patch_test.go	10
 pkg/autocomplete/autocomplete.go	*
 pkg/autocomplete/autocomplete_test.go	46

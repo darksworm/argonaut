@@ -20,24 +20,21 @@ import (
 	"github.com/darksworm/argonaut/pkg/retry"
 )
 
-// Client represents an HTTP client for ArgoCD API
 type Client struct {
 	baseURL          string
 	token            string
 	httpClient       *http.Client
-	streamHTTPClient *http.Client // Separate client for SSE streams (no ResponseHeaderTimeout)
+	streamHTTPClient *http.Client
 	insecure         bool
 	grpcWebRootPath  string
 }
 
 var customHTTPClient *http.Client
 
-// SetHTTPClient sets a custom HTTP client to be used by all new Client instances
 func SetHTTPClient(client *http.Client) {
 	customHTTPClient = client
 }
 
-// NewClient creates a new ArgoCD API client
 func NewClient(server *model.Server) *Client {
 	var httpClient *http.Client
 
@@ -58,7 +55,6 @@ func NewClient(server *model.Server) *Client {
 }
 
 func newCustomRequestClient(server *model.Server) *http.Client {
-	// Clone the custom client to avoid modifying the shared instance
 	httpClient := &http.Client{
 		Transport:     customHTTPClient.Transport,
 		CheckRedirect: customHTTPClient.CheckRedirect,
@@ -67,7 +63,6 @@ func newCustomRequestClient(server *model.Server) *http.Client {
 	}
 
 	if server.Insecure {
-		// Clone the transport to avoid modifying the shared one
 		if transport, ok := httpClient.Transport.(*http.Transport); ok {
 			httpClient.Transport = insecureTransportClone(transport)
 		}
@@ -80,7 +75,6 @@ func insecureTransportClone(transport *http.Transport) *http.Transport {
 	if clonedTransport.TLSClientConfig == nil {
 		clonedTransport.TLSClientConfig = &tls.Config{}
 	} else {
-		// Clone TLS config to avoid modifying shared config
 		clonedTLSConfig := clonedTransport.TLSClientConfig.Clone()
 		clonedTransport.TLSClientConfig = clonedTLSConfig
 	}
@@ -89,19 +83,16 @@ func insecureTransportClone(transport *http.Transport) *http.Transport {
 }
 
 func newDefaultRequestClient(server *model.Server) *http.Client {
-	// Create HTTP transport with reasonable timeouts for problematic TLS
 	transport := &http.Transport{
-		// Connection establishment timeout - should be very fast
 		DialContext: (&net.Dialer{
 			Timeout:   5 * time.Second,
 			KeepAlive: 30 * time.Second,
 		}).DialContext,
-		TLSHandshakeTimeout:   10 * time.Second, // Increased for slow certificate validation
-		ResponseHeaderTimeout: 10 * time.Second, // Increased to match TLS timeout
-		// Keep connections alive for efficiency
-		IdleConnTimeout:     30 * time.Second,
-		MaxIdleConns:        10,
-		MaxIdleConnsPerHost: 2,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ResponseHeaderTimeout: 10 * time.Second,
+		IdleConnTimeout:       30 * time.Second,
+		MaxIdleConns:          10,
+		MaxIdleConnsPerHost:   2,
 	}
 
 	if server.Insecure {
@@ -112,17 +103,11 @@ func newDefaultRequestClient(server *model.Server) *http.Client {
 
 	return &http.Client{
 		Transport: transport,
-		// No timeout here - we use context timeouts for request-specific timing
 	}
 }
 
-// newStreamHTTPClient creates a separate HTTP client for SSE streams.
-// Streams must not have ResponseHeaderTimeout because the server may
-// not send headers until the first event (which could be minutes away
-// when using resourceVersion).
 func newStreamHTTPClient(server *model.Server, httpClient *http.Client) *http.Client {
 	streamTransport := newDefaultStreamTransport(server)
-	// If we cloned a custom transport for regular requests, also apply its TLS config to stream
 	if customHTTPClient != nil {
 		if transport, ok := httpClient.Transport.(*http.Transport); ok {
 			streamTransport = transport.Clone()
@@ -141,7 +126,6 @@ func newDefaultStreamTransport(server *model.Server) *http.Transport {
 			KeepAlive: 30 * time.Second,
 		}).DialContext,
 		TLSHandshakeTimeout: 10 * time.Second,
-		// No ResponseHeaderTimeout for streams
 		IdleConnTimeout:     30 * time.Second,
 		MaxIdleConns:        10,
 		MaxIdleConnsPerHost: 2,
@@ -154,7 +138,6 @@ func newDefaultStreamTransport(server *model.Server) *http.Transport {
 	return streamTransport
 }
 
-// sanitizeURL removes any embedded credentials from a URL for safe logging
 func sanitizeURL(rawURL string) string {
 	if u, err := url.Parse(rawURL); err == nil && u.User != nil {
 		u.User = nil
@@ -163,10 +146,8 @@ func sanitizeURL(rawURL string) string {
 	return rawURL
 }
 
-// buildURL constructs the full URL including the gRPC-web root path if configured
 func (c *Client) buildURL(path string) string {
 	if c.grpcWebRootPath != "" {
-		// Trim leading and trailing slashes from root path, similar to ArgoCD implementation
 		rootPath := strings.TrimRight(strings.TrimLeft(c.grpcWebRootPath, "/"), "/")
 		return fmt.Sprintf("%s/%s%s", c.baseURL, rootPath, path)
 	}
@@ -188,36 +169,23 @@ func (c *Client) Get(ctx context.Context, path string) ([]byte, error) {
 	return result, err
 }
 
-// Post performs a POST request without retries: a network error can occur
-// after the server has already executed the request, so re-sending could
-// run a sync/rollback/delete twice.
-// See Get for timeout responsibility.
 func (c *Client) Post(ctx context.Context, path string, body interface{}) ([]byte, error) {
 	return c.request(ctx, "POST", path, body)
 }
 
-// Put performs a PUT request without retries; see Post.
-// See Get for timeout responsibility.
 func (c *Client) Put(ctx context.Context, path string, body interface{}) ([]byte, error) {
 	return c.request(ctx, "PUT", path, body)
 }
 
-// Patch performs a PATCH request without retries; see Post.
-// See Get for timeout responsibility.
 func (c *Client) Patch(ctx context.Context, path string, body interface{}) ([]byte, error) {
 	return c.request(ctx, "PATCH", path, body)
 }
 
-// Delete performs a DELETE request without retries; see Post.
-// See Get for timeout responsibility.
 func (c *Client) Delete(ctx context.Context, path string) ([]byte, error) {
 	return c.request(ctx, "DELETE", path, nil)
 }
 
-// Stream performs a streaming GET request for Server-Sent Events
-// Returns both the stream body and response headers for potential future use
 func (c *Client) Stream(ctx context.Context, path string) (*StreamResponse, error) {
-	// No timeout for streams - managed by caller context
 	url := c.buildURL(path)
 
 	req, err := c.newStreamRequest(ctx, url)
@@ -231,7 +199,6 @@ func (c *Client) Stream(ctx context.Context, path string) (*StreamResponse, erro
 		"type", "SSE",
 	)
 
-	// Use the stream-specific HTTP client (no ResponseHeaderTimeout)
 	resp, err := c.streamHTTPClient.Do(req)
 	if err != nil {
 		return nil, streamDoError(ctx, url, err)
@@ -276,7 +243,6 @@ func streamDoError(ctx context.Context, url string, err error) *apperrors.Argona
 		return timeoutErr.WithContext("url", url)
 	}
 
-	// Log the actual error at warn level so users can see what went wrong
 	cblog.With("component", "api", "op", "http").Warn("HTTP request failed",
 		"method", "GET",
 		"url", sanitizeURL(url),
@@ -290,7 +256,6 @@ func streamDoError(ctx context.Context, url string, err error) *apperrors.Argona
 		WithUserAction("Check your network connection and ArgoCD server status")
 }
 
-// requestTarget holds what the error mappers of request report about the call.
 type requestTarget struct {
 	method  string
 	path    string
@@ -298,7 +263,6 @@ type requestTarget struct {
 	timeout string
 }
 
-// request performs the actual HTTP request
 func (c *Client) request(ctx context.Context, method, path string, body interface{}) ([]byte, error) {
 	target := requestTarget{
 		method:  method,
@@ -358,7 +322,6 @@ func (c *Client) newJSONRequest(ctx context.Context, target requestTarget, body 
 	return req, nil
 }
 
-// marshalRequestBody returns a nil io.Reader, not a typed nil, when there is no body.
 func marshalRequestBody(target requestTarget, body interface{}) (io.Reader, error) {
 	if body == nil {
 		return nil, nil
@@ -375,7 +338,6 @@ func marshalRequestBody(target requestTarget, body interface{}) (io.Reader, erro
 }
 
 func requestDoError(ctx context.Context, target requestTarget, err error) *apperrors.ArgonautError {
-	// Check for timeout first - context errors have priority
 	if ctx.Err() == context.DeadlineExceeded {
 		return requestTimeoutError(target, err)
 	}
@@ -434,8 +396,6 @@ func networkTimeoutError(target requestTarget, err error) *apperrors.ArgonautErr
 }
 
 func requestFailedError(target requestTarget, err error) *apperrors.ArgonautError {
-	// Log the actual error at warn level so users can see what went wrong
-	// This will show TLS certificate errors, connection refused, etc.
 	cblog.With("component", "api", "op", "http").Warn("HTTP request failed",
 		"method", target.method,
 		"url", sanitizeURL(target.url),
@@ -450,7 +410,6 @@ func requestFailedError(target requestTarget, err error) *apperrors.ArgonautErro
 		WithUserAction("Check your network connection and ArgoCD server status")
 }
 
-// readResponse reads the body; the caller closes it.
 func (c *Client) readResponse(resp *http.Response, target requestTarget) ([]byte, error) {
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -475,7 +434,6 @@ func (c *Client) statusError(statusCode int, respBody []byte, target requestTarg
 		"status", statusCode,
 		"len", len(respBody),
 	)
-	// Log body content at debug level (may contain details); truncate to avoid huge logs
 	body := string(respBody)
 	const maxLen = 2048
 	if len(body) > maxLen {
@@ -488,16 +446,12 @@ func (c *Client) statusError(statusCode int, respBody []byte, target requestTarg
 		WithContext("path", target.path)
 }
 
-// argocdRuntimeError represents the standard ArgoCD error response format
-// See: runtimeError in ArgoCD swagger docs
 type argocdRuntimeError struct {
 	Code    int    `json:"code"`
 	Error   string `json:"error"`
 	Message string `json:"message"`
 }
 
-// parseArgocdError attempts to parse an ArgoCD runtimeError from JSON response body
-// Returns the parsed message if successful, or empty string if parsing fails
 func parseArgocdError(responseBody string) *argocdRuntimeError {
 	if responseBody == "" {
 		return nil
@@ -506,14 +460,12 @@ func parseArgocdError(responseBody string) *argocdRuntimeError {
 	if err := json.Unmarshal([]byte(responseBody), &runtimeErr); err != nil {
 		return nil
 	}
-	// ArgoCD typically uses "message" for the human-readable error
 	if runtimeErr.Message != "" || runtimeErr.Error != "" {
 		return &runtimeErr
 	}
 	return nil
 }
 
-// apiErrorFields are the parts of an API error that depend on the status code and body.
 type apiErrorFields struct {
 	category    apperrors.ErrorCategory
 	code        string
@@ -522,7 +474,6 @@ type apiErrorFields struct {
 	recoverable bool
 }
 
-// createAPIError creates a structured API error based on status code and response
 func (c *Client) createAPIError(statusCode int, responseBody, url string) *apperrors.ArgonautError {
 	fields := apiErrorFieldsForStatus(statusCode)
 
@@ -573,14 +524,12 @@ func (f *apiErrorFields) applyArgoMessage(argoErr *argocdRuntimeError, statusCod
 		argoMessage = argoErr.Error
 	}
 	if argoMessage != "" {
-		// Use ArgoCD's message as it's typically more informative
 		f.message = argoMessage
 		cblog.With("component", "api").Debug("Parsed ArgoCD error",
 			"code", argoErr.Code, "message", argoMessage, "statusCode", statusCode)
 	}
 }
 
-// applyRawAuthPatterns is the fallback: check for common error patterns in raw body
 func (f *apiErrorFields) applyRawAuthPatterns(responseBody string) {
 	if strings.Contains(strings.ToLower(responseBody), "unauthorized") ||
 		strings.Contains(strings.ToLower(responseBody), "invalid token") ||

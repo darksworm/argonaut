@@ -14,7 +14,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// OwnerReference represents a Kubernetes owner reference
 type OwnerReference struct {
 	APIVersion string `json:"apiVersion,omitempty"`
 	Kind       string `json:"kind,omitempty"`
@@ -22,14 +21,12 @@ type OwnerReference struct {
 	UID        string `json:"uid,omitempty"`
 }
 
-// ApplicationSource identifies where an application's manifests come from
 type ApplicationSource struct {
 	RepoURL        string `json:"repoURL,omitempty"`
 	Path           string `json:"path,omitempty"`
 	TargetRevision string `json:"targetRevision,omitempty"`
 }
 
-// ApplicationMetadata holds the application CR's object metadata
 type ApplicationMetadata struct {
 	Name              string           `json:"name"`
 	DeletionTimestamp string           `json:"deletionTimestamp,omitempty"`
@@ -37,39 +34,30 @@ type ApplicationMetadata struct {
 	OwnerReferences   []OwnerReference `json:"ownerReferences,omitempty"`
 }
 
-// ApplicationDestination identifies the target cluster and namespace
 type ApplicationDestination struct {
 	Name      string `json:"name,omitempty"`
 	Server    string `json:"server,omitempty"`
 	Namespace string `json:"namespace,omitempty"`
 }
 
-// ApplicationSpec holds the application's desired configuration
 type ApplicationSpec struct {
-	Project string `json:"project,omitempty"`
-	// Single source (legacy/traditional)
-	Source *ApplicationSource `json:"source,omitempty"`
-	// Multiple sources (newer multi-source support)
+	Project     string                 `json:"project,omitempty"`
+	Source      *ApplicationSource     `json:"source,omitempty"`
 	Sources     []ApplicationSource    `json:"sources,omitempty"`
 	Destination ApplicationDestination `json:"destination"`
 	SyncPolicy  *SyncPolicy            `json:"syncPolicy,omitempty"`
 }
 
-// SyncPolicy holds the parts of the sync policy argonaut inspects
 type SyncPolicy struct {
 	Automated *AutomatedSyncPolicy `json:"automated,omitempty"`
 }
 
-// AutomatedSyncPolicy mirrors spec.syncPolicy.automated. Enabled defaults to
-// true when the automated block is present and the field is absent (pre-3.1
-// servers). Prune and SelfHeal stay set when auto-sync itself is turned off
 type AutomatedSyncPolicy struct {
 	Enabled  *bool `json:"enabled,omitempty"`
 	Prune    bool  `json:"prune,omitempty"`
 	SelfHeal bool  `json:"selfHeal,omitempty"`
 }
 
-// AutoSyncEnabled reports whether the automated sync policy is active
 func (s *ApplicationSpec) AutoSyncEnabled() bool {
 	if s.SyncPolicy == nil || s.SyncPolicy.Automated == nil {
 		return false
@@ -78,7 +66,6 @@ func (s *ApplicationSpec) AutoSyncEnabled() bool {
 	return enabled == nil || *enabled
 }
 
-// automatedPrune reports spec.syncPolicy.automated.prune. Absent means off
 func automatedPrune(spec ApplicationSpec) bool {
 	if spec.SyncPolicy == nil || spec.SyncPolicy.Automated == nil {
 		return false
@@ -86,7 +73,6 @@ func automatedPrune(spec ApplicationSpec) bool {
 	return spec.SyncPolicy.Automated.Prune
 }
 
-// automatedSelfHeal reports spec.syncPolicy.automated.selfHeal. Absent means off
 func automatedSelfHeal(spec ApplicationSpec) bool {
 	if spec.SyncPolicy == nil || spec.SyncPolicy.Automated == nil {
 		return false
@@ -94,7 +80,6 @@ func automatedSelfHeal(spec ApplicationSpec) bool {
 	return spec.SyncPolicy.Automated.SelfHeal
 }
 
-// SyncStatus holds the application's sync comparison state
 type SyncStatus struct {
 	Status     string `json:"status,omitempty"`
 	ComparedTo struct {
@@ -105,35 +90,28 @@ type SyncStatus struct {
 	Revisions []string `json:"revisions,omitempty"`
 }
 
-// HealthStatus holds the application's health assessment
 type HealthStatus struct {
 	Status  string `json:"status,omitempty"`
 	Message string `json:"message,omitempty"`
 }
 
-// SyncOperation holds the sync request parameters
 type SyncOperation struct {
-	Revision string `json:"revision,omitempty"`
-	// DryRun and Resources qualify what the operation actually did: a dry run
-	// applies nothing, and a non-empty Resources means only a subset was synced.
+	Revision  string               `json:"revision,omitempty"`
 	DryRun    bool                 `json:"dryRun,omitempty"`
 	Prune     bool                 `json:"prune,omitempty"`
 	Resources []SyncResourceTarget `json:"resources,omitempty"`
 }
 
-// OperationInitiator identifies who or what started an operation
 type OperationInitiator struct {
 	Username  string `json:"username,omitempty"`
 	Automated bool   `json:"automated,omitempty"`
 }
 
-// Operation describes the requested operation
 type Operation struct {
 	Sync        *SyncOperation     `json:"sync,omitempty"`
 	InitiatedBy OperationInitiator `json:"initiatedBy,omitempty"`
 }
 
-// ResourceResult holds the outcome of syncing a single resource
 type ResourceResult struct {
 	Group     string `json:"group,omitempty"`
 	Kind      string `json:"kind,omitempty"`
@@ -145,13 +123,11 @@ type ResourceResult struct {
 	HookPhase string `json:"hookPhase,omitempty"`
 }
 
-// SyncOperationResult holds the outcome of a sync operation
 type SyncOperationResult struct {
 	Revision  string           `json:"revision,omitempty"`
 	Resources []ResourceResult `json:"resources,omitempty"`
 }
 
-// OperationState holds the state of the application's last operation
 type OperationState struct {
 	Phase      string               `json:"phase,omitempty"`
 	Message    string               `json:"message,omitempty"`
@@ -161,8 +137,6 @@ type OperationState struct {
 	SyncResult *SyncOperationResult `json:"syncResult,omitempty"`
 }
 
-// resolvedRevision prefers the revision the operation actually synced to,
-// falling back to the requested one while the operation has no result yet.
 func (o OperationState) resolvedRevision() string {
 	if o.SyncResult != nil && o.SyncResult.Revision != "" {
 		return o.SyncResult.Revision
@@ -173,7 +147,6 @@ func (o OperationState) resolvedRevision() string {
 	return ""
 }
 
-// ApplicationStatus holds the application's observed state
 type ApplicationStatus struct {
 	Sync           SyncStatus          `json:"sync"`
 	Health         HealthStatus        `json:"health"`
@@ -182,34 +155,26 @@ type ApplicationStatus struct {
 	Resources      []ResourceStatus    `json:"resources,omitempty"`
 }
 
-// ArgoApplication represents an ArgoCD application from the API
 type ArgoApplication struct {
 	Metadata ApplicationMetadata `json:"metadata"`
 	Spec     ApplicationSpec     `json:"spec"`
 	Status   ApplicationStatus   `json:"status"`
 }
 
-// ApplicationWatchEvent represents an event from the watch stream
 type ApplicationWatchEvent struct {
 	Type        string          `json:"type"`
 	Application ArgoApplication `json:"application"`
 }
 
-// WatchEventResult wraps the watch event in the expected format
 type WatchEventResult struct {
 	Result ApplicationWatchEvent `json:"result"`
 }
 
-// ListApplicationsResult wraps the list result with metadata for watch coordination
 type ListApplicationsResult struct {
 	Apps            []model.App
 	ResourceVersion string
 }
 
-// AppListFields contains the fields needed for the app list view.
-// Uses items.spec (whole spec) because ArgoCD's field selection does not
-// reliably support sub-field paths like items.spec.destination.
-// This matches the approach used by ArgoCD's own web UI.
 var AppListFields = []string{
 	"metadata.resourceVersion",
 	"items.metadata.name",
@@ -218,21 +183,13 @@ var AppListFields = []string{
 	"items.spec",
 	"items.status.sync.status",
 	"items.status.health",
-	// Only leaf fields directly under operationState project through the
-	// server's field selection (verified against a live Argo CD): deeper
-	// paths like operation.sync.revision or syncResult.revision return
-	// nothing. The summary therefore starts with phase + timestamps; the
-	// watch stream (no field selection) fills in revision/initiator.
 	"items.status.operationState.phase",
 	"items.status.operationState.finishedAt",
 	"items.status.operationState.startedAt",
 }
 
-// AppWatchFields is intentionally empty — the stream endpoint does not support
-// field selection. Only resourceVersion is passed to avoid the initial full dump.
 var AppWatchFields []string
 
-// DeploymentHistory represents a deployment history entry from ArgoCD API
 type DeploymentHistory struct {
 	ID              int                `json:"id"`
 	Revision        string             `json:"revision"`
@@ -242,7 +199,6 @@ type DeploymentHistory struct {
 	Source          *ApplicationSource `json:"source,omitempty"`
 }
 
-// RevisionMetadataResponse represents git metadata response from ArgoCD API
 type RevisionMetadataResponse struct {
 	Author  string    `json:"author"`
 	Date    time.Time `json:"date"`
@@ -250,7 +206,6 @@ type RevisionMetadataResponse struct {
 	Tags    []string  `json:"tags,omitempty"`
 }
 
-// ManagedResourceDiff represents ArgoCD managed resource diff item
 type ManagedResourceDiff struct {
 	Group               string `json:"group,omitempty"`
 	Kind                string `json:"kind,omitempty"`
@@ -264,24 +219,20 @@ type ManagedResourceDiff struct {
 	PredictedLiveState  string `json:"predictedLiveState,omitempty"`
 }
 
-// ManagedResourcesResponse represents response for managed resources
 type ManagedResourcesResponse struct {
 	Items []ManagedResourceDiff `json:"items"`
 }
 
-// ApplicationService provides ArgoCD application operations
 type ApplicationService struct {
 	client *Client
 }
 
-// NewApplicationService creates a new application service
 func NewApplicationService(server *model.Server) *ApplicationService {
 	return &ApplicationService{
 		client: NewClient(server),
 	}
 }
 
-// ListApplications retrieves all applications from ArgoCD
 func (s *ApplicationService) ListApplications(ctx context.Context) ([]model.App, error) {
 	result, err := s.ListApplicationsWithMeta(ctx)
 	if err != nil {
@@ -290,15 +241,12 @@ func (s *ApplicationService) ListApplications(ctx context.Context) ([]model.App,
 	return result.Apps, nil
 }
 
-// ListApplicationsWithMeta retrieves all applications with metadata (resourceVersion)
-// for coordinating with watch streams
 func (s *ApplicationService) ListApplicationsWithMeta(ctx context.Context) (*ListApplicationsResult, error) {
 	data, err := s.client.Get(ctx, appListEndpoint())
 	if err != nil {
 		return nil, fmt.Errorf("failed to list applications: %w", err)
 	}
 
-	// First, try to parse as { metadata: { resourceVersion: "..." }, items: [...] }
 	var withItems struct {
 		Metadata struct {
 			ResourceVersion string `json:"resourceVersion"`
@@ -320,7 +268,6 @@ func (s *ApplicationService) ListApplicationsWithMeta(ctx context.Context) (*Lis
 	}, nil
 }
 
-// appListEndpoint is the list URL with field selection
 func appListEndpoint() string {
 	endpoint := "/api/v1/applications"
 	if len(AppListFields) > 0 {
@@ -329,12 +276,10 @@ func appListEndpoint() string {
 	return endpoint
 }
 
-// appListItems returns the list items, or the whole response parsed as an array
 func appListItems(data []byte, items []json.RawMessage) ([]json.RawMessage, error) {
 	if len(items) > 0 {
 		return items, nil
 	}
-	// Some servers may return a bare array instead of an object with items
 	var rawItems []json.RawMessage
 	if err := json.Unmarshal(data, &rawItems); err != nil {
 		return nil, fmt.Errorf("failed to parse applications array: %w", err)
@@ -342,7 +287,6 @@ func appListItems(data []byte, items []json.RawMessage) ([]json.RawMessage, erro
 	return rawItems, nil
 }
 
-// convertAppListItems converts the raw list items to apps, skipping malformed entries
 func (s *ApplicationService) convertAppListItems(rawItems []json.RawMessage) []model.App {
 	apps := make([]model.App, 0, len(rawItems))
 	for _, raw := range rawItems {
@@ -358,8 +302,6 @@ func (s *ApplicationService) convertAppListItems(rawItems []json.RawMessage) []m
 	return apps
 }
 
-// fillAppStatusFromRaw is the fallback for an empty or Unknown sync/health:
-// it extracts the status directly from the raw JSON
 func fillAppStatusFromRaw(app *model.App, raw json.RawMessage) {
 	if !isUnknownAppStatus(app.Sync) && !isUnknownAppStatus(app.Health) {
 		return
@@ -384,7 +326,6 @@ func isUnknownAppStatus(status string) bool {
 	return status == "" || status == "Unknown"
 }
 
-// rawAppStatusMap returns the "status" object of a raw application
 func rawAppStatusMap(raw json.RawMessage) (map[string]interface{}, bool) {
 	var root map[string]interface{}
 	if err := json.Unmarshal(raw, &root); err != nil {
@@ -394,7 +335,6 @@ func rawAppStatusMap(raw json.RawMessage) (map[string]interface{}, bool) {
 	return sMap, ok
 }
 
-// rawAppStatus returns status.<key>.status when it is a non-empty string
 func rawAppStatus(sMap map[string]interface{}, key string) (string, bool) {
 	m, ok := sMap[key].(map[string]interface{})
 	if !ok {
@@ -404,7 +344,6 @@ func rawAppStatus(sMap map[string]interface{}, key string) (string, bool) {
 	return v, ok && v != ""
 }
 
-// GetManagedResourceDiffs fetches managed resource diffs for an application
 func (s *ApplicationService) GetManagedResourceDiffs(ctx context.Context, appName string, appNamespace string) ([]ManagedResourceDiff, error) {
 	if appName == "" {
 		return nil, fmt.Errorf("application name is required")
@@ -418,7 +357,6 @@ func (s *ApplicationService) GetManagedResourceDiffs(ctx context.Context, appNam
 		return nil, fmt.Errorf("failed to get managed resources: %w", err)
 	}
 
-	// Accept both {items:[...]} and bare array
 	var withItems ManagedResourcesResponse
 	if err := json.Unmarshal(data, &withItems); err == nil && len(withItems.Items) > 0 {
 		return withItems.Items, nil
@@ -430,7 +368,6 @@ func (s *ApplicationService) GetManagedResourceDiffs(ctx context.Context, appNam
 	return []ManagedResourceDiff{}, nil
 }
 
-// SyncApplication triggers a sync for the specified application
 func (s *ApplicationService) SyncApplication(ctx context.Context, appName string, opts *SyncOptions) error {
 	if opts == nil {
 		opts = &SyncOptions{}
@@ -458,13 +395,10 @@ func syncRequestBody(opts *SyncOptions) map[string]interface{} {
 		"appNamespace": opts.AppNamespace,
 	}
 
-	// Add resources array if provided (for selective resource sync)
 	if len(opts.Resources) > 0 {
 		reqBody["resources"] = opts.Resources
 	}
 
-	// Force rides on the hook strategy, Argo CD's default. Sending "apply"
-	// instead would silently skip the app's sync hooks.
 	if opts.Force {
 		reqBody["strategy"] = map[string]interface{}{
 			"hook": map[string]interface{}{
@@ -475,28 +409,20 @@ func syncRequestBody(opts *SyncOptions) map[string]interface{} {
 	return reqBody
 }
 
-// isStreamClosed reports whether err means the SSE connection simply ended.
-// Besides a clean io.EOF this covers a body cut mid-chunk by the server or an
-// intermediary (idle/max-duration timeouts on a proxy or load balancer), which
-// Go surfaces as io.ErrUnexpectedEOF ("unexpected EOF"). These are expected for
-// long-lived streams and must trigger a reconnect, not an error modal.
 func isStreamClosed(err error) bool {
 	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF)
 }
 
-// WatchOptions configures the watch stream
 type WatchOptions struct {
-	ResourceVersion string   // Start watching from this version (avoids initial full dump)
-	Fields          []string // Field selection for watch events
-	Projects        []string // Filter by project names
+	ResourceVersion string
+	Fields          []string
+	Projects        []string
 }
 
-// WatchApplications starts watching for application changes
 func (s *ApplicationService) WatchApplications(ctx context.Context, eventChan chan<- ApplicationWatchEvent) error {
 	return s.WatchApplicationsWithOptions(ctx, eventChan, nil)
 }
 
-// WatchApplicationsWithOptions starts watching with configurable options
 func (s *ApplicationService) WatchApplicationsWithOptions(ctx context.Context, eventChan chan<- ApplicationWatchEvent, opts *WatchOptions) error {
 	endpoint := appWatchEndpoint(opts)
 
@@ -521,7 +447,6 @@ func (s *ApplicationService) WatchApplicationsWithOptions(ctx context.Context, e
 	}
 }
 
-// appWatchEndpoint builds the stream URL with query parameters
 func appWatchEndpoint(opts *WatchOptions) string {
 	endpoint := "/api/v1/stream/applications"
 	params := url.Values{}
@@ -544,7 +469,6 @@ func appWatchEndpoint(opts *WatchOptions) string {
 	return endpoint
 }
 
-// newAppWatchReader creates the AccumulatingSSEReader for reliable event processing
 func newAppWatchReader(body io.ReadCloser) *AccumulatingSSEReader {
 	sseConfig := DefaultSSEConfig()
 	sseReader := NewAccumulatingSSEReader(body, sseConfig)
@@ -556,13 +480,11 @@ func newAppWatchReader(body io.ReadCloser) *AccumulatingSSEReader {
 	return sseReader
 }
 
-// appWatchLoop reads the application watch stream and sends its events
 type appWatchLoop struct {
 	sseReader *AccumulatingSSEReader
 	events    chan<- ApplicationWatchEvent
 }
 
-// step reads and handles one SSE event. stop reports that the watch returns err.
 func (w *appWatchLoop) step(ctx context.Context) (stop bool, err error) {
 	if ctx.Err() != nil {
 		cblog.With("component", "api").Debug("WatchApplications: context cancelled")
@@ -584,7 +506,6 @@ func (w *appWatchLoop) step(ctx context.Context) (stop bool, err error) {
 
 func (w *appWatchLoop) readError(err error) error {
 	if isStreamClosed(err) {
-		// Stream ended (cleanly or cut by the server/proxy); the caller reconnects
 		cblog.With("component", "api").Debug("WatchApplications: stream ended normally")
 		return nil
 	}
@@ -605,7 +526,6 @@ func (w *appWatchLoop) handleEvent(ctx context.Context, eventData []byte) error 
 	for _, line := range strings.Split(string(eventData), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || line == ":" {
-			// Skip empty lines and keep-alive messages
 			continue
 		}
 
@@ -617,11 +537,9 @@ func (w *appWatchLoop) handleEvent(ctx context.Context, eventData []byte) error 
 	return nil
 }
 
-// handleLine sends the event of a "data: " line. Only a cancelled send returns an error.
 func (w *appWatchLoop) handleLine(ctx context.Context, line string) error {
 	if !strings.HasPrefix(line, "data: ") {
 		if !strings.HasPrefix(line, ":") {
-			// Skip comment lines (starting with ":" ) but log unexpected lines
 			cblog.With("component", "api").Debug("WatchApplications: skipping non-data line", "line", line)
 		}
 		return nil
@@ -645,8 +563,6 @@ func (w *appWatchLoop) handleLine(ctx context.Context, line string) error {
 	}
 }
 
-// SyncOptions represents options for syncing an application
-// SyncResourceTarget represents a specific resource to sync
 type SyncResourceTarget struct {
 	Group     string `json:"group"`
 	Kind      string `json:"kind"`
@@ -662,7 +578,6 @@ type SyncOptions struct {
 	Resources    []SyncResourceTarget `json:"resources,omitempty"`
 }
 
-// ConvertToApp converts an ArgoApplication to our model.App
 func (s *ApplicationService) ConvertToApp(argoApp ArgoApplication) model.App {
 	app := model.App{
 		Name:             argoApp.Metadata.Name,
@@ -693,8 +608,6 @@ func (s *ApplicationService) ConvertToApp(argoApp ArgoApplication) model.App {
 	return app
 }
 
-// destinationCluster extracts cluster info preferring destination.name, else
-// from destination.server host. id and label are 2 separate strings.
 func destinationCluster(dest ApplicationDestination) (id, label *string) {
 	if dest.Name == "" && dest.Server == "" {
 		return nil, nil
@@ -731,8 +644,6 @@ func syncOpSummary(opState OperationState) *model.SyncOpSummary {
 	}
 }
 
-// applicationSetOwner extracts the ApplicationSet from ownerReferences. It
-// returns a copy of the name, not a pointer into the references.
 func applicationSetOwner(refs []OwnerReference) *string {
 	for _, ref := range refs {
 		if ref.Kind == "ApplicationSet" {
@@ -742,7 +653,6 @@ func applicationSetOwner(refs []OwnerReference) *string {
 	return nil
 }
 
-// normalizeAppStatus normalizes status values to match TypeScript app
 func normalizeAppStatus(app *model.App) {
 	if app.Sync == "" {
 		app.Sync = "Unknown"
@@ -752,8 +662,6 @@ func normalizeAppStatus(app *model.App) {
 	}
 }
 
-// ConvertOperationState converts an application's last-operation state into
-// the sync-status pane's model. Returns nil if the app has never synced.
 func ConvertOperationState(argoApp ArgoApplication) *model.SyncStatusDetails {
 	opState := argoApp.Status.OperationState
 	if opState.Phase == "" {
@@ -777,7 +685,6 @@ func ConvertOperationState(argoApp ArgoApplication) *model.SyncStatusDetails {
 	}
 }
 
-// syncResourceResults returns nil when the operation has no result rows.
 func syncResourceResults(result *SyncOperationResult) []model.SyncResourceResult {
 	if result == nil {
 		return nil
@@ -795,9 +702,6 @@ func syncResourceResults(result *SyncOperationResult) []model.SyncResourceResult
 	return resources
 }
 
-// syncResourceStatus returns the hook phase for a hook row, else the sync
-// result code. Hooks report an operation phase instead of a sync result code,
-// but a pending hook may not have a phase yet
 func syncResourceStatus(r ResourceResult) string {
 	if r.HookType != "" && r.HookPhase != "" {
 		return r.HookPhase
@@ -805,9 +709,6 @@ func syncResourceStatus(r ResourceResult) string {
 	return r.Status
 }
 
-// awaitingPruneConfirmation reports a sync that has stopped and is waiting on
-// a human. Argo CD leaves such an operation in Running indefinitely with no
-// message, so without this the only visible state is a sync that never ends.
 func awaitingPruneConfirmation(argoApp ArgoApplication) bool {
 	if argoApp.Status.OperationState.Phase != "Running" {
 		return false
@@ -824,10 +725,6 @@ func awaitingPruneConfirmation(argoApp ArgoApplication) bool {
 	return false
 }
 
-// describeOperation names what the last operation actually was. Argo CD
-// reports a dry run and a resource-scoped sync with the same phase and the
-// same result rows as a full sync, so an unqualified "Sync · Succeeded" next
-// to an app that is still OutOfSync reads as the wrong conclusion.
 func describeOperation(argoApp ArgoApplication) (operation, note string) {
 	if argoApp.Metadata.DeletionTimestamp != "" {
 		return "Deleting", ""
@@ -848,12 +745,10 @@ func describeOperation(argoApp ArgoApplication) (operation, note string) {
 	return "Sync", strings.Join(qualifiers, ", ")
 }
 
-// HasMultipleSources returns true if the application uses multiple sources
 func (app *ArgoApplication) HasMultipleSources() bool {
 	return len(app.Spec.Sources) > 0
 }
 
-// GetPrimarySource returns either the single source or the first source from multiple sources
 func (app *ArgoApplication) GetPrimarySource() *ApplicationSource {
 	if app.Spec.Source != nil {
 		return app.Spec.Source
@@ -864,7 +759,6 @@ func (app *ArgoApplication) GetPrimarySource() *ApplicationSource {
 	return nil
 }
 
-// ResourceNode represents a Kubernetes resource from ArgoCD API
 type ResourceNode struct {
 	Kind           string          `json:"kind"`
 	Name           string          `json:"name"`
@@ -881,13 +775,11 @@ type ResourceNode struct {
 	CreatedAt      *time.Time      `json:"createdAt,omitempty"`
 }
 
-// ResourceHealth represents the health status from ArgoCD API
 type ResourceHealth struct {
 	Status  *string `json:"status,omitempty"`
 	Message *string `json:"message,omitempty"`
 }
 
-// NetworkingInfo represents networking information from ArgoCD API
 type NetworkingInfo struct {
 	TargetLabels map[string]string `json:"targetLabels,omitempty"`
 	TargetRefs   []ResourceRef     `json:"targetRefs,omitempty"`
@@ -895,13 +787,11 @@ type NetworkingInfo struct {
 	Ingress      []IngressInfo     `json:"ingress,omitempty"`
 }
 
-// IngressInfo represents ingress information from ArgoCD API
 type IngressInfo struct {
 	Hostname string `json:"hostname"`
 	IP       string `json:"ip"`
 }
 
-// ResourceRef represents a reference to a Kubernetes resource from ArgoCD API
 type ResourceRef struct {
 	Kind      string  `json:"kind"`
 	Name      string  `json:"name"`
@@ -911,33 +801,27 @@ type ResourceRef struct {
 	UID       string  `json:"uid"`
 }
 
-// ResourceInfo represents additional information about a resource from ArgoCD API
 type ResourceInfo struct {
 	Name  string `json:"name"`
 	Value string `json:"value"`
 }
 
-// ResourceTree represents the resource tree response from ArgoCD API
 type ResourceTree struct {
 	Nodes []ResourceNode `json:"nodes"`
 }
 
-// ResourceStatus holds sync/health status for a managed resource (from Application.status.resources[])
 type ResourceStatus struct {
-	Group           string          `json:"group"`
-	Kind            string          `json:"kind"`
-	Name            string          `json:"name"`
-	Namespace       string          `json:"namespace,omitempty"`
-	Status          string          `json:"status"` // Sync status: "Synced", "OutOfSync"
-	Version         string          `json:"version"`
-	Health          *ResourceHealth `json:"health,omitempty"`
-	RequiresPruning bool            `json:"requiresPruning,omitempty"`
-	// RequiresDeletionConfirmation is set by Argo CD when the resource carries
-	// Prune=confirm or Delete=confirm.
-	RequiresDeletionConfirmation bool `json:"requiresDeletionConfirmation,omitempty"`
+	Group                        string          `json:"group"`
+	Kind                         string          `json:"kind"`
+	Name                         string          `json:"name"`
+	Namespace                    string          `json:"namespace,omitempty"`
+	Status                       string          `json:"status"`
+	Version                      string          `json:"version"`
+	Health                       *ResourceHealth `json:"health,omitempty"`
+	RequiresPruning              bool            `json:"requiresPruning,omitempty"`
+	RequiresDeletionConfirmation bool            `json:"requiresDeletionConfirmation,omitempty"`
 }
 
-// GetResourceTree retrieves the resource tree for an application
 func (s *ApplicationService) GetResourceTree(ctx context.Context, appName, appNamespace string) (*ResourceTree, error) {
 	path := fmt.Sprintf("/api/v1/applications/%s/resource-tree", url.PathEscape(appName))
 	if appNamespace != "" {
@@ -957,12 +841,10 @@ func (s *ApplicationService) GetResourceTree(ctx context.Context, appName, appNa
 	return &tree, nil
 }
 
-// ResourceTreeStreamResult wraps streaming responses for resource tree
 type ResourceTreeStreamResult struct {
 	Result ResourceTree `json:"result"`
 }
 
-// WatchResourceTree starts a streaming watch for an application's resource tree
 func (s *ApplicationService) WatchResourceTree(ctx context.Context, appName, appNamespace string, out chan<- ResourceTree) error {
 	if appName == "" {
 		return fmt.Errorf("application name is required")
@@ -994,7 +876,6 @@ func resourceTreeStreamPath(appName, appNamespace string) string {
 	return path
 }
 
-// newTreeWatchReader creates the AccumulatingSSEReader for reliable event processing
 func newTreeWatchReader(body io.ReadCloser, appName string) *AccumulatingSSEReader {
 	sseConfig := DefaultSSEConfig()
 	sseReader := NewAccumulatingSSEReader(body, sseConfig)
@@ -1008,8 +889,6 @@ func newTreeWatchReader(body io.ReadCloser, appName string) *AccumulatingSSERead
 	return sseReader
 }
 
-// treeWatchLoop reads a resource tree stream and sends each tree. eventCount
-// numbers the trees across events, for the logs.
 type treeWatchLoop struct {
 	appName     string
 	sseReader   *AccumulatingSSEReader
@@ -1017,7 +896,6 @@ type treeWatchLoop struct {
 	treesParsed int
 }
 
-// step reads and handles one SSE event. stop reports that the watch returns err.
 func (w *treeWatchLoop) step(ctx context.Context) (stop bool, err error) {
 	if ctx.Err() != nil {
 		cblog.With("component", "api").Debug("Context cancelled, stopping tree watch", "app", w.appName)
@@ -1039,7 +917,6 @@ func (w *treeWatchLoop) step(ctx context.Context) (stop bool, err error) {
 
 func (w *treeWatchLoop) readError(err error) error {
 	if isStreamClosed(err) {
-		// Stream ended (cleanly or cut by the server/proxy); the caller reconnects
 		cblog.With("component", "api").Debug("WatchResourceTree: stream ended normally", "app", w.appName)
 		return nil
 	}
@@ -1061,7 +938,6 @@ func (w *treeWatchLoop) handleEvent(ctx context.Context, eventData []byte) error
 	for _, line := range strings.Split(string(eventData), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || line == ":" {
-			// Skip empty lines and keep-alive messages
 			continue
 		}
 
@@ -1072,9 +948,7 @@ func (w *treeWatchLoop) handleEvent(ctx context.Context, eventData []byte) error
 	return nil
 }
 
-// handleLine sends the tree of a "data: " line. Only a cancelled send returns an error.
 func (w *treeWatchLoop) handleLine(ctx context.Context, line string) error {
-	// SSE format: lines starting with "data: " contain the JSON payload
 	if !strings.HasPrefix(line, "data: ") {
 		cblog.With("component", "api").Debug("Skipping non-data SSE line", "line", line)
 		return nil
@@ -1100,8 +974,6 @@ func (w *treeWatchLoop) handleLine(ctx context.Context, line string) error {
 	}
 }
 
-// GetUserInfo validates user authentication by checking session info and
-// returns the session's username (empty if the server omits it).
 func (s *ApplicationService) GetUserInfo(ctx context.Context) (string, error) {
 	data, err := s.client.Get(ctx, "/api/v1/session/userinfo")
 	if err != nil {
@@ -1110,11 +982,10 @@ func (s *ApplicationService) GetUserInfo(ctx context.Context) (string, error) {
 	var info struct {
 		Username string `json:"username"`
 	}
-	_ = json.Unmarshal(data, &info) // authentication already proven by the 200
+	_ = json.Unmarshal(data, &info)
 	return info.Username, nil
 }
 
-// GetApplication fetches a single application with full details including history
 func (s *ApplicationService) GetApplication(ctx context.Context, name string, appNamespace *string) (*ArgoApplication, error) {
 	endpoint := fmt.Sprintf("/api/v1/applications/%s", name)
 	if appNamespace != nil && *appNamespace != "" {
@@ -1134,14 +1005,11 @@ func (s *ApplicationService) GetApplication(ctx context.Context, name string, ap
 	return &app, nil
 }
 
-// RefreshOptions specifies options for refreshing an application
 type RefreshOptions struct {
-	Hard         bool    // If true, performs hard refresh (invalidates cache)
-	AppNamespace *string // Optional app namespace for multi-tenant clusters
+	Hard         bool
+	AppNamespace *string
 }
 
-// RefreshApplication triggers a refresh for the specified application.
-// Normal refresh compares with git; hard refresh invalidates the manifest cache.
 func (s *ApplicationService) RefreshApplication(ctx context.Context, name string, opts *RefreshOptions) error {
 	if name == "" {
 		return fmt.Errorf("application name is required")
@@ -1167,7 +1035,6 @@ func (s *ApplicationService) RefreshApplication(ctx context.Context, name string
 	return nil
 }
 
-// GetRevisionMetadata fetches git metadata for a specific revision
 func (s *ApplicationService) GetRevisionMetadata(ctx context.Context, name string, revision string, appNamespace *string) (*model.RevisionMetadata, error) {
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/revisions/%s/metadata", url.PathEscape(name), url.PathEscape(revision))
 	if appNamespace != nil && *appNamespace != "" {
@@ -1192,10 +1059,6 @@ func (s *ApplicationService) GetRevisionMetadata(ctx context.Context, name strin
 	}, nil
 }
 
-// DisableAutoSync removes the automated sync policy so a rollback is not
-// immediately synced back to the current target revision. Uses a merge patch
-// rather than a spec update: our ApplicationSpec model is partial, and
-// round-tripping it through PUT /spec would wipe fields we don't model.
 func (s *ApplicationService) DisableAutoSync(ctx context.Context, name string, appNamespace *string) error {
 	endpoint := "/api/v1/applications/" + url.PathEscape(name)
 
@@ -1215,10 +1078,6 @@ func (s *ApplicationService) DisableAutoSync(ctx context.Context, name string, a
 	return nil
 }
 
-// SetAutomatedSyncPolicy writes spec.syncPolicy.automated for one application
-// serverVersion decides whether enabled:false is safe to send. Servers before
-// 3.1 ignore that field and treat the automated object as on. The returned
-// flags are what the server stores, which a pre-3.1 disable clears
 func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name string, appNamespace *string, enabled, prune, selfHeal bool, serverVersion string) (storedEnabled, storedPrune, storedSelfHeal bool, err error) {
 	endpoint := "/api/v1/applications/" + url.PathEscape(name)
 
@@ -1242,7 +1101,6 @@ func (s *ApplicationService) SetAutomatedSyncPolicy(ctx context.Context, name st
 	return storedEnabled, storedPrune, storedSelfHeal, nil
 }
 
-// TerminateOperation cancels the application's in-flight operation.
 func (s *ApplicationService) TerminateOperation(ctx context.Context, name string, appNamespace *string) error {
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/operation", url.PathEscape(name))
 	if appNamespace != nil && *appNamespace != "" {
@@ -1256,7 +1114,6 @@ func (s *ApplicationService) TerminateOperation(ctx context.Context, name string
 	return nil
 }
 
-// GetApplicationManifests fetches the rendered manifests for an application at a revision
 func (s *ApplicationService) GetApplicationManifests(ctx context.Context, name string, revision string, appNamespace *string) ([]string, error) {
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/manifests?revision=%s", url.PathEscape(name), url.QueryEscape(revision))
 	if appNamespace != nil && *appNamespace != "" {
@@ -1278,7 +1135,6 @@ func (s *ApplicationService) GetApplicationManifests(ctx context.Context, name s
 	return response.Manifests, nil
 }
 
-// RollbackApplication performs a rollback operation
 func (s *ApplicationService) RollbackApplication(ctx context.Context, request model.RollbackRequest) error {
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/rollback", request.Name)
 	if request.AppNamespace != nil && *request.AppNamespace != "" {
@@ -1300,7 +1156,6 @@ func (s *ApplicationService) RollbackApplication(ctx context.Context, request mo
 		body["appNamespace"] = *request.AppNamespace
 	}
 
-	// Pass the structured body directly; the client marshals it to JSON.
 	_, err := s.client.Post(ctx, endpoint, body)
 	if err != nil {
 		return fmt.Errorf("failed to rollback application %s to deployment %d: %w", request.Name, request.ID, err)
@@ -1309,7 +1164,6 @@ func (s *ApplicationService) RollbackApplication(ctx context.Context, request mo
 	return nil
 }
 
-// DeleteRequest represents a request to delete an application
 type DeleteRequest struct {
 	AppName           string
 	AppNamespace      *string
@@ -1317,7 +1171,6 @@ type DeleteRequest struct {
 	PropagationPolicy string
 }
 
-// DeleteApplication deletes an application from ArgoCD
 func (s *ApplicationService) DeleteApplication(ctx context.Context, req DeleteRequest) error {
 	if req.AppName == "" {
 		return fmt.Errorf("application name is required")
@@ -1345,14 +1198,12 @@ func deleteApplicationParams(req DeleteRequest) url.Values {
 	return params
 }
 
-// setQueryIfSet adds key to params unless value is empty.
 func setQueryIfSet(params url.Values, key, value string) {
 	if value != "" {
 		params.Set(key, value)
 	}
 }
 
-// appNamespaceValue reads an optional app namespace; nil reads as empty.
 func appNamespaceValue(appNamespace *string) string {
 	if appNamespace == nil {
 		return ""
@@ -1360,7 +1211,6 @@ func appNamespaceValue(appNamespace *string) string {
 	return *appNamespace
 }
 
-// DeleteResourceRequest represents a request to delete a resource from an application
 type DeleteResourceRequest struct {
 	AppName      string
 	AppNamespace *string
@@ -1373,7 +1223,6 @@ type DeleteResourceRequest struct {
 	Force        bool
 }
 
-// DeleteResource deletes a resource from the cluster via ArgoCD
 func (s *ApplicationService) DeleteResource(ctx context.Context, req DeleteResourceRequest) error {
 	if req.AppName == "" {
 		return fmt.Errorf("application name is required")
@@ -1410,7 +1259,6 @@ func deleteResourceParams(req DeleteResourceRequest) url.Values {
 	return params
 }
 
-// ConvertDeploymentHistoryToRollbackRows converts ArgoCD deployment history to rollback rows
 func ConvertDeploymentHistoryToRollbackRows(history []DeploymentHistory) []model.RollbackRow {
 	rows := make([]model.RollbackRow, 0, len(history))
 
@@ -1436,8 +1284,6 @@ func ConvertDeploymentHistoryToRollbackRows(history []DeploymentHistory) []model
 	return rows
 }
 
-// RunResourceAction executes a resource action via ArgoCD's resource actions API v2
-// This is used for actions like promote, abort, pause, etc. on Argo Rollouts
 func (s *ApplicationService) RunResourceAction(ctx context.Context, req ResourceActionRequest) error {
 	if req.AppName == "" {
 		return fmt.Errorf("application name is required")
@@ -1462,7 +1308,6 @@ func (s *ApplicationService) RunResourceAction(ctx context.Context, req Resource
 	return nil
 }
 
-// resourceActionBody builds the request body (v2 API uses JSON body instead of query params)
 func resourceActionBody(req ResourceActionRequest) map[string]interface{} {
 	body := map[string]interface{}{
 		"name":         req.AppName,
@@ -1477,14 +1322,12 @@ func resourceActionBody(req ResourceActionRequest) map[string]interface{} {
 	return body
 }
 
-// setFieldIfSet adds key to body unless value is empty.
 func setFieldIfSet(body map[string]interface{}, key, value string) {
 	if value != "" {
 		body[key] = value
 	}
 }
 
-// ListResourceActions retrieves available actions for a specific resource
 func (s *ApplicationService) ListResourceActions(ctx context.Context, params ListResourceActionsParams) ([]string, error) {
 	if params.AppName == "" {
 		return nil, fmt.Errorf("application name is required")
@@ -1518,7 +1361,6 @@ func resourceActionsQuery(params ListResourceActionsParams) url.Values {
 	return queryParams
 }
 
-// enabledActionNames parses the response - ArgoCD returns { "actions": [...] }
 func enabledActionNames(resp []byte) ([]string, error) {
 	var result struct {
 		Actions []struct {
@@ -1540,7 +1382,6 @@ func enabledActionNames(resp []byte) ([]string, error) {
 	return actions, nil
 }
 
-// ListResourceActionsParams contains parameters for listing resource actions
 type ListResourceActionsParams struct {
 	AppName      string
 	AppNamespace *string
