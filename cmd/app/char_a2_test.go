@@ -108,7 +108,7 @@ func a2NewEnv(t *testing.T) *a2Env {
 	t.Helper()
 	e := &a2Env{t: t, s: a2API(t), real: a2LookTools(t), bin: t.TempDir(), out: t.TempDir(), tmp: t.TempDir()}
 	e.link("git", e.real.git)
-	e.script("sh", "case \"$1\" in -lc) shift; exec "+shellEscape(e.real.sh)+" -c \"$@\";; esac\nexec "+shellEscape(e.real.sh)+" \"$@\"")
+	e.script("sh", "[ \"$1\" = -lc ] || { echo \"sh called without -lc: $*\" >&2; exit 97; }\nshift\nPATH=/nonexistent exec "+shellEscape(e.real.sh)+" -c \"$@\"")
 	e.script("less", "printf '%s\\n' \"$*\" > {out}/less.args; {cat} > {out}/less.in; {ls} -1 {tmp} > {out}/less.tmp")
 	t.Setenv("PATH", e.bin)
 	t.Setenv("TMPDIR", e.tmp)
