@@ -1,0 +1,419 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteErrorMsg
+    msg.Error = "No server configured"
+requests: none
+logs: none
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "No server configured"
+state:
+  ~ state.Modals.ResourceDeleteError: nil -> &"No server configured"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: No server configured"
+cmd: nil
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceDeleteErrorMsg
+    msg.Error = "No server configured"
+requests: none
+logs: none
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "No server configured"
+state:
+  ~ state.Modals.ResourceDeleteError: nil -> &"No server configured"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: No server configured"
+cmd: nil
+
+== build no targets
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteErrorMsg
+    msg.Error = "No resources selected"
+requests: none
+logs: none
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "No resources selected"
+state:
+  ~ state.Modals.ResourceDeleteError: nil -> &"No resources selected"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: No resources selected"
+cmd: nil
+
+== build 1 target, cascade on, foreground, force off
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 1
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "web"
+state:
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 resource(s)"
+cmd: nil
+
+== build 1 target, cascade on, foreground, force false
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade on, foreground, force true
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?force=true&group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=foreground orphan=false force=true
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade off, foreground, force false
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&orphan=true&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=false policy=foreground orphan=true force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade off, foreground, force true
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?force=true&group=apps&kind=Deployment&namespace=web&orphan=true&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=false policy=foreground orphan=true force=true
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade on, orphan, force false
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&orphan=true&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=orphan orphan=true force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade on, orphan, force true
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?force=true&group=apps&kind=Deployment&namespace=web&orphan=true&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=orphan orphan=true force=true
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade off, orphan, force false
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&orphan=true&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=false policy=orphan orphan=true force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade off, orphan, force true
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?force=true&group=apps&kind=Deployment&namespace=web&orphan=true&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=false policy=orphan orphan=true force=true
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade on, background, force false
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=background orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade on, background, force true
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?force=true&group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=background orphan=false force=true
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade on, no policy, force false
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy="" orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 1 target, cascade on, no policy, force true
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?force=true&group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy="" orphan=false force=true
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build 3 targets across 2 apps
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 3
+    msg.AppNames.len = 2
+    msg.AppNames[0] = "api"
+    msg.AppNames[1] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+  DELETE /api/v1/applications/api/resource?kind=ConfigMap&namespace=api&resourceName=api-config&version=v1
+  DELETE /api/v1/applications/web/resource?kind=Service&namespace=web&resourceName=web-svc&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=3 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/3
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  DEBU Deleting resource component=resource-delete kind=ConfigMap name=api-config namespace=api version=v1 group="" progress=2/3
+  INFO Successfully deleted resource component=resource-delete kind=ConfigMap name=api-config
+  DEBU Deleting resource component=resource-delete kind=Service name=web-svc namespace=web version=v1 group="" progress=3/3
+  INFO Successfully deleted resource component=resource-delete kind=Service name=web-svc
+  INFO Resource deletion completed successfully component=resource-delete count=3
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 3
+  msg.AppNames.len = 2
+  msg.AppNames[0] = "api"
+  msg.AppNames[1] = "web"
+state:
+  ~ statusService.currentStatus: "" -> "Successfully deleted 3 resource(s)"
+cmd: nil
+
+== build 1 of 3 fails: api answers 403
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteErrorMsg
+    msg.Error = "Failed to delete 1/3 resources: ConfigMap/api-config: failed to delete resource ConfigMap/api-config: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+  DELETE /api/v1/applications/api/resource?kind=ConfigMap&namespace=api&resourceName=api-config&version=v1
+  DELETE /api/v1/applications/web/resource?kind=Service&namespace=web&resourceName=web-svc&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=3 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/3
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  DEBU Deleting resource component=resource-delete kind=ConfigMap name=api-config namespace=api version=v1 group="" progress=2/3
+  ERRO Failed to delete resource component=resource-delete kind=ConfigMap name=api-config err="failed to delete resource ConfigMap/api-config: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  DEBU Deleting resource component=resource-delete kind=Service name=web-svc namespace=web version=v1 group="" progress=3/3
+  INFO Successfully deleted resource component=resource-delete kind=Service name=web-svc
+  ERRO Resource deletion partially failed component=resource-delete failed=1 succeeded=2 total=3
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "Failed to delete 1/3 resources: ConfigMap/api-config: failed to delete resource ConfigMap/api-config: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+state:
+  ~ state.Modals.ResourceDeleteError: nil -> &"Failed to delete 1/3 resources: ConfigMap/api-config: failed to delete resource ConfigMap/api-config: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: Failed to delete 1/3 resources: ConfigMap/api-config: failed to delete resource ConfigMap/api-config: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+cmd: nil
+
+== build 2 of 3 fail: web answers 403
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteErrorMsg
+    msg.Error = "Failed to delete 2/3 resources: Deployment/web: failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}; Service/web-svc: failed to delete resource Service/web-svc: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+  DELETE /api/v1/applications/api/resource?kind=ConfigMap&namespace=api&resourceName=api-config&version=v1
+  DELETE /api/v1/applications/web/resource?kind=Service&namespace=web&resourceName=web-svc&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=3 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/3
+  ERRO Failed to delete resource component=resource-delete kind=Deployment name=web err="failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  DEBU Deleting resource component=resource-delete kind=ConfigMap name=api-config namespace=api version=v1 group="" progress=2/3
+  INFO Successfully deleted resource component=resource-delete kind=ConfigMap name=api-config
+  DEBU Deleting resource component=resource-delete kind=Service name=web-svc namespace=web version=v1 group="" progress=3/3
+  ERRO Failed to delete resource component=resource-delete kind=Service name=web-svc err="failed to delete resource Service/web-svc: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  ERRO Resource deletion partially failed component=resource-delete failed=2 succeeded=1 total=3
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "Failed to delete 2/3 resources: Deployment/web: failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}; Service/web-svc: failed to delete resource Service/web-svc: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+state:
+  ~ state.Modals.ResourceDeleteError: nil -> &"Failed to delete 2/3 resources: Deployment/web: failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}; Service/web-svc: failed to delete resource Service/web-svc: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: Failed to delete 2/3 resources: Deployment/web: failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}; Service/web-svc: failed to delete resource Service/web-svc: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+cmd: nil
+
+== build a target without a kind fails before a request
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceDeleteErrorMsg
+    msg.Error = "Failed to delete 1/1 resources: /web: resource kind and name are required"
+requests: none
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind="" name=web namespace="" version="" group="" progress=1/1
+  ERRO Failed to delete resource component=resource-delete kind="" name=web err="resource kind and name are required"
+  ERRO Resource deletion partially failed component=resource-delete failed=1 succeeded=0 total=1
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  INFO Successfully deleted resource component=resource-delete kind=Deployment name=web
+  INFO Resource deletion completed successfully component=resource-delete count=1
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 1
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "web"
+state:
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 resource(s)"
+cmd: nil
+
+== build 403, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceDeleteErrorMsg
+    msg.Error = "Failed to delete 1/1 resources: Deployment/web: failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+requests:
+  DELETE /api/v1/applications/web/resource?group=apps&kind=Deployment&namespace=web&resourceName=web&version=v1
+logs:
+  INFO Starting resource deletion component=resource-delete count=1 cascade=true policy=foreground orphan=false force=false
+  DEBU Deleting resource component=resource-delete kind=Deployment name=web namespace=web version=v1 group=apps progress=1/1
+  ERRO Failed to delete resource component=resource-delete kind=Deployment name=web err="failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  ERRO Resource deletion partially failed component=resource-delete failed=1 succeeded=0 total=1
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "Failed to delete 1/1 resources: Deployment/web: failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+state:
+  ~ state.Modals.ResourceDeleteError: nil -> &"Failed to delete 1/1 resources: Deployment/web: failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: Failed to delete 1/1 resources: Deployment/web: failed to delete resource Deployment/web: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+cmd: nil
+

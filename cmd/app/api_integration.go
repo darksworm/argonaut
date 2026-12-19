@@ -978,50 +978,61 @@ func (m *Model) deleteApplication(req model.AppDeleteRequestMsg) tea.Cmd {
 		}
 	}
 
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
+	call := appDeleteCall{req: req, epoch: m.switchEpoch, server: m.state.Server}
+	return call.run
+}
 
-		// Create delete service
-		deleteService := appdelete.NewAppDeleteService(server)
+type appDeleteCall struct {
+	req    model.AppDeleteRequestMsg
+	epoch  int
+	server *model.Server
+}
 
-		// Convert to delete request
-		deleteReq := appdelete.AppDeleteRequest{
-			AppName:           req.AppName,
-			AppNamespace:      req.AppNamespace,
-			Cascade:           req.Cascade,
-			PropagationPolicy: req.PropagationPolicy,
+func (c appDeleteCall) run() tea.Msg {
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	deleteService := appdelete.NewAppDeleteService(c.server)
+	deleteReq := c.request()
+
+	cblog.With("component", "app-delete").Info("Starting delete", "app", c.req.AppName, "cascade", c.req.Cascade)
+
+	response, err := deleteService.DeleteApplication(ctx, c.server, deleteReq)
+	if err != nil {
+		cblog.With("component", "app-delete").Error("Delete failed", "app", c.req.AppName, "err", err)
+		return model.AppDeleteErrorMsg{
+			AppName: c.req.AppName,
+			Error:   err.Error(),
 		}
-
-		cblog.With("component", "app-delete").Info("Starting delete", "app", req.AppName, "cascade", req.Cascade)
-
-		// Execute deletion
-		response, err := deleteService.DeleteApplication(ctx, server, deleteReq)
-		if err != nil {
-			cblog.With("component", "app-delete").Error("Delete failed", "app", req.AppName, "err", err)
-			return model.AppDeleteErrorMsg{
-				AppName: req.AppName,
-				Error:   err.Error(),
-			}
-		}
-
-		if !response.Success {
-			errorMsg := "Unknown error"
-			if response.Error != nil {
-				errorMsg = response.Error.Message
-			}
-			cblog.With("component", "app-delete").Error("Delete returned failure", "app", req.AppName, "error", errorMsg)
-			return model.AppDeleteErrorMsg{
-				AppName: req.AppName,
-				Error:   errorMsg,
-			}
-		}
-
-		cblog.With("component", "app-delete").Info("Delete completed", "app", req.AppName)
-		return model.AppDeleteSuccessMsg{AppName: req.AppName, SwitchEpoch: epoch}
 	}
+
+	return c.result(response)
+}
+
+func (c appDeleteCall) request() appdelete.AppDeleteRequest {
+	return appdelete.AppDeleteRequest{
+		AppName:           c.req.AppName,
+		AppNamespace:      c.req.AppNamespace,
+		Cascade:           c.req.Cascade,
+		PropagationPolicy: c.req.PropagationPolicy,
+	}
+}
+
+func (c appDeleteCall) result(response *appdelete.AppDeleteResponse) tea.Msg {
+	if !response.Success {
+		errorMsg := "Unknown error"
+		if response.Error != nil {
+			errorMsg = response.Error.Message
+		}
+		cblog.With("component", "app-delete").Error("Delete returned failure", "app", c.req.AppName, "error", errorMsg)
+		return model.AppDeleteErrorMsg{
+			AppName: c.req.AppName,
+			Error:   errorMsg,
+		}
+	}
+
+	cblog.With("component", "app-delete").Info("Delete completed", "app", c.req.AppName)
+	return model.AppDeleteSuccessMsg{AppName: c.req.AppName, SwitchEpoch: c.epoch}
 }
 
 // syncSingleApplication syncs a specific application
@@ -1200,24 +1211,26 @@ func hasHTTPStatusCtx(err *apperrors.ArgonautError, statuses ...int) bool {
 	if !ok {
 		return false
 	}
+	status, ok := httpStatusValue(v)
+	return ok && httpStatusListed(status, statuses)
+}
+
+func httpStatusValue(v interface{}) (int, bool) {
 	switch n := v.(type) {
 	case int:
-		for _, s := range statuses {
-			if n == s {
-				return true
-			}
-		}
+		return n, true
 	case int64:
-		for _, s := range statuses {
-			if int(n) == s {
-				return true
-			}
-		}
+		return int(n), true
 	case float64:
-		for _, s := range statuses {
-			if int(n) == s {
-				return true
-			}
+		return int(n), true
+	}
+	return 0, false
+}
+
+func httpStatusListed(status int, statuses []int) bool {
+	for _, s := range statuses {
+		if status == s {
+			return true
 		}
 	}
 	return false
@@ -1566,64 +1579,86 @@ func (m *Model) deleteSelectedApplications(cascade bool, propagationPolicy strin
 		}
 	}
 
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		cblog.With("component", "app-delete").Info("Starting sequential multi-delete", "count", len(selectedApps), "cascade", cascade, "policy", propagationPolicy)
-
-		// Create delete service
-		deleteService := appdelete.NewAppDeleteService(server)
-
-		// Delete applications sequentially to avoid race conditions and dependency issues
-		var failedApps []string
-		successCount := 0
-
-		for _, appName := range selectedApps {
-			cblog.With("component", "app-delete").Debug("Deleting app", "app", appName, "progress", fmt.Sprintf("%d/%d", successCount+len(failedApps)+1, len(selectedApps)))
-
-			// Find the app namespace for this app
-			var appNamespace *string
-			for _, app := range m.state.Apps {
-				if app.Name == appName {
-					appNamespace = app.AppNamespace
-					break
-				}
-			}
-
-			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			err := m.deleteApplicationHelper(ctx, server, deleteService, AppDeleteParams{
-				AppName:   appName,
-				Namespace: appNamespace,
-				Options: DeleteOptions{
-					Cascade:           cascade,
-					PropagationPolicy: propagationPolicy,
-				},
-			})
-			cancel()
-			if err != nil {
-				cblog.With("component", "app-delete").Error("Failed to delete app", "app", appName, "err", err)
-				failedApps = append(failedApps, fmt.Sprintf("%s (%v)", appName, err))
-			} else {
-				cblog.With("component", "app-delete").Info("Successfully deleted app", "app", appName)
-				successCount++
-			}
-		}
-
-		// Handle results
-		if len(failedApps) > 0 {
-			cblog.With("component", "app-delete").Error("Multi-delete partially failed",
-				"failed", len(failedApps), "succeeded", successCount, "total", len(selectedApps))
-			errorMsg := fmt.Sprintf("Failed to delete %d/%d apps: %s",
-				len(failedApps), len(selectedApps), strings.Join(failedApps, ", "))
-			return model.AppDeleteErrorMsg{
-				AppName: "multiple",
-				Error:   errorMsg,
-			}
-		}
-
-		cblog.With("component", "app-delete").Info("Sequential multi-delete completed successfully", "count", successCount)
-		// Clear selections after successful multi-delete
-		return model.MultiDeleteCompletedMsg{AppCount: successCount, Success: true}
+	multi := multiAppDelete{
+		m:       m,
+		server:  m.state.Server,
+		names:   selectedApps,
+		options: DeleteOptions{Cascade: cascade, PropagationPolicy: propagationPolicy},
 	}
+	return multi.run
+}
+
+type multiAppDelete struct {
+	m       *Model
+	server  *model.Server
+	names   []string
+	options DeleteOptions
+}
+
+func (d multiAppDelete) run() tea.Msg {
+	cblog.With("component", "app-delete").Info("Starting sequential multi-delete", "count", len(d.names), "cascade", d.options.Cascade, "policy", d.options.PropagationPolicy)
+
+	deleteService := appdelete.NewAppDeleteService(d.server)
+
+	// Delete applications sequentially to avoid race conditions and dependency issues
+	var failedApps []string
+	successCount := 0
+
+	for _, appName := range d.names {
+		failure, failed := d.deleteApp(deleteService, appName, successCount+len(failedApps)+1)
+		if failed {
+			failedApps = append(failedApps, failure)
+		} else {
+			successCount++
+		}
+	}
+
+	return d.result(failedApps, successCount)
+}
+
+func (d multiAppDelete) deleteApp(deleteService appdelete.AppDeleteService, appName string, position int) (string, bool) {
+	cblog.With("component", "app-delete").Debug("Deleting app", "app", appName, "progress", fmt.Sprintf("%d/%d", position, len(d.names)))
+
+	appNamespace := d.appNamespace(appName)
+
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	err := d.m.deleteApplicationHelper(ctx, d.server, deleteService, AppDeleteParams{
+		AppName:   appName,
+		Namespace: appNamespace,
+		Options:   d.options,
+	})
+	cancel()
+	if err != nil {
+		cblog.With("component", "app-delete").Error("Failed to delete app", "app", appName, "err", err)
+		return fmt.Sprintf("%s (%v)", appName, err), true
+	}
+	cblog.With("component", "app-delete").Info("Successfully deleted app", "app", appName)
+	return "", false
+}
+
+func (d multiAppDelete) appNamespace(appName string) *string {
+	for _, app := range d.m.state.Apps {
+		if app.Name == appName {
+			return app.AppNamespace
+		}
+	}
+	return nil
+}
+
+func (d multiAppDelete) result(failedApps []string, successCount int) tea.Msg {
+	if len(failedApps) > 0 {
+		cblog.With("component", "app-delete").Error("Multi-delete partially failed",
+			"failed", len(failedApps), "succeeded", successCount, "total", len(d.names))
+		errorMsg := fmt.Sprintf("Failed to delete %d/%d apps: %s",
+			len(failedApps), len(d.names), strings.Join(failedApps, ", "))
+		return model.AppDeleteErrorMsg{
+			AppName: "multiple",
+			Error:   errorMsg,
+		}
+	}
+
+	cblog.With("component", "app-delete").Info("Sequential multi-delete completed successfully", "count", successCount)
+	return model.MultiDeleteCompletedMsg{AppCount: successCount, Success: true}
 }
 
 // deleteApplicationHelper performs the actual deletion of a single app
@@ -1699,7 +1734,25 @@ func (m *Model) deleteSelectedResources(targets []model.ResourceDeleteTarget, op
 	// orphan=true when cascade=false OR propagationPolicy="orphan"
 	orphan := !opts.Cascade || opts.PropagationPolicy == "orphan"
 
-	// Collect unique app names for refresh after deletion
+	call := resourceDeleteCall{
+		targets:  targets,
+		opts:     opts,
+		orphan:   orphan,
+		appNames: resourceDeleteAppsToRefresh(targets),
+		server:   m.state.Server,
+	}
+	return call.run
+}
+
+type resourceDeleteCall struct {
+	targets  []model.ResourceDeleteTarget
+	opts     DeleteOptions
+	orphan   bool
+	appNames []string
+	server   *model.Server
+}
+
+func resourceDeleteAppsToRefresh(targets []model.ResourceDeleteTarget) []string {
 	appNameSet := make(map[string]bool)
 	for _, target := range targets {
 		appNameSet[target.AppName] = true
@@ -1708,60 +1761,75 @@ func (m *Model) deleteSelectedResources(targets []model.ResourceDeleteTarget, op
 	for name := range appNameSet {
 		appNames = append(appNames, name)
 	}
+	return appNames
+}
 
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		cblog.With("component", "resource-delete").Info("Starting resource deletion",
-			"count", len(targets), "cascade", opts.Cascade, "policy", opts.PropagationPolicy, "orphan", orphan, "force", opts.Force)
+func (c resourceDeleteCall) run() tea.Msg {
+	cblog.With("component", "resource-delete").Info("Starting resource deletion",
+		"count", len(c.targets), "cascade", c.opts.Cascade, "policy", c.opts.PropagationPolicy, "orphan", c.orphan, "force", c.opts.Force)
 
-		appService := api.NewApplicationService(server)
+	appService := api.NewApplicationService(c.server)
 
-		var failedResources []string
-		successCount := 0
+	var failedResources []string
+	successCount := 0
 
-		for _, target := range targets {
-			cblog.With("component", "resource-delete").Debug("Deleting resource",
-				"kind", target.Kind, "name", target.Name, "namespace", target.Namespace,
-				"version", target.Version, "group", target.Group,
-				"progress", fmt.Sprintf("%d/%d", successCount+len(failedResources)+1, len(targets)))
-
-			req := api.DeleteResourceRequest{
-				AppName:      target.AppName,
-				ResourceName: target.Name,
-				Kind:         target.Kind,
-				Namespace:    target.Namespace,
-				Version:      target.Version,
-				Group:        target.Group,
-				Orphan:       orphan,
-				Force:        opts.Force,
-			}
-
-			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			err := appService.DeleteResource(ctx, req)
-			cancel()
-			if err != nil {
-				cblog.With("component", "resource-delete").Error("Failed to delete resource",
-					"kind", target.Kind, "name", target.Name, "err", err)
-				failedResources = append(failedResources, fmt.Sprintf("%s/%s: %v", target.Kind, target.Name, err))
-			} else {
-				cblog.With("component", "resource-delete").Info("Successfully deleted resource",
-					"kind", target.Kind, "name", target.Name)
-				successCount++
-			}
+	for _, target := range c.targets {
+		failure, failed := c.deleteResource(appService, target, successCount+len(failedResources)+1)
+		if failed {
+			failedResources = append(failedResources, failure)
+		} else {
+			successCount++
 		}
-
-		// Handle results
-		if len(failedResources) > 0 {
-			cblog.With("component", "resource-delete").Error("Resource deletion partially failed",
-				"failed", len(failedResources), "succeeded", successCount, "total", len(targets))
-			errorMsg := fmt.Sprintf("Failed to delete %d/%d resources: %s",
-				len(failedResources), len(targets), strings.Join(failedResources, "; "))
-			return model.ResourceDeleteErrorMsg{Error: errorMsg}
-		}
-
-		cblog.With("component", "resource-delete").Info("Resource deletion completed successfully", "count", successCount)
-		return model.ResourceDeleteSuccessMsg{Count: successCount, AppNames: appNames}
 	}
+
+	return c.result(failedResources, successCount)
+}
+
+func (c resourceDeleteCall) deleteResource(appService *api.ApplicationService, target model.ResourceDeleteTarget, position int) (string, bool) {
+	cblog.With("component", "resource-delete").Debug("Deleting resource",
+		"kind", target.Kind, "name", target.Name, "namespace", target.Namespace,
+		"version", target.Version, "group", target.Group,
+		"progress", fmt.Sprintf("%d/%d", position, len(c.targets)))
+
+	req := c.request(target)
+
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	err := appService.DeleteResource(ctx, req)
+	cancel()
+	if err != nil {
+		cblog.With("component", "resource-delete").Error("Failed to delete resource",
+			"kind", target.Kind, "name", target.Name, "err", err)
+		return fmt.Sprintf("%s/%s: %v", target.Kind, target.Name, err), true
+	}
+	cblog.With("component", "resource-delete").Info("Successfully deleted resource",
+		"kind", target.Kind, "name", target.Name)
+	return "", false
+}
+
+func (c resourceDeleteCall) request(target model.ResourceDeleteTarget) api.DeleteResourceRequest {
+	return api.DeleteResourceRequest{
+		AppName:      target.AppName,
+		ResourceName: target.Name,
+		Kind:         target.Kind,
+		Namespace:    target.Namespace,
+		Version:      target.Version,
+		Group:        target.Group,
+		Orphan:       c.orphan,
+		Force:        c.opts.Force,
+	}
+}
+
+func (c resourceDeleteCall) result(failedResources []string, successCount int) tea.Msg {
+	if len(failedResources) > 0 {
+		cblog.With("component", "resource-delete").Error("Resource deletion partially failed",
+			"failed", len(failedResources), "succeeded", successCount, "total", len(c.targets))
+		errorMsg := fmt.Sprintf("Failed to delete %d/%d resources: %s",
+			len(failedResources), len(c.targets), strings.Join(failedResources, "; "))
+		return model.ResourceDeleteErrorMsg{Error: errorMsg}
+	}
+
+	cblog.With("component", "resource-delete").Info("Resource deletion completed successfully", "count", successCount)
+	return model.ResourceDeleteSuccessMsg{Count: successCount, AppNames: c.appNames}
 }
 
 // extractUserFriendlyError extracts a user-friendly error message from an error chain.
@@ -1772,30 +1840,36 @@ func extractUserFriendlyError(err error) string {
 		return ""
 	}
 
-	// Try to unwrap to ArgonautError
 	var argoErr *apperrors.ArgonautError
 	if stdErrors.As(err, &argoErr) {
 		// The Message field contains the parsed ArgoCD error (or our default message)
 		return argoErr.Message
 	}
 
-	// Fallback: return the error string, but try to clean it up
 	errStr := err.Error()
-	// Remove common wrapper prefixes
 	prefixes := []string{
 		"failed to sync application ",
 	}
 	for _, prefix := range prefixes {
-		if idx := strings.Index(errStr, prefix); idx != -1 {
-			// Find the actual error after the wrapper
-			afterPrefix := errStr[idx+len(prefix):]
-			if colonIdx := strings.Index(afterPrefix, ": "); colonIdx != -1 {
-				return strings.TrimSpace(afterPrefix[colonIdx+2:])
-			}
+		if detail, ok := friendlyErrorAfterPrefix(errStr, prefix); ok {
+			return detail
 		}
 	}
 
 	return errStr
+}
+
+func friendlyErrorAfterPrefix(errStr, prefix string) (string, bool) {
+	idx := strings.Index(errStr, prefix)
+	if idx == -1 {
+		return "", false
+	}
+	afterPrefix := errStr[idx+len(prefix):]
+	colonIdx := strings.Index(afterPrefix, ": ")
+	if colonIdx == -1 {
+		return "", false
+	}
+	return strings.TrimSpace(afterPrefix[colonIdx+2:]), true
 }
 
 // syncSelectedResources syncs the specified resources via ArgoCD
@@ -1925,27 +1999,45 @@ func (m *Model) loadEvents(target model.EventsTarget, loadSeq int) tea.Cmd {
 		}
 	}
 
-	return func() tea.Msg {
-		appService := api.NewApplicationService(server)
+	load := eventsLoad{target: target, loadSeq: loadSeq, epoch: epoch, server: server}
+	return load.run
+}
 
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
+type eventsLoad struct {
+	target  model.EventsTarget
+	loadSeq int
+	epoch   int
+	server  *model.Server
+}
 
-		events, err := appService.ListEvents(ctx, api.ListEventsParams{
-			AppName:           target.AppName,
-			AppNamespace:      target.AppNamespace,
-			ResourceUID:       target.Resource.UID,
-			ResourceName:      target.Resource.Name,
-			ResourceNamespace: target.Resource.Namespace,
-		})
-		if err != nil {
-			errMsg := extractUserFriendlyError(err)
-			cblog.With("component", "events").Error("Failed to list events",
-				"app", target.AppName, "kind", target.Resource.Kind, "name", target.Resource.Name, "err", err)
-			return model.EventsErrorMsg{Target: target, Error: errMsg, SwitchEpoch: epoch, LoadSeq: loadSeq}
-		}
-		return model.EventsLoadedMsg{Target: target, Items: events, SwitchEpoch: epoch, LoadSeq: loadSeq}
+func (l eventsLoad) run() tea.Msg {
+	appService := api.NewApplicationService(l.server)
+
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	events, err := appService.ListEvents(ctx, l.params())
+	if err != nil {
+		return l.failed(err)
 	}
+	return model.EventsLoadedMsg{Target: l.target, Items: events, SwitchEpoch: l.epoch, LoadSeq: l.loadSeq}
+}
+
+func (l eventsLoad) params() api.ListEventsParams {
+	return api.ListEventsParams{
+		AppName:           l.target.AppName,
+		AppNamespace:      l.target.AppNamespace,
+		ResourceUID:       l.target.Resource.UID,
+		ResourceName:      l.target.Resource.Name,
+		ResourceNamespace: l.target.Resource.Namespace,
+	}
+}
+
+func (l eventsLoad) failed(err error) tea.Msg {
+	errMsg := extractUserFriendlyError(err)
+	cblog.With("component", "events").Error("Failed to list events",
+		"app", l.target.AppName, "kind", l.target.Resource.Kind, "name", l.target.Resource.Name, "err", err)
+	return model.EventsErrorMsg{Target: l.target, Error: errMsg, SwitchEpoch: l.epoch, LoadSeq: l.loadSeq}
 }
 
 // loadSyncStatus fetches the full application (unprojected, so the complete
@@ -1989,36 +2081,53 @@ func (m *Model) loadResourceActions(target model.ResourceActionTarget) tea.Cmd {
 		}
 	}
 
-	return func() tea.Msg {
-		appService := api.NewApplicationService(server)
+	load := resourceActionsLoad{target: target, epoch: epoch, server: server}
+	return load.run
+}
 
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
+type resourceActionsLoad struct {
+	target model.ResourceActionTarget
+	epoch  int
+	server *model.Server
+}
 
-		actions, err := appService.ListResourceActions(ctx, api.ListResourceActionsParams{
-			AppName:      target.AppName,
-			AppNamespace: target.AppNamespace,
-			ResourceName: target.Name,
-			Namespace:    target.Namespace,
-			Kind:         target.Kind,
-			Group:        target.Group,
-			Version:      target.Version,
-		})
-		if err != nil {
-			errMsg := extractUserFriendlyError(err)
-			cblog.With("component", "resource-action").Error("Failed to list actions",
-				"app", target.AppName, "kind", target.Kind, "name", target.Name, "err", err)
-			return model.ResourceActionsErrorMsg{Target: target, Error: errMsg, SwitchEpoch: epoch}
-		}
+func (l resourceActionsLoad) run() tea.Msg {
+	appService := api.NewApplicationService(l.server)
 
-		cblog.With("component", "resource-action").Debug("Loaded actions",
-			"app", target.AppName, "kind", target.Kind, "name", target.Name, "count", len(actions))
-		return model.ResourceActionsLoadedMsg{
-			Target:      target,
-			Actions:     actions,
-			SwitchEpoch: epoch,
-		}
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	actions, err := appService.ListResourceActions(ctx, l.params())
+	if err != nil {
+		return l.failed(err)
 	}
+
+	cblog.With("component", "resource-action").Debug("Loaded actions",
+		"app", l.target.AppName, "kind", l.target.Kind, "name", l.target.Name, "count", len(actions))
+	return model.ResourceActionsLoadedMsg{
+		Target:      l.target,
+		Actions:     actions,
+		SwitchEpoch: l.epoch,
+	}
+}
+
+func (l resourceActionsLoad) params() api.ListResourceActionsParams {
+	return api.ListResourceActionsParams{
+		AppName:      l.target.AppName,
+		AppNamespace: l.target.AppNamespace,
+		ResourceName: l.target.Name,
+		Namespace:    l.target.Namespace,
+		Kind:         l.target.Kind,
+		Group:        l.target.Group,
+		Version:      l.target.Version,
+	}
+}
+
+func (l resourceActionsLoad) failed(err error) tea.Msg {
+	errMsg := extractUserFriendlyError(err)
+	cblog.With("component", "resource-action").Error("Failed to list actions",
+		"app", l.target.AppName, "kind", l.target.Kind, "name", l.target.Name, "err", err)
+	return model.ResourceActionsErrorMsg{Target: l.target, Error: errMsg, SwitchEpoch: l.epoch}
 }
 
 // executeResourceAction runs a custom action on the target resource via ArgoCD
@@ -2031,36 +2140,56 @@ func (m *Model) executeResourceAction(target model.ResourceActionTarget, action 
 		}
 	}
 
-	return func() tea.Msg {
-		appService := api.NewApplicationService(server)
+	run := resourceActionRun{target: target, action: action, epoch: epoch, server: server}
+	return run.run
+}
 
-		ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 30*time.Second)
-		defer cancel()
+type resourceActionRun struct {
+	target model.ResourceActionTarget
+	action string
+	epoch  int
+	server *model.Server
+}
 
-		err := appService.RunResourceAction(ctx, api.ResourceActionRequest{
-			AppName:      target.AppName,
-			AppNamespace: target.AppNamespace,
-			ResourceName: target.Name,
-			Namespace:    target.Namespace,
-			Kind:         target.Kind,
-			Group:        target.Group,
-			Version:      target.Version,
-			Action:       action,
-		})
-		if err != nil {
-			errMsg := extractUserFriendlyError(err)
-			cblog.With("component", "resource-action").Error("Failed to run action",
-				"app", target.AppName, "kind", target.Kind, "name", target.Name, "action", action, "err", err)
-			return model.ResourceActionExecuteErrorMsg{Target: target, Error: errMsg, SwitchEpoch: epoch}
-		}
+func (r resourceActionRun) run() tea.Msg {
+	appService := api.NewApplicationService(r.server)
 
-		cblog.With("component", "resource-action").Info("Action executed",
-			"app", target.AppName, "kind", target.Kind, "name", target.Name, "action", action)
-		return model.ResourceActionExecutedMsg{
-			Target:      target,
-			Action:      action,
-			AppName:     target.AppName,
-			SwitchEpoch: epoch,
-		}
+	ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	if err := appService.RunResourceAction(ctx, r.request()); err != nil {
+		return r.failed(err)
+	}
+	return r.executed()
+}
+
+func (r resourceActionRun) request() api.ResourceActionRequest {
+	return api.ResourceActionRequest{
+		AppName:      r.target.AppName,
+		AppNamespace: r.target.AppNamespace,
+		ResourceName: r.target.Name,
+		Namespace:    r.target.Namespace,
+		Kind:         r.target.Kind,
+		Group:        r.target.Group,
+		Version:      r.target.Version,
+		Action:       r.action,
+	}
+}
+
+func (r resourceActionRun) failed(err error) tea.Msg {
+	errMsg := extractUserFriendlyError(err)
+	cblog.With("component", "resource-action").Error("Failed to run action",
+		"app", r.target.AppName, "kind", r.target.Kind, "name", r.target.Name, "action", r.action, "err", err)
+	return model.ResourceActionExecuteErrorMsg{Target: r.target, Error: errMsg, SwitchEpoch: r.epoch}
+}
+
+func (r resourceActionRun) executed() tea.Msg {
+	cblog.With("component", "resource-action").Info("Action executed",
+		"app", r.target.AppName, "kind", r.target.Kind, "name", r.target.Name, "action", r.action)
+	return model.ResourceActionExecutedMsg{
+		Target:      r.target,
+		Action:      r.action,
+		AppName:     r.target.AppName,
+		SwitchEpoch: r.epoch,
 	}
 }
