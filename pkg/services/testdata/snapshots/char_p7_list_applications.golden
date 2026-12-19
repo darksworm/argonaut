@@ -1,0 +1,4 @@
+apps: [{"name":"payments","sync":"Synced","health":"Healthy","project":"shop","clusterId":"in-cluster","clusterLabel":"in-cluster","namespace":"pay","appNamespace":"argocd"},{"name":"payments","sync":"OutOfSync","health":"Degraded","project":"team-b","clusterId":"east","clusterLabel":"east","namespace":"pay","appNamespace":"team-b"}]
+error: <nil>
+nil server apps: null
+error: argonaut cat=config sev=high code=SERVER_MISSING msg="Server configuration is required" details="" recoverable=false action="Please run 'argocd login' to configure the server" ctx=map[] ts=true

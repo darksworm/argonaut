@@ -1,0 +1,8 @@
+== nil server
+chan nil=true cleanup nil=true
+error: argonaut cat=config sev=high code=SERVER_MISSING msg="Server configuration is required" details="" recoverable=false action="Please run 'argocd login' to configure the server" ctx=map[] ts=true
+
+== empty app name
+chan nil=true cleanup nil=true
+error: argonaut cat=validation sev=medium code=APP_NAME_MISSING msg="Application name is required" details="" recoverable=false action="Specify an application name to watch the resource tree" ctx=map[] ts=true
+

@@ -1,0 +1,8 @@
+request: GET /api/v1/stream/applications auth="Bearer p7-token" body=""
+request: GET /api/v1/stream/applications?resourceVersion=7 auth="Bearer p7-token" body=""
+after cleanup of watch A, watch B: channel closed
+watch A still delivers: event type=app-updated appName="" appNamespace=<nil> status="" apps=null app={"name":"payments","sync":"OutOfSync","health":"Healthy","project":"shop","clusterId":"in-cluster","clusterLabel":"in-cluster","namespace":"pay","appNamespace":"team-b"} resources=[{"group":"","kind":"Deployment","name":"web","namespace":"pay","status":"OutOfSync","version":""}]
+  error: <nil>
+after cleanup of B and Cleanup, watch A: event type=app-deleted appName="payments" appNamespace=argocd status="" apps=null app=null resources=null
+  error: <nil>
+after cancel of A's context: channel closed

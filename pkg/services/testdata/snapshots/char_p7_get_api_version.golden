@@ -1,0 +1,78 @@
+== nil server
+result: ""
+error: argonaut cat=config sev=high code=SERVER_MISSING msg="Server configuration is required" details="" recoverable=false action="Please run 'argocd login' to configure the server" ctx=map[] ts=true
+
+== Version key
+request: GET /api/version auth="Bearer p7-token" body=""
+result: "v2.9.3+6eba5be"
+error: <nil>
+
+== version key only
+request: GET /api/version auth="Bearer p7-token" body=""
+result: "v3.0.1"
+error: <nil>
+
+== empty Version falls back to version
+request: GET /api/version auth="Bearer p7-token" body=""
+result: "v3.1.0"
+error: <nil>
+
+== both empty returns raw body
+request: GET /api/version auth="Bearer p7-token" body=""
+result: "{\"Version\":\"\",\"version\":\"\"}"
+error: <nil>
+
+== number Version returns raw body
+request: GET /api/version auth="Bearer p7-token" body=""
+result: "{\"Version\":5}"
+error: <nil>
+
+== array returns raw body
+request: GET /api/version auth="Bearer p7-token" body=""
+result: "[\"v1\"]"
+error: <nil>
+
+== plain text returns raw body
+request: GET /api/version auth="Bearer p7-token" body=""
+result: "v2.10.0"
+error: <nil>
+
+== 401 with argocd error body
+request: GET /api/version auth="Bearer p7-token" body=""
+result: ""
+error: argonaut cat=auth sev=medium code=UNAUTHORIZED msg="token is expired" details="{\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}" recoverable=false action="Please run 'argocd login' to authenticate" ctx=map[method:GET operation:GetAPIVersion path:/api/version statusCode:401 url:<srv>/api/version] ts=true
+
+== 403 plain body
+request: GET /api/version auth="Bearer p7-token" body=""
+result: ""
+error: argonaut cat=permission sev=medium code=FORBIDDEN msg="Insufficient permissions for this operation" details="permission denied" recoverable=false action="Check your ArgoCD user permissions" ctx=map[method:GET operation:GetAPIVersion path:/api/version statusCode:403 url:<srv>/api/version] ts=true
+
+== 404 empty body
+request: GET /api/version auth="Bearer p7-token" body=""
+result: ""
+error: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:GET operation:GetAPIVersion path:/api/version statusCode:404 url:<srv>/api/version] ts=true
+
+== 500 plain body
+request: GET /api/version auth="Bearer p7-token" body=""
+request: GET /api/version auth="Bearer p7-token" body=""
+request: GET /api/version auth="Bearer p7-token" body=""
+request: GET /api/version auth="Bearer p7-token" body=""
+result: ""
+error: argonaut cat=api sev=medium code=SERVER_ERROR msg="ArgoCD server error" details="boom" recoverable=true action="Check ArgoCD server status and try again" ctx=map[method:GET operation:GetAPIVersion path:/api/version retryAttempts:2 statusCode:500 url:<srv>/api/version] ts=true
+
+== caller deadline
+request: GET /api/version auth="Bearer p7-token" body=""
+result: ""
+error: argonaut cat=timeout sev=medium code=REQUEST_TIMEOUT msg="Request timed out after 10s - server did not respond in time" details="" recoverable=true action="Check network connection and server status. For slow servers, increase request_timeout in config" ctx=map[method:GET operation:GetAPIVersion timeout:10s url:<srv>/api/version] ts=true
+
+== broken json
+request: GET /api/version auth="Bearer p7-token" body=""
+result: "{\"items\": ["
+error: <nil>
+
+== retry policy that retries every error
+request: GET /api/version auth="Bearer p7-token" body=""
+request: GET /api/version auth="Bearer p7-token" body=""
+result: ""
+error: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:GET operation:GetAPIVersion path:/api/version retryAttempts:2 statusCode:404 url:<srv>/api/version] ts=true
+
