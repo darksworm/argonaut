@@ -1,0 +1,73 @@
+### q
+== direct handleAuthRequiredModeKeys("q")
+state: unchanged
+cmd: ran
+  msg model.QuitMsg
+    
+pager: not run
+
+### ctrl+c
+== direct handleAuthRequiredModeKeys("ctrl+c")
+state: unchanged
+cmd: ran
+  msg model.QuitMsg
+    
+pager: not run
+
+### l, no log file name
+== direct handleAuthRequiredModeKeys("l")
+state: unchanged
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No logs available"
+pager: not run
+
+### l, blank log file name
+== direct handleAuthRequiredModeKeys("l")
+state: unchanged
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No logs available"
+pager: not run
+
+### l, missing log file
+== direct handleAuthRequiredModeKeys("l")
+state: unchanged
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No logs available"
+pager: not run
+
+### l, log file with blank and non-blank lines
+== direct handleAuthRequiredModeKeys("l")
+state: unchanged
+cmd: ran
+  msg main.pagerDoneMsg
+pager input:
+  "\x1b[90m2026-12-18T10:00:00Z\x1b[m \x1b[1;96mINFO\x1b[m \x1b[92mstarting\x1b[m \x1b[96mcomponent\x1b[m\x1b[90m=\x1b[m\x1b[97mapp\x1b[m"
+  ""
+  "   "
+  "\x1b[92mplain\x1b[m \x1b[92mwords\x1b[m \x1b[92mhere\x1b[m"
+  "\x1b[90m2026-12-18T10:00:01Z\x1b[m \x1b[1;91mERROR\x1b[m \x1b[92mfailed\x1b[m \x1b[96merr\x1b[m\x1b[90m=\x1b[m\x1b[97mboom\x1b[m"
+  ""
+
+### l, empty log file
+== direct handleAuthRequiredModeKeys("l")
+state: unchanged
+cmd: ran
+  msg main.pagerDoneMsg
+pager input:
+  ""
+
+### x
+== direct handleAuthRequiredModeKeys("x")
+state: unchanged
+cmd: nil
+pager: not run
+
+### esc
+== direct handleAuthRequiredModeKeys("esc")
+state: unchanged
+cmd: nil
+pager: not run
+

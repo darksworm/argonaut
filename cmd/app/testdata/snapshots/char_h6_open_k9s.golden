@@ -1,0 +1,193 @@
+### no tree view
+== direct handleOpenK9s()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No resource selected"
+logs: none
+
+### tree view with no rows
+== direct handleOpenK9s()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No resource selected"
+logs: none
+
+### Application root of web/team-b
+== direct handleOpenK9s()
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Application"
+  ~ k9sPendingNamespace: "old-ns" -> "team-a"
+  ~ k9sPendingName: "old-name" -> "web"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "in-cluster"
+cmd: nil
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=web namespace=team-a usingDefault=false
+
+### Deployment, tree app web/team-b (prod, exact context)
+== direct handleOpenK9s()
+state: unchanged
+cmd: set
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+
+### Deployment, tree app web/team-b, team-b listed first
+== direct handleOpenK9s()
+state: unchanged
+cmd: set
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+
+### Deployment, tree app web/team-a (in-cluster)
+== direct handleOpenK9s()
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "in-cluster"
+cmd: nil
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+  DEBU Could not find context for cluster component=k9s clusterID=in-cluster err="in-cluster apps require manual context selection"
+
+### Deployment, tree app web/team-a, team-b listed first
+== direct handleOpenK9s()
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "in-cluster"
+cmd: nil
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+  DEBU Could not find context for cluster component=k9s clusterID=in-cluster err="in-cluster apps require manual context selection"
+
+### Namespace, tree app worker (prod)
+== direct handleOpenK9s()
+state: unchanged
+cmd: set
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Namespace namespace="" name=web
+
+### Deployment, tree app worker, cluster without a context
+== direct handleOpenK9s()
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "in-cluster"
+cmd: nil
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+  DEBU Could not find context for cluster component=k9s clusterID=nowhere err="no exact context match found for cluster: nowhere"
+
+### Deployment, tree app worker, no cluster id
+== direct handleOpenK9s()
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "in-cluster"
+cmd: nil
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+
+### Deployment, no tree app
+== direct handleOpenK9s()
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "in-cluster"
+cmd: nil
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+
+### Deployment, tree app not in the list
+== direct handleOpenK9s()
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "in-cluster"
+cmd: nil
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+
+### Deployment, tree app web with nil namespace
+== direct handleOpenK9s()
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "prod"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "in-cluster"
+cmd: nil
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+  DEBU Could not find context for cluster component=k9s clusterID=in-cluster err="in-cluster apps require manual context selection"
+
+### Deployment, tree app web with nil namespace, team-b listed first
+== direct handleOpenK9s()
+state: unchanged
+cmd: set
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+
+### Deployment, tree app web/team-b, no kubeconfig
+== direct handleOpenK9s()
+state: unchanged
+cmd: set
+logs:
+  DEBU Opening k9s for resource component=k9s kind=Deployment namespace=web name=web-deploy
+  DEBU Could not find context for cluster component=k9s clusterID=prod err="failed to read kubeconfig at $TMP/missing-kubeconfig: open $TMP/missing-kubeconfig: no such file or directory"
+  WARN Could not load kubeconfig contexts component=k9s err="failed to read kubeconfig at $TMP/missing-kubeconfig: open $TMP/missing-kubeconfig: no such file or directory"
+

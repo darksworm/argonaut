@@ -1,0 +1,122 @@
+### no kubeconfig file
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state: unchanged
+cmd: set
+logs:
+  WARN Could not load kubeconfig contexts component=k9s err="failed to read kubeconfig at $TMP/missing-kubeconfig: open $TMP/missing-kubeconfig: no such file or directory"
+
+### empty kubeconfig file
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state: unchanged
+cmd: set
+logs:
+  WARN Could not load kubeconfig contexts component=k9s err=<nil>
+
+### kubeconfig without contexts
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state: unchanged
+cmd: set
+logs:
+  WARN Could not load kubeconfig contexts component=k9s err=<nil>
+
+### broken kubeconfig
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state: unchanged
+cmd: set
+logs:
+  WARN Could not load kubeconfig contexts component=k9s err="failed to parse kubeconfig: yaml: line 1: did not find expected ',' or ']'"
+
+### current context staging, second of three
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 1
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "prod"
+cmd: nil
+logs: none
+
+### current context prod, last of three
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 2
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "prod"
+cmd: nil
+logs: none
+
+### current context dev, first of three
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 0
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "prod"
+cmd: nil
+logs: none
+
+### current context not among the contexts
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 0
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "prod"
+cmd: nil
+logs: none
+
+### no current context
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 0
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "staging"
+  + k9sContextOptions[2] = "prod"
+cmd: nil
+logs: none
+
+### one context, not current
+== direct showK9sContextPicker("Deployment", "web", "web-deploy")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 0
+  ~ k9sPendingKind: "OldKind" -> "Deployment"
+  ~ k9sPendingNamespace: "old-ns" -> "web"
+  ~ k9sPendingName: "old-name" -> "web-deploy"
+  + k9sContextOptions.len = 1
+  + k9sContextOptions[0] = "only"
+cmd: nil
+logs: none
+

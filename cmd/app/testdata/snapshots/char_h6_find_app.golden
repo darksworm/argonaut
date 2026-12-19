@@ -1,0 +1,28 @@
+### nil namespace first
+find("web", "") -> apps[0] web/<nil>
+find("web", "team-a") -> apps[1] web/team-a
+find("web", "team-b") -> apps[3] web/team-b
+find("web", "team-c") -> nil
+find("web", "argocd") -> nil
+find("api", "argocd") -> apps[2] api/argocd
+find("api", "") -> apps[2] api/argocd
+find("api", "team-a") -> nil
+find("db", "") -> nil
+find("db", "argocd") -> nil
+find("", "") -> nil
+
+### namespaced web first, empty-string namespace later
+find("web", "") -> apps[1] web/team-b
+find("web", "team-a") -> apps[3] web/team-a
+find("web", "team-b") -> apps[1] web/team-b
+
+### charApps
+find("web", "") -> apps[0] web/team-a
+find("web", "team-a") -> apps[0] web/team-a
+find("web", "team-b") -> apps[3] web/team-b
+find("worker", "argocd") -> apps[2] worker/argocd
+
+### empty list
+find("web", "") -> nil
+find("web", "team-a") -> nil
+
