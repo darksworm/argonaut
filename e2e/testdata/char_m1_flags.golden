@@ -1,0 +1,187 @@
+=== version: --version
+exit: 0
+--- stdout
+dev
+--- stderr
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== version single dash: -version
+exit: 0
+--- stdout
+dev
+--- stderr
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== version before help: --version --help
+exit: 0
+--- stdout
+dev
+--- stderr
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== help before version: --help --version
+exit: 0
+--- stdout
+dev
+--- stderr
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== version false: --version=false --help
+exit: 0
+--- stdout
+[1;96margonaut[m - Interactive terminal UI for Argo CD
+
+[1;93mUSAGE[m
+  [97margonaut[m[90m [options][m
+
+[1;93mOPTIONS[m
+  [92m-argocd-config[m [97mstring[m
+[90m        Path to ArgoCD CLI config file[m
+  [92m-ca-cert[m [97mstring[m
+[90m        Path to CA certificate bundle (PEM format)[m
+  [92m-ca-path[m [97mstring[m
+[90m        Directory containing CA certificates (*.pem, *.crt)[m
+  [92m-cacert[m [97mstring[m
+[90m        Path to CA certificate bundle (alias)[m
+  [92m-capath[m [97mstring[m
+[90m        Directory containing CA certificates (alias)[m
+  [92m-client-cert[m [97mstring[m
+[90m        Path to client certificate file (PEM format)[m
+  [92m-client-cert-key[m [97mstring[m
+[90m        Path to client certificate private key file (PEM format)[m
+  [92m-config[m [97mstring[m
+[90m        Path to ArgoCD CLI config file (alias)[m
+  [92m-help[m
+[90m        Show help information and exit[m
+  [92m-theme[m [97mstring[m
+[90m        UI theme preset (catppuccin-latte, catppuccin-mocha, colorblind-safe, dracula, grayscale-lowchroma, gruvbox, gruvbox-dark, gruvbox-light, high-contrast, inherit-terminal, monokai, nord, one-dark, one-light, onehalf-light, oxocarbon, solarized-dark, solarized-light, tokyo-night, tokyo-storm)[m
+  [92m-version[m
+[90m        Show version information and exit[m
+
+[1;93mPREREQUISITES[m
+  • [92mArgoCD CLI[m[97m must be installed and configured[m
+  • Run [92m'argocd login <server>'[m[97m to authenticate before using argonaut[m
+
+[1;93mOPTIONAL DEPENDENCIES[m
+  • [92mdelta[m[97m - Enhanced diff viewer for better syntax highlighting[m
+    Install: [4;94;4mh[m[4;94;4mt[m[4;94;4mt[m[4;94;4mp[m[4;94;4ms[m[4;94;4m:[m[4;94;4m/[m[4;94;4m/[m[4;94;4mg[m[4;94;4mi[m[4;94;4mt[m[4;94;4mh[m[4;94;4mu[m[4;94;4mb[m[4;94;4m.[m[4;94;4mc[m[4;94;4mo[m[4;94;4mm[m[4;94;4m/[m[4;94;4md[m[4;94;4ma[m[4;94;4mn[m[4;94;4md[m[4;94;4ma[m[4;94;4mv[m[4;94;4mi[m[4;94;4ms[m[4;94;4mo[m[4;94;4mn[m[4;94;4m/[m[4;94;4md[m[4;94;4me[m[4;94;4ml[m[4;94;4mt[m[4;94;4ma[m
+
+For more information, visit: [4;94;4mh[m[4;94;4mt[m[4;94;4mt[m[4;94;4mp[m[4;94;4ms[m[4;94;4m:[m[4;94;4m/[m[4;94;4m/[m[4;94;4mg[m[4;94;4mi[m[4;94;4mt[m[4;94;4mh[m[4;94;4mu[m[4;94;4mb[m[4;94;4m.[m[4;94;4mc[m[4;94;4mo[m[4;94;4mm[m[4;94;4m/[m[4;94;4md[m[4;94;4ma[m[4;94;4mr[m[4;94;4mk[m[4;94;4ms[m[4;94;4mw[m[4;94;4mo[m[4;94;4mr[m[4;94;4mm[m[4;94;4m/[m[4;94;4ma[m[4;94;4mr[m[4;94;4mg[m[4;94;4mo[m[4;94;4mn[m[4;94;4ma[m[4;94;4mu[m[4;94;4mt[m
+--- stderr
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== unknown flag: --nope
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag provided but not defined: -nope
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== unknown flag before version: --nope --version
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag provided but not defined: -nope
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== positional args stop parsing: --version extra --nope
+exit: 0
+--- stdout
+dev
+--- stderr
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== bad bool: --version=maybe
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: invalid boolean value "maybe" for -version: parse error
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== bad help bool: --help=x
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: invalid boolean value "x" for -help: parse error
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value theme: --theme
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -theme
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value argocd-config: --argocd-config
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -argocd-config
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value config: --config
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -config
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value ca-cert: --ca-cert
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -ca-cert
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value ca-path: --ca-path
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -ca-path
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value cacert: --cacert
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -cacert
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value capath: --capath
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -capath
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value client-cert: --client-cert
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -client-cert
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== missing value client-cert-key: --client-cert-key
+exit: 1
+--- stdout
+--- stderr
+Error parsing flags: flag needs an argument: -client-cert-key
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+=== log file not creatable: --version
+exit: 0
+--- stdout
+dev
+--- stderr
+Failed to create temp log file: open <ws>/missing/a9s-<n>.log: no such file or directory
+--- log
+(no log file)
+=== log file not creatable logs to stderr: --ca-cert=<ws>/missing.pem
+exit: 1
+--- stdout
+--- stderr
+Failed to create temp log file: open <ws>/missing/a9s-<n>.log: no such file or directory
+ERRO Failed to load certificate pool component=tls err="failed to read CA cert file <ws>/missing.pem: open <ws>/missing.pem: no such file or directory"
+TLS configuration failed: failed to read CA cert file <ws>/missing.pem: open <ws>/missing.pem: no such file or directory. Hint: Use --ca-cert or --ca-path to add trusted CAs, or install your CA in the OS trust store
+--- log
+(no log file)
