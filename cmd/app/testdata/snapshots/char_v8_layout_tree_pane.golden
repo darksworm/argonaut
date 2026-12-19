@@ -1,0 +1,56 @@
+100x30
+| Context: prod                                                                       Argonaut dev   |
+| Namespace: web-a                                                                                   |
+| Project: alpha                                                                                     |
+| ╭──────────────────────────────────────────────╮╭─ Application web ────────────────────── ⟳ 10s ─╮ |
+| │ Application [web] (Healthy, Synced)          ││                                                │ |
+| │ ├── ConfigMap [web-a/cfg-00] (Healthy)       ││ This application has never been synced.        │ |
+| │ ├── ConfigMap [web-a/cfg-01] (Healthy)       ││                                                │ |
+| │ ├── ConfigMap [web-a/cfg-02] (Healthy)       ││ EVENTS                                         │ |
+| │ ├── Deployment [web-a/web] (Healthy)         ││ No events recorded for this application        │ |
+| │ └── Service [web-a/web] (Progressing)        ││                                                │ |
+| │                                              ││ SYNC POLICY                                    │ |
+| │                                              ││ Auto-Sync     Off                              │ |
+| │                                              ││ Prune         Off                              │ |
+| │                                              ││ Self heal     Off                              │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| │                                              ││                                                │ |
+| ╰──────────────────────────────────────────────╯╰────────────────────────────────────────────────╯ |
+| <tree>                                                            u/i: scroll events • Ready • 2/6 |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[1;97mNamespace:\x1b[m web-a                                                                                   \n \x1b[1;97mProject:\x1b[m alpha                                                                                     \n \x1b[90m╭──────────────────────────────────────────────╮\x1b[m\x1b[95m╭─ \x1b[m\x1b[97mApplication web\x1b[m\x1b[95m ──────────────────────\x1b[m\x1b[95m \x1b[m\x1b[90m⟳ 10s\x1b[m\x1b[95m ─\x1b[m\x1b[95m╮\x1b[m \n \x1b[90m│\x1b[m \x1b[97m\x1b[m\x1b[97mApplication\x1b[m \x1b[90m[web]\x1b[m (\x1b[92mHealthy\x1b[m, \x1b[92mSynced\x1b[m)          \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m \x1b[97;105m├── \x1b[m\x1b[97;105mConfigMap\x1b[m\x1b[105m \x1b[m\x1b[30;105m[web-a/cfg-00]\x1b[m\x1b[105m \x1b[m\x1b[30;105m(Healthy)\x1b[m\x1b[105m      \x1b[m \x1b[90m│\x1b[m\x1b[95m│\x1b[m \x1b[90mThis application has never been synced.\x1b[m        \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-01]\x1b[m \x1b[92m(Healthy)\x1b[m       \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mConfigMap\x1b[m \x1b[90m[web-a/cfg-02]\x1b[m \x1b[92m(Healthy)\x1b[m       \x1b[90m│\x1b[m\x1b[95m│\x1b[m \x1b[90mEVENTS\x1b[m                                         \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m \x1b[97m├── \x1b[m\x1b[97mDeployment\x1b[m \x1b[90m[web-a/web]\x1b[m \x1b[92m(Healthy)\x1b[m         \x1b[90m│\x1b[m\x1b[95m│\x1b[m \x1b[90mNo events recorded for this application\x1b[m        \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m \x1b[97m└── \x1b[m\x1b[97mService\x1b[m \x1b[90m[web-a/web]\x1b[m \x1b[93m(Progressing)\x1b[m        \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m \x1b[90mSYNC POLICY\x1b[m                                    \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m \x1b[90mAuto-Sync     \x1b[m\x1b[90mOff\x1b[m                              \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m \x1b[90mPrune         \x1b[m\x1b[90mOff\x1b[m                              \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m \x1b[90mSelf heal     \x1b[m\x1b[90mOff\x1b[m                              \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m│\x1b[m                                              \x1b[90m│\x1b[m\x1b[95m│\x1b[m                                                \x1b[95m│\x1b[m \n \x1b[90m╰──────────────────────────────────────────────╯\x1b[m\x1b[95m╰\x1b[m\x1b[95m────────────────────────────────────────────────\x1b[m\x1b[95m╯\x1b[m \n \x1b[90m<tree>\x1b[m                                                            \x1b[90mu/i: scroll events • Ready • 2/6\x1b[m "
+40x24
+| Context: prod               Argonaut   |
+| Namespace: web-a                       |
+| Project: alpha                         |
+| ╭────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synce… │ |
+| │ ├── ConfigMap [web-a/cfg-00] (Hea… │ |
+| │ ├── ConfigMap [web-a/cfg-01] (Hea… │ |
+| │ ├── ConfigMap [web-a/cfg-02] (Hea… │ |
+| ╰────────────────────────────────────╯ |
+| ╭─ Application web ────────── ⟳ 10s ─╮ |
+| │                                    │ |
+| │ This application has never been s… │ |
+| │                                    │ |
+| │ EVENTS                             │ |
+| │ No events recorded for this applic │ |
+| │ ation                              │ |
+| │                                    │ |
+| │ SYNC POLICY                        │ |
+| │ Auto-Sync     Off                  │ |
+| │ Prune         Off                  │ |
+| │ Self heal     Off                  │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+| <tree>                     Ready • 2/6 |
