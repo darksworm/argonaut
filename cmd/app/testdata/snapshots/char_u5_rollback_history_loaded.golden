@@ -1,0 +1,131 @@
+### stale epoch: dropped
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "aaa111"
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].Author = &"bob"
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "ccc333"
+  msg.CurrentRevision = "aaa111"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### applied: the old session replaced, metadata of the visible rows without it loads
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "aaa111"
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].Author = &"bob"
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "ccc333"
+  msg.CurrentRevision = "aaa111"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.AppName: "api" -> "web"
+  ~ state.Rollback.AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Rollback.Rows.len: 2 -> 3
+  ~ state.Rollback.Rows[0].ID: 9 -> 3
+  ~ state.Rollback.Rows[0].Revision: "zzz999" -> "aaa111"
+  ~ state.Rollback.Rows[1].ID: 8 -> 2
+  ~ state.Rollback.Rows[1].Revision: "yyy888" -> "bbb222"
+  ~ state.Rollback.Rows[1].Author: nil -> &"bob"
+  ~ state.Rollback.SelectedIdx: 1 -> 0
+  ~ state.Rollback.CurrentRevision: "zzz999" -> "aaa111"
+  ~ state.Rollback.Loading: true -> false
+  ~ state.Rollback.Error: "old error" -> ""
+  ~ state.Rollback.Mode: "confirm" -> "list"
+  ~ state.Rollback.Prune: true -> false
+  ~ state.Rollback.Watch: false -> true
+  ~ state.Rollback.AutoSyncEnabled: true -> false
+  ~ state.Rollback.LoadSeq: 5 -> 0
+  ~ state.Rollback.DetailOffset: 3 -> 0
+  ~ state.Rollback.Notice: "old notice" -> ""
+  ~ state.Rollback.ConfirmSelected: 1 -> 0
+  + state.Rollback.Rows[2].ID = 1
+  + state.Rollback.Rows[2].Revision = "ccc333"
+cmd: ran
+  -> tea.BatchMsg of 2
+  msg model.RollbackMetadataLoadedMsg
+    msg.Metadata.Author = "ann"
+    msg.Metadata.Date = 2026-12-01T10:00:00Z
+    msg.Metadata.Message = "first change"
+    msg.AppName = "web"
+    msg.Revision = "aaa111"
+    msg.SwitchEpoch = 2
+  msg model.RollbackMetadataLoadedMsg
+    msg.RowIndex = 2
+    msg.Metadata.Author = "cid"
+    msg.Metadata.Date = 2026-11-01T10:00:00Z
+    msg.Metadata.Message = "third change"
+    msg.AppName = "web"
+    msg.Revision = "ccc333"
+    msg.SwitchEpoch = 2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/revisions/aaa111/metadata?appNamespace=team-b
+  GET /api/v1/applications/web/revisions/ccc333/metadata?appNamespace=team-b
+logs: none
+
+### applied with no rows: no metadata load
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.CurrentRevision = "aaa111"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.AppName: "api" -> "web"
+  ~ state.Rollback.AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Rollback.SelectedIdx: 1 -> 0
+  ~ state.Rollback.CurrentRevision: "zzz999" -> "aaa111"
+  ~ state.Rollback.Loading: true -> false
+  ~ state.Rollback.Error: "old error" -> ""
+  ~ state.Rollback.Mode: "confirm" -> "list"
+  ~ state.Rollback.Prune: true -> false
+  ~ state.Rollback.Watch: false -> true
+  ~ state.Rollback.AutoSyncEnabled: true -> false
+  ~ state.Rollback.LoadSeq: 5 -> 0
+  ~ state.Rollback.DetailOffset: 3 -> 0
+  ~ state.Rollback.Notice: "old notice" -> ""
+  ~ state.Rollback.ConfirmSelected: 1 -> 0
+  + state.Rollback.Rows = nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no session before: applied
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.Rows.len = 1
+  msg.Rows[0].ID = 2
+  msg.Rows[0].Revision = "bbb222"
+  msg.Rows[0].Author = &"bob"
+  msg.AutoSyncEnabled = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.Rows.len = 1
+  + state.Rollback.Rows[0].ID = 2
+  + state.Rollback.Rows[0].Revision = "bbb222"
+  + state.Rollback.Rows[0].Author = &"bob"
+  + state.Rollback.Mode = "list"
+  + state.Rollback.Watch = true
+  + state.Rollback.AutoSyncEnabled = true
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

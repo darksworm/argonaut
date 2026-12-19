@@ -1,0 +1,98 @@
+### apps: cursor 0, check
+cursor row: app api/argocd
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["api"] = true
+cmd: nil
+checked rows: [api/argocd]
+
+### apps: cursor 1, check
+cursor row: app web/team-a
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+checked rows: [web/team-a web/team-b]
+
+### apps: cursor 2, api checked, check
+cursor row: app web/team-b
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 2
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+checked rows: [web/team-a api/argocd web/team-b]
+
+### apps: cursor 1, web and api checked, uncheck
+cursor row: app web/team-a
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 2 -> 1
+  - state.Selections.SelectedApps["web"] = true
+cmd: nil
+checked rows: [api/argocd]
+
+### apps: cursor 2, web and api checked, uncheck
+cursor row: app web/team-b
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 2 -> 1
+  - state.Selections.SelectedApps["web"] = true
+cmd: nil
+checked rows: [api/argocd]
+
+### apps: cursor 3, check
+cursor row: app worker/argocd
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["worker"] = true
+cmd: nil
+checked rows: [worker/argocd]
+
+### apps: filter work, cursor 0
+cursor row: app worker/argocd
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["worker"] = true
+cmd: nil
+checked rows: [worker/argocd]
+
+### apps: cursor past the end
+cursor row: none (4 rows)
+== direct handleToggleSelection()
+state: unchanged
+cmd: nil
+checked rows: [api/argocd]
+
+### apps: empty list
+cursor row: none (0 rows)
+== direct handleToggleSelection()
+state: unchanged
+cmd: nil
+checked rows: []
+
+### clusters: cursor on a cluster
+cursor row: string in-cluster
+== direct handleToggleSelection()
+state: unchanged
+cmd: nil
+checked rows: [api/argocd]
+
+### namespaces: cursor on a namespace
+cursor row: string jobs
+== direct handleToggleSelection()
+state: unchanged
+cmd: nil
+checked rows: []
+
+### projects: cursor on a project
+cursor row: string batch
+== direct handleToggleSelection()
+state: unchanged
+cmd: nil
+checked rows: []
+

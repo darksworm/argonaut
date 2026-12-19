@@ -1,0 +1,307 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+logs: none
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "No server configured"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  ~ state.Modals.ResourceAction.Error: "" -> "No server configured"
+cmd: nil
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+logs: none
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "No server configured"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build rollout of web in team-b
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Actions.len = 2
+    msg.Actions[0] = "restart"
+    msg.Actions[1] = "Promote-Full"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource/actions?appNamespace=team-b&group=argoproj.io&kind=Rollout&namespace=web&resourceName=web&version=v1alpha1
+logs:
+  DEBU Loaded actions component=resource-action app=web kind=Rollout name=web count=2
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Actions.len = 2
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Promote-Full"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Actions.len: 1 -> 2
+  ~ state.Modals.ResourceAction.Actions[0]: "restart" -> "Promote-Full"
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  + state.Modals.ResourceAction.Actions[1] = "restart"
+cmd: nil
+
+== build rollout of web in team-a
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-a"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Actions.len = 2
+    msg.Actions[0] = "restart"
+    msg.Actions[1] = "Promote-Full"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource/actions?appNamespace=team-a&group=argoproj.io&kind=Rollout&namespace=web&resourceName=web&version=v1alpha1
+logs:
+  DEBU Loaded actions component=resource-action app=web kind=Rollout name=web count=2
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-a"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Actions.len = 2
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Promote-Full"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Actions.len: 1 -> 2
+  ~ state.Modals.ResourceAction.Actions[0]: "restart" -> "Promote-Full"
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  + state.Modals.ResourceAction.Actions[1] = "restart"
+cmd: nil
+
+== build no actions
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource/actions?appNamespace=team-b&group=argoproj.io&kind=Rollout&namespace=web&resourceName=web&version=v1alpha1
+logs:
+  DEBU Loaded actions component=resource-action app=web kind=Rollout name=web count=0
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  ~ state.Modals.ResourceAction.Error: "" -> "No actions available for this resource"
+  + state.Modals.ResourceAction.Actions = nil
+cmd: nil
+
+== build 403: the friendly text
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "permission denied: actions"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource/actions?appNamespace=team-b&group=argoproj.io&kind=Rollout&namespace=web&resourceName=web&version=v1alpha1
+logs:
+  ERRO Failed to list actions component=resource-action app=web kind=Rollout name=web err="failed to list actions for Rollout/web: [permission:FORBIDDEN] permission denied: actions: {\"error\":\"permission denied: actions\",\"code\":7,\"message\":\"permission denied: actions\"}"
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "permission denied: actions"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  ~ state.Modals.ResourceAction.Error: "" -> "permission denied: actions"
+cmd: nil
+
+== build a target without a kind fails before a request: the plain text
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.Name = "web"
+    msg.Error = "resource kind is required"
+    msg.SwitchEpoch = 2
+requests: none
+logs:
+  ERRO Failed to list actions component=resource-action app=web kind="" name=web err="resource kind is required"
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceActionsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Actions.len = 2
+    msg.Actions[0] = "restart"
+    msg.Actions[1] = "Promote-Full"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource/actions?appNamespace=team-b&group=argoproj.io&kind=Rollout&namespace=web&resourceName=web&version=v1alpha1
+logs:
+  DEBU Loaded actions component=resource-action app=web kind=Rollout name=web count=2
+== msg model.ResourceActionsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Actions.len = 2
+  msg.Actions[0] = "restart"
+  msg.Actions[1] = "Promote-Full"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build 403, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceActionsErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "permission denied: actions"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource/actions?appNamespace=team-b&group=argoproj.io&kind=Rollout&namespace=web&resourceName=web&version=v1alpha1
+logs:
+  ERRO Failed to list actions component=resource-action app=web kind=Rollout name=web err="failed to list actions for Rollout/web: [permission:FORBIDDEN] permission denied: actions: {\"error\":\"permission denied: actions\",\"code\":7,\"message\":\"permission denied: actions\"}"
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "permission denied: actions"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.ResourceActionsLoadedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Actions.len = 2
+    msg.Actions[0] = "restart"
+    msg.Actions[1] = "Promote-Full"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource/actions?appNamespace=team-b&group=argoproj.io&kind=Rollout&namespace=web&resourceName=web&version=v1alpha1
+logs:
+  DEBU Loaded actions component=resource-action app=web kind=Rollout name=web count=2
+

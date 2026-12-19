@@ -1,0 +1,148 @@
+### Deployment: s then y
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-sync"
+  ~ state.Modals.ResourceSyncAppName: nil -> &"api"
+  - state.Modals.ResourceSyncTargets = nil
+  + state.Modals.ResourceSyncTargets.len = 1
+  + state.Modals.ResourceSyncTargets[0].AppName = "api"
+  + state.Modals.ResourceSyncTargets[0].Group = "apps"
+  + state.Modals.ResourceSyncTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceSyncTargets[0].Namespace = "api"
+  + state.Modals.ResourceSyncTargets[0].Name = "api"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api"}]}
+
+### Missing ConfigMap: s, p, f, enter
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-sync"
+  ~ state.Modals.ResourceSyncAppName: nil -> &"api"
+  - state.Modals.ResourceSyncTargets = nil
+  + state.Modals.ResourceSyncTargets.len = 1
+  + state.Modals.ResourceSyncTargets[0].AppName = "api"
+  + state.Modals.ResourceSyncTargets[0].Kind = "ConfigMap"
+  + state.Modals.ResourceSyncTargets[0].Namespace = "api"
+  + state.Modals.ResourceSyncTargets[0].Name = "api-config"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ResourceSyncPrune: false -> true
+cmd: nil
+== key "f"
+state:
+  ~ state.Modals.ResourceSyncForce: false -> true
+cmd: nil
+== key "enter"
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":true,"resources":[{"group":"","kind":"ConfigMap","name":"api-config","namespace":"api"}],"strategy":{"hook":{"force":true}}}
+
+### Deployment: s, right, enter
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-sync"
+  ~ state.Modals.ResourceSyncAppName: nil -> &"api"
+  - state.Modals.ResourceSyncTargets = nil
+  + state.Modals.ResourceSyncTargets.len = 1
+  + state.Modals.ResourceSyncTargets[0].AppName = "api"
+  + state.Modals.ResourceSyncTargets[0].Group = "apps"
+  + state.Modals.ResourceSyncTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceSyncTargets[0].Namespace = "api"
+  + state.Modals.ResourceSyncTargets[0].Name = "api"
+cmd: nil
+== key "right"
+state:
+  ~ state.Modals.ResourceSyncConfirmSelected: 0 -> 1
+cmd: nil
+== key "enter"
+state:
+  ~ state.Mode: "confirm-resource-sync" -> "normal"
+  ~ state.Modals.ResourceSyncAppName: &"api" -> nil
+  + state.Modals.ResourceSyncTargets = nil
+cmd: nil
+api: none
+
+### child app web in team-b: s, p, y
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-b"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ConfirmSyncPrune: false -> true
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":true}
+
+### app root: s, d, y
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+== key "d"
+state:
+  ~ state.Modals.ConfirmSyncDryRun: false -> true
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Success = true
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":true,"prune":false}
+
+### child tree Deployment web: s, y
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-sync"
+  ~ state.Modals.ResourceSyncAppName: nil -> &"web"
+  - state.Modals.ResourceSyncTargets = nil
+  + state.Modals.ResourceSyncTargets.len = 1
+  + state.Modals.ResourceSyncTargets[0].AppName = "web"
+  + state.Modals.ResourceSyncTargets[0].Group = "apps"
+  + state.Modals.ResourceSyncTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceSyncTargets[0].Namespace = "web"
+  + state.Modals.ResourceSyncTargets[0].Name = "web"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web"}]}
+

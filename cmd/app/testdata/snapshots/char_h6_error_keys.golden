@@ -1,0 +1,137 @@
+### q, 0 apps
+== direct handleErrorModeKeys("q")
+state: unchanged
+cmd: ran
+  msg model.QuitMsg
+    
+pager: not run
+
+### esc, 0 apps, no ErrorState
+== direct handleErrorModeKeys("esc")
+state: unchanged
+cmd: ran
+  msg model.QuitMsg
+    
+pager: not run
+
+### q, apps, ErrorState set
+== direct handleErrorModeKeys("q")
+state:
+  ~ state.Mode: "error" -> "normal"
+  ~ state.CurrentError: &model.ApiError -> nil
+  ~ state.ErrorState.Current: &errors.ArgonautError -> nil
+cmd: nil
+pager: not run
+
+### esc, apps, ErrorState set
+== direct handleErrorModeKeys("esc")
+state:
+  ~ state.Mode: "error" -> "normal"
+  ~ state.CurrentError: &model.ApiError -> nil
+  ~ state.ErrorState.Current: &errors.ArgonautError -> nil
+cmd: nil
+pager: not run
+
+### q, apps, no ErrorState
+== direct handleErrorModeKeys("q")
+state:
+  ~ state.Mode: "error" -> "normal"
+  ~ state.CurrentError: &model.ApiError -> nil
+cmd: nil
+pager: not run
+
+### l, apps, ErrorState set, log file
+== direct handleErrorModeKeys("l")
+state:
+  ~ state.CurrentError: &model.ApiError -> nil
+  ~ state.ErrorState.Current: &errors.ArgonautError -> nil
+cmd: ran
+  msg main.pagerDoneMsg
+pager input:
+  "\x1b[92mArgoCD\x1b[m \x1b[92mApplication\x1b[m \x1b[92mLogs\x1b[m"
+  ""
+  "\x1b[92mPress\x1b[m \x1b[97mq\x1b[m \x1b[92mto\x1b[m \x1b[92mreturn\x1b[m \x1b[92mto\x1b[m \x1b[92mmain\x1b[m \x1b[92mview.\x1b[m"
+  ""
+  "\x1b[97m---\x1b[m \x1b[92mLog\x1b[m \x1b[92mContent\x1b[m \x1b[97m---\x1b[m"
+  ""
+  "\x1b[97m\x1b[90m2026-12-18T10:00:00Z\x1b[m\x1b[m \x1b[97m\x1b[1;96mINFO\x1b[m\x1b[m \x1b[97m\x1b[92mstarting\x1b[m\x1b[m \x1b[96m\x1b[96mcomponent\x1b[m\x1b[90m\x1b[m\x1b[90m=\x1b[m\x1b[97m\x1b[m\x1b[97mapp\x1b[m\x1b[m"
+  ""
+  "   "
+  "\x1b[97m\x1b[92mplain\x1b[m\x1b[m \x1b[97m\x1b[92mwords\x1b[m\x1b[m \x1b[97m\x1b[92mhere\x1b[m\x1b[m"
+  "\x1b[97m\x1b[90m2026-12-18T10:00:01Z\x1b[m\x1b[m \x1b[97m\x1b[1;91mERROR\x1b[m\x1b[m \x1b[97m\x1b[92mfailed\x1b[m\x1b[m \x1b[96m\x1b[96merr\x1b[m\x1b[90m\x1b[m\x1b[90m=\x1b[m\x1b[97m\x1b[m\x1b[97mboom\x1b[m\x1b[m"
+  ""
+
+### l, 0 apps, no ErrorState, log file
+== direct handleErrorModeKeys("l")
+state:
+  ~ state.CurrentError: &model.ApiError -> nil
+cmd: ran
+  msg main.pagerDoneMsg
+pager input:
+  "\x1b[92mArgoCD\x1b[m \x1b[92mApplication\x1b[m \x1b[92mLogs\x1b[m"
+  ""
+  "\x1b[92mPress\x1b[m \x1b[97mq\x1b[m \x1b[92mto\x1b[m \x1b[92mreturn\x1b[m \x1b[92mto\x1b[m \x1b[92mmain\x1b[m \x1b[92mview.\x1b[m"
+  ""
+  "\x1b[97m---\x1b[m \x1b[92mLog\x1b[m \x1b[92mContent\x1b[m \x1b[97m---\x1b[m"
+  ""
+  "\x1b[97m\x1b[90m2026-12-18T10:00:00Z\x1b[m\x1b[m \x1b[97m\x1b[1;96mINFO\x1b[m\x1b[m \x1b[97m\x1b[92mstarting\x1b[m\x1b[m \x1b[96m\x1b[96mcomponent\x1b[m\x1b[90m\x1b[m\x1b[90m=\x1b[m\x1b[97m\x1b[m\x1b[97mapp\x1b[m\x1b[m"
+  ""
+  "   "
+  "\x1b[97m\x1b[92mplain\x1b[m\x1b[m \x1b[97m\x1b[92mwords\x1b[m\x1b[m \x1b[97m\x1b[92mhere\x1b[m\x1b[m"
+  "\x1b[97m\x1b[90m2026-12-18T10:00:01Z\x1b[m\x1b[m \x1b[97m\x1b[1;91mERROR\x1b[m\x1b[m \x1b[97m\x1b[92mfailed\x1b[m\x1b[m \x1b[96m\x1b[96merr\x1b[m\x1b[90m\x1b[m\x1b[90m=\x1b[m\x1b[97m\x1b[m\x1b[97mboom\x1b[m\x1b[m"
+  ""
+
+### l, no log file name
+== direct handleErrorModeKeys("l")
+state:
+  ~ state.CurrentError: &model.ApiError -> nil
+  ~ state.ErrorState.Current: &errors.ArgonautError -> nil
+cmd: ran
+  msg main.pagerDoneMsg
+pager input:
+  "\x1b[92mArgoCD\x1b[m \x1b[92mApplication\x1b[m \x1b[92mLogs\x1b[m"
+  ""
+  "\x1b[92mNo\x1b[m \x1b[92mlog\x1b[m \x1b[92mfile\x1b[m \x1b[92mavailable.\x1b[m"
+  ""
+  "\x1b[92mPress\x1b[m \x1b[97mq\x1b[m \x1b[92mto\x1b[m \x1b[92mreturn\x1b[m \x1b[92mto\x1b[m \x1b[92mmain\x1b[m \x1b[92mview.\x1b[m"
+
+### l, missing log file
+== direct handleErrorModeKeys("l")
+state:
+  ~ state.CurrentError: &model.ApiError -> nil
+  ~ state.ErrorState.Current: &errors.ArgonautError -> nil
+cmd: ran
+  msg main.pagerDoneMsg
+pager input:
+  "\x1b[92mArgoCD\x1b[m \x1b[92mApplication\x1b[m \x1b[92mLogs\x1b[m"
+  ""
+  "\x1b[1;91mError\x1b[m \x1b[92mreading\x1b[m \x1b[92mlog\x1b[m \x1b[97mfile:\x1b[m \x1b[92mopen\x1b[m \x1b[97m$TMP/no-such.log:\x1b[m \x1b[92mno\x1b[m \x1b[92msuch\x1b[m \x1b[92mfile\x1b[m \x1b[92mor\x1b[m \x1b[92mdirectory\x1b[m"
+  ""
+  "\x1b[92mPress\x1b[m \x1b[97mq\x1b[m \x1b[92mto\x1b[m \x1b[92mreturn\x1b[m \x1b[92mto\x1b[m \x1b[92mmain\x1b[m \x1b[92mview.\x1b[m"
+
+### l, empty log file
+== direct handleErrorModeKeys("l")
+state:
+  ~ state.CurrentError: &model.ApiError -> nil
+  ~ state.ErrorState.Current: &errors.ArgonautError -> nil
+cmd: ran
+  msg main.pagerDoneMsg
+pager input:
+  "\x1b[92mArgoCD\x1b[m \x1b[92mApplication\x1b[m \x1b[92mLogs\x1b[m"
+  ""
+  "\x1b[92mNo\x1b[m \x1b[92mlog\x1b[m \x1b[92mentries\x1b[m \x1b[92mfound.\x1b[m"
+  ""
+  "\x1b[92mPress\x1b[m \x1b[97mq\x1b[m \x1b[92mto\x1b[m \x1b[92mreturn\x1b[m \x1b[92mto\x1b[m \x1b[92mmain\x1b[m \x1b[92mview.\x1b[m"
+
+### x
+== direct handleErrorModeKeys("x")
+state: unchanged
+cmd: nil
+pager: not run
+
+### ctrl+c
+== direct handleErrorModeKeys("ctrl+c")
+state: unchanged
+cmd: nil
+pager: not run
+

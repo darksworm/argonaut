@@ -1,0 +1,104 @@
+### stale epoch: dropped
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "actions forbidden"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no modal: dropped
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "actions forbidden"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### modal kept but normal mode: dropped
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "actions forbidden"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another resource: dropped
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "api"
+  msg.Error = "actions forbidden"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same namespace text in another pointer: dropped (the target compares pointers)
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "actions forbidden"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### applied: loading off, error set
+== msg model.ResourceActionsErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "apps"
+  msg.Target.Version = "v1"
+  msg.Target.Kind = "Deployment"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "actions forbidden"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  ~ state.Modals.ResourceAction.Error: "old error" -> "actions forbidden"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

@@ -1,0 +1,167 @@
+=== missing argocd config at default path: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== missing argocd config at flag path: --argocd-config=<ws>/nowhere/config
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/nowhere/config: open <ws>/nowhere/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== loaded from default path: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=http://argocd.example.com:8443
+=== loaded from ARGOCD_CONFIG: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=https://env.example.com
+=== loaded from ARGOCD_CONFIG_DIR: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=http://dir.example.com
+=== flag wins over ARGOCD_CONFIG: --argocd-config=<ws>/flag/config
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=http://flag.example.com
+=== config alias: --config=<ws>/alias/config
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=http://alias.example.com
+=== last config flag wins: --config=<ws>/alias/config --argocd-config=<ws>/flag/config
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=http://flag.example.com
+=== core mode without token: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO ArgoCD core installation detected component=app
+=== core mode with token: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=https://argocd.example.com:8443
+=== core mode with unknown user: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to parse server config: user main-user not found in ArgoCD config"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== not core without token: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to parse server config: no auth token found for user main-user. Please run 'argocd login' to authenticate"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== port-forward without token: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="port-forward mode requires authentication: no auth token found for user main-user. Please run 'argocd login' to authenticate"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== unparsable argocd config: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to parse ArgoCD config: yaml: line 1: did not find expected node content"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== unparsable argonaut config: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Could not load config, using defaults component=app err="failed to parse config: toml: expected '=' after key"
+DEBU Applied request timeout component=app timeout=10s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=http://argocd.example.com:8443
+=== theme flag with unknown theme: --theme=no-such-theme
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Loaded Argo CD config component=app server=http://argocd.example.com:8443

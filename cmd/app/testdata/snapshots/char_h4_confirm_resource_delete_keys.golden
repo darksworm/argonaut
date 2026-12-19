@@ -1,0 +1,255 @@
+### q
+== handleConfirmResourceDeleteKeys("q")
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"api" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old error" -> nil
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: nil
+api: none
+
+### esc
+== handleConfirmResourceDeleteKeys("esc")
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"api" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old error" -> nil
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: nil
+api: none
+
+### ctrl+c
+== handleConfirmResourceDeleteKeys("ctrl+c")
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"api" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old error" -> nil
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: nil
+api: none
+
+### backspace on x
+== handleConfirmResourceDeleteKeys("backspace")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "x" -> ""
+cmd: nil
+api: none
+
+### backspace on an empty key
+== handleConfirmResourceDeleteKeys("backspace")
+state: unchanged
+cmd: nil
+api: none
+
+### backspace on 2 characters
+== handleConfirmResourceDeleteKeys("backspace")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "ab" -> "a"
+cmd: nil
+api: none
+
+### c with cascade on
+== handleConfirmResourceDeleteKeys("c")
+state:
+  ~ state.Modals.ResourceDeleteCascade: true -> false
+cmd: nil
+api: none
+
+### c with cascade off
+== handleConfirmResourceDeleteKeys("c")
+state:
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+cmd: nil
+api: none
+
+### p on foreground
+== handleConfirmResourceDeleteKeys("p")
+state:
+  ~ state.Modals.ResourceDeletePropagationPolicy: "foreground" -> "background"
+cmd: nil
+api: none
+
+### p on background
+== handleConfirmResourceDeleteKeys("p")
+state:
+  ~ state.Modals.ResourceDeletePropagationPolicy: "background" -> "orphan"
+cmd: nil
+api: none
+
+### p on orphan
+== handleConfirmResourceDeleteKeys("p")
+state:
+  ~ state.Modals.ResourceDeletePropagationPolicy: "orphan" -> "foreground"
+cmd: nil
+api: none
+
+### p on an empty policy
+== handleConfirmResourceDeleteKeys("p")
+state:
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+api: none
+
+### p on an unknown policy
+== handleConfirmResourceDeleteKeys("p")
+state:
+  ~ state.Modals.ResourceDeletePropagationPolicy: "Orphan" -> "foreground"
+cmd: nil
+api: none
+
+### f with force off
+== handleConfirmResourceDeleteKeys("f")
+state:
+  ~ state.Modals.ResourceDeleteForce: false -> true
+cmd: nil
+api: none
+
+### f with force on
+== handleConfirmResourceDeleteKeys("f")
+state:
+  ~ state.Modals.ResourceDeleteForce: true -> false
+cmd: nil
+api: none
+
+### space
+== handleConfirmResourceDeleteKeys("space")
+state: unchanged
+cmd: nil
+api: none
+
+### space over x
+== handleConfirmResourceDeleteKeys("space")
+state: unchanged
+cmd: nil
+api: none
+
+### x
+== handleConfirmResourceDeleteKeys("x")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "x"
+cmd: nil
+api: none
+
+### n over y
+== handleConfirmResourceDeleteKeys("n")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> "n"
+cmd: nil
+api: none
+
+### enter
+== handleConfirmResourceDeleteKeys("enter")
+state: unchanged
+cmd: nil
+api: none
+
+### tab
+== handleConfirmResourceDeleteKeys("tab")
+state: unchanged
+cmd: nil
+api: none
+
+### y
+== handleConfirmResourceDeleteKeys("y")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: ran
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 2
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  DELETE /api/v1/applications/api/resource?group=apps&kind=Deployment&namespace=api&resourceName=api&version=v1
+  DELETE /api/v1/applications/api/resource?kind=Service&namespace=api&resourceName=api-svc&version=v1
+
+### Y
+== handleConfirmResourceDeleteKeys("Y")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "Y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: ran
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 2
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  DELETE /api/v1/applications/api/resource?group=apps&kind=Deployment&namespace=api&resourceName=api&version=v1
+  DELETE /api/v1/applications/api/resource?kind=Service&namespace=api&resourceName=api-svc&version=v1
+
+### y with force
+== handleConfirmResourceDeleteKeys("y")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: ran
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 2
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  DELETE /api/v1/applications/api/resource?force=true&group=apps&kind=Deployment&namespace=api&resourceName=api&version=v1
+  DELETE /api/v1/applications/api/resource?force=true&kind=Service&namespace=api&resourceName=api-svc&version=v1
+
+### y with cascade off
+== handleConfirmResourceDeleteKeys("y")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: ran
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 2
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  DELETE /api/v1/applications/api/resource?group=apps&kind=Deployment&namespace=api&orphan=true&resourceName=api&version=v1
+  DELETE /api/v1/applications/api/resource?kind=Service&namespace=api&orphan=true&resourceName=api-svc&version=v1
+
+### y with orphan and force
+== handleConfirmResourceDeleteKeys("y")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: ran
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 2
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  DELETE /api/v1/applications/api/resource?force=true&group=apps&kind=Deployment&namespace=api&orphan=true&resourceName=api&version=v1
+  DELETE /api/v1/applications/api/resource?force=true&kind=Service&namespace=api&orphan=true&resourceName=api-svc&version=v1
+
+### y with background
+== handleConfirmResourceDeleteKeys("y")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.ResourceDeleteLoading: false -> true
+cmd: ran
+  msg model.ResourceDeleteSuccessMsg
+    msg.Count = 2
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  DELETE /api/v1/applications/api/resource?group=apps&kind=Deployment&namespace=api&resourceName=api&version=v1
+  DELETE /api/v1/applications/api/resource?kind=Service&namespace=api&resourceName=api-svc&version=v1
+
+### y with no app name
+== handleConfirmResourceDeleteKeys("y")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+cmd: nil
+api: none
+
+### y with no targets
+== handleConfirmResourceDeleteKeys("y")
+state:
+  ~ state.Modals.ResourceDeleteConfirmationKey: "" -> "y"
+cmd: nil
+api: none
+

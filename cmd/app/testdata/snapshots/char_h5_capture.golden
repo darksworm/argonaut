@@ -1,0 +1,60 @@
+### open resources, cursor on the last-listed web
+cmds: batch of 3
+  load -> ResourceTreeLoadedMsg app=web ns="team-b" health=Missing sync=OutOfSync epoch=3 tree={"nodes":[]} resources=0
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+old server api:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+new server api: none
+
+### open resources, 2 checked
+cmds: batch of 5
+  load -> ResourceTreeLoadedMsg app=api ns="argocd" health=Degraded sync=OutOfSync epoch=3 tree={"nodes":[]} resources=0
+  load -> ResourceTreeLoadedMsg app=worker ns="argocd" health=Progressing sync=Synced epoch=3 tree={"nodes":[]} resources=0
+  watch: set, not run
+  watch: set, not run
+  consume -> ResourceTreeStreamMsg app=marker
+old server api:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+new server api: none
+
+### open diff, cursor on the last-listed web
+cmds: one
+  -> model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 3
+old server api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+new server api: none
+
+### resource diff, root
+cmds: one
+  -> model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 3
+old server api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+new server api: none
+
+### resource diff, child app
+cmds: one
+  -> model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 3
+old server api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+new server api: none
+
+### resource diff, resource
+cmds: one
+  -> model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 3
+old server api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+new server api: none
+

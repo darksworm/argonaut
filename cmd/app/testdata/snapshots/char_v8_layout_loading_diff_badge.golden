@@ -1,0 +1,57 @@
+100x30
+| Context: prod                                                                       Argonaut dev   |
+|  Argonaut dev -a                                                                                   |
+| Project: alpha                                                                                     |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synced)                                                            │ |
+| │ ├── ConfigMap [web-a/cfg-00] (Healthy)                                                         │ |
+| │ ├── ConfigMap [web-a/cfg-01] (Healthy)                                                         │ |
+| │ ├── ConfigMap [web-a/cfg-02] (Healthy)                                                         │ |
+| │ ├── Deployment [web-a/web] (Healthy)                                                           │ |
+| │ └── Service [web-a/web] (Progressing)                                                          │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                ╭──────────────────────────────╮                                │ |
+| │                                │                              │                                │ |
+| │                                │  ⣾  Loading...               │                                │ |
+| │                                │                              │                                │ |
+| │                                ╰──────────────────────────────╯                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+| <tree>                                                                                 Ready • 3/6 |
+||
+raw: "\x1b[90m Context: prod\x1b[m                                                                      \x1b[106m \x1b[38;2;0;0;0;1mArgonaut dev\x1b[39;22m \x1b[90;49m  \x1b[m\n\x1b[90m \x1b[39;48;5;238m \x1b[97;1mArgonaut dev\x1b[39;22m \x1b[90;49m-a                                                                                   \x1b[m\n\x1b[90m Project: alpha                                                                                     \x1b[m\n\x1b[90m ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ \x1b[m\n\x1b[90m │ Application [web] (Healthy, Synced)                                                            │ \x1b[m\n\x1b[90m │ ├── ConfigMap [web-a/cfg-00] (Healthy)                                                         │ \x1b[m\n\x1b[90m │ ├── ConfigMap [web-a/cfg-01] (Healthy)                                                         │ \x1b[m\n\x1b[90m │ ├── ConfigMap [web-a/cfg-02] (Healthy)                                                         │ \x1b[m\n\x1b[90m │ ├── Deployment [web-a/web] (Healthy)                                                           │ \x1b[m\n\x1b[90m │ └── Service [web-a/web] (Progressing)                                                          │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                               \x1b[m                                  \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m╭──────────────────────────────╮\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m│\x1b[m                              \x1b[95m│\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m│\x1b[m  \x1b[95m⣾ \x1b[m \x1b[90mLoading...\x1b[m               \x1b[95m│\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m│\x1b[m                              \x1b[95m│\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m \x1b[95m╰──────────────────────────────╯\x1b[m \x1b[90m                               │ \x1b[m\n\x1b[90m │                               \x1b[m                                  \x1b[90m                               │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m │                                                                                                │ \x1b[m\n\x1b[90m ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ \x1b[m\n\x1b[90m <tree>                                                                                 Ready • 3/6 \x1b[m\n"
+40x24
+| Context: prod               Argonaut   |
+|  Argonaut  web-a                       |
+| Project: alpha                         |
+| ╭────────────────────────────────────╮ |
+| │ Application [web] (Healthy, Synce… │ |
+| │ ├── ConfigMap [web-a/cfg-00] (Hea… │ |
+| │ ├── ConfigMap [web-a/cfg-01] (Hea… │ |
+| │ ├── ConfigMap [web-a/cfg-02] (Hea… │ |
+| │                                    │ |
+| │  ╭──────────────────────────────╮  │ |
+| │  │                              │  │ |
+| │  │  ⣾  Loading...               │  │ |
+| │  │                              │  │ |
+| │  ╰──────────────────────────────╯  │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+| <tree>                     Ready • 3/6 |
+||

@@ -1,0 +1,2 @@
+chan nil=true cleanup nil=true
+error: argonaut cat=config sev=high code=SERVER_MISSING msg="Server configuration is required" details="" recoverable=false action="Please run 'argocd login' to configure the server" ctx=map[] ts=true

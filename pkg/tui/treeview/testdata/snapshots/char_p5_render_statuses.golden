@@ -1,0 +1,141 @@
+== raw 100x30 ==
+[97;105m[m[97;105mApplication[m[105m [m[30;105m[st][m[105m [m[30;105m(Unknown)[m[105m                                                                          [m
+[97m├── [m[97mConfigMap[m [90m[c000][m ([92mHealthy[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c001][m ([92mHealthy[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c002][m ([92mHealthy[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c003][m [92m(Healthy)[m
+[97m├── [m[97mConfigMap[m [90m[c010][m ([93mProgressing[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c011][m ([93mProgressing[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c012][m ([93mProgressing[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c013][m [93m(Progressing)[m
+[97m├── [m[97mConfigMap[m [90m[c020][m ([91mDegraded[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c021][m ([91mDegraded[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c022][m ([91mDegraded[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c023][m [91m(Degraded)[m
+[97m├── [m[97mConfigMap[m [90m[c030][m ([90mSuspended[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c031][m ([90mSuspended[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c032][m ([90mSuspended[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c033][m [90m(Suspended)[m
+[97m├── [m[97mConfigMap[m [90m[c040][m ([90mMissing[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c041][m ([90mMissing[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c042][m ([90mMissing[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c043][m [90m(Missing)[m
+[97m├── [m[97mConfigMap[m [90m[c050][m ([90mUnknown[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c051][m ([90mUnknown[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c052][m [90m(Unknown)[m
+[97m├── [m[97mConfigMap[m [90m[c053][m [90m(Unknown)[m
+[97m├── [m[97mConfigMap[m [90m[c060][m ([92mRunning[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c061][m ([92mRunning[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c062][m ([92mRunning[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c063][m [92m(Running)[m
+[97m├── [m[97mConfigMap[m [90m[c070][m ([93mPending[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c071][m ([93mPending[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c072][m ([93mPending[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c073][m [93m(Pending)[m
+[97m├── [m[97mConfigMap[m [90m[c080][m ([91mError[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c081][m ([91mError[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c082][m ([91mError[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c083][m [91m(Error)[m
+[97m├── [m[97mConfigMap[m [90m[c090][m ([91mCrashLoop[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[c091][m ([91mCrashLoop[m, [91mOutOfSync[m)
+[97m├── [m[97mConfigMap[m [90m[c092][m ([91mCrashLoop[m, [90mUnknown[m)
+[97m├── [m[97mConfigMap[m [90m[c093][m [91m(CrashLoop)[m
+[97m├── [m[97mConfigMap[m [90m[c100][m [92m(Synced)[m
+[97m├── [m[97mConfigMap[m [90m[c101][m [91m(OutOfSync)[m
+[97m├── [m[97mConfigMap[m [90m[c102][m [90m(Unknown)[m
+[97m├── [m[97mConfigMap[m [90m[c103][m 
+[97m└── [m[97mSecret[m [90m[x/same-case][m [92m(Synced)[m
+== stripped 100x30 ==
+Application [st] (Unknown)                                                                          |
+├── ConfigMap [c000] (Healthy, Synced)|
+├── ConfigMap [c001] (Healthy, OutOfSync)|
+├── ConfigMap [c002] (Healthy, Unknown)|
+├── ConfigMap [c003] (Healthy)|
+├── ConfigMap [c010] (Progressing, Synced)|
+├── ConfigMap [c011] (Progressing, OutOfSync)|
+├── ConfigMap [c012] (Progressing, Unknown)|
+├── ConfigMap [c013] (Progressing)|
+├── ConfigMap [c020] (Degraded, Synced)|
+├── ConfigMap [c021] (Degraded, OutOfSync)|
+├── ConfigMap [c022] (Degraded, Unknown)|
+├── ConfigMap [c023] (Degraded)|
+├── ConfigMap [c030] (Suspended, Synced)|
+├── ConfigMap [c031] (Suspended, OutOfSync)|
+├── ConfigMap [c032] (Suspended, Unknown)|
+├── ConfigMap [c033] (Suspended)|
+├── ConfigMap [c040] (Missing, Synced)|
+├── ConfigMap [c041] (Missing, OutOfSync)|
+├── ConfigMap [c042] (Missing, Unknown)|
+├── ConfigMap [c043] (Missing)|
+├── ConfigMap [c050] (Unknown, Synced)|
+├── ConfigMap [c051] (Unknown, OutOfSync)|
+├── ConfigMap [c052] (Unknown)|
+├── ConfigMap [c053] (Unknown)|
+├── ConfigMap [c060] (Running, Synced)|
+├── ConfigMap [c061] (Running, OutOfSync)|
+├── ConfigMap [c062] (Running, Unknown)|
+├── ConfigMap [c063] (Running)|
+├── ConfigMap [c070] (Pending, Synced)|
+├── ConfigMap [c071] (Pending, OutOfSync)|
+├── ConfigMap [c072] (Pending, Unknown)|
+├── ConfigMap [c073] (Pending)|
+├── ConfigMap [c080] (Error, Synced)|
+├── ConfigMap [c081] (Error, OutOfSync)|
+├── ConfigMap [c082] (Error, Unknown)|
+├── ConfigMap [c083] (Error)|
+├── ConfigMap [c090] (CrashLoop, Synced)|
+├── ConfigMap [c091] (CrashLoop, OutOfSync)|
+├── ConfigMap [c092] (CrashLoop, Unknown)|
+├── ConfigMap [c093] (CrashLoop)|
+├── ConfigMap [c100] (Synced)|
+├── ConfigMap [c101] (OutOfSync)|
+├── ConfigMap [c102] (Unknown)|
+├── ConfigMap [c103] |
+└── Secret [x/same-case] (Synced)|
+== stripped 40x24 ==
+Application [st] (Unknown)              |
+├── ConfigMap [c000] (Healthy, Synced)|
+├── ConfigMap [c001] (Healthy, OutOfSync)|
+├── ConfigMap [c002] (Healthy, Unknown)|
+├── ConfigMap [c003] (Healthy)|
+├── ConfigMap [c010] (Progressing, Synced)|
+├── ConfigMap [c011] (Progressing, OutOfSync)|
+├── ConfigMap [c012] (Progressing, Unknown)|
+├── ConfigMap [c013] (Progressing)|
+├── ConfigMap [c020] (Degraded, Synced)|
+├── ConfigMap [c021] (Degraded, OutOfSync)|
+├── ConfigMap [c022] (Degraded, Unknown)|
+├── ConfigMap [c023] (Degraded)|
+├── ConfigMap [c030] (Suspended, Synced)|
+├── ConfigMap [c031] (Suspended, OutOfSync)|
+├── ConfigMap [c032] (Suspended, Unknown)|
+├── ConfigMap [c033] (Suspended)|
+├── ConfigMap [c040] (Missing, Synced)|
+├── ConfigMap [c041] (Missing, OutOfSync)|
+├── ConfigMap [c042] (Missing, Unknown)|
+├── ConfigMap [c043] (Missing)|
+├── ConfigMap [c050] (Unknown, Synced)|
+├── ConfigMap [c051] (Unknown, OutOfSync)|
+├── ConfigMap [c052] (Unknown)|
+├── ConfigMap [c053] (Unknown)|
+├── ConfigMap [c060] (Running, Synced)|
+├── ConfigMap [c061] (Running, OutOfSync)|
+├── ConfigMap [c062] (Running, Unknown)|
+├── ConfigMap [c063] (Running)|
+├── ConfigMap [c070] (Pending, Synced)|
+├── ConfigMap [c071] (Pending, OutOfSync)|
+├── ConfigMap [c072] (Pending, Unknown)|
+├── ConfigMap [c073] (Pending)|
+├── ConfigMap [c080] (Error, Synced)|
+├── ConfigMap [c081] (Error, OutOfSync)|
+├── ConfigMap [c082] (Error, Unknown)|
+├── ConfigMap [c083] (Error)|
+├── ConfigMap [c090] (CrashLoop, Synced)|
+├── ConfigMap [c091] (CrashLoop, OutOfSync)|
+├── ConfigMap [c092] (CrashLoop, Unknown)|
+├── ConfigMap [c093] (CrashLoop)|
+├── ConfigMap [c100] (Synced)|
+├── ConfigMap [c101] (OutOfSync)|
+├── ConfigMap [c102] (Unknown)|
+├── ConfigMap [c103] |
+└── Secret [x/same-case] (Synced)|

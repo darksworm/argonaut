@@ -1,0 +1,165 @@
+### first-listed web: ctrl+d, y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: set
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "web"
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"web" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"team-a" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Apps.len: 4 -> 3
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace["web"].len: 2 -> 1
+  - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex["web"]: 3 -> 0
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application web deleted successfully"
+cmd: nil
+api:
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+
+### last-listed web: ctrl+d, p, p, c, Y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-b"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.DeletePropagationPolicy: "foreground" -> "background"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.DeletePropagationPolicy: "background" -> "orphan"
+cmd: nil
+== key "c"
+state:
+  ~ state.Modals.DeleteCascade: true -> false
+cmd: nil
+== key "Y"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "Y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: set
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "web"
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"web" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"team-b" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "Y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Apps.len: 4 -> 3
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace["web"].len: 2 -> 1
+  - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex["web"]: 3 -> 0
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application web deleted successfully"
+cmd: nil
+api:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=false&propagationPolicy=orphan
+
+### api: ctrl+d, x, backspace, space, esc
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"api"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+== key "x"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "x"
+cmd: nil
+== key "backspace"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "x" -> ""
+cmd: nil
+== key "space"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> " "
+cmd: nil
+== key "esc"
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: " " -> ""
+cmd: nil
+api: none
+
+### 2 selected: ctrl+d, p, y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"__MULTI__"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.DeletePropagationPolicy: "foreground" -> "background"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: set
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.Modals.DeleteAppName: &"__MULTI__" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+api:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=background
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=true&propagationPolicy=background
+

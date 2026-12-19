@@ -1,0 +1,114 @@
+=== level DEBUG: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+INFO TLS trust configured component=tls sources="system roots"
+WARN Could not load config, using defaults component=app err="failed to parse config: toml: expected '=' after key"
+DEBU Applied request timeout component=app timeout=10s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== level debug: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+INFO TLS trust configured component=tls sources="system roots"
+WARN Could not load config, using defaults component=app err="failed to parse config: toml: expected '=' after key"
+DEBU Applied request timeout component=app timeout=10s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== level : --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+INFO TLS trust configured component=tls sources="system roots"
+WARN Could not load config, using defaults component=app err="failed to parse config: toml: expected '=' after key"
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== level INFO: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+INFO TLS trust configured component=tls sources="system roots"
+WARN Could not load config, using defaults component=app err="failed to parse config: toml: expected '=' after key"
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== level bogus: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+INFO TLS trust configured component=tls sources="system roots"
+WARN Could not load config, using defaults component=app err="failed to parse config: toml: expected '=' after key"
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== level WARN: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+WARN Could not load config, using defaults component=app err="failed to parse config: toml: expected '=' after key"
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+=== level warn: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+WARN Could not load config, using defaults component=app err="failed to parse config: toml: expected '=' after key"
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+=== level ERROR: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+=== level FATAL: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+=== level fatal: --client-cert=<ws>/only-cert.pem
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log

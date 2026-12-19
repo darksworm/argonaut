@@ -1,0 +1,36 @@
+=== override path, plain text server
+server: &{BaseURL:http://argocd.example.com Token:tok-main Username: Password: Insecure:false GrpcWebRootPath:}
+=== override path, https server with options
+server: &{BaseURL:https://argocd.example.com:8443 Token:tok-main Username: Password: Insecure:true GrpcWebRootPath:/argo}
+=== override path wins over ARGOCD_CONFIG
+server: &{BaseURL:http://argocd.example.com Token:tok-main Username: Password: Insecure:false GrpcWebRootPath:}
+=== ARGOCD_CONFIG when no override
+server: &{BaseURL:http://env.example.com Token:tok-main Username: Password: Insecure:false GrpcWebRootPath:}
+=== default path when no override and no env
+error *fmt.wrapError: failed to read CLI config: failed to read ArgoCD config from <home>/.config/argocd/config: open <home>/.config/argocd/config: no such file or directory
+=== override path missing
+error *fmt.wrapError: failed to read CLI config: failed to read ArgoCD config from <dir>/config: open <dir>/config: no such file or directory
+=== ARGOCD_CONFIG missing
+error *fmt.wrapError: failed to read CLI config: failed to read ArgoCD config from <dir>/config: open <dir>/config: no such file or directory
+=== unparsable yaml
+error *fmt.wrapError: failed to read CLI config: failed to parse ArgoCD config: yaml: line 1: did not find expected node content
+=== port-forward with token
+error *main.PortForwardModeError token="tok-main": ArgoCD is configured for port-forward mode
+=== port-forward without token
+error *fmt.wrapError: port-forward mode requires authentication: no auth token found for user main-user. Please run 'argocd login' to authenticate
+=== port-forward without user
+error *fmt.wrapError: port-forward mode requires authentication: no user specified for context main
+=== core without token
+error *main.CoreModeError: ArgoCD is running in core mode
+=== core with token
+server: &{BaseURL:https://argocd.example.com Token:tok-main Username: Password: Insecure:false GrpcWebRootPath:}
+=== core with unknown user
+error *fmt.wrapError: failed to parse server config: user main-user not found in ArgoCD config
+=== core without user
+error *fmt.wrapError: failed to parse server config: no user specified for context main
+=== not core without token
+error *fmt.wrapError: failed to parse server config: no auth token found for user main-user. Please run 'argocd login' to authenticate
+=== no current context
+error *fmt.wrapError: failed to parse server config: no current context set in ArgoCD config
+=== server missing from servers
+error *fmt.wrapError: failed to parse server config: server configuration not found for argocd.example.com

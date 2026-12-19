@@ -1,0 +1,75 @@
+== combo 0 ns=null
+request: POST /api/v1/applications/payments/sync auth="Bearer p7-token" body="{\"appNamespace\":\"\",\"dryRun\":false,\"prune\":false}"
+call: name="payments" ns=null opts={Prune:false DryRun:false Force:false AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 0 ns="team-b"
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":false}"
+call: name="payments" ns="team-b" opts={Prune:false DryRun:false Force:false AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 1 ns=null
+request: POST /api/v1/applications/payments/sync auth="Bearer p7-token" body="{\"appNamespace\":\"\",\"dryRun\":false,\"prune\":true}"
+call: name="payments" ns=null opts={Prune:true DryRun:false Force:false AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 1 ns="team-b"
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:false AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 2 ns=null
+request: POST /api/v1/applications/payments/sync auth="Bearer p7-token" body="{\"appNamespace\":\"\",\"dryRun\":false,\"prune\":false,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns=null opts={Prune:false DryRun:false Force:true AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 2 ns="team-b"
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":false,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:false DryRun:false Force:true AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 3 ns=null
+request: POST /api/v1/applications/payments/sync auth="Bearer p7-token" body="{\"appNamespace\":\"\",\"dryRun\":true,\"prune\":false}"
+call: name="payments" ns=null opts={Prune:false DryRun:true Force:false AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 3 ns="team-b"
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":true,\"prune\":false}"
+call: name="payments" ns="team-b" opts={Prune:false DryRun:true Force:false AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 4 ns=null
+request: POST /api/v1/applications/payments/sync auth="Bearer p7-token" body="{\"appNamespace\":\"\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns=null opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 4 ns="team-b"
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:true AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 5 ns=null
+request: POST /api/v1/applications/payments/sync auth="Bearer p7-token" body="{\"appNamespace\":\"\",\"dryRun\":true,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns=null opts={Prune:true DryRun:true Force:true AppNamespace: Resources:[]}
+error: <nil>
+
+== combo 5 ns="team-b"
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":true,\"prune\":true,\"strategy\":{\"hook\":{\"force\":true}}}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:true Force:true AppNamespace: Resources:[]}
+error: <nil>
+
+== preset namespace, nil ns
+request: POST /api/v1/applications/payments/sync?appNamespace=preset auth="Bearer p7-token" body="{\"appNamespace\":\"preset\",\"dryRun\":false,\"prune\":true}"
+call: name="payments" ns=null opts={Prune:true DryRun:false Force:false AppNamespace:preset Resources:[]}
+error: <nil>
+
+== preset namespace, ns team-b
+request: POST /api/v1/applications/payments/sync?appNamespace=team-b auth="Bearer p7-token" body="{\"appNamespace\":\"team-b\",\"dryRun\":false,\"prune\":true}"
+call: name="payments" ns="team-b" opts={Prune:true DryRun:false Force:false AppNamespace:preset Resources:[]}
+error: <nil>
+
+== app name needs escaping
+request: POST /api/v1/applications/a%20b%2Fc/sync?appNamespace=x+y auth="Bearer p7-token" body="{\"appNamespace\":\"x y\",\"dryRun\":false,\"prune\":false}"
+call: name="a b/c" ns="x y" opts={Prune:false DryRun:false Force:false AppNamespace: Resources:[]}
+error: <nil>
+

@@ -1,0 +1,112 @@
+== sort by health set on an empty view ==
+size=100x30 selIdx=0 SelectedUID=""
+filter="" matches=nil currentMatch=0
+sort=health/asc
+roots=[]
+
+== tree upserted under sort by health ==
+size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=health/asc
+row 0: demo::__app_root__ expanded=true
+row 1:   demo::job expanded=true
+row 2:   demo::role expanded=true
+row 3:   demo::cm expanded=true
+row 4:   demo::svc expanded=true
+row 5:   demo::dep expanded=true
+row 6:     demo::rs expanded=true
+row 7:       demo::pod expanded=true
+row 8:       demo::pod2 expanded=true
+roots=[demo::__app_root__]
+nodesByApp[demo]=[demo::dep demo::rs demo::pod demo::svc demo::role demo::cm demo::pod2 demo::job demo::__app_root__]
+rootByApp[demo]=demo::__app_root__ held=true
+expanded[demo::__app_root__]=true
+expanded[demo::cm]=true
+expanded[demo::dep]=true
+expanded[demo::job]=true
+expanded[demo::pod]=true
+expanded[demo::pod2]=true
+expanded[demo::role]=true
+expanded[demo::rs]=true
+expanded[demo::svc]=true
+node demo::__app_root__: uid=demo::__app_root__ kind="Application" name="demo" group="" version="" ns=""
+  status="Synced" health="Healthy" healthMsg="" created=zero
+  parent=- children=[demo::job demo::role demo::cm demo::svc demo::dep]
+node demo::cm: uid=demo::cm kind="ConfigMap" name="settings" group="" version="v1" ns="prod"
+  status="Synced" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::dep: uid=demo::dep kind="Deployment" name="web" group="apps" version="v1" ns="prod"
+  status="Synced" health="Healthy" healthMsg="ok" created=2026-12-17T10:00:00Z
+  parent=demo::__app_root__ children=[demo::rs]
+node demo::job: uid=demo::job kind="Job" name="migrate" group="" version="" ns="prod"
+  status="" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::pod: uid=demo::pod kind="Pod" name="web-6d4-a" group="" version="v1" ns="prod"
+  status="" health="Progressing" healthMsg="pulling image" created=zero
+  parent=demo::rs children=[]
+node demo::pod2: uid=demo::pod2 kind="Pod" name="web-6d4-b" group="" version="" ns="prod"
+  status="" health="" healthMsg="" created=zero
+  parent=demo::rs children=[]
+node demo::role: uid=demo::role kind="ClusterRole" name="reader" group="rbac.authorization.k8s.io" version="v1" ns=""
+  status="" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::rs: uid=demo::rs kind="ReplicaSet" name="web-6d4" group="apps" version="v1" ns="prod"
+  status="" health="Healthy" healthMsg="" created=zero
+  parent=demo::dep children=[demo::pod demo::pod2]
+node demo::svc: uid=demo::svc kind="Service" name="web" group="" version="v1" ns="prod"
+  status="OutOfSync" health="" healthMsg="no endpoints" created=zero
+  parent=demo::__app_root__ children=[]
+
+== tree upserted again under sort by name desc ==
+size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=name/desc
+row 0: demo::__app_root__ expanded=true
+row 1:   demo::svc expanded=true
+row 2:   demo::dep expanded=true
+row 3:     demo::rs expanded=true
+row 4:       demo::pod2 expanded=true
+row 5:       demo::pod expanded=true
+row 6:   demo::cm expanded=true
+row 7:   demo::role expanded=true
+row 8:   demo::job expanded=true
+roots=[demo::__app_root__]
+nodesByApp[demo]=[demo::dep demo::rs demo::pod demo::svc demo::role demo::cm demo::pod2 demo::job demo::__app_root__]
+rootByApp[demo]=demo::__app_root__ held=true
+expanded[demo::__app_root__]=true
+expanded[demo::cm]=true
+expanded[demo::dep]=true
+expanded[demo::job]=true
+expanded[demo::pod]=true
+expanded[demo::pod2]=true
+expanded[demo::role]=true
+expanded[demo::rs]=true
+expanded[demo::svc]=true
+node demo::__app_root__: uid=demo::__app_root__ kind="Application" name="demo" group="" version="" ns=""
+  status="Synced" health="Healthy" healthMsg="" created=zero
+  parent=- children=[demo::svc demo::dep demo::cm demo::role demo::job]
+node demo::cm: uid=demo::cm kind="ConfigMap" name="settings" group="" version="v1" ns="prod"
+  status="Synced" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::dep: uid=demo::dep kind="Deployment" name="web" group="apps" version="v1" ns="prod"
+  status="Synced" health="Healthy" healthMsg="ok" created=2026-12-17T10:00:00Z
+  parent=demo::__app_root__ children=[demo::rs]
+node demo::job: uid=demo::job kind="Job" name="migrate" group="" version="" ns="prod"
+  status="" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::pod: uid=demo::pod kind="Pod" name="web-6d4-a" group="" version="v1" ns="prod"
+  status="" health="Progressing" healthMsg="pulling image" created=zero
+  parent=demo::rs children=[]
+node demo::pod2: uid=demo::pod2 kind="Pod" name="web-6d4-b" group="" version="" ns="prod"
+  status="" health="" healthMsg="" created=zero
+  parent=demo::rs children=[]
+node demo::role: uid=demo::role kind="ClusterRole" name="reader" group="rbac.authorization.k8s.io" version="v1" ns=""
+  status="" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::rs: uid=demo::rs kind="ReplicaSet" name="web-6d4" group="apps" version="v1" ns="prod"
+  status="" health="Healthy" healthMsg="" created=zero
+  parent=demo::dep children=[demo::pod2 demo::pod]
+node demo::svc: uid=demo::svc kind="Service" name="web" group="" version="v1" ns="prod"
+  status="OutOfSync" health="" healthMsg="no endpoints" created=zero
+  parent=demo::__app_root__ children=[]
+

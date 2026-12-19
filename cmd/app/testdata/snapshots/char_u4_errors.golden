@@ -1,0 +1,74 @@
+### app delete error: modal kept with the error
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "api"
+  msg.Error = "forbidden"
+state:
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: nil -> &"forbidden"
+  ~ statusService.currentStatus: "" -> "Failed to delete api: forbidden"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### app delete error after a context switch: applied all the same
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "api"
+  msg.Error = "forbidden"
+state:
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: nil -> &"forbidden"
+  ~ statusService.currentStatus: "" -> "Failed to delete api: forbidden"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### resource delete error: modal kept with the error
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "conflict"
+state:
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> &"conflict"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: conflict"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### resource delete error after a context switch: applied all the same
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "conflict"
+state:
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> &"conflict"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: conflict"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### resource sync error: modal kept with the error
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "timeout"
+state:
+  ~ state.Modals.ResourceSyncLoading: true -> false
+  ~ state.Modals.ResourceSyncError: &"old sync error" -> &"timeout"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: timeout"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### resource sync error after a context switch: applied all the same
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "timeout"
+state:
+  ~ state.Modals.ResourceSyncLoading: true -> false
+  ~ state.Modals.ResourceSyncError: &"old sync error" -> &"timeout"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: timeout"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

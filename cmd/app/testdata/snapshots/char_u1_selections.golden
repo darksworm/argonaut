@@ -1,0 +1,30 @@
+### set selected apps
+== msg model.SetSelectedAppsMsg
+  msg.Apps.len = 2
+  msg.Apps["api"] = true
+  msg.Apps["worker"] = true
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 2
+  + state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["worker"] = true
+cmd: nil
+
+### clear all selections, watch scope changes: restart scheduled
+== msg model.ClearAllSelectionsMsg
+  
+state:
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["web"] = true
+  ~ scopeVersion: 0 -> 1
+cmd: set
+
+### clear all selections, watch scope unchanged
+== msg model.ClearAllSelectionsMsg
+  
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["web"] = true
+cmd: nil
+

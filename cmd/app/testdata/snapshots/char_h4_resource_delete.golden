@@ -1,0 +1,150 @@
+### apps view
+== handleResourceDelete()
+state: unchanged
+cmd: nil
+
+### apps view with the Service selected in the tree
+== handleResourceDelete()
+state: unchanged
+cmd: nil
+
+### no tree view
+== handleResourceDelete()
+state: unchanged
+cmd: nil
+
+### cursor on the Missing ConfigMap
+== handleResourceDelete()
+state: unchanged
+cmd: nil
+
+### cursor on the app root
+== handleResourceDelete()
+state: unchanged
+cmd: nil
+
+### cursor on the child app
+== handleResourceDelete()
+state: unchanged
+cmd: nil
+
+### empty tree
+== handleResourceDelete()
+state: unchanged
+cmd: nil
+
+### only selection went Missing
+== handleResourceDelete()
+state: unchanged
+cmd: nil
+
+### cursor on the Deployment over a stale modal
+== handleResourceDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  ~ state.Modals.ResourceDeleteAppNamespace: &"stale-ns" -> nil
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old error" -> nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "orphan" -> "foreground"
+  ~ state.Modals.ResourceDeleteForce: true -> false
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Group = "apps"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+
+### Deployment and Service selected
+== handleResourceDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 2
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Group = "apps"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+  + state.Modals.ResourceDeleteTargets[1].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[1].Kind = "Service"
+  + state.Modals.ResourceDeleteTargets[1].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[1].Name = "api-svc"
+  + state.Modals.ResourceDeleteTargets[1].Version = "v1"
+cmd: nil
+
+### Deployment and Service selected, Service went Missing
+== handleResourceDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Group = "apps"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+
+### Service selected, cursor on the Missing ConfigMap
+== handleResourceDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Service"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api-svc"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+
+### a resource of the child tree selected
+== handleResourceDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"web"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "web"
+  + state.Modals.ResourceDeleteTargets[0].Group = "apps"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "web"
+  + state.Modals.ResourceDeleteTargets[0].Name = "web"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+
+### no tree app, cursor on the Service
+== handleResourceDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-resource-delete"
+  ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  - state.Modals.ResourceDeleteTargets = nil
+  ~ state.Modals.ResourceDeleteCascade: false -> true
+  ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
+  + state.Modals.ResourceDeleteTargets.len = 1
+  + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].Kind = "Service"
+  + state.Modals.ResourceDeleteTargets[0].Namespace = "api"
+  + state.Modals.ResourceDeleteTargets[0].Name = "api-svc"
+  + state.Modals.ResourceDeleteTargets[0].Version = "v1"
+cmd: nil
+

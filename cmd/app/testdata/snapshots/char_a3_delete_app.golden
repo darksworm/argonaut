@@ -1,0 +1,348 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "No server configured"
+requests: none
+logs: none
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "web"
+  msg.Error = "No server configured"
+state:
+  ~ state.Modals.DeleteError: nil -> &"No server configured"
+  ~ statusService.currentStatus: "" -> "Failed to delete web: No server configured"
+cmd: nil
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "No server configured"
+requests: none
+logs: none
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "web"
+  msg.Error = "No server configured"
+state:
+  ~ state.Modals.DeleteError: nil -> &"No server configured"
+  ~ statusService.currentStatus: "" -> "Failed to delete web: No server configured"
+cmd: nil
+
+== build web in team-b (last listed), cascade, foreground
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  INFO Delete completed component=app-delete app=web
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Apps.len: 4 -> 3
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace["web"].len: 2 -> 1
+  - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex["web"]: 3 -> 0
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application web deleted successfully"
+cmd: nil
+
+== build web in team-a (first listed), cascade, foreground
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  INFO Delete completed component=app-delete app=web
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Apps.len: 4 -> 3
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.ByCluster["prod"].len: 2 -> 1
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace["web"].len: 2 -> 1
+  - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex["web"]: 3 -> 0
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application web deleted successfully"
+cmd: nil
+
+== build api without an app namespace
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "api"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/api?cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=api cascade=true
+  INFO Delete completed component=app-delete app=api
+
+== build cascade off, no policy
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=false
+logs:
+  INFO Starting delete component=app-delete app=web cascade=false
+  INFO Delete completed component=app-delete app=web
+
+== build cascade on, no policy
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  INFO Delete completed component=app-delete app=web
+
+== build cascade on, background
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=background
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  INFO Delete completed component=app-delete app=web
+
+== build cascade on, orphan
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=orphan
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  INFO Delete completed component=app-delete app=web
+
+== build cascade off, orphan
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=false&propagationPolicy=orphan
+logs:
+  INFO Starting delete component=app-delete app=web cascade=false
+  INFO Delete completed component=app-delete app=web
+
+== build invalid policy: the service fails before a request
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "invalid propagation policy"
+requests: none
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  ERRO Delete failed component=app-delete app=web err="invalid propagation policy"
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "web"
+  msg.Error = "invalid propagation policy"
+state:
+  ~ state.Modals.DeleteError: nil -> &"invalid propagation policy"
+  ~ statusService.currentStatus: "" -> "Failed to delete web: invalid propagation policy"
+cmd: nil
+
+== build empty app name
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.Error = "application name is required"
+requests: none
+logs:
+  INFO Starting delete component=app-delete app="" cascade=true
+  ERRO Delete failed component=app-delete app="" err="application name is required"
+
+== build 404: the response says it failed
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "failed to delete application web: [api:NOT_FOUND] applications.argoproj.io \"web\" not found: {\"error\":\"applications.argoproj.io \\\"web\\\" not found\",\"code\":5,\"message\":\"applications.argoproj.io \\\"web\\\" not found\"}"
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  ERRO Delete returned failure component=app-delete app=web error="failed to delete application web: [api:NOT_FOUND] applications.argoproj.io \"web\" not found: {\"error\":\"applications.argoproj.io \\"web\\" not found\",\"code\":5,\"message\":\"applications.argoproj.io \\"web\\" not found\"}"
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "web"
+  msg.Error = "failed to delete application web: [api:NOT_FOUND] applications.argoproj.io \"web\" not found: {\"error\":\"applications.argoproj.io \\\"web\\\" not found\",\"code\":5,\"message\":\"applications.argoproj.io \\\"web\\\" not found\"}"
+state:
+  ~ state.Modals.DeleteError: nil -> &"failed to delete application web: [api:NOT_FOUND] applications.argoproj.io \"web\" not found: {\"error\":\"applications.argoproj.io \\\"web\\\" not found\",\"code\":5,\"message\":\"applications.argoproj.io \\\"web\\\" not found\"}"
+  ~ statusService.currentStatus: "" -> "Failed to delete web: failed to delete application web: [api:NOT_FOUND] applications.argoproj.io \"web\" not found: {\"error\":\"applications.argoproj.io \\\"web\\\" not found\",\"code\":5,\"message\":\"applications.argoproj.io \\\"web\\\" not found\"}"
+cmd: nil
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "failed to delete application web: [permission:FORBIDDEN] permission denied: applications, delete: {\"error\":\"permission denied: applications, delete\",\"code\":7,\"message\":\"permission denied: applications, delete\"}"
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  ERRO Delete returned failure component=app-delete app=web error="failed to delete application web: [permission:FORBIDDEN] permission denied: applications, delete: {\"error\":\"permission denied: applications, delete\",\"code\":7,\"message\":\"permission denied: applications, delete\"}"
+
+== build 500
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "failed to delete application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  ERRO Delete returned failure component=app-delete app=web error="failed to delete application web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+
+== build 400 with an unknown text
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "failed to delete application web: [api:API_ERROR] app is being deleted: {\"error\":\"app is being deleted\",\"code\":3,\"message\":\"app is being deleted\"}"
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  ERRO Delete returned failure component=app-delete app=web error="failed to delete application web: [api:API_ERROR] app is being deleted: {\"error\":\"app is being deleted\",\"code\":3,\"message\":\"app is being deleted\"}"
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  INFO Delete completed component=app-delete app=web
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build 404, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "failed to delete application web: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"}"
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  ERRO Delete returned failure component=app-delete app=web error="failed to delete application web: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"}"
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "web"
+  msg.Error = "failed to delete application web: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"}"
+state:
+  ~ state.Modals.DeleteError: nil -> &"failed to delete application web: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"}"
+  ~ statusService.currentStatus: "" -> "Failed to delete web: failed to delete application web: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"}"
+cmd: nil
+
+== build invalid policy, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "web"
+    msg.Error = "invalid propagation policy"
+requests: none
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  ERRO Delete failed component=app-delete app=web err="invalid propagation policy"
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "web"
+  msg.Error = "invalid propagation policy"
+state:
+  ~ state.Modals.DeleteError: nil -> &"invalid propagation policy"
+  ~ statusService.currentStatus: "" -> "Failed to delete web: invalid propagation policy"
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting delete component=app-delete app=web cascade=true
+  INFO Delete completed component=app-delete app=web
+

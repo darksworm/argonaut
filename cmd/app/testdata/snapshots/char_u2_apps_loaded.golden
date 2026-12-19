@@ -1,0 +1,1136 @@
+### stale epoch: dropped
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+logs:
+  DEBU AppsLoadedMsg: ignoring stale epoch component=model msg_epoch=1 current_epoch=2
+
+### first load, watch not running: mode and watch start in a batch
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ watchStartSequence: 3 -> 4
+  ~ lastResourceVersion: "7" -> "42"
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: batch of 2 commands, ran [0]
+  [0]
+  msg model.SetModeMsg
+    msg.Mode = "normal"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=true resourceVersion=42
+  INFO Starting watch as watchChan is nil component=model
+
+### load with the watch running: 1 command, the mode
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ lastResourceVersion: "7" -> "42"
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: ran, not a batch
+  msg model.SetModeMsg
+    msg.Mode = "normal"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=false resourceVersion=42
+
+### load without a resource version: the stored one stays
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: ran, not a batch
+  msg model.SetModeMsg
+    msg.Mode = "normal"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=false resourceVersion=""
+
+### initial loading modal already off
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ lastResourceVersion: "7" -> "42"
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: ran, not a batch
+  msg model.SetModeMsg
+    msg.Mode = "normal"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=false resourceVersion=42
+
+### pending default_view scope the apps hold: kept, mode normal
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ lastResourceVersion: "7" -> "42"
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: ran, not a batch
+  msg model.SetModeMsg
+    msg.Mode = "normal"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=false resourceVersion=42
+
+### pending default_view scope the apps do not hold: warning, view reset, mode warning
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["nope"] = true
+  ~ state.Modals.InitialLoading: true -> false
+  ~ state.Modals.DefaultViewWarning: nil -> &"Project \"nope\" from default_view not found.\nFalling back to default view."
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ lastResourceVersion: "7" -> "42"
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: ran, not a batch
+  msg model.SetModeMsg
+    msg.Mode = "default-view-warning"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=false resourceVersion=42
+
+### first load, pending scope not held: the batched mode is the warning
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  ~ state.Modals.DefaultViewWarning: nil -> &"Project \"nope\" from default_view not found.\nFalling back to default view."
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ watchStartSequence: 3 -> 4
+  ~ lastResourceVersion: "7" -> "42"
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: batch of 2 commands, ran [0]
+  [0]
+  msg model.SetModeMsg
+    msg.Mode = "default-view-warning"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=true resourceVersion=42
+  INFO Starting watch as watchChan is nil component=model
+
+### config load warning pending: mode warning
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ lastResourceVersion: "7" -> "42"
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: ran, not a batch
+  msg model.SetModeMsg
+    msg.Mode = "default-view-warning"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=false resourceVersion=42
+
+### first load without a server: the watch start is nil, mode alone
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.InitialLoading: true -> false
+  - state.Apps = nil
+  ~ state.Index: nil -> &model.AppIndex
+  ~ lastResourceVersion: "7" -> "42"
+  + state.Apps.len = 4
+  + state.Apps[0].Name = "web"
+  + state.Apps[0].Sync = "Synced"
+  + state.Apps[0].Health = "Healthy"
+  + state.Apps[0].Project = &"shop"
+  + state.Apps[0].ClusterID = &"in-cluster"
+  + state.Apps[0].ClusterLabel = &"in-cluster"
+  + state.Apps[0].Namespace = &"web"
+  + state.Apps[0].AppNamespace = &"team-a"
+  + state.Apps[1].Name = "api"
+  + state.Apps[1].Sync = "OutOfSync"
+  + state.Apps[1].Health = "Degraded"
+  + state.Apps[1].Project = &"shop"
+  + state.Apps[1].ClusterID = &"in-cluster"
+  + state.Apps[1].ClusterLabel = &"in-cluster"
+  + state.Apps[1].Namespace = &"api"
+  + state.Apps[1].AppNamespace = &"argocd"
+  + state.Apps[2].Name = "worker"
+  + state.Apps[2].Sync = "Synced"
+  + state.Apps[2].Health = "Progressing"
+  + state.Apps[2].Project = &"batch"
+  + state.Apps[2].ClusterID = &"prod"
+  + state.Apps[2].ClusterLabel = &"prod"
+  + state.Apps[2].Namespace = &"jobs"
+  + state.Apps[2].AppNamespace = &"argocd"
+  + state.Apps[2].AutoSyncEnabled = true
+  + state.Apps[3].Name = "web"
+  + state.Apps[3].Sync = "OutOfSync"
+  + state.Apps[3].Health = "Missing"
+  + state.Apps[3].Project = &"shop"
+  + state.Apps[3].ClusterID = &"prod"
+  + state.Apps[3].ClusterLabel = &"prod"
+  + state.Apps[3].Namespace = &"web"
+  + state.Apps[3].AppNamespace = &"team-b"
+  + state.Index.Clusters.len = 2
+  + state.Index.Clusters[0] = "in-cluster"
+  + state.Index.Clusters[1] = "prod"
+  + state.Index.Namespaces.len = 3
+  + state.Index.Namespaces[0] = "api"
+  + state.Index.Namespaces[1] = "jobs"
+  + state.Index.Namespaces[2] = "web"
+  + state.Index.Projects.len = 2
+  + state.Index.Projects[0] = "batch"
+  + state.Index.Projects[1] = "shop"
+  + state.Index.ByCluster.len = 2
+  + state.Index.ByCluster["in-cluster"].len = 2
+  + state.Index.ByCluster["in-cluster"][0] = 0
+  + state.Index.ByCluster["in-cluster"][1] = 1
+  + state.Index.ByCluster["prod"].len = 2
+  + state.Index.ByCluster["prod"][0] = 2
+  + state.Index.ByCluster["prod"][1] = 3
+  + state.Index.ByNamespace.len = 3
+  + state.Index.ByNamespace["api"].len = 1
+  + state.Index.ByNamespace["api"][0] = 1
+  + state.Index.ByNamespace["jobs"].len = 1
+  + state.Index.ByNamespace["jobs"][0] = 2
+  + state.Index.ByNamespace["web"].len = 2
+  + state.Index.ByNamespace["web"][0] = 0
+  + state.Index.ByNamespace["web"][1] = 3
+  + state.Index.ByProject.len = 2
+  + state.Index.ByProject["batch"].len = 1
+  + state.Index.ByProject["batch"][0] = 2
+  + state.Index.ByProject["shop"].len = 3
+  + state.Index.ByProject["shop"][0] = 0
+  + state.Index.ByProject["shop"][1] = 1
+  + state.Index.ByProject["shop"][2] = 3
+  + state.Index.NameToIndex.len = 3
+  + state.Index.NameToIndex["api"] = 1
+  + state.Index.NameToIndex["web"] = 3
+  + state.Index.NameToIndex["worker"] = 2
+  + state.Index.Total = 4
+cmd: ran, not a batch
+  msg model.SetModeMsg
+    msg.Mode = "normal"
+logs:
+  INFO AppsLoadedMsg received component=model apps_count=4 watchChan_nil=true resourceVersion=42
+  INFO Starting watch as watchChan is nil component=model
+

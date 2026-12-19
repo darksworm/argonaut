@@ -1,0 +1,56 @@
+== tree sequence then clean end
+request: GET /api/v1/stream/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+tree: {"nodes":[{"kind":"Deployment","name":"web","namespace":"pay","version":"v1","group":"apps","uid":"u-web","status":"Synced","resourceRef":{"kind":"Deployment","name":"web","group":"","version":"","uid":""}}]}
+tree: {"nodes":[{"kind":"Deployment","name":"api","namespace":"pay","version":"v1","group":"apps","uid":"u-api","status":"OutOfSync","resourceRef":{"kind":"Deployment","name":"api","group":"","version":"","uid":""}}]}
+channel closed
+logs:
+  debug Channel closed app=payments events=2
+  debug Forwarding tree event app=payments event=1
+  debug Forwarding tree event app=payments event=2
+  info Starting resource tree watch app=payments namespace=team-b
+  info WatchResourceTree completed normally app=payments
+
+== no namespace
+request: GET /api/v1/stream/applications/pay%20ments/resource-tree auth="Bearer p7-token" body=""
+tree: {"nodes":[{"kind":"Deployment","name":"web","namespace":"pay","version":"v1","group":"apps","uid":"u-web","status":"Synced","resourceRef":{"kind":"Deployment","name":"web","group":"","version":"","uid":""}}]}
+channel closed
+logs:
+  debug Channel closed app=pay ments events=1
+  debug Forwarding tree event app=pay ments event=1
+  info Starting resource tree watch app=pay ments namespace=
+  info WatchResourceTree completed normally app=pay ments
+
+== unexpected EOF after one tree
+request: GET /api/v1/stream/applications/payments/resource-tree?appNamespace=argocd auth="Bearer p7-token" body=""
+tree: {"nodes":[{"kind":"Deployment","name":"web","namespace":"pay","version":"v1","group":"apps","uid":"u-web","status":"Synced","resourceRef":{"kind":"Deployment","name":"web","group":"","version":"","uid":""}}]}
+channel closed
+logs:
+  debug Channel closed app=payments events=1
+  debug Forwarding tree event app=payments event=1
+  info Starting resource tree watch app=payments namespace=argocd
+  info WatchResourceTree completed normally app=payments
+
+== 401 with argocd error body
+request: GET /api/v1/stream/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+channel closed
+logs:
+  debug Channel closed app=payments events=0
+  error WatchResourceTree error app=payments err=failed to start resource tree watch: [auth:UNAUTHORIZED] token is expired: {"error":"token is expired","code":16,"message":"token is expired"}
+  info Starting resource tree watch app=payments namespace=team-b
+
+== 404 empty body
+request: GET /api/v1/stream/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+channel closed
+logs:
+  debug Channel closed app=payments events=0
+  error WatchResourceTree error app=payments err=failed to start resource tree watch: [api:NOT_FOUND] Requested resource not found
+  info Starting resource tree watch app=payments namespace=team-b
+
+== 500 plain body
+request: GET /api/v1/stream/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+channel closed
+logs:
+  debug Channel closed app=payments events=0
+  error WatchResourceTree error app=payments err=failed to start resource tree watch: [api:SERVER_ERROR] ArgoCD server error: boom
+  info Starting resource tree watch app=payments namespace=team-b
+

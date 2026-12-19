@@ -1,0 +1,407 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "No server configured"
+requests: none
+logs: none
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "No server configured"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"No server configured"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: No server configured"
+cmd: nil
+
+== build no server, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "No server configured"
+requests: none
+logs: none
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "No server configured"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"No server configured"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: No server configured"
+cmd: nil
+
+== build no targets
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "No resources selected"
+requests: none
+logs: none
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "No resources selected"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"No resources selected"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: No resources selected"
+cmd: nil
+
+== build no targets, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "No resources selected"
+requests: none
+logs: none
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "No resources selected"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"No resources selected"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: No resources selected"
+cmd: nil
+
+== build 1 target, no prune, no force
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+== msg model.ResourceSyncSuccessMsg
+  msg.Count = 1
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Successfully synced 1 resource(s)"
+cmd: nil
+
+== build 1 target, prune
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":true,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=true force=false
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+
+== build 1 target, force
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}],"strategy":{"hook":{"force":true}}}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=true
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+
+== build 1 target, prune and force
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":true,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}],"strategy":{"hook":{"force":true}}}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=true force=true
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+
+== build 3 targets across 2 apps
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 3
+    msg.AppNames.len = 2
+    msg.AppNames[0] = "api"
+    msg.AppNames[1] = "web"
+    msg.SwitchEpoch = 2
+requests, sorted:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api-ns"}]}
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"},{"group":"","kind":"ConfigMap","name":"web-config","namespace":"web-ns"}]}
+logs without an app, in order:
+  INFO Starting resource sync component=resource-sync count=3 apps=2 prune=false force=false
+  INFO Resource sync completed successfully component=resource-sync count=3
+logs that name an app, sorted:
+  DEBU Syncing resources for app component=resource-sync app=api resourceCount=1
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=2
+  INFO Successfully synced resources for app component=resource-sync app=api resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=2
+== msg model.ResourceSyncSuccessMsg
+  msg.Count = 3
+  msg.AppNames.len = 2
+  msg.AppNames[0] = "api"
+  msg.AppNames[1] = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ statusService.currentStatus: "" -> "Successfully synced 3 resource(s)"
+cmd: nil
+
+== build 3 targets across 2 apps, api answers 403
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "Failed to sync resources: permission denied: applications, sync"
+requests, sorted:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api-ns"}]}
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"},{"group":"","kind":"ConfigMap","name":"web-config","namespace":"web-ns"}]}
+logs without an app, in order:
+  INFO Starting resource sync component=resource-sync count=3 apps=2 prune=false force=false
+  ERRO Resource sync partially failed component=resource-sync failed=1 apps=2
+logs that name an app, sorted:
+  DEBU Syncing resources for app component=resource-sync app=api resourceCount=1
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=2
+  ERRO Failed to sync resources for app component=resource-sync app=api err="failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}" userMsg="permission denied: applications, sync"
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=2
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "Failed to sync resources: permission denied: applications, sync"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"Failed to sync resources: permission denied: applications, sync"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: Failed to sync resources: permission denied: applications, sync"
+cmd: nil
+
+== build 3 targets across 2 apps, api answers 403, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "Failed to sync resources: permission denied: applications, sync"
+requests, sorted:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api-ns"}]}
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"},{"group":"","kind":"ConfigMap","name":"web-config","namespace":"web-ns"}]}
+logs without an app, in order:
+  INFO Starting resource sync component=resource-sync count=3 apps=2 prune=false force=false
+  ERRO Resource sync partially failed component=resource-sync failed=1 apps=2
+logs that name an app, sorted:
+  DEBU Syncing resources for app component=resource-sync app=api resourceCount=1
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=2
+  ERRO Failed to sync resources for app component=resource-sync app=api err="failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}" userMsg="permission denied: applications, sync"
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=2
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "Failed to sync resources: permission denied: applications, sync"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"Failed to sync resources: permission denied: applications, sync"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: Failed to sync resources: permission denied: applications, sync"
+cmd: nil
+
+== build 1 target, web answers 403
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "Failed to sync resources: permission denied: applications, sync"
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  ERRO Failed to sync resources for app component=resource-sync app=web err="failed to sync application web: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}" userMsg="permission denied: applications, sync"
+  ERRO Resource sync partially failed component=resource-sync failed=1 apps=1
+
+== build 3 targets across 2 apps, api answers 403, web 404 (failure parts sorted by the test)
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "Failed to sync resources: applications.argoproj.io \"web\" not found; permission denied: applications, sync"
+requests, sorted:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api-ns"}]}
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"},{"group":"","kind":"ConfigMap","name":"web-config","namespace":"web-ns"}]}
+logs without an app, in order:
+  INFO Starting resource sync component=resource-sync count=3 apps=2 prune=false force=false
+  ERRO Resource sync partially failed component=resource-sync failed=2 apps=2
+logs that name an app, sorted:
+  DEBU Syncing resources for app component=resource-sync app=api resourceCount=1
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=2
+  ERRO Failed to sync resources for app component=resource-sync app=api err="failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}" userMsg="permission denied: applications, sync"
+  ERRO Failed to sync resources for app component=resource-sync app=web err="failed to sync application web: [api:NOT_FOUND] applications.argoproj.io \"web\" not found: {\"error\":\"applications.argoproj.io \\"web\\" not found\",\"code\":5,\"message\":\"applications.argoproj.io \\"web\\" not found\"}" userMsg="applications.argoproj.io \"web\" not found"
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "Failed to sync resources: applications.argoproj.io \"web\" not found; permission denied: applications, sync"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"Failed to sync resources: applications.argoproj.io \"web\" not found; permission denied: applications, sync"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: Failed to sync resources: applications.argoproj.io \"web\" not found; permission denied: applications, sync"
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+== msg model.ResourceSyncSuccessMsg
+  msg.Count = 1
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "web"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build api answers 403, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceSyncErrorMsg
+    msg.Error = "Failed to sync resources: permission denied: applications, sync"
+requests, sorted:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api-ns"}]}
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"},{"group":"","kind":"ConfigMap","name":"web-config","namespace":"web-ns"}]}
+logs without an app, in order:
+  INFO Starting resource sync component=resource-sync count=3 apps=2 prune=false force=false
+  ERRO Resource sync partially failed component=resource-sync failed=1 apps=2
+logs that name an app, sorted:
+  DEBU Syncing resources for app component=resource-sync app=api resourceCount=1
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=2
+  ERRO Failed to sync resources for app component=resource-sync app=api err="failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}" userMsg="permission denied: applications, sync"
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=2
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "Failed to sync resources: permission denied: applications, sync"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"Failed to sync resources: permission denied: applications, sync"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: Failed to sync resources: permission denied: applications, sync"
+cmd: nil
+
+== build web: the first listed web with a namespace, team-a
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+
+== build web, first listed without a namespace: team-b
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+
+== build an app not in state.Apps: no namespace
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "ghost"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/ghost/sync body={"appNamespace":"","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"ghost","namespace":"ghost-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=ghost resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=ghost resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+
+== build an app without a namespace
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "lone"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/lone/sync body={"appNamespace":"","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"lone","namespace":"lone-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=lone resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=lone resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+
+== build web, state.Apps replaced after the build (team-b listed first)
+state: unchanged
+cmd: set
+then: state.Apps -> a new list with web of team-b first
+run:
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+logs:
+  INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
+  DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
+  INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
+  INFO Resource sync completed successfully component=resource-sync count=1
+

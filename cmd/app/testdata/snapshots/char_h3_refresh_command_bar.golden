@@ -1,0 +1,37 @@
+### :refresh web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ inputComponents.commandInput: textinput.Model value="refresh web" focused=true pos=11 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+api:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+
+### :refresh! api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ inputComponents.commandInput: textinput.Model value="refresh! api" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "api"
+    msg.Success = true
+    msg.Hard = true
+api:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=hard
+
+### :refresh
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ inputComponents.commandInput: textinput.Model value="refresh" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.RefreshCompletedMsg
+    msg.AppName = "web"
+    msg.Success = true
+api:
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+

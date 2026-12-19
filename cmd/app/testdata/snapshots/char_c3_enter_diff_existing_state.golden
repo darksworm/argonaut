@@ -1,0 +1,9 @@
+### cursor-web-b :diff
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "diff" -> ""
+  ~ state.Diff.Loading: false -> true
+  ~ inputComponents.commandInput: textinput.Model value="diff" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: set
+

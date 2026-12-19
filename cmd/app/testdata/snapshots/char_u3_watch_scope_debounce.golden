@@ -1,0 +1,26 @@
+### stale version: dropped
+== msg main.watchScopeDebounceMsg
+  msg.version = 6
+state: unchanged
+cmd: nil
+logs: none
+
+### current version: the watch restarts with the scope
+== msg main.watchScopeDebounceMsg
+  msg.version = 7
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+logs:
+  INFO restartWatchWithScope: restarting watch component=watch projects=[shop] target_generation=5
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=rv-9 scopeProjects=[shop] generation=5
+
+### current version without a server: nothing to start
+== msg main.watchScopeDebounceMsg
+  msg.version = 7
+state: unchanged
+cmd: nil
+logs:
+  INFO restartWatchWithScope: restarting watch component=watch projects=[shop] target_generation=5
+  INFO startWatchingApplications called component=api_integration watchChan_nil=true resourceVersion=rv-9 scopeProjects=[shop] generation=5
+

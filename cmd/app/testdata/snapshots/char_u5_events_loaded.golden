@@ -1,0 +1,139 @@
+### stale epoch: dropped
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Items.len = 1
+  msg.Items[0].Type = "Normal"
+  msg.Items[0].Reason = "Synced"
+  msg.Items[0].Message = "fresh event"
+  msg.Items[0].Count = 2
+  msg.Items[0].LastSeen = 2026-12-18T12:00:00Z
+  msg.SwitchEpoch = 1
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another load: dropped
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Items.len = 1
+  msg.Items[0].Type = "Normal"
+  msg.Items[0].Reason = "Synced"
+  msg.Items[0].Message = "fresh event"
+  msg.Items[0].Count = 2
+  msg.Items[0].LastSeen = 2026-12-18T12:00:00Z
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 6
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no pane: dropped
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Items.len = 1
+  msg.Items[0].Type = "Normal"
+  msg.Items[0].Reason = "Synced"
+  msg.Items[0].Message = "fresh event"
+  msg.Items[0].Count = 2
+  msg.Items[0].LastSeen = 2026-12-18T12:00:00Z
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another resource of the same app: dropped (whole target compared)
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web-canary"
+  msg.Target.Resource.UID = "canary-uid"
+  msg.Items.len = 1
+  msg.Items[0].Type = "Normal"
+  msg.Items[0].Reason = "Synced"
+  msg.Items[0].Message = "fresh event"
+  msg.Items[0].Count = 2
+  msg.Items[0].LastSeen = 2026-12-18T12:00:00Z
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same app name in team-a: dropped
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-a"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Items.len = 1
+  msg.Items[0].Type = "Normal"
+  msg.Items[0].Reason = "Synced"
+  msg.Items[0].Message = "fresh event"
+  msg.Items[0].Count = 2
+  msg.Items[0].LastSeen = 2026-12-18T12:00:00Z
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### applied: items, loading off, refreshed now; details untouched
+== msg model.EventsLoadedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = "team-b"
+  msg.Target.Resource.Kind = "Deployment"
+  msg.Target.Resource.Namespace = "web"
+  msg.Target.Resource.Name = "web"
+  msg.Target.Resource.UID = "dep-uid"
+  msg.Items.len = 1
+  msg.Items[0].Type = "Normal"
+  msg.Items[0].Reason = "Synced"
+  msg.Items[0].Message = "fresh event"
+  msg.Items[0].Count = 2
+  msg.Items[0].LastSeen = 2026-12-18T12:00:00Z
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 7
+state:
+  ~ state.Events.Items[0].Type: "Warning" -> "Normal"
+  ~ state.Events.Items[0].Reason: "Old" -> "Synced"
+  ~ state.Events.Items[0].Message: "old event" -> "fresh event"
+  ~ state.Events.Items[0].Count: 1 -> 2
+  ~ state.Events.Items[0].LastSeen: 2026-12-18T11:00:00Z -> 2026-12-18T12:00:00Z
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.LastRefreshed: 2026-12-18T11:00:00Z -> 2026-12-18T12:00:00Z
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

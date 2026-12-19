@@ -1,0 +1,29 @@
+### set search query
+== msg model.SetSearchQueryMsg
+  msg.Query = "api"
+state:
+  ~ state.UI.SearchQuery: "" -> "api"
+cmd: nil
+
+### set active filter
+== msg model.SetActiveFilterMsg
+  msg.Filter = "api"
+state:
+  ~ state.UI.ActiveFilter: "" -> "api"
+cmd: nil
+
+### set command
+== msg model.SetCommandMsg
+  msg.Command = "sync"
+state:
+  ~ state.UI.Command: "" -> "sync"
+cmd: nil
+
+### clear filters
+== msg model.ClearFiltersMsg
+  
+state:
+  ~ state.UI.SearchQuery: "web" -> ""
+  ~ state.UI.ActiveFilter: "web" -> ""
+cmd: nil
+

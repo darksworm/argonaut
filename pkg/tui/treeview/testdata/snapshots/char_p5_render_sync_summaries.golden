@@ -1,0 +1,63 @@
+== raw 100x30 ==
+[97m[m[97mApplication[m [90m[app0-succeeded][m ([92mHealthy[m, [92mSynced[m) [90m· [m[92m✔[m[90m synced 2h ago[m
+[97m└── [m[97mDeployment[m [90m[ns/app0-succeeded][m ([92mHealthy[m, [92mSynced[m)
+
+[97;105m[m[97;105mApplication[m[105m [m[30;105m[app1-failed][m[105m [m[30;105m(Healthy, Synced)[m[105m [m[30;105m· ✖ sync failed 1m ago[m[105m                                  [m
+[97m└── [m[97mDeployment[m [90m[ns/app1-failed][m ([92mHealthy[m, [92mSynced[m)
+
+[97m[m[97mApplication[m [90m[app2-error][m ([92mHealthy[m, [92mSynced[m) [90m· [m[91m✖[m[90m sync failed 1d ago[m
+[97m└── [m[97mDeployment[m [90m[ns/app2-error][m ([92mHealthy[m, [92mSynced[m)
+
+[97;103m[m[30;103mApplication[m[103m [m[30;103m[app3-running][m[103m [m[30;103m(Healthy, Synced)[m[103m [m[30;103m· ◌ syncing[m[103m                                            [m
+[97;103m└── [m[30;103mDeployment[m[103m [m[30;103m[ns/app3-running][m[103m [m[30;103m(Healthy, Synced)[m[103m                                                  [m
+
+[97m[m[97mApplication[m [90m[app4-terminating][m ([92mHealthy[m, [92mSynced[m) [90m· [m[91m✖[m[90m sync terminating 4m ago[m
+[97m└── [m[97mDeployment[m [90m[ns/app4-terminating][m ([92mHealthy[m, [92mSynced[m)
+
+[97m[m[97mApplication[m [90m[app5-cancelled][m ([92mHealthy[m, [92mSynced[m) [90m· [m[92m✔[m[90m sync cancelled 8m ago[m
+[97m└── [m[97mDeployment[m [90m[ns/app5-cancelled][m ([92mHealthy[m, [92mSynced[m)
+
+[97m[m[97mApplication[m [90m[zz-none][m ([92mHealthy[m, [92mSynced[m)
+[97m└── [m[97mDeployment[m [90m[ns/zz-none][m 
+== stripped 100x30 ==
+Application [app0-succeeded] (Healthy, Synced) · ✔ synced 2h ago|
+└── Deployment [ns/app0-succeeded] (Healthy, Synced)|
+|
+Application [app1-failed] (Healthy, Synced) · ✖ sync failed 1m ago                                  |
+└── Deployment [ns/app1-failed] (Healthy, Synced)|
+|
+Application [app2-error] (Healthy, Synced) · ✖ sync failed 1d ago|
+└── Deployment [ns/app2-error] (Healthy, Synced)|
+|
+Application [app3-running] (Healthy, Synced) · ◌ syncing                                            |
+└── Deployment [ns/app3-running] (Healthy, Synced)                                                  |
+|
+Application [app4-terminating] (Healthy, Synced) · ✖ sync terminating 4m ago|
+└── Deployment [ns/app4-terminating] (Healthy, Synced)|
+|
+Application [app5-cancelled] (Healthy, Synced) · ✔ sync cancelled 8m ago|
+└── Deployment [ns/app5-cancelled] (Healthy, Synced)|
+|
+Application [zz-none] (Healthy, Synced)|
+└── Deployment [ns/zz-none] |
+== stripped 40x24 ==
+Application [app0-succeeded] (Healthy, Synced) · ✔ synced 2h ago|
+└── Deployment [ns/app0-succeeded] (Healthy, Synced)|
+|
+Application [app1-failed] (Healthy, Synced) · ✖ sync failed 1m ago|
+└── Deployment [ns/app1-failed] (Healthy, Synced)|
+|
+Application [app2-error] (Healthy, Synced) · ✖ sync failed 1d ago|
+└── Deployment [ns/app2-error] (Healthy, Synced)|
+|
+Application [app3-running] (Healthy, Synced) · ◌ syncing|
+└── Deployment [ns/app3-running] (Healthy, Synced)|
+|
+Application [app4-terminating] (Healthy, Synced) · ✖ sync terminating 4m ago|
+└── Deployment [ns/app4-terminating] (Healthy, Synced)|
+|
+Application [app5-cancelled] (Healthy, Synced) · ✔ sync cancelled 8m ago|
+└── Deployment [ns/app5-cancelled] (Healthy, Synced)|
+|
+Application [zz-none] (Healthy, Synced)|
+└── Deployment [ns/zz-none] |

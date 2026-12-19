@@ -1,0 +1,118 @@
+== start: filter web, current match 2, cursor on svc ==
+size=100x30 selIdx=10 SelectedUID="demo::svc"
+filter="web" matches=[6 7 8 9 10] currentMatch=2
+sort=nil
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::pod1}
+== SetSort health/asc ==
+size=100x30 selIdx=10 SelectedUID="demo::svc"
+filter="web" matches=[6 7 9 8 10] currentMatch=2
+sort=health/asc
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::job expanded=true
+row 2:     alpha::jpod expanded=true
+row 3:   alpha::child expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod2 expanded=true
+row 9:       demo::pod1 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::pod1}
+== SetSort health/desc ==
+size=100x30 selIdx=1 SelectedUID="demo::svc"
+filter="web" matches=[2 3 4 5 1] currentMatch=2
+sort=health/desc
+row 0: demo::__app_root__ expanded=true
+row 1:   demo::svc expanded=true
+row 2:   demo::dep expanded=true
+row 3:     demo::rs expanded=true
+row 4:       demo::pod1 expanded=true
+row 5:       demo::pod2 expanded=true
+row 6:   demo::cm expanded=true
+row 7: alpha::__app_root__ expanded=true
+row 8:   alpha::child expanded=true
+row 9:   alpha::job expanded=true
+row 10:     alpha::jpod expanded=true
+
+snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::pod1}
+== SetSort sync/asc ==
+size=100x30 selIdx=5 SelectedUID="demo::svc"
+filter="web" matches=[7 8 9 10 5] currentMatch=2
+sort=sync/asc
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::job expanded=true
+row 2:     alpha::jpod expanded=true
+row 3:   alpha::child expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::svc expanded=true
+row 6:   demo::cm expanded=true
+row 7:   demo::dep expanded=true
+row 8:     demo::rs expanded=true
+row 9:       demo::pod1 expanded=true
+row 10:       demo::pod2 expanded=true
+
+snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::pod1}
+== SetSort sync/desc ==
+size=100x30 selIdx=6 SelectedUID="demo::svc"
+filter="web" matches=[1 2 4 3 6] currentMatch=2
+sort=sync/desc
+row 0: demo::__app_root__ expanded=true
+row 1:   demo::dep expanded=true
+row 2:     demo::rs expanded=true
+row 3:       demo::pod2 expanded=true
+row 4:       demo::pod1 expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::svc expanded=true
+row 7: alpha::__app_root__ expanded=true
+row 8:   alpha::child expanded=true
+row 9:   alpha::job expanded=true
+row 10:     alpha::jpod expanded=true
+
+snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::pod1}
+== SetSort name/asc ==
+size=100x30 selIdx=10 SelectedUID="demo::svc"
+filter="web" matches=[6 7 8 9 10] currentMatch=2
+sort=name/asc
+row 0: alpha::__app_root__ expanded=true
+row 1:   alpha::child expanded=true
+row 2:   alpha::job expanded=true
+row 3:     alpha::jpod expanded=true
+row 4: demo::__app_root__ expanded=true
+row 5:   demo::cm expanded=true
+row 6:   demo::dep expanded=true
+row 7:     demo::rs expanded=true
+row 8:       demo::pod1 expanded=true
+row 9:       demo::pod2 expanded=true
+row 10:   demo::svc expanded=true
+
+snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::pod1}
+== SetSort name/desc ==
+size=100x30 selIdx=1 SelectedUID="demo::svc"
+filter="web" matches=[2 3 5 4 1] currentMatch=2
+sort=name/desc
+row 0: demo::__app_root__ expanded=true
+row 1:   demo::svc expanded=true
+row 2:   demo::dep expanded=true
+row 3:     demo::rs expanded=true
+row 4:       demo::pod2 expanded=true
+row 5:       demo::pod1 expanded=true
+row 6:   demo::cm expanded=true
+row 7: alpha::__app_root__ expanded=true
+row 8:   alpha::job expanded=true
+row 9:     alpha::jpod expanded=true
+row 10:   alpha::child expanded=true
+

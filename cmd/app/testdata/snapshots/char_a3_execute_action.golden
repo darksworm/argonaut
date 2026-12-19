@@ -1,0 +1,320 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionExecuteErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+logs: none
+== msg model.ResourceActionExecuteErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "No server configured"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Executing: true -> false
+  ~ state.Modals.ResourceAction.Error: "" -> "No server configured"
+cmd: nil
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceActionExecuteErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+logs: none
+== msg model.ResourceActionExecuteErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "No server configured"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build restart on web in team-b
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionExecutedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Action = "restart"
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"restart","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web","version":"v1alpha1"}
+logs:
+  INFO Action executed component=resource-action app=web kind=Rollout name=web action=restart
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+  ~ statusService.currentStatus: "" -> "Ran restart on Rollout/web"
+cmd: nil
+
+== build restart on web in team-a
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionExecutedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-a"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Action = "restart"
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"restart","appNamespace":"team-a","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web","version":"v1alpha1"}
+logs:
+  INFO Action executed component=resource-action app=web kind=Rollout name=web action=restart
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-a"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+  ~ statusService.currentStatus: "" -> "Ran restart on Rollout/web"
+cmd: nil
+
+== build a target without a namespace, group or version
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionExecutedMsg
+    msg.Target.AppName = "web"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Name = "web"
+    msg.Action = "pause"
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"pause","kind":"Rollout","name":"web","resourceName":"web"}
+logs:
+  INFO Action executed component=resource-action app=web kind=Rollout name=web action=pause
+
+== build 403: the friendly text
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionExecuteErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "permission denied: action"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"restart","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web","version":"v1alpha1"}
+logs:
+  ERRO Failed to run action component=resource-action app=web kind=Rollout name=web action=restart err="failed to run action restart on Rollout/web: [permission:FORBIDDEN] permission denied: action: {\"error\":\"permission denied: action\",\"code\":7,\"message\":\"permission denied: action\"}"
+== msg model.ResourceActionExecuteErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "permission denied: action"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Executing: true -> false
+  ~ state.Modals.ResourceAction.Error: "" -> "permission denied: action"
+cmd: nil
+
+== build 500: not retried
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionExecuteErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "internal error"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"restart","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web","version":"v1alpha1"}
+logs:
+  ERRO Failed to run action component=resource-action app=web kind=Rollout name=web action=restart err="failed to run action restart on Rollout/web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+
+== build an empty action fails before a request: the plain text
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceActionExecuteErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "action is required"
+    msg.SwitchEpoch = 2
+requests: none
+logs:
+  ERRO Failed to run action component=resource-action app=web kind=Rollout name=web action="" err="action is required"
+== msg model.ResourceActionExecuteErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "action is required"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Executing: true -> false
+  ~ state.Modals.ResourceAction.Error: "" -> "action is required"
+cmd: nil
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceActionExecutedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Action = "restart"
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"restart","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web","version":"v1alpha1"}
+logs:
+  INFO Action executed component=resource-action app=web kind=Rollout name=web action=restart
+== msg model.ResourceActionExecutedMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Action = "restart"
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build 403, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceActionExecuteErrorMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Error = "permission denied: action"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"restart","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web","version":"v1alpha1"}
+logs:
+  ERRO Failed to run action component=resource-action app=web kind=Rollout name=web action=restart err="failed to run action restart on Rollout/web: [permission:FORBIDDEN] permission denied: action: {\"error\":\"permission denied: action\",\"code\":7,\"message\":\"permission denied: action\"}"
+== msg model.ResourceActionExecuteErrorMsg
+  msg.Target.AppName = "web"
+  msg.Target.AppNamespace = &"team-b"
+  msg.Target.Group = "argoproj.io"
+  msg.Target.Version = "v1alpha1"
+  msg.Target.Kind = "Rollout"
+  msg.Target.Namespace = "web"
+  msg.Target.Name = "web"
+  msg.Error = "permission denied: action"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.ResourceActionExecutedMsg
+    msg.Target.AppName = "web"
+    msg.Target.AppNamespace = &"team-b"
+    msg.Target.Group = "argoproj.io"
+    msg.Target.Version = "v1alpha1"
+    msg.Target.Kind = "Rollout"
+    msg.Target.Namespace = "web"
+    msg.Target.Name = "web"
+    msg.Action = "restart"
+    msg.AppName = "web"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/resource/actions/v2 body={"action":"restart","appNamespace":"team-b","group":"argoproj.io","kind":"Rollout","name":"web","namespace":"web","resourceName":"web","version":"v1alpha1"}
+logs:
+  INFO Action executed component=resource-action app=web kind=Rollout name=web action=restart
+

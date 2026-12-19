@@ -1,0 +1,24 @@
+== raw 100x30 ==
+[97m[m[97mApplication[m [90m[demo][m ([92mHealthy[m, [92mSynced[m)
+[97m├── [m[97mConfigMap[m [90m[prod/settings][m [92m(Synced)[m
+[97m├── [m[97mDeployment[m [90m[prod/web][m ([92mHealthy[m, [92mSynced[m)
+[97m│   └── [m[97mReplicaSet[m [90m[prod/web-6d4][m [92m(Healthy)[m
+[97m│       ├── [m[97mPod[m [90m[prod/web-6d4-a][m [92m(Healthy)[m
+[97m│       └── [m[97mPod[m [90m[prod/web-6d4-b][m [93m(Progressing)[m
+[97;105m└── [m[97;105mService[m[105m [m[30;105m[prod/web][m[105m [m[30;105m(Healthy, OutOfSync)[m[105m                                                         [m
+== stripped 100x30 ==
+Application [demo] (Healthy, Synced)|
+├── ConfigMap [prod/settings] (Synced)|
+├── Deployment [prod/web] (Healthy, Synced)|
+│   └── ReplicaSet [prod/web-6d4] (Healthy)|
+│       ├── Pod [prod/web-6d4-a] (Healthy)|
+│       └── Pod [prod/web-6d4-b] (Progressing)|
+└── Service [prod/web] (Healthy, OutOfSync)                                                         |
+== stripped 40x24 ==
+Application [demo] (Healthy, Synced)|
+├── ConfigMap [prod/settings] (Synced)|
+├── Deployment [prod/web] (Healthy, Synced)|
+│   └── ReplicaSet [prod/web-6d4] (Healthy)|
+│       ├── Pod [prod/web-6d4-a] (Healthy)|
+│       └── Pod [prod/web-6d4-b] (Progressing)|
+└── Service [prod/web] (Healthy, OutOfSync)|

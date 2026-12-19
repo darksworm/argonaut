@@ -1,0 +1,152 @@
+### failure: error status, session kept
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Watch = true
+state: unchanged
+cmd: nil
+tree cursor 30, scroll offset 21
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  ERRO Rollback failed for web component=status
+  ERRO Rollback failed for web component=status
+
+### success, no watch: session closed, mode normal, tree untouched
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+cmd: nil
+tree cursor 30, scroll offset 21
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Rollback initiated for web component=status
+  INFO Rollback initiated for web component=status
+
+### success, watch, web in team-b: tree of web in team-b, scroll reset, the rollback watch marked
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.Watch = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 30 -> 0
+  ~ treeNav.scrollOffset: 21 -> 0
+  ~ rollbackWatchApp.Name: "api" -> "web"
+  ~ rollbackWatchApp.AppNamespace: &"argocd" -> &"team-b"
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-b"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + treeWatchCleanups = nil
+cmd: batch of 3 commands, ran [0], results sorted
+  loaded app="web" namespace="team-b" health="Missing" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
+tree cursor 0, scroll offset 0
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests, sorted:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs:
+  INFO Rollback initiated for web component=status
+  INFO Rollback initiated for web component=status
+
+### success, watch, web in team-a: tree of web in team-a
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
+  msg.Success = true
+  msg.Watch = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 30 -> 0
+  ~ treeNav.scrollOffset: 21 -> 0
+  ~ rollbackWatchApp.Name: "api" -> "web"
+  ~ rollbackWatchApp.AppNamespace: &"argocd" -> &"team-a"
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + treeWatchCleanups = nil
+cmd: batch of 3 commands, ran [0], results sorted
+  loaded app="web" namespace="team-a" health="Healthy" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+tree cursor 0, scroll offset 0
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests, sorted:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+logs:
+  INFO Rollback initiated for web component=status
+  INFO Rollback initiated for web component=status
+
+### success, watch, after a context switch: applied all the same
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.Watch = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  ~ treeNav.cursor: 30 -> 0
+  ~ treeNav.scrollOffset: 21 -> 0
+  ~ rollbackWatchApp.Name: "api" -> "web"
+  ~ rollbackWatchApp.AppNamespace: &"argocd" -> &"team-b"
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-b"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + treeWatchCleanups = nil
+cmd: batch of 3 commands, ran [0], results sorted
+  loaded app="web" namespace="team-b" health="Missing" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=5
+tree cursor 0, scroll offset 0
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests, sorted:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs:
+  INFO Rollback initiated for web component=status
+  INFO Rollback initiated for web component=status
+

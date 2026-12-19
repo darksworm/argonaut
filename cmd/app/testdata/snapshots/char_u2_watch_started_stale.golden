@@ -1,0 +1,27 @@
+### stale start with a cleanup: the cleanup runs, nothing else changes
+== msg main.watchStartedMsg
+  msg.eventChan = set
+  msg.cleanup = set
+  msg.generation = 9
+  msg.scopeProjects.len = 1
+  msg.scopeProjects[0] = "shop"
+  msg.startSequenceNum = 2
+state: unchanged
+cmd: nil
+logs:
+  DEBU watchStartedMsg: ignoring stale start component=watch msg_start_seq=2 current_start_seq=3
+
+### stale start without a cleanup: dropped
+== msg main.watchStartedMsg
+  msg.eventChan = set
+  msg.generation = 9
+  msg.scopeProjects.len = 1
+  msg.scopeProjects[0] = "shop"
+  msg.startSequenceNum = 2
+state: unchanged
+cmd: nil
+logs:
+  DEBU watchStartedMsg: ignoring stale start component=watch msg_start_seq=2 current_start_seq=3
+
+stale cleanup calls: 1
+current watch cleanup calls: 0

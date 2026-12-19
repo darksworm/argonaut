@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"regexp"
@@ -107,14 +108,8 @@ func (m *Manager) Start(ctx context.Context) (int, error) {
 		return m.localPort, nil
 	}
 
-	// Recreate stopCh if it was closed by a previous Stop()
-	select {
-	case <-m.stopCh:
-		m.stopCh = make(chan struct{})
-	default:
-	}
+	m.recreateStopChClosedByStop()
 
-	// Find a ready pod
 	podName, err := m.findReadyPod(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("failed to find ArgoCD server pod: %w", err)
@@ -122,22 +117,32 @@ func (m *Manager) Start(ctx context.Context) (int, error) {
 
 	cblog.With("component", "portforward").Info("Found ArgoCD server pod", "pod", podName, "namespace", m.namespace)
 
-	// Start port-forward
 	cmd, port, err := m.startPortForward(ctx, podName)
 	if err != nil {
 		return 0, err
 	}
 
+	m.markPortForwardRunning(cmd, port)
+
+	go m.monitor()
+
+	return port, nil
+}
+
+func (m *Manager) recreateStopChClosedByStop() {
+	select {
+	case <-m.stopCh:
+		m.stopCh = make(chan struct{})
+	default:
+	}
+}
+
+func (m *Manager) markPortForwardRunning(cmd *exec.Cmd, port int) {
 	m.cmd = cmd
 	m.localPort = port
 	m.running = true
 	m.reconnectCount = 0
 	m.monitorDone = make(chan struct{})
-
-	// Start monitoring goroutine
-	go m.monitor()
-
-	return port, nil
 }
 
 // Stop terminates the port-forward connection
@@ -225,30 +230,9 @@ func (m *Manager) findReadyPod(ctx context.Context) (string, error) {
 // The ctx parameter is used only for startup timeout - the kubectl process lifecycle
 // is managed explicitly via Stop() and not tied to any context.
 func (m *Manager) startPortForward(ctx context.Context, podName string) (*exec.Cmd, int, error) {
-	// Use :0 to let kubectl pick an available port
-	portSpec := fmt.Sprintf(":%d", m.targetPort)
-
-	// Use exec.Command (not CommandContext) - we manage the process lifecycle explicitly
-	// via Stop() rather than tying it to a context that might be cancelled.
-	cmd := exec.Command("kubectl", "port-forward",
-		"-n", m.namespace,
-		podName,
-		portSpec,
-	)
-
-	// Capture stdout to parse the port
-	stdout, err := cmd.StdoutPipe()
+	cmd, stdout, err := m.launchPortForwardCmd(podName)
 	if err != nil {
-		return nil, 0, fmt.Errorf("failed to create stdout pipe: %w", err)
-	}
-
-	stderr, err := cmd.StderrPipe()
-	if err != nil {
-		return nil, 0, fmt.Errorf("failed to create stderr pipe: %w", err)
-	}
-
-	if err := cmd.Start(); err != nil {
-		return nil, 0, fmt.Errorf("failed to start kubectl port-forward: %w", err)
+		return nil, 0, err
 	}
 
 	// Ensure cleanup on any error path - the process is killed unless we succeed
@@ -260,54 +244,92 @@ func (m *Manager) startPortForward(ctx context.Context, podName string) (*exec.C
 		}
 	}()
 
-	// Read stderr in background for logging
-	go func() {
-		scanner := bufio.NewScanner(stderr)
-		for scanner.Scan() {
-			cblog.With("component", "portforward").Debug("kubectl stderr", "line", scanner.Text())
-		}
-	}()
+	port, err := m.waitForPortForwardPort(ctx, stdout)
+	if err != nil {
+		return nil, 0, err
+	}
+	started = false // Success - don't kill the process, let monitor manage it
+	return cmd, port, nil
+}
 
-	// Parse stdout for port assignment
+func (m *Manager) launchPortForwardCmd(podName string) (*exec.Cmd, io.Reader, error) {
+	// Use :0 to let kubectl pick an available port
+	portSpec := fmt.Sprintf(":%d", m.targetPort)
+
+	// Use exec.Command (not CommandContext) - we manage the process lifecycle explicitly
+	// via Stop() rather than tying it to a context that might be cancelled.
+	cmd := exec.Command("kubectl", "port-forward", "-n", m.namespace, podName, portSpec)
+
+	// Capture stdout to parse the port
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to create stdout pipe: %w", err)
+	}
+
+	stderr, err := cmd.StderrPipe()
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to create stderr pipe: %w", err)
+	}
+
+	if err := cmd.Start(); err != nil {
+		return nil, nil, fmt.Errorf("failed to start kubectl port-forward: %w", err)
+	}
+
+	go logPortForwardStderr(stderr)
+	return cmd, stdout, nil
+}
+
+func logPortForwardStderr(stderr io.Reader) {
+	scanner := bufio.NewScanner(stderr)
+	for scanner.Scan() {
+		cblog.With("component", "portforward").Debug("kubectl stderr", "line", scanner.Text())
+	}
+}
+
+func (m *Manager) waitForPortForwardPort(ctx context.Context, stdout io.Reader) (int, error) {
 	portCh := make(chan int, 1)
 	errCh := make(chan error, 1)
+	go scanPortForwardPort(stdout, portCh, errCh)
 
-	go func() {
-		scanner := bufio.NewScanner(stdout)
-		for scanner.Scan() {
-			line := scanner.Text()
-			cblog.With("component", "portforward").Debug("kubectl stdout", "line", line)
-
-			matches := portRegex.FindStringSubmatch(line)
-			if len(matches) >= 2 {
-				port, err := strconv.Atoi(matches[1])
-				if err == nil {
-					portCh <- port
-					return
-				}
-			}
-		}
-		if err := scanner.Err(); err != nil {
-			errCh <- err
-		} else {
-			errCh <- fmt.Errorf("kubectl port-forward exited without providing port")
-		}
-	}()
-
-	// Wait for port or error with timeout
 	// The ctx here is only used for startup cancellation, not process lifecycle
 	select {
 	case port := <-portCh:
 		cblog.With("component", "portforward").Info("Port-forward established", "localPort", port, "targetPort", m.targetPort)
-		started = false // Success - don't kill the process, let monitor manage it
-		return cmd, port, nil
+		return port, nil
 	case err := <-errCh:
-		return nil, 0, err
+		return 0, err
 	case <-time.After(10 * time.Second):
-		return nil, 0, fmt.Errorf("timeout waiting for port-forward to establish")
+		return 0, fmt.Errorf("timeout waiting for port-forward to establish")
 	case <-ctx.Done():
-		return nil, 0, ctx.Err()
+		return 0, ctx.Err()
 	}
+}
+
+func scanPortForwardPort(stdout io.Reader, portCh chan<- int, errCh chan<- error) {
+	scanner := bufio.NewScanner(stdout)
+	for scanner.Scan() {
+		line := scanner.Text()
+		cblog.With("component", "portforward").Debug("kubectl stdout", "line", line)
+
+		if port, ok := parsePortForwardLine(line); ok {
+			portCh <- port
+			return
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		errCh <- err
+	} else {
+		errCh <- fmt.Errorf("kubectl port-forward exited without providing port")
+	}
+}
+
+func parsePortForwardLine(line string) (int, bool) {
+	matches := portRegex.FindStringSubmatch(line)
+	if len(matches) < 2 {
+		return 0, false
+	}
+	port, err := strconv.Atoi(matches[1])
+	return port, err == nil
 }
 
 // monitor watches the port-forward process and handles reconnection
@@ -315,99 +337,136 @@ func (m *Manager) monitor() {
 	defer close(m.monitorDone)
 
 	for {
-		select {
-		case <-m.stopCh:
-			// Ensure process is killed before waiting to avoid blocking indefinitely
-			m.mu.RLock()
-			cmd := m.cmd
-			m.mu.RUnlock()
-			if cmd != nil && cmd.Process != nil {
-				_ = cmd.Process.Kill()
-				_ = cmd.Wait()
-			}
+		if m.portForwardStopRequested() {
 			return
-		default:
 		}
 
-		// Get cmd under lock to avoid data race
+		m.waitForPortForwardExit()
+
+		if !m.portForwardRestartAllowed() || !m.waitPortForwardReconnectDelay() {
+			return
+		}
+
+		cmd, port, ok := m.reconnectPortForward()
+		if !ok {
+			continue
+		}
+
+		if !m.adoptReconnectedPortForward(cmd, port) {
+			return
+		}
+	}
+}
+
+func (m *Manager) portForwardStopRequested() bool {
+	select {
+	case <-m.stopCh:
+		// Ensure process is killed before waiting to avoid blocking indefinitely
 		m.mu.RLock()
 		cmd := m.cmd
 		m.mu.RUnlock()
-
-		// Wait for process to exit
-		if cmd != nil {
-			err := cmd.Wait()
-			cblog.With("component", "portforward").Warn("Port-forward disconnected", "err", err)
-		}
-
-		m.mu.Lock()
-		if !m.running {
-			m.mu.Unlock()
-			return
-		}
-
-		m.reconnectCount++
-		if m.reconnectCount > maxReconnectAttempts {
-			m.running = false
-			m.mu.Unlock()
-
-			cblog.With("component", "portforward").Error("Max reconnection attempts reached")
-			if m.onDisconnect != nil {
-				m.onDisconnect(fmt.Errorf("port-forward failed after %d reconnection attempts", maxReconnectAttempts))
-			}
-			return
-		}
-		m.mu.Unlock()
-
-		cblog.With("component", "portforward").Info("Attempting to reconnect", "attempt", m.reconnectCount)
-
-		// Wait before reconnecting
-		select {
-		case <-m.stopCh:
-			return
-		case <-time.After(reconnectDelay):
-		}
-
-		// Try to reconnect
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-
-		// Find a ready pod (might be different after restart)
-		podName, err := m.findReadyPod(ctx)
-		if err != nil {
-			cblog.With("component", "portforward").Warn("Failed to find pod for reconnection", "err", err)
-			cancel()
-			continue
-		}
-
-		cmd, port, err := m.startPortForward(ctx, podName)
-		cancel()
-
-		if err != nil {
-			cblog.With("component", "portforward").Warn("Failed to reconnect", "err", err)
-			continue
-		}
-
-		m.mu.Lock()
-		// If Stop() was called while we were reconnecting, clean up and exit
-		if !m.running {
-			m.mu.Unlock()
-			if cmd != nil && cmd.Process != nil {
-				_ = cmd.Process.Kill()
-				_ = cmd.Wait()
-			}
-			return
-		}
-		m.cmd = cmd
-		m.localPort = port
-		m.reconnectCount = 0 // Reset on successful reconnection
-		m.mu.Unlock()
-
-		cblog.With("component", "portforward").Info("Reconnected successfully", "port", port)
-
-		if m.onReconnect != nil {
-			m.onReconnect(port)
-		}
+		killAndReapPortForwardCmd(cmd)
+		return true
+	default:
+		return false
 	}
+}
+
+func killAndReapPortForwardCmd(cmd *exec.Cmd) {
+	if cmd != nil && cmd.Process != nil {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+	}
+}
+
+func (m *Manager) waitForPortForwardExit() {
+	// Get cmd under lock to avoid data race
+	m.mu.RLock()
+	cmd := m.cmd
+	m.mu.RUnlock()
+
+	if cmd != nil {
+		err := cmd.Wait()
+		cblog.With("component", "portforward").Warn("Port-forward disconnected", "err", err)
+	}
+}
+
+func (m *Manager) portForwardRestartAllowed() bool {
+	m.mu.Lock()
+	if !m.running {
+		m.mu.Unlock()
+		return false
+	}
+
+	m.reconnectCount++
+	if m.reconnectCount > maxReconnectAttempts {
+		m.running = false
+		m.mu.Unlock()
+		m.reportPortForwardGaveUp()
+		return false
+	}
+	m.mu.Unlock()
+
+	cblog.With("component", "portforward").Info("Attempting to reconnect", "attempt", m.reconnectCount)
+	return true
+}
+
+func (m *Manager) reportPortForwardGaveUp() {
+	cblog.With("component", "portforward").Error("Max reconnection attempts reached")
+	if m.onDisconnect != nil {
+		m.onDisconnect(fmt.Errorf("port-forward failed after %d reconnection attempts", maxReconnectAttempts))
+	}
+}
+
+func (m *Manager) waitPortForwardReconnectDelay() bool {
+	select {
+	case <-m.stopCh:
+		return false
+	case <-time.After(reconnectDelay):
+		return true
+	}
+}
+
+func (m *Manager) reconnectPortForward() (*exec.Cmd, int, bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+
+	// Find a ready pod (might be different after restart)
+	podName, err := m.findReadyPod(ctx)
+	if err != nil {
+		cblog.With("component", "portforward").Warn("Failed to find pod for reconnection", "err", err)
+		cancel()
+		return nil, 0, false
+	}
+
+	cmd, port, err := m.startPortForward(ctx, podName)
+	cancel()
+
+	if err != nil {
+		cblog.With("component", "portforward").Warn("Failed to reconnect", "err", err)
+		return nil, 0, false
+	}
+	return cmd, port, true
+}
+
+func (m *Manager) adoptReconnectedPortForward(cmd *exec.Cmd, port int) bool {
+	m.mu.Lock()
+	// If Stop() was called while we were reconnecting, clean up and exit
+	if !m.running {
+		m.mu.Unlock()
+		killAndReapPortForwardCmd(cmd)
+		return false
+	}
+	m.cmd = cmd
+	m.localPort = port
+	m.reconnectCount = 0 // Reset on successful reconnection
+	m.mu.Unlock()
+
+	cblog.With("component", "portforward").Info("Reconnected successfully", "port", port)
+
+	if m.onReconnect != nil {
+		m.onReconnect(port)
+	}
+	return true
 }
 
 // CheckKubectl verifies that kubectl is available and configured

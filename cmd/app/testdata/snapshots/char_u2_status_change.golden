@@ -1,0 +1,42 @@
+### No diffs, diff loading: cleared
+== msg model.StatusChangeMsg
+  msg.Status = "No diffs"
+state:
+  ~ state.Diff.Loading: true -> false
+  ~ statusService.currentStatus: "" -> "No diffs"
+cmd: nil
+logs: none
+
+### No differences, diff loading: cleared
+== msg model.StatusChangeMsg
+  msg.Status = "No differences"
+state:
+  ~ state.Diff.Loading: true -> false
+  ~ statusService.currentStatus: "" -> "No differences"
+cmd: nil
+logs: none
+
+### No diffs without a diff state
+== msg model.StatusChangeMsg
+  msg.Status = "No diffs"
+state:
+  ~ statusService.currentStatus: "" -> "No diffs"
+cmd: nil
+logs: none
+
+### No differences without a diff state
+== msg model.StatusChangeMsg
+  msg.Status = "No differences"
+state:
+  ~ statusService.currentStatus: "" -> "No differences"
+cmd: nil
+logs: none
+
+### another status, diff loading: kept
+== msg model.StatusChangeMsg
+  msg.Status = "Ready"
+state:
+  ~ statusService.currentStatus: "" -> "Ready"
+cmd: nil
+logs: none
+

@@ -1,0 +1,203 @@
+=== missing ca-cert file: --ca-cert=<ws>/missing.pem
+exit: 1
+--- stdout
+--- stderr
+TLS configuration failed: failed to read CA cert file <ws>/missing.pem: open <ws>/missing.pem: no such file or directory. Hint: Use --ca-cert or --ca-path to add trusted CAs, or install your CA in the OS trust store
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+ERRO Failed to load certificate pool component=tls err="failed to read CA cert file <ws>/missing.pem: open <ws>/missing.pem: no such file or directory"
+=== ca-cert without certificates: --ca-cert=<ws>/empty.pem
+exit: 1
+--- stdout
+--- stderr
+TLS configuration failed: no valid certificates found in <ws>/empty.pem. Hint: Use --ca-cert or --ca-path to add trusted CAs, or install your CA in the OS trust store
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+ERRO Failed to load certificate pool component=tls err="no valid certificates found in <ws>/empty.pem"
+=== missing ca-path dir: --ca-path=<ws>/missing-dir
+exit: 1
+--- stdout
+--- stderr
+TLS configuration failed: failed to load certificates from directory <ws>/missing-dir: stat <ws>/missing-dir: no such file or directory. Hint: Use --ca-cert or --ca-path to add trusted CAs, or install your CA in the OS trust store
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+ERRO Failed to load certificate pool component=tls err="failed to load certificates from directory <ws>/missing-dir: stat <ws>/missing-dir: no such file or directory"
+=== missing SSL_CERT_FILE: 
+exit: 1
+--- stdout
+--- stderr
+TLS configuration failed: failed to read CA cert file <ws>/missing.pem: open <ws>/missing.pem: no such file or directory. Hint: Use --ca-cert or --ca-path to add trusted CAs, or install your CA in the OS trust store
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+ERRO Failed to load certificate pool component=tls err="failed to read CA cert file <ws>/missing.pem: open <ws>/missing.pem: no such file or directory"
+=== bad client cert pair: --ca-cert=<ws>/certs/ca.pem --client-cert=<ws>/missing.crt --client-cert-key=<ws>/missing.key
+exit: 1
+--- stdout
+--- stderr
+Client certificate configuration failed: failed to load client certificate: open <ws>/missing.crt: no such file or directory. Hint: Ensure --client-cert and --client-cert-key point to valid certificate files
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO Loading client certificate for mutual TLS authentication component=tls cert=<ws>/missing.crt key=<ws>/missing.key
+ERRO Failed to load client certificate component=tls err="failed to load client certificate: open <ws>/missing.crt: no such file or directory"
+=== client key does not match: --client-cert=<ws>/certs/client.crt --client-cert-key=<ws>/certs/server.key
+exit: 1
+--- stdout
+--- stderr
+Client certificate configuration failed: failed to load client certificate: tls: private key does not match public key. Hint: Ensure --client-cert and --client-cert-key point to valid certificate files
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO Loading client certificate for mutual TLS authentication component=tls cert=<ws>/certs/client.crt key=<ws>/certs/server.key
+ERRO Failed to load client certificate component=tls err="failed to load client certificate: tls: private key does not match public key"
+=== ca-cert: --ca-cert=<ws>/certs/ca.pem
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO TLS trust configured component=tls sources="system roots + 1 file"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== cacert alias: --cacert=<ws>/certs/ca.pem
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO TLS trust configured component=tls sources="system roots + 1 file"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== ca-path: --ca-path=<ws>/cadir
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO TLS trust configured component=tls sources="system roots + dir certs"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== capath alias: --capath=<ws>/cadir
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO TLS trust configured component=tls sources="system roots + dir certs"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== all sources and client cert: --ca-cert=<ws>/certs/ca.pem --ca-path=<ws>/cadir --client-cert=<ws>/certs/client.crt --client-cert-key=<ws>/certs/client.key
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO Loading client certificate for mutual TLS authentication component=tls cert=<ws>/certs/client.crt key=<ws>/certs/client.key
+INFO Client certificate loaded successfully component=tls
+INFO TLS trust configured component=tls sources="system roots + 1 file + dir certs + client cert auth"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== client cert only: --client-cert=<ws>/certs/client.crt --client-cert-key=<ws>/certs/client.key
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO Loading client certificate for mutual TLS authentication component=tls cert=<ws>/certs/client.crt key=<ws>/certs/client.key
+INFO Client certificate loaded successfully component=tls
+INFO TLS trust configured component=tls sources="system roots + client cert auth"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== client cert without key: --client-cert=<ws>/certs/client.crt
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+INFO TLS trust configured component=tls sources="system roots"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== client key only: --client-cert-key=<ws>/certs/client.key
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+INFO TLS trust configured component=tls sources="system roots"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== client key without cert: --ca-path=<ws>/cadir --client-cert-key=<ws>/certs/client.key
+exit: 1
+--- stdout
+--- stderr
+Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+WARN Incomplete client certificate configuration - both --client-cert and --client-cert-key are required component=tls
+INFO TLS trust configured component=tls sources="system roots + dir certs"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== SSL_CERT_FILE only: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO TLS trust configured component=tls sources="system roots"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== SSL_CERT_DIR only: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+INFO TLS trust configured component=tls sources="system roots"
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app
+=== no TLS options: 
+exit: 1
+--- stdout
+--- stderr
+Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+ERRO Could not load Argo CD config component=app err="failed to read CLI config: failed to read ArgoCD config from <ws>/.config/argocd/config: open <ws>/.config/argocd/config: no such file or directory"
+INFO Please run 'argocd login' to configure and authenticate component=app

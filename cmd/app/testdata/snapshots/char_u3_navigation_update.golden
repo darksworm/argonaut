@@ -1,0 +1,140 @@
+### none set
+== msg model.NavigationUpdateMsg
+state: unchanged
+cmd: nil
+logs: none
+
+### view alone
+== msg model.NavigationUpdateMsg
+  msg.NewView = &"namespaces"
+state:
+  ~ state.Navigation.View: "apps" -> "namespaces"
+cmd: nil
+logs: none
+
+### clusters alone
+== msg model.NavigationUpdateMsg
+  msg.ScopeClusters.len = 1
+  msg.ScopeClusters["in-cluster"] = true
+state:
+  - state.Selections.ScopeClusters["old"] = true
+  + state.Selections.ScopeClusters["in-cluster"] = true
+cmd: nil
+logs: none
+
+### empty clusters map: set, not skipped
+== msg model.NavigationUpdateMsg
+state:
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["old"] = true
+cmd: nil
+logs: none
+
+### namespaces alone
+== msg model.NavigationUpdateMsg
+  msg.ScopeNamespaces.len = 1
+  msg.ScopeNamespaces["team-a"] = true
+state:
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  + state.Selections.ScopeNamespaces["team-a"] = true
+cmd: nil
+logs: none
+
+### projects alone, scope changes: restart scheduled
+== msg model.NavigationUpdateMsg
+  msg.ScopeProjects.len = 3
+  msg.ScopeProjects["batch"] = true
+  msg.ScopeProjects["shop"] = true
+state:
+  ~ state.Selections.ScopeProjects.len: 0 -> 3
+  ~ scopeVersion: 5 -> 6
+  + state.Selections.ScopeProjects["batch"] = true
+  + state.Selections.ScopeProjects["off"] = false
+  + state.Selections.ScopeProjects["shop"] = true
+cmd: set
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new="[batch shop]"
+
+### projects alone, scope unchanged: no restart
+== msg model.NavigationUpdateMsg
+  msg.ScopeProjects.len = 3
+  msg.ScopeProjects["batch"] = true
+  msg.ScopeProjects["shop"] = true
+state:
+  ~ state.Selections.ScopeProjects.len: 0 -> 3
+  + state.Selections.ScopeProjects["batch"] = true
+  + state.Selections.ScopeProjects["off"] = false
+  + state.Selections.ScopeProjects["shop"] = true
+cmd: nil
+logs: none
+
+### projects with only false entries, no watch scope: no restart
+== msg model.NavigationUpdateMsg
+  msg.ScopeProjects.len = 1
+state:
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  + state.Selections.ScopeProjects["off"] = false
+cmd: nil
+logs: none
+
+### selected apps alone
+== msg model.NavigationUpdateMsg
+  msg.SelectedApps.len = 1
+  msg.SelectedApps["web"] = true
+state:
+  - state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+logs: none
+
+### reset navigation alone
+== msg model.NavigationUpdateMsg
+  msg.ShouldResetNavigation = true
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ listNav.cursor: 6 -> 0
+  ~ listNav.scrollOffset: 4 -> 0
+cmd: nil
+logs: none
+
+### clear lower level selections alone: ignored
+== msg model.NavigationUpdateMsg
+  msg.ShouldClearLowerLevelSelections = true
+state: unchanged
+cmd: nil
+logs: none
+
+### all set
+== msg model.NavigationUpdateMsg
+  msg.NewView = &"projects"
+  msg.ScopeClusters.len = 1
+  msg.ScopeClusters["in-cluster"] = true
+  msg.ScopeNamespaces.len = 1
+  msg.ScopeNamespaces["team-a"] = true
+  msg.ScopeProjects.len = 3
+  msg.ScopeProjects["batch"] = true
+  msg.ScopeProjects["shop"] = true
+  msg.SelectedApps.len = 1
+  msg.SelectedApps["web"] = true
+  msg.ShouldResetNavigation = true
+  msg.ShouldClearLowerLevelSelections = true
+state:
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  - state.Selections.ScopeClusters["old"] = true
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ state.Selections.ScopeProjects.len: 0 -> 3
+  - state.Selections.SelectedApps["api"] = true
+  ~ scopeVersion: 5 -> 6
+  ~ listNav.cursor: 6 -> 0
+  ~ listNav.scrollOffset: 4 -> 0
+  + state.Selections.ScopeClusters["in-cluster"] = true
+  + state.Selections.ScopeNamespaces["team-a"] = true
+  + state.Selections.ScopeProjects["batch"] = true
+  + state.Selections.ScopeProjects["off"] = false
+  + state.Selections.ScopeProjects["shop"] = true
+  + state.Selections.SelectedApps["web"] = true
+cmd: set
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[] new="[batch shop]"
+

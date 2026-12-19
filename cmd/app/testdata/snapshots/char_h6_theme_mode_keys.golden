@@ -1,0 +1,284 @@
+### esc, original nord
+== direct handleThemeModeKeys("esc")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+palette: dracula -> nord
+command input: "" focused=false
+config file: none
+
+### q, original nord
+== direct handleThemeModeKeys("q")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+palette: dracula -> nord
+command input: "" focused=false
+config file: none
+
+### esc, original monokai, options not loaded
+== direct handleThemeModeKeys("esc")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+  - themeOptions = nil
+  + themeOptions.len = 20
+  + themeOptions[0].Name = "catppuccin-latte"
+  + themeOptions[0].Display = "catppuccin-latte"
+  + themeOptions[1].Name = "catppuccin-mocha"
+  + themeOptions[1].Display = "catppuccin-mocha"
+  + themeOptions[2].Name = "colorblind-safe"
+  + themeOptions[2].Display = "colorblind-safe"
+  + themeOptions[3].Name = "dracula"
+  + themeOptions[3].Display = "dracula"
+  + themeOptions[4].Name = "grayscale-lowchroma"
+  + themeOptions[4].Display = "grayscale-lowchroma"
+  + themeOptions[5].Name = "gruvbox"
+  + themeOptions[5].Display = "gruvbox"
+  + themeOptions[6].Name = "gruvbox-dark"
+  + themeOptions[6].Display = "gruvbox-dark"
+  + themeOptions[7].Name = "gruvbox-light"
+  + themeOptions[7].Display = "gruvbox-light"
+  + themeOptions[8].Name = "high-contrast"
+  + themeOptions[8].Display = "high-contrast"
+  + themeOptions[9].Name = "inherit-terminal"
+  + themeOptions[9].Display = "inherit-terminal"
+  + themeOptions[10].Name = "monokai"
+  + themeOptions[10].Display = "monokai"
+  + themeOptions[11].Name = "nord"
+  + themeOptions[11].Display = "nord"
+  + themeOptions[12].Name = "one-dark"
+  + themeOptions[12].Display = "one-dark"
+  + themeOptions[13].Name = "one-light"
+  + themeOptions[13].Display = "one-light"
+  + themeOptions[14].Name = "onehalf-light"
+  + themeOptions[14].Display = "onehalf-light"
+  + themeOptions[15].Name = "oxocarbon"
+  + themeOptions[15].Display = "oxocarbon"
+  + themeOptions[16].Name = "solarized-dark"
+  + themeOptions[16].Display = "solarized-dark"
+  + themeOptions[17].Name = "solarized-light"
+  + themeOptions[17].Display = "solarized-light"
+  + themeOptions[18].Name = "tokyo-night"
+  + themeOptions[18].Display = "tokyo-night"
+  + themeOptions[19].Name = "tokyo-storm"
+  + themeOptions[19].Display = "tokyo-storm"
+cmd: nil
+palette: dracula -> monokai
+command input: "" focused=false
+config file: none
+
+### esc, no original
+== direct handleThemeModeKeys("esc")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+palette: dracula -> dracula
+command input: "" focused=false
+config file: none
+
+### q, no original
+== direct handleThemeModeKeys("q")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+palette: dracula -> dracula
+command input: "" focused=false
+config file: none
+
+### enter on cursor 2, original nord
+== direct handleThemeModeKeys("enter")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ config.Appearance.Theme: "nord" -> "colorblind-safe"
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+palette: dracula -> colorblind-safe
+command input: "" focused=false
+config file:
+  [appearance]
+  theme = 'colorblind-safe'
+  
+  [sort]
+  field = 'name'
+  direction = 'asc'
+
+### enter on cursor 5, no session config
+== direct handleThemeModeKeys("enter")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+palette: dracula -> gruvbox
+command input: "" focused=false
+config file:
+  [appearance]
+  theme = 'gruvbox'
+  
+  [sort]
+  field = 'name'
+  direction = 'asc'
+
+### enter, options not loaded
+== direct handleThemeModeKeys("enter")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ config.Appearance.Theme: "nord" -> "catppuccin-latte"
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+  - themeOptions = nil
+  + themeOptions.len = 20
+  + themeOptions[0].Name = "catppuccin-latte"
+  + themeOptions[0].Display = "catppuccin-latte"
+  + themeOptions[1].Name = "catppuccin-mocha"
+  + themeOptions[1].Display = "catppuccin-mocha"
+  + themeOptions[2].Name = "colorblind-safe"
+  + themeOptions[2].Display = "colorblind-safe"
+  + themeOptions[3].Name = "dracula"
+  + themeOptions[3].Display = "dracula"
+  + themeOptions[4].Name = "grayscale-lowchroma"
+  + themeOptions[4].Display = "grayscale-lowchroma"
+  + themeOptions[5].Name = "gruvbox"
+  + themeOptions[5].Display = "gruvbox"
+  + themeOptions[6].Name = "gruvbox-dark"
+  + themeOptions[6].Display = "gruvbox-dark"
+  + themeOptions[7].Name = "gruvbox-light"
+  + themeOptions[7].Display = "gruvbox-light"
+  + themeOptions[8].Name = "high-contrast"
+  + themeOptions[8].Display = "high-contrast"
+  + themeOptions[9].Name = "inherit-terminal"
+  + themeOptions[9].Display = "inherit-terminal"
+  + themeOptions[10].Name = "monokai"
+  + themeOptions[10].Display = "monokai"
+  + themeOptions[11].Name = "nord"
+  + themeOptions[11].Display = "nord"
+  + themeOptions[12].Name = "one-dark"
+  + themeOptions[12].Display = "one-dark"
+  + themeOptions[13].Name = "one-light"
+  + themeOptions[13].Display = "one-light"
+  + themeOptions[14].Name = "onehalf-light"
+  + themeOptions[14].Display = "onehalf-light"
+  + themeOptions[15].Name = "oxocarbon"
+  + themeOptions[15].Display = "oxocarbon"
+  + themeOptions[16].Name = "solarized-dark"
+  + themeOptions[16].Display = "solarized-dark"
+  + themeOptions[17].Name = "solarized-light"
+  + themeOptions[17].Display = "solarized-light"
+  + themeOptions[18].Name = "tokyo-night"
+  + themeOptions[18].Display = "tokyo-night"
+  + themeOptions[19].Name = "tokyo-storm"
+  + themeOptions[19].Display = "tokyo-storm"
+cmd: nil
+palette: dracula -> catppuccin-latte
+command input: "" focused=false
+config file:
+  [appearance]
+  theme = 'catppuccin-latte'
+  
+  [sort]
+  field = 'name'
+  direction = 'asc'
+
+### enter, config path under a file
+== direct handleThemeModeKeys("enter")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ state.UI.FooterNotice: "" -> "Could not read config; theme colorblind-safe for this session only"
+  ~ config.Appearance.Theme: "nord" -> "colorblind-safe"
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: set
+palette: dracula -> colorblind-safe
+command input: "" focused=false
+config file: none
+
+### enter, config dir read-only
+== direct handleThemeModeKeys("enter")
+state:
+  ~ state.Mode: "theme" -> "normal"
+  ~ state.UI.Command: "theme" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Failed to save theme configuration: failed to write config to $TMP/read-only/config.toml: open $TMP/read-only/config.toml: permission denied"
+palette: dracula -> dracula
+command input: "" focused=false
+config file: none
+
+### x, original nord
+== direct handleThemeModeKeys("x")
+state: unchanged
+cmd: nil
+palette: dracula -> dracula
+command input: "theme" focused=true
+config file: none
+
+### x, options not loaded
+== direct handleThemeModeKeys("x")
+state:
+  - themeOptions = nil
+  + themeOptions.len = 20
+  + themeOptions[0].Name = "catppuccin-latte"
+  + themeOptions[0].Display = "catppuccin-latte"
+  + themeOptions[1].Name = "catppuccin-mocha"
+  + themeOptions[1].Display = "catppuccin-mocha"
+  + themeOptions[2].Name = "colorblind-safe"
+  + themeOptions[2].Display = "colorblind-safe"
+  + themeOptions[3].Name = "dracula"
+  + themeOptions[3].Display = "dracula"
+  + themeOptions[4].Name = "grayscale-lowchroma"
+  + themeOptions[4].Display = "grayscale-lowchroma"
+  + themeOptions[5].Name = "gruvbox"
+  + themeOptions[5].Display = "gruvbox"
+  + themeOptions[6].Name = "gruvbox-dark"
+  + themeOptions[6].Display = "gruvbox-dark"
+  + themeOptions[7].Name = "gruvbox-light"
+  + themeOptions[7].Display = "gruvbox-light"
+  + themeOptions[8].Name = "high-contrast"
+  + themeOptions[8].Display = "high-contrast"
+  + themeOptions[9].Name = "inherit-terminal"
+  + themeOptions[9].Display = "inherit-terminal"
+  + themeOptions[10].Name = "monokai"
+  + themeOptions[10].Display = "monokai"
+  + themeOptions[11].Name = "nord"
+  + themeOptions[11].Display = "nord"
+  + themeOptions[12].Name = "one-dark"
+  + themeOptions[12].Display = "one-dark"
+  + themeOptions[13].Name = "one-light"
+  + themeOptions[13].Display = "one-light"
+  + themeOptions[14].Name = "onehalf-light"
+  + themeOptions[14].Display = "onehalf-light"
+  + themeOptions[15].Name = "oxocarbon"
+  + themeOptions[15].Display = "oxocarbon"
+  + themeOptions[16].Name = "solarized-dark"
+  + themeOptions[16].Display = "solarized-dark"
+  + themeOptions[17].Name = "solarized-light"
+  + themeOptions[17].Display = "solarized-light"
+  + themeOptions[18].Name = "tokyo-night"
+  + themeOptions[18].Display = "tokyo-night"
+  + themeOptions[19].Name = "tokyo-storm"
+  + themeOptions[19].Display = "tokyo-storm"
+cmd: nil
+palette: dracula -> dracula
+command input: "theme" focused=true
+config file: none
+
+### up, original nord
+== direct handleThemeModeKeys("up")
+state: unchanged
+cmd: nil
+palette: dracula -> dracula
+command input: "theme" focused=true
+config file: none
+

@@ -1,0 +1,202 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state: unchanged
+cmd: nil
+
+== build tree of web in team-b (last listed)
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+    msg.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+== build tree of web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-a"
+    msg.Health = "Healthy"
+    msg.Sync = "Synced"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+    msg.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+logs: none
+
+== build app without a namespace
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.Health = "Healthy"
+    msg.Sync = "Synced"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+    msg.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree
+  GET /api/v1/applications/web
+logs: none
+
+== build app details fail
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+== build app without resources
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+== build empty tree
+state: unchanged
+cmd: set
+run:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON = "{\"nodes\":null}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+== build 401
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "[api:GET_RESOURCE_TREE_FAILED] Failed to load resource tree"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+logs: none
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "[api:GET_RESOURCE_TREE_FAILED] Failed to load resource tree"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+logs: none
+
+== build 500, retried
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "[api:GET_RESOURCE_TREE_FAILED] Failed to load resource tree"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+logs: none
+
+== build timeout
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "[api:GET_RESOURCE_TREE_FAILED] Failed to load resource tree"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+logs: none
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+    msg.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+    msg.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+== msg model.ResourceTreeLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = "team-b"
+  msg.Health = "Missing"
+  msg.Sync = "OutOfSync"
+  msg.TreeJSON = "{\"nodes\":[{\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"version\":\"v1\",\"group\":\"apps\",\"uid\":\"dep-1\",\"health\":{\"status\":\"Healthy\"},\"status\":\"\",\"resourceRef\":{\"kind\":\"\",\"name\":\"\",\"group\":\"\",\"version\":\"\",\"uid\":\"\"}}]}"
+  msg.ResourcesJSON = "[{\"group\":\"apps\",\"kind\":\"Deployment\",\"name\":\"web\",\"namespace\":\"web\",\"status\":\"OutOfSync\",\"version\":\"v1\"}]"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+

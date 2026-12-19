@@ -1,0 +1,39 @@
+### apps :syn
+== key "x"
+state:
+  ~ state.UI.Command: "stale" -> "synx"
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="syn" focused=true pos=3 -> textinput.Model value="synx" focused=true pos=4
+cmd: set
+
+### apps :syn
+== key "X"
+state:
+  ~ state.UI.Command: "stale" -> "synX"
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="syn" focused=true pos=3 -> textinput.Model value="synX" focused=true pos=4
+cmd: set
+
+### apps :syn
+== key "backspace"
+state:
+  ~ state.UI.Command: "stale" -> "sy"
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="syn" focused=true pos=3 -> textinput.Model value="sy" focused=true pos=2
+cmd: set
+
+### apps :syn
+== key "space"
+state:
+  ~ state.UI.Command: "stale" -> "syn"
+  ~ state.UI.CommandInvalid: true -> false
+cmd: nil
+
+### apps :syn
+== key "left"
+state:
+  ~ state.UI.Command: "stale" -> "syn"
+  ~ state.UI.CommandInvalid: true -> false
+  ~ inputComponents.commandInput: textinput.Model value="syn" focused=true pos=3 -> textinput.Model value="syn" focused=true pos=2
+cmd: set
+

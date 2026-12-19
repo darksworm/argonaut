@@ -1,0 +1,353 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build auto-sync disabled first, web in team-b (last listed), watch on
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.Watch = true
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.Watch = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Rollback: &model.RollbackState -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  ~ rollbackWatchApp: nil -> &model.TreeAppInfo
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-b"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + rollbackWatchApp.Name = "web"
+  + rollbackWatchApp.AppNamespace = &"team-b"
+cmd: set
+
+== build auto-sync disabled first, web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
+    msg.Success = true
+    msg.Watch = true
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-a","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-a body={"appNamespace":"team-a","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+
+== build auto-sync left alone
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.Watch = true
+requests:
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+
+== build disabling auto-sync fails with 401
+state: unchanged
+cmd: set
+run:
+  msg model.AuthErrorMsg
+    msg.Error = error(*fmt.wrapError) "failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+    msg.SwitchEpoch = 2
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+tools: none ran
+temp files left: none
+logs: none
+== msg model.AuthErrorMsg
+  msg.Error = error(*fmt.wrapError) "failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Error: "" -> "Authentication required: failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+  ~ err: nil -> error(*fmt.wrapError) "failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+cmd: nil
+
+== build disabling auto-sync fails with 500
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to disable auto-sync: failed to disable auto-sync for web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to disable auto-sync: failed to disable auto-sync for web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Error: "" -> "Failed to disable auto-sync: failed to disable auto-sync for web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+cmd: nil
+
+== build rollback fails with 401
+state: unchanged
+cmd: set
+run:
+  msg model.AuthErrorMsg
+    msg.Error = error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+    msg.SwitchEpoch = 2
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+== msg model.AuthErrorMsg
+  msg.Error = error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Error: "" -> "Authentication required: failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+  ~ err: nil -> error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+cmd: nil
+
+== build rollback fails with 500
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Error: "" -> "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+cmd: nil
+
+== build rollback fails with 401, auto-sync left alone
+state: unchanged
+cmd: set
+run:
+  msg model.AuthErrorMsg
+    msg.Error = error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+
+== build rollback fails with 500, auto-sync left alone
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+
+== build watch turned off after the build
+state: unchanged
+cmd: set
+then: Rollback.Watch true -> false
+run:
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.Watch = true
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+
+== build watch off at the build, turned on after it
+state: unchanged
+cmd: set
+then: Rollback.Watch false -> true
+run:
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Rollback: &model.RollbackState -> nil
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+cmd: nil
+
+== build no rollback state
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.Watch = true
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build context switched after the build, watch off
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+requests:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+tools: none ran
+temp files left: none
+logs: none
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Rollback: &model.RollbackState -> nil
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+cmd: nil
+

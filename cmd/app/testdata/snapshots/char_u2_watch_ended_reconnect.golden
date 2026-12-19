@@ -1,0 +1,58 @@
+### ended, current watch: reconnect tick
+== msg main.watchEndedMsg
+  msg.startSequenceNum = 3
+  msg.switchEpoch = 2
+state: unchanged
+cmd: set
+logs:
+  INFO watch stream ended, scheduling reconnect component=watch delay=1s
+
+### ended, stale epoch: dropped
+== msg main.watchEndedMsg
+  msg.startSequenceNum = 3
+  msg.switchEpoch = 1
+state: unchanged
+cmd: nil
+logs: none
+
+### ended, stale start sequence: dropped
+== msg main.watchEndedMsg
+  msg.startSequenceNum = 2
+  msg.switchEpoch = 2
+state: unchanged
+cmd: nil
+logs: none
+
+### reconnect, current watch: watch starts
+== msg main.watchReconnectMsg
+  msg.startSequenceNum = 3
+  msg.switchEpoch = 2
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+logs: none
+
+### reconnect, stale epoch: dropped
+== msg main.watchReconnectMsg
+  msg.startSequenceNum = 3
+  msg.switchEpoch = 1
+state: unchanged
+cmd: nil
+logs: none
+
+### reconnect, stale start sequence: dropped
+== msg main.watchReconnectMsg
+  msg.startSequenceNum = 2
+  msg.switchEpoch = 2
+state: unchanged
+cmd: nil
+logs: none
+
+### reconnect, current watch, no server: no command
+== msg main.watchReconnectMsg
+  msg.startSequenceNum = 3
+  msg.switchEpoch = 2
+state: unchanged
+cmd: nil
+logs: none
+

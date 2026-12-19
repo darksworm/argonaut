@@ -1,0 +1,47 @@
+== web of team-a ==
+size=100x30 selIdx=0 SelectedUID="web::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: web::__app_root__ expanded=true
+row 1:   web::team-a-dep expanded=true
+row 2:     web::team-a-svc expanded=true
+roots=[web::__app_root__]
+nodesByApp[web]=[web::team-a-dep web::team-a-svc web::__app_root__]
+rootByApp[web]=web::__app_root__ held=true
+expanded[web::__app_root__]=true
+expanded[web::team-a-dep]=true
+expanded[web::team-a-svc]=true
+node web::__app_root__: uid=web::__app_root__ kind="Application" name="web" group="" version="" ns=""
+  status="Synced" health="Healthy" healthMsg="" created=zero
+  parent=- children=[web::team-a-dep]
+node web::team-a-dep: uid=web::team-a-dep kind="Deployment" name="web" group="" version="" ns="team-a"
+  status="Synced" health="" healthMsg="" created=zero
+  parent=web::__app_root__ children=[web::team-a-svc]
+node web::team-a-svc: uid=web::team-a-svc kind="Service" name="web-team-a" group="" version="" ns="team-a"
+  status="" health="" healthMsg="" created=zero
+  parent=web::team-a-dep children=[]
+
+== web of team-b upserted after it ==
+size=100x30 selIdx=0 SelectedUID="web::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: web::__app_root__ expanded=true
+row 1:   web::team-b-dep expanded=true
+row 2:     web::team-b-svc expanded=true
+roots=[web::__app_root__]
+nodesByApp[web]=[web::team-b-dep web::team-b-svc web::__app_root__]
+rootByApp[web]=web::__app_root__ held=true
+expanded[web::__app_root__]=true
+expanded[web::team-b-dep]=true
+expanded[web::team-b-svc]=true
+node web::__app_root__: uid=web::__app_root__ kind="Application" name="web" group="" version="" ns=""
+  status="OutOfSync" health="Degraded" healthMsg="" created=zero
+  parent=- children=[web::team-b-dep]
+node web::team-b-dep: uid=web::team-b-dep kind="Deployment" name="web" group="" version="" ns="team-b"
+  status="Synced" health="" healthMsg="" created=zero
+  parent=web::__app_root__ children=[web::team-b-svc]
+node web::team-b-svc: uid=web::team-b-svc kind="Service" name="web-team-b" group="" version="" ns="team-b"
+  status="" health="" healthMsg="" created=zero
+  parent=web::team-b-dep children=[]
+
+AppNamespace(web)="team-b" true

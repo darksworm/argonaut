@@ -1,0 +1,56 @@
+== statuses after a tree whose Application CR was filtered out ==
+size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: demo::__app_root__ expanded=true
+row 1:   demo::child expanded=true
+row 2:   demo::other expanded=true
+row 3:   demo::cm expanded=true
+row 4:   demo::dep expanded=true
+row 5:     demo::nested expanded=true
+row 6:     demo::rs expanded=true
+roots=[demo::__app_root__]
+nodesByApp[demo]=[demo::self demo::dep demo::rs demo::cm demo::nested demo::child demo::other demo::__app_root__]
+rootByApp[demo]=demo::__app_root__ held=true
+expanded[demo::__app_root__]=true
+expanded[demo::child]=true
+expanded[demo::cm]=true
+expanded[demo::dep]=true
+expanded[demo::nested]=true
+expanded[demo::other]=true
+expanded[demo::rs]=true
+expanded[demo::self]=true
+node demo::__app_root__: uid=demo::__app_root__ kind="Application" name="demo" group="" version="" ns=""
+  status="Unknown" health="Suspended" healthMsg="" created=zero
+  parent=- children=[demo::child demo::other demo::cm demo::dep]
+node demo::child: uid=demo::child kind="Application" name="child-app" group="" version="" ns="argocd"
+  status="" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::cm: uid=demo::cm kind="ConfigMap" name="settings" group="" version="" ns="prod"
+  status="Synced" health="Degraded" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::dep: uid=demo::dep kind="Deployment" name="web" group="" version="" ns="prod"
+  status="OutOfSync" health="Degraded" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[demo::nested demo::rs]
+node demo::nested: uid=demo::nested kind="Application" name="demo" group="" version="" ns="argocd"
+  status="" health="" healthMsg="" created=zero
+  parent=demo::dep children=[]
+node demo::other: uid=demo::other kind="Deployment" name="demo" group="" version="" ns="prod"
+  status="" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[]
+node demo::rs: uid=demo::rs kind="ReplicaSet" name="web-6d4" group="" version="" ns="prod"
+  status="OutOfSync" health="Missing" healthMsg="" created=zero
+  parent=demo::dep children=[]
+
+== statuses again under sort by sync ==
+size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=sync/asc
+row 0: demo::__app_root__ expanded=true
+row 1:   demo::dep expanded=true
+row 2:     demo::rs expanded=true
+row 3:     demo::nested expanded=true
+row 4:   demo::child expanded=true
+row 5:   demo::other expanded=true
+row 6:   demo::cm expanded=true
+

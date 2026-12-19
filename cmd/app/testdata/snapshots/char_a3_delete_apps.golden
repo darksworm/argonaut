@@ -1,0 +1,421 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state: unchanged
+cmd: nil
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state: unchanged
+cmd: nil
+
+== build no server, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build no selection
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No applications selected"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No applications selected"
+state: unchanged
+cmd: nil
+
+== build no selection, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No applications selected"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No applications selected"
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No applications selected"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build empty selection set
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No applications selected"
+requests: none
+logs: none
+
+== build 1 selected: api
+state: unchanged
+cmd: set
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=api progress=1/1
+  INFO Successfully deleted app component=app-delete app=api
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 app(s)"
+cmd: nil
+
+== build 2 selected: api, worker
+state: unchanged
+cmd: set
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 2
+    msg.Success = true
+requests, sorted:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs without an app, in order:
+  INFO Starting sequential multi-delete component=app-delete count=2 cascade=true policy=foreground
+  INFO Sequential multi-delete completed successfully component=app-delete count=2
+progress in order: 1/2, 2/2
+logs that name an app, progress masked, sorted:
+  DEBU Deleting app component=app-delete app=api progress=<n>
+  DEBU Deleting app component=app-delete app=worker progress=<n>
+  INFO Successfully deleted app component=app-delete app=api
+  INFO Successfully deleted app component=app-delete app=worker
+
+== build 3 selected: api, worker, web (2 apps named web: the first listed, team-a)
+state: unchanged
+cmd: set
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 3
+    msg.Success = true
+requests, sorted:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs without an app, in order:
+  INFO Starting sequential multi-delete component=app-delete count=3 cascade=true policy=foreground
+  INFO Sequential multi-delete completed successfully component=app-delete count=3
+progress in order: 1/3, 2/3, 3/3
+logs that name an app, progress masked, sorted:
+  DEBU Deleting app component=app-delete app=api progress=<n>
+  DEBU Deleting app component=app-delete app=web progress=<n>
+  DEBU Deleting app component=app-delete app=worker progress=<n>
+  INFO Successfully deleted app component=app-delete app=api
+  INFO Successfully deleted app component=app-delete app=web
+  INFO Successfully deleted app component=app-delete app=worker
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 3
+  msg.Success = true
+state:
+  ~ state.Selections.SelectedApps.len: 3 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["worker"] = true
+  ~ statusService.currentStatus: "" -> "Successfully deleted 3 app(s)"
+cmd: nil
+
+== build 1 of 3 fails: api answers 403
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "multiple"
+    msg.Error = "Failed to delete 1/3 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"})"
+requests, sorted:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs without an app, in order:
+  INFO Starting sequential multi-delete component=app-delete count=3 cascade=true policy=foreground
+  ERRO Multi-delete partially failed component=app-delete failed=1 succeeded=2 total=3
+progress in order: 1/3, 2/3, 3/3
+logs that name an app, progress masked, sorted:
+  DEBU Deleting app component=app-delete app=api progress=<n>
+  DEBU Deleting app component=app-delete app=web progress=<n>
+  DEBU Deleting app component=app-delete app=worker progress=<n>
+  ERRO Failed to delete app component=app-delete app=api err="delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  INFO Successfully deleted app component=app-delete app=web
+  INFO Successfully deleted app component=app-delete app=worker
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "multiple"
+  msg.Error = "Failed to delete 1/3 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"})"
+state:
+  ~ state.Modals.DeleteError: nil -> &"Failed to delete 1/3 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"})"
+  ~ statusService.currentStatus: "" -> "Failed to delete multiple: Failed to delete 1/3 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"})"
+cmd: nil
+
+== build 2 of 3 fail: api answers 403, worker 404 (failure parts sorted by the test)
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "multiple"
+    msg.Error = "Failed to delete 2/3 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}), worker (delete failed: failed to delete application worker: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"})"
+requests, sorted:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs without an app, in order:
+  INFO Starting sequential multi-delete component=app-delete count=3 cascade=true policy=foreground
+  ERRO Multi-delete partially failed component=app-delete failed=2 succeeded=1 total=3
+progress in order: 1/3, 2/3, 3/3
+logs that name an app, progress masked, sorted:
+  DEBU Deleting app component=app-delete app=api progress=<n>
+  DEBU Deleting app component=app-delete app=web progress=<n>
+  DEBU Deleting app component=app-delete app=worker progress=<n>
+  ERRO Failed to delete app component=app-delete app=api err="delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  ERRO Failed to delete app component=app-delete app=worker err="delete failed: failed to delete application worker: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"}"
+  INFO Successfully deleted app component=app-delete app=web
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "multiple"
+  msg.Error = "Failed to delete 2/3 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}), worker (delete failed: failed to delete application worker: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"})"
+state:
+  ~ state.Modals.DeleteError: nil -> &"Failed to delete 2/3 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}), worker (delete failed: failed to delete application worker: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"})"
+  ~ statusService.currentStatus: "" -> "Failed to delete multiple: Failed to delete 2/3 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}), worker (delete failed: failed to delete application worker: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"})"
+cmd: nil
+
+== build every app fails: invalid policy (failure parts sorted by the test)
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "multiple"
+    msg.Error = "Failed to delete 3/3 apps: api (invalid propagation policy), web (invalid propagation policy), worker (invalid propagation policy)"
+requests, sorted: none
+logs without an app, in order:
+  INFO Starting sequential multi-delete component=app-delete count=3 cascade=true policy=bogus
+  ERRO Multi-delete partially failed component=app-delete failed=3 succeeded=0 total=3
+progress in order: 1/3, 2/3, 3/3
+logs that name an app, progress masked, sorted:
+  DEBU Deleting app component=app-delete app=api progress=<n>
+  DEBU Deleting app component=app-delete app=web progress=<n>
+  DEBU Deleting app component=app-delete app=worker progress=<n>
+  ERRO Failed to delete app component=app-delete app=api err="invalid propagation policy"
+  ERRO Failed to delete app component=app-delete app=web err="invalid propagation policy"
+  ERRO Failed to delete app component=app-delete app=worker err="invalid propagation policy"
+
+== build 1 selected fails: worker answers 404
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "multiple"
+    msg.Error = "Failed to delete 1/1 apps: worker (delete failed: failed to delete application worker: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"})"
+requests:
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=worker progress=1/1
+  ERRO Failed to delete app component=app-delete app=worker err="delete failed: failed to delete application worker: [api:NOT_FOUND] not found: {\"error\":\"not found\",\"code\":5,\"message\":\"not found\"}"
+  ERRO Multi-delete partially failed component=app-delete failed=1 succeeded=0 total=1
+
+== build an app not in state.Apps: no namespace
+state: unchanged
+cmd: set
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/ghost?cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=ghost progress=1/1
+  INFO Successfully deleted app component=app-delete app=ghost
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+
+== build a selection entry set to false still counts
+state: unchanged
+cmd: set
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=api progress=1/1
+  INFO Successfully deleted app component=app-delete app=api
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+
+== build cascade off, orphan
+state: unchanged
+cmd: set
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=false&propagationPolicy=orphan
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=false policy=orphan
+  DEBU Deleting app component=app-delete app=api progress=1/1
+  INFO Successfully deleted app component=app-delete app=api
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+
+== build cascade on, no policy
+state: unchanged
+cmd: set
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=""
+  DEBU Deleting app component=app-delete app=api progress=1/1
+  INFO Successfully deleted app component=app-delete app=api
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+
+== build invalid policy: the service fails before a request
+state: unchanged
+cmd: set
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "multiple"
+    msg.Error = "Failed to delete 1/1 apps: api (invalid propagation policy)"
+requests: none
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=bogus
+  DEBU Deleting app component=app-delete app=api progress=1/1
+  ERRO Failed to delete app component=app-delete app=api err="invalid propagation policy"
+  ERRO Multi-delete partially failed component=app-delete failed=1 succeeded=0 total=1
+
+== build web selected, state.Apps replaced after the build (team-b listed first)
+state: unchanged
+cmd: set
+then: state.Apps -> a new list with web of team-b first
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=web progress=1/1
+  INFO Successfully deleted app component=app-delete app=web
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+
+== build web selected, selection changed after the build
+state: unchanged
+cmd: set
+then: selection -> api
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=web progress=1/1
+  INFO Successfully deleted app component=app-delete app=web
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=api progress=1/1
+  INFO Successfully deleted app component=app-delete app=api
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=api progress=1/1
+  INFO Successfully deleted app component=app-delete app=api
+  INFO Sequential multi-delete completed successfully component=app-delete count=1
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 app(s)"
+cmd: nil
+
+== build api fails, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.AppDeleteErrorMsg
+    msg.AppName = "multiple"
+    msg.Error = "Failed to delete 1/1 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"})"
+requests:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+logs:
+  INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
+  DEBU Deleting app component=app-delete app=api progress=1/1
+  ERRO Failed to delete app component=app-delete app=api err="delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+  ERRO Multi-delete partially failed component=app-delete failed=1 succeeded=0 total=1
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "multiple"
+  msg.Error = "Failed to delete 1/1 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"})"
+state:
+  ~ state.Modals.DeleteError: nil -> &"Failed to delete 1/1 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"})"
+  ~ statusService.currentStatus: "" -> "Failed to delete multiple: Failed to delete 1/1 apps: api (delete failed: failed to delete application api: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"})"
+cmd: nil
+

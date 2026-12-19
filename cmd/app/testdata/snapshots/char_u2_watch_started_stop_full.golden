@@ -1,0 +1,8 @@
+after 101 events: watch channel holds 100
+stream ended: false
+forwarded: 100, first app-1, last app-100
+forwarding log lines: 101
+other log lines:
+  DEBU watchStartedMsg: setting up watch channel forwarding component=watch generation=5
+  DEBU watchStartedMsg: goroutine started component=watch
+  DEBU watchStartedMsg: stop while forwarding event component=watch

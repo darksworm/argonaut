@@ -1,0 +1,16 @@
+== cursor on alpha::jpod ==
+selIdx=3 nil=false len=1
+  {AppName:alpha Group: Version: Kind:Pod Namespace:db Name:migrate-x UID: Status: Health:Degraded HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+== cursor on demo::svc ==
+selIdx=10 nil=false len=1
+  {AppName:demo Group: Version: Kind:Service Namespace:prod Name:web UID: Status:OutOfSync Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+== cursor on demo::__app_root__ ==
+selIdx=4 nil=true len=0
+== cursor on alpha::child ==
+selIdx=1 nil=true len=0
+== selIdx past the end ==
+selIdx=99 nil=true len=0
+== selIdx -1 ==
+selIdx=-1 nil=true len=0
+== empty tree ==
+selIdx=0 nil=true len=0

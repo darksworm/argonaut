@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"flag"
 	"fmt"
 	"io"
@@ -57,56 +58,66 @@ var (
 // renderColorfulHelp creates a beautifully styled help output
 func renderColorfulHelp(fs *flag.FlagSet) string {
 	var help strings.Builder
+	sectionStyle := lipgloss.NewStyle().Foreground(helpSectionColor).Bold(true)
+	writeCLIHelpUsage(&help, sectionStyle)
+	writeCLIHelpOptions(&help, sectionStyle, fs)
+	writeCLIHelpPrerequisites(&help, sectionStyle)
+	writeCLIHelpDependencies(&help, sectionStyle)
+	return help.String()
+}
 
-	// Title with styling
+func writeCLIHelpUsage(help *strings.Builder, sectionStyle lipgloss.Style) {
 	titleStyle := lipgloss.NewStyle().Foreground(helpTitleColor).Bold(true)
 	help.WriteString(titleStyle.Render("argonaut"))
 	help.WriteString(" - Interactive terminal UI for Argo CD\n\n")
 
-	// Usage section
-	sectionStyle := lipgloss.NewStyle().Foreground(helpSectionColor).Bold(true)
 	help.WriteString(sectionStyle.Render("USAGE"))
 	help.WriteString("\n  ")
 	help.WriteString(lipgloss.NewStyle().Foreground(helpTextColor).Render("argonaut"))
 	help.WriteString(lipgloss.NewStyle().Foreground(helpDimColor).Render(" [options]"))
 	help.WriteString("\n\n")
+}
 
-	// Options section
+func writeCLIHelpOptions(help *strings.Builder, sectionStyle lipgloss.Style, fs *flag.FlagSet) {
 	help.WriteString(sectionStyle.Render("OPTIONS"))
 	help.WriteString("\n")
 
-	// Capture flag defaults to a buffer
 	var flagBuf strings.Builder
 	fs.SetOutput(&flagBuf)
 	fs.PrintDefaults()
 	flagsOutput := flagBuf.String()
 
-	// Style the flags output
 	lines := strings.Split(flagsOutput, "\n")
 	for _, line := range lines {
-		if line == "" {
-			continue
-		}
-		if strings.HasPrefix(line, "  -") {
-			// Flag line - format can be "  -flagname" or "  -flagname type"
-			parts := strings.Fields(line)
-			if len(parts) >= 1 {
-				help.WriteString("  ")
-				help.WriteString(lipgloss.NewStyle().Foreground(helpHighlightColor).Render(parts[0])) // -flagname
-				if len(parts) > 1 {
-					// Has type (like "string")
-					help.WriteString(" " + lipgloss.NewStyle().Foreground(helpTextColor).Render(strings.Join(parts[1:], " ")))
-				}
-				help.WriteString("\n")
-			}
-		} else if strings.HasPrefix(line, "    \t") {
-			// Description line (indented with tab)
-			help.WriteString(lipgloss.NewStyle().Foreground(helpDimColor).Render(line))
-			help.WriteString("\n")
-		}
+		writeCLIHelpFlagLine(help, line)
 	}
+}
 
-	// Prerequisites section
+func writeCLIHelpFlagLine(help *strings.Builder, line string) {
+	if line == "" {
+		return
+	}
+	if strings.HasPrefix(line, "  -") {
+		// Flag line - format can be "  -flagname" or "  -flagname type"
+		writeCLIHelpFlagName(help, strings.Fields(line))
+	} else if strings.HasPrefix(line, "    \t") {
+		help.WriteString(lipgloss.NewStyle().Foreground(helpDimColor).Render(line))
+		help.WriteString("\n")
+	}
+}
+
+func writeCLIHelpFlagName(help *strings.Builder, parts []string) {
+	if len(parts) >= 1 {
+		help.WriteString("  ")
+		help.WriteString(lipgloss.NewStyle().Foreground(helpHighlightColor).Render(parts[0]))
+		if len(parts) > 1 {
+			help.WriteString(" " + lipgloss.NewStyle().Foreground(helpTextColor).Render(strings.Join(parts[1:], " ")))
+		}
+		help.WriteString("\n")
+	}
+}
+
+func writeCLIHelpPrerequisites(help *strings.Builder, sectionStyle lipgloss.Style) {
 	help.WriteString("\n")
 	help.WriteString(sectionStyle.Render("PREREQUISITES"))
 	help.WriteString("\n")
@@ -117,8 +128,9 @@ func renderColorfulHelp(fs *flag.FlagSet) string {
 	help.WriteString(lipgloss.NewStyle().Foreground(helpHighlightColor).Render("'argocd login <server>'"))
 	help.WriteString(lipgloss.NewStyle().Foreground(helpTextColor).Render(" to authenticate before using argonaut"))
 	help.WriteString("\n\n")
+}
 
-	// Optional dependencies section
+func writeCLIHelpDependencies(help *strings.Builder, sectionStyle lipgloss.Style) {
 	help.WriteString(sectionStyle.Render("OPTIONAL DEPENDENCIES"))
 	help.WriteString("\n  • ")
 	help.WriteString(lipgloss.NewStyle().Foreground(helpHighlightColor).Render("delta"))
@@ -127,197 +139,31 @@ func renderColorfulHelp(fs *flag.FlagSet) string {
 	help.WriteString(lipgloss.NewStyle().Foreground(helpUrlColor).Underline(true).Render("https://github.com/dandavison/delta"))
 	help.WriteString("\n\n")
 
-	// Footer
 	help.WriteString("For more information, visit: ")
 	help.WriteString(lipgloss.NewStyle().Foreground(helpUrlColor).Underline(true).Render("https://github.com/darksworm/argonaut"))
 	help.WriteString("\n")
-
-	return help.String()
 }
 
 func main() {
-	// Set up logging to file
 	setupLogging()
-
-	// Flags: allow overriding ArgoCD config path and TLS trust settings
-	var (
-		cfgPathFlag    string
-		caCertFlag     string
-		caPathFlag     string
-		clientCertFlag string
-		clientKeyFlag  string
-		themeFlag      string
-		showVersion    bool
-		showHelp       bool
-	)
-	fs := flag.NewFlagSet(os.Args[0], flag.ContinueOnError)
-	fs.SetOutput(io.Discard)
-	fs.BoolVar(&showVersion, "version", false, "Show version information and exit")
-	fs.BoolVar(&showHelp, "help", false, "Show help information and exit")
-	fs.StringVar(&cfgPathFlag, "argocd-config", "", "Path to ArgoCD CLI config file")
-	// Alias
-	fs.StringVar(&cfgPathFlag, "config", "", "Path to ArgoCD CLI config file (alias)")
-	// TLS trust flags (unified naming)
-	fs.StringVar(&caCertFlag, "ca-cert", "", "Path to CA certificate bundle (PEM format)")
-	fs.StringVar(&caPathFlag, "ca-path", "", "Directory containing CA certificates (*.pem, *.crt)")
-	// Backward-compatible aliases
-	fs.StringVar(&caCertFlag, "cacert", "", "Path to CA certificate bundle (alias)")
-	fs.StringVar(&caPathFlag, "capath", "", "Directory containing CA certificates (alias)")
-	// Client certificate authentication flags
-	fs.StringVar(&clientCertFlag, "client-cert", "", "Path to client certificate file (PEM format)")
-	fs.StringVar(&clientKeyFlag, "client-cert-key", "", "Path to client certificate private key file (PEM format)")
-	// Theme selection flag
-	fs.StringVar(&themeFlag, "theme", "", fmt.Sprintf("UI theme preset (%s)", strings.Join(theme.Names(), ", ")))
-
-	if err := fs.Parse(os.Args[1:]); err != nil {
-		if err == flag.ErrHelp {
-			showHelp = true
-		} else {
-			fmt.Fprintf(os.Stderr, "Error parsing flags: %v\n", err)
-			os.Exit(1)
-		}
-	}
-
-	// Handle --version flag
-	if showVersion {
+	flags := parseStartupFlags()
+	if flags.showVersion {
 		fmt.Println(appVersion)
 		return
 	}
-
-	// Handle --help flag
-	if showHelp {
-		fmt.Print(renderColorfulHelp(fs))
+	if flags.showHelp {
+		fmt.Print(renderColorfulHelp(flags.fs))
 		return
 	}
 
-	// Set up TLS trust configuration
-	setupTLSTrust(TLSConfig{
-		CACertFile:     caCertFlag,
-		CACertDir:      caPathFlag,
-		ClientCertFile: clientCertFlag,
-		ClientKeyFile:  clientKeyFlag,
-	})
-
+	setupTLSTrust(flags.tlsConfig())
 	startup := loadStartupConfig()
-	argonautConfig := startup.cfg
+	m := newStartupModel(startup, flags.theme)
 
-	// Override theme from CLI flag if provided
-	if themeFlag != "" {
-		argonautConfig.Appearance.Theme = themeFlag
-	}
-
-	// Apply theme colors
-	palette := theme.FromConfig(argonautConfig)
-	applyTheme(palette)
-
-	// Apply HTTP timeout configuration
-	requestTimeout := argonautConfig.GetRequestTimeout()
-	appcontext.SetRequestTimeout(requestTimeout)
-	cblog.With("component", "app").Debug("Applied request timeout", "timeout", requestTimeout.String())
-
-	// Create the initial model
-	m := NewModel(argonautConfig)
-	m.applyStartupConfig(startup, appVersion)
-
-	// Apply saved sort preference from config
-	if argonautConfig.Sort.Field != "" {
-		m.state.UI.Sort = model.SortConfig{
-			Field:     model.SortField(argonautConfig.Sort.Field),
-			Direction: model.SortDirection(argonautConfig.Sort.Direction),
-		}
-	}
-
-	// Load Argo CD CLI configuration (matches TypeScript app-orchestrator.ts)
 	cblog.With("component", "app").Info("Loading Argo CD config…")
+	m.storeStartupArgoContexts(flags.cfgPath)
 
-	// Determine and store the effective ArgoCD config path
-	effectiveConfigPath := cfgPathFlag
-	if effectiveConfigPath == "" {
-		effectiveConfigPath = config.GetConfigPath()
-	}
-	m.argoConfigPath = effectiveConfigPath
-
-	// Read the CLI config to populate context names
-	if cliCfg, cfgErr := config.ReadCLIConfigFromPath(effectiveConfigPath); cfgErr == nil {
-		m.state.ContextNames = cliCfg.GetContextNames()
-		m.currentContextName = cliCfg.CurrentContext
-	}
-
-	// Port-forward manager (if used)
-	var pfManager *portforward.Manager
-
-	// Try to read the ArgoCD CLI config file
-	server, err := loadArgoConfig(cfgPathFlag)
-	if err != nil {
-		// Check if it's a port-forward mode error
-		if pfErr, isPortForward := err.(*PortForwardModeError); isPortForward {
-			cblog.With("component", "app").Info("Port-forward mode detected, starting kubectl port-forward")
-
-			// Check kubectl availability
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			if kubectlErr := portforward.CheckKubectl(ctx); kubectlErr != nil {
-				cancel()
-				fmt.Fprintf(os.Stderr, "Error: kubectl is required for port-forward mode but was not found.\n")
-				fmt.Fprintf(os.Stderr, "Please install kubectl and ensure it's in your PATH.\n")
-				os.Exit(1)
-			}
-			cancel()
-
-			// Get namespace from Argonaut config
-			namespace := argonautConfig.GetPortForwardNamespace()
-
-			// Create port-forward manager
-			pfManager = portforward.NewManager(portforward.Options{
-				Namespace: namespace,
-				OnDisconnect: func(pfDisconnectErr error) {
-					// Port-forward failed permanently - exit with error
-					fmt.Fprintf(os.Stderr, "Error: port-forward connection lost: %v\n", pfDisconnectErr)
-					os.Exit(1)
-				},
-			})
-
-			// Start port-forward
-			ctx, cancel = context.WithTimeout(context.Background(), 30*time.Second)
-			localPort, pfStartErr := pfManager.Start(ctx)
-			cancel()
-			if pfStartErr != nil {
-				fmt.Fprintf(os.Stderr, "Error: failed to establish port-forward: %v\n", pfStartErr)
-				fmt.Fprintf(os.Stderr, "\nTroubleshooting tips:\n")
-				fmt.Fprintf(os.Stderr, "  • Ensure ArgoCD is installed in namespace '%s'\n", namespace)
-				fmt.Fprintf(os.Stderr, "  • Check that you have kubectl access to the cluster\n")
-				fmt.Fprintf(os.Stderr, "  • Verify the argocd-server pod is running\n")
-				os.Exit(1)
-			}
-
-			cblog.With("component", "app").Info("Port-forward established", "localPort", localPort, "namespace", namespace)
-
-			// Create server config using local port-forward address
-			server = &model.Server{
-				BaseURL:  fmt.Sprintf("http://127.0.0.1:%d", localPort),
-				Token:    pfErr.Token,
-				Insecure: true, // Local connection doesn't need TLS verification
-			}
-			m.state.Server = server
-
-		} else if _, isCoreError := err.(*CoreModeError); isCoreError {
-			// Check if it's a core mode error
-			cblog.With("component", "app").Info("ArgoCD core installation detected")
-			// Set mode to show core detection view
-			m.state.Mode = model.ModeCoreDetected
-			m.state.Server = nil
-		} else {
-			cblog.With("component", "app").Error("Could not load Argo CD config", "err", err)
-			cblog.With("component", "app").Info("Please run 'argocd login' to configure and authenticate")
-			// Set to nil - the app will show auth-required mode
-			m.state.Server = nil
-		}
-	} else {
-		cblog.With("component", "app").Info("Loaded Argo CD config", "server", server.BaseURL)
-		m.state.Server = server
-		// Server is configured - the Init() method will handle showing loading screen
-	}
-
-	// Ensure port-forward is cleaned up on exit
+	pfManager := m.connectStartupServer(flags.cfgPath, startup.cfg)
 	if pfManager != nil {
 		defer pfManager.Stop()
 	}
@@ -325,7 +171,189 @@ func main() {
 	// Start with empty apps - they will be loaded from API
 	m.state.Apps = []model.App{}
 
-	// Create the Bubbletea program
+	runStartupProgram(m)
+}
+
+type startupFlags struct {
+	fs          *flag.FlagSet
+	cfgPath     string
+	caCert      string
+	caPath      string
+	clientCert  string
+	clientKey   string
+	theme       string
+	showVersion bool
+	showHelp    bool
+}
+
+func parseStartupFlags() *startupFlags {
+	flags := &startupFlags{}
+	flags.fs = newStartupFlagSet(flags)
+	if err := flags.fs.Parse(os.Args[1:]); err != nil {
+		if err == flag.ErrHelp {
+			flags.showHelp = true
+		} else {
+			fmt.Fprintf(os.Stderr, "Error parsing flags: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	return flags
+}
+
+func newStartupFlagSet(flags *startupFlags) *flag.FlagSet {
+	fs := flag.NewFlagSet(os.Args[0], flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	fs.BoolVar(&flags.showVersion, "version", false, "Show version information and exit")
+	fs.BoolVar(&flags.showHelp, "help", false, "Show help information and exit")
+	fs.StringVar(&flags.cfgPath, "argocd-config", "", "Path to ArgoCD CLI config file")
+	fs.StringVar(&flags.cfgPath, "config", "", "Path to ArgoCD CLI config file (alias)")
+	fs.StringVar(&flags.caCert, "ca-cert", "", "Path to CA certificate bundle (PEM format)")
+	fs.StringVar(&flags.caPath, "ca-path", "", "Directory containing CA certificates (*.pem, *.crt)")
+	// Backward-compatible aliases
+	fs.StringVar(&flags.caCert, "cacert", "", "Path to CA certificate bundle (alias)")
+	fs.StringVar(&flags.caPath, "capath", "", "Directory containing CA certificates (alias)")
+	fs.StringVar(&flags.clientCert, "client-cert", "", "Path to client certificate file (PEM format)")
+	fs.StringVar(&flags.clientKey, "client-cert-key", "", "Path to client certificate private key file (PEM format)")
+	fs.StringVar(&flags.theme, "theme", "", fmt.Sprintf("UI theme preset (%s)", strings.Join(theme.Names(), ", ")))
+	return fs
+}
+
+func (f *startupFlags) tlsConfig() TLSConfig {
+	return TLSConfig{
+		CACertFile:     f.caCert,
+		CACertDir:      f.caPath,
+		ClientCertFile: f.clientCert,
+		ClientKeyFile:  f.clientKey,
+	}
+}
+
+func newStartupModel(startup startupConfig, themeFlag string) *Model {
+	argonautConfig := startup.cfg
+	applyStartupTheme(argonautConfig, themeFlag)
+	applyStartupRequestTimeout(argonautConfig)
+
+	m := NewModel(argonautConfig)
+	m.applyStartupConfig(startup, appVersion)
+	m.applySavedSortConfig(argonautConfig)
+	return m
+}
+
+func applyStartupTheme(argonautConfig *config.ArgonautConfig, themeFlag string) {
+	if themeFlag != "" {
+		argonautConfig.Appearance.Theme = themeFlag
+	}
+	palette := theme.FromConfig(argonautConfig)
+	applyTheme(palette)
+}
+
+func applyStartupRequestTimeout(argonautConfig *config.ArgonautConfig) {
+	requestTimeout := argonautConfig.GetRequestTimeout()
+	appcontext.SetRequestTimeout(requestTimeout)
+	cblog.With("component", "app").Debug("Applied request timeout", "timeout", requestTimeout.String())
+}
+
+func (m *Model) applySavedSortConfig(argonautConfig *config.ArgonautConfig) {
+	if argonautConfig.Sort.Field != "" {
+		m.state.UI.Sort = model.SortConfig{
+			Field:     model.SortField(argonautConfig.Sort.Field),
+			Direction: model.SortDirection(argonautConfig.Sort.Direction),
+		}
+	}
+}
+
+func (m *Model) storeStartupArgoContexts(cfgPathFlag string) {
+	effectiveConfigPath := cfgPathFlag
+	if effectiveConfigPath == "" {
+		effectiveConfigPath = config.GetConfigPath()
+	}
+	m.argoConfigPath = effectiveConfigPath
+
+	if cliCfg, cfgErr := config.ReadCLIConfigFromPath(effectiveConfigPath); cfgErr == nil {
+		m.state.ContextNames = cliCfg.GetContextNames()
+		m.currentContextName = cliCfg.CurrentContext
+	}
+}
+
+func (m *Model) connectStartupServer(cfgPathFlag string, argonautConfig *config.ArgonautConfig) *portforward.Manager {
+	server, err := loadArgoConfig(cfgPathFlag)
+	if err == nil {
+		cblog.With("component", "app").Info("Loaded Argo CD config", "server", server.BaseURL)
+		m.state.Server = server
+		// Server is configured - the Init() method will handle showing loading screen
+		return nil
+	}
+	if pfErr, isPortForward := err.(*PortForwardModeError); isPortForward {
+		return m.startStartupPortForward(pfErr, argonautConfig)
+	}
+	if _, isCoreError := err.(*CoreModeError); isCoreError {
+		cblog.With("component", "app").Info("ArgoCD core installation detected")
+		m.state.Mode = model.ModeCoreDetected
+		m.state.Server = nil
+		return nil
+	}
+	cblog.With("component", "app").Error("Could not load Argo CD config", "err", err)
+	cblog.With("component", "app").Info("Please run 'argocd login' to configure and authenticate")
+	// Set to nil - the app will show auth-required mode
+	m.state.Server = nil
+	return nil
+}
+
+func (m *Model) startStartupPortForward(pfErr *PortForwardModeError, argonautConfig *config.ArgonautConfig) *portforward.Manager {
+	cblog.With("component", "app").Info("Port-forward mode detected, starting kubectl port-forward")
+	requireStartupKubectl()
+
+	namespace := argonautConfig.GetPortForwardNamespace()
+	pfManager := newStartupPortForwardManager(namespace)
+	localPort := establishStartupPortForward(pfManager, namespace)
+
+	cblog.With("component", "app").Info("Port-forward established", "localPort", localPort, "namespace", namespace)
+
+	m.state.Server = &model.Server{
+		BaseURL:  fmt.Sprintf("http://127.0.0.1:%d", localPort),
+		Token:    pfErr.Token,
+		Insecure: true, // Local connection doesn't need TLS verification
+	}
+	return pfManager
+}
+
+func requireStartupKubectl() {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	if kubectlErr := portforward.CheckKubectl(ctx); kubectlErr != nil {
+		cancel()
+		fmt.Fprintf(os.Stderr, "Error: kubectl is required for port-forward mode but was not found.\n")
+		fmt.Fprintf(os.Stderr, "Please install kubectl and ensure it's in your PATH.\n")
+		os.Exit(1)
+	}
+	cancel()
+}
+
+func newStartupPortForwardManager(namespace string) *portforward.Manager {
+	return portforward.NewManager(portforward.Options{
+		Namespace: namespace,
+		OnDisconnect: func(pfDisconnectErr error) {
+			// Port-forward failed permanently - exit with error
+			fmt.Fprintf(os.Stderr, "Error: port-forward connection lost: %v\n", pfDisconnectErr)
+			os.Exit(1)
+		},
+	})
+}
+
+func establishStartupPortForward(pfManager *portforward.Manager, namespace string) int {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	localPort, pfStartErr := pfManager.Start(ctx)
+	cancel()
+	if pfStartErr != nil {
+		fmt.Fprintf(os.Stderr, "Error: failed to establish port-forward: %v\n", pfStartErr)
+		fmt.Fprintf(os.Stderr, "\nTroubleshooting tips:\n")
+		fmt.Fprintf(os.Stderr, "  • Ensure ArgoCD is installed in namespace '%s'\n", namespace)
+		fmt.Fprintf(os.Stderr, "  • Check that you have kubectl access to the cluster\n")
+		fmt.Fprintf(os.Stderr, "  • Verify the argocd-server pod is running\n")
+		os.Exit(1)
+	}
+	return localPort
+}
+
+func runStartupProgram(m *Model) {
 	p := tea.NewProgram(
 		m,
 	)
@@ -333,7 +361,6 @@ func main() {
 	// Store program pointer for terminal hand-off (pager integration)
 	m.SetProgram(p)
 
-	// Run the program
 	if _, err := p.Run(); err != nil {
 		fmt.Fprintf(os.Stderr, "Error running program: %v\n", err)
 		os.Exit(1)
@@ -354,45 +381,36 @@ func setupLogging() {
 	log.SetOutput(f)
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
 
-	// Charmbracelet/log to same file
 	logger := cblog.NewWithOptions(f, cblog.Options{ReportTimestamp: true})
-	switch strings.ToUpper(os.Getenv("ARGONAUT_LOG_LEVEL")) {
-	case "DEBUG":
-		logger.SetLevel(cblog.DebugLevel)
-	case "WARN":
-		logger.SetLevel(cblog.WarnLevel)
-	case "ERROR":
-		logger.SetLevel(cblog.ErrorLevel)
-	case "FATAL":
-		logger.SetLevel(cblog.FatalLevel)
-	default:
-		logger.SetLevel(cblog.InfoLevel)
-	}
+	logger.SetLevel(startupLogLevel())
 	cblog.SetDefault(logger)
 
 	cblog.With("component", "app").Info("Argo CD Apps started", "version", appVersion, "logFile", f.Name())
 }
 
+func startupLogLevel() cblog.Level {
+	switch strings.ToUpper(os.Getenv("ARGONAUT_LOG_LEVEL")) {
+	case "DEBUG":
+		return cblog.DebugLevel
+	case "WARN":
+		return cblog.WarnLevel
+	case "ERROR":
+		return cblog.ErrorLevel
+	case "FATAL":
+		return cblog.FatalLevel
+	default:
+		return cblog.InfoLevel
+	}
+}
+
 // loadArgoConfig loads ArgoCD CLI configuration (matches TypeScript app-orchestrator.ts)
 func loadArgoConfig(overridePath string) (*model.Server, error) {
-	// Read CLI config file (override path if specified)
-	var (
-		cfg *config.ArgoCLIConfig
-		err error
-	)
-	if overridePath != "" {
-		cfg, err = config.ReadCLIConfigFromPath(overridePath)
-	} else {
-		// Still respect ARGOCD_CONFIG environment variable via ReadCLIConfig()
-		cfg, err = config.ReadCLIConfig()
-	}
+	cfg, err := readArgoCLIConfig(overridePath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read CLI config: %w", err)
 	}
 
-	// Check if port-forward mode is configured
 	if isPortForward, pfErr := cfg.IsPortForwardMode(); pfErr == nil && isPortForward {
-		// Get the auth token for port-forward mode
 		token, tokenErr := cfg.GetCurrentToken()
 		if tokenErr != nil {
 			return nil, fmt.Errorf("port-forward mode requires authentication: %w", tokenErr)
@@ -400,20 +418,29 @@ func loadArgoConfig(overridePath string) (*model.Server, error) {
 		return nil, &PortForwardModeError{Token: token}
 	}
 
-	// Convert to server config
 	server, err := cfg.ToServerConfig()
 	if err != nil {
-		// Check if it's an auth error AND we're in core mode
-		if isCore, coreErr := cfg.IsCurrentServerCore(); coreErr == nil && isCore {
-			// Check if the error is about missing auth token
-			if strings.Contains(err.Error(), "auth token") || strings.Contains(err.Error(), "no token") {
-				return nil, &CoreModeError{}
-			}
-		}
-		return nil, fmt.Errorf("failed to parse server config: %w", err)
+		return nil, argoServerConfigError(cfg, err)
 	}
 
 	return server, nil
+}
+
+func readArgoCLIConfig(overridePath string) (*config.ArgoCLIConfig, error) {
+	if overridePath != "" {
+		return config.ReadCLIConfigFromPath(overridePath)
+	}
+	// Still respect ARGOCD_CONFIG environment variable via ReadCLIConfig()
+	return config.ReadCLIConfig()
+}
+
+func argoServerConfigError(cfg *config.ArgoCLIConfig, err error) error {
+	if isCore, coreErr := cfg.IsCurrentServerCore(); coreErr == nil && isCore {
+		if strings.Contains(err.Error(), "auth token") || strings.Contains(err.Error(), "no token") {
+			return &CoreModeError{}
+		}
+	}
+	return fmt.Errorf("failed to parse server config: %w", err)
 }
 
 // createFileStatusHandler creates a status handler that logs to file
@@ -435,23 +462,34 @@ func createFileStatusHandler() services.StatusChangeHandler {
 
 // setupTLSTrust configures TLS trust using the trust package
 func setupTLSTrust(cfg TLSConfig) {
-	// Only configure custom TLS trust if flags or environment variables are provided
-	if cfg.CACertFile == "" && cfg.CACertDir == "" && cfg.ClientCertFile == "" && cfg.ClientKeyFile == "" &&
-		os.Getenv("SSL_CERT_FILE") == "" && os.Getenv("SSL_CERT_DIR") == "" {
+	if noCustomTLSTrust(cfg) {
 		return
 	}
 
-	// Configure trust options
 	opts := trust.Options{
 		CACertFile:     cfg.CACertFile,
 		CACertDir:      cfg.CACertDir,
 		ClientCertFile: cfg.ClientCertFile,
 		ClientKeyFile:  cfg.ClientKeyFile,
-		Timeout:        30 * time.Second, // Default HTTP timeout
-		MinTLS:         tls.VersionTLS12, // Minimum TLS 1.2
+		Timeout:        30 * time.Second,
+		MinTLS:         tls.VersionTLS12,
 	}
 
-	// Load certificate pool
+	pool := loadTLSTrustPool(opts)
+	clientCert := loadTLSClientCertificate(cfg)
+
+	httpClient, _ := trust.NewHTTP(pool, clientCert, opts.MinTLS, opts.Timeout)
+	api.SetHTTPClient(httpClient)
+
+	logTLSTrustSources(cfg, clientCert)
+}
+
+func noCustomTLSTrust(cfg TLSConfig) bool {
+	return cfg.CACertFile == "" && cfg.CACertDir == "" && cfg.ClientCertFile == "" && cfg.ClientKeyFile == "" &&
+		os.Getenv("SSL_CERT_FILE") == "" && os.Getenv("SSL_CERT_DIR") == ""
+}
+
+func loadTLSTrustPool(opts trust.Options) *x509.CertPool {
 	pool, err := trust.LoadPool(opts)
 	if err != nil {
 		cblog.With("component", "tls").Error("Failed to load certificate pool", "err", err)
@@ -459,8 +497,10 @@ func setupTLSTrust(cfg TLSConfig) {
 		fmt.Fprintf(os.Stderr, "TLS configuration failed: %v. Hint: Use --ca-cert or --ca-path to add trusted CAs, or install your CA in the OS trust store\n", err)
 		os.Exit(1)
 	}
+	return pool
+}
 
-	// Load client certificate if provided
+func loadTLSClientCertificate(cfg TLSConfig) *tls.Certificate {
 	var clientCert *tls.Certificate
 
 	if cfg.ClientCertFile != "" && cfg.ClientKeyFile != "" {
@@ -479,14 +519,10 @@ func setupTLSTrust(cfg TLSConfig) {
 		cblog.With("component", "tls").Warn("Incomplete client certificate configuration - both --client-cert and --client-cert-key are required")
 		fmt.Fprintf(os.Stderr, "Warning: Both --client-cert and --client-cert-key must be provided for client certificate authentication\n")
 	}
+	return clientCert
+}
 
-	// Create HTTP client with trust configuration
-	httpClient, _ := trust.NewHTTP(pool, clientCert, opts.MinTLS, opts.Timeout)
-
-	// Set the HTTP client globally for all API operations
-	api.SetHTTPClient(httpClient)
-
-	// Log successful trust setup
+func logTLSTrustSources(cfg TLSConfig, clientCert *tls.Certificate) {
 	var certSources []string
 	if cfg.CACertFile != "" {
 		certSources = append(certSources, "1 file")

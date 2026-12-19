@@ -1,0 +1,214 @@
+### q
+== handleConfirmResourceSyncKeys("q")
+state:
+  ~ state.Mode: "confirm-resource-sync" -> "normal"
+  ~ state.Modals.ResourceSyncAppName: &"api" -> nil
+  ~ state.Modals.ResourceSyncLoading: true -> false
+  ~ state.Modals.ResourceSyncError: &"old error" -> nil
+  + state.Modals.ResourceSyncTargets = nil
+cmd: nil
+api: none
+
+### esc
+== handleConfirmResourceSyncKeys("esc")
+state:
+  ~ state.Mode: "confirm-resource-sync" -> "normal"
+  ~ state.Modals.ResourceSyncAppName: &"api" -> nil
+  ~ state.Modals.ResourceSyncLoading: true -> false
+  ~ state.Modals.ResourceSyncError: &"old error" -> nil
+  + state.Modals.ResourceSyncTargets = nil
+cmd: nil
+api: none
+
+### ctrl+c
+== handleConfirmResourceSyncKeys("ctrl+c")
+state:
+  ~ state.Mode: "confirm-resource-sync" -> "normal"
+  ~ state.Modals.ResourceSyncAppName: &"api" -> nil
+  ~ state.Modals.ResourceSyncLoading: true -> false
+  ~ state.Modals.ResourceSyncError: &"old error" -> nil
+  + state.Modals.ResourceSyncTargets = nil
+cmd: nil
+api: none
+
+### left on Cancel
+== handleConfirmResourceSyncKeys("left")
+state:
+  ~ state.Modals.ResourceSyncConfirmSelected: 1 -> 0
+cmd: nil
+api: none
+
+### left on Sync
+== handleConfirmResourceSyncKeys("left")
+state: unchanged
+cmd: nil
+api: none
+
+### h on Cancel
+== handleConfirmResourceSyncKeys("h")
+state:
+  ~ state.Modals.ResourceSyncConfirmSelected: 1 -> 0
+cmd: nil
+api: none
+
+### left on a stray index 2
+== handleConfirmResourceSyncKeys("left")
+state:
+  ~ state.Modals.ResourceSyncConfirmSelected: 2 -> 0
+cmd: nil
+api: none
+
+### right on Sync
+== handleConfirmResourceSyncKeys("right")
+state:
+  ~ state.Modals.ResourceSyncConfirmSelected: 0 -> 1
+cmd: nil
+api: none
+
+### right on Cancel
+== handleConfirmResourceSyncKeys("right")
+state: unchanged
+cmd: nil
+api: none
+
+### l on Sync
+== handleConfirmResourceSyncKeys("l")
+state:
+  ~ state.Modals.ResourceSyncConfirmSelected: 0 -> 1
+cmd: nil
+api: none
+
+### right on a stray index -1
+== handleConfirmResourceSyncKeys("right")
+state:
+  ~ state.Modals.ResourceSyncConfirmSelected: -1 -> 1
+cmd: nil
+api: none
+
+### enter on Cancel
+== handleConfirmResourceSyncKeys("enter")
+state:
+  ~ state.Mode: "confirm-resource-sync" -> "normal"
+  ~ state.Modals.ResourceSyncAppName: &"api" -> nil
+  + state.Modals.ResourceSyncTargets = nil
+cmd: nil
+api: none
+
+### enter on Sync
+== handleConfirmResourceSyncKeys("enter")
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api"}]}
+
+### enter on a stray index 2
+== handleConfirmResourceSyncKeys("enter")
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api"}]}
+
+### y
+== handleConfirmResourceSyncKeys("y")
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api"}]}
+
+### y on Cancel
+== handleConfirmResourceSyncKeys("y")
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api"}]}
+
+### y with prune and force
+== handleConfirmResourceSyncKeys("y")
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":true,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api"}],"strategy":{"hook":{"force":true}}}
+
+### y with prune only
+== handleConfirmResourceSyncKeys("y")
+state:
+  ~ state.Modals.ResourceSyncLoading: false -> true
+cmd: ran
+  msg model.ResourceSyncSuccessMsg
+    msg.Count = 1
+    msg.AppNames.len = 1
+    msg.AppNames[0] = "api"
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":true,"resources":[{"group":"apps","kind":"Deployment","name":"api","namespace":"api"}]}
+
+### y with no targets
+== handleConfirmResourceSyncKeys("y")
+state: unchanged
+cmd: nil
+api: none
+
+### p
+== handleConfirmResourceSyncKeys("p")
+state:
+  ~ state.Modals.ResourceSyncPrune: false -> true
+cmd: nil
+api: none
+
+### p with prune on
+== handleConfirmResourceSyncKeys("p")
+state:
+  ~ state.Modals.ResourceSyncPrune: true -> false
+cmd: nil
+api: none
+
+### f
+== handleConfirmResourceSyncKeys("f")
+state:
+  ~ state.Modals.ResourceSyncForce: false -> true
+cmd: nil
+api: none
+
+### f with force on
+== handleConfirmResourceSyncKeys("f")
+state:
+  ~ state.Modals.ResourceSyncForce: true -> false
+cmd: nil
+api: none
+
+### d does nothing
+== handleConfirmResourceSyncKeys("d")
+state: unchanged
+cmd: nil
+api: none
+
+### unknown key
+== handleConfirmResourceSyncKeys("x")
+state: unchanged
+cmd: nil
+api: none
+

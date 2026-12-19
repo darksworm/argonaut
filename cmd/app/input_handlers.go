@@ -11,6 +11,7 @@ import (
 	"github.com/darksworm/argonaut/pkg/config"
 	"github.com/darksworm/argonaut/pkg/kubeconfig"
 	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/services"
 	"github.com/darksworm/argonaut/pkg/theme"
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
 )
@@ -118,11 +119,7 @@ func (m *Model) handleToggleSelection() (tea.Model, tea.Cmd) {
 	switch m.state.Navigation.View {
 	case model.ViewApps:
 		if app, ok := selectedItem.(model.App); ok {
-			if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
-				m.state.Selections.SelectedApps = model.RemoveFromStringSet(m.state.Selections.SelectedApps, app.Name)
-			} else {
-				m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, app.Name)
-			}
+			m.toggleSelectionOfApp(app.Name)
 		}
 		// For clusters/namespaces/projects views, Space has no effect by design.
 	}
@@ -130,105 +127,115 @@ func (m *Model) handleToggleSelection() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m *Model) toggleSelectionOfApp(name string) {
+	if model.HasInStringSet(m.state.Selections.SelectedApps, name) {
+		m.state.Selections.SelectedApps = model.RemoveFromStringSet(m.state.Selections.SelectedApps, name)
+	} else {
+		m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, name)
+	}
+}
+
 // handleDrillDown implements drill-down navigation (enter key)
 func (m *Model) handleDrillDown() (tea.Model, tea.Cmd) {
-	// In contexts view, enter triggers a context switch
 	if m.state.Navigation.View == model.ViewContexts {
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
-			ctxName := fmt.Sprintf("%v", visibleItems[m.state.Navigation.SelectedIdx])
-			return m, m.performContextSwitch(ctxName)
-		}
-		return m, nil
+		return m, m.drillDownContextSwitch()
 	}
-
-	// In apps view, enter opens the resources/tree view for the selected app
 	if m.state.Navigation.View == model.ViewApps {
 		return m.handleOpenResourcesForSelection()
 	}
-
 	visibleItems := m.getVisibleItemsForCurrentView()
 	if len(visibleItems) == 0 || m.state.Navigation.SelectedIdx >= len(visibleItems) {
 		return m, nil
 	}
-
 	selectedItem := visibleItems[m.state.Navigation.SelectedIdx]
-
-	// Use navigation service to handle drill-down logic
 	result := m.navigationService.DrillDown(
 		m.state.Navigation.View,
 		selectedItem,
 		visibleItems,
 		m.state.Navigation.SelectedIdx,
 	)
-
 	if result == nil {
 		return m, nil
 	}
 
-	// Apply navigation updates
+	m.applyDrillDownResult(result)
 	var cmds []tea.Cmd
-	prevView := m.state.Navigation.View
-
-	if result.NewView != nil {
-		m.state.Navigation.View = *result.NewView
-	}
-
-	if result.ScopeClusters != nil {
-		m.state.Selections.ScopeClusters = result.ScopeClusters
-	}
-
-	if result.ScopeNamespaces != nil {
-		m.state.Selections.ScopeNamespaces = result.ScopeNamespaces
-	}
-
-	if result.ScopeProjects != nil {
-		m.state.Selections.ScopeProjects = result.ScopeProjects
-	}
-
-	if result.ScopeApplicationSets != nil {
-		m.state.Selections.ScopeApplicationSets = result.ScopeApplicationSets
-	}
-
-	if result.SelectedApps != nil {
-		m.state.Selections.SelectedApps = result.SelectedApps
-	}
-
-	if result.ShouldResetNavigation {
-		// Reset index and clear transient UI filters similar to TS resetNavigation()
-		m.state.Navigation.SelectedIdx = 0
-		m.state.UI.ActiveFilter = ""
-		m.state.UI.SearchQuery = ""
-		// Also reset the list navigator to keep cursor/scroll in sync
-		m.listNav.Reset()
-	}
-
-	if result.ShouldClearLowerLevelSelections {
-		// Clear lower-level selections based on the current view
-		cleared := m.navigationService.ClearLowerLevelSelections(prevView)
-		if v, ok := cleared["scopeNamespaces"]; ok {
-			if set, ok2 := v.(map[string]bool); ok2 {
-				m.state.Selections.ScopeNamespaces = set
-			}
-		}
-		if v, ok := cleared["scopeProjects"]; ok {
-			if set, ok2 := v.(map[string]bool); ok2 {
-				m.state.Selections.ScopeProjects = set
-			}
-		}
-		if v, ok := cleared["selectedApps"]; ok {
-			if set, ok2 := v.(map[string]bool); ok2 {
-				m.state.Selections.SelectedApps = set
-			}
-		}
-	}
-
-	// Phase 4: Check if project scope changed → restart watch with project filter
 	if cmd := m.maybeRestartWatchForScope(); cmd != nil {
 		cmds = append(cmds, cmd)
 	}
-
 	return m, tea.Batch(cmds...)
+}
+
+func (m *Model) drillDownContextSwitch() tea.Cmd {
+	visibleItems := m.getVisibleItemsForCurrentView()
+	if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
+		ctxName := fmt.Sprintf("%v", visibleItems[m.state.Navigation.SelectedIdx])
+		return m.performContextSwitch(ctxName)
+	}
+	return nil
+}
+
+func (m *Model) applyDrillDownResult(result *services.NavigationUpdate) {
+	prevView := m.state.Navigation.View
+	if result.NewView != nil {
+		m.state.Navigation.View = *result.NewView
+	}
+	m.applyDrillDownScopes(result)
+	if result.ShouldResetNavigation {
+		m.resetDrillDownNavigation()
+	}
+	if result.ShouldClearLowerLevelSelections {
+		m.clearDrillDownLowerSelections(prevView)
+	}
+}
+
+func (m *Model) applyDrillDownScopes(result *services.NavigationUpdate) {
+	if result.ScopeClusters != nil {
+		m.state.Selections.ScopeClusters = result.ScopeClusters
+	}
+	if result.ScopeNamespaces != nil {
+		m.state.Selections.ScopeNamespaces = result.ScopeNamespaces
+	}
+	if result.ScopeProjects != nil {
+		m.state.Selections.ScopeProjects = result.ScopeProjects
+	}
+	if result.ScopeApplicationSets != nil {
+		m.state.Selections.ScopeApplicationSets = result.ScopeApplicationSets
+	}
+	if result.SelectedApps != nil {
+		m.state.Selections.SelectedApps = result.SelectedApps
+	}
+}
+
+func (m *Model) resetDrillDownNavigation() {
+	// Reset index and clear transient UI filters similar to TS resetNavigation()
+	m.state.Navigation.SelectedIdx = 0
+	m.state.UI.ActiveFilter = ""
+	m.state.UI.SearchQuery = ""
+	// Also reset the list navigator to keep cursor/scroll in sync
+	m.listNav.Reset()
+}
+
+func (m *Model) clearDrillDownLowerSelections(prevView model.View) {
+	cleared := m.navigationService.ClearLowerLevelSelections(prevView)
+	if set, ok := drillDownClearedSet(cleared, "scopeNamespaces"); ok {
+		m.state.Selections.ScopeNamespaces = set
+	}
+	if set, ok := drillDownClearedSet(cleared, "scopeProjects"); ok {
+		m.state.Selections.ScopeProjects = set
+	}
+	if set, ok := drillDownClearedSet(cleared, "selectedApps"); ok {
+		m.state.Selections.SelectedApps = set
+	}
+}
+
+func drillDownClearedSet(cleared map[string]interface{}, key string) (map[string]bool, bool) {
+	v, ok := cleared[key]
+	if !ok {
+		return nil, false
+	}
+	set, ok := v.(map[string]bool)
+	return set, ok
 }
 
 // Mode switching handlers
@@ -257,114 +264,154 @@ func (m *Model) handleShowHelp() (tea.Model, tea.Cmd) {
 // handleSyncModal shows sync confirmation modal for selected apps
 func (m *Model) handleSyncModal() (tea.Model, tea.Cmd) {
 	if len(m.state.Selections.SelectedApps) == 0 {
-		// If no apps selected, sync current app
-		// Get current app more reliably by checking view and bounds carefully
-		if m.state.Navigation.View != model.ViewApps {
-			// Not in apps view, cannot sync
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Navigate to apps view to sync applications"}
-			}
-		}
-
-		visibleItems := m.getVisibleItemsForCurrentView()
-		cblog.With("component", "sync").Debug("handleSyncModal: selecting current app",
-			"selectedIdx", m.state.Navigation.SelectedIdx,
-			"visibleItemsCount", len(visibleItems),
-			"view", m.state.Navigation.View,
-			"visibleItemsNames", func() []string {
-				names := make([]string, len(visibleItems))
-				for i, item := range visibleItems {
-					if app, ok := item.(model.App); ok {
-						names[i] = app.Name
-					} else {
-						names[i] = fmt.Sprintf("%v", item)
-					}
-				}
-				return names
-			}())
-
-		// Validate bounds and selection more strictly
-		if len(visibleItems) == 0 {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "No applications visible to sync"}
-			}
-		}
-
-		// Ensure SelectedIdx is within bounds
-		selectedIdx := m.state.Navigation.SelectedIdx
-		if selectedIdx < 0 || selectedIdx >= len(visibleItems) {
-			cblog.With("component", "sync").Warn("SelectedIdx out of bounds, using 0",
-				"selectedIdx", selectedIdx,
-				"visibleItemsCount", len(visibleItems))
-			selectedIdx = 0
-		}
-
-		if app, ok := visibleItems[selectedIdx].(model.App); ok {
-			target := app.Name
-			cblog.With("component", "sync").Info("Setting sync target",
-				"targetApp", target,
-				"selectedIdx", selectedIdx,
-				"correctedIdx", selectedIdx != m.state.Navigation.SelectedIdx)
-			m.state.Modals.ConfirmTarget = &target
-			m.state.Modals.ConfirmTargetNamespace = app.AppNamespace
-		} else {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Selected item is not an application"}
-			}
+		if cmd := m.setSyncTargetFromCursor(); cmd != nil {
+			return m, cmd
 		}
 	} else {
-		// Multiple apps selected
-		target := "__MULTI__"
-		m.state.Modals.ConfirmTarget = &target
-		m.state.Modals.ConfirmTargetNamespace = nil
+		m.setMultiSyncTarget()
 	}
 
 	if m.state.Modals.ConfirmTarget != nil {
-		m.state.Modals.ConfirmSyncSelected = 0 // default to Yes
-		m.state.Mode = model.ModeConfirmSync
+		m.openSyncConfirmOnYes()
 	}
 
 	return m, nil
 }
 
+func (m *Model) setSyncTargetFromCursor() tea.Cmd {
+	if m.state.Navigation.View != model.ViewApps {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Navigate to apps view to sync applications"}
+		}
+	}
+
+	visibleItems := m.getVisibleItemsForCurrentView()
+	m.logSyncModalSelection(visibleItems)
+
+	if len(visibleItems) == 0 {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "No applications visible to sync"}
+		}
+	}
+
+	selectedIdx := m.syncModalCursorIndex(len(visibleItems))
+	app, ok := visibleItems[selectedIdx].(model.App)
+	if !ok {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Selected item is not an application"}
+		}
+	}
+	m.setSyncTargetApp(app, selectedIdx)
+	return nil
+}
+
+func (m *Model) logSyncModalSelection(visibleItems []interface{}) {
+	cblog.With("component", "sync").Debug("handleSyncModal: selecting current app",
+		"selectedIdx", m.state.Navigation.SelectedIdx,
+		"visibleItemsCount", len(visibleItems),
+		"view", m.state.Navigation.View,
+		"visibleItemsNames", syncModalItemNames(visibleItems))
+}
+
+func syncModalItemNames(visibleItems []interface{}) []string {
+	names := make([]string, len(visibleItems))
+	for i, item := range visibleItems {
+		if app, ok := item.(model.App); ok {
+			names[i] = app.Name
+		} else {
+			names[i] = fmt.Sprintf("%v", item)
+		}
+	}
+	return names
+}
+
+func (m *Model) syncModalCursorIndex(visibleCount int) int {
+	selectedIdx := m.state.Navigation.SelectedIdx
+	if selectedIdx < 0 || selectedIdx >= visibleCount {
+		cblog.With("component", "sync").Warn("SelectedIdx out of bounds, using 0",
+			"selectedIdx", selectedIdx,
+			"visibleItemsCount", visibleCount)
+		selectedIdx = 0
+	}
+	return selectedIdx
+}
+
+func (m *Model) setSyncTargetApp(app model.App, selectedIdx int) {
+	target := app.Name
+	cblog.With("component", "sync").Info("Setting sync target",
+		"targetApp", target,
+		"selectedIdx", selectedIdx,
+		"correctedIdx", selectedIdx != m.state.Navigation.SelectedIdx)
+	m.state.Modals.ConfirmTarget = &target
+	m.state.Modals.ConfirmTargetNamespace = app.AppNamespace
+}
+
+func (m *Model) setMultiSyncTarget() {
+	target := "__MULTI__"
+	m.state.Modals.ConfirmTarget = &target
+	m.state.Modals.ConfirmTargetNamespace = nil
+}
+
+func (m *Model) openSyncConfirmOnYes() {
+	m.state.Modals.ConfirmSyncSelected = 0
+	m.state.Mode = model.ModeConfirmSync
+}
+
 // handleRollback initiates rollback for selected or current app
 func (m *Model) handleRollback() (tea.Model, tea.Cmd) {
-	var appName string
-	var appNamespace *string
-
 	switch m.state.Navigation.View {
 	case model.ViewTree:
-		// A hovered child Application (app-of-apps) is the target; any
-		// other row means the app the tree itself shows
-		if m.treeView != nil {
-			if _, kind, namespace, name, ok := m.treeView.SelectedResource(); ok &&
-				kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
-				ns := namespace
-				return m.openRollback(name, &ns)
-			}
-		}
-		if m.state.UI.TreeApp != nil {
-			appName = m.state.UI.TreeApp.Name
-			appNamespace = m.state.UI.TreeApp.AppNamespace
-		}
+		return m.openRollbackFromTree()
 	case model.ViewApps:
 		// Rollback is single-app: several deliberately-selected apps have
 		// no unambiguous target
 		if len(m.state.Selections.SelectedApps) > 1 {
 			return m, m.showFooterNotice("Rollback works on one app at a time — clear the selection first")
 		}
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
-			if app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App); ok {
-				appName = app.Name
-				appNamespace = app.AppNamespace
-			}
-		}
+		return m.openRollbackTarget(m.rollbackCursorApp())
 	default:
 		// Other views have no app under the cursor
 		return m, nil
 	}
+}
 
+func (m *Model) openRollbackFromTree() (tea.Model, tea.Cmd) {
+	// A hovered child Application (app-of-apps) is the target; any
+	// other row means the app the tree itself shows
+	if name, namespace, ok := m.rollbackTreeChildApp(); ok {
+		return m.openRollback(name, &namespace)
+	}
+	var appName string
+	var appNamespace *string
+	if m.state.UI.TreeApp != nil {
+		appName = m.state.UI.TreeApp.Name
+		appNamespace = m.state.UI.TreeApp.AppNamespace
+	}
+	return m.openRollbackTarget(appName, appNamespace)
+}
+
+func (m *Model) rollbackTreeChildApp() (string, string, bool) {
+	if m.treeView == nil {
+		return "", "", false
+	}
+	_, kind, namespace, name, ok := m.treeView.SelectedResource()
+	if ok && kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
+		return name, namespace, true
+	}
+	return "", "", false
+}
+
+func (m *Model) rollbackCursorApp() (string, *string) {
+	visibleItems := m.getVisibleItemsForCurrentView()
+	if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
+		if app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App); ok {
+			return app.Name, app.AppNamespace
+		}
+	}
+	return "", nil
+}
+
+func (m *Model) openRollbackTarget(appName string, appNamespace *string) (tea.Model, tea.Cmd) {
 	if appName == "" {
 		m.statusService.Set("No app selected for rollback")
 		return m, nil
@@ -591,27 +638,34 @@ func (m *Model) handleThemeModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	switch msg.String() {
 	case "esc", "q":
-		// Restore original theme when cancelled
-		if m.state.UI.ThemeOriginalName != "" {
-			m.applyThemePreview(m.state.UI.ThemeOriginalName)
-		}
-		// Clear command state if any
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearCommandInput()
-		m.state.UI.Command = ""
+		m.themeModeKeyRestoreOriginal()
+		m.themeModeKeyClearCommand()
 		m.state.Mode = model.ModeNormal
 		return m, nil
 	case "enter":
-		selectedTheme := m.themeOptions[m.themeNav.Cursor()].Name
-		newModel, cmd := m.handleThemeCommand(selectedTheme)
-		// Clear command state if any
-		newModel.inputComponents.BlurInputs()
-		newModel.inputComponents.ClearCommandInput()
-		newModel.state.UI.Command = ""
-		newModel.state.Mode = model.ModeNormal
-		return newModel, cmd
+		return m.themeModeKeyApply()
 	}
 	return m, nil
+}
+
+func (m *Model) themeModeKeyRestoreOriginal() {
+	if m.state.UI.ThemeOriginalName != "" {
+		m.applyThemePreview(m.state.UI.ThemeOriginalName)
+	}
+}
+
+func (m *Model) themeModeKeyClearCommand() {
+	m.inputComponents.BlurInputs()
+	m.inputComponents.ClearCommandInput()
+	m.state.UI.Command = ""
+}
+
+func (m *Model) themeModeKeyApply() (tea.Model, tea.Cmd) {
+	selectedTheme := m.themeOptions[m.themeNav.Cursor()].Name
+	newModel, cmd := m.handleThemeCommand(selectedTheme)
+	newModel.themeModeKeyClearCommand()
+	newModel.state.Mode = model.ModeNormal
+	return newModel, cmd
 }
 
 // syncThemeNavToState syncs themeNav cursor/scroll to the legacy state fields for rendering
@@ -730,60 +784,76 @@ func (m *Model) handleConfirmSyncKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	switch msg.String() {
 	case "esc", "q":
-		// Backing out of the force confirmation returns to the options
-		// rather than abandoning the sync the user was setting up.
-		if m.state.Modals.ConfirmSyncForcePending {
-			m.state.Modals.ConfirmSyncForcePending = false
+		return m.escapeSyncConfirmModal()
+	case "left", "h", "right", "l":
+		m.moveSyncConfirmButton(msg.String())
+	case "enter":
+		if m.state.Modals.ConfirmSyncSelected == 1 {
+			m.closeSyncConfirmModal()
 			return m, nil
 		}
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ConfirmTarget = nil
-		m.state.Modals.ConfirmTargetNamespace = nil
+		return m.submitSyncConfirm()
+	case "y":
+		return m.submitSyncConfirm()
+	default:
+		m.toggleSyncConfirmOption(msg.String())
+	}
+	return m, nil
+}
+
+func (m *Model) escapeSyncConfirmModal() (tea.Model, tea.Cmd) {
+	// Backing out of the force confirmation returns to the options
+	// rather than abandoning the sync the user was setting up.
+	if m.state.Modals.ConfirmSyncForcePending {
+		m.state.Modals.ConfirmSyncForcePending = false
 		return m, nil
+	}
+	m.closeSyncConfirmModal()
+	return m, nil
+}
+
+func (m *Model) closeSyncConfirmModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.ConfirmTarget = nil
+	m.state.Modals.ConfirmTargetNamespace = nil
+}
+
+func (m *Model) moveSyncConfirmButton(key string) {
+	switch key {
 	case "left", "h":
 		if m.state.Modals.ConfirmSyncSelected > 0 {
 			m.state.Modals.ConfirmSyncSelected = 0
 		}
-		return m, nil
 	case "right", "l":
 		if m.state.Modals.ConfirmSyncSelected < 1 {
 			m.state.Modals.ConfirmSyncSelected = 1
 		}
-		return m, nil
-	case "enter":
-		if m.state.Modals.ConfirmSyncSelected == 1 {
-			// Cancel
-			m.state.Mode = model.ModeNormal
-			m.state.Modals.ConfirmTarget = nil
-			m.state.Modals.ConfirmTargetNamespace = nil
-			return m, nil
-		}
-		fallthrough
-	case "y":
-		// Force deletes and recreates live resources, so it gets its own
-		// confirmation rather than riding along on this one.
-		if m.state.Modals.ConfirmSyncForce && !m.state.Modals.ConfirmSyncDryRun {
-			m.state.Modals.ConfirmSyncForcePending = true
-			return m, nil
-		}
+	}
+}
 
-		return m.startConfirmedSync()
-	case "p":
-		// Toggle prune option
-		m.state.Modals.ConfirmSyncPrune = !m.state.Modals.ConfirmSyncPrune
-		return m, nil
-	case "f":
-		m.state.Modals.ConfirmSyncForce = !m.state.Modals.ConfirmSyncForce
-		return m, nil
-	case "d":
-		m.state.Modals.ConfirmSyncDryRun = !m.state.Modals.ConfirmSyncDryRun
-		return m, nil
-	case "w":
-		// Toggle watch option (single or multi)
-		m.state.Modals.ConfirmSyncWatch = !m.state.Modals.ConfirmSyncWatch
+func (m *Model) submitSyncConfirm() (tea.Model, tea.Cmd) {
+	// Force deletes and recreates live resources, so it gets its own
+	// confirmation rather than riding along on this one.
+	if m.state.Modals.ConfirmSyncForce && !m.state.Modals.ConfirmSyncDryRun {
+		m.state.Modals.ConfirmSyncForcePending = true
 		return m, nil
 	}
-	return m, nil
+
+	return m.startConfirmedSync()
+}
+
+func (m *Model) toggleSyncConfirmOption(key string) {
+	md := &m.state.Modals
+	switch key {
+	case "p":
+		md.ConfirmSyncPrune = !md.ConfirmSyncPrune
+	case "f":
+		md.ConfirmSyncForce = !md.ConfirmSyncForce
+	case "d":
+		md.ConfirmSyncDryRun = !md.ConfirmSyncDryRun
+	case "w":
+		md.ConfirmSyncWatch = !md.ConfirmSyncWatch
+	}
 }
 
 // handleForceSyncConfirmKeys handles the second step of a forced sync. Only
@@ -852,98 +922,103 @@ func (m *Model) rollbackPageSize() int {
 func (m *Model) handleRollbackModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc", "q", "ctrl+c":
-		// Step back from confirm to the list; close the session from the
-		// list (also allowed while loading)
-		if m.state.Rollback != nil && !m.state.Rollback.Loading && m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.Mode = "list"
-			return m, nil
-		}
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.RollbackAppName = nil
-		m.state.Rollback = nil
-		return m, nil
+		return m.escapeRollbackMode()
 	}
 
-	// If still loading or no rollback state, only handle exit keys above
 	if m.state.Rollback == nil || m.state.Rollback.Loading {
 		return m, nil
 	}
 
-	switch msg.String() {
+	return m.handleLoadedRollbackKey(msg.String())
+}
+
+func (m *Model) escapeRollbackMode() (tea.Model, tea.Cmd) {
+	// Step back from confirm to the list; close the session from the
+	// list (also allowed while loading)
+	if m.state.Rollback != nil && !m.state.Rollback.Loading && m.state.Rollback.Mode == "confirm" {
+		m.state.Rollback.Mode = "list"
+		return m, nil
+	}
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.RollbackAppName = nil
+	m.state.Rollback = nil
+	return m, nil
+}
+
+func (m *Model) handleLoadedRollbackKey(key string) (tea.Model, tea.Cmd) {
+	switch key {
 	case ":":
 		if m.state.Rollback.Mode == "list" {
 			return m.handleEnterCommandMode()
 		}
-		return m, nil
 	case "u", "shift+down":
 		// Scroll the detail pane, mirroring the events pane keys
 		m.state.Rollback.DetailOffset++
-		return m, nil
 	case "i", "shift+up":
 		m.state.Rollback.DetailOffset = max(0, m.state.Rollback.DetailOffset-1)
-		return m, nil
-	case "p":
-		// Toggle prune option in confirmation view
-		if m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.Prune = !m.state.Rollback.Prune
-		}
-		return m, nil
-	case "w":
-		// Toggle watch option in confirmation view
-		if m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.Watch = !m.state.Rollback.Watch
-		}
-		return m, nil
-	case "left", "h":
-		if m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.ConfirmSelected = 0
-		}
-		return m, nil
-	case "right", "l":
-		if m.state.Rollback.Mode == "confirm" {
-			m.state.Rollback.ConfirmSelected = 1
-		}
-		return m, nil
 	case "R":
 		// R opened this view; in the list it selects, like enter
-		if m.state.Rollback.Mode == "list" && len(m.state.Rollback.Rows) > 0 {
-			m.state.Rollback.Mode = "confirm"
-			m.state.Rollback.ConfirmSelected = 1
-		}
-		return m, nil
+		m.openRollbackConfirmFromList()
 	case "enter":
-		// Confirm rollback or execute rollback
-		if m.state.Rollback.Mode == "list" && len(m.state.Rollback.Rows) > 0 {
-			// Switch to confirmation mode; Cancel is the safe default
-			m.state.Rollback.Mode = "confirm"
-			m.state.Rollback.ConfirmSelected = 1
-		} else if m.state.Rollback.Mode == "confirm" {
-			if m.state.Rollback.ConfirmSelected == 1 {
-				// Cancel steps back to the list, like esc
-				m.state.Rollback.Mode = "list"
-				return m, nil
-			}
-			return m.executeSelectedRollback()
-		}
-		return m, nil
+		return m.handleRollbackEnter()
 	case "y":
 		if m.state.Rollback.Mode == "confirm" {
 			return m.executeSelectedRollback()
 		}
-		return m, nil
 	case "d":
-		if m.state.Rollback.Mode == "list" && m.state.Rollback.SelectedIdx < len(m.state.Rollback.Rows) {
-			selectedRow := m.state.Rollback.Rows[m.state.Rollback.SelectedIdx]
-			return m, m.startRollbackDiffSession(
-				m.state.Rollback.AppName,
-				m.state.Rollback.AppNamespace,
-				selectedRow.Revision,
-				m.state.Rollback.CurrentRevision,
-			)
-		}
-		return m, nil
+		return m, m.rollbackDiffFromList()
+	default:
+		m.setRollbackConfirmOption(key)
 	}
 	return m, nil
+}
+
+func (m *Model) openRollbackConfirmFromList() bool {
+	if m.state.Rollback.Mode != "list" || len(m.state.Rollback.Rows) == 0 {
+		return false
+	}
+	// Switch to confirmation mode; Cancel is the safe default
+	m.state.Rollback.Mode = "confirm"
+	m.state.Rollback.ConfirmSelected = 1
+	return true
+}
+
+func (m *Model) handleRollbackEnter() (tea.Model, tea.Cmd) {
+	if m.openRollbackConfirmFromList() || m.state.Rollback.Mode != "confirm" {
+		return m, nil
+	}
+	if m.state.Rollback.ConfirmSelected == 1 {
+		// Cancel steps back to the list, like esc
+		m.state.Rollback.Mode = "list"
+		return m, nil
+	}
+	return m.executeSelectedRollback()
+}
+
+func (m *Model) rollbackDiffFromList() tea.Cmd {
+	rb := m.state.Rollback
+	if rb.Mode != "list" || rb.SelectedIdx >= len(rb.Rows) {
+		return nil
+	}
+	selectedRow := rb.Rows[rb.SelectedIdx]
+	return m.startRollbackDiffSession(rb.AppName, rb.AppNamespace, selectedRow.Revision, rb.CurrentRevision)
+}
+
+func (m *Model) setRollbackConfirmOption(key string) {
+	rb := m.state.Rollback
+	if rb.Mode != "confirm" {
+		return
+	}
+	switch key {
+	case "p":
+		rb.Prune = !rb.Prune
+	case "w":
+		rb.Watch = !rb.Watch
+	case "left", "h":
+		rb.ConfirmSelected = 0
+	case "right", "l":
+		rb.ConfirmSelected = 1
+	}
 }
 
 func (m *Model) executeSelectedRollback() (tea.Model, tea.Cmd) {
@@ -966,97 +1041,88 @@ func (m *Model) executeSelectedRollback() (tea.Model, tea.Cmd) {
 func (m *Model) handleConfirmAppDeleteKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
-		// Cancel deletion and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.DeleteAppName = nil
-		m.state.Modals.DeleteAppNamespace = nil
-		m.state.Modals.DeleteConfirmationKey = ""
-		m.state.Modals.DeleteError = nil
-		m.state.Modals.DeleteLoading = false
-		return m, nil
+		m.cancelAppDeleteModal()
 	case "backspace":
-		// Remove the last character from confirmation key
-		if len(m.state.Modals.DeleteConfirmationKey) > 0 {
-			m.state.Modals.DeleteConfirmationKey = m.state.Modals.DeleteConfirmationKey[:len(m.state.Modals.DeleteConfirmationKey)-1]
-		}
-		return m, nil
+		m.state.Modals.DeleteConfirmationKey = trimDeleteConfirmationKey(m.state.Modals.DeleteConfirmationKey)
 	case "c":
-		// Toggle cascade option
 		m.state.Modals.DeleteCascade = !m.state.Modals.DeleteCascade
-		return m, nil
 	case "p":
-		// Cycle through propagation policies: foreground -> background -> orphan -> foreground
-		switch m.state.Modals.DeletePropagationPolicy {
-		case "foreground":
-			m.state.Modals.DeletePropagationPolicy = "background"
-		case "background":
-			m.state.Modals.DeletePropagationPolicy = "orphan"
-		case "orphan":
-			m.state.Modals.DeletePropagationPolicy = "foreground"
-		default:
-			m.state.Modals.DeletePropagationPolicy = "foreground"
-		}
-		return m, nil
+		m.state.Modals.DeletePropagationPolicy = nextDeletePropagationPolicy(m.state.Modals.DeletePropagationPolicy)
 	default:
-		// Record the key press, normalizing space handling for Bubble Tea v2
-		// where space may stringify as "space" instead of " ".
-		keyStr := msg.String()
-		if len(keyStr) == 1 {
-			m.state.Modals.DeleteConfirmationKey = keyStr
-			if keyStr == "y" || keyStr == "Y" {
-				return m.executeAppDeletion()
-			}
-		} else {
-			// Handle space explicitly
-			if msg.Key().Code == tea.KeySpace || keyStr == "space" {
-				m.state.Modals.DeleteConfirmationKey = " "
-			}
-		}
-		return m, nil
+		return m.recordAppDeleteKey(msg)
 	}
+	return m, nil
+}
+
+func (m *Model) cancelAppDeleteModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.DeleteAppName = nil
+	m.state.Modals.DeleteAppNamespace = nil
+	m.state.Modals.DeleteConfirmationKey = ""
+	m.state.Modals.DeleteError = nil
+	m.state.Modals.DeleteLoading = false
+}
+
+func (m *Model) recordAppDeleteKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	// Record the key press, normalizing space handling for Bubble Tea v2
+	// where space may stringify as "space" instead of " ".
+	keyStr := msg.String()
+	if len(keyStr) == 1 {
+		m.state.Modals.DeleteConfirmationKey = keyStr
+		if keyStr == "y" || keyStr == "Y" {
+			return m.executeAppDeletion()
+		}
+	} else if msg.Key().Code == tea.KeySpace || keyStr == "space" {
+		m.state.Modals.DeleteConfirmationKey = " "
+	}
+	return m, nil
 }
 
 // handleAppDelete initiates the app deletion confirmation
 func (m *Model) handleAppDelete() (tea.Model, tea.Cmd) {
-	// Only work in apps view
 	if m.state.Navigation.View != model.ViewApps {
 		return m, nil
 	}
 
 	if len(m.state.Selections.SelectedApps) == 0 {
-		// If no apps selected, delete current app
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if len(visibleItems) > 0 && m.state.Navigation.SelectedIdx < len(visibleItems) {
-			if app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App); ok {
-				// Single app deletion
-				m.state.Mode = model.ModeConfirmAppDelete
-				m.state.Modals.DeleteAppName = &app.Name
-				m.state.Modals.DeleteAppNamespace = app.AppNamespace
-				m.state.Modals.DeleteConfirmationKey = ""
-				m.state.Modals.DeleteError = nil
-				m.state.Modals.DeleteLoading = false
-				m.state.Modals.DeleteCascade = true // Default to cascade
-				m.state.Modals.DeletePropagationPolicy = "foreground"
-
-				cblog.With("component", "app-delete").Debug("Opening delete confirmation", "app", app.Name)
-			}
-		}
+		m.openAppDeleteForCursor()
 	} else {
-		// Multiple apps selected
-		multiTarget := "__MULTI__"
-		m.state.Mode = model.ModeConfirmAppDelete
-		m.state.Modals.DeleteAppName = &multiTarget
-		m.state.Modals.DeleteAppNamespace = nil // Not applicable for multi-delete
-		m.state.Modals.DeleteConfirmationKey = ""
-		m.state.Modals.DeleteError = nil
-		m.state.Modals.DeleteLoading = false
-		m.state.Modals.DeleteCascade = true // Default to cascade
-		m.state.Modals.DeletePropagationPolicy = "foreground"
-
-		cblog.With("component", "app-delete").Debug("Opening multi-delete confirmation", "count", len(m.state.Selections.SelectedApps))
+		m.openMultiAppDelete()
 	}
 
 	return m, nil
+}
+
+func (m *Model) openAppDeleteForCursor() {
+	visibleItems := m.getVisibleItemsForCurrentView()
+	if len(visibleItems) == 0 || m.state.Navigation.SelectedIdx >= len(visibleItems) {
+		return
+	}
+	app, ok := visibleItems[m.state.Navigation.SelectedIdx].(model.App)
+	if !ok {
+		return
+	}
+	m.openAppDeleteModal(&app.Name, app.AppNamespace)
+
+	cblog.With("component", "app-delete").Debug("Opening delete confirmation", "app", app.Name)
+}
+
+func (m *Model) openMultiAppDelete() {
+	multiTarget := "__MULTI__"
+	m.openAppDeleteModal(&multiTarget, nil)
+
+	cblog.With("component", "app-delete").Debug("Opening multi-delete confirmation", "count", len(m.state.Selections.SelectedApps))
+}
+
+func (m *Model) openAppDeleteModal(appName, appNamespace *string) {
+	m.state.Mode = model.ModeConfirmAppDelete
+	m.state.Modals.DeleteAppName = appName
+	m.state.Modals.DeleteAppNamespace = appNamespace
+	m.state.Modals.DeleteConfirmationKey = ""
+	m.state.Modals.DeleteError = nil
+	m.state.Modals.DeleteLoading = false
+	m.state.Modals.DeleteCascade = true
+	m.state.Modals.DeletePropagationPolicy = "foreground"
 }
 
 // executeAppDeletion performs the actual deletion after confirmation
@@ -1087,7 +1153,6 @@ func (m *Model) executeAppDeletion() (tea.Model, tea.Cmd) {
 
 // handleResourceDelete initiates the resource deletion confirmation
 func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
-	// Only work in tree view
 	if m.state.Navigation.View != model.ViewTree {
 		return m, nil
 	}
@@ -1096,19 +1161,26 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	// Early check: if no multi-selection and cursor is on Missing resource, silently reject
 	if !m.treeView.HasSelection() && m.treeView.CurrentResourceIsMissing() {
 		return m, nil
 	}
 
-	// Get selected resources
 	selections := m.treeView.GetSelectedResources()
 	if len(selections) == 0 {
-		// No resources to delete (e.g., Application node selected)
 		return m, nil
 	}
 
-	// Filter out Missing resources (already deleted)
+	validSelections := liveResourceDeleteSelections(selections)
+	if len(validSelections) == 0 {
+		return m, nil
+	}
+
+	m.openResourceDeleteModal(resourceDeleteTargetsFrom(validSelections))
+
+	return m, nil
+}
+
+func liveResourceDeleteSelections(selections []treeview.ResourceSelection) []treeview.ResourceSelection {
 	var validSelections []treeview.ResourceSelection
 	for _, sel := range selections {
 		if sel.IsMissing() {
@@ -1116,13 +1188,10 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 		}
 		validSelections = append(validSelections, sel)
 	}
+	return validSelections
+}
 
-	// If all selections were Missing, silently reject
-	if len(validSelections) == 0 {
-		return m, nil
-	}
-
-	// Convert to ResourceDeleteTarget
+func resourceDeleteTargetsFrom(validSelections []treeview.ResourceSelection) []model.ResourceDeleteTarget {
 	targets := make([]model.ResourceDeleteTarget, 0, len(validSelections))
 	for _, sel := range validSelections {
 		targets = append(targets, model.ResourceDeleteTarget{
@@ -1134,14 +1203,15 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 			Name:      sel.Name,
 		})
 	}
+	return targets
+}
 
-	// Get app name for the modal
+func (m *Model) openResourceDeleteModal(targets []model.ResourceDeleteTarget) {
 	appName := m.treeView.GetAppName()
 	if len(targets) > 0 {
 		appName = targets[0].AppName
 	}
 
-	// Set up modal state
 	m.state.Mode = model.ModeConfirmResourceDelete
 	m.state.Modals.ResourceDeleteAppName = &appName
 	m.state.Modals.ResourceDeleteAppNamespace = nil // TODO: Get from app if needed
@@ -1149,64 +1219,69 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 	m.state.Modals.ResourceDeleteConfirmationKey = ""
 	m.state.Modals.ResourceDeleteError = nil
 	m.state.Modals.ResourceDeleteLoading = false
-	m.state.Modals.ResourceDeleteCascade = true // Default to cascade
+	m.state.Modals.ResourceDeleteCascade = true
 	m.state.Modals.ResourceDeletePropagationPolicy = "foreground"
 	m.state.Modals.ResourceDeleteForce = false
 
 	cblog.With("component", "resource-delete").Debug("Opening resource delete confirmation", "count", len(targets))
-
-	return m, nil
 }
 
 // handleConfirmResourceDeleteKeys handles input when in resource delete confirmation mode
 func (m *Model) handleConfirmResourceDeleteKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
-		// Cancel deletion and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceDeleteAppName = nil
-		m.state.Modals.ResourceDeleteTargets = nil
-		m.state.Modals.ResourceDeleteConfirmationKey = ""
-		m.state.Modals.ResourceDeleteError = nil
-		m.state.Modals.ResourceDeleteLoading = false
-		return m, nil
+		m.cancelResourceDeleteModal()
 	case "backspace":
-		// Remove the last character from confirmation key
-		if len(m.state.Modals.ResourceDeleteConfirmationKey) > 0 {
-			m.state.Modals.ResourceDeleteConfirmationKey = m.state.Modals.ResourceDeleteConfirmationKey[:len(m.state.Modals.ResourceDeleteConfirmationKey)-1]
-		}
-		return m, nil
+		m.state.Modals.ResourceDeleteConfirmationKey = trimDeleteConfirmationKey(m.state.Modals.ResourceDeleteConfirmationKey)
 	case "c":
-		// Toggle cascade option
 		m.state.Modals.ResourceDeleteCascade = !m.state.Modals.ResourceDeleteCascade
-		return m, nil
 	case "p":
-		// Cycle through propagation policies: foreground -> background -> orphan -> foreground
-		switch m.state.Modals.ResourceDeletePropagationPolicy {
-		case "foreground":
-			m.state.Modals.ResourceDeletePropagationPolicy = "background"
-		case "background":
-			m.state.Modals.ResourceDeletePropagationPolicy = "orphan"
-		case "orphan":
-			m.state.Modals.ResourceDeletePropagationPolicy = "foreground"
-		default:
-			m.state.Modals.ResourceDeletePropagationPolicy = "foreground"
-		}
-		return m, nil
+		m.state.Modals.ResourceDeletePropagationPolicy = nextDeletePropagationPolicy(m.state.Modals.ResourceDeletePropagationPolicy)
 	case "f":
-		// Toggle force option
 		m.state.Modals.ResourceDeleteForce = !m.state.Modals.ResourceDeleteForce
-		return m, nil
 	default:
-		// Record the key press
-		keyStr := msg.String()
-		if len(keyStr) == 1 {
-			m.state.Modals.ResourceDeleteConfirmationKey = keyStr
-			if keyStr == "y" || keyStr == "Y" {
-				return m.executeResourceDeletion()
-			}
-		}
+		return m.recordResourceDeleteKey(msg.String())
+	}
+	return m, nil
+}
+
+func (m *Model) cancelResourceDeleteModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.ResourceDeleteAppName = nil
+	m.state.Modals.ResourceDeleteTargets = nil
+	m.state.Modals.ResourceDeleteConfirmationKey = ""
+	m.state.Modals.ResourceDeleteError = nil
+	m.state.Modals.ResourceDeleteLoading = false
+}
+
+func (m *Model) recordResourceDeleteKey(keyStr string) (tea.Model, tea.Cmd) {
+	if len(keyStr) != 1 {
 		return m, nil
+	}
+	m.state.Modals.ResourceDeleteConfirmationKey = keyStr
+	if keyStr == "y" || keyStr == "Y" {
+		return m.executeResourceDeletion()
+	}
+	return m, nil
+}
+
+func trimDeleteConfirmationKey(key string) string {
+	if len(key) > 0 {
+		return key[:len(key)-1]
+	}
+	return key
+}
+
+func nextDeletePropagationPolicy(policy string) string {
+	switch policy {
+	case "foreground":
+		return "background"
+	case "background":
+		return "orphan"
+	case "orphan":
+		return "foreground"
+	default:
+		return "foreground"
 	}
 }
 
@@ -1230,7 +1305,6 @@ func (m *Model) executeResourceDeletion() (tea.Model, tea.Cmd) {
 
 // handleResourceSync initiates the resource sync confirmation
 func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
-	// Only work in tree view
 	if m.state.Navigation.View != model.ViewTree {
 		return m, nil
 	}
@@ -1239,40 +1313,50 @@ func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	// Get selected resources
 	selections := m.treeView.GetSelectedResources()
 
 	// Without explicit resource selections, an Application row represents an
 	// application sync. A child Application must target that child rather than
 	// falling back to the synthetic root app that owns the resource tree.
 	if len(selections) == 0 {
-		appName := m.treeView.GetAppName()
-		var appNamespace *string
-
-		_, kind, selectedNamespace, selectedName, ok := m.treeView.SelectedResource()
-		if ok && kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
-			appName = selectedName
-			if selectedNamespace != "" {
-				appNamespace = &selectedNamespace
-			}
-		} else if m.state.UI.TreeApp != nil {
-			appNamespace = m.state.UI.TreeApp.AppNamespace
-		}
-
-		if appName != "" {
-			m.state.Modals.ConfirmTarget = &appName
-			m.state.Modals.ConfirmTargetNamespace = appNamespace
-			m.state.Modals.ConfirmSyncSelected = 0 // default to Yes
-			m.state.Mode = model.ModeConfirmSync
-			return m, nil
-		}
+		m.openTreeAppSyncConfirm()
 		return m, nil
 	}
 
 	// Note: Unlike delete, we DO allow Missing resources in sync
 	// (syncing Missing resources will recreate them from git)
 
-	// Convert to ResourceSyncTarget
+	m.openResourceSyncConfirm(treeResourceSyncTargets(selections))
+
+	return m, nil
+}
+
+func (m *Model) openTreeAppSyncConfirm() {
+	appName, appNamespace := m.treeAppSyncTarget()
+	if appName != "" {
+		m.state.Modals.ConfirmTarget = &appName
+		m.state.Modals.ConfirmTargetNamespace = appNamespace
+		m.openSyncConfirmOnYes()
+	}
+}
+
+func (m *Model) treeAppSyncTarget() (string, *string) {
+	appName := m.treeView.GetAppName()
+	var appNamespace *string
+
+	_, kind, selectedNamespace, selectedName, ok := m.treeView.SelectedResource()
+	if ok && kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
+		appName = selectedName
+		if selectedNamespace != "" {
+			appNamespace = &selectedNamespace
+		}
+	} else if m.state.UI.TreeApp != nil {
+		appNamespace = m.state.UI.TreeApp.AppNamespace
+	}
+	return appName, appNamespace
+}
+
+func treeResourceSyncTargets(selections []treeview.ResourceSelection) []model.ResourceSyncTarget {
 	targets := make([]model.ResourceSyncTarget, 0, len(selections))
 	for _, sel := range selections {
 		targets = append(targets, model.ResourceSyncTarget{
@@ -1283,167 +1367,208 @@ func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
 			Name:      sel.Name,
 		})
 	}
+	return targets
+}
 
-	// Get app name for the modal
+func (m *Model) openResourceSyncConfirm(targets []model.ResourceSyncTarget) {
 	appName := m.treeView.GetAppName()
 	if len(targets) > 0 {
 		appName = targets[0].AppName
 	}
 
-	// Set up modal state
 	m.state.Mode = model.ModeConfirmResourceSync
 	m.state.Modals.ResourceSyncAppName = &appName
 	m.state.Modals.ResourceSyncTargets = targets
-	m.state.Modals.ResourceSyncConfirmSelected = 0 // Default to Sync
+	m.state.Modals.ResourceSyncConfirmSelected = 0
 	m.state.Modals.ResourceSyncError = nil
 	m.state.Modals.ResourceSyncLoading = false
-	m.state.Modals.ResourceSyncPrune = false // Default off
-	m.state.Modals.ResourceSyncForce = false // Default off
+	m.state.Modals.ResourceSyncPrune = false
+	m.state.Modals.ResourceSyncForce = false
 
 	cblog.With("component", "resource-sync").Debug("Opening resource sync confirmation", "count", len(targets))
-
-	return m, nil
 }
 
 // handleRefreshCommand handles the :refresh and :refresh! commands
 func (m *Model) handleRefreshCommand(arg string, hard bool) (tea.Model, tea.Cmd) {
-	refreshType := "refresh"
+	req := refreshCommandRequest{arg: arg, hard: hard, refreshType: "refresh"}
 	if hard {
-		refreshType = "hard refresh"
+		req.refreshType = "hard refresh"
 	}
 
-	// In tree view, refresh the parent app
 	if m.state.Navigation.View == model.ViewTree {
-		appName := ""
-		if m.treeView != nil {
-			appName = m.treeView.GetAppName()
-		}
-
-		if appName == "" {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "No application in tree view to refresh"}
-			}
-		}
-
-		// Find app namespace
-		var appNamespace *string
-		for _, app := range m.state.Apps {
-			if app.Name == appName {
-				appNamespace = app.AppNamespace
-				break
-			}
-		}
-
-		cblog.With("component", refreshType).Debug(":refresh command invoked from tree view", "app", appName, "hard", hard)
-		return m, m.refreshSingleApplication(appName, appNamespace, hard)
+		return m, m.refreshTreeViewApp(req)
 	}
 
-	// In apps view
-	target := arg
+	target, cmd := m.refreshCommandTarget(req)
+	if cmd != nil {
+		return m, cmd
+	}
+	return m, m.refreshNamedApp(req, target)
+}
 
-	// If no explicit argument, check for multi-selection first
-	if target == "" {
-		sel := m.state.Selections.SelectedApps
-		names := make([]string, 0, len(sel))
-		for name, ok := range sel {
-			if ok {
-				names = append(names, name)
-			}
+type refreshCommandRequest struct {
+	arg         string
+	hard        bool
+	refreshType string
+}
+
+func (m *Model) refreshTreeViewApp(req refreshCommandRequest) tea.Cmd {
+	appName := ""
+	if m.treeView != nil {
+		appName = m.treeView.GetAppName()
+	}
+
+	if appName == "" {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "No application in tree view to refresh"}
 		}
+	}
 
-		if len(names) > 1 {
-			// Multiple apps selected - refresh all
-			cblog.With("component", refreshType).Debug(":refresh command invoked for multi-selection", "count", len(names), "hard", hard)
-			return m, m.refreshMultipleApplications(hard)
-		} else if len(names) == 1 {
-			// Single app selected via checkbox
-			target = names[0]
-		} else {
-			// No apps selected via checkbox, try cursor position
-			if m.state.Navigation.View == model.ViewApps {
-				items := m.getVisibleItemsForCurrentView()
-				if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-					if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-						target = app.Name
-					}
-				}
-			} else {
-				return m, func() tea.Msg {
-					return model.StatusChangeMsg{Status: "Navigate to apps or tree view to refresh"}
-				}
-			}
+	appNamespace := m.refreshTreeAppNamespace(appName)
+
+	cblog.With("component", req.refreshType).Debug(":refresh command invoked from tree view", "app", appName, "hard", req.hard)
+	return m.refreshSingleApplication(appName, appNamespace, req.hard)
+}
+
+func (m *Model) refreshTreeAppNamespace(appName string) *string {
+	for _, app := range m.state.Apps {
+		if app.Name == appName {
+			return app.AppNamespace
+		}
+	}
+	return nil
+}
+
+func (m *Model) refreshCommandTarget(req refreshCommandRequest) (string, tea.Cmd) {
+	target := req.arg
+	if target == "" {
+		var cmd tea.Cmd
+		if target, cmd = m.refreshTargetFromSelection(req); cmd != nil {
+			return "", cmd
 		}
 	}
 
 	if target == "" {
-		return m, func() tea.Msg {
+		return "", func() tea.Msg {
 			return model.StatusChangeMsg{Status: "No app selected for refresh"}
 		}
 	}
+	return target, nil
+}
 
-	// Find the app to get namespace
-	var targetApp *model.App
-	for i := range m.state.Apps {
-		if strings.EqualFold(m.state.Apps[i].Name, target) {
-			targetApp = &m.state.Apps[i]
-			break
+func (m *Model) refreshTargetFromSelection(req refreshCommandRequest) (string, tea.Cmd) {
+	names := m.checkedRefreshAppNames()
+	if len(names) > 1 {
+		cblog.With("component", req.refreshType).Debug(":refresh command invoked for multi-selection", "count", len(names), "hard", req.hard)
+		return "", m.refreshMultipleApplications(req.hard)
+	} else if len(names) == 1 {
+		return names[0], nil
+	}
+	return m.refreshTargetFromCursor()
+}
+
+func (m *Model) checkedRefreshAppNames() []string {
+	sel := m.state.Selections.SelectedApps
+	names := make([]string, 0, len(sel))
+	for name, ok := range sel {
+		if ok {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+func (m *Model) refreshTargetFromCursor() (string, tea.Cmd) {
+	if m.state.Navigation.View != model.ViewApps {
+		return "", func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Navigate to apps or tree view to refresh"}
 		}
 	}
 
+	items := m.getVisibleItemsForCurrentView()
+	if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
+		if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
+			return app.Name, nil
+		}
+	}
+	return "", nil
+}
+
+func (m *Model) refreshNamedApp(req refreshCommandRequest, target string) tea.Cmd {
+	targetApp := m.findRefreshApp(target)
 	if targetApp == nil {
-		return m, func() tea.Msg {
+		return func() tea.Msg {
 			return model.StatusChangeMsg{Status: "App not found: " + target}
 		}
 	}
 
-	cblog.With("component", refreshType).Debug(":refresh command invoked", "app", target, "hard", hard)
-	return m, m.refreshSingleApplication(targetApp.Name, targetApp.AppNamespace, hard)
+	cblog.With("component", req.refreshType).Debug(":refresh command invoked", "app", target, "hard", req.hard)
+	return m.refreshSingleApplication(targetApp.Name, targetApp.AppNamespace, req.hard)
+}
+
+func (m *Model) findRefreshApp(target string) *model.App {
+	for i := range m.state.Apps {
+		if strings.EqualFold(m.state.Apps[i].Name, target) {
+			return &m.state.Apps[i]
+		}
+	}
+	return nil
 }
 
 // handleConfirmResourceSyncKeys handles input when in resource sync confirmation mode
 func (m *Model) handleConfirmResourceSyncKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
-		// Cancel sync and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceSyncAppName = nil
-		m.state.Modals.ResourceSyncTargets = nil
-		m.state.Modals.ResourceSyncError = nil
-		m.state.Modals.ResourceSyncLoading = false
+		m.cancelResourceSyncModal()
 		return m, nil
+	case "left", "h", "right", "l":
+		m.moveResourceSyncButton(msg.String())
+	case "enter":
+		if m.state.Modals.ResourceSyncConfirmSelected == 1 {
+			m.closeResourceSyncModal()
+			return m, nil
+		}
+		return m.executeResourceSync()
+	case "y":
+		return m.executeResourceSync()
+	default:
+		m.toggleResourceSyncOption(msg.String())
+	}
+	return m, nil
+}
+
+func (m *Model) cancelResourceSyncModal() {
+	m.closeResourceSyncModal()
+	m.state.Modals.ResourceSyncError = nil
+	m.state.Modals.ResourceSyncLoading = false
+}
+
+func (m *Model) closeResourceSyncModal() {
+	m.state.Mode = model.ModeNormal
+	m.state.Modals.ResourceSyncAppName = nil
+	m.state.Modals.ResourceSyncTargets = nil
+}
+
+func (m *Model) moveResourceSyncButton(key string) {
+	switch key {
 	case "left", "h":
 		if m.state.Modals.ResourceSyncConfirmSelected > 0 {
 			m.state.Modals.ResourceSyncConfirmSelected = 0
 		}
-		return m, nil
 	case "right", "l":
 		if m.state.Modals.ResourceSyncConfirmSelected < 1 {
 			m.state.Modals.ResourceSyncConfirmSelected = 1
 		}
-		return m, nil
-	case "enter":
-		if m.state.Modals.ResourceSyncConfirmSelected == 1 {
-			// Cancel
-			m.state.Mode = model.ModeNormal
-			m.state.Modals.ResourceSyncAppName = nil
-			m.state.Modals.ResourceSyncTargets = nil
-			return m, nil
-		}
-		// Confirm sync
-		return m.executeResourceSync()
-	case "y":
-		// Confirm sync
-		return m.executeResourceSync()
-	case "p":
-		// Toggle prune option
-		m.state.Modals.ResourceSyncPrune = !m.state.Modals.ResourceSyncPrune
-		return m, nil
-	case "f":
-		// Toggle force option
-		m.state.Modals.ResourceSyncForce = !m.state.Modals.ResourceSyncForce
-		return m, nil
 	}
-	return m, nil
+}
+
+func (m *Model) toggleResourceSyncOption(key string) {
+	switch key {
+	case "p":
+		m.state.Modals.ResourceSyncPrune = !m.state.Modals.ResourceSyncPrune
+	case "f":
+		m.state.Modals.ResourceSyncForce = !m.state.Modals.ResourceSyncForce
+	}
 }
 
 // executeResourceSync performs the actual resource sync after confirmation
@@ -1868,69 +1993,79 @@ func (m *Model) handleAuthRequiredModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 	case "q", "ctrl+c":
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	case "l":
-		// Open logs pager with syntax highlighting
-		logFile := os.Getenv("ARGONAUT_LOG_FILE")
-		if strings.TrimSpace(logFile) == "" {
-			return m, func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
-		}
-		data, err := os.ReadFile(logFile)
-		if err != nil {
-			return m, func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
-		}
-
-		// Apply syntax highlighting to each log line
-		lines := strings.Split(string(data), "\n")
-		var highlightedLines []string
-		for _, line := range lines {
-			if strings.TrimSpace(line) != "" {
-				highlightedLines = append(highlightedLines, HighlightLogLine(line))
-			} else {
-				highlightedLines = append(highlightedLines, line)
-			}
-		}
-		highlightedContent := strings.Join(highlightedLines, "\n")
-
-		return m, m.openTextPager("Logs", highlightedContent)
+		return m, m.authModeKeyOpenLogsPager()
 	}
 	return m, nil
+}
+
+func (m *Model) authModeKeyOpenLogsPager() tea.Cmd {
+	logFile := os.Getenv("ARGONAUT_LOG_FILE")
+	if strings.TrimSpace(logFile) == "" {
+		return func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
+	}
+	data, err := os.ReadFile(logFile)
+	if err != nil {
+		return func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
+	}
+
+	highlightedContent := authModeKeyHighlightNonBlankLines(string(data))
+
+	return m.openTextPager("Logs", highlightedContent)
+}
+
+func authModeKeyHighlightNonBlankLines(text string) string {
+	lines := strings.Split(text, "\n")
+	var highlightedLines []string
+	for _, line := range lines {
+		if strings.TrimSpace(line) != "" {
+			highlightedLines = append(highlightedLines, HighlightLogLine(line))
+		} else {
+			highlightedLines = append(highlightedLines, line)
+		}
+	}
+	return strings.Join(highlightedLines, "\n")
 }
 
 // handleErrorModeKeys handles input when in error mode
 func (m *Model) handleErrorModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc":
-		// If no apps have been loaded (initial load failed), exit the application
-		// Otherwise, clear error state and return to normal mode
-		if len(m.state.Apps) == 0 {
-			return m, func() tea.Msg { return model.QuitMsg{} }
-		}
-
-		// Clear error state and return to normal mode
-		m.state.CurrentError = nil
-		if m.state.ErrorState != nil {
-			m.state.ErrorState.Current = nil
-		}
-		m.state.Mode = model.ModeNormal
-		return m, nil
+		return m.errorModeKeyClose()
 	case "l":
-		// Open system logs view to help debug the error
-		// Clear error state and open logs in pager
-		m.state.CurrentError = nil
-		if m.state.ErrorState != nil {
-			m.state.ErrorState.Current = nil
-		}
-		// Open logs in ov pager with syntax highlighting
-		logContent := m.readLogContent()
-		// Apply syntax highlighting
-		lines := strings.Split(logContent, "\n")
-		highlightedLines := make([]string, 0, len(lines))
-		for _, line := range lines {
-			highlightedLines = append(highlightedLines, HighlightLogLine(line))
-		}
-		highlightedContent := strings.Join(highlightedLines, "\n")
-		return m, m.openTextPager("Logs", highlightedContent)
+		m.errorModeKeyClearError()
+		return m, m.errorModeKeyOpenLogsPager()
 	}
 	return m, nil
+}
+
+func (m *Model) errorModeKeyClose() (tea.Model, tea.Cmd) {
+	// If no apps have been loaded (initial load failed), exit the application
+	// Otherwise, clear error state and return to normal mode
+	if len(m.state.Apps) == 0 {
+		return m, func() tea.Msg { return model.QuitMsg{} }
+	}
+
+	m.errorModeKeyClearError()
+	m.state.Mode = model.ModeNormal
+	return m, nil
+}
+
+func (m *Model) errorModeKeyClearError() {
+	m.state.CurrentError = nil
+	if m.state.ErrorState != nil {
+		m.state.ErrorState.Current = nil
+	}
+}
+
+func (m *Model) errorModeKeyOpenLogsPager() tea.Cmd {
+	logContent := m.readLogContent()
+	lines := strings.Split(logContent, "\n")
+	highlightedLines := make([]string, 0, len(lines))
+	for _, line := range lines {
+		highlightedLines = append(highlightedLines, HighlightLogLine(line))
+	}
+	highlightedContent := strings.Join(highlightedLines, "\n")
+	return m.openTextPager("Logs", highlightedContent)
 }
 
 // handleConnectionErrorModeKeys handles input when in connection error mode
@@ -2388,46 +2523,10 @@ func (m *Model) handleQuitChordQ() (tea.Model, tea.Cmd) {
 
 // handleOpenResourcesForSelection opens the resources (tree) view for the selected app
 func (m *Model) handleOpenResourcesForSelection() (tea.Model, tea.Cmd) {
-	// If multiple apps selected, open tree view and stream all
-	sel := m.state.Selections.SelectedApps
-	selected := make([]string, 0, len(sel))
-	for name, ok := range sel {
-		if ok {
-			selected = append(selected, name)
-		}
-	}
+	selected := openSelectionCheckedNames(m.state.Selections.SelectedApps)
 	if len(selected) > 1 {
-		// Clean up any existing tree watchers before starting new ones
-		m.cleanupTreeWatchers()
-		// Reset tree view to a fresh multi-app instance
-		m.treeView = m.newTreeView()
-		m.treeNav.Reset() // Reset scroll position
-		m.state.SaveNavigationState()
-		m.state.Navigation.View = model.ViewTree
-		// Clear single-app tracker (multi-app tree has no single owner)
-		m.clearTreeApp()
-		m.treeLoading = true
-		var cmds []tea.Cmd
-		for _, name := range selected {
-			// start initial load + watch stream for the tree view
-			var appObj *model.App
-			for i := range m.state.Apps {
-				if m.state.Apps[i].Name == name {
-					appObj = &m.state.Apps[i]
-					break
-				}
-			}
-			if appObj == nil {
-				tmp := model.App{Name: name}
-				appObj = &tmp
-			}
-			cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-			cmds = append(cmds, m.startWatchingResourceTree(*appObj))
-		}
-		cmds = append(cmds, m.consumeTreeEvent())
-		return m, tea.Batch(cmds...)
+		return m, m.openResourcesForCheckedApps(selected)
 	}
-	// Fallback to single app tree view
 	items := m.getVisibleItemsForCurrentView()
 	if len(items) == 0 || m.state.Navigation.SelectedIdx >= len(items) {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for resources"} }
@@ -2438,16 +2537,56 @@ func (m *Model) handleOpenResourcesForSelection() (tea.Model, tea.Cmd) {
 			return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for resources"}
 		}
 	}
-	// Clean up any existing tree watchers before starting new one
-	m.cleanupTreeWatchers()
-	// Reset tree view to a fresh single-app instance
-	m.treeView = m.newTreeView()
-	m.treeNav.Reset() // Reset scroll position
-	m.state.SaveNavigationState()
-	m.state.Navigation.View = model.ViewTree
+	return m, m.openResourcesForApp(app)
+}
+
+func openSelectionCheckedNames(sel map[string]bool) []string {
+	selected := make([]string, 0, len(sel))
+	for name, ok := range sel {
+		if ok {
+			selected = append(selected, name)
+		}
+	}
+	return selected
+}
+
+func (m *Model) openResourcesForCheckedApps(selected []string) tea.Cmd {
+	m.resetOpenResourcesTree()
+	// Clear single-app tracker (multi-app tree has no single owner)
+	m.clearTreeApp()
+	m.treeLoading = true
+	var cmds []tea.Cmd
+	for _, name := range selected {
+		app := m.openResourcesAppByName(name)
+		cmds = append(cmds, m.startLoadingResourceTree(app))
+		cmds = append(cmds, m.startWatchingResourceTree(app))
+	}
+	cmds = append(cmds, m.consumeTreeEvent())
+	return tea.Batch(cmds...)
+}
+
+func (m *Model) openResourcesAppByName(name string) model.App {
+	for i := range m.state.Apps {
+		if m.state.Apps[i].Name == name {
+			return m.state.Apps[i]
+		}
+	}
+	return model.App{Name: name}
+}
+
+func (m *Model) openResourcesForApp(app model.App) tea.Cmd {
+	m.resetOpenResourcesTree()
 	m.setTreeApp(app)
 	m.treeLoading = true
-	return m, tea.Batch(m.startLoadingResourceTree(app), m.startWatchingResourceTree(app), m.consumeTreeEvent())
+	return tea.Batch(m.startLoadingResourceTree(app), m.startWatchingResourceTree(app), m.consumeTreeEvent())
+}
+
+func (m *Model) resetOpenResourcesTree() {
+	m.cleanupTreeWatchers()
+	m.treeView = m.newTreeView()
+	m.treeNav.Reset()
+	m.state.SaveNavigationState()
+	m.state.Navigation.View = model.ViewTree
 }
 
 // handleNavigateToChildApp navigates from the current tree view to a child application's tree view.
@@ -2479,10 +2618,10 @@ func (m *Model) findAppByNameAndNamespace(name string, namespace string) *model.
 		if app.Name != name {
 			continue
 		}
+		if namespace == "" && fallback == nil {
+			fallback = app
+		}
 		if namespace == "" {
-			if fallback == nil {
-				fallback = app
-			}
 			continue
 		}
 		if app.AppNamespace != nil && *app.AppNamespace == namespace {
@@ -2510,67 +2649,68 @@ func (m *Model) handleResourceDiff() (*Model, tea.Cmd) {
 		return m, nil
 	}
 
-	// For Application nodes
-	if kind == "Application" {
-		if m.treeView.IsSelectedSyntheticRoot() {
-			// This is the app we're currently viewing — show its full resource diff
-			if m.state.Diff == nil {
-				m.state.Diff = &model.DiffState{}
-			}
-			m.state.Diff.Loading = true
-			return m, m.startDiffSession(name, m.currentTreeAppNamespace())
-		}
-		// Child Application CR (app-of-apps): show diff of the Application CR itself
-		// as a resource within the parent app
-		parentApp := m.treeView.SelectedNodeApp()
-		if parentApp == "" {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Could not determine parent application name"}
-			}
-		}
-		if m.state.Diff == nil {
-			m.state.Diff = &model.DiffState{}
-		}
-		m.state.Diff.Loading = true
-		return m, m.startResourceDiffSession(ResourceIdentifier{
-			AppName:      parentApp,
-			AppNamespace: m.currentTreeAppNamespace(),
-			Group:        group,
-			Kind:         kind,
-			Namespace:    namespace,
-			Name:         name,
-		})
+	res := ResourceIdentifier{Group: group, Kind: kind, Namespace: namespace, Name: name}
+	switch {
+	case kind == "Application" && m.treeView.IsSelectedSyntheticRoot():
+		return m, m.resourceDiffOfViewedApp(name)
+	case kind == "Application":
+		return m, m.resourceDiffOfChildApp(res)
 	}
+	return m, m.resourceDiffOfResource(res)
+}
 
-	// Get the app name for resource-level diff
-	appName := ""
-	if m.state.UI.TreeApp != nil {
-		appName = m.state.UI.TreeApp.Name
-	} else if m.treeView != nil {
-		appName = m.treeView.GetAppName()
+func (m *Model) resourceDiffOfViewedApp(name string) tea.Cmd {
+	m.markDiffStateLoading()
+	return m.startDiffSession(name, m.currentTreeAppNamespace())
+}
+
+func (m *Model) resourceDiffOfChildApp(res ResourceIdentifier) tea.Cmd {
+	// Child Application CR (app-of-apps): show diff of the Application CR itself
+	// as a resource within the parent app
+	parentApp := m.treeView.SelectedNodeApp()
+	if parentApp == "" {
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Could not determine parent application name"}
+		}
 	}
+	m.markDiffStateLoading()
+	res.AppName = parentApp
+	res.AppNamespace = m.currentTreeAppNamespace()
+	return m.startResourceDiffSession(res)
+}
+
+func (m *Model) resourceDiffOfResource(res ResourceIdentifier) tea.Cmd {
+	appName := m.resourceDiffAppName()
 	if appName == "" {
-		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Could not determine application name"} }
+		return func() tea.Msg { return model.StatusChangeMsg{Status: "Could not determine application name"} }
 	}
 
-	// Show loading spinner
-	if m.state.Diff == nil {
-		m.state.Diff = &model.DiffState{}
-	}
-	m.state.Diff.Loading = true
+	m.markDiffStateLoading()
 
 	var treeAppNS *string
 	if m.state.UI.TreeApp != nil {
 		treeAppNS = m.state.UI.TreeApp.AppNamespace
 	}
-	return m, m.startResourceDiffSession(ResourceIdentifier{
-		AppName:      appName,
-		AppNamespace: treeAppNS,
-		Group:        group,
-		Kind:         kind,
-		Namespace:    namespace,
-		Name:         name,
-	})
+	res.AppName = appName
+	res.AppNamespace = treeAppNS
+	return m.startResourceDiffSession(res)
+}
+
+func (m *Model) resourceDiffAppName() string {
+	if m.state.UI.TreeApp != nil {
+		return m.state.UI.TreeApp.Name
+	}
+	if m.treeView != nil {
+		return m.treeView.GetAppName()
+	}
+	return ""
+}
+
+func (m *Model) markDiffStateLoading() {
+	if m.state.Diff == nil {
+		m.state.Diff = &model.DiffState{}
+	}
+	m.state.Diff.Loading = true
 }
 
 // handleOpenK9s opens k9s for the currently selected resource in tree view
@@ -2584,37 +2724,20 @@ func (m *Model) handleOpenK9s() (tea.Model, tea.Cmd) {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No resource selected"} }
 	}
 
-	// Application nodes: open the ArgoCD Application CR itself
 	if kind == "Application" {
 		return m.openK9sForApplicationCR(name)
 	}
 
+	return m.k9sOpenResource(kind, namespace, name)
+}
+
+func (m *Model) k9sOpenResource(kind, namespace, name string) (tea.Model, tea.Cmd) {
 	cblog.With("component", "k9s").Debug("Opening k9s for resource",
 		"kind", kind,
 		"namespace", namespace,
 		"name", name)
 
-	// Try to find the context from the current app's cluster info.
-	// Use name + AppNamespace to disambiguate when multiple apps share the same name.
-	var context string
-	var contextFound bool
-	if m.state.UI.TreeApp != nil {
-		treeAppNS := ""
-		if m.state.UI.TreeApp.AppNamespace != nil {
-			treeAppNS = *m.state.UI.TreeApp.AppNamespace
-		}
-		if app := m.findAppByNameAndNamespace(m.state.UI.TreeApp.Name, treeAppNS); app != nil && app.ClusterID != nil {
-			clusterID := *app.ClusterID
-			ctx, err := m.findK9sContext(clusterID)
-			if err == nil {
-				context = ctx
-				contextFound = true
-			} else {
-				cblog.With("component", "k9s").Debug("Could not find context for cluster",
-					"clusterID", clusterID, "err", err)
-			}
-		}
-	}
+	context, contextFound := m.k9sOpenTreeAppContext()
 
 	// If we couldn't auto-detect the context, show the context picker
 	// IMPORTANT: Always prompt user to select - never auto-select to prevent
@@ -2631,6 +2754,32 @@ func (m *Model) handleOpenK9s() (tea.Model, tea.Cmd) {
 	})
 }
 
+func (m *Model) k9sOpenTreeAppContext() (string, bool) {
+	if m.state.UI.TreeApp == nil {
+		return "", false
+	}
+	// Use name + AppNamespace to disambiguate when multiple apps share the same name.
+	app := m.findAppByNameAndNamespace(m.state.UI.TreeApp.Name, k9sOpenTreeAppNamespace(m.state.UI.TreeApp))
+	if app == nil || app.ClusterID == nil {
+		return "", false
+	}
+	clusterID := *app.ClusterID
+	ctx, err := m.findK9sContext(clusterID)
+	if err != nil {
+		cblog.With("component", "k9s").Debug("Could not find context for cluster",
+			"clusterID", clusterID, "err", err)
+		return "", false
+	}
+	return ctx, true
+}
+
+func k9sOpenTreeAppNamespace(treeApp *model.TreeAppInfo) string {
+	if treeApp.AppNamespace == nil {
+		return ""
+	}
+	return *treeApp.AppNamespace
+}
+
 // openK9sForApplicationCR opens k9s for an ArgoCD Application CR.
 // We always show the context picker because we don't know which kubeconfig
 // context maps to the ArgoCD management cluster.
@@ -2640,13 +2789,14 @@ func (m *Model) openK9sForApplicationCR(appName string) (tea.Model, tea.Cmd) {
 	namespace := "argocd"
 	usingDefault := true
 	for i := range m.state.Apps {
-		if m.state.Apps[i].Name == appName {
-			if m.state.Apps[i].AppNamespace != nil {
-				namespace = *m.state.Apps[i].AppNamespace
-				usingDefault = false
-			}
-			break
+		if m.state.Apps[i].Name != appName {
+			continue
 		}
+		if m.state.Apps[i].AppNamespace != nil {
+			namespace = *m.state.Apps[i].AppNamespace
+			usingDefault = false
+		}
+		break
 	}
 
 	cblog.With("component", "k9s").Debug("Opening k9s for Application CR",
@@ -2669,24 +2819,31 @@ func (m *Model) showK9sContextPicker(kind, namespace, name string) (tea.Model, t
 	}
 
 	m.k9sContextOptions = contexts
-	m.k9sContextSelected = 0
 	// Pre-select current context for convenience so users who haven't
 	// switched contexts can just press Enter
-	if kc, kcErr := kubeconfig.Load(); kcErr == nil {
-		if current := kc.GetCurrentContext(); current != "" {
-			for i, c := range contexts {
-				if c == current {
-					m.k9sContextSelected = i
-					break
-				}
-			}
-		}
-	}
+	m.k9sContextSelected = k9sPickerCurrentIndex(contexts)
 	m.k9sPendingKind = kind
 	m.k9sPendingNamespace = namespace
 	m.k9sPendingName = name
 	m.state.Mode = model.ModeK9sContextSelect
 	return m, nil
+}
+
+func k9sPickerCurrentIndex(contexts []string) int {
+	kc, kcErr := kubeconfig.Load()
+	if kcErr != nil {
+		return 0
+	}
+	current := kc.GetCurrentContext()
+	if current == "" {
+		return 0
+	}
+	for i, c := range contexts {
+		if c == current {
+			return i
+		}
+	}
+	return 0
 }
 
 // handleOpenAppK9s opens k9s for the Application CR from the app list view
@@ -2728,46 +2885,55 @@ func (m *Model) handleK9sContextSelectKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 
 	switch msg.String() {
 	case "q", "esc":
-		// Cancel context selection
-		m.state.Mode = model.ModeNormal
-		m.k9sContextOptions = nil
-		m.k9sPendingKind = ""
-		m.k9sPendingNamespace = ""
-		m.k9sPendingName = ""
+		m.k9sPickerKeyClear()
 		return m, nil
 	case "up", "k":
-		if m.k9sContextSelected > 0 {
-			m.k9sContextSelected--
-		}
+		m.k9sPickerKeyUp()
 		return m, nil
 	case "down", "j":
-		if m.k9sContextSelected < len(m.k9sContextOptions)-1 {
-			m.k9sContextSelected++
-		}
+		m.k9sPickerKeyDown()
 		return m, nil
 	case "enter":
-		// Select context and launch k9s
-		selectedContext := m.k9sContextOptions[m.k9sContextSelected]
-		kind := m.k9sPendingKind
-		namespace := m.k9sPendingNamespace
-		name := m.k9sPendingName
-
-		// Clear state
-		m.k9sContextOptions = nil
-		m.k9sPendingKind = ""
-		m.k9sPendingNamespace = ""
-		m.k9sPendingName = ""
-		m.state.Mode = model.ModeNormal
-
-		return m, m.openK9s(K9sResourceParams{
-			Kind:      kind,
-			Namespace: namespace,
-			Context:   selectedContext,
-			Name:      name,
-		})
+		return m, m.k9sPickerKeyLaunch()
 	}
 
 	return m, nil
+}
+
+func (m *Model) k9sPickerKeyClear() {
+	m.state.Mode = model.ModeNormal
+	m.k9sContextOptions = nil
+	m.k9sPendingKind = ""
+	m.k9sPendingNamespace = ""
+	m.k9sPendingName = ""
+}
+
+func (m *Model) k9sPickerKeyUp() {
+	if m.k9sContextSelected > 0 {
+		m.k9sContextSelected--
+	}
+}
+
+func (m *Model) k9sPickerKeyDown() {
+	if m.k9sContextSelected < len(m.k9sContextOptions)-1 {
+		m.k9sContextSelected++
+	}
+}
+
+func (m *Model) k9sPickerKeyLaunch() tea.Cmd {
+	selectedContext := m.k9sContextOptions[m.k9sContextSelected]
+	kind := m.k9sPendingKind
+	namespace := m.k9sPendingNamespace
+	name := m.k9sPendingName
+
+	m.k9sPickerKeyClear()
+
+	return m.openK9s(K9sResourceParams{
+		Kind:      kind,
+		Namespace: namespace,
+		Context:   selectedContext,
+		Name:      name,
+	})
 }
 
 // findK9sContext tries to find a kubeconfig context for the given cluster ID.
@@ -2798,53 +2964,54 @@ func (m *Model) findK9sContext(clusterID string) (string, error) {
 
 // handleOpenDiffForSelection opens the diff for the selected app
 func (m *Model) handleOpenDiffForSelection() (tea.Model, tea.Cmd) {
-	// Check if there are multiple selected apps first
-	sel := m.state.Selections.SelectedApps
-	selected := make([]string, 0, len(sel))
-	for name, ok := range sel {
-		if ok {
-			selected = append(selected, name)
-		}
-	}
+	selected := openSelectionCheckedNames(m.state.Selections.SelectedApps)
 
 	cblog.With("component", "diff").Debug("handleOpenDiffForSelection",
 		"selected_apps", selected,
 		"selected_count", len(selected),
 		"cursor_idx", m.state.Navigation.SelectedIdx)
 
-	var appName string
-	var appNamespace *string
-	if len(selected) == 1 {
-		// Use the single selected app — look up namespace from app list
-		appName = selected[0]
-		if found := m.findAppByNameAndNamespace(appName, ""); found != nil {
-			appNamespace = found.AppNamespace
-		}
-		cblog.With("component", "diff").Debug("Using single selected app", "app", appName)
-	} else if len(selected) > 1 {
-		// Multiple apps selected - cannot show diff for multiple apps
+	if len(selected) > 1 {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Cannot show diff for multiple apps"} }
-	} else {
-		// No apps selected via checkbox, use cursor position
-		items := m.getVisibleItemsForCurrentView()
-		if len(items) == 0 || m.state.Navigation.SelectedIdx >= len(items) {
-			return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for diff"} }
-		}
-		app, ok := items[m.state.Navigation.SelectedIdx].(model.App)
-		if !ok {
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for diff"}
-			}
-		}
-		appName = app.Name
-		appNamespace = app.AppNamespace
-		cblog.With("component", "diff").Debug("Using cursor position", "app", appName, "idx", m.state.Navigation.SelectedIdx)
+	}
+	appName, appNamespace, failed := m.openDiffTarget(selected)
+	if failed != nil {
+		return m, failed
 	}
 
 	cblog.With("component", "diff").Debug("Starting diff session", "app", appName)
-	if m.state.Diff == nil {
-		m.state.Diff = &model.DiffState{}
-	}
-	m.state.Diff.Loading = true
+	m.markDiffStateLoading()
 	return m, m.startDiffSession(appName, appNamespace)
+}
+
+func (m *Model) openDiffTarget(selected []string) (string, *string, tea.Cmd) {
+	if len(selected) == 1 {
+		appName, appNamespace := m.openDiffCheckedApp(selected[0])
+		return appName, appNamespace, nil
+	}
+	return m.openDiffCursorApp()
+}
+
+func (m *Model) openDiffCheckedApp(appName string) (string, *string) {
+	var appNamespace *string
+	if found := m.findAppByNameAndNamespace(appName, ""); found != nil {
+		appNamespace = found.AppNamespace
+	}
+	cblog.With("component", "diff").Debug("Using single selected app", "app", appName)
+	return appName, appNamespace
+}
+
+func (m *Model) openDiffCursorApp() (string, *string, tea.Cmd) {
+	items := m.getVisibleItemsForCurrentView()
+	if len(items) == 0 || m.state.Navigation.SelectedIdx >= len(items) {
+		return "", nil, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for diff"} }
+	}
+	app, ok := items[m.state.Navigation.SelectedIdx].(model.App)
+	if !ok {
+		return "", nil, func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for diff"}
+		}
+	}
+	cblog.With("component", "diff").Debug("Using cursor position", "app", app.Name, "idx", m.state.Navigation.SelectedIdx)
+	return app.Name, app.AppNamespace, nil
 }

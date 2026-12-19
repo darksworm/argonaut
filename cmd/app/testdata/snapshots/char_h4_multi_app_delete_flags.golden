@@ -1,0 +1,114 @@
+### 2 selected: ctrl+d, c, y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"__MULTI__"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+== key "c"
+state:
+  ~ state.Modals.DeleteCascade: true -> false
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: set
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.Modals.DeleteAppName: &"__MULTI__" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+api:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=false&propagationPolicy=foreground
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=false&propagationPolicy=foreground
+
+### 2 selected: ctrl+d, c, p, p, Y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"__MULTI__"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+== key "c"
+state:
+  ~ state.Modals.DeleteCascade: true -> false
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.DeletePropagationPolicy: "foreground" -> "background"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.DeletePropagationPolicy: "background" -> "orphan"
+cmd: nil
+== key "Y"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "Y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: set
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.Modals.DeleteAppName: &"__MULTI__" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "Y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+api:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=false&propagationPolicy=orphan
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=false&propagationPolicy=orphan
+
+### 2 selected: ctrl+d, p, p, y
+== key "ctrl+d"
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"__MULTI__"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.DeletePropagationPolicy: "foreground" -> "background"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.DeletePropagationPolicy: "background" -> "orphan"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: set
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.Modals.DeleteAppName: &"__MULTI__" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+api:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=orphan
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=true&propagationPolicy=orphan
+

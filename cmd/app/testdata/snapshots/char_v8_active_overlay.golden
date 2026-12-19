@@ -1,0 +1,716 @@
+== normal_tree
+nil
+== help
+nil
+== search
+nil
+== command
+nil
+== tree_loading_in_apps_view
+nil
+== diff_not_loading
+nil
+== loading_in_contexts_view
+nil
+== no_apps_in_contexts_view
+nil
+== no_apps_in_search
+nil
+== no_apps_in_help
+nil
+== upgrade_loading_flag_in_normal
+nil
+== delete_loading_flag_in_normal
+nil
+== theme
+desaturate=false layers=0
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│   ► catppuccin-latte                     │|
+|│    catppuccin-mocha                      │|
+|│    colorblind-safe                       │|
+|│    dracula                               │|
+|│    grayscale-lowchroma                   │|
+|│    gruvbox                               │|
+|│    gruvbox-dark                          │|
+|│    gruvbox-light                         │|
+|│    high-contrast                         │|
+|│    inherit-terminal                      │|
+|│    monokai                               │|
+|│    nord                                  │|
+|│    one-dark                              │|
+|│    one-light                             │|
+|│    onehalf-light                         │|
+|│    oxocarbon                             │|
+|│    solarized-dark                        │|
+|│    solarized-light                       │|
+|│    tokyo-night                           │|
+|│    tokyo-storm                           │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+== theme_over_tree_loading
+desaturate=false layers=0
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│   ► catppuccin-latte                     │|
+|│    catppuccin-mocha                      │|
+|│    colorblind-safe                       │|
+|│    dracula                               │|
+|│    grayscale-lowchroma                   │|
+|│    gruvbox                               │|
+|│    gruvbox-dark                          │|
+|│    gruvbox-light                         │|
+|│    high-contrast                         │|
+|│    inherit-terminal                      │|
+|│    monokai                               │|
+|│    nord                                  │|
+|│    one-dark                              │|
+|│    one-light                             │|
+|│    onehalf-light                         │|
+|│    oxocarbon                             │|
+|│    solarized-dark                        │|
+|│    solarized-light                       │|
+|│    tokyo-night                           │|
+|│    tokyo-storm                           │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+== theme_over_no_apps_and_diff
+desaturate=false layers=0
+|╭──────────────────────────────────────────╮|
+|│                                          │|
+|│  Select Theme                            │|
+|│                                          │|
+|│   ► catppuccin-latte                     │|
+|│    catppuccin-mocha                      │|
+|│    colorblind-safe                       │|
+|│    dracula                               │|
+|│    grayscale-lowchroma                   │|
+|│    gruvbox                               │|
+|│    gruvbox-dark                          │|
+|│    gruvbox-light                         │|
+|│    high-contrast                         │|
+|│    inherit-terminal                      │|
+|│    monokai                               │|
+|│    nord                                  │|
+|│    one-dark                              │|
+|│    one-light                             │|
+|│    onehalf-light                         │|
+|│    oxocarbon                             │|
+|│    solarized-dark                        │|
+|│    solarized-light                       │|
+|│    tokyo-night                           │|
+|│    tokyo-storm                           │|
+|│                                          │|
+|╰──────────────────────────────────────────╯|
+== k9s_context
+desaturate=false layers=0
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│   ► prod-cluster                               │|
+|│    staging-cluster                             │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+== k9s_context_over_tree_loading
+desaturate=false layers=0
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│   ► prod-cluster                               │|
+|│    staging-cluster                             │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+== k9s_context_over_sync_loading
+desaturate=false layers=0
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│   ► prod-cluster                               │|
+|│    staging-cluster                             │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+== tree_loading
+desaturate=true layers=0
+|                               |
+| ╭───────────────────────────╮ |
+| │                           │ |
+| │  ⣾  Loading resources...  │ |
+| │                           │ |
+| ╰───────────────────────────╯ |
+|                               |
+== tree_loading_over_confirm_sync
+desaturate=true layers=0
+|                               |
+| ╭───────────────────────────╮ |
+| │                           │ |
+| │  ⣾  Loading resources...  │ |
+| │                           │ |
+| ╰───────────────────────────╯ |
+|                               |
+== tree_loading_over_initial_loading
+desaturate=true layers=0
+|                               |
+| ╭───────────────────────────╮ |
+| │                           │ |
+| │  ⣾  Loading resources...  │ |
+| │                           │ |
+| ╰───────────────────────────╯ |
+|                               |
+== confirm_sync
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                   Sync web?                    │ |
+| │                                                │ |
+| │    p  Prune     Off                            │ |
+| │    f  Force     Off                            │ |
+| │    d  Dry run   Off                            │ |
+| │    w  Watch     Off                            │ |
+| │                                                │ |
+| │               Sync        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== confirm_sync_loading
+desaturate=true layers=0
+|                          |
+| ╭──────────────────────╮ |
+| │                      │ |
+| │  ⣾  Syncing…         │ |
+| │                      │ |
+| ╰──────────────────────╯ |
+|                          |
+== sync_loading_in_normal
+desaturate=true layers=0
+|                          |
+| ╭──────────────────────╮ |
+| │                      │ |
+| │  ⣾  Syncing…         │ |
+| │                      │ |
+| ╰──────────────────────╯ |
+|                          |
+== sync_loading_over_app_delete
+desaturate=true layers=0
+|                          |
+| ╭──────────────────────╮ |
+| │                      │ |
+| │  ⣾  Syncing…         │ |
+| │                      │ |
+| ╰──────────────────────╯ |
+|                          |
+== confirm_sync_over_changelog
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                   Sync web?                    │ |
+| │                                                │ |
+| │    p  Prune     Off                            │ |
+| │    f  Force     Off                            │ |
+| │    d  Dry run   Off                            │ |
+| │    w  Watch     Off                            │ |
+| │                                                │ |
+| │               Sync        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== changelog_loading
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ⣾  Fetching changelog…  │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== changelog_over_upgrade
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ⣾  Fetching changelog…  │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== changelog_over_no_server
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ⣾  Fetching changelog…  │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== no_server
+desaturate=true layers=0
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │  ⣾  Connecting to Argo CD...         │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+== no_server_in_apps_view
+desaturate=true layers=0
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │  ⣾  Connecting to Argo CD...         │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+== no_server_over_diff_loading
+desaturate=true layers=0
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │  ⣾  Connecting to Argo CD...         │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+== diff_loading
+desaturate=true layers=0
+|                          |
+| ╭──────────────────────╮ |
+| │                      │ |
+| │  ⣾  Loading diff...  │ |
+| │                      │ |
+| ╰──────────────────────╯ |
+|                          |
+== diff_loading_in_help
+desaturate=true layers=0
+|                          |
+| ╭──────────────────────╮ |
+| │                      │ |
+| │  ⣾  Loading diff...  │ |
+| │                      │ |
+| ╰──────────────────────╯ |
+|                          |
+== diff_loading_in_contexts_view
+desaturate=true layers=0
+|                          |
+| ╭──────────────────────╮ |
+| │                      │ |
+| │  ⣾  Loading diff...  │ |
+| │                      │ |
+| ╰──────────────────────╯ |
+|                          |
+== upgrade
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────────────╮|
+|│                                                                  │|
+|│                       🚀 Upgrade Available                       │|
+|│                                                                  │|
+|│                 Current: 2.20.0 → Latest: 2.21.0                 │|
+|│     If you installed argonaut using a package manager            │|
+|│     please use it to upgrade instead of this in-app upgrade.     │|
+|│                                                                  │|
+|│                     Upgrade          Cancel                      │|
+|│                                                                  │|
+|╰──────────────────────────────────────────────────────────────────╯|
+== upgrade_loading
+desaturate=true layers=0
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│                  Upgrading...                  │|
+|│                                                │|
+|│    ⣾  Downloading and installing update...     │|
+|│                                                │|
+|│                 Please wait...                 │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+== upgrade_error
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────────────────────────╮|
+|│                                                                              │|
+|│                                Upgrade Failed                                │|
+|│                                                                              │|
+|│                               download failed                                │|
+|│                                                                              │|
+|│                         Press Enter or Esc to close                          │|
+|│                                                                              │|
+|╰──────────────────────────────────────────────────────────────────────────────╯|
+== upgrade_error_while_loading
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────────────────────────╮|
+|│                                                                              │|
+|│                                Upgrade Failed                                │|
+|│                                                                              │|
+|│                               download failed                                │|
+|│                                                                              │|
+|│                         Press Enter or Esc to close                          │|
+|│                                                                              │|
+|╰──────────────────────────────────────────────────────────────────────────────╯|
+== upgrade_success
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                   🎉 Upgrade Complete!                   │|
+|│                                                          │|
+|│      ✓ Successfully upgraded to the latest version       │|
+|│                                                          │|
+|│                        Next step:                        │|
+|│         Restart argonaut to use the new version          │|
+|│                                                          │|
+|│                Press Enter or Esc to exit                │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+== upgrade_success_while_loading
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                   🎉 Upgrade Complete!                   │|
+|│                                                          │|
+|│      ✓ Successfully upgraded to the latest version       │|
+|│                                                          │|
+|│                        Next step:                        │|
+|│         Restart argonaut to use the new version          │|
+|│                                                          │|
+|│                Press Enter or Esc to exit                │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+== no_diff
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ✓ No differences found  │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== no_diff_over_diff_loading
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ✓ No differences found  │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== k9s_error
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                       ✗ k9s Error                        │|
+|│                                                          │|
+|│                      k9s not found                       │|
+|│                                                          │|
+|│             Press  Enter  or  Esc  to close              │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+== default_view_warning
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                  ⚠ Invalid default_view                  │|
+|│                                                          │|
+|│            default_view "nope" is not a view             │|
+|│                                                          │|
+|│             Press  Enter  or  Esc  to close              │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+== startup_config_warning
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                 ⚠ Could not read config                  │|
+|│                                                          │|
+|│           open config.toml: permission denied            │|
+|│                                                          │|
+|│             Press  Enter  or  Esc  to close              │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+== startup_warning_without_text
+desaturate=true layers=0
+||
+== startup_warning_over_no_server
+desaturate=true layers=0
+|╭──────────────────────────────────────────────────────────╮|
+|│                                                          │|
+|│                 ⚠ Could not read config                  │|
+|│                                                          │|
+|│                         bad file                         │|
+|│                                                          │|
+|│             Press  Enter  or  Esc  to close              │|
+|│                                                          │|
+|╰──────────────────────────────────────────────────────────╯|
+== app_delete
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │                   p: Policy                    │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== app_delete_loading
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Deleting application...  │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== resource_delete
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │         Delete ConfigMap/web-a/cfg-00?         │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │                   p: Policy                    │ |
+| │                  f: Force Off                  │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== resource_delete_loading
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Deleting resource(s)...  │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== terminate
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │       Terminate the running sync of web?       │ |
+| │                                                │ |
+| │             Terminate      Cancel              │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== terminate_loading
+desaturate=true layers=0
+|                                   |
+| ╭───────────────────────────────╮ |
+| │                               │ |
+| │  ⣾  Terminating operation...  │ |
+| │                               │ |
+| ╰───────────────────────────────╯ |
+|                                   |
+== terminate_without_state
+desaturate=true layers=0
+||
+== sync_policy
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                Sync policy web?                │ |
+| │                                                │ |
+| │    a  Auto-sync On                             │ |
+| │    p  Prune     Off                            │ |
+| │    s  Self heal Off                            │ |
+| │                                                │ |
+| │               Save        Cancel               │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== sync_policy_loading
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Updating sync policy...  │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== sync_policy_without_state
+desaturate=true layers=0
+||
+== resource_sync
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │          Sync ConfigMap/web-a/cfg-00?          │ |
+| │                                                │ |
+| │                Sync      Cancel                │ |
+| │                                                │ |
+| │                  p: Prune Off                  │ |
+| │                  f: Force Off                  │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== resource_sync_loading
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Syncing resource(s)...   │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== action_without_state
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ⣾  Loading actions…     │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== action_loading
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ⣾  Loading actions…     │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== action_executing
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ⣾  Running promote…     │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== action_executing_without_actions
+desaturate=true layers=0
+|                              |
+| ╭──────────────────────────╮ |
+| │                          │ |
+| │  ⣾  Running…             │ |
+| │                          │ |
+| ╰──────────────────────────╯ |
+|                              |
+== action_none_available
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ○ No actions available      │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== action_list
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │          Actions on Rollout/web-a/web          │ |
+| │                                                │ |
+| │        abort       promote      restart        │ |
+| │                                                │ |
+| │           type to select • Enter run           │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== action_over_diff_loading
+desaturate=true layers=0
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │          Actions on Rollout/web-a/web          │ |
+| │                                                │ |
+| │                    promote                     │ |
+| │                                                │ |
+| │           type to select • Enter run           │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+== initial_loading
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Loading...               │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== initial_loading_in_apps_view
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Loading...               │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== initial_loading_without_apps
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Loading...               │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== initial_loading_diff_idle
+desaturate=true layers=0
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Loading...               │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== initial_loading_with_diff_badge
+desaturate=true layers=1
+layer x=1 y=1 z=1 " Argonaut dev "
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Loading...               │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== initial_loading_with_diff_badge_72
+desaturate=true layers=1
+layer x=1 y=1 z=1 " Argonaut dev "
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Loading...               │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== initial_loading_with_diff_badge_71
+desaturate=true layers=1
+layer x=1 y=1 z=1 " Argonaut "
+|                                  |
+| ╭──────────────────────────────╮ |
+| │                              │ |
+| │  ⣾  Loading...               │ |
+| │                              │ |
+| ╰──────────────────────────────╯ |
+|                                  |
+== loading_contexts_view_diff_loading
+desaturate=true layers=0
+|                          |
+| ╭──────────────────────╮ |
+| │                      │ |
+| │  ⣾  Loading diff...  │ |
+| │                      │ |
+| ╰──────────────────────╯ |
+|                          |

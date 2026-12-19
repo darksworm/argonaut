@@ -1,0 +1,348 @@
+### tree: cursor on the child app web in team-b
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### tree: cursor on the synthetic root
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### tree: cursor on the Deployment
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### tree: cursor on the child app, no tree app
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### tree: cursor on the Deployment, no tree app
+== handleRollback()
+state:
+  ~ statusService.currentStatus: "" -> "No app selected for rollback"
+cmd: nil
+api: none
+
+### tree: child app without namespace
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"worker"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "worker"
+  + state.Rollback.AppNamespace = &""
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "worker"
+    msg.AppNamespace = &""
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/worker
+
+### tree: no tree view
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### tree: no tree view, no tree app
+== handleRollback()
+state:
+  ~ statusService.currentStatus: "" -> "No app selected for rollback"
+cmd: nil
+api: none
+
+### tree: empty tree
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### apps: cursor on api
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"api"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### apps: cursor on web in team-a
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-a"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/web?appNamespace=team-a
+
+### apps: cursor on web in team-b
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### apps: 1 app selected, cursor on worker
+== handleRollback()
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Modals.RollbackAppName: nil -> &"worker"
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "worker"
+  + state.Rollback.AppNamespace = &"argocd"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: ran
+  msg model.RollbackHistoryLoadedMsg
+    msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
+    msg.Rows.len = 3
+    msg.Rows[0].ID = 3
+    msg.Rows[0].Revision = "ccc333"
+    msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.Rows[1].ID = 2
+    msg.Rows[1].Revision = "bbb222"
+    msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.Rows[2].ID = 1
+    msg.Rows[2].Revision = "aaa111"
+    msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.CurrentRevision = "ccc333"
+api:
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### apps: cursor past the end
+== handleRollback()
+state:
+  ~ statusService.currentStatus: "" -> "No app selected for rollback"
+cmd: nil
+api: none
+
+### apps: no apps
+== handleRollback()
+state:
+  ~ statusService.currentStatus: "" -> "No app selected for rollback"
+cmd: nil
+api: none
+
+### projects view
+== handleRollback()
+state: unchanged
+cmd: nil
+api: none
+
+### clusters view with 2 apps selected
+== handleRollback()
+state: unchanged
+cmd: nil
+api: none
+
