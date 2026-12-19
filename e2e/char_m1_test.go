@@ -1044,3 +1044,12 @@ const m1ReleasedSavedConfig = "# Newer Argonaut versions open the apps view by d
 	"[sort]\nfield = 'name'\ndirection = 'asc'\n\n" +
 	"[http_timeouts]\nrequest_timeout = '7s'\n\n" +
 	"[updates]\ncheck_enabled = false\n"
+
+func TestChar_M1_TUI_ContextSwitchFromDefaultPath(t *testing.T) {
+	t.Parallel()
+	s := m1StartTUI(t, m1TUIOpts{argo: m1TwoContexts(t)})
+	s.waitScreen("cluster-a")
+	s.command("context serverB")
+	s.waitScreen("cluster-b")
+	s.quitCommand()
+}
