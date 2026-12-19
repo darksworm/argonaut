@@ -1,0 +1,152 @@
+### apps /
+== direct "w"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "w"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="w" focused=true pos=1
+cmd: set
+search input: "w" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps /wo
+== direct "r"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "wor"
+  ~ inputComponents.searchInput: textinput.Model value="wo" focused=true pos=2 -> textinput.Model value="wor" focused=true pos=3
+cmd: set
+search input: "wor" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-cursor /
+== direct "a"
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 2
+  ~ state.UI.SearchQuery: "stale" -> "a"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="a" focused=true pos=1
+cmd: set
+search input: "a" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-cursor /
+== direct "z"
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.UI.SearchQuery: "stale" -> "z"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="z" focused=true pos=1
+cmd: set
+search input: "z" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-cursor /wor
+== direct "backspace"
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.UI.SearchQuery: "stale" -> "wo"
+  ~ inputComponents.searchInput: textinput.Model value="wor" focused=true pos=3 -> textinput.Model value="wo" focused=true pos=2
+cmd: set
+search input: "wo" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree /
+== direct "s"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "s"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="s" focused=true pos=1
+  ~ treeView.filterQuery: "" -> "s"
+  - treeView.matchIndices = nil
+  + treeView.matchIndices.len = 2
+  + treeView.matchIndices[0] = 0
+  + treeView.matchIndices[1] = 2
+cmd: set
+search input: "s" focused=true
+tree: filter="s" matches=2 selected=0 nav=0
+
+### tree /sv
+== direct "c"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "svc"
+  ~ inputComponents.searchInput: textinput.Model value="sv" focused=true pos=2 -> textinput.Model value="svc" focused=true pos=3
+  ~ treeView.filterQuery: "" -> "svc"
+  - treeView.matchIndices = nil
+  + treeView.matchIndices.len = 1
+  + treeView.matchIndices[0] = 2
+cmd: set
+search input: "svc" focused=true
+tree: filter="svc" matches=1 selected=0 nav=0
+
+### tree /
+== direct "z"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "z"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="z" focused=true pos=1
+  ~ treeView.filterQuery: "" -> "z"
+cmd: set
+search input: "z" focused=true
+tree: filter="z" matches=0 selected=0 nav=0
+
+### tree-idx /
+== direct "w"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "w"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="w" focused=true pos=1
+  ~ treeView.filterQuery: "" -> "w"
+  - treeView.matchIndices = nil
+  + treeView.matchIndices.len = 3
+  + treeView.matchIndices[0] = 0
+  + treeView.matchIndices[1] = 1
+  + treeView.matchIndices[2] = 2
+cmd: set
+search input: "w" focused=true
+tree: filter="w" matches=3 selected=0 nav=0
+
+### tree-bare /
+== direct "w"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "w"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="w" focused=true pos=1
+cmd: set
+search input: "w" focused=true
+
+### projects-cursor /
+== direct "q"
+state:
+  ~ state.Navigation.SelectedIdx: 1 -> 0
+  ~ state.UI.SearchQuery: "stale" -> "q"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=true pos=0 -> textinput.Model value="q" focused=true pos=1
+cmd: set
+search input: "q" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps /web
+== direct "paste"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "web"
+cmd: nil
+search input: "web" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-cursor /zzz
+== direct "paste"
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.UI.SearchQuery: "stale" -> "zzz"
+cmd: nil
+search input: "zzz" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree /svc
+== direct "paste"
+state:
+  ~ state.UI.SearchQuery: "stale" -> "svc"
+cmd: nil
+search input: "svc" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree-idx /svc
+== direct "paste"
+state:
+  ~ state.Navigation.SelectedIdx: 7 -> 0
+  ~ state.UI.SearchQuery: "stale" -> "svc"
+cmd: nil
+search input: "svc" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+

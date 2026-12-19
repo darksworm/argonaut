@@ -1,0 +1,17 @@
+### apps, file theme not in the list
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 5 -> 0
+  ~ state.UI.ThemeOriginalName: "" -> "no-such-theme"
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 19
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  [appearance]
+  theme = "no-such-theme"
+logs: none

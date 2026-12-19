@@ -1,0 +1,97 @@
+### tree, no file
+== direct handleEventsCommand("on")
+state:
+  ~ state.Events: nil -> &model.EventsState
+  ~ eventsAutoOpenOverride: nil -> &true
+  ~ paneLoadSeq: 0 -> 1
+  + state.Events.Target.AppName = "web"
+  + state.Events.Target.AppNamespace = "team-b"
+  + state.Events.Loading = true
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+cmd: batch of 2, only the last ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane on"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### tree, valid file
+== direct handleEventsCommand("on always")
+state:
+  ~ state.Events: nil -> &model.EventsState
+  ~ eventsAutoOpenOverride: nil -> &true
+  ~ paneLoadSeq: 0 -> 1
+  + state.Events.Target.AppName = "web"
+  + state.Events.Target.AppNamespace = "team-b"
+  + state.Events.Loading = true
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+cmd: batch of 2, only the last ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane on (saved to config)"
+config after:
+  [appearance]
+  theme = 'nord'
+  
+  [appearance.overrides]
+  accent = '#123456'
+  
+  [sort]
+  field = 'health'
+  direction = 'desc'
+  
+  [events]
+  auto_open = true
+logs: none
+
+### tree, no file
+== direct handleEventsCommand("off")
+state:
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane off"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### tree-pane-open, no file
+== direct handleEventsCommand("off")
+state:
+  ~ state.Events: &model.EventsState -> nil
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane off"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### tree-pane-open, no file
+== direct handleEventsCommand("on")
+state:
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane on"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### tree-pane-open, no file
+== direct handleEventsCommand("off always")
+state:
+  ~ state.Events: &model.EventsState -> nil
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane off (saved to config)"
+config after:
+  [appearance]
+  theme = 'tokyo-night'
+  
+  [sort]
+  field = 'name'
+  direction = 'asc'
+  
+  [events]
+  auto_open = false
+logs: none
+
