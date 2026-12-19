@@ -1,0 +1,40 @@
+### idle forwarder, upstream cleanup set: true
+== msg main.watchStartedMsg
+  msg.eventChan = set
+  msg.cleanup = set
+  msg.generation = 5
+  msg.startSequenceNum = 3
+state:
+  ~ watchChan: nil -> set
+  ~ watchDone: nil -> set
+  ~ watchStreamEnded: nil -> &atomic.Bool false
+  ~ appWatchCleanup: nil -> set
+  ~ watchCleanup: nil -> set
+  ~ watchGeneration: 4 -> 5
+cmd: set
+after 1 stop: stream ended false, upstream cleanup calls 1
+after 2 stops: upstream cleanup calls 2
+logs:
+  DEBU watchStartedMsg: setting up watch channel forwarding component=watch generation=5
+  DEBU watchStartedMsg: goroutine started component=watch
+  DEBU watchStartedMsg: stop signal received component=watch
+
+### idle forwarder, upstream cleanup set: false
+== msg main.watchStartedMsg
+  msg.eventChan = set
+  msg.generation = 5
+  msg.startSequenceNum = 3
+state:
+  ~ watchChan: nil -> set
+  ~ watchDone: nil -> set
+  ~ watchStreamEnded: nil -> &atomic.Bool false
+  ~ appWatchCleanup: nil -> set
+  ~ watchGeneration: 4 -> 5
+cmd: set
+after 1 stop: stream ended false, upstream cleanup calls 0
+after 2 stops: upstream cleanup calls 0
+logs:
+  DEBU watchStartedMsg: setting up watch channel forwarding component=watch generation=5
+  DEBU watchStartedMsg: goroutine started component=watch
+  DEBU watchStartedMsg: stop signal received component=watch
+

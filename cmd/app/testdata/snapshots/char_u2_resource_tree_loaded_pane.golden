@@ -1,0 +1,746 @@
+### pending pane, tree of the current single-app tree: target completed, fetches
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.Events.Target.AppName: "" -> "web"
+  ~ state.Events.Target.AppNamespace: "" -> "team-b"
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: set
+logs: none
+
+### pending pane, same-named tree of team-a: not completed
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-a" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[0].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-a"
+cmd: nil
+logs: none
+
+### pending pane, other app: not completed
+== msg model.ResourceTreeLoadedMsg app="api" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "api::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "api"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["api::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["api::__app_root__"].uid = "api::__app_root__"
+  + treeView.nodesByUID["api::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["api::__app_root__"].name = "api"
+  + treeView.nodesByUID["api::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["api::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["api::__app_root__"].children.len = 1
+  + treeView.nodesByUID["api::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["api::__app_root__"].children[0].uid = "api::svc-uid"
+  + treeView.nodesByUID["api::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["api::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["api::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["api::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["api::__app_root__"].children[0].parent = &treeView.nodesByUID["api::__app_root__"]
+  + treeView.nodesByUID["api::svc-uid"] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  + treeView.nodesByApp["api"].len = 2
+  + treeView.nodesByApp["api"][0] = "api::svc-uid"
+  + treeView.nodesByApp["api"][1] = "api::__app_root__"
+  + treeView.rootByApp["api"] = &treeView.nodesByUID["api::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["api::__app_root__"]
+  + treeView.expanded["api::__app_root__"] = true
+  + treeView.expanded["api::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["api::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  + treeView.appMeta["api"].health = "Healthy"
+  + treeView.appMeta["api"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["api"] = "team-b"
+cmd: nil
+logs: none
+
+### pending pane, multi-app tree: not completed
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: nil
+logs: none
+
+### pending pane, tree app without namespace, tree without namespace: completed
+== msg model.ResourceTreeLoadedMsg app="web" namespace="" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.Events.Target.AppName: "" -> "web"
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[0].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-a"
+cmd: set
+logs: none
+
+### pending pane, tree app without namespace, tree of team-b: not completed
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: nil
+logs: none
+
+### pending pane, empty tree of the current app: still completed
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree=""
+  resources=""
+state:
+  ~ state.Events.Target.AppName: "" -> "web"
+  ~ state.Events.Target.AppNamespace: "" -> "team-b"
+  ~ treeLoading: true -> false
+cmd: set
+logs: none
+
+### pending pane, auto-open on: completed, no second pane
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.Events.Target.AppName: "" -> "web"
+  ~ state.Events.Target.AppNamespace: "" -> "team-b"
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: set
+logs: none
+
+### auto-open on: the pane opens over the tree
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.Events: nil -> &model.EventsState
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ paneLoadSeq: 0 -> 1
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + state.Events.Target.AppName = "web"
+  + state.Events.Target.AppNamespace = "team-b"
+  + state.Events.Loading = true
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: set
+logs: none
+
+### auto-open off: no pane
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: nil
+logs: none
+
+### auto-open from the config default: the pane opens
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.Events: nil -> &model.EventsState
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ paneLoadSeq: 0 -> 1
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + state.Events.Target.AppName = "web"
+  + state.Events.Target.AppNamespace = "team-b"
+  + state.Events.Loading = true
+  + state.Events.DetailsLoading = true
+  + state.Events.LoadSeq = 1
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: set
+logs: none
+
+### auto-open on, pane already open: kept
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: nil
+logs: none
+
+### auto-open on, broken tree: no rows, no pane
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{not json"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeLoading: true -> false
+cmd: nil
+logs: none
+
+### auto-open on, apps view: no pane
+== msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
+  tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
+  resources=""
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ treeView.SelectedUID: "" -> "web::__app_root__"
+  ~ treeView.nodesByUID.len: 0 -> 2
+  ~ treeView.nodesByApp.len: 0 -> 1
+  ~ treeView.rootByApp.len: 0 -> 1
+  - treeView.roots = nil
+  ~ treeView.expanded.len: 0 -> 2
+  - treeView.order = nil
+  ~ treeView.appName: "" -> "web"
+  ~ treeView.appHealth: "" -> "Healthy"
+  ~ treeView.appSync: "" -> "Synced"
+  ~ treeView.appMeta.len: 0 -> 1
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  - treeView.syncSummaries = nil
+  - treeView.appNamespaces = nil
+  ~ treeLoading: true -> false
+  + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  + treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  + treeView.nodesByUID["web::__app_root__"].name = "web"
+  + treeView.nodesByUID["web::__app_root__"].status = "Synced"
+  + treeView.nodesByUID["web::__app_root__"].health = "Healthy"
+  + treeView.nodesByUID["web::__app_root__"].children.len = 1
+  + treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  + treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::svc-uid"
+  + treeView.nodesByUID["web::__app_root__"].children[0].version = "v1"
+  + treeView.nodesByUID["web::__app_root__"].children[0].kind = "Service"
+  + treeView.nodesByUID["web::__app_root__"].children[0].name = "web-svc"
+  + treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  + treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.nodesByApp["web"].len = 2
+  + treeView.nodesByApp["web"][0] = "web::svc-uid"
+  + treeView.nodesByApp["web"][1] = "web::__app_root__"
+  + treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.roots.len = 1
+  + treeView.roots[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.expanded["web::__app_root__"] = true
+  + treeView.expanded["web::svc-uid"] = true
+  + treeView.order.len = 2
+  + treeView.order[0] = &treeView.nodesByUID["web::__app_root__"]
+  + treeView.order[1] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  + treeView.appMeta["web"].health = "Healthy"
+  + treeView.appMeta["web"].sync = "Synced"
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+  + treeView.syncSummaries.len = 1
+  + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
+  + treeView.appNamespaces.len = 1
+  + treeView.appNamespaces["web"] = "team-b"
+cmd: nil
+logs: none
+
