@@ -78,6 +78,7 @@ func p11NewFake(t *testing.T, getModes, pfModes []string) *p11Fake {
 	p11Must(t, os.WriteFile(f.path("calls.log"), nil, 0o600))
 	p11Must(t, os.WriteFile(f.path("kubectl"), []byte(fmt.Sprintf(p11Script, bash, f.dir)), 0o700))
 	t.Setenv("PATH", f.dir)
+	t.Setenv("LC_ALL", "C")
 	t.Setenv("ARGONAUT_CONFIG", f.path("config.toml"))
 	t.Cleanup(func() { f.checkNoSurvivors(t) })
 	return f
