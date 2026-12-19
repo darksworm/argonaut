@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	stdErrors "errors"
@@ -38,39 +39,45 @@ func (m *Model) startLoadingApplications() tea.Cmd {
 	server := m.state.Server // capture at call time
 	return func() tea.Msg {
 		cblog.With("component", "api_integration").Info("startLoadingApplications: executing load")
-
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
-
-		// Create a new ArgoApiService with the current server
-		apiService := services.NewArgoApiService(server)
-
-		// Load applications with metadata (resourceVersion for watch coordination)
-		result, err := apiService.ListApplicationsWithMeta(ctx, server)
-		if err != nil {
-			// Unwrap structured errors if wrapped
-			var argErr *apperrors.ArgonautError
-			if stdErrors.As(err, &argErr) {
-				if argErr.IsCategory(apperrors.ErrorAuth) || argErr.Code == "UNAUTHORIZED" || argErr.Code == "AUTHENTICATION_FAILED" || hasHTTPStatusCtx(argErr, 401, 403) {
-					return model.AuthErrorMsg{Error: argErr, SwitchEpoch: epoch}
-				}
-				// Surface structured errors so error view can show details/context
-				return model.StructuredErrorMsg{Error: argErr, SwitchEpoch: epoch}
-			}
-			// Fallback string matching
-			if isAuthenticationError(err.Error()) {
-				return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
-			}
-			return model.ApiErrorMsg{Message: err.Error(), SwitchEpoch: epoch}
-		}
-
-		// Successfully loaded applications
-		return model.AppsLoadedMsg{
-			Apps:            result.Apps,
-			ResourceVersion: result.ResourceVersion,
-			SwitchEpoch:     epoch,
-		}
+		return loadApplicationsMsg(server, epoch)
 	}
+}
+
+// loadApplicationsMsg lists the applications of server and maps the result
+// to a message that carries epoch.
+func loadApplicationsMsg(server *model.Server, epoch int) tea.Msg {
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	apiService := services.NewArgoApiService(server)
+
+	// Load applications with metadata (resourceVersion for watch coordination)
+	result, err := apiService.ListApplicationsWithMeta(ctx, server)
+	if err != nil {
+		return appsLoadErrorMsg(err, epoch)
+	}
+
+	return model.AppsLoadedMsg{
+		Apps:            result.Apps,
+		ResourceVersion: result.ResourceVersion,
+		SwitchEpoch:     epoch,
+	}
+}
+
+// appsLoadErrorMsg maps an error of the application list to a message.
+func appsLoadErrorMsg(err error, epoch int) tea.Msg {
+	var argErr *apperrors.ArgonautError
+	if stdErrors.As(err, &argErr) {
+		if argErr.IsCategory(apperrors.ErrorAuth) || argErr.Code == "UNAUTHORIZED" || argErr.Code == "AUTHENTICATION_FAILED" || hasHTTPStatusCtx(argErr, 401, 403) {
+			return model.AuthErrorMsg{Error: argErr, SwitchEpoch: epoch}
+		}
+		// Surface structured errors so error view can show details/context
+		return model.StructuredErrorMsg{Error: argErr, SwitchEpoch: epoch}
+	}
+	if isAuthenticationError(err.Error()) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
+	}
+	return model.ApiErrorMsg{Message: err.Error(), SwitchEpoch: epoch}
 }
 
 // watchStartedMsg indicates the watch stream has started
@@ -156,60 +163,72 @@ func (m *Model) startWatchingApplicationsWithConfig(projects []string, generatio
 	}
 
 	m.watchStartSequence++
-	startSeq := m.watchStartSequence
 	// Capture values at call time (before closure executes)
-	resourceVersion := m.lastResourceVersion
-	capturedProjects := append([]string(nil), projects...)
-	capturedGeneration := generation
-	epoch := m.switchEpoch
-	server := m.state.Server // capture at call time
-
-	return func() tea.Msg {
-		cblog.With("component", "api_integration").Info("startWatchingApplications: executing watch setup",
-			"resourceVersion", resourceVersion,
-			"projects", capturedProjects,
-			"generation", capturedGeneration,
-			"start_seq", startSeq)
-		// Create context for the watch stream
-		ctx := context.Background()
-
-		// Create a new ArgoApiService with the current server
-		apiService := services.NewArgoApiService(server)
-
-		// Build watch options with resourceVersion, field selection, and project filter
-		watchOpts := &api.WatchOptions{
-			ResourceVersion: resourceVersion,
-			Fields:          api.AppWatchFields,
-			Projects:        capturedProjects,
-		}
-
-		// Start watching applications with options
-		eventChan, cleanup, err := apiService.WatchApplicationsWithOptions(ctx, server, watchOpts)
-		if err != nil {
-			// Promote auth-related errors to AuthErrorMsg
-			var argErr *apperrors.ArgonautError
-			if stdErrors.As(err, &argErr) {
-				if hasHTTPStatusCtx(argErr, 401, 403) || argErr.IsCategory(apperrors.ErrorAuth) || argErr.IsCode("UNAUTHORIZED") || argErr.IsCode("AUTHENTICATION_FAILED") {
-					return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
-				}
-				return model.StructuredErrorMsg{Error: argErr, SwitchEpoch: epoch}
-			}
-			if isAuthenticationError(err.Error()) {
-				return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
-			}
-			return model.ApiErrorMsg{Message: "Failed to start watch: " + err.Error(), SwitchEpoch: epoch}
-		}
-
-		// Return message with the event channel so Update can set it properly
-		cblog.With("component", "watch").Info("Watch started successfully, returning watchStartedMsg")
-		return watchStartedMsg{
-			eventChan:        eventChan,
-			cleanup:          cleanup,
-			generation:       capturedGeneration,
-			scopeProjects:    capturedProjects,
-			startSequenceNum: startSeq,
-		}
+	req := appWatchRequest{
+		startSeq:        m.watchStartSequence,
+		resourceVersion: m.lastResourceVersion,
+		projects:        append([]string(nil), projects...),
+		generation:      generation,
+		epoch:           m.switchEpoch,
+		server:          m.state.Server,
 	}
+	return req.start
+}
+
+// appWatchRequest is what the app watch command captures when it is built.
+type appWatchRequest struct {
+	startSeq        int
+	resourceVersion string
+	projects        []string
+	generation      int
+	epoch           int
+	server          *model.Server
+}
+
+// start opens the app watch stream and maps the result to a message.
+func (r appWatchRequest) start() tea.Msg {
+	cblog.With("component", "api_integration").Info("startWatchingApplications: executing watch setup",
+		"resourceVersion", r.resourceVersion,
+		"projects", r.projects,
+		"generation", r.generation,
+		"start_seq", r.startSeq)
+	ctx := context.Background()
+	apiService := services.NewArgoApiService(r.server)
+	watchOpts := &api.WatchOptions{
+		ResourceVersion: r.resourceVersion,
+		Fields:          api.AppWatchFields,
+		Projects:        r.projects,
+	}
+	eventChan, cleanup, err := apiService.WatchApplicationsWithOptions(ctx, r.server, watchOpts)
+	if err != nil {
+		return appWatchErrorMsg(err, "Failed to start watch: ", r.epoch)
+	}
+
+	// Return message with the event channel so Update can set it properly
+	cblog.With("component", "watch").Info("Watch started successfully, returning watchStartedMsg")
+	return watchStartedMsg{
+		eventChan:        eventChan,
+		cleanup:          cleanup,
+		generation:       r.generation,
+		scopeProjects:    r.projects,
+		startSequenceNum: r.startSeq,
+	}
+}
+
+// appWatchErrorMsg maps an error of the app watch to a message: auth-related
+// errors become AuthErrorMsg. prefix goes before the text of a plain error.
+func appWatchErrorMsg(err error, prefix string, epoch int) tea.Msg {
+	var argErr *apperrors.ArgonautError
+	if stdErrors.As(err, &argErr) {
+		if hasHTTPStatusCtx(argErr, 401, 403) || argErr.IsCategory(apperrors.ErrorAuth) || argErr.IsCode("UNAUTHORIZED") || argErr.IsCode("AUTHENTICATION_FAILED") {
+			return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
+		}
+		return model.StructuredErrorMsg{Error: argErr, SwitchEpoch: epoch}
+	}
+	if isAuthenticationError(err.Error()) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: epoch}
+	}
+	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: epoch}
 }
 
 // fetchAPIVersion fetches the ArgoCD API version and updates state
@@ -262,11 +281,7 @@ func classifyWatchEvent(ev services.ArgoApiEvent, epoch int) eventResult {
 	switch ev.Type {
 	case "app-updated":
 		if ev.App != nil {
-			var resourcesData []byte
-			if len(ev.Resources) > 0 {
-				resourcesData, _ = json.Marshal(ev.Resources)
-			}
-			return eventResult{update: &model.AppUpdatedMsg{App: *ev.App, ResourcesJSON: resourcesData}}
+			return appUpdatedResult(ev)
 		}
 	case "app-deleted":
 		if ev.AppName != "" {
@@ -286,20 +301,20 @@ func classifyWatchEvent(ev services.ArgoApiEvent, epoch int) eventResult {
 		}
 	case "api-error":
 		if ev.Error != nil {
-			var argErr *apperrors.ArgonautError
-			if stdErrors.As(ev.Error, &argErr) {
-				if hasHTTPStatusCtx(argErr, 401, 403) || argErr.IsCategory(apperrors.ErrorAuth) || argErr.IsCode("UNAUTHORIZED") || argErr.IsCode("AUTHENTICATION_FAILED") {
-					return eventResult{immediate: model.AuthErrorMsg{Error: ev.Error, SwitchEpoch: epoch}}
-				}
-				return eventResult{immediate: model.StructuredErrorMsg{Error: argErr, SwitchEpoch: epoch}}
-			}
-			if isAuthenticationError(ev.Error.Error()) {
-				return eventResult{immediate: model.AuthErrorMsg{Error: ev.Error, SwitchEpoch: epoch}}
-			}
-			return eventResult{immediate: model.ApiErrorMsg{Message: ev.Error.Error(), SwitchEpoch: epoch}}
+			return eventResult{immediate: appWatchErrorMsg(ev.Error, "", epoch)}
 		}
 	}
 	return eventResult{}
+}
+
+// appUpdatedResult is the update of an app-updated event, with the resource
+// statuses as JSON.
+func appUpdatedResult(ev services.ArgoApiEvent) eventResult {
+	var resourcesData []byte
+	if len(ev.Resources) > 0 {
+		resourcesData, _ = json.Marshal(ev.Resources)
+	}
+	return eventResult{update: &model.AppUpdatedMsg{App: *ev.App, ResourcesJSON: resourcesData}}
 }
 
 // consumeWatchEvents reads events from the watch channel, batching app-updated
@@ -312,122 +327,166 @@ func classifyWatchEvent(ev services.ArgoApiEvent, epoch int) eventResult {
 // batch tagged with the old generation. The handler checks the generation to avoid
 // spawning duplicate consumers for the new channel.
 func (m *Model) consumeWatchEvents() tea.Cmd {
-	ch := m.watchChan                 // capture at call time
-	gen := m.watchGeneration          // capture at call time
-	done := m.watchDone               // capture at call time
-	epoch := m.switchEpoch            // capture at call time
-	seq := m.watchStartSequence       // capture at call time
-	streamEnded := m.watchStreamEnded // capture at call time
-	return func() tea.Msg {
-		if ch == nil {
-			cblog.With("component", "watch").Debug("consumeWatchEvents: watchChan is nil")
-			return nil
-		}
+	w := appWatchConsumer{
+		ch:          m.watchChan,
+		gen:         m.watchGeneration,
+		done:        m.watchDone,
+		epoch:       m.switchEpoch,
+		seq:         m.watchStartSequence,
+		streamEnded: m.watchStreamEnded,
+	}
+	return w.consume
+}
 
-		// Block on first event (also listen on done so we don't block forever
-		// when cleanupAppWatcher stops the forwarding goroutine).
-		var (
-			ev services.ArgoApiEvent
-			ok bool
-		)
-		select {
-		case ev, ok = <-ch:
-			if !ok {
-				cblog.With("component", "watch").Debug("consumeWatchEvents: watchChan closed")
-				return nil
-			}
-		case <-done:
-			// done and a buffered event can be ready at the same time (a
-			// stream that emits and then ends); select picks randomly, so
-			// drain the channel before treating the watch as finished.
-			select {
-			case ev, ok = <-ch:
-				if !ok {
-					cblog.With("component", "watch").Debug("consumeWatchEvents: watchChan closed")
-					return nil
-				}
-			default:
-				cblog.With("component", "watch").Debug("consumeWatchEvents: watchDone signaled")
-				if streamEnded != nil && streamEnded.Load() {
-					return watchEndedMsg{startSequenceNum: seq, switchEpoch: epoch}
-				}
-				// Intentional stop (cleanup) — no reconnect.
-				return nil
-			}
-		}
+// appWatchConsumer is what consumeWatchEvents captures when it is built.
+type appWatchConsumer struct {
+	ch          chan services.ArgoApiEvent
+	gen         int
+	done        chan struct{}
+	epoch       int
+	seq         int
+	streamEnded *atomic.Bool
+}
 
-		result := classifyWatchEvent(ev, epoch)
+// consume waits for the first event, then batches the events that follow.
+func (w appWatchConsumer) consume() tea.Msg {
+	if w.ch == nil {
+		cblog.With("component", "watch").Debug("consumeWatchEvents: watchChan is nil")
+		return nil
+	}
+	ev, ok, endMsg := w.first()
+	if !ok {
+		return endMsg
+	}
 
-		// If first event is non-batchable, wrap it in a batch so the
-		// AppsBatchUpdateMsg handler continues the watch consumer chain.
-		if result.immediate != nil {
-			return model.AppsBatchUpdateMsg{
-				Immediate:   result.immediate,
-				Generation:  gen,
-				SwitchEpoch: epoch,
-			}
-		}
+	result := classifyWatchEvent(ev, w.epoch)
 
-		// Start batching
-		var updates []model.AppUpdatedMsg
-		var deletes []model.AppDeletedMsg
-		var operations []model.AppBatchOperation
-		if result.update != nil {
-			updates = append(updates, *result.update)
-		}
-		if result.delete != nil {
-			deletes = append(deletes, *result.delete)
-		}
-		if op, ok := result.toBatchOperation(); ok {
-			operations = append(operations, op)
-		}
-
-		// Drain for up to watchBatchDrain (default 500ms; overridable via
-		// ARGONAUT_WATCH_BATCH_DRAIN for tests).
-		timer := time.NewTimer(watchBatchDrain)
-		defer timer.Stop()
-
-		var immediate tea.Msg
-	loop:
-		for {
-			select {
-			case ev, ok := <-ch:
-				if !ok {
-					break loop
-				}
-				result := classifyWatchEvent(ev, epoch)
-				if result.immediate != nil {
-					immediate = result.immediate
-					break loop
-				}
-				if result.update != nil {
-					updates = append(updates, *result.update)
-				}
-				if result.delete != nil {
-					deletes = append(deletes, *result.delete)
-				}
-				if op, ok := result.toBatchOperation(); ok {
-					operations = append(operations, op)
-				}
-			case <-timer.C:
-				break loop
-			}
-		}
-
-		cblog.With("component", "watch").Debug("consumeWatchEvents: batch complete",
-			"updates", len(updates),
-			"deletes", len(deletes),
-			"has_immediate", immediate != nil,
-			"generation", gen)
-
+	// If first event is non-batchable, wrap it in a batch so the
+	// AppsBatchUpdateMsg handler continues the watch consumer chain.
+	if result.immediate != nil {
 		return model.AppsBatchUpdateMsg{
-			Updates:     updates,
-			Deletes:     deletes,
-			Operations:  operations,
-			Immediate:   immediate,
-			Generation:  gen,
-			SwitchEpoch: epoch,
+			Immediate:   result.immediate,
+			Generation:  w.gen,
+			SwitchEpoch: w.epoch,
 		}
+	}
+
+	var batch appWatchBatch
+	batch.add(result)
+	w.drain(&batch)
+	return w.batchMsg(batch)
+}
+
+// first blocks on the first event. ok is false when there is none; then
+// endMsg is what the command returns: nil, or watchEndedMsg when the stream
+// ended by itself.
+func (w appWatchConsumer) first() (ev services.ArgoApiEvent, ok bool, endMsg tea.Msg) {
+	// Block on first event (also listen on done so we don't block forever
+	// when cleanupAppWatcher stops the forwarding goroutine).
+	select {
+	case ev, ok = <-w.ch:
+		if !ok {
+			cblog.With("component", "watch").Debug("consumeWatchEvents: watchChan closed")
+		}
+		return ev, ok, nil
+	case <-w.done:
+		return w.firstAfterDone()
+	}
+}
+
+// firstAfterDone takes an event that is still buffered after done.
+func (w appWatchConsumer) firstAfterDone() (services.ArgoApiEvent, bool, tea.Msg) {
+	// done and a buffered event can be ready at the same time (a
+	// stream that emits and then ends); select picks randomly, so
+	// drain the channel before treating the watch as finished.
+	select {
+	case ev, ok := <-w.ch:
+		if !ok {
+			cblog.With("component", "watch").Debug("consumeWatchEvents: watchChan closed")
+		}
+		return ev, ok, nil
+	default:
+		cblog.With("component", "watch").Debug("consumeWatchEvents: watchDone signaled")
+		if w.streamEnded != nil && w.streamEnded.Load() {
+			return services.ArgoApiEvent{}, false, watchEndedMsg{startSequenceNum: w.seq, switchEpoch: w.epoch}
+		}
+		// Intentional stop (cleanup) — no reconnect.
+		return services.ArgoApiEvent{}, false, nil
+	}
+}
+
+// drain adds the events that arrive within watchBatchDrain to the batch. It
+// stops early when the channel closes or a non-batchable event arrives.
+func (w appWatchConsumer) drain(batch *appWatchBatch) {
+	timer := time.NewTimer(watchBatchDrain)
+	defer timer.Stop()
+
+	more := true
+	for more {
+		more = w.drainOne(batch, timer.C)
+	}
+}
+
+// drainOne waits for one event or the timer and reports whether to go on.
+func (w appWatchConsumer) drainOne(batch *appWatchBatch, timeout <-chan time.Time) bool {
+	select {
+	case ev, ok := <-w.ch:
+		if !ok {
+			return false
+		}
+		return batch.addOrEnd(classifyWatchEvent(ev, w.epoch))
+	case <-timeout:
+		return false
+	}
+}
+
+// batchMsg logs the batch and wraps it in the message of this watch.
+func (w appWatchConsumer) batchMsg(batch appWatchBatch) tea.Msg {
+	cblog.With("component", "watch").Debug("consumeWatchEvents: batch complete",
+		"updates", len(batch.updates),
+		"deletes", len(batch.deletes),
+		"has_immediate", batch.immediate != nil,
+		"generation", w.gen)
+
+	return model.AppsBatchUpdateMsg{
+		Updates:     batch.updates,
+		Deletes:     batch.deletes,
+		Operations:  batch.operations,
+		Immediate:   batch.immediate,
+		Generation:  w.gen,
+		SwitchEpoch: w.epoch,
+	}
+}
+
+// appWatchBatch collects the events of one consumeWatchEvents run.
+type appWatchBatch struct {
+	updates    []model.AppUpdatedMsg
+	deletes    []model.AppDeletedMsg
+	operations []model.AppBatchOperation
+	immediate  tea.Msg
+}
+
+// addOrEnd adds a batchable event and reports true. A non-batchable event
+// ends the batch as its immediate message.
+func (b *appWatchBatch) addOrEnd(result eventResult) bool {
+	if result.immediate != nil {
+		b.immediate = result.immediate
+		return false
+	}
+	b.add(result)
+	return true
+}
+
+// add adds the update or delete of a batchable event.
+func (b *appWatchBatch) add(result eventResult) {
+	if result.update != nil {
+		b.updates = append(b.updates, *result.update)
+	}
+	if result.delete != nil {
+		b.deletes = append(b.deletes, *result.delete)
+	}
+	if op, ok := result.toBatchOperation(); ok {
+		b.operations = append(b.operations, op)
 	}
 }
 
@@ -701,44 +760,63 @@ func (m *Model) startLoadingResourceTree(app model.App) tea.Cmd {
 			return model.ApiErrorMsg{Message: "No server configured"}
 		}
 	}
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
+	load := resourceTreeLoad{app: app, epoch: m.switchEpoch, server: m.state.Server}
+	return load.run
+}
 
-		argo := services.NewArgoApiService(server)
-		appNamespace := ""
-		if app.AppNamespace != nil {
-			appNamespace = *app.AppNamespace
-		}
-		tree, err := argo.GetResourceTree(ctx, server, app.Name, appNamespace)
-		if err != nil {
-			return model.ApiErrorMsg{Message: err.Error(), SwitchEpoch: epoch}
-		}
-		// Marshal to JSON to avoid import cycle in model messages
-		data, merr := json.Marshal(tree)
-		if merr != nil {
-			return model.ApiErrorMsg{Message: merr.Error(), SwitchEpoch: epoch}
-		}
+// resourceTreeLoad is what the tree load command captures when it is built.
+type resourceTreeLoad struct {
+	app    model.App
+	epoch  int
+	server *model.Server
+}
 
-		// Also fetch app details to get status.resources for sync status
-		var resourcesData []byte
-		argoApp, appErr := argo.GetApplication(ctx, server, app.Name, app.AppNamespace)
-		if appErr == nil && argoApp != nil && len(argoApp.Status.Resources) > 0 {
-			resourcesData, _ = json.Marshal(argoApp.Status.Resources)
-		}
+// run fetches the tree and the resource statuses of the app and maps them
+// to a message.
+func (l resourceTreeLoad) run() tea.Msg {
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
 
-		return model.ResourceTreeLoadedMsg{
-			AppName:       app.Name,
-			AppNamespace:  appNamespace,
-			Health:        app.Health,
-			Sync:          app.Sync,
-			TreeJSON:      data,
-			ResourcesJSON: resourcesData,
-			SwitchEpoch:   epoch,
-		}
+	argo := services.NewArgoApiService(l.server)
+	appNamespace := resourceTreeAppNamespace(l.app)
+	tree, err := argo.GetResourceTree(ctx, l.server, l.app.Name, appNamespace)
+	if err != nil {
+		return model.ApiErrorMsg{Message: err.Error(), SwitchEpoch: l.epoch}
 	}
+	// Marshal to JSON to avoid import cycle in model messages
+	data, merr := json.Marshal(tree)
+	if merr != nil {
+		return model.ApiErrorMsg{Message: merr.Error(), SwitchEpoch: l.epoch}
+	}
+
+	return model.ResourceTreeLoadedMsg{
+		AppName:       l.app.Name,
+		AppNamespace:  appNamespace,
+		Health:        l.app.Health,
+		Sync:          l.app.Sync,
+		TreeJSON:      data,
+		ResourcesJSON: l.resourcesJSON(ctx, argo),
+		SwitchEpoch:   l.epoch,
+	}
+}
+
+// resourcesJSON fetches the app details for status.resources, the sync
+// status of each resource. It is nil when the fetch fails or there are none.
+func (l resourceTreeLoad) resourcesJSON(ctx context.Context, argo services.ArgoApiService) []byte {
+	argoApp, appErr := argo.GetApplication(ctx, l.server, l.app.Name, l.app.AppNamespace)
+	var resourcesData []byte
+	if appErr == nil && argoApp != nil && len(argoApp.Status.Resources) > 0 {
+		resourcesData, _ = json.Marshal(argoApp.Status.Resources)
+	}
+	return resourcesData
+}
+
+// resourceTreeAppNamespace is the app's namespace, or "" when it has none.
+func resourceTreeAppNamespace(app model.App) string {
+	if app.AppNamespace != nil {
+		return *app.AppNamespace
+	}
+	return ""
 }
 
 // startWatchingResourceTree starts a streaming watcher for resource tree updates
@@ -753,40 +831,63 @@ func (m *Model) startWatchingResourceTree(app model.App) tea.Cmd {
 	return func() tea.Msg {
 		ctx := context.Background()
 		apiService := services.NewArgoApiService(server)
-		appNamespace := ""
-		if app.AppNamespace != nil {
-			appNamespace = *app.AppNamespace
-		}
+		appNamespace := resourceTreeAppNamespace(app)
 		cblog.With("component", "ui").Info("Starting tree watch", "app", app.Name)
 		ch, cleanup, err := apiService.WatchResourceTree(ctx, server, app.Name, appNamespace)
 		if err != nil {
 			cblog.With("component", "ui").Error("Tree watch failed", "err", err, "app", app.Name)
 			return model.StatusChangeMsg{Status: "Tree watch failed: " + err.Error()}
 		}
-		go func() {
-			eventCount := 0
-			for {
-				select {
-				case t, ok := <-ch:
-					if !ok {
-						cblog.With("component", "ui").Info("Tree watch channel closed", "app", app.Name, "events", eventCount)
-						return
-					}
-					if t == nil {
-						continue
-					}
-					eventCount++
-					cblog.With("component", "ui").Debug("Received tree event", "app", app.Name, "event", eventCount)
-					data, _ := json.Marshal(t)
-					m.watchTreeDeliver(model.ResourceTreeStreamMsg{AppName: app.Name, AppNamespace: appNamespace, TreeJSON: data})
-				case <-done:
-					cblog.With("component", "ui").Info("Tree watch cancelled via done signal", "app", app.Name)
-					return
-				}
-			}
-		}()
+		fwd := &treeEventForward{appName: app.Name, appNamespace: appNamespace, ch: ch, done: done}
+		go m.forwardTreeEvents(fwd)
 		return treeWatchStartedMsg{cleanup: cleanup}
 	}
+}
+
+// treeEventForward is the state of one tree watch goroutine: it forwards
+// the trees of ch until ch closes or done is signalled.
+type treeEventForward struct {
+	appName      string
+	appNamespace string
+	ch           <-chan *api.ResourceTree
+	done         chan struct{}
+	eventCount   int
+}
+
+// forwardTreeEvents sends the trees of a tree watch to the tree stream.
+func (m *Model) forwardTreeEvents(fwd *treeEventForward) {
+	more := true
+	for more {
+		more = m.forwardTreeEvent(fwd)
+	}
+}
+
+// forwardTreeEvent handles one tree or the done signal and reports whether
+// to go on.
+func (m *Model) forwardTreeEvent(fwd *treeEventForward) bool {
+	select {
+	case t, ok := <-fwd.ch:
+		if !ok {
+			cblog.With("component", "ui").Info("Tree watch channel closed", "app", fwd.appName, "events", fwd.eventCount)
+			return false
+		}
+		m.deliverTreeEvent(fwd, t)
+		return true
+	case <-fwd.done:
+		cblog.With("component", "ui").Info("Tree watch cancelled via done signal", "app", fwd.appName)
+		return false
+	}
+}
+
+// deliverTreeEvent sends one tree to the tree stream; a nil tree is skipped.
+func (m *Model) deliverTreeEvent(fwd *treeEventForward, t *api.ResourceTree) {
+	if t == nil {
+		return
+	}
+	fwd.eventCount++
+	cblog.With("component", "ui").Debug("Received tree event", "app", fwd.appName, "event", fwd.eventCount)
+	data, _ := json.Marshal(t)
+	m.watchTreeDeliver(model.ResourceTreeStreamMsg{AppName: fwd.appName, AppNamespace: fwd.appNamespace, TreeJSON: data})
 }
 
 func stripDiffHeader(out string) string {
