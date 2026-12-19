@@ -1011,10 +1011,10 @@ func newTreeWatchReader(body io.ReadCloser, appName string) *AccumulatingSSERead
 // treeWatchLoop reads a resource tree stream and sends each tree. eventCount
 // numbers the trees across events, for the logs.
 type treeWatchLoop struct {
-	appName    string
-	sseReader  *AccumulatingSSEReader
-	out        chan<- ResourceTree
-	eventCount int
+	appName     string
+	sseReader   *AccumulatingSSEReader
+	out         chan<- ResourceTree
+	treesParsed int
 }
 
 // step reads and handles one SSE event. stop reports that the watch returns err.
@@ -1088,11 +1088,11 @@ func (w *treeWatchLoop) handleLine(ctx context.Context, line string) error {
 		cblog.With("component", "api").Warn("Failed to parse tree stream event", "err", err, "data", jsonData)
 		return nil
 	}
-	w.eventCount++
-	cblog.With("component", "api").Debug("Sending tree update", "app", w.appName, "event", w.eventCount)
+	w.treesParsed++
+	cblog.With("component", "api").Debug("Sending tree update", "app", w.appName, "event", w.treesParsed)
 	select {
 	case w.out <- res.Result:
-		cblog.With("component", "api").Debug("Tree update sent", "app", w.appName, "event", w.eventCount)
+		cblog.With("component", "api").Debug("Tree update sent", "app", w.appName, "event", w.treesParsed)
 		return nil
 	case <-ctx.Done():
 		cblog.With("component", "api").Debug("Context done while sending, stopping", "app", w.appName)
