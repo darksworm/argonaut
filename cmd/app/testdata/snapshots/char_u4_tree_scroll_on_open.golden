@@ -1,0 +1,20 @@
+### multi sync, watch on, 2 selected: the multi tree resets the scroll
+before: tree cursor 30, scroll offset 21
+after: tree cursor 0, scroll offset 0
+
+### multi sync, watch off: the scroll is kept
+before: tree cursor 30, scroll offset 21
+after: tree cursor 30, scroll offset 21
+
+### multi sync, watch on, 1 selected: the scroll is kept
+before: tree cursor 30, scroll offset 21
+after: tree cursor 30, scroll offset 21
+
+### sync, watch on: the tree of web resets the scroll
+before: tree cursor 30, scroll offset 21
+after: tree cursor 0, scroll offset 0
+
+### sync, watch off: the scroll is kept
+before: tree cursor 30, scroll offset 21
+after: tree cursor 30, scroll offset 21
+

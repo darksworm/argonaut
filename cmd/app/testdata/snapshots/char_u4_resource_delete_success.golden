@@ -1,0 +1,157 @@
+### tree view, 1 app (web): selection cleared, the first web reloads (batch of 1 is the load)
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 2
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "web"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"web" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 resource(s)"
+  ~ treeView.selectedUIDs.len: 2 -> 0
+  - treeView.selectedUIDs["web::roll-uid"] = true
+  - treeView.selectedUIDs["web::svc-uid"] = true
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: ran
+  loaded app="web" namespace="team-a" health="Healthy" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+logs: none
+
+### tree view, 2 apps, one not in the list: api and a bare ghost reload
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 2
+  msg.AppNames.len = 2
+  msg.AppNames[0] = "api"
+  msg.AppNames[1] = "ghost"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"web" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 resource(s)"
+  ~ treeView.selectedUIDs.len: 2 -> 0
+  - treeView.selectedUIDs["web::roll-uid"] = true
+  - treeView.selectedUIDs["web::svc-uid"] = true
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: ran
+  -> tea.BatchMsg of 2
+  loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
+  loaded app="ghost" namespace="" health="" sync="" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/ghost
+  GET /api/v1/applications/ghost/resource-tree
+logs: none
+
+### tree view, 0 apps: no reload
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 2
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"web" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 resource(s)"
+  ~ treeView.selectedUIDs.len: 2 -> 0
+  - treeView.selectedUIDs["web::roll-uid"] = true
+  - treeView.selectedUIDs["web::svc-uid"] = true
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### tree view without a tree view model: modal reset, reload
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 2
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "worker"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"web" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 resource(s)"
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: ran
+  loaded app="worker" namespace="argocd" health="Progressing" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+logs: none
+
+### apps view, 1 app: no reload, the tree selection is cleared all the same
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 2
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "web"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"web" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 resource(s)"
+  ~ treeView.selectedUIDs.len: 2 -> 0
+  - treeView.selectedUIDs["web::roll-uid"] = true
+  - treeView.selectedUIDs["web::svc-uid"] = true
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### search mode: mode reset to normal
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 2
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"web" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 resource(s)"
+  ~ treeView.selectedUIDs.len: 2 -> 0
+  - treeView.selectedUIDs["web::roll-uid"] = true
+  - treeView.selectedUIDs["web::svc-uid"] = true
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### after a context switch: applied all the same, the load carries the new epoch
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 2
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "api"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"web" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ state.Modals.ResourceDeleteError: &"old delete error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 resource(s)"
+  ~ treeView.selectedUIDs.len: 2 -> 0
+  - treeView.selectedUIDs["web::roll-uid"] = true
+  - treeView.selectedUIDs["web::svc-uid"] = true
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: ran
+  loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=5
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests, sorted:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+logs: none
+

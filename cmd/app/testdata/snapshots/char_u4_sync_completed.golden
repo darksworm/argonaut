@@ -1,0 +1,178 @@
+### stale epoch: dropped
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failure, watch off, confirm-sync mode: cancelled, modal closed
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync cancelled"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failure, watch on, confirm-sync mode: cancelled, mode kept
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync cancelled"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failure, watch off, search mode: mode kept
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync cancelled"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, watch off, confirm-sync mode: modal closed, namespace kept
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync initiated for web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, watch off, search mode: mode kept
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync initiated for web"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, watch on, confirm-sync mode: modal closed, tree of web in team-b
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmTargetNamespace: &"team-b" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-b"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + treeWatchCleanups = nil
+cmd: batch of 3 commands, ran [], results sorted
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests: none
+logs: none
+
+### success, watch on, search mode: mode kept, tree opens
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmTargetNamespace: &"team-b" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-b"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + treeWatchCleanups = nil
+cmd: batch of 3 commands, ran [], results sorted
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests: none
+logs: none
+
+### success, watch on: tree of web in team-a (first listed)
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmTargetNamespace: &"team-b" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + treeWatchCleanups = nil
+cmd: batch of 3 commands, ran [], results sorted
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests: none
+logs: none
+

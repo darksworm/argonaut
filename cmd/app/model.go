@@ -326,185 +326,25 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.onWatchScopeDebounce(msg)
 
 	case model.SyncCompletedMsg:
-		// Gate by switch epoch
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		// Handle single app sync completion
-		if msg.Success {
-			m.statusService.Set(fmt.Sprintf("Sync initiated for %s", msg.AppName))
-
-			// Show tree view if watch is enabled
-			if m.state.Modals.ConfirmSyncWatch {
-				// Close confirm modal/loading state before switching views
-				m.state.Modals.ConfirmTarget = nil
-				m.state.Modals.ConfirmTargetNamespace = nil
-				m.state.Modals.ConfirmSyncLoading = false
-				if m.state.Mode == model.ModeConfirmSync {
-					m.state.Mode = model.ModeNormal
-				}
-				return m, m.switchToAppTreeWatch(msg.AppName, msg.AppNamespace)
-			}
-		} else {
-			m.statusService.Set("Sync cancelled")
-		}
-		// Close confirm modal/loading state if open (non-watch path)
-		m.state.Modals.ConfirmTarget = nil
-		m.state.Modals.ConfirmSyncLoading = false
-		if m.state.Mode == model.ModeConfirmSync && !m.state.Modals.ConfirmSyncWatch {
-			m.state.Mode = model.ModeNormal
-		}
-		return m, nil
+		return m.onSyncCompleted(msg)
 
 	case model.AppDeleteRequestMsg:
-		// Handle application delete request
-		m.state.Modals.DeleteLoading = true
-		return m, m.deleteApplication(msg)
+		return m.onAppDeleteRequest(msg)
 
 	case model.AppDeleteSuccessMsg:
-		// Gate by switch epoch
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		// Handle successful application deletion
-		m.statusService.Set(fmt.Sprintf("Application %s deleted successfully", msg.AppName))
-
-		// Remove app from local state using index for O(1) lookup
-		if idx := m.state.Index; idx != nil {
-			if i, ok := idx.NameToIndex[msg.AppName]; ok && i < len(m.state.Apps) && m.state.Apps[i].Name == msg.AppName {
-				m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-			} else {
-				// Index stale — fall through to linear scan
-				for i, app := range m.state.Apps {
-					if app.Name == msg.AppName {
-						m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-						break
-					}
-				}
-			}
-		} else {
-			for i, app := range m.state.Apps {
-				if app.Name == msg.AppName {
-					m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-					break
-				}
-			}
-		}
-		m.state.Index = model.BuildAppIndex(m.state.Apps)
-
-		// Clear modal state and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.DeleteAppName = nil
-		m.state.Modals.DeleteAppNamespace = nil
-		m.state.Modals.DeleteConfirmationKey = ""
-		m.state.Modals.DeleteError = nil
-		m.state.Modals.DeleteLoading = false
-
-		// Keep selection at the same index position
-		// Only adjust if selection is now beyond the list bounds
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if m.state.Navigation.SelectedIdx >= len(visibleItems) && len(visibleItems) > 0 {
-			m.state.Navigation.SelectedIdx = len(visibleItems) - 1
-		}
-
-		return m, nil
+		return m.onAppDeleteSuccess(msg)
 
 	case model.AppDeleteErrorMsg:
-		// Handle application deletion error
-		m.statusService.Set(fmt.Sprintf("Failed to delete %s: %s", msg.AppName, msg.Error))
-		m.state.Modals.DeleteError = &msg.Error
-		m.state.Modals.DeleteLoading = false
-		// Keep modal open to show error
-		return m, nil
+		return m.onAppDeleteError(msg)
 
 	case model.ResourceDeleteSuccessMsg:
-		// Handle successful resource deletion
-		m.statusService.Set(fmt.Sprintf("Successfully deleted %d resource(s)", msg.Count))
-
-		// Clear selections in tree view
-		if m.treeView != nil {
-			m.treeView.ClearSelection()
-		}
-
-		// Clear modal state and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceDeleteAppName = nil
-		m.state.Modals.ResourceDeleteTargets = nil
-		m.state.Modals.ResourceDeleteConfirmationKey = ""
-		m.state.Modals.ResourceDeleteError = nil
-		m.state.Modals.ResourceDeleteLoading = false
-
-		// Trigger a refresh of the affected apps' resource trees
-		if len(msg.AppNames) > 0 && m.state.Navigation.View == model.ViewTree {
-			var cmds []tea.Cmd
-			for _, appName := range msg.AppNames {
-				var appObj *model.App
-				for i := range m.state.Apps {
-					if m.state.Apps[i].Name == appName {
-						appObj = &m.state.Apps[i]
-						break
-					}
-				}
-				if appObj == nil {
-					appObj = &model.App{Name: appName}
-				}
-				cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-			}
-			if len(cmds) > 0 {
-				return m, tea.Batch(cmds...)
-			}
-		}
-		return m, nil
+		return m.onResourceDeleteSuccess(msg)
 
 	case model.ResourceDeleteErrorMsg:
-		// Handle resource deletion error
-		m.statusService.Set(fmt.Sprintf("Resource deletion failed: %s", msg.Error))
-		m.state.Modals.ResourceDeleteError = &msg.Error
-		m.state.Modals.ResourceDeleteLoading = false
-		// Keep modal open to show error
-		return m, nil
+		return m.onResourceDeleteError(msg)
 
 	case model.ResourceSyncSuccessMsg:
-		// Gate by switch epoch
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		// Handle successful resource sync
-		m.statusService.Set(fmt.Sprintf("Successfully synced %d resource(s)", msg.Count))
-
-		// Clear selections in tree view
-		if m.treeView != nil {
-			m.treeView.ClearSelection()
-		}
-
-		// Clear modal state and return to normal mode
-		m.state.Mode = model.ModeNormal
-		m.state.Modals.ResourceSyncAppName = nil
-		m.state.Modals.ResourceSyncTargets = nil
-		m.state.Modals.ResourceSyncError = nil
-		m.state.Modals.ResourceSyncLoading = false
-
-		// Trigger a refresh of the affected apps' resource trees
-		if len(msg.AppNames) > 0 && m.state.Navigation.View == model.ViewTree {
-			var cmds []tea.Cmd
-			for _, appName := range msg.AppNames {
-				var appObj *model.App
-				for i := range m.state.Apps {
-					if m.state.Apps[i].Name == appName {
-						appObj = &m.state.Apps[i]
-						break
-					}
-				}
-				if appObj == nil {
-					appObj = &model.App{Name: appName}
-				}
-				cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-			}
-			if len(cmds) > 0 {
-				return m, tea.Batch(cmds...)
-			}
-		}
-		return m, nil
+		return m.onResourceSyncSuccess(msg)
 
 	case model.SyncPolicyCompletedMsg:
 		return m.applySyncPolicyCompleted(msg)
@@ -513,32 +353,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.applySyncPolicyError(msg)
 
 	case model.TerminateCompletedMsg:
-		// The modal can be dismissed while the request is in flight, so a
-		// completion only touches a modal still waiting on this same app.
-		st := m.state.Modals.Terminate
-		owned := st != nil && st.AppName == msg.AppName && msg.SwitchEpoch == m.switchEpoch
-		if msg.Error != "" {
-			m.statusService.Set(fmt.Sprintf("Failed to terminate %s: %s", msg.AppName, msg.Error))
-			if owned {
-				// Keep the modal open so the reason is readable, and retryable.
-				st.Error = msg.Error
-				st.Loading = false
-			}
-			return m, nil
-		}
-		m.statusService.Set(fmt.Sprintf("Terminating operation for %s", msg.AppName))
-		if owned {
-			m.closeTerminateModal()
-		}
-		return m, nil
+		return m.onTerminateCompleted(msg)
 
 	case model.ResourceSyncErrorMsg:
-		// Handle resource sync error
-		m.statusService.Set(fmt.Sprintf("Resource sync failed: %s", msg.Error))
-		m.state.Modals.ResourceSyncError = &msg.Error
-		m.state.Modals.ResourceSyncLoading = false
-		// Keep modal open to show error
-		return m, nil
+		return m.onResourceSyncError(msg)
 
 	case model.PaneFetchDueMsg:
 		if msg.SwitchEpoch != m.switchEpoch {
@@ -735,157 +553,19 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case model.MultiSyncCompletedMsg:
-		// Gate by switch epoch
-		if msg.SwitchEpoch != m.switchEpoch {
-			return m, nil
-		}
-		// Handle multiple app sync completion
-		if msg.Success {
-			m.statusService.Set(fmt.Sprintf("Sync initiated for %d app(s)", msg.AppCount))
-			if m.state.Modals.ConfirmSyncWatch && len(m.state.Selections.SelectedApps) > 1 {
-				// Snapshot selected names before clearing
-				sel := m.state.Selections.SelectedApps
-				names := make([]string, 0, len(sel))
-				for name, ok := range sel {
-					if ok {
-						names = append(names, name)
-					}
-				}
-				if len(names) > 0 {
-					var cmds []tea.Cmd
-					// Clean up any existing tree watchers first
-					m.cleanupTreeWatchers()
-					// Reset tree view for multi-app session
-					m.treeView = m.newTreeView()
-					m.treeNav.Reset() // Reset scroll position
-					m.state.SaveNavigationState()
-					m.state.Navigation.View = model.ViewTree
-					// Clear single-app tracker
-					m.clearTreeApp()
-					m.treeLoading = true
-					for _, n := range names {
-						var appObj *model.App
-						for i := range m.state.Apps {
-							if m.state.Apps[i].Name == n {
-								appObj = &m.state.Apps[i]
-								break
-							}
-						}
-						if appObj == nil {
-							tmp := model.App{Name: n}
-							appObj = &tmp
-						}
-						cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-						cmds = append(cmds, m.startWatchingResourceTree(*appObj))
-					}
-					// Close modal before switching
-					m.state.Modals.ConfirmTarget = nil
-					m.state.Modals.ConfirmSyncLoading = false
-					if m.state.Mode == model.ModeConfirmSync {
-						m.state.Mode = model.ModeNormal
-					}
-					// Clear selections after queueing
-					m.state.Selections.SelectedApps = model.NewStringSet()
-					cmds = append(cmds, m.consumeTreeEvent())
-					return m, tea.Batch(cmds...)
-				}
-			}
-			// Clear selections when not opening multi tree
-			m.state.Selections.SelectedApps = model.NewStringSet()
-		}
-		// Close confirm modal/loading state if open
-		m.state.Modals.ConfirmTarget = nil
-		m.state.Modals.ConfirmSyncLoading = false
-		if m.state.Mode == model.ModeConfirmSync {
-			m.state.Mode = model.ModeNormal
-		}
-		return m, nil
+		return m.onMultiSyncCompleted(msg)
 
 	case model.RefreshCompletedMsg:
-		// Handle single app refresh completion
-		if msg.Success {
-			refreshType := "Refresh"
-			if msg.Hard {
-				refreshType = "Hard refresh"
-			}
-			m.statusService.Set(fmt.Sprintf("%s initiated for %s", refreshType, msg.AppName))
-
-			// Set flash state based on current view
-			if m.state.Navigation.View == model.ViewTree {
-				m.state.UI.RefreshFlashTree = true
-				if m.treeView != nil {
-					m.treeView.SetFlashAll(true)
-				}
-			} else {
-				if m.state.UI.RefreshFlashApps == nil {
-					m.state.UI.RefreshFlashApps = make(map[string]bool)
-				}
-				m.state.UI.RefreshFlashApps[msg.AppName] = true
-			}
-			// Schedule flash clear after 1 second
-			return m, tea.Tick(time.Second, func(t time.Time) tea.Msg {
-				return model.ClearRefreshFlashMsg{}
-			})
-		}
-		return m, nil
+		return m.onRefreshCompleted(msg)
 
 	case model.MultiRefreshCompletedMsg:
-		// Handle multiple app refresh completion
-		if msg.Success {
-			refreshType := "Refresh"
-			if msg.Hard {
-				refreshType = "Hard refresh"
-			}
-			m.statusService.Set(fmt.Sprintf("%s initiated for %d app(s)", refreshType, msg.AppCount))
-
-			// Set flash for all selected apps
-			if m.state.UI.RefreshFlashApps == nil {
-				m.state.UI.RefreshFlashApps = make(map[string]bool)
-			}
-			for appName, selected := range m.state.Selections.SelectedApps {
-				if selected {
-					m.state.UI.RefreshFlashApps[appName] = true
-				}
-			}
-			// Schedule flash clear after 1 second
-			return m, tea.Tick(time.Second, func(t time.Time) tea.Msg {
-				return model.ClearRefreshFlashMsg{}
-			})
-		}
-		return m, nil
+		return m.onMultiRefreshCompleted(msg)
 
 	case model.ClearRefreshFlashMsg:
-		// Clear the refresh flash highlight
-		m.state.UI.RefreshFlashApps = nil
-		m.state.UI.RefreshFlashTree = false
-		if m.treeView != nil {
-			m.treeView.SetFlashAll(false)
-		}
-		return m, nil
+		return m.onClearRefreshFlash(msg)
 
 	case model.MultiDeleteCompletedMsg:
-		// Handle multiple app delete completion
-		if msg.Success {
-			m.statusService.Set(fmt.Sprintf("Successfully deleted %d app(s)", msg.AppCount))
-			// Clear selections after successful multi-delete
-			m.state.Selections.SelectedApps = model.NewStringSet()
-		}
-		// Close confirm delete modal/loading state if open
-		m.state.Modals.DeleteAppName = nil
-		m.state.Modals.DeleteAppNamespace = nil
-		m.state.Modals.DeleteConfirmationKey = ""
-		m.state.Modals.DeleteError = nil
-		m.state.Modals.DeleteLoading = false
-		if m.state.Mode == model.ModeConfirmAppDelete {
-			m.state.Mode = model.ModeNormal
-		}
-		// Keep selection at the same index position
-		// Only adjust if selection is now beyond the list bounds
-		visibleItems := m.getVisibleItemsForCurrentView()
-		if m.state.Navigation.SelectedIdx >= len(visibleItems) && len(visibleItems) > 0 {
-			m.state.Navigation.SelectedIdx = len(visibleItems) - 1
-		}
-		return m, nil
+		return m.onMultiDeleteCompleted(msg)
 
 	// Rollback Messages
 	case model.RollbackHistoryLoadedMsg:
