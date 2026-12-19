@@ -929,42 +929,43 @@ func (m *Model) syncSelectedApplications(prune, force, dryRun bool) tea.Cmd {
 		}
 	}
 
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		apiService := services.NewArgoApiService(server)
-
-		for _, appName := range selectedApps {
-			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			// Multi-app sync doesn't track per-app namespaces; pass nil (uses Argo CD default)
-			err := apiService.SyncApplication(ctx, server, appName, nil, api.SyncOptions{Prune: prune, Force: force, DryRun: dryRun})
-			cancel()
-			if err != nil {
-				// Convert to structured error and return via TUI error handling
-				if argErr, ok := err.(*apperrors.ArgonautError); ok {
-					return model.StructuredErrorMsg{
-						Error:       argErr,
-						Context:     map[string]interface{}{"operation": "multi-sync", "appName": appName},
-						Retry:       argErr.Recoverable,
-						SwitchEpoch: epoch,
-					}
-				}
-				// Fallback for non-structured errors
-				errorMsg := fmt.Sprintf("Failed to sync %s: %v", appName, err)
-				return model.StructuredErrorMsg{
-					Error: apperrors.New(apperrors.ErrorAPI, "SYNC_FAILED", errorMsg).
-						WithSeverity(apperrors.SeverityHigh).
-						AsRecoverable().
-						WithUserAction("Check your connection to ArgoCD and try again"),
-					Context:     map[string]interface{}{"operation": "multi-sync", "appName": appName},
-					Retry:       true,
-					SwitchEpoch: epoch,
-				}
-			}
-		}
-
-		return model.MultiSyncCompletedMsg{AppCount: len(selectedApps), Success: true, SwitchEpoch: epoch}
+	sync := multiAppSync{
+		apps:   selectedApps,
+		opts:   api.SyncOptions{Prune: prune, Force: force, DryRun: dryRun},
+		epoch:  m.switchEpoch,
+		server: m.state.Server,
 	}
+	return sync.run
+}
+
+type multiAppSync struct {
+	apps   []string
+	opts   api.SyncOptions
+	epoch  int
+	server *model.Server
+}
+
+func (s multiAppSync) run() tea.Msg {
+	apiService := services.NewArgoApiService(s.server)
+
+	for _, appName := range s.apps {
+		if failed := s.syncApp(apiService, appName); failed != nil {
+			return failed
+		}
+	}
+
+	return model.MultiSyncCompletedMsg{AppCount: len(s.apps), Success: true, SwitchEpoch: s.epoch}
+}
+
+func (s multiAppSync) syncApp(apiService services.ArgoApiService, appName string) tea.Msg {
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	// Multi-app sync doesn't track per-app namespaces; pass nil (uses Argo CD default)
+	err := apiService.SyncApplication(ctx, s.server, appName, nil, s.opts)
+	cancel()
+	if err != nil {
+		return appSyncCall{appName: appName, epoch: s.epoch}.failed("multi-sync", err)
+	}
+	return nil
 }
 
 // deleteApplication deletes a specific application
@@ -1043,42 +1044,59 @@ func (m *Model) syncSingleApplication(appName string, appNamespace *string, prun
 		}
 	}
 
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
+	call := appSyncCall{
+		appName:      appName,
+		appNamespace: appNamespace,
+		opts:         api.SyncOptions{Prune: prune, Force: force, DryRun: dryRun},
+		epoch:        m.switchEpoch,
+		server:       m.state.Server,
+	}
+	return call.run
+}
 
-		apiService := services.NewArgoApiService(server)
+type appSyncCall struct {
+	appName      string
+	appNamespace *string
+	opts         api.SyncOptions
+	epoch        int
+	server       *model.Server
+}
 
-		cblog.With("component", "api").Info("Starting sync", "app", appName)
-		err := apiService.SyncApplication(ctx, server, appName, appNamespace, api.SyncOptions{Prune: prune, Force: force, DryRun: dryRun})
-		if err != nil {
-			cblog.With("component", "api").Error("Sync failed", "app", appName, "err", err)
-			// Convert to structured error and return via TUI error handling
-			if argErr, ok := err.(*apperrors.ArgonautError); ok {
-				return model.StructuredErrorMsg{
-					Error:       argErr,
-					Context:     map[string]interface{}{"operation": "sync", "appName": appName},
-					Retry:       argErr.Recoverable,
-					SwitchEpoch: epoch,
-				}
-			}
-			// Fallback for non-structured errors
-			errorMsg := fmt.Sprintf("Failed to sync %s: %v", appName, err)
-			return model.StructuredErrorMsg{
-				Error: apperrors.New(apperrors.ErrorAPI, "SYNC_FAILED", errorMsg).
-					WithSeverity(apperrors.SeverityHigh).
-					AsRecoverable().
-					WithUserAction("Check your connection to ArgoCD and try again"),
-				Context:     map[string]interface{}{"operation": "sync", "appName": appName},
-				Retry:       true,
-				SwitchEpoch: epoch,
-			}
+func (c appSyncCall) run() tea.Msg {
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	apiService := services.NewArgoApiService(c.server)
+
+	cblog.With("component", "api").Info("Starting sync", "app", c.appName)
+	err := apiService.SyncApplication(ctx, c.server, c.appName, c.appNamespace, c.opts)
+	if err != nil {
+		cblog.With("component", "api").Error("Sync failed", "app", c.appName, "err", err)
+		return c.failed("sync", err)
+	}
+
+	cblog.With("component", "api").Info("Sync completed", "app", c.appName)
+	return model.SyncCompletedMsg{AppName: c.appName, AppNamespace: c.appNamespace, Success: true, SwitchEpoch: c.epoch}
+}
+
+func (c appSyncCall) failed(operation string, err error) tea.Msg {
+	if argErr, ok := err.(*apperrors.ArgonautError); ok {
+		return model.StructuredErrorMsg{
+			Error:       argErr,
+			Context:     map[string]interface{}{"operation": operation, "appName": c.appName},
+			Retry:       argErr.Recoverable,
+			SwitchEpoch: c.epoch,
 		}
-
-		cblog.With("component", "api").Info("Sync completed", "app", appName)
-		return model.SyncCompletedMsg{AppName: appName, AppNamespace: appNamespace, Success: true, SwitchEpoch: epoch}
+	}
+	errorMsg := fmt.Sprintf("Failed to sync %s: %v", c.appName, err)
+	return model.StructuredErrorMsg{
+		Error: apperrors.New(apperrors.ErrorAPI, "SYNC_FAILED", errorMsg).
+			WithSeverity(apperrors.SeverityHigh).
+			AsRecoverable().
+			WithUserAction("Check your connection to ArgoCD and try again"),
+		Context:     map[string]interface{}{"operation": operation, "appName": c.appName},
+		Retry:       true,
+		SwitchEpoch: c.epoch,
 	}
 }
 
@@ -1090,50 +1108,63 @@ func (m *Model) refreshSingleApplication(appName string, appNamespace *string, h
 		}
 	}
 
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
+	call := appRefreshCall{appName: appName, appNamespace: appNamespace, hard: hard, epoch: m.switchEpoch, server: m.state.Server}
+	return call.run
+}
 
-		appService := api.NewApplicationService(server)
+type appRefreshCall struct {
+	appName      string
+	appNamespace *string
+	hard         bool
+	epoch        int
+	server       *model.Server
+}
 
-		opts := &api.RefreshOptions{
-			Hard:         hard,
-			AppNamespace: appNamespace,
+func (c appRefreshCall) run() tea.Msg {
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	appService := api.NewApplicationService(c.server)
+
+	opts := &api.RefreshOptions{
+		Hard:         c.hard,
+		AppNamespace: c.appNamespace,
+	}
+
+	refreshType := "refresh"
+	if c.hard {
+		refreshType = "hard refresh"
+	}
+
+	cblog.With("component", "api").Info("Starting "+refreshType, "app", c.appName)
+	err := appService.RefreshApplication(ctx, c.appName, opts)
+	if err != nil {
+		cblog.With("component", "api").Error("Refresh failed", "app", c.appName, "err", err)
+		return c.failed(err)
+	}
+
+	cblog.With("component", "api").Info("Refresh completed", "app", c.appName, "hard", c.hard)
+	return model.RefreshCompletedMsg{AppName: c.appName, Success: true, Hard: c.hard}
+}
+
+func (c appRefreshCall) failed(err error) tea.Msg {
+	if argErr, ok := err.(*apperrors.ArgonautError); ok {
+		return model.StructuredErrorMsg{
+			Error:       argErr,
+			Context:     map[string]interface{}{"operation": "refresh", "appName": c.appName, "hard": c.hard},
+			Retry:       argErr.Recoverable,
+			SwitchEpoch: c.epoch,
 		}
-
-		refreshType := "refresh"
-		if hard {
-			refreshType = "hard refresh"
-		}
-
-		cblog.With("component", "api").Info("Starting "+refreshType, "app", appName)
-		err := appService.RefreshApplication(ctx, appName, opts)
-		if err != nil {
-			cblog.With("component", "api").Error("Refresh failed", "app", appName, "err", err)
-			if argErr, ok := err.(*apperrors.ArgonautError); ok {
-				return model.StructuredErrorMsg{
-					Error:       argErr,
-					Context:     map[string]interface{}{"operation": "refresh", "appName": appName, "hard": hard},
-					Retry:       argErr.Recoverable,
-					SwitchEpoch: epoch,
-				}
-			}
-			errorMsg := fmt.Sprintf("Failed to refresh %s: %v", appName, err)
-			return model.StructuredErrorMsg{
-				Error: apperrors.New(apperrors.ErrorAPI, "REFRESH_FAILED", errorMsg).
-					WithSeverity(apperrors.SeverityMedium).
-					AsRecoverable().
-					WithUserAction("Check your connection to ArgoCD and try again"),
-				Context:     map[string]interface{}{"operation": "refresh", "appName": appName, "hard": hard},
-				Retry:       true,
-				SwitchEpoch: epoch,
-			}
-		}
-
-		cblog.With("component", "api").Info("Refresh completed", "app", appName, "hard", hard)
-		return model.RefreshCompletedMsg{AppName: appName, Success: true, Hard: hard}
+	}
+	errorMsg := fmt.Sprintf("Failed to refresh %s: %v", c.appName, err)
+	return model.StructuredErrorMsg{
+		Error: apperrors.New(apperrors.ErrorAPI, "REFRESH_FAILED", errorMsg).
+			WithSeverity(apperrors.SeverityMedium).
+			AsRecoverable().
+			WithUserAction("Check your connection to ArgoCD and try again"),
+		Context:     map[string]interface{}{"operation": "refresh", "appName": c.appName, "hard": c.hard},
+		Retry:       true,
+		SwitchEpoch: c.epoch,
 	}
 }
 
@@ -1158,32 +1189,47 @@ func (m *Model) refreshMultipleApplications(hard bool) tea.Cmd {
 		}
 	}
 
-	// Build app namespace map
+	refresh := multiAppRefresh{apps: selectedApps, namespaces: multiAppRefreshNamespaces(m.state.Apps), hard: hard, server: m.state.Server}
+	return refresh.run
+}
+
+func multiAppRefreshNamespaces(apps []model.App) map[string]*string {
 	appNamespaces := make(map[string]*string)
-	for _, app := range m.state.Apps {
+	for _, app := range apps {
 		appNamespaces[app.Name] = app.AppNamespace
 	}
+	return appNamespaces
+}
 
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		appService := api.NewApplicationService(server)
+type multiAppRefresh struct {
+	apps       []string
+	namespaces map[string]*string
+	hard       bool
+	server     *model.Server
+}
 
-		for _, appName := range selectedApps {
-			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			opts := &api.RefreshOptions{
-				Hard:         hard,
-				AppNamespace: appNamespaces[appName],
-			}
+func (r multiAppRefresh) run() tea.Msg {
+	appService := api.NewApplicationService(r.server)
 
-			err := appService.RefreshApplication(ctx, appName, opts)
-			cancel()
-			if err != nil {
-				cblog.With("component", "api").Error("Refresh failed for app", "app", appName, "err", err)
-				// Continue with other apps
-			}
-		}
+	for _, appName := range r.apps {
+		r.refreshApp(appService, appName)
+	}
 
-		return model.MultiRefreshCompletedMsg{AppCount: len(selectedApps), Success: true, Hard: hard}
+	return model.MultiRefreshCompletedMsg{AppCount: len(r.apps), Success: true, Hard: r.hard}
+}
+
+func (r multiAppRefresh) refreshApp(appService *api.ApplicationService, appName string) {
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	opts := &api.RefreshOptions{
+		Hard:         r.hard,
+		AppNamespace: r.namespaces[appName],
+	}
+
+	err := appService.RefreshApplication(ctx, appName, opts)
+	cancel()
+	if err != nil {
+		cblog.With("component", "api").Error("Refresh failed for app", "app", appName, "err", err)
+		// Continue with other apps
 	}
 }
 
@@ -1910,6 +1956,20 @@ func (m *Model) syncSelectedResources(targets []model.ResourceSyncTarget, prune,
 		}
 	}
 
+	appResources := resourceSyncTargetsByApp(targets)
+
+	// Collect unique app names for refresh after sync
+	appNames := make([]string, 0, len(appResources))
+	for name := range appResources {
+		appNames = append(appNames, name)
+	}
+
+	call := resourceSyncCall{m: m, targetCount: len(targets), appResources: appResources, appNames: appNames,
+		prune: prune, force: force, epoch: m.switchEpoch, server: m.state.Server}
+	return call.run
+}
+
+func resourceSyncTargetsByApp(targets []model.ResourceSyncTarget) map[string][]api.SyncResourceTarget {
 	// Group targets by app name (ArgoCD API requires separate calls per app)
 	appResources := make(map[string][]api.SyncResourceTarget)
 	for _, target := range targets {
@@ -1920,71 +1980,87 @@ func (m *Model) syncSelectedResources(targets []model.ResourceSyncTarget, prune,
 			Namespace: target.Namespace,
 		})
 	}
+	return appResources
+}
 
-	// Collect unique app names for refresh after sync
-	appNames := make([]string, 0, len(appResources))
-	for name := range appResources {
-		appNames = append(appNames, name)
+type resourceSyncCall struct {
+	m            *Model
+	targetCount  int
+	appResources map[string][]api.SyncResourceTarget
+	appNames     []string
+	prune        bool
+	force        bool
+	epoch        int
+	server       *model.Server
+}
+
+func (c resourceSyncCall) run() tea.Msg {
+	cblog.With("component", "resource-sync").Info("Starting resource sync",
+		"count", c.targetCount, "apps", len(c.appResources), "prune", c.prune, "force", c.force)
+
+	appService := api.NewApplicationService(c.server)
+
+	var failedApps []string
+	successCount := 0
+
+	for appName, resources := range c.appResources {
+		if errMsg, failed := c.syncApp(appService, appName, resources); failed {
+			failedApps = append(failedApps, errMsg)
+		} else {
+			successCount += len(resources)
+		}
 	}
 
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
-	return func() tea.Msg {
-		cblog.With("component", "resource-sync").Info("Starting resource sync",
-			"count", len(targets), "apps", len(appResources), "prune", prune, "force", force)
+	return c.result(failedApps, successCount)
+}
 
-		appService := api.NewApplicationService(server)
+func (c resourceSyncCall) syncApp(appService *api.ApplicationService, appName string, resources []api.SyncResourceTarget) (string, bool) {
+	cblog.With("component", "resource-sync").Debug("Syncing resources for app",
+		"app", appName, "resourceCount", len(resources))
 
-		var failedApps []string
-		successCount := 0
-
-		for appName, resources := range appResources {
-			cblog.With("component", "resource-sync").Debug("Syncing resources for app",
-				"app", appName, "resourceCount", len(resources))
-
-			// Look up app namespace from state (required for namespaced ArgoCD installations)
-			var appNamespace string
-			for _, app := range m.state.Apps {
-				if app.Name == appName && app.AppNamespace != nil {
-					appNamespace = *app.AppNamespace
-					break
-				}
-			}
-
-			opts := &api.SyncOptions{
-				Prune:        prune,
-				Force:        force,
-				Resources:    resources,
-				AppNamespace: appNamespace,
-			}
-
-			ctx, cancel := appcontext.WithAPITimeout(context.Background())
-			err := appService.SyncApplication(ctx, appName, opts)
-			cancel()
-			if err != nil {
-				// Extract user-friendly message from the error chain
-				errMsg := extractUserFriendlyError(err)
-				cblog.With("component", "resource-sync").Error("Failed to sync resources for app",
-					"app", appName, "err", err, "userMsg", errMsg)
-				failedApps = append(failedApps, errMsg)
-			} else {
-				cblog.With("component", "resource-sync").Info("Successfully synced resources for app",
-					"app", appName, "resourceCount", len(resources))
-				successCount += len(resources)
-			}
-		}
-
-		// Handle results
-		if len(failedApps) > 0 {
-			cblog.With("component", "resource-sync").Error("Resource sync partially failed",
-				"failed", len(failedApps), "apps", len(appResources))
-			errorMsg := fmt.Sprintf("Failed to sync resources: %s", strings.Join(failedApps, "; "))
-			return model.ResourceSyncErrorMsg{Error: errorMsg}
-		}
-
-		cblog.With("component", "resource-sync").Info("Resource sync completed successfully", "count", successCount)
-		return model.ResourceSyncSuccessMsg{Count: successCount, AppNames: appNames, SwitchEpoch: epoch}
+	opts := &api.SyncOptions{
+		Prune:        c.prune,
+		Force:        c.force,
+		Resources:    resources,
+		AppNamespace: c.appNamespace(appName),
 	}
+
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	err := appService.SyncApplication(ctx, appName, opts)
+	cancel()
+	if err != nil {
+		errMsg := extractUserFriendlyError(err)
+		cblog.With("component", "resource-sync").Error("Failed to sync resources for app",
+			"app", appName, "err", err, "userMsg", errMsg)
+		return errMsg, true
+	}
+	cblog.With("component", "resource-sync").Info("Successfully synced resources for app",
+		"app", appName, "resourceCount", len(resources))
+	return "", false
+}
+
+func (c resourceSyncCall) appNamespace(appName string) string {
+	// Look up app namespace from state (required for namespaced ArgoCD installations)
+	var appNamespace string
+	for _, app := range c.m.state.Apps {
+		if app.Name == appName && app.AppNamespace != nil {
+			appNamespace = *app.AppNamespace
+			break
+		}
+	}
+	return appNamespace
+}
+
+func (c resourceSyncCall) result(failedApps []string, successCount int) tea.Msg {
+	if len(failedApps) > 0 {
+		cblog.With("component", "resource-sync").Error("Resource sync partially failed",
+			"failed", len(failedApps), "apps", len(c.appResources))
+		errorMsg := fmt.Sprintf("Failed to sync resources: %s", strings.Join(failedApps, "; "))
+		return model.ResourceSyncErrorMsg{Error: errorMsg}
+	}
+
+	cblog.With("component", "resource-sync").Info("Resource sync completed successfully", "count", successCount)
+	return model.ResourceSyncSuccessMsg{Count: successCount, AppNames: c.appNames, SwitchEpoch: c.epoch}
 }
 
 // loadResourceActions lists the custom actions available for a resource via ArgoCD

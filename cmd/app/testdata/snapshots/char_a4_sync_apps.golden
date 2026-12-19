@@ -1,0 +1,398 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state: unchanged
+cmd: nil
+
+== build no server, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build no selection
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No applications selected"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No applications selected"
+state: unchanged
+cmd: nil
+
+== build no selection, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No applications selected"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No applications selected"
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No applications selected"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build 1 selected: api, all flags off
+state: unchanged
+cmd: set
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs: none
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  ~ statusService.currentStatus: "" -> "Sync initiated for 1 app(s)"
+cmd: nil
+
+== build 1 selected: api, prune
+state: unchanged
+cmd: set
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":true}
+logs: none
+
+== build 1 selected: api, force
+state: unchanged
+cmd: set
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false,"strategy":{"hook":{"force":true}}}
+logs: none
+
+== build 1 selected: api, dry run
+state: unchanged
+cmd: set
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":true,"prune":false}
+logs: none
+
+== build 1 selected: api, prune, force and dry run
+state: unchanged
+cmd: set
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
+logs: none
+
+== build 3 selected: api, worker, web
+state: unchanged
+cmd: set
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 3
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests, sorted:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/web/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/worker/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs without an app, in order: none
+logs that name an app, sorted: none
+
+== build a selection entry set to false is synced
+state: unchanged
+cmd: set
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs: none
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["api"] = false
+  ~ statusService.currentStatus: "" -> "Sync initiated for 1 app(s)"
+cmd: nil
+
+== build web selected (team-a and team-b listed): no app namespace
+state: unchanged
+cmd: set
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/web/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs: none
+
+== build 1 selected fails: api answers 403
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "SYNC_FAILED"
+    msg.Error.Message = "Failed to sync application"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check the application status and try syncing again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 4
+    msg.Error.Context["appName"] = (string) "api"
+    msg.Error.Context["force"] = (bool) false
+    msg.Error.Context["prune"] = (bool) false
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.Context.len = 2
+    msg.Context["appName"] = (string) "api"
+    msg.Context["operation"] = (string) "multi-sync"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs: none
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "api"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "SYNC_FAILED"
+  msg.Error.Message = "Failed to sync application"
+  msg.Error.Cause = error(*fmt.wrapError) "failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  msg.Error.Recoverable = true
+  msg.Error.UserAction = "Check the application status and try syncing again"
+  msg.Error.Timestamp = <set>
+  msg.Error.Context.len = 4
+  msg.Error.Context["appName"] = (string) "api"
+  msg.Error.Context["force"] = (bool) false
+  msg.Error.Context["prune"] = (bool) false
+  msg.Error.Context["server"] = (string) "<srv>"
+  msg.Context.len = 2
+  msg.Context["appName"] = (string) "api"
+  msg.Context["operation"] = (string) "multi-sync"
+  msg.Retry = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "api"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "SYNC_FAILED"
+  + state.ErrorState.Current.Message = "Failed to sync application"
+  + state.ErrorState.Current.Cause = error(*fmt.wrapError) "failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  + state.ErrorState.Current.Recoverable = true
+  + state.ErrorState.Current.UserAction = "Check the application status and try syncing again"
+  + state.ErrorState.Current.Timestamp = <set>
+  + state.ErrorState.Current.Context.len = 4
+  + state.ErrorState.Current.Context["appName"] = (string) "api"
+  + state.ErrorState.Current.Context["force"] = (bool) false
+  + state.ErrorState.Current.Context["prune"] = (bool) false
+  + state.ErrorState.Current.Context["server"] = (string) "<srv>"
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "api"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "SYNC_FAILED"
+  + state.ErrorState.History[0].Message = "Failed to sync application"
+  + state.ErrorState.History[0].Cause = error(*fmt.wrapError) "failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  + state.ErrorState.History[0].Recoverable = true
+  + state.ErrorState.History[0].UserAction = "Check the application status and try syncing again"
+  + state.ErrorState.History[0].Timestamp = <set>
+  + state.ErrorState.History[0].Context.len = 4
+  + state.ErrorState.History[0].Context["appName"] = (string) "api"
+  + state.ErrorState.History[0].Context["force"] = (bool) false
+  + state.ErrorState.History[0].Context["prune"] = (bool) false
+  + state.ErrorState.History[0].Context["server"] = (string) "<srv>"
+cmd: nil
+
+== build 1 selected with an empty name: the service fails before a request
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "validation"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "APP_NAME_MISSING"
+    msg.Error.Message = "Application name is required"
+    msg.Error.UserAction = "Specify an application name for the sync operation"
+    msg.Error.Timestamp = <set>
+    msg.Context.len = 2
+    msg.Context["appName"] = (string) ""
+    msg.Context["operation"] = (string) "multi-sync"
+    msg.SwitchEpoch = 2
+requests: none
+logs: none
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "validation"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "APP_NAME_MISSING"
+  msg.Error.Message = "Application name is required"
+  msg.Error.UserAction = "Specify an application name for the sync operation"
+  msg.Error.Timestamp = <set>
+  msg.Context.len = 2
+  msg.Context["appName"] = (string) ""
+  msg.Context["operation"] = (string) "multi-sync"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "validation"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "APP_NAME_MISSING"
+  + state.ErrorState.Current.Message = "Application name is required"
+  + state.ErrorState.Current.UserAction = "Specify an application name for the sync operation"
+  + state.ErrorState.Current.Timestamp = <set>
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "validation"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "APP_NAME_MISSING"
+  + state.ErrorState.History[0].Message = "Application name is required"
+  + state.ErrorState.History[0].UserAction = "Specify an application name for the sync operation"
+  + state.ErrorState.History[0].Timestamp = <set>
+cmd: nil
+
+== build selection changed after the build
+state: unchanged
+cmd: set
+then: selection -> worker
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs: none
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs: none
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs: none
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build 1 selected fails, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "SYNC_FAILED"
+    msg.Error.Message = "Failed to sync application"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check the application status and try syncing again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 4
+    msg.Error.Context["appName"] = (string) "api"
+    msg.Error.Context["force"] = (bool) false
+    msg.Error.Context["prune"] = (bool) false
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.Context.len = 2
+    msg.Context["appName"] = (string) "api"
+    msg.Context["operation"] = (string) "multi-sync"
+    msg.Retry = true
+    msg.SwitchEpoch = 2
+requests:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+logs: none
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "api"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "SYNC_FAILED"
+  msg.Error.Message = "Failed to sync application"
+  msg.Error.Cause = error(*fmt.wrapError) "failed to sync application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  msg.Error.Recoverable = true
+  msg.Error.UserAction = "Check the application status and try syncing again"
+  msg.Error.Timestamp = <set>
+  msg.Error.Context.len = 4
+  msg.Error.Context["appName"] = (string) "api"
+  msg.Error.Context["force"] = (bool) false
+  msg.Error.Context["prune"] = (bool) false
+  msg.Error.Context["server"] = (string) "<srv>"
+  msg.Context.len = 2
+  msg.Context["appName"] = (string) "api"
+  msg.Context["operation"] = (string) "multi-sync"
+  msg.Retry = true
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
