@@ -261,20 +261,6 @@ func (v *TreeView) SetSort(config model.SortConfig) {
 	v.rebuildOrderPreservingState()
 }
 
-// statusStyle returns a lipgloss style for the given status using theme colors
-func (v *TreeView) statusStyle(s string) lipgloss.Style {
-	switch strings.ToLower(s) {
-	case "healthy", "running", "synced":
-		return lipgloss.NewStyle().Foreground(v.palette.Success)
-	case "progressing", "pending":
-		return lipgloss.NewStyle().Foreground(v.palette.Progress)
-	case "degraded", "error", "crashloop", "outofsync":
-		return lipgloss.NewStyle().Foreground(v.palette.Danger)
-	default:
-		return lipgloss.NewStyle().Foreground(v.palette.Unknown)
-	}
-}
-
 // NewTreeView creates a new tree view instance
 func NewTreeView(width, height int) *TreeView {
 	tv := &TreeView{
@@ -909,6 +895,10 @@ func (v *TreeView) renderStatusPart(n *treeNode) string {
 		return v.statusStyle(sync).Render(fmt.Sprintf("(%s)", sync))
 	}
 	return ""
+}
+
+func (v *TreeView) statusStyle(status string) lipgloss.Style {
+	return lipgloss.NewStyle().Foreground(v.palette.StatusColor(status))
 }
 
 // renderStatusPartNeutralBG renders the status with a contrasting,
