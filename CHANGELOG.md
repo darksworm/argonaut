@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.21.0](https://github.com/darksworm/argonaut/compare/v2.20.1...v2.21.0) (2026-12-19)
+
+
+### Features
+
+* add sync policy (autosync, prune, selfheal) ([#292](https://github.com/darksworm/argonaut/issues/292)) ([806247c](https://github.com/darksworm/argonaut/commit/806247c10e3504e0354b114021583651f25f9163))
+* **diff:** suggest delta to plain-diff users and recommend it in packaging ([#297](https://github.com/darksworm/argonaut/issues/297)) ([0d17cd4](https://github.com/darksworm/argonaut/commit/0d17cd422ff52b733dd7f21e5dfbb47a10fc6ee4))
+
+
+### Bug Fixes
+
+* **command:** keep :events off for the session only ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **config:** refuse to save over a config file that cannot be read ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* fix(treeview): render OutOfSync status with Danger color ([#294](https://github.com/darksworm/argonaut/issues/294)) ([#295](https://github.com/darksworm/argonaut/issues/295)) ([705b409](https://github.com/darksworm/argonaut/commit/705b409bedabb83111610982dc69172cb622b0dc))
+* **help:** fit the help modal to short and narrow terminals ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **nix:** give the flake check phase git ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **packaging:** let the apk install on Alpine ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **startup:** keep an unreadable config file and warn about it ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **watch:** match apps by name and namespace in the watch path ([#300](https://github.com/darksworm/argonaut/issues/300)) ([1b9e770](https://github.com/darksworm/argonaut/commit/1b9e77085f1eac8e056d69ea95033b14bc551873))
+
 ## [2.20.1](https://github.com/darksworm/argonaut/compare/v2.20.0...v2.20.1) (2026-12-11)
 
 
