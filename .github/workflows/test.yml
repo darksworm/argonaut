@@ -44,7 +44,7 @@ jobs:
         run: |
           if [ -n "$BASE_REF" ]; then
             git fetch --depth=1 origin "$BASE_REF"
-            git show FETCH_HEAD:.comment-baseline.tsv > "$RUNNER_TEMP/base-baseline.tsv" 2>/dev/null || true
+            tools/commentguard/base-baseline.sh FETCH_HEAD "$RUNNER_TEMP/base-baseline.tsv"
           fi
           go run ./tools/commentguard -against "$RUNNER_TEMP/base-baseline.tsv"
 
