@@ -77,9 +77,19 @@ func writeTree(t *testing.T, files map[string]string, baselineText string) strin
 	return root
 }
 
-func check(root string) (report, int) {
+func check(t *testing.T, root string) (report, int) {
+	t.Helper()
 	rep := scanTree(root)
-	return rep, verdict(rep, readBaseline(filepath.Join(root, ".comment-baseline.tsv")))
+	return rep, verdict(rep, mustReadBaseline(t, filepath.Join(root, ".comment-baseline.tsv")))
+}
+
+func mustReadBaseline(t *testing.T, path string) baseline {
+	t.Helper()
+	base, err := readBaseline(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return base
 }
 
 func invalidTexts(rep report) string {
@@ -146,7 +156,7 @@ var verdictCases = []verdictCase{
 func TestVerdictOnComments(t *testing.T) {
 	for _, tc := range verdictCases {
 		t.Run(tc.name, func(t *testing.T) {
-			rep, failed := check(writeTree(t, tc.files, tc.baseline))
+			rep, failed := check(t, writeTree(t, tc.files, tc.baseline))
 			if failed != tc.wantFailed {
 				t.Errorf("failed = %d, want %d (invalid: %q, unmarked: %v)", failed, tc.wantFailed, invalidTexts(rep), rep.unmarked)
 			}
@@ -174,12 +184,14 @@ func TestSeedWritesTodaysCountsAndKeepsStars(t *testing.T) {
 		"e2e/char_m1_test.go": src("// note\nvar x = 1\n"),
 	}, "# header\nwhy-budget\t0\nchar_*_test.go\t*\ncmd/app/model.go\t*\n")
 	path := filepath.Join(root, ".comment-baseline.tsv")
-	writeBaseline(path, readBaseline(path), scanTree(root), true)
+	if err := writeBaseline(path, mustReadBaseline(t, path), scanTree(root), true); err != nil {
+		t.Fatal(err)
+	}
 	want := baselineHeader + "why-budget\t0\nchar_*_test.go\t*\ncmd/app/model.go\t*\npkg/a.go\t2\n"
 	if got := readFile(t, path); got != want {
 		t.Errorf("seeded baseline:\n%s\nwant:\n%s", got, want)
 	}
-	if _, failed := check(root); failed != 0 {
+	if _, failed := check(t, root); failed != 0 {
 		t.Errorf("failed = %d on the seeded tree, want 0", failed)
 	}
 }
@@ -214,14 +226,16 @@ func checkTighten(t *testing.T, tc tightenCase) {
 	}
 	root := writeTree(t, map[string]string{"pkg/a.go": src(body), "pkg/b.go": src("// new\nvar y = 1\n")}, "pkg/a.go\t"+tc.allowed+"\n")
 	path := filepath.Join(root, ".comment-baseline.tsv")
-	writeBaseline(path, readBaseline(path), scanTree(root), false)
+	if err := writeBaseline(path, mustReadBaseline(t, path), scanTree(root), false); err != nil {
+		t.Fatal(err)
+	}
 	if got := readFile(t, path); got != baselineHeader+tc.want {
 		t.Errorf("tightened baseline:\n%s\nwant:\n%s", got, baselineHeader+tc.want)
 	}
 	if err := os.Remove(filepath.Join(root, "pkg/b.go")); err != nil {
 		t.Fatal(err)
 	}
-	if _, failed := check(root); failed != tc.wantFailed {
+	if _, failed := check(t, root); failed != tc.wantFailed {
 		t.Errorf("failed = %d after tighten, want %d", failed, tc.wantFailed)
 	}
 }
@@ -263,7 +277,7 @@ func TestAgainstTheBaseBranch(t *testing.T) {
 			if err := os.WriteFile(beforePath, []byte(tc.before), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			if failed := raised(readBaseline(nowPath), readBaseline(beforePath)); failed != tc.wantFailed {
+			if failed := raised(mustReadBaseline(t, nowPath), mustReadBaseline(t, beforePath)); failed != tc.wantFailed {
 				t.Errorf("failed = %d, want %d", failed, tc.wantFailed)
 			}
 		})
@@ -424,7 +438,9 @@ func TestWhyBudgetOnlyGoesDownWithTighten(t *testing.T) {
 			}
 			root := writeTree(t, map[string]string{"pkg/a.go": src(body)}, "why-budget\t"+tc.budget+"\n")
 			path := filepath.Join(root, ".comment-baseline.tsv")
-			writeBaseline(path, readBaseline(path), scanTree(root), tc.seed)
+			if err := writeBaseline(path, mustReadBaseline(t, path), scanTree(root), tc.seed); err != nil {
+				t.Fatal(err)
+			}
 			if got := readFile(t, path); got != baselineHeader+tc.want {
 				t.Errorf("baseline:\n%s\nwant:\n%s", got, baselineHeader+tc.want)
 			}
@@ -474,7 +490,7 @@ func TestInvalidBaselineLineFails(t *testing.T) {
 	for _, tc := range invalidLineCases {
 		t.Run(tc.name, func(t *testing.T) {
 			root := writeTree(t, map[string]string{"x.go": src("var x = 0\n")}, tc.line+"\n")
-			if _, failed := check(root); failed != 1 {
+			if _, failed := check(t, root); failed != 1 {
 				t.Errorf("failed = %d, want 1", failed)
 			}
 			named := fmt.Sprintf("baseline: %q is not a valid line", tc.line)
@@ -521,5 +537,75 @@ func writeSource(t *testing.T, root, text string) {
 	t.Helper()
 	if err := os.WriteFile(filepath.Join(root, "cmd", "app", "model_update_x.go"), []byte(text), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestUnreadableBaselineIsPreserved(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root reads write-only files")
+	}
+	checkBaselineReadFailure(t, "why-budget\t2\npkg/a.go\t3\n", 0o200)
+}
+
+func TestBaselineScannerErrorIsPreserved(t *testing.T) {
+	checkBaselineReadFailure(t, "pkg/a.go\t3\n#"+strings.Repeat("x", 70*1024)+"\n", 0o644)
+}
+
+func checkBaselineReadFailure(t *testing.T, contents string, mode os.FileMode) {
+	t.Helper()
+	for _, flag := range []string{"", "-list", "-seed", "-tighten", "-against"} {
+		t.Run(flag, func(t *testing.T) {
+			root := writeTree(t, nil, contents)
+			path := filepath.Join(root, ".comment-baseline.tsv")
+			args := []string{}
+			if flag == "-against" {
+				args = []string{flag, path, "-baseline", "missing.tsv"}
+			} else if flag != "" {
+				args = []string{flag}
+			}
+			if err := os.Chmod(path, mode); err != nil {
+				t.Fatal(err)
+			}
+			got, out := runGuard(t, root, args...)
+			if got != 1 || !strings.Contains(out, "read baseline") || !strings.Contains(out, path) {
+				t.Errorf("exit = %d, want 1 with the baseline read error and path\n%s", got, out)
+			}
+			if err := os.Chmod(path, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if got := readFile(t, path); got != contents {
+				t.Error("baseline changed after a read failure")
+			}
+		})
+	}
+}
+
+func TestBaselineWriteErrorFails(t *testing.T) {
+	for _, flag := range []string{"-seed", "-tighten"} {
+		t.Run(flag, func(t *testing.T) {
+			root := writeTree(t, nil, "")
+			path := filepath.Join("missing", "baseline.tsv")
+			got, out := runGuard(t, root, flag, "-baseline", path)
+			if got != 1 || !strings.Contains(out, "write baseline") || !strings.Contains(out, filepath.Join(root, path)) {
+				t.Errorf("exit = %d, want 1 with the baseline write error and path\n%s", got, out)
+			}
+			if _, err := os.Stat(filepath.Join(root, path)); !os.IsNotExist(err) {
+				t.Errorf("baseline stat error = %v, want not exist", err)
+			}
+		})
+	}
+}
+
+func TestMissingBaselineCanBeCreated(t *testing.T) {
+	for _, flag := range []string{"-seed", "-tighten"} {
+		t.Run(flag, func(t *testing.T) {
+			root := writeTree(t, nil, "")
+			if got, out := runGuard(t, root, flag); got != 0 {
+				t.Fatalf("exit = %d, want 0\n%s", got, out)
+			}
+			if got := readFile(t, filepath.Join(root, ".comment-baseline.tsv")); got != baselineHeader+"why-budget\t0\n" {
+				t.Errorf("baseline = %q, want header and zero why-budget", got)
+			}
+		})
 	}
 }

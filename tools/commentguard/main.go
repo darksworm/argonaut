@@ -57,17 +57,29 @@ func main() {
 		root = flag.Arg(0)
 	}
 	rep := scanTree(root)
-	base := readBaseline(filepath.Join(root, *baselinePath))
+	base, err := readBaseline(filepath.Join(root, *baselinePath))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	if *list {
 		printUnmarked(rep)
 	}
 	if *tighten || *seed {
-		writeBaseline(filepath.Join(root, *baselinePath), base, rep, *seed)
+		if err := writeBaseline(filepath.Join(root, *baselinePath), base, rep, *seed); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
 		return
 	}
 	failed := verdict(rep, base)
 	if *against != "" {
-		failed += raised(base, readBaseline(*against))
+		before, err := readBaseline(*against)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		failed += raised(base, before)
 	}
 	if failed > 0 {
 		fmt.Println("\nSay it in a name, a type or a test. See CONTRIBUTING.md, \"Comments\".")
@@ -170,11 +182,14 @@ type baseline struct {
 	invalid   []string
 }
 
-func readBaseline(path string) baseline {
+func readBaseline(path string) (baseline, error) {
 	base := baseline{exact: map[string]int{}}
 	f, err := os.Open(path)
+	if os.IsNotExist(err) {
+		return base, nil
+	}
 	if err != nil {
-		return base
+		return base, fmt.Errorf("read baseline %s: %w", path, err)
 	}
 	defer f.Close()
 	lines := bufio.NewScanner(f)
@@ -189,7 +204,10 @@ func readBaseline(path string) baseline {
 			base.invalid = append(base.invalid, line)
 		}
 	}
-	return base
+	if err := lines.Err(); err != nil {
+		return base, fmt.Errorf("read baseline %s: %w", path, err)
+	}
+	return base, nil
 }
 
 func (b *baseline) add(name, value string) bool {
@@ -330,7 +348,7 @@ func printUnmarked(rep report) {
 	}
 }
 
-func writeBaseline(path string, base baseline, rep report, seed bool) {
+func writeBaseline(path string, base baseline, rep report, seed bool) error {
 	var out strings.Builder
 	out.WriteString(baselineHeader)
 	if base.whyBudget != unguarded {
@@ -362,7 +380,10 @@ func writeBaseline(path string, base baseline, rep report, seed bool) {
 			fmt.Fprintf(&out, "%s\t%d\n", file, min(listed, count))
 		}
 	}
-	os.WriteFile(path, []byte(out.String()), 0o644)
+	if err := os.WriteFile(path, []byte(out.String()), 0o644); err != nil {
+		return fmt.Errorf("write baseline %s: %w", path, err)
+	}
+	return nil
 }
 
 func sortedNames(set map[string]bool) []string {
