@@ -66,7 +66,7 @@ func main() {
 		printUnmarked(rep)
 	}
 	if *tighten || *seed {
-		if err := writeBaseline(filepath.Join(root, *baselinePath), base, rep, *seed); err != nil {
+		if err := updateBaseline(filepath.Join(root, *baselinePath), base, rep, *seed); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
@@ -260,10 +260,8 @@ func verdict(rep report, base baseline) int {
 		fmt.Printf("baseline: %q is not a valid line. A value is '*' or a number from 0 up.\n", line)
 		failed++
 	}
-	for _, bad := range rep.invalid {
-		fmt.Printf("%s:%d: %s\n", bad.file, bad.line, bad.text)
-		failed++
-	}
+	printInvalid(rep.invalid)
+	failed += len(rep.invalid)
 	for _, file := range sortedFiles(rep.unmarked) {
 		found, allowed := rep.unmarked[file], base.allowed(file)
 		if allowed == unguarded || len(found) <= allowed {
@@ -348,6 +346,20 @@ func printUnmarked(rep report) {
 	}
 }
 
+func updateBaseline(path string, base baseline, rep report, seed bool) error {
+	if len(rep.invalid) > 0 {
+		printInvalid(rep.invalid)
+		return fmt.Errorf("baseline %s not updated: the %d findings above leave the counts incomplete", path, len(rep.invalid))
+	}
+	return writeBaseline(path, base, rep, seed)
+}
+
+func printInvalid(invalid []finding) {
+	for _, bad := range invalid {
+		fmt.Printf("%s:%d: %s\n", bad.file, bad.line, bad.text)
+	}
+}
+
 func writeBaseline(path string, base baseline, rep report, seed bool) error {
 	var out strings.Builder
 	out.WriteString(baselineHeader)
@@ -380,10 +392,30 @@ func writeBaseline(path string, base baseline, rep report, seed bool) error {
 			fmt.Fprintf(&out, "%s\t%d\n", file, min(listed, count))
 		}
 	}
-	if err := os.WriteFile(path, []byte(out.String()), 0o644); err != nil {
+	if err := replaceFile(path, []byte(out.String())); err != nil {
 		return fmt.Errorf("write baseline %s: %w", path, err)
 	}
 	return nil
+}
+
+func replaceFile(path string, data []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(0o644); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
 }
 
 func sortedNames(set map[string]bool) []string {

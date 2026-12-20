@@ -609,3 +609,76 @@ func TestMissingBaselineCanBeCreated(t *testing.T) {
 		})
 	}
 }
+
+func TestScanFindingsStopBaselineUpdate(t *testing.T) {
+	const listed = "why-budget\t0\npkg/a.go\t1\npkg/b.go\t3\n"
+	for _, flag := range []string{"-seed", "-tighten"} {
+		t.Run(flag, func(t *testing.T) {
+			root := writeTree(t, map[string]string{
+				"pkg/a.go": src("// note\nvar x = 1\n"),
+				"pkg/b.go": "package a\n\n// one\nfunc {\n",
+			}, listed)
+			got, out := runGuard(t, root, flag)
+			if got != 1 || !strings.Contains(out, "pkg/b.go:0: does not parse") || !strings.Contains(out, "baseline") {
+				t.Errorf("exit = %d, want 1 with the parse finding named\n%s", got, out)
+			}
+			if baseline := readFile(t, filepath.Join(root, ".comment-baseline.tsv")); baseline != listed {
+				t.Errorf("baseline changed after a scan finding:\n%s", baseline)
+			}
+		})
+	}
+}
+
+func TestTightenReplacesTheBaselineFile(t *testing.T) {
+	const before = "pkg/a.go\t3\n"
+	root := writeTree(t, map[string]string{"pkg/a.go": src("// note\nvar x = 1\n")}, before)
+	path := filepath.Join(root, ".comment-baseline.tsv")
+	oldInode := filepath.Join(t.TempDir(), "old.tsv")
+	if err := os.Link(path, oldInode); err != nil {
+		t.Fatal(err)
+	}
+	if got, out := runGuard(t, root, "-tighten"); got != 0 {
+		t.Fatalf("-tighten exit = %d, want 0\n%s", got, out)
+	}
+	if got := readFile(t, oldInode); got != before {
+		t.Errorf("the old baseline file was rewritten in place:\n%s", got)
+	}
+	if got, want := readFile(t, path), baselineHeader+"why-budget\t0\npkg/a.go\t1\n"; got != want {
+		t.Errorf("baseline:\n%s\nwant:\n%s", got, want)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o644 {
+		t.Errorf("baseline mode = %v, want 0644", info.Mode().Perm())
+	}
+	assertEntries(t, root, ".comment-baseline.tsv", "pkg")
+}
+
+func TestFailedReplaceLeavesNoTempFile(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "baseline.tsv")
+	if err := os.MkdirAll(filepath.Join(target, "inside"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := replaceFile(target, []byte("x\n")); err == nil {
+		t.Fatal("replacing a non-empty directory succeeded, want an error")
+	}
+	assertEntries(t, dir, "baseline.tsv")
+}
+
+func assertEntries(t *testing.T, dir string, want ...string) {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	if strings.Join(names, " ") != strings.Join(want, " ") {
+		t.Errorf("entries of %s = %v, want %v", dir, names, want)
+	}
+}
