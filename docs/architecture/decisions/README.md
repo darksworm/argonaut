@@ -26,6 +26,7 @@ ADRs are numbered sequentially with descriptive names:
 | [0003](./0003-async-message-gating.md) | Async Message Gating (Epoch + Target) | Accepted |
 | [0004](./0004-app-identity.md) | App Identity Is `(Name, AppNamespace)` | Accepted |
 | [0005](./0005-reliable-fast-e2e-tests.md) | Reliable Fast E2E Tests | Accepted |
+| [0006](./0006-go-code-carries-no-comments.md) | Go Code Carries No Comments | Accepted |
 
 ## Guidelines
 
