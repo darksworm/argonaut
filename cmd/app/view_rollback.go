@@ -1,9 +1,5 @@
 package main
 
-// The rollback view: a full-width deployment history list (capped at 10
-// rows) over a detail pane that tracks the row under the cursor. Both panes
-// reuse the tree view's frame chrome.
-
 import (
 	"fmt"
 	"strings"
@@ -14,13 +10,8 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// rollbackListMaxRows caps the history list's height; Argo CD's default
-// revisionHistoryLimit is 10, and the detail pane needs the rest.
 const rollbackListMaxRows = 10
 
-// renderRollbackLayout composes banner + history list + detail pane + status
-// line. Always a horizontal split: the list is as tall as the history
-// (capped), the full-width detail pane gets the remaining height.
 func (m *Model) renderRollbackLayout() string {
 	header := m.renderBanner()
 	l := m.rollbackPaneLayout(header)
@@ -50,9 +41,6 @@ func (m *Model) renderRollbackLayout() string {
 	)
 }
 
-// renderRollbackConfirmModal is the centered confirmation box shown over
-// the desaturated rollback view, in the same visual language as the sync
-// confirmation modal.
 func (m *Model) renderRollbackConfirmModal() string {
 	rb := m.state.Rollback
 	row := rb.SelectedRow()
@@ -62,7 +50,7 @@ func (m *Model) renderRollbackConfirmModal() string {
 
 	c := m.rollbackConfirmContent(rb, row)
 	modalWidth := m.rollbackConfirmWidth(c)
-	innerWidth := max(0, modalWidth-6) // borders(2) + padding(2+2); Width includes the borders
+	innerWidth := max(0, modalWidth-6)
 	lines := rollbackConfirmLines(c, innerWidth)
 
 	wrapper := lipgloss.NewStyle().
@@ -74,7 +62,6 @@ func (m *Model) renderRollbackConfirmModal() string {
 	return outer.Render(wrapper.Render(strings.Join(lines, "\n")))
 }
 
-// rollbackConfirm is the confirm modal's content before it is centered.
 type rollbackConfirm struct {
 	rb         *model.RollbackState
 	verb       string
@@ -109,9 +96,6 @@ func rollbackShaText(revision string) string {
 	return lipgloss.NewStyle().Foreground(currentPalette.ShaColor(s)).Render(s)
 }
 
-// rollbackConfirmWidth sizes the modal to its content: the widest line plus
-// generous side margins, clamped to the terminal. The margin also hides the
-// centering rounding, which drops its spare cell on one side.
 func (m *Model) rollbackConfirmWidth(c rollbackConfirm) int {
 	naturalWidth := max(lipgloss.Width(c.title), lipgloss.Width(c.transition))
 	naturalWidth = max(naturalWidth, lipgloss.Width(c.subject))
@@ -120,8 +104,6 @@ func (m *Model) rollbackConfirmWidth(c rollbackConfirm) int {
 
 func rollbackConfirmLines(c rollbackConfirm, innerWidth int) []string {
 	dim := lipgloss.NewStyle().Foreground(dimColor)
-	// Center by hand: lipgloss puts the odd spare cell on the left, which
-	// reads as uneven padding; the wrapper pads the right edge for us
 	center := func(s string) string {
 		return strings.Repeat(" ", max(0, (innerWidth-lipgloss.Width(s))/2)) + s
 	}
@@ -138,8 +120,6 @@ func rollbackConfirmLines(c rollbackConfirm, innerWidth int) []string {
 	return append(lines, "", center(rollbackConfirmOptions(c.rb)))
 }
 
-// rollbackConfirmButtons gives the selected action strong contrast, like
-// the sync modal.
 func rollbackConfirmButtons(verb string, selected int) string {
 	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
 	active := lipgloss.NewStyle().Background(magentaBright).Foreground(textOnAccent).Bold(true).Padding(0, 2)
@@ -154,7 +134,6 @@ func rollbackConfirmButtons(verb string, selected int) string {
 	return lipgloss.JoinHorizontal(lipgloss.Center, actionBtn, strings.Repeat(" ", 4), cancelBtn)
 }
 
-// rollbackConfirmOptions renders the options piecewise, like the sync modal.
 func rollbackConfirmOptions(rb *model.RollbackState) string {
 	dim := lipgloss.NewStyle().Foreground(dimColor)
 	on := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
@@ -167,15 +146,12 @@ func rollbackConfirmOptions(rb *model.RollbackState) string {
 	return dim.Render("p: Prune ") + onOff(rb.Prune) + dim.Render(" • w: Watch ") + onOff(rb.Watch)
 }
 
-// rollbackPaneLayout computes the stacked split under the given banner.
 func (m *Model) rollbackPaneLayout(header string) paneLayout {
 	cols := m.state.Terminal.Cols
 	gap := 0
 	if cols > 100 {
 		gap = 1
 	}
-	// banner + gap + command bar + list frame (body+2) + detail frame
-	// (body+2) + status
 	barLines := 0
 	if bar := m.renderEnhancedCommandBar(); bar != "" {
 		barLines = countLines(bar)
@@ -189,20 +165,15 @@ func (m *Model) rollbackPaneLayout(header string) paneLayout {
 		paneBoxWidth:  max(0, cols-2),
 		paneBodyWidth: max(1, cols-6),
 		treeBoxWidth:  cols,
-		treeBodyRows:  listEntries, // flush frame: one body row per entry
+		treeBodyRows:  listEntries,
 		paneBodyRows:  max(3, availableBody-listEntries),
 	}
 }
 
-// rollbackListGeometry returns the list frame's outer width and body rows.
-// The box follows the tree panel convention of rendering 2 cells narrower
-// than its allotted width so rows stay flush with the status line.
 func rollbackListGeometry(l paneLayout) (width, bodyRows int) {
 	return l.treeBoxWidth - 2, l.treeBodyRows
 }
 
-// rollbackInitiator names who triggered a deployment; the viewing user
-// reads as "you", like the events pane.
 func rollbackInitiator(row model.RollbackRow, selfUser string) string {
 	switch {
 	case row.InitiatedBy != "" && row.InitiatedBy == selfUser:
@@ -215,8 +186,6 @@ func rollbackInitiator(row model.RollbackRow, selfUser string) string {
 	return ""
 }
 
-// commitSubject is the first line of a commit message, or "" while the
-// metadata is still loading.
 func commitSubject(row model.RollbackRow) string {
 	if row.Message == nil {
 		return ""
@@ -224,8 +193,6 @@ func commitSubject(row model.RollbackRow) string {
 	return strings.SplitN(*row.Message, "\n", 2)[0]
 }
 
-// renderRollbackList renders the deployment history list pane, windowed
-// around the cursor.
 func (m *Model) renderRollbackList(l paneLayout) string {
 	rb := m.state.Rollback
 	width, bodyRows := rollbackListGeometry(l)
@@ -256,8 +223,6 @@ func (m *Model) rollbackListBody(frame *paneFrame, bodyWidth int) []string {
 	return body
 }
 
-// rollbackWindowRows renders the rows in the window around the cursor and
-// marks the frame when rows are hidden above or below.
 func (m *Model) rollbackWindowRows(frame *paneFrame, bodyWidth int) []string {
 	rb := m.state.Rollback
 	start, end := rollbackVisibleWindow(rb.SelectedIdx, len(rb.Rows), frame.BodyRows)
@@ -273,17 +238,12 @@ func (m *Model) rollbackWindowRows(frame *paneFrame, bodyWidth int) []string {
 
 const rollbackIDShaWidth, rollbackAgeWidth, rollbackByWidth, rollbackBadgeWidth = 14, 8, 3, 8
 
-// rollbackColumns holds the history table's widths.
 type rollbackColumns struct {
 	bodyWidth    int
 	subjectWidth int
 	maxInitiator int
 }
 
-// rollbackColumnWidths sizes a left-packed table: the subject and initiator
-// columns are sized to the widest visible value, so the metadata sits right
-// next to the text it describes instead of drifting to the far edge of a wide
-// terminal.
 func (m *Model) rollbackColumnWidths(visible []model.RollbackRow, bodyWidth int) rollbackColumns {
 	maxSubject, maxInitiator := 0, 0
 	for _, row := range visible {
@@ -293,12 +253,11 @@ func (m *Model) rollbackColumnWidths(visible []model.RollbackRow, bodyWidth int)
 	fixed := rollbackIDShaWidth + rollbackAgeWidth + rollbackByWidth + rollbackBadgeWidth + 2
 	subjectWidth := min(maxSubject, max(0, bodyWidth-fixed-maxInitiator))
 	if subjectWidth < 8 {
-		subjectWidth = 0 // a sliver of subject is just noise
+		subjectWidth = 0
 	}
 	return rollbackColumns{bodyWidth: bodyWidth, subjectWidth: subjectWidth, maxInitiator: maxInitiator}
 }
 
-// rollbackRowParts are the unstyled pieces of one history row.
 type rollbackRowParts struct {
 	left            string
 	initiator       string
@@ -353,7 +312,6 @@ func rollbackUnselectedRow(p rollbackRowParts, i int) string {
 	if i == 0 {
 		style = text
 	}
-	// "you" stays bright even on dim rows, like the events pane
 	initiatorStyle := style
 	if p.initiator == "you" {
 		initiatorStyle = text.Bold(true)
@@ -362,8 +320,6 @@ func rollbackUnselectedRow(p rollbackRowParts, i int) string {
 		lipgloss.NewStyle().Foreground(currentPalette.Success).Render(p.badge)
 }
 
-// renderRollbackDetail renders the right pane: details for the row under the
-// cursor, or the confirmation when one is pending.
 func (m *Model) renderRollbackDetail(l paneLayout) string {
 	rb := m.state.Rollback
 	dim := lipgloss.NewStyle().Foreground(currentPalette.Dim)
@@ -403,8 +359,6 @@ func (m *Model) rollbackSelectedDetail(frame *paneFrame, width int) []string {
 	return append(body, m.renderRollbackDetailBody(width)...)
 }
 
-// rollbackScrollDetail clamps the stored detail offset to the body and
-// returns the rows that fit in the frame.
 func rollbackScrollDetail(rb *model.RollbackState, frame *paneFrame, body []string) []string {
 	capacity := max(0, frame.BodyRows-1)
 	rb.DetailOffset = min(max(0, rb.DetailOffset), max(0, len(body)-capacity))
@@ -413,8 +367,6 @@ func rollbackScrollDetail(rb *model.RollbackState, frame *paneFrame, body []stri
 	return body[rb.DetailOffset:min(rb.DetailOffset+capacity, len(body))]
 }
 
-// renderRollbackDetailBody formats the selected deployment as DEPLOYMENT /
-// COMMIT / SOURCE label-value sections.
 func (m *Model) renderRollbackDetailBody(width int) []string {
 	rb := m.state.Rollback
 	row := rb.SelectedRow()
@@ -435,7 +387,6 @@ func (m *Model) renderRollbackDetailBody(width int) []string {
 
 const rollbackLabelWidth = 15
 
-// rollbackDetailWriter collects the detail body's label-value lines.
 type rollbackDetailWriter struct {
 	width  int
 	now    time.Time
@@ -516,9 +467,6 @@ func (w *rollbackDetailWriter) source(row *model.RollbackRow) {
 	w.field("Target rev", row.Source.TargetRevision, w.text)
 }
 
-// wrapMessageLines renders a possibly multi-line commit message as one body
-// row per terminal line — a row with an embedded newline breaks the pane
-// frame's height math.
 func wrapMessageLines(message string, width int, style lipgloss.Style) []string {
 	var out []string
 	for _, raw := range strings.Split(message, "\n") {
@@ -533,8 +481,6 @@ func wrapMessageLines(message string, width int, style lipgloss.Style) []string 
 	return out
 }
 
-// rollbackActiveFor is how long the selected deployment was (or has been)
-// the live one: until the next-newer deployment, or until now for the newest.
 func rollbackActiveFor(rb *model.RollbackState, now time.Time) string {
 	row := rb.SelectedRow()
 	if row.DeployedAt == nil {

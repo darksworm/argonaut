@@ -21,7 +21,6 @@ func (m *Model) renderDiffLoadingSpinner() string {
 	return outer.Render(spinnerStyle.Render(spinnerContent))
 }
 
-// renderTreeLoadingSpinner displays a centered loading spinner for resources/tree operations
 func (m *Model) renderTreeLoadingSpinner() string {
 	spinnerContent := fmt.Sprintf("%s Loading resources...", m.spinner.View())
 	spinnerStyle := lipgloss.NewStyle().
@@ -90,13 +89,11 @@ func (m *Model) renderNoServerModal() string {
 	return outer.Render(wrapper.Render(content))
 }
 
-// renderUpgradeConfirmModal renders the upgrade confirmation modal
 func (m *Model) renderUpgradeConfirmModal() string {
 	if m.state.UI.UpdateInfo == nil {
 		return ""
 	}
 
-	// Modal styling with reduced padding for smaller terminals
 	modalStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(syncedColor).
@@ -107,8 +104,6 @@ func (m *Model) renderUpgradeConfirmModal() string {
 	return modalStyle.Render(m.upgradeConfirmContent())
 }
 
-// upgradeConfirmContent is the body of the upgrade confirmation modal: title,
-// versions, package manager notice and buttons.
 func (m *Model) upgradeConfirmContent() string {
 	updateInfo := m.state.UI.UpdateInfo
 
@@ -132,8 +127,6 @@ func (m *Model) upgradeConfirmContent() string {
 	return content.String()
 }
 
-// upgradeVersionInfo is the "Current: x → Latest: y" line, with the "v"
-// prefix taken off both versions.
 func upgradeVersionInfo(current, latest string) string {
 	cleanCurrent := strings.TrimPrefix(current, "v")
 	cleanLatest := strings.TrimPrefix(latest, "v")
@@ -155,8 +148,6 @@ func upgradeVersionInfo(current, latest string) string {
 		currentVersion, arrow, latestVersion)
 }
 
-// upgradeConfirmButtonsRow puts the Upgrade and Cancel buttons side by side,
-// centred in the modal.
 func (m *Model) upgradeConfirmButtonsRow() string {
 	upgradeButton, cancelButton := m.upgradeConfirmButtons()
 	buttonsRow := lipgloss.JoinHorizontal(lipgloss.Top, upgradeButton, "    ", cancelButton)
@@ -165,10 +156,7 @@ func (m *Model) upgradeConfirmButtonsRow() string {
 		Render(buttonsRow)
 }
 
-// upgradeConfirmButtons renders the Upgrade and Cancel buttons. The selected
-// one is filled; the other is neutral.
 func (m *Model) upgradeConfirmButtons() (upgradeButton, cancelButton string) {
-	// Fixed button styling with consistent dimensions
 	baseButtonStyle := lipgloss.NewStyle().
 		Padding(0, 2).
 		Width(12).
@@ -194,7 +182,6 @@ func (m *Model) upgradeConfirmButtons() (upgradeButton, cancelButton string) {
 	return neutralButton.Render("Upgrade"), cancelButton
 }
 
-// renderUpgradeLoadingModal renders the upgrade loading modal
 func (m *Model) renderUpgradeLoadingModal() string {
 	modalStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
@@ -216,7 +203,6 @@ func (m *Model) renderUpgradeLoadingModal() string {
 	return modalStyle.Render(content)
 }
 
-// renderUpgradeErrorModal renders the upgrade error modal with manual installation instructions
 func (m *Model) renderUpgradeErrorModal() string {
 	if m.state.Modals.UpgradeError == nil {
 		return ""
@@ -236,13 +222,11 @@ func (m *Model) renderUpgradeErrorModal() string {
 		Bold(true).
 		Render("Upgrade Failed")
 
-	// Format the error message nicely
 	content := fmt.Sprintf("%s\n\n%s\n\nPress Enter or Esc to close", title, errorMsg)
 
 	return modalStyle.Render(content)
 }
 
-// renderUpgradeSuccessModal renders the upgrade success modal
 func (m *Model) renderUpgradeSuccessModal() string {
 	modalStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
@@ -266,7 +250,6 @@ func (m *Model) renderUpgradeSuccessModal() string {
 	return modalStyle.Render(content.String())
 }
 
-// upgradeSuccessLine is the checkmark and the success message.
 func upgradeSuccessLine() string {
 	checkmark := lipgloss.NewStyle().
 		Foreground(syncedColor).
@@ -280,8 +263,6 @@ func upgradeSuccessLine() string {
 	return fmt.Sprintf("%s %s", checkmark, successMsg)
 }
 
-// upgradeRestartSteps tells the user to restart argonaut and how to close the
-// modal.
 func upgradeRestartSteps() string {
 	restartLabel := lipgloss.NewStyle().
 		Foreground(yellowBright).
@@ -300,7 +281,6 @@ func upgradeRestartSteps() string {
 	return restartLabel + "\n" + restartMsg + "\n\n" + actionMsg
 }
 
-// renderAppDeleteConfirmModal renders the application delete confirmation modal
 func (m *Model) renderAppDeleteConfirmModal() string {
 	if m.state.Modals.DeleteAppName == nil {
 		return ""
@@ -328,8 +308,6 @@ func (m *Model) appDeleteSubject() string {
 	return appName
 }
 
-// confirmModalParts are the pieces of the delete and resource sync confirm
-// modals. Each option line is centered on its own.
 type confirmModalParts struct {
 	accent  color.Color
 	title   string
@@ -346,7 +324,6 @@ func (m *Model) renderConfirmModalParts(p confirmModalParts) string {
 		options[i] = center.Render(line)
 	}
 
-	// Lines are already centered to innerWidth
 	body := strings.Join([]string{center.Render(p.title), "", center.Render(p.buttons), "", strings.Join(options, "\n")}, "\n")
 	if p.err != nil {
 		body += "\n\n" + confirmErrorLine(center, *p.err)
@@ -354,14 +331,12 @@ func (m *Model) renderConfirmModalParts(p confirmModalParts) string {
 	return confirmModalFrame(p.accent, size.width, body)
 }
 
-// confirmModalSize is the outer and inner width of a confirm modal.
 type confirmModalSize struct{ width, inner int }
 
-// confirmModalLayout keeps the modal compact and centered, like the sync modal.
 func (m *Model) confirmModalLayout() confirmModalSize {
 	half := m.state.Terminal.Cols / 2
 	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
-	return confirmModalSize{width: modalWidth, inner: max(0, modalWidth-6)} // border(2) + padding(2*2)
+	return confirmModalSize{width: modalWidth, inner: max(0, modalWidth-6)}
 }
 
 func confirmErrorLine(center lipgloss.Style, msg string) string {
@@ -376,13 +351,10 @@ func confirmModalFrame(accent color.Color, width int, body string) string {
 		BorderForeground(accent).
 		Padding(1, 2).
 		Width(width)
-	// Add outer whitespace so the modal doesn't sit directly on top of content
-	outer := lipgloss.NewStyle().Padding(1, 1) // 1 blank line top/bottom, 1 space left/right
+	outer := lipgloss.NewStyle().Padding(1, 1)
 	return outer.Render(wrapper.Render(body))
 }
 
-// brightConfirmTitle makes all title text bright and readable, with the
-// subject in bold.
 func brightConfirmTitle(verb, subject string) string {
 	verbPart := lipgloss.NewStyle().Foreground(whiteBright).Render(verb)
 	subjectStyled := lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
@@ -390,8 +362,6 @@ func brightConfirmTitle(verb, subject string) string {
 	return verbPart + subjectStyled + qmark
 }
 
-// confirmButtonStyles are the selected and unselected button styles of a
-// confirm modal.
 type confirmButtonStyles struct{ active, inactive lipgloss.Style }
 
 func newConfirmButtonStyles(accent color.Color) confirmButtonStyles {
@@ -402,8 +372,6 @@ func newConfirmButtonStyles(accent color.Color) confirmButtonStyles {
 	}
 }
 
-// deleteConfirmButton shows the confirmation requirement and state: it is
-// armed once the user has typed y.
 func deleteConfirmButton(key string, styles confirmButtonStyles) string {
 	if key == "y" || key == "Y" {
 		return styles.active.Render("Delete")
@@ -411,8 +379,6 @@ func deleteConfirmButton(key string, styles confirmButtonStyles) string {
 	return styles.inactive.Render("Delete (y)")
 }
 
-// confirmToggle is one option line of a delete or resource sync confirm
-// modal. Off shows offClause only when it is set.
 type confirmToggle struct {
 	label     string
 	on        bool
@@ -456,7 +422,6 @@ func deletePolicyLine(policy string) string {
 	return policyLine.String()
 }
 
-// renderAppDeleteLoadingModal renders the loading state during application deletion
 func (m *Model) renderAppDeleteLoadingModal() string {
 	msg := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Deleting application..."))
 	content := msg
@@ -471,7 +436,6 @@ func (m *Model) renderAppDeleteLoadingModal() string {
 	return outer.Render(wrapper.Render(content))
 }
 
-// renderResourceDeleteConfirmModal renders the resource delete confirmation modal
 func (m *Model) renderResourceDeleteConfirmModal() string {
 	if m.state.Modals.ResourceDeleteAppName == nil {
 		return ""
@@ -508,7 +472,6 @@ func resourceConfirmSubject(kind, namespace, name string) string {
 	return fmt.Sprintf("%s/%s", kind, name)
 }
 
-// renderResourceDeleteLoadingModal renders the loading state during resource deletion
 func (m *Model) renderResourceDeleteLoadingModal() string {
 	msg := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Deleting resource(s)..."))
 	content := msg
@@ -523,7 +486,6 @@ func (m *Model) renderResourceDeleteLoadingModal() string {
 	return outer.Render(wrapper.Render(content))
 }
 
-// renderResourceSyncConfirmModal renders the resource sync confirmation modal
 func (m *Model) renderResourceSyncConfirmModal() string {
 	if m.state.Modals.ResourceSyncAppName == nil {
 		return ""
@@ -559,28 +521,23 @@ func (m *Model) resourceSyncButtons() string {
 	return styles.inactive.Render("Sync") + "  " + styles.active.Render("Cancel")
 }
 
-// syncOption is one toggle row in a sync confirmation modal.
 type syncOption struct {
 	Key    string
 	Label  string
 	On     bool
-	Mixed  bool   // selected apps disagree, so the row shows Mixed instead of On or Off
-	Clause string // dim consequence text, shown beside the value only when on
-	Danger bool   // destructive when on, so On reads in Danger rather than Warning
-	Info   bool   // on, but with no effect on the cluster
-	Inert  bool   // on, but neutralised by another option
+	Mixed  bool
+	Clause string
+	Danger bool
+	Info   bool
+	Inert  bool
 }
 
-// The option rows are a fixed three-column grid. The columns do not adapt to
-// the longest label: adding an option later must not shift the block.
 const (
 	optionKeyCol   = 2
 	optionLabelCol = 5
 	optionValueCol = 15
 )
 
-// renderSyncOptions lays the toggles out as a left-aligned table. Centering
-// them, as a single run-on line, turns four options into a word cloud.
 func renderSyncOptions(opts []syncOption, innerWidth int) string {
 	lines := make([]string, 0, len(opts))
 	for _, o := range opts {
@@ -599,8 +556,6 @@ func syncOptionLine(o syncOption, innerWidth int) string {
 		dim.Render(fmt.Sprintf("%-*s", optionValueCol-optionLabelCol, o.Label)) +
 		valueStyle.Render(value)
 
-	// The clause is dropped rather than wrapped when the row cannot hold
-	// both: a consequence on its own line reads as another option.
 	if o.On && !o.Mixed && o.Clause != "" && optionValueCol+len(value)+2+len(o.Clause) <= innerWidth {
 		line += "  " + dim.Render(o.Clause)
 	}
@@ -629,13 +584,10 @@ func syncOptionOnStyle(o syncOption) lipgloss.Style {
 	return lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
 }
 
-// renderTwoButtonConfirm renders the shape the confirmation modals in this file
-// each re-derive by hand: a title, two buttons, and an optional error. New
-// confirmations should build on this instead of copying one of the older ones.
 func (m *Model) renderTwoButtonConfirm(title string, accent color.Color, confirmLabel string, selected int, errMsg string) string {
 	half := m.state.Terminal.Cols / 2
 	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
-	innerWidth := max(0, modalWidth-6) // border(2) + padding(2*2)
+	innerWidth := max(0, modalWidth-6)
 
 	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
 	active := lipgloss.NewStyle().Background(accent).Foreground(textOnDanger).Bold(true).Padding(0, 2)
@@ -662,9 +614,6 @@ func (m *Model) renderTwoButtonConfirm(title string, accent color.Color, confirm
 	return outer.Render(wrapper.Render(body))
 }
 
-// renderForceSyncConfirm is the second step of a forced sync. Force bypasses
-// graceful deletion, so it is confirmed on its own rather than riding along
-// on the sync confirmation.
 func (m *Model) renderForceSyncConfirm(target string, isMulti bool) string {
 	subject := target
 	if isMulti {
@@ -679,7 +628,6 @@ func (m *Model) renderForceSyncConfirm(target string, isMulti bool) string {
 		m.state.Modals.ConfirmSyncSelected, "")
 }
 
-// renderTerminateConfirmModal asks whether to cancel the app's running operation
 func (m *Model) renderTerminateConfirmModal() string {
 	st := m.state.Modals.Terminate
 	if st == nil {
@@ -694,20 +642,17 @@ func (m *Model) renderTerminateConfirmModal() string {
 	return m.renderTwoButtonConfirm(title, outOfSyncColor, "Terminate", st.ConfirmSelected, st.Error)
 }
 
-// renderTerminateLoadingModal renders the in-flight state of a termination
 func (m *Model) renderTerminateLoadingModal() string {
 	content := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Terminating operation..."))
 	wrapper := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(outOfSyncColor).
 		Padding(1, 2).
-		// border(2) + horizontal padding(4), or the message wraps mid-word
 		Width(max(32, lipgloss.Width(content)+6))
 	outer := lipgloss.NewStyle().Padding(1, 1)
 	return outer.Render(wrapper.Render(content))
 }
 
-// renderSyncPolicyConfirmModal shows auto-sync, prune, and self heal
 func (m *Model) renderSyncPolicyConfirmModal() string {
 	st := m.state.Modals.SyncPolicy
 	if st == nil {
@@ -752,20 +697,17 @@ func syncPolicyButtons(st *model.SyncPolicyState) string {
 	return lipgloss.JoinHorizontal(lipgloss.Center, saveBtn, strings.Repeat(" ", 4), cancelBtn)
 }
 
-// renderSyncPolicyLoadingModal shows the patch in flight
 func (m *Model) renderSyncPolicyLoadingModal() string {
 	content := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Updating sync policy..."))
 	wrapper := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(syncedColor).
 		Padding(1, 2).
-		// border(2) + horizontal padding(4), or the message wraps mid-word
 		Width(max(32, lipgloss.Width(content)+6))
 	outer := lipgloss.NewStyle().Padding(1, 1)
 	return outer.Render(wrapper.Render(content))
 }
 
-// renderResourceSyncLoadingModal renders the loading state during resource sync
 func (m *Model) renderResourceSyncLoadingModal() string {
 	msg := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Syncing resource(s)..."))
 	content := msg
@@ -780,7 +722,6 @@ func (m *Model) renderResourceSyncLoadingModal() string {
 	return outer.Render(wrapper.Render(content))
 }
 
-// renderResourceActionModal renders the resource actions selection modal
 func (m *Model) renderResourceActionModal() string {
 	st := m.state.Modals.ResourceAction
 	if st == nil {
@@ -814,21 +755,11 @@ func resourceActionTitle(target model.ResourceActionTarget) string {
 		lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
 }
 
-// resourceActionButtonStyles are the styles of the action buttons, all of
-// the same width. match underlines the matched type-ahead prefix. It
-// inherits the active button's bg so the underline doesn't punch a
-// transparent hole through the colored cell.
 type resourceActionButtonStyles struct {
 	width                   int
 	active, inactive, match lipgloss.Style
 }
 
-// renderResourceActionButtons renders each button as a SINGLE styled block:
-// it pre-pads the label to the button width and then styles the whole thing
-// in one Render call. This avoids lipgloss emitting multiple adjacent
-// bg-styled segments (`[bg]center-pad[/bg][bg]padding[/bg][bg]text[/bg]…`)
-// which some terminals render with visible seams — the bug shows up as
-// right-column buttons appearing narrower than left-column ones.
 func renderResourceActionButtons(st *model.ResourceActionState) []string {
 	styles := newResourceActionButtonStyles(st.Actions)
 	prefixLen := resourceActionPrefixLen(st)
@@ -856,9 +787,6 @@ func newResourceActionButtonStyles(actions []string) resourceActionButtonStyles 
 	}
 }
 
-// resourceActionButtonWidth is the widest action name plus the 2+2
-// horizontal padding, so every button is the same size regardless of label
-// length.
 func resourceActionButtonWidth(actions []string) int {
 	maxName := 0
 	for _, name := range actions {
@@ -869,8 +797,6 @@ func resourceActionButtonWidth(actions []string) int {
 	return maxName + 4
 }
 
-// resourceActionPrefixLen is the length of the type-ahead prefix to
-// underline on the selected action, or 0.
 func resourceActionPrefixLen(st *model.ResourceActionState) int {
 	if st.Filter != "" && st.SelectedIdx >= 0 && st.SelectedIdx < len(st.Actions) &&
 		strings.HasPrefix(strings.ToLower(st.Actions[st.SelectedIdx]), st.Filter) {
@@ -879,8 +805,6 @@ func resourceActionPrefixLen(st *model.ResourceActionState) int {
 	return 0
 }
 
-// padResourceActionLabel centers raw text in n columns using plain spaces.
-// The caller styles the full padded string as one bg-colored run.
 func padResourceActionLabel(text string, n int) string {
 	w := lipgloss.Width(text)
 	if w >= n {
@@ -891,9 +815,6 @@ func padResourceActionLabel(text string, n int) string {
 	return strings.Repeat(" ", left) + text + strings.Repeat(" ", right)
 }
 
-// prefixedResourceActionButton splits the selected button into 3 styled runs
-// (left bg-pad, underlined prefix, suffix+bg-pad), but each run is a single
-// contiguous styled block.
 func prefixedResourceActionButton(name string, prefixLen int, styles resourceActionButtonStyles) string {
 	textW := lipgloss.Width(name)
 	leftPad := (styles.width - textW) / 2
@@ -904,8 +825,6 @@ func prefixedResourceActionButton(name string, prefixLen int, styles resourceAct
 	return leftPart + matchPart + rightPart
 }
 
-// wrapResourceActionButtons lays the buttons out in centered rows, 2 spaces
-// apart, starting a new row when the next button would pass width.
 func wrapResourceActionButtons(buttons []string, width int, center lipgloss.Style) string {
 	const spacing = 2
 	var rowLines []string
@@ -934,7 +853,6 @@ func wrapResourceActionButtons(buttons []string, width int, center lipgloss.Styl
 	return strings.Join(rowLines, "\n")
 }
 
-// renderResourceActionLoadingModal renders the loading state while listing actions
 func (m *Model) renderResourceActionLoadingModal() string {
 	msg := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Loading actions…"))
 	wrapper := lipgloss.NewStyle().
@@ -948,7 +866,6 @@ func (m *Model) renderResourceActionLoadingModal() string {
 	return outer.Render(wrapper.Render(msg))
 }
 
-// renderResourceActionExecutingModal renders the loading state while an action runs
 func (m *Model) renderResourceActionExecutingModal() string {
 	st := m.state.Modals.ResourceAction
 	actionName := ""
@@ -971,7 +888,6 @@ func (m *Model) renderResourceActionExecutingModal() string {
 	return outer.Render(wrapper.Render(msg))
 }
 
-// renderResourceActionInfoModal renders a small modal when no actions are available or listing failed
 func (m *Model) renderResourceActionInfoModal() string {
 	st := m.state.Modals.ResourceAction
 	if st == nil {
@@ -990,11 +906,6 @@ func (m *Model) renderResourceActionInfoModal() string {
 	return outer.Render(wrapper.Render(msg))
 }
 
-// resourceActionInfoMessage returns the message and the border colour: the
-// "no actions" sentinel and an empty error show the no-actions line, any
-// other error shows the error. The no-actions line matches the "No
-// differences" modal's bright green border so the popup catches the eye
-// instead of fading into the background.
 func resourceActionInfoMessage(errText string) (string, color.Color) {
 	const noActionsSentinel = "No actions available for this resource"
 	if errText != "" && errText != noActionsSentinel {
@@ -1006,7 +917,6 @@ func resourceActionInfoMessage(errText string) (string, color.Color) {
 		statusStyle.Render("No actions available"), syncedColor
 }
 
-// renderNoDiffModal renders a simple modal for when there are no differences
 func (m *Model) renderNoDiffModal() string {
 	msg := "✓ " + statusStyle.Render("No differences found")
 	content := msg
@@ -1021,7 +931,6 @@ func (m *Model) renderNoDiffModal() string {
 	return outer.Render(wrapper.Render(content))
 }
 
-// renderK9sContextSelectionModal renders the k9s context selection overlay
 func (m *Model) renderK9sContextSelectionModal() string {
 	if len(m.k9sContextOptions) == 0 {
 		return ""
@@ -1052,8 +961,6 @@ func (m *Model) renderK9sContextSelectionModal() string {
 	return modalStyle.Render(content)
 }
 
-// k9sContextLines lists at most 10 contexts, scrolled so the selected one is
-// in view, with an indicator above and below when more contexts are hidden.
 func (m *Model) k9sContextLines() []string {
 	options := m.k9sContextOptions
 	maxVisible := min(10, len(options))
@@ -1076,8 +983,6 @@ func (m *Model) k9sContextLines() []string {
 	return lines
 }
 
-// k9sContextLine renders context i of the list, highlighted when it is the
-// selected one.
 func (m *Model) k9sContextLine(i int) string {
 	ctx := m.k9sContextOptions[i]
 	if i != m.k9sContextSelected {
@@ -1090,7 +995,6 @@ func (m *Model) k9sContextLine(i int) string {
 		Render("► " + ctx)
 }
 
-// renderK9sErrorModal renders the k9s error popup
 func (m *Model) renderK9sErrorModal() string {
 	if m.state.Modals.K9sError == nil {
 		return ""
@@ -1117,8 +1021,6 @@ func (m *Model) renderK9sErrorModal() string {
 	return modalStyle.Render(content)
 }
 
-// renderDefaultViewWarningModal renders the startup config warning popup
-// (see startupWarning).
 func (m *Model) renderDefaultViewWarningModal() string {
 	titleText, warningMsg, ok := m.startupWarning()
 	if !ok {
@@ -1137,7 +1039,6 @@ func (m *Model) renderDefaultViewWarningModal() string {
 		Bold(true).
 		Render(titleText)
 
-	// Style the warning body: highlight quoted values, dim secondary lines
 	styledBody := styleWarningBody(warningMsg)
 
 	content := fmt.Sprintf("%s\n\n%s\n\n%s", title, styledBody, warningDismissHint())
@@ -1145,8 +1046,6 @@ func (m *Model) renderDefaultViewWarningModal() string {
 	return modalStyle.Render(content)
 }
 
-// startupWarning returns the title and text of the startup warning modal:
-// an unreadable config file or an invalid default_view.
 func (m *Model) startupWarning() (title, text string, ok bool) {
 	switch {
 	case m.state.Modals.ConfigLoadWarning != nil:
@@ -1157,7 +1056,6 @@ func (m *Model) startupWarning() (title, text string, ok bool) {
 	return "", "", false
 }
 
-// warningDismissHint is the keycap-styled "Press Enter or Esc to close" line.
 func warningDismissHint() string {
 	keycapFG := ensureContrastingForeground(keycapBG, whiteBright)
 	keycap := func(s string) string {
@@ -1170,8 +1068,6 @@ func warningDismissHint() string {
 		dimText("Press"), keycap("Enter"), dimText("or"), keycap("Esc"), dimText("to close"))
 }
 
-// styleWarningBody adds visual styling to warning message text.
-// Highlights quoted strings in accent color and dims hint/fallback lines.
 func styleWarningBody(msg string) string {
 	accentStyle := lipgloss.NewStyle().Foreground(cyanBright).Bold(true)
 	dimStyle := lipgloss.NewStyle().Foreground(dimColor)
@@ -1185,7 +1081,6 @@ func styleWarningBody(msg string) string {
 		}
 		switch {
 		case strings.HasPrefix(line, "Valid options:") || strings.HasPrefix(line, "Example:"):
-			// Dim hint lines but highlight the values after the colon
 			colonIdx := strings.Index(line, ":")
 			label := dimStyle.Render(line[:colonIdx+1])
 			value := accentStyle.Render(line[colonIdx+1:])
@@ -1193,14 +1088,12 @@ func styleWarningBody(msg string) string {
 		case strings.Contains(line, "Falling back"):
 			result.WriteString(dimStyle.Render(line))
 		default:
-			// Highlight quoted strings within the line
 			result.WriteString(highlightQuoted(line, textStyle, accentStyle))
 		}
 	}
 	return result.String()
 }
 
-// highlightQuoted renders text with quoted substrings highlighted in accent style.
 func highlightQuoted(s string, base, accent lipgloss.Style) string {
 	var result strings.Builder
 	for {
@@ -1222,7 +1115,6 @@ func highlightQuoted(s string, base, accent lipgloss.Style) string {
 	return result.String()
 }
 
-// renderThemeSelectionModal renders the theme selection overlay
 func (m *Model) renderThemeSelectionModal() string {
 	m.ensureThemeOptionsLoaded()
 
@@ -1252,16 +1144,11 @@ func (m *Model) renderThemeSelectionModal() string {
 	return modalStyle.Render(content)
 }
 
-// themeWindow is the part of the theme list in view: options start to end of
-// total. reserve is set when the list keeps a line above and below for the
-// scroll indicators.
 type themeWindow struct {
 	start, end, total int
 	reserve           bool
 }
 
-// visibleThemes works out which themes fit in the modal, from the scroll
-// offset and the terminal height.
 func (m *Model) visibleThemes() themeWindow {
 	total := len(m.themeOptions)
 	availableLines, reserve := m.themeRowBudget()
@@ -1279,19 +1166,16 @@ func (m *Model) themeRowBudget() (int, bool) {
 	return total, false
 }
 
-// themeListHeight is the number of lines the theme list may use: the terminal
-// rows minus the rest of the modal and the status line, at least 5.
 func (m *Model) themeListHeight() int {
-	headerLines := 2 // title + blank line
-	borderLines := 4 // top + bottom border + padding
-	footerLines := 2 // potential warning message + blank line
-	statusLine := 1  // status line at bottom
+	headerLines := 2
+	borderLines := 4
+	footerLines := 2
+	statusLine := 1
 	maxAvailableHeight := m.state.Terminal.Rows - headerLines - borderLines - footerLines - statusLine
 
 	return max(5, maxAvailableHeight)
 }
 
-// themeListLines renders the themes in view, with the scroll indicators.
 func (m *Model) themeListLines(w themeWindow) []string {
 	lines := w.upIndicator()
 	for i := w.start; i < w.end; i++ {
@@ -1300,8 +1184,6 @@ func (m *Model) themeListLines(w themeWindow) []string {
 	return append(lines, w.downIndicator()...)
 }
 
-// upIndicator is the line above the list: a hint when themes are hidden
-// above, a blank line when the list reserves room for it, or nothing.
 func (w themeWindow) upIndicator() []string {
 	if w.start > 0 {
 		return []string{lipgloss.NewStyle().Foreground(cyanBright).Render("  ▲ more themes above")}
@@ -1312,7 +1194,6 @@ func (w themeWindow) upIndicator() []string {
 	return nil
 }
 
-// downIndicator is the line below the list, the same way as upIndicator.
 func (w themeWindow) downIndicator() []string {
 	if w.end < w.total {
 		return []string{lipgloss.NewStyle().Foreground(cyanBright).Render("  ▼ more themes below")}
@@ -1323,8 +1204,6 @@ func (w themeWindow) downIndicator() []string {
 	return nil
 }
 
-// themeOptionLine renders theme i of the list, highlighted when it is the
-// selected one.
 func (m *Model) themeOptionLine(i int) string {
 	opt := m.themeOptions[i]
 	if i != m.state.UI.ThemeSelectedIndex {
@@ -1337,8 +1216,6 @@ func (m *Model) themeOptionLine(i int) string {
 		Render("► " + opt.Display)
 }
 
-// themeFooter is the warning of the selected theme. It shows only while that
-// theme is in view.
 func (m *Model) themeFooter(w themeWindow) string {
 	selected := m.state.UI.ThemeSelectedIndex
 	if selected < w.start || selected >= w.end {
