@@ -644,6 +644,7 @@ func TestWatchStartedMsg_AppliesFreshStartAndStopsOldWatch(t *testing.T) {
 	}
 
 	_, cmd := m.Update(msg)
+	u2StopOnCleanup(t, m)
 	if cmd == nil {
 		t.Fatal("expected consume command for fresh watch start")
 	}
