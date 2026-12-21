@@ -1,0 +1,242 @@
+### command, no file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "command" -> "theme"
+  ~ state.UI.Command: "theme" -> ""
+  ~ state.UI.ThemeSelectedIndex: 0 -> 18
+  ~ state.UI.ThemeOriginalName: "" -> "tokyo-night"
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+  ~ themeNav.cursor: 0 -> 18
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### no-session, no file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 18
+  ~ state.UI.ThemeOriginalName: "" -> "tokyo-night"
+  ~ themeNav.cursor: 0 -> 18
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### no-session, valid file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 11
+  ~ state.UI.ThemeOriginalName: "" -> "nord"
+  ~ themeNav.cursor: 0 -> 11
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  [appearance]
+  theme = "nord"
+  
+  [appearance.overrides]
+  accent = "#123456"
+  
+  [sort]
+  field = "health"
+  direction = "desc"
+  
+  [events]
+  auto_open = true
+logs: none
+
+### apps, valid file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 18
+  ~ state.UI.ThemeOriginalName: "" -> "tokyo-night"
+  ~ themeNav.cursor: 0 -> 18
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  [appearance]
+  theme = "nord"
+  
+  [appearance.overrides]
+  accent = "#123456"
+  
+  [sort]
+  field = "health"
+  direction = "desc"
+  
+  [events]
+  auto_open = true
+logs: none
+
+### session-nord, valid file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 11
+  ~ state.UI.ThemeOriginalName: "" -> "nord"
+  ~ themeNav.cursor: 0 -> 11
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  [appearance]
+  theme = "nord"
+  
+  [appearance.overrides]
+  accent = "#123456"
+  
+  [sort]
+  field = "health"
+  direction = "desc"
+  
+  [events]
+  auto_open = true
+logs: none
+
+### session-empty, valid file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 11
+  ~ state.UI.ThemeOriginalName: "" -> "nord"
+  ~ themeNav.cursor: 0 -> 11
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  [appearance]
+  theme = "nord"
+  
+  [appearance.overrides]
+  accent = "#123456"
+  
+  [sort]
+  field = "health"
+  direction = "desc"
+  
+  [events]
+  auto_open = true
+logs: none
+
+### no-session, broken file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 18
+  ~ state.UI.ThemeOriginalName: "" -> "tokyo-night"
+  ~ themeNav.cursor: 0 -> 18
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  # mine
+  [sort
+  field = "sync"
+logs:
+  WARN Could not load config, using defaults err="failed to parse config: toml: expected ']' to close table name"
+
+### session-nord, broken file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 11
+  ~ state.UI.ThemeOriginalName: "" -> "nord"
+  ~ themeNav.cursor: 0 -> 11
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  # mine
+  [sort
+  field = "sync"
+logs:
+  WARN Could not load config, using defaults err="failed to parse config: toml: expected ']' to close table name"
+
+### short-terminal, no file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 18
+  ~ state.UI.ThemeScrollOffset: 0 -> 16
+  ~ state.UI.ThemeOriginalName: "" -> "tokyo-night"
+  ~ themeNav.cursor: 0 -> 18
+  ~ themeNav.scrollOffset: 0 -> 16
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 3
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### tree, valid file
+== direct handleThemeCommand("")
+state:
+  ~ state.Mode: "normal" -> "theme"
+  ~ state.UI.ThemeSelectedIndex: 0 -> 18
+  ~ state.UI.ThemeOriginalName: "" -> "tokyo-night"
+  ~ themeNav.cursor: 0 -> 18
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  [appearance]
+  theme = "nord"
+  
+  [appearance.overrides]
+  accent = "#123456"
+  
+  [sort]
+  field = "health"
+  direction = "desc"
+  
+  [events]
+  auto_open = true
+logs: none
+

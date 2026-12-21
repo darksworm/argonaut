@@ -1,0 +1,128 @@
+### apps :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.UI.Command: "sync" -> ""
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### cursor-web-a :s
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.UI.Command: "s" -> ""
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-a"
+  ~ inputComponents.commandInput: textinput.Model value="s" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### cursor-web-b :s
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.UI.Command: "s" -> ""
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-b"
+  ~ inputComponents.commandInput: textinput.Model value="s" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### empty :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "sync" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No applications visible to sync"
+
+### out-of-range :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.UI.Command: "sync" -> ""
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### one :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.UI.Command: "sync" -> ""
+  ~ state.Modals.ConfirmTarget: nil -> &"__MULTI__"
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### several :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.UI.Command: "sync" -> ""
+  ~ state.Modals.ConfirmTarget: nil -> &"__MULTI__"
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.UI.Command: "sync" -> ""
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-b"
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree-child :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-resource-sync"
+  ~ state.UI.Command: "sync" -> ""
+  ~ state.Modals.ResourceSyncAppName: nil -> &"web"
+  - state.Modals.ResourceSyncTargets = nil
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+  + state.Modals.ResourceSyncTargets.len = 1
+  + state.Modals.ResourceSyncTargets[0].AppName = "web"
+  + state.Modals.ResourceSyncTargets[0].Group = "argoproj.io"
+  + state.Modals.ResourceSyncTargets[0].Kind = "Rollout"
+  + state.Modals.ResourceSyncTargets[0].Namespace = "web"
+  + state.Modals.ResourceSyncTargets[0].Name = "web-rollout"
+cmd: nil
+
+### tree-bare :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "sync" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### projects :sync
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "sync" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="sync" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view to sync applications"
+
+### apps :sync web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.UI.Command: "sync web" -> ""
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+  ~ inputComponents.commandInput: textinput.Model value="sync web" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :sync nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+

@@ -1,0 +1,110 @@
+=== unknown_no_server @ 80x24
+|                                                                 Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ An unknown error occurred.                                                 │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs           │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+raw: "                                                                \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m An unknown error occurred.                                                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== unknown_no_server @ 100x30
+|                                                                                     Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ An unknown error occurred.                                                                     │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs                               │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+raw: "                                                                                    \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m An unknown error occurred.                                                                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== unknown_no_server @ 40x24
+|                             Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │ An unknown error occurred.         │ |
+| │ Press Esc to return to main view | │ |
+| │ Press 'l' to view system logs      │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+raw: "                            \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m An unknown error occurred.         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view |\x1b[m \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'l' to view system logs\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m "
+=== unknown_no_server @ 16x24
+|     Argonaut   |
+| ╭────────────╮ |
+| │ An unknown │ |
+| │ error      │ |
+| │ occurred.  │ |
+| │ Press Esc  │ |
+| │ to return  │ |
+| │ to main    │ |
+| │ view |     │ |
+| │ Press 'l'  │ |
+| │ to view    │ |
+| │ system     │ |
+| │ logs       │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| │            │ |
+| ╰────────────╯ |
+raw: "    \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────╮\x1b[m \n \x1b[91m│\x1b[m An unknown \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m error      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m occurred.  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mto return\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mto main\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mview |\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'l'\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mto view\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96msystem\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mlogs\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m╰────────────╯\x1b[m "

@@ -1,0 +1,2 @@
+err: exit status 1
+"--- live\n+++ desired\n-a\n+b\n"

@@ -1,0 +1,123 @@
+### cursor on api
+== handleAppDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"api"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+api: none
+
+### cursor on the first-listed web in team-a
+== handleAppDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+api: none
+
+### cursor on the last-listed web in team-b
+== handleAppDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-b"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+api: none
+
+### cursor past the end
+== handleAppDelete()
+state: unchanged
+cmd: nil
+api: none
+
+### no apps
+== handleAppDelete()
+state: unchanged
+cmd: nil
+api: none
+
+### filter hides every app
+== handleAppDelete()
+state: unchanged
+cmd: nil
+api: none
+
+### cursor on worker over a stale modal
+== handleAppDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"worker"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
+  ~ state.Modals.DeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "orphan" -> "foreground"
+cmd: nil
+api: none
+
+### app without namespace
+== handleAppDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"api"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+api: none
+
+### 2 apps selected over a stale modal
+== handleAppDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"__MULTI__"
+  ~ state.Modals.DeleteAppNamespace: &"stale" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "orphan" -> "foreground"
+cmd: nil
+api: none
+
+### 1 app selected, cursor elsewhere
+== handleAppDelete()
+state:
+  ~ state.Mode: "normal" -> "confirm-app-delete"
+  ~ state.Modals.DeleteAppName: nil -> &"__MULTI__"
+  ~ state.Modals.DeleteCascade: false -> true
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+api: none
+
+### tree view
+== handleAppDelete()
+state: unchanged
+cmd: nil
+api: none
+
+### tree view with 2 apps selected
+== handleAppDelete()
+state: unchanged
+cmd: nil
+api: none
+
+### projects view, cursor on a project
+== handleAppDelete()
+state: unchanged
+cmd: nil
+api: none
+
+### projects view with 2 apps selected
+== handleAppDelete()
+state: unchanged
+cmd: nil
+api: none
+

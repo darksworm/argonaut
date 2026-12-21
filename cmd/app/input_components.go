@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"reflect"
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
@@ -119,26 +118,27 @@ func (m *Model) renderEnhancedSearchBar() string {
 	// Content matching SearchBar layout
 	searchLabel := lipgloss.NewStyle().Bold(true).Foreground(cyanBright).Render("Search")
 
-	// Compute widths to make input fill the full row (no trailing help text)
-	totalWidth := m.state.Terminal.Cols
 	// Make the OUTER width match the main bordered box outer width (cols-2)
-	// Inner content width is then outer - borders(2) - padding(2) = cols-6
-	styleWidth := maxInt(0, totalWidth-2)
-	innerWidth := maxInt(0, styleWidth-4)
+	styleWidth := maxInt(0, m.state.Terminal.Cols-2)
+	m.fitSearchInput(styleWidth, lipgloss.Width(searchLabel))
 
-	// Allocate remaining width to the input field
-	baseUsed := lipgloss.Width(searchLabel) + 1 /*space*/
+	searchInputView := m.inputComponents.searchInput.View()
+	content := fmt.Sprintf("%s %s", searchLabel, searchInputView)
+
+	return searchBarStyle.Width(styleWidth).Render(content)
+}
+
+// fitSearchInput makes the search input fill the row after the label, so the
+// bar has no trailing help text.
+func (m *Model) fitSearchInput(styleWidth, labelWidth int) {
+	// Inner content width is then outer - borders(2) - padding(2) = cols-6
+	innerWidth := maxInt(0, styleWidth-4)
+	baseUsed := labelWidth + 1 /*space*/
 	minInput := 5
 	inputWidth := maxInt(minInput, innerWidth-baseUsed)
 	if inputWidth != m.inputComponents.searchInput.Width() {
 		m.inputComponents.searchInput.SetWidth(inputWidth)
 	}
-
-	// Render
-	searchInputView := m.inputComponents.searchInput.View()
-	content := fmt.Sprintf("%s %s", searchLabel, searchInputView)
-
-	return searchBarStyle.Width(styleWidth).Render(content)
 }
 
 // renderEnhancedCommandBar renders an interactive command bar using bubbles textinput
@@ -183,8 +183,6 @@ func (m *Model) validateCommand(input string) bool {
 
 	cmd := strings.ToLower(parts[0])
 	canonical := m.autocompleteEngine.ResolveAlias(cmd)
-
-	// Check if command exists
 	if m.autocompleteEngine.GetCommandInfo(canonical) == nil {
 		return false
 	}
@@ -194,342 +192,370 @@ func (m *Model) validateCommand(input string) bool {
 		return false
 	}
 
-	// If command takes an argument and one is provided, validate it
 	if len(parts) >= 2 {
-		arg := parts[1]
-		switch canonical {
-		case "cluster":
-			all := m.autocompleteEngine.GetArgumentSuggestions("cluster", "", m.state)
-			names := make([]string, 0, len(all))
-			for _, s := range all {
-				names = append(names, strings.TrimPrefix(s, ":cluster "))
-			}
-			for _, name := range names {
-				if strings.EqualFold(name, arg) {
-					return true
-				}
-			}
-			return false
-		case "namespace":
-			all := m.autocompleteEngine.GetArgumentSuggestions("namespace", "", m.state)
-			names := make([]string, 0, len(all))
-			for _, s := range all {
-				names = append(names, strings.TrimPrefix(s, ":namespace "))
-			}
-			for _, name := range names {
-				if strings.EqualFold(name, arg) {
-					return true
-				}
-			}
-			return false
-		case "project":
-			all := m.autocompleteEngine.GetArgumentSuggestions("project", "", m.state)
-			names := make([]string, 0, len(all))
-			for _, s := range all {
-				names = append(names, strings.TrimPrefix(s, ":project "))
-			}
-			for _, name := range names {
-				if strings.EqualFold(name, arg) {
-					return true
-				}
-			}
-			return false
-		case "appset":
-			all := m.autocompleteEngine.GetArgumentSuggestions("appset", "", m.state)
-			names := make([]string, 0, len(all))
-			for _, s := range all {
-				names = append(names, strings.TrimPrefix(s, ":appset "))
-			}
-			for _, name := range names {
-				if strings.EqualFold(name, arg) {
-					return true
-				}
-			}
-			return false
-		case "syncpolicy":
-			return len(m.syncPolicyCommandMatches(arg)) > 0
-		case "app", "delete", "sync", "diff", "rollback", "resources":
-			for _, a := range m.state.Apps {
-				if strings.EqualFold(a.Name, arg) {
-					return true
-				}
-			}
-			return false
-		case "theme":
-			themeNames := theme.GetAvailableThemes()
-			for _, themeName := range themeNames {
-				if strings.EqualFold(themeName, arg) {
-					return true
-				}
-			}
-			return false
-		case "sort":
-			// Validate sort argument format: field direction (both required)
-			// Must be exactly 2 parts after the command: e.g., "sort name asc"
-			if len(parts) != 3 {
-				return false
-			}
-			field := strings.ToLower(parts[1])
-			direction := strings.ToLower(parts[2])
-			if !model.IsValidSortField(field) {
-				return false
-			}
-			if !model.IsValidSortDirection(direction) {
-				return false
-			}
+		return m.validateCommandArgs(canonical, parts)
+	}
+	return true
+}
+
+// validateCommandArgs checks the arguments of a known command. parts holds
+// the command word and at least 1 argument.
+func (m *Model) validateCommandArgs(canonical string, parts []string) bool {
+	arg := parts[1]
+	switch canonical {
+	case "cluster", "namespace", "project", "appset":
+		return m.isSuggestedArgument(canonical, arg)
+	case "syncpolicy":
+		return len(m.syncPolicyCommandMatches(arg)) > 0
+	case "app", "delete", "sync", "diff", "rollback", "resources":
+		return m.isAppName(arg)
+	case "theme":
+		return isThemeName(arg)
+	case "sort":
+		return isValidSortArgs(parts)
+	case "context":
+		// Context names are validated at execution time (re-reads config from disk)
+		// so any non-empty arg is syntactically valid here
+		return true
+	case "events":
+		return isValidEventsArgs(parts)
+	case "delta-hint":
+		return len(parts) == 2 && (strings.EqualFold(arg, "on") || strings.EqualFold(arg, "off"))
+	}
+	return true
+}
+
+// isSuggestedArgument reports whether arg, ignoring case, is one of the
+// autocomplete engine's argument suggestions for the command.
+func (m *Model) isSuggestedArgument(canonical, arg string) bool {
+	all := m.autocompleteEngine.GetArgumentSuggestions(canonical, "", m.state)
+	for _, s := range all {
+		cand := strings.TrimPrefix(s, ":"+canonical+" ")
+		if strings.EqualFold(cand, arg) {
 			return true
-		case "context":
-			// Context names are validated at execution time (re-reads config from disk)
-			// so any non-empty arg is syntactically valid here
-			return true
-		case "events":
-			if len(parts) > 3 {
-				return false
-			}
-			if !strings.EqualFold(arg, "on") && !strings.EqualFold(arg, "off") {
-				return false
-			}
-			if len(parts) == 3 && !strings.EqualFold(parts[2], "always") {
-				return false
-			}
-			return true
-		case "delta-hint":
-			return len(parts) == 2 && (strings.EqualFold(arg, "on") || strings.EqualFold(arg, "off"))
 		}
 	}
+	return false
+}
 
+// isAppName reports whether any loaded app has this name, ignoring case.
+func (m *Model) isAppName(arg string) bool {
+	for _, a := range m.state.Apps {
+		if strings.EqualFold(a.Name, arg) {
+			return true
+		}
+	}
+	return false
+}
+
+// isThemeName reports whether arg names a built-in theme, ignoring case.
+func isThemeName(arg string) bool {
+	themeNames := theme.GetAvailableThemes()
+	for _, themeName := range themeNames {
+		if strings.EqualFold(themeName, arg) {
+			return true
+		}
+	}
+	return false
+}
+
+// isValidSortArgs checks ":sort field direction": both are required and
+// nothing may follow, e.g. "sort name asc".
+func isValidSortArgs(parts []string) bool {
+	if len(parts) != 3 {
+		return false
+	}
+	field := strings.ToLower(parts[1])
+	direction := strings.ToLower(parts[2])
+	if !model.IsValidSortField(field) {
+		return false
+	}
+	return model.IsValidSortDirection(direction)
+}
+
+// isValidEventsArgs checks ":events on|off [always]".
+func isValidEventsArgs(parts []string) bool {
+	if len(parts) > 3 {
+		return false
+	}
+	if !strings.EqualFold(parts[1], "on") && !strings.EqualFold(parts[1], "off") {
+		return false
+	}
+	if len(parts) == 3 && !strings.EqualFold(parts[2], "always") {
+		return false
+	}
 	return true
 }
 
 // renderCommandInputWithAutocomplete renders the command input with dim autocomplete suggestions
 func (m *Model) renderCommandInputWithAutocomplete(maxWidth int) string {
-	currentInput := m.inputComponents.GetCommandValue()
+	line := commandLine{typed: m.inputComponents.GetCommandValue()}
+	line.suggestion = m.firstCommandSuggestion(line.typed)
+	line.styled = m.styleCommandInput(line.typed)
+	line.hint = line.completionHint()
+	line.prompt = m.commandPrompt()
 
-	// Build query for the autocomplete engine. The engine expects a leading ':',
-	// but our command mode does not include ':' in the text input; ':' is only
-	// used to enter the mode. So prepend it for querying suggestions.
-	query := currentInput
-	if !strings.HasPrefix(query, ":") {
-		query = ":" + query
-	}
-
-	// Get autocomplete suggestions
-	suggestions := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
-	var firstPlain string
-	if len(suggestions) > 0 {
-		firstPlain = strings.TrimPrefix(suggestions[0], ":")
-	}
-
-	// Style the current input, colorizing the argument validity for known commands
-	inputText := currentInput
-	hasTrailingSpace := strings.HasSuffix(currentInput, " ")
-	parts := strings.Fields(currentInput)
-	if len(parts) >= 1 {
-		cmdWord := strings.ToLower(parts[0])
-		canonical := m.autocompleteEngine.ResolveAlias(cmdWord)
-		if info := m.autocompleteEngine.GetCommandInfo(canonical); info != nil && info.TakesArg && len(parts) >= 2 {
-			arg := parts[1]
-			all := m.autocompleteEngine.GetArgumentSuggestions(canonical, "", m.state)
-			valid := false
-			for _, s := range all {
-				cand := strings.TrimPrefix(s, ":"+canonical+" ")
-				if strings.EqualFold(cand, arg) {
-					valid = true
-					break
-				}
-			}
-			argStyle := lipgloss.NewStyle().Foreground(outOfSyncColor) // red
-			if valid {
-				argStyle = lipgloss.NewStyle().Foreground(cyanBright)
-			} // blue
-			if strings.Contains(currentInput, " ") {
-				rest := ""
-				if len(parts) > 2 {
-					rest = " " + strings.Join(parts[2:], " ")
-				}
-				inputText = parts[0] + " " + argStyle.Render(arg) + rest
-				// Preserve trailing space if original input had one
-				if hasTrailingSpace && !strings.HasSuffix(inputText, " ") {
-					inputText += " "
-				}
-			}
-		}
-	}
-
-	// Optional dim suggestion suffix
-	dimSuggestion := ""
-	if firstPlain != "" && len(firstPlain) > len(currentInput) {
-		// Check if suggestion starts with input (case-insensitive)
-		if strings.HasPrefix(strings.ToLower(firstPlain), strings.ToLower(currentInput)) {
-			suggestionSuffix := firstPlain[len(currentInput):]
-			dimSuggestion = lipgloss.NewStyle().Foreground(dimColor).Render(suggestionSuffix)
-		} else if strings.HasSuffix(currentInput, " ") {
-			// If input ends with space, check if suggestion matches input without trailing space
-			// This handles cases like input "sort name " matching suggestion "sort name asc"
-			inputTrimmed := strings.TrimRight(currentInput, " ")
-			if strings.HasPrefix(strings.ToLower(firstPlain), strings.ToLower(inputTrimmed)) {
-				// Get the suffix after the trimmed input, but skip the leading space
-				// since we already added a trailing space to inputText
-				suggestionSuffix := firstPlain[len(inputTrimmed):]
-				suggestionSuffix = strings.TrimPrefix(suggestionSuffix, " ")
-				dimSuggestion = lipgloss.NewStyle().Foreground(dimColor).Render(suggestionSuffix)
-			}
-		}
-	}
-
-	// :events takes a fixed flag; hint both options instead of the first completion,
-	// already while the command name itself is still being completed
-	if len(parts) == 1 {
-		dimStyle := lipgloss.NewStyle().Foreground(dimColor)
-		if hasTrailingSpace && strings.EqualFold(parts[0], "events") {
-			dimSuggestion = dimStyle.Render("on|off")
-		} else if !hasTrailingSpace && strings.EqualFold(firstPlain, "events") {
-			dimSuggestion = dimStyle.Render(firstPlain[len(currentInput):] + " on|off")
-		}
-	}
-
-	// Determine prompt symbol and style based on command validity
-	var prompt string
-	if m.state.UI.CommandInvalid {
-		// Red warning triangle for invalid commands
-		promptStyle := lipgloss.NewStyle().Foreground(outOfSyncColor) // red
-		prompt = promptStyle.Render("⚠ ")
-	} else {
-		// Normal prompt
-		promptStyle := lipgloss.NewStyle().Foreground(dimColor) // light gray
-		prompt = promptStyle.Render("> ")
-	}
-
-	// Add invalid command message if needed
-	invalidMessage := ""
-	if m.state.UI.CommandInvalid && currentInput != "" {
-		availableWidth := maxWidth - lipgloss.Width(prompt) - lipgloss.Width(inputText) - lipgloss.Width(dimSuggestion)
-		if availableWidth > 20 { // Only show if there's enough space
-			messageStyle := lipgloss.NewStyle().Foreground(dimColor) // dim gray
-			invalidMessage = messageStyle.Render(" (unknown command, see :help)")
-		}
-	}
-
-	// Combine all parts
-	content := prompt + inputText + dimSuggestion + invalidMessage
+	content := line.prompt + line.styled + line.hint + m.invalidCommandMessage(line, maxWidth)
 	if w := lipgloss.Width(content); w < maxWidth {
 		content += strings.Repeat(" ", maxWidth-w)
 	}
 	return content
 }
 
+// commandLine holds the typed command text and the parts of the command bar
+// rendered from it: prompt, styled input (argument colored), dim hint.
+type commandLine struct {
+	typed      string // text input value, without the ':'
+	suggestion string // first autocomplete suggestion, without the ':'
+	prompt     string
+	styled     string
+	hint       string
+}
+
+// firstCommandSuggestion returns the first autocomplete suggestion for the
+// typed text, without its ':', or "" when there is none.
+func (m *Model) firstCommandSuggestion(typed string) string {
+	// Build query for the autocomplete engine. The engine expects a leading ':',
+	// but our command mode does not include ':' in the text input; ':' is only
+	// used to enter the mode. So prepend it for querying suggestions.
+	query := typed
+	if !strings.HasPrefix(query, ":") {
+		query = ":" + query
+	}
+	suggestions := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
+	if len(suggestions) == 0 {
+		return ""
+	}
+	return strings.TrimPrefix(suggestions[0], ":")
+}
+
+// styleCommandInput colors the first argument of a command that takes one:
+// cyan when it is a suggested value, red otherwise.
+func (m *Model) styleCommandInput(typed string) string {
+	parts := strings.Fields(typed)
+	if len(parts) < 2 {
+		return typed
+	}
+	canonical := m.autocompleteEngine.ResolveAlias(strings.ToLower(parts[0]))
+	if info := m.autocompleteEngine.GetCommandInfo(canonical); info == nil || !info.TakesArg {
+		return typed
+	}
+	arg := parts[1]
+	argStyle := lipgloss.NewStyle().Foreground(outOfSyncColor)
+	if m.isSuggestedArgument(canonical, arg) {
+		argStyle = lipgloss.NewStyle().Foreground(cyanBright)
+	}
+	if !strings.Contains(typed, " ") {
+		return typed
+	}
+	rest := ""
+	if len(parts) > 2 {
+		rest = " " + strings.Join(parts[2:], " ")
+	}
+	inputText := parts[0] + " " + argStyle.Render(arg) + rest
+	// Preserve trailing space if original input had one
+	if strings.HasSuffix(typed, " ") && !strings.HasSuffix(inputText, " ") {
+		inputText += " "
+	}
+	return inputText
+}
+
+// completionHint is the dim text after the input: the rest of the first
+// suggestion, or the on|off flags of :events.
+func (l commandLine) completionHint() string {
+	hint := l.suggestionSuffix()
+
+	// :events takes a fixed flag; hint both options instead of the first completion,
+	// already while the command name itself is still being completed
+	parts := strings.Fields(l.typed)
+	if len(parts) != 1 {
+		return hint
+	}
+	hasTrailingSpace := strings.HasSuffix(l.typed, " ")
+	dimStyle := lipgloss.NewStyle().Foreground(dimColor)
+	if hasTrailingSpace && strings.EqualFold(parts[0], "events") {
+		return dimStyle.Render("on|off")
+	}
+	if !hasTrailingSpace && strings.EqualFold(l.suggestion, "events") {
+		return dimStyle.Render(l.suggestion[len(l.typed):] + " on|off")
+	}
+	return hint
+}
+
+// suggestionSuffix is the dim rest of the first suggestion when the
+// suggestion continues the typed text.
+func (l commandLine) suggestionSuffix() string {
+	if l.suggestion == "" || len(l.suggestion) <= len(l.typed) {
+		return ""
+	}
+	if strings.HasPrefix(strings.ToLower(l.suggestion), strings.ToLower(l.typed)) {
+		return lipgloss.NewStyle().Foreground(dimColor).Render(l.suggestion[len(l.typed):])
+	}
+	if !strings.HasSuffix(l.typed, " ") {
+		return ""
+	}
+	// If input ends with space, check if suggestion matches input without trailing space
+	// This handles cases like input "sort name " matching suggestion "sort name asc"
+	inputTrimmed := strings.TrimRight(l.typed, " ")
+	if !strings.HasPrefix(strings.ToLower(l.suggestion), strings.ToLower(inputTrimmed)) {
+		return ""
+	}
+	// Get the suffix after the trimmed input, but skip the leading space
+	// since we already added a trailing space to inputText
+	suffix := strings.TrimPrefix(l.suggestion[len(inputTrimmed):], " ")
+	return lipgloss.NewStyle().Foreground(dimColor).Render(suffix)
+}
+
+// commandPrompt is a red warning triangle while the command is marked
+// invalid, and a dim "> " otherwise.
+func (m *Model) commandPrompt() string {
+	if m.state.UI.CommandInvalid {
+		return lipgloss.NewStyle().Foreground(outOfSyncColor).Render("⚠ ")
+	}
+	return lipgloss.NewStyle().Foreground(dimColor).Render("> ")
+}
+
+// invalidCommandMessage explains the warning prompt when the bar has room.
+func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
+	if !m.state.UI.CommandInvalid || line.typed == "" {
+		return ""
+	}
+	availableWidth := maxWidth - lipgloss.Width(line.prompt) - lipgloss.Width(line.styled) - lipgloss.Width(line.hint)
+	if availableWidth <= 20 {
+		return ""
+	}
+	return lipgloss.NewStyle().Foreground(dimColor).Render(" (unknown command, see :help)")
+}
+
 // Enhanced input handling for bubbles integration
 
 // handleEnhancedSearchModeKeys handles input when in search mode with bubbles textinput
 func (m *Model) handleEnhancedSearchModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-
 	switch msg.String() {
 	case "paste":
-		// Handle paste event from terminal/OS
-		cblog.With("component", "search").Info("Paste event detected in search mode")
-		cmd := m.inputComponents.UpdateSearchInput(msg)
-		// Sync the search query with the input value
-		m.state.UI.SearchQuery = m.inputComponents.GetSearchValue()
-		// Clamp selection within new filtered results
-		m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
-			m.state.Navigation.SelectedIdx,
-			len(m.getVisibleItems()),
-		)
-		return m, cmd
+		return m.pasteSearchKey(msg)
 	case "ctrl+c":
 		// Treat Ctrl+C as closing the input (do not quit app)
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearSearchInput()
-		if m.state.Diff != nil {
-			m.state.Mode = model.ModeDiff
-		} else {
-			m.state.Mode = model.ModeNormal
-			m.state.UI.SearchQuery = ""
-		}
+		m.closeSearchKeyInput()
 		return m, nil
 	case "up":
-		// Navigate results while search is active
 		return m.handleNavigationUp()
 	case "down":
-		// Navigate results while search is active
 		return m.handleNavigationDown()
 	case "esc":
-		// Exit search; if coming from diff mode, return to diff; else normal
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearSearchInput()
-		if m.state.Diff != nil {
-			m.state.Mode = model.ModeDiff
-		} else {
-			m.state.Mode = model.ModeNormal
-			m.state.UI.SearchQuery = ""
-			// Clear tree filter when exiting search mode via Esc
-			if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
-				m.treeView.ClearFilter()
-			}
-		}
-		return m, nil
+		return m.escapeSearchKey()
 	case "enter":
-		// Apply search filter and exit search mode or drill down for non-app views
-		searchValue := m.inputComponents.GetSearchValue()
-		if m.state.Mode == model.ModeDiff {
-			// Apply filter to diff view
-			if m.state.Diff != nil {
-				m.state.Diff.SearchQuery = searchValue
-				m.state.Diff.Offset = 0
-			}
-			m.inputComponents.BlurInputs()
-			m.state.Mode = model.ModeDiff
-			return m, nil
-		} else if m.state.Navigation.View == model.ViewTree {
-			// Apply filter to tree view and jump to first match
-			m.inputComponents.BlurInputs()
-			m.state.Mode = model.ModeNormal
-			if m.treeView != nil {
-				m.treeView.SetFilter(searchValue)
-				if m.treeView.MatchCount() > 0 {
-					m.treeView.JumpToFirstMatch()
-					m.treeNav.SetCursor(m.treeView.SelectedIndex())
-				}
-			}
-			return m, nil
-		} else if m.state.Navigation.View == model.ViewApps {
-			// Keep filter applied in apps view
-			m.inputComponents.BlurInputs()
-			m.state.Mode = model.ModeNormal
-			m.state.UI.SearchQuery = searchValue
-			m.state.UI.ActiveFilter = searchValue
-			m.state.Navigation.SelectedIdx = 0
-			return m, nil
-		}
-		// For other views, drill down using current filtered results
-		// Do NOT exit search mode until after drill-down so filtering remains active
-		m.state.UI.SearchQuery = searchValue
-		// Perform drill-down based on current selection under active search filter
-		newModel, cmd := m.handleDrillDown()
-		if modelPtr, ok := newModel.(*Model); ok {
-			modelPtr.inputComponents.BlurInputs()
-			modelPtr.state.Mode = model.ModeNormal
-			return modelPtr, cmd
-		}
-		return newModel, cmd
+		return m.enterSearchKey()
 	default:
-		// Let bubbles textinput handle the key
-		cmd := m.inputComponents.UpdateSearchInput(msg)
-		// Sync the search query with the input value
-		m.state.UI.SearchQuery = m.inputComponents.GetSearchValue()
-
-		// Handle real-time filtering for tree view
-		if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
-			m.treeView.SetFilter(m.state.UI.SearchQuery)
-		} else {
-			// Clamp selection within new filtered results for list views
-			m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
-				m.state.Navigation.SelectedIdx,
-				len(m.getVisibleItems()),
-			)
-		}
-		return m, cmd
+		return m.typeIntoSearchKey(msg)
 	}
+}
+
+func (m *Model) pasteSearchKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	cblog.With("component", "search").Info("Paste event detected in search mode")
+	cmd := m.updateSearchKeyInput(msg)
+	m.clampSearchKeySelection()
+	return m, cmd
+}
+
+func (m *Model) updateSearchKeyInput(msg tea.KeyMsg) tea.Cmd {
+	cmd := m.inputComponents.UpdateSearchInput(msg)
+	m.state.UI.SearchQuery = m.inputComponents.GetSearchValue()
+	return cmd
+}
+
+func (m *Model) clampSearchKeySelection() {
+	m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
+		m.state.Navigation.SelectedIdx,
+		len(m.getVisibleItems()),
+	)
+}
+
+func (m *Model) closeSearchKeyInput() bool {
+	m.inputComponents.BlurInputs()
+	m.inputComponents.ClearSearchInput()
+	if m.state.Diff != nil {
+		m.state.Mode = model.ModeDiff
+		return false
+	}
+	m.state.Mode = model.ModeNormal
+	m.state.UI.SearchQuery = ""
+	return true
+}
+
+func (m *Model) escapeSearchKey() (tea.Model, tea.Cmd) {
+	backToNormal := m.closeSearchKeyInput()
+	if backToNormal && m.state.Navigation.View == model.ViewTree && m.treeView != nil {
+		m.treeView.ClearFilter()
+	}
+	return m, nil
+}
+
+func (m *Model) enterSearchKey() (tea.Model, tea.Cmd) {
+	searchValue := m.inputComponents.GetSearchValue()
+	switch {
+	case m.state.Mode == model.ModeDiff:
+		return m.applySearchKeyToDiff(searchValue)
+	case m.state.Navigation.View == model.ViewTree:
+		return m.applySearchKeyToTree(searchValue)
+	case m.state.Navigation.View == model.ViewApps:
+		return m.applySearchKeyFilterToApps(searchValue)
+	}
+	return m.drillDownSearchKey(searchValue)
+}
+
+func (m *Model) applySearchKeyToDiff(searchValue string) (tea.Model, tea.Cmd) {
+	if m.state.Diff != nil {
+		m.state.Diff.SearchQuery = searchValue
+		m.state.Diff.Offset = 0
+	}
+	m.inputComponents.BlurInputs()
+	m.state.Mode = model.ModeDiff
+	return m, nil
+}
+
+func (m *Model) applySearchKeyToTree(searchValue string) (tea.Model, tea.Cmd) {
+	m.inputComponents.BlurInputs()
+	m.state.Mode = model.ModeNormal
+	if m.treeView != nil {
+		m.treeView.SetFilter(searchValue)
+		if m.treeView.MatchCount() > 0 {
+			m.treeView.JumpToFirstMatch()
+			m.treeNav.SetCursor(m.treeView.SelectedIndex())
+		}
+	}
+	return m, nil
+}
+
+func (m *Model) applySearchKeyFilterToApps(searchValue string) (tea.Model, tea.Cmd) {
+	m.inputComponents.BlurInputs()
+	m.state.Mode = model.ModeNormal
+	m.state.UI.SearchQuery = searchValue
+	m.state.UI.ActiveFilter = searchValue
+	m.state.Navigation.SelectedIdx = 0
+	return m, nil
+}
+
+func (m *Model) drillDownSearchKey(searchValue string) (tea.Model, tea.Cmd) {
+	// Do NOT exit search mode until after drill-down so filtering remains active
+	m.state.UI.SearchQuery = searchValue
+	newModel, cmd := m.handleDrillDown()
+	if modelPtr, ok := newModel.(*Model); ok {
+		modelPtr.inputComponents.BlurInputs()
+		modelPtr.state.Mode = model.ModeNormal
+		return modelPtr, cmd
+	}
+	return newModel, cmd
+}
+
+func (m *Model) typeIntoSearchKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	cmd := m.updateSearchKeyInput(msg)
+	if m.state.Navigation.View == model.ViewTree && m.treeView != nil {
+		m.treeView.SetFilter(m.state.UI.SearchQuery)
+	} else {
+		m.clampSearchKeySelection()
+	}
+	return m, cmd
 }
 
 // handleEnhancedCommandModeKeys handles input when in command mode with bubbles textinput
@@ -537,653 +563,122 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 
 	switch msg.String() {
 	case "paste":
-		// Handle paste event from terminal/OS
-		cblog.With("component", "command").Info("Paste event detected in command mode")
-		cmd := m.inputComponents.UpdateCommandInput(msg)
-		// Sync the command with the input value
-		m.state.UI.Command = m.inputComponents.GetCommandValue()
-		// Clear invalid flag when user pastes (any change resets the warning)
-		m.state.UI.CommandInvalid = false
-		return m, cmd
+		return m.handleCommandPaste(msg)
 	case "ctrl+c", "esc":
-		// Close the input (Ctrl+C does not quit the app); an open rollback
-		// session gets the focus back, like search does for diff
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearCommandInput()
-		if m.state.Rollback != nil {
-			m.state.Mode = model.ModeRollback
-		} else {
-			m.state.Mode = model.ModeNormal
-		}
-		m.state.UI.Command = ""
-		m.state.UI.CommandInvalid = false
-		return m, nil
+		return m.closeCommandInput()
 	case "tab":
-		// Tab completion - accept the first autocomplete suggestion
-		currentInput := m.inputComponents.GetCommandValue()
-		// Build query with ':' prefix for the engine
-		query := currentInput
-		if !strings.HasPrefix(query, ":") {
-			query = ":" + query
-		}
-		suggestions := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
-		if len(suggestions) > 0 {
-			// Apply the suggestion text to the input without the leading ':'
-			applied := strings.TrimPrefix(suggestions[0], ":")
-			m.inputComponents.SetCommandValue(applied)
-			m.state.UI.Command = applied
-			// Move the cursor to the end of the newly-applied text so the
-			// user can continue typing immediately (e.g., ":ns <completed>")
-			m.inputComponents.commandInput.CursorEnd()
-		}
-		return m, nil
+		return m.completeCommandInput()
 	case "enter":
-		// Execute simple navigation commands (clusters/namespaces/projects/apps) with aliases
-		// but first, if there's an autocomplete suggestion that extends the input,
-		// accept it implicitly so Enter completes rather than errors.
-		typed := strings.TrimSpace(m.inputComponents.GetCommandValue())
-		// Build query with ':' prefix
-		q := typed
-		if !strings.HasPrefix(q, ":") {
-			q = ":" + q
+		call, stop, ok := m.resolveCommandInput()
+		if !ok {
+			return m, stop
 		}
-		sugg := m.autocompleteEngine.GetCommandAutocomplete(q, m.state)
-		raw := typed
-		if len(sugg) > 0 {
-			applied := strings.TrimPrefix(sugg[0], ":")
-			// Only accept if it continues what was typed (prefix match)
-			if strings.HasPrefix(strings.ToLower(applied), strings.ToLower(typed)) {
-				raw = applied
-			}
-		}
-		if raw == "" {
-			return m, nil
-		}
-
-		// Validate command before proceeding
-		if !m.validateCommand(raw) {
-			// Mark as invalid and stay in command mode
-			m.state.UI.CommandInvalid = true
-			return m, nil
-		}
-
-		parts := strings.Fields(raw)
-		cmd := strings.ToLower(parts[0])
-		arg := ""
-		if len(parts) > 1 {
-			arg = parts[1]
-		}
-		// For commands that accept multiple arguments (like :sort field direction),
-		// join all arguments after the command
-		allArgs := ""
-		if len(parts) > 1 {
-			allArgs = strings.Join(parts[1:], " ")
-		}
-
-		// Pre-validate existence for arg-based commands before blurring input
-		existsIn := func(list []string, name string) bool {
-			for _, it := range list {
-				if strings.EqualFold(it, name) {
-					return true
-				}
-			}
-			return false
-		}
-		canonical := m.autocompleteEngine.ResolveAlias(cmd)
-		if arg != "" {
-			switch canonical {
-			case "cluster":
-				all := m.autocompleteEngine.GetArgumentSuggestions("cluster", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":cluster "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown cluster: " + arg} }
-				}
-			case "namespace":
-				all := m.autocompleteEngine.GetArgumentSuggestions("namespace", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":namespace "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown namespace: " + arg} }
-				}
-			case "project":
-				all := m.autocompleteEngine.GetArgumentSuggestions("project", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":project "))
-				}
-				if !existsIn(names, arg) {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown project: " + arg} }
-				}
-			case "app", "delete":
-				ok := false
-				for _, a := range m.state.Apps {
-					if strings.EqualFold(a.Name, arg) {
-						ok = true
-						break
-					}
-				}
-				if !ok {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
-				}
-			case "syncpolicy":
-				if len(m.syncPolicyCommandMatches(arg)) == 0 {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown app: " + arg} }
-				}
-			}
-		}
-
-		m.inputComponents.BlurInputs()
-		m.state.Mode = model.ModeNormal
-		m.state.UI.Command = ""
-		m.state.UI.CommandInvalid = false
-		m.inputComponents.ClearCommandInput()
-
-		// A command is a jump somewhere else — close any open rollback
-		// session rather than leaving it dangling under the new view
-		m.state.Rollback = nil
-		m.state.Modals.RollbackAppName = nil
-
-		// Clear UI state for all commands. SelectedIdx is relative to the
-		// filtered list, so re-point it at the same item in the unfiltered
-		// one — otherwise selection-based commands target the wrong app.
-		var selectedItem interface{}
-		if items := m.getVisibleItems(); m.state.Navigation.SelectedIdx < len(items) {
-			selectedItem = items[m.state.Navigation.SelectedIdx]
-		}
-		m.state.UI.ActiveFilter = ""
-		m.state.UI.SearchQuery = ""
-		if selectedItem != nil {
-			for i, item := range m.getVisibleItems() {
-				if reflect.DeepEqual(item, selectedItem) {
-					m.state.Navigation.SelectedIdx = i
-					break
-				}
-			}
-		}
-
-		// IMPORTANT: When adding new commands here, also add them to pkg/autocomplete/autocomplete.go
-		// to ensure they appear in autocomplete and validation works correctly.
-		switch canonical {
-		case "events":
-			return m.handleEventsCommand(allArgs)
-		case "delta-hint":
-			return m.handleDeltaHintCommand(allArgs)
-		case "logs":
-			// Open logs using the configured log file (via ARGONAUT_LOG_FILE) with a sensible fallback.
-			// Reuse the view helper so behavior matches the Logs view.
-			body := m.readLogContent()
-			return m, m.openTextPager("Logs", body)
-		case "sync":
-			// In tree view, sync the selected resource(s); in apps view, sync the app
-			if m.state.Navigation.View == model.ViewTree {
-				return m.handleResourceSync()
-			}
-			mdl, cmd := m.handleSyncModal()
-			return mdl, cmd
-		case "syncpolicy":
-			return m.handleSyncPolicyCommand(arg)
-		case "terminate":
-			return m.handleTerminateOperation()
-		case "refresh":
-			return m.handleRefreshCommand(arg, false)
-		case "refresh!":
-			return m.handleRefreshCommand(arg, true)
-		case "delete", "del":
-			target := arg
-			if target == "" {
-				// Check if we're in apps view
-				if m.state.Navigation.View != model.ViewApps {
-					return m, func() tea.Msg {
-						return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for deletion"}
-					}
-				}
-
-				// Use the same logic as handleAppDelete() - check for multi-selection first
-				if len(m.state.Selections.SelectedApps) == 0 {
-					// No apps selected, use current cursor position
-					items := m.getVisibleItemsForCurrentView()
-					if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-						if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-							target = app.Name
-						}
-					}
-					if target == "" {
-						return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for deletion"} }
-					}
-
-					// Find the app object to get namespace
-					var targetApp *model.App
-					for _, app := range m.state.Apps {
-						if strings.EqualFold(app.Name, target) {
-							targetApp = &app
-							break
-						}
-					}
-					if targetApp == nil {
-						return m, func() tea.Msg { return model.StatusChangeMsg{Status: "App not found: " + target} }
-					}
-
-					// Single app deletion
-					cblog.With("component", "app-delete").Debug(":delete command invoked", "app", target)
-					m.state.Mode = model.ModeConfirmAppDelete
-					m.state.Modals.DeleteAppName = &target
-					m.state.Modals.DeleteAppNamespace = targetApp.Namespace
-					m.state.Modals.DeleteConfirmationKey = ""
-					m.state.Modals.DeleteError = nil
-					m.state.Modals.DeleteLoading = false
-					m.state.Modals.DeleteCascade = true // Default to cascade
-					m.state.Modals.DeletePropagationPolicy = "foreground"
-					return m, nil
-				} else {
-					// Multiple apps selected - use multi-delete logic
-					cblog.With("component", "app-delete").Debug(":delete command invoked for multi-selection", "count", len(m.state.Selections.SelectedApps))
-					multiTarget := "__MULTI__"
-					m.state.Mode = model.ModeConfirmAppDelete
-					m.state.Modals.DeleteAppName = &multiTarget
-					m.state.Modals.DeleteAppNamespace = nil // Not applicable for multi-delete
-					m.state.Modals.DeleteConfirmationKey = ""
-					m.state.Modals.DeleteError = nil
-					m.state.Modals.DeleteLoading = false
-					m.state.Modals.DeleteCascade = true // Default to cascade
-					m.state.Modals.DeletePropagationPolicy = "foreground"
-					return m, nil
-				}
-			} else {
-				// Specific app name provided as argument
-				// Find the app object to get namespace
-				var targetApp *model.App
-				for _, app := range m.state.Apps {
-					if strings.EqualFold(app.Name, target) {
-						targetApp = &app
-						break
-					}
-				}
-				if targetApp == nil {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "App not found: " + target} }
-				}
-
-				// Single app deletion
-				cblog.With("component", "app-delete").Debug(":delete command invoked", "app", target)
-				m.state.Mode = model.ModeConfirmAppDelete
-				m.state.Modals.DeleteAppName = &target
-				m.state.Modals.DeleteAppNamespace = targetApp.Namespace
-				m.state.Modals.DeleteConfirmationKey = ""
-				m.state.Modals.DeleteError = nil
-				m.state.Modals.DeleteLoading = false
-				m.state.Modals.DeleteCascade = true // Default to cascade
-				m.state.Modals.DeletePropagationPolicy = "foreground"
-				return m, nil
-			}
-		case "rollback":
-			target := arg
-			var targetNamespace *string
-			if target == "" {
-				switch {
-				case len(m.state.Selections.SelectedApps) > 1:
-					// Rollback is single-app; several selected apps have
-					// no unambiguous target
-					return m, m.showFooterNotice("Rollback works on one app at a time — clear the selection first")
-				case m.state.Navigation.View == model.ViewApps:
-					items := m.getVisibleItemsForCurrentView()
-					if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-						if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-							target = app.Name
-							targetNamespace = app.AppNamespace
-						}
-					}
-				case m.state.Navigation.View == model.ViewTree && m.state.UI.TreeApp != nil:
-					// The tree shows exactly one app — roll that one back
-					target = m.state.UI.TreeApp.Name
-					targetNamespace = m.state.UI.TreeApp.AppNamespace
-				default:
-					return m, func() tea.Msg {
-						return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for rollback"}
-					}
-				}
-			}
-			if target == "" {
-				return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for rollback"} }
-			}
-
-			// Use the same rollback logic as the R key
-			cblog.With("component", "rollback").Debug(":rollback command invoked", "app", target)
-			m.state.Modals.RollbackAppName = &target
-			m.state.Mode = model.ModeRollback
-
-			// Initialize rollback state with loading
-			m.state.Rollback = &model.RollbackState{
-				AppName:      target,
-				AppNamespace: targetNamespace,
-				Loading:      true,
-				Mode:         "list",
-			}
-
-			// Start loading rollback history using the same function as R key
-			return m, m.startRollbackSession(target, targetNamespace)
-		case "resources", "res", "r":
-			target := arg
-			var selectedApp *model.App
-
-			// If no explicit target provided, check for multiple selections first (like 'r' key does)
-			if target == "" {
-				sel := m.state.Selections.SelectedApps
-				names := make([]string, 0, len(sel))
-				for name, ok := range sel {
-					if ok {
-						names = append(names, name)
-					}
-				}
-
-				if len(names) > 1 {
-					// Clean up any existing tree watchers before starting new ones
-					m.cleanupTreeWatchers()
-					// Multiple apps selected - open multi tree view with live updates
-					m.treeView = m.newTreeView()
-					m.treeNav.Reset() // Reset scroll position
-					m.state.SaveNavigationState()
-					m.state.Navigation.View = model.ViewTree
-					m.clearTreeApp()
-					m.treeLoading = true
-					var cmds []tea.Cmd
-					for _, n := range names {
-						var appObj *model.App
-						for i := range m.state.Apps {
-							if m.state.Apps[i].Name == n {
-								appObj = &m.state.Apps[i]
-								break
-							}
-						}
-						if appObj == nil {
-							tmp := model.App{Name: n}
-							appObj = &tmp
-						}
-						cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-						cmds = append(cmds, m.startWatchingResourceTree(*appObj))
-					}
-					cmds = append(cmds, m.consumeTreeEvent())
-					return m, tea.Batch(cmds...)
-				} else if len(names) == 1 {
-					// Single app selected via checkbox
-					target = names[0]
-				} else {
-					// No apps selected via checkbox, try cursor position
-					if m.state.Navigation.View == model.ViewApps {
-						items := m.getVisibleItemsForCurrentView()
-						if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-							if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-								target = app.Name
-								selectedApp = &app // preserve full app; avoids name-only re-lookup below
-							}
-						}
-					} else {
-						return m, func() tea.Msg {
-							return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for resources"}
-						}
-					}
-				}
-			}
-
-			if target == "" {
-				return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for resources"} }
-			}
-			// Single app: open tree view with watch (reset tree view)
-			m.treeView = m.newTreeView()
-			m.treeNav.Reset() // Reset scroll position
-			m.state.SaveNavigationState()
-			// selectedApp may already be set by the cursor-position path above.
-			// Fall back to name-only lookup when target came from a text argument or checkbox.
-			if selectedApp == nil {
-				for i := range m.state.Apps {
-					if m.state.Apps[i].Name == target {
-						selectedApp = &m.state.Apps[i]
-						break
-					}
-				}
-			}
-			if selectedApp == nil {
-				selectedApp = &model.App{Name: target}
-			}
-			// Clean up any existing tree watchers before starting new one
-			m.cleanupTreeWatchers()
-			m.state.Navigation.View = model.ViewTree
-			m.setTreeApp(*selectedApp)
-			m.treeLoading = true
-			return m, tea.Batch(m.startLoadingResourceTree(*selectedApp), m.startWatchingResourceTree(*selectedApp), m.consumeTreeEvent())
-		case "all":
-			m.state.Selections = *model.NewSelectionState()
-			m.state.UI.SearchQuery = ""
-			m.state.UI.ActiveFilter = ""
-			return m, func() tea.Msg { return model.StatusChangeMsg{Status: "All filtering cleared."} }
-		case "up":
-			return m.handleEscape()
-		case "diff":
-			// :diff [app]
-			target := arg
-			var targetNamespace *string
-			if target == "" {
-				// In tree/resources view, use handleResourceDiff for the selected resource
-				if m.state.Navigation.View == model.ViewTree {
-					return m.handleResourceDiff()
-				}
-				// In apps view, get current selection
-				if m.state.Navigation.View == model.ViewApps {
-					items := m.getVisibleItemsForCurrentView()
-					if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-						if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-							target = app.Name
-							targetNamespace = app.AppNamespace
-						}
-					}
-				} else {
-					return m, func() tea.Msg {
-						return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for diff"}
-					}
-				}
-			} else {
-				// User typed an app name — look up namespace best-effort
-				if found := m.findAppByNameAndNamespace(target, ""); found != nil {
-					targetNamespace = found.AppNamespace
-				}
-			}
-			if target == "" {
-				return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for diff"} }
-			}
-			// Initialize diff state with loading
-			if m.state.Diff == nil {
-				m.state.Diff = &model.DiffState{}
-			}
-			m.state.Diff.Loading = true
-			return m, m.startDiffSession(target, targetNamespace)
-		case "cluster", "clusters", "cls":
-			// Exit deep views and clear lower-level scopes
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewClusters)
-			if arg != "" {
-				// Validate cluster exists
-				all := m.autocompleteEngine.GetArgumentSuggestions("cluster", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":cluster "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown cluster: " + arg} }
-				}
-				m.state.Selections.ScopeClusters = model.StringSetFromSlice([]string{arg})
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-				m = m.safeChangeView(model.ViewNamespaces)
-			} else {
-				m.state.Selections.ScopeClusters = model.NewStringSet()
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
-		case "namespace", "namespaces", "ns":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewNamespaces)
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				all := m.autocompleteEngine.GetArgumentSuggestions("namespace", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":namespace "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown namespace: " + arg} }
-				}
-				m.state.Selections.ScopeNamespaces = model.StringSetFromSlice([]string{arg})
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-				m = m.safeChangeView(model.ViewProjects)
-			} else {
-				m.state.Selections.ScopeNamespaces = model.NewStringSet()
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
-		case "project", "projects", "proj":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewProjects)
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				all := m.autocompleteEngine.GetArgumentSuggestions("project", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":project "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown project: " + arg} }
-				}
-				m.state.Selections.ScopeProjects = model.StringSetFromSlice([]string{arg})
-				m = m.safeChangeView(model.ViewApps)
-			} else {
-				m.state.Selections.ScopeProjects = model.NewStringSet()
-			}
-			return m, nil
-		case "app", "apps":
-			m.state.Navigation.SelectedIdx = 0 // Reset navigation for view change
-			m = m.safeChangeView(model.ViewApps)
-			if arg != "" {
-				// Select the app and move cursor to it if found
-				m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{arg})
-				idx := -1
-				for i, a := range m.state.Apps {
-					if a.Name == arg {
-						idx = i
-						break
-					}
-				}
-				if idx >= 0 {
-					m.state.Navigation.SelectedIdx = idx
-				}
-			} else {
-				m.state.Selections.SelectedApps = model.NewStringSet()
-			}
-			return m, nil
-		case "appset", "appsets", "applicationset", "applicationsets", "as":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0
-			m.state.Selections.SelectedApps = model.NewStringSet()
-			if arg != "" {
-				// Validate ApplicationSet exists
-				all := m.autocompleteEngine.GetArgumentSuggestions("appset", "", m.state)
-				names := make([]string, 0, len(all))
-				for _, s := range all {
-					names = append(names, strings.TrimPrefix(s, ":appset "))
-				}
-				matched := false
-				for _, n := range names {
-					if strings.EqualFold(n, arg) {
-						arg = n
-						matched = true
-						break
-					}
-				}
-				if !matched {
-					return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown ApplicationSet: " + arg} }
-				}
-				// Filter apps by ApplicationSet
-				m.state.Selections.ScopeApplicationSets = model.StringSetFromSlice([]string{arg})
-				m = m.safeChangeView(model.ViewApps)
-			} else {
-				// Show ApplicationSets list
-				m.state.Selections.ScopeApplicationSets = model.NewStringSet()
-				m = m.safeChangeView(model.ViewApplicationSets)
-			}
-			return m, nil
-		case "help":
-			return m.handleShowHelp()
-		case "theme":
-			return m.handleThemeCommand(arg)
-		case "sort":
-			return m.handleSortCommand(allArgs)
-		case "quit", "q", "q!", "wq", "wq!", "exit":
-			// Exit the application
-			return m, func() tea.Msg { return model.QuitMsg{} }
-		case "upgrade", "update":
-			// Trigger upgrade process
-			return m, func() tea.Msg { return model.UpgradeRequestedMsg{} }
-		case "changelog", "whatsnew", "news":
-			// Fetch and display changelog
-			m.state.Modals.ChangelogLoading = true
-			return m, m.fetchChangelog()
-		case "context", "contexts", "argocd", "ctx":
-			m.clearTreeApp()
-			m.treeLoading = false
-			m.state.Navigation.SelectedIdx = 0
-			if arg != "" {
-				return m, m.performContextSwitch(arg)
-			}
-			m = m.safeChangeView(model.ViewContexts)
-			return m, nil
-		default:
-			// Unknown: set status for feedback
-			return m, func() tea.Msg { return model.StatusChangeMsg{Status: "Unknown command: " + raw} }
-		}
+		m.closeCommandBarForRun()
+		return m.dispatchCommandCall(call)
 	default:
-		// Let bubbles textinput handle the key
-		cmd := m.inputComponents.UpdateCommandInput(msg)
-		// Sync the command with the input value
-		m.state.UI.Command = m.inputComponents.GetCommandValue()
-		// Clear invalid flag when user types (any change resets the warning)
-		m.state.UI.CommandInvalid = false
-		return m, cmd
+		return m.typeIntoCommandInput(msg)
 	}
+}
+
+func (m *Model) dispatchCommandCall(call commandCall) (tea.Model, tea.Cmd) {
+	// IMPORTANT: When adding new commands here, also add them to pkg/autocomplete/autocomplete.go
+	// to ensure they appear in autocomplete and validation works correctly.
+	families := []func(commandCall) (tea.Model, tea.Cmd, bool){
+		m.runSessionCommandFamily,
+		m.runAppActionCommandFamily,
+		m.runNavigationCommandFamily,
+	}
+	for _, family := range families {
+		if next, cmd, ok := family(call); ok {
+			return next, cmd
+		}
+	}
+	return m.runUnknownCommand(call)
+}
+
+func (m *Model) runSessionCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
+	canonical := call.name
+	switch canonical {
+	case "events":
+		return commandHandled(m.handleEventsCommand(call.allArgs))
+	case "delta-hint":
+		return commandHandled(m.handleDeltaHintCommand(call.allArgs))
+	case "logs":
+		return commandHandled(m.runLogsCommand())
+	case "help":
+		return commandHandled(m.handleShowHelp())
+	case "theme":
+		return commandHandled(m.handleThemeCommand(call.arg))
+	case "sort":
+		return commandHandled(m.handleSortCommand(call.allArgs))
+	case "quit", "q", "q!", "wq", "wq!", "exit":
+		return commandHandled(m.runQuitCommand())
+	case "upgrade", "update":
+		return commandHandled(m.runUpgradeCommand())
+	case "changelog", "whatsnew", "news":
+		return commandHandled(m.runChangelogCommand())
+	}
+	return m, nil, false
+}
+
+func (m *Model) runAppActionCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
+	canonical := call.name
+	switch canonical {
+	case "sync":
+		return commandHandled(m.runSyncCommand())
+	case "syncpolicy":
+		return commandHandled(m.handleSyncPolicyCommand(call.arg))
+	case "terminate":
+		return commandHandled(m.handleTerminateOperation())
+	case "refresh":
+		return commandHandled(m.handleRefreshCommand(call.arg, false))
+	case "refresh!":
+		return commandHandled(m.handleRefreshCommand(call.arg, true))
+	case "delete", "del":
+		return commandHandled(m.runDeleteCommand(call))
+	case "rollback":
+		return commandHandled(m.runRollbackCommand(call))
+	case "resources", "res", "r":
+		return commandHandled(m.runResourcesCommand(call))
+	case "diff":
+		return commandHandled(m.runDiffCommand(call))
+	}
+	return m, nil, false
+}
+
+func (m *Model) runNavigationCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
+	canonical := call.name
+	switch canonical {
+	case "all":
+		return commandHandled(m.runAllCommand())
+	case "up":
+		return commandHandled(m.handleEscape())
+	case "cluster", "clusters", "cls":
+		return commandHandled(m.runClusterCommand(call.arg))
+	case "namespace", "namespaces", "ns":
+		return commandHandled(m.runNamespaceCommand(call.arg))
+	case "project", "projects", "proj":
+		return commandHandled(m.runProjectCommand(call.arg))
+	case "app", "apps":
+		return commandHandled(m.runAppCommand(call.arg))
+	case "appset", "appsets", "applicationset", "applicationsets", "as":
+		return commandHandled(m.runAppSetCommand(call.arg))
+	case "context", "contexts", "argocd", "ctx":
+		return commandHandled(m.runContextCommand(call))
+	}
+	return m, nil, false
+}
+
+func commandHandled(next tea.Model, cmd tea.Cmd) (tea.Model, tea.Cmd, bool) {
+	return next, cmd, true
+}
+
+func (m *Model) typeIntoCommandInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	cmd := m.inputComponents.UpdateCommandInput(msg)
+	m.state.UI.Command = m.inputComponents.GetCommandValue()
+	// Clear invalid flag when user types (any change resets the warning)
+	m.state.UI.CommandInvalid = false
+	return m, cmd
 }
 
 // Enhanced mode entry handlers that activate bubbles inputs
@@ -1195,6 +690,30 @@ func (m *Model) handleEnhancedEnterSearchMode() (tea.Model, tea.Cmd) {
 	m.inputComponents.ClearSearchInput()
 	m.inputComponents.FocusSearchInput()
 	return m, nil
+}
+
+// commandToRun returns the command Enter runs for the typed input. It takes
+// the first autocomplete suggestion when that continues the input, so Enter
+// finishes a partly typed word. It never adds an argument to a command that
+// is already valid: ":events off" must not run as ":events off always".
+func (m *Model) commandToRun(typed string) string {
+	query := typed
+	if !strings.HasPrefix(query, ":") {
+		query = ":" + query
+	}
+	sugg := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
+	if len(sugg) == 0 {
+		return typed
+	}
+	applied := strings.TrimPrefix(sugg[0], ":")
+	if !strings.HasPrefix(strings.ToLower(applied), strings.ToLower(typed)) {
+		return typed
+	}
+	addsArgument := typed != "" && len(strings.Fields(applied)) > len(strings.Fields(typed))
+	if addsArgument && m.validateCommand(typed) {
+		return typed
+	}
+	return applied
 }
 
 // handleEnhancedEnterCommandMode switches to command mode and activates textinput
@@ -1211,37 +730,17 @@ func (m *Model) handleEnhancedEnterCommandMode() (tea.Model, tea.Cmd) {
 // opens by itself in the tree view. The choice lives for this session;
 // "always" also writes it to the config file.
 func (m *Model) handleEventsCommand(args string) (tea.Model, tea.Cmd) {
-	fields := strings.Fields(strings.ToLower(args))
-	switch strings.Join(fields, " ") {
-	case "on", "off", "on always", "off always":
-	default:
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Usage: :events on|off [always]"}
-		}
+	choice, ok := parseEventsCommand(args)
+	if !ok {
+		return m, eventsCommandStatus("Usage: :events on|off [always]")
 	}
-	on := fields[0] == "on"
-	m.eventsAutoOpenOverride = &on
+	m.eventsAutoOpenOverride = &choice.on
 
-	status := "Events pane " + fields[0]
-	var statusCmd tea.Cmd
-	if len(fields) == 2 {
-		err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Events.AutoOpen = &on })
-		switch {
-		case errors.Is(err, config.ErrUnreadableConfig):
-			cblog.Warn("Could not read config, not saving", "err", err)
-			statusCmd = m.showFooterNotice(unreadableConfigNotice("events pane " + fields[0]))
-		case err != nil:
-			return m, func() tea.Msg {
-				return model.StatusChangeMsg{Status: "Could not save config: " + err.Error()}
-			}
-		default:
-			status += " (saved to config)"
-		}
+	statusCmd, ok := m.saveEventsCommand(choice)
+	if !ok {
+		return m, statusCmd
 	}
-	if statusCmd == nil {
-		statusCmd = func() tea.Msg { return model.StatusChangeMsg{Status: status} }
-	}
-	if !on {
+	if !choice.on {
 		m.closePane()
 		return m, statusCmd
 	}
@@ -1252,155 +751,206 @@ func (m *Model) handleEventsCommand(args string) (tea.Model, tea.Cmd) {
 	return m, statusCmd
 }
 
+type eventsCommandChoice struct {
+	word   string
+	on     bool
+	always bool
+}
+
+func parseEventsCommand(args string) (eventsCommandChoice, bool) {
+	fields := strings.Fields(strings.ToLower(args))
+	switch strings.Join(fields, " ") {
+	case "on", "off", "on always", "off always":
+		return eventsCommandChoice{word: fields[0], on: fields[0] == "on", always: len(fields) == 2}, true
+	}
+	return eventsCommandChoice{}, false
+}
+
+func eventsCommandStatus(status string) tea.Cmd {
+	return func() tea.Msg { return model.StatusChangeMsg{Status: status} }
+}
+
+func (m *Model) saveEventsCommand(choice eventsCommandChoice) (tea.Cmd, bool) {
+	status := "Events pane " + choice.word
+	if !choice.always {
+		return eventsCommandStatus(status), true
+	}
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Events.AutoOpen = &choice.on })
+	switch {
+	case errors.Is(err, config.ErrUnreadableConfig):
+		cblog.Warn("Could not read config, not saving", "err", err)
+		return m.showFooterNotice(unreadableConfigNotice("events pane " + choice.word)), true
+	case err != nil:
+		return eventsCommandStatus("Could not save config: " + err.Error()), false
+	}
+	return eventsCommandStatus(status + " (saved to config)"), true
+}
+
 // handleThemeCommand handles the :theme command for switching UI themes
 func (m *Model) handleThemeCommand(arg string) (*Model, tea.Cmd) {
 	// Load current config for both selection and application paths
-	argonautConfig, err := config.LoadArgonautConfig()
-	if err != nil {
-		cblog.Warn("Could not load config, using defaults", "err", err)
-		argonautConfig = config.GetDefaultConfig()
-	}
-
-	// Build theme options
+	argonautConfig := loadThemeCommandConfig()
 	m.themeOptions = buildThemeOptions()
 
 	if arg == "" {
-		// Clear command input state first
-		m.inputComponents.BlurInputs()
-		m.inputComponents.ClearCommandInput()
-		m.state.UI.Command = ""
-
-		// Switch to theme selection mode
-		m.state.Mode = model.ModeTheme
-
-		// Set initial selection to the theme this session uses: it can differ
-		// from the file (--theme flag, or an unreadable file that was not saved)
-		currentTheme := argonautConfig.Appearance.Theme
-		if m.config != nil && m.config.Appearance.Theme != "" {
-			currentTheme = m.config.Appearance.Theme
-		}
-		if currentTheme == "" {
-			currentTheme = config.DefaultThemeName
-		}
-
-		// Store original theme so we can restore it if cancelled
-		m.state.UI.ThemeOriginalName = currentTheme
-
-		selectedIndex := 0
-		for i, option := range m.themeOptions {
-			if option.Name == currentTheme {
-				selectedIndex = i
-				break
-			}
-		}
-		if len(m.themeOptions) > 0 && selectedIndex >= len(m.themeOptions) {
-			selectedIndex = len(m.themeOptions) - 1
-		}
-		m.state.UI.ThemeSelectedIndex = selectedIndex
-
-		// Initialize themeNav and scroll offset to show the selected theme
-		m.themeNav.SetItemCount(len(m.themeOptions))
-		m.themeNav.SetViewportHeight(m.themePageSize())
-		m.themeNav.SetCursor(selectedIndex)
-		m.state.UI.ThemeScrollOffset = m.themeNav.ScrollOffset()
-
-		return m, nil
+		return m.openThemeCommandPicker(argonautConfig)
 	}
-
-	// Validate theme name
 	if _, ok := theme.Get(arg); !ok {
 		return m, func() tea.Msg {
 			return model.StatusChangeMsg{Status: "Unknown theme: " + arg + ". Type ':theme' to see available themes."}
 		}
 	}
 
-	// Update theme in config
 	argonautConfig.Appearance.Theme = arg
+	notice, ok := m.saveThemeCommand(arg)
+	if !ok {
+		return m, notice
+	}
+	m.applyThemeCommand(argonautConfig, arg)
+	return m, notice
+}
 
-	// Save the updated config
-	var notice tea.Cmd
-	err = config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Appearance.Theme = arg })
-	if errors.Is(err, config.ErrUnreadableConfig) {
-		cblog.Warn("Could not read config, not saving theme", "err", err)
-		notice = m.showFooterNotice(unreadableConfigNotice("theme " + arg))
-	} else if err != nil {
-		cblog.Error("Failed to save config", "err", err)
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Failed to save theme configuration: " + err.Error()}
+func loadThemeCommandConfig() *config.ArgonautConfig {
+	argonautConfig, err := config.LoadArgonautConfig()
+	if err != nil {
+		cblog.Warn("Could not load config, using defaults", "err", err)
+		argonautConfig = config.GetDefaultConfig()
+	}
+	return argonautConfig
+}
+
+func (m *Model) openThemeCommandPicker(argonautConfig *config.ArgonautConfig) (*Model, tea.Cmd) {
+	m.inputComponents.BlurInputs()
+	m.inputComponents.ClearCommandInput()
+	m.state.UI.Command = ""
+	m.state.Mode = model.ModeTheme
+
+	currentTheme := m.themeCommandSessionTheme(argonautConfig)
+	// Store original theme so we can restore it if cancelled
+	m.state.UI.ThemeOriginalName = currentTheme
+
+	selectedIndex := m.themeCommandOptionIndex(currentTheme)
+	m.state.UI.ThemeSelectedIndex = selectedIndex
+	m.themeNav.SetItemCount(len(m.themeOptions))
+	m.themeNav.SetViewportHeight(m.themePageSize())
+	m.themeNav.SetCursor(selectedIndex)
+	m.state.UI.ThemeScrollOffset = m.themeNav.ScrollOffset()
+	return m, nil
+}
+
+func (m *Model) themeCommandSessionTheme(argonautConfig *config.ArgonautConfig) string {
+	// Set initial selection to the theme this session uses: it can differ
+	// from the file (--theme flag, or an unreadable file that was not saved)
+	currentTheme := argonautConfig.Appearance.Theme
+	if m.config != nil && m.config.Appearance.Theme != "" {
+		currentTheme = m.config.Appearance.Theme
+	}
+	if currentTheme == "" {
+		currentTheme = config.DefaultThemeName
+	}
+	return currentTheme
+}
+
+func (m *Model) themeCommandOptionIndex(currentTheme string) int {
+	selectedIndex := 0
+	for i, option := range m.themeOptions {
+		if option.Name == currentTheme {
+			selectedIndex = i
+			break
 		}
 	}
+	if len(m.themeOptions) > 0 && selectedIndex >= len(m.themeOptions) {
+		selectedIndex = len(m.themeOptions) - 1
+	}
+	return selectedIndex
+}
 
-	// Apply the new theme immediately
+func (m *Model) saveThemeCommand(arg string) (tea.Cmd, bool) {
+	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) { c.Appearance.Theme = arg })
+	if errors.Is(err, config.ErrUnreadableConfig) {
+		cblog.Warn("Could not read config, not saving theme", "err", err)
+		return m.showFooterNotice(unreadableConfigNotice("theme " + arg)), true
+	} else if err != nil {
+		cblog.Error("Failed to save config", "err", err)
+		return func() tea.Msg {
+			return model.StatusChangeMsg{Status: "Failed to save theme configuration: " + err.Error()}
+		}, false
+	}
+	return nil, true
+}
+
+func (m *Model) applyThemeCommand(argonautConfig *config.ArgonautConfig, arg string) {
 	if m.config != nil {
 		m.config.Appearance.Theme = arg
 	}
 	palette := theme.FromConfig(argonautConfig)
 	applyTheme(palette)
 	m.applyThemeToModel()
-
-	return m, notice
 }
 
 // handleSortCommand handles the :sort command for sorting applications
 func (m *Model) handleSortCommand(arg string) (*Model, tea.Cmd) {
 	if arg == "" {
-		// Show current sort configuration
-		current := m.state.UI.Sort
+		return m, m.currentSortCommandStatus()
+	}
+	field, direction, problem := parseSortCommand(arg)
+	if problem != "" {
 		return m, func() tea.Msg {
-			return model.StatusChangeMsg{
-				Status: fmt.Sprintf("Current sort: %s %s. Usage: :sort field direction (e.g., :sort name asc)",
-					current.Field, current.Direction),
-			}
+			return model.StatusChangeMsg{Status: problem}
 		}
 	}
+	m.applySortCommand(field, direction)
+	return m, m.saveSortCommand(field, direction)
+}
 
-	// Parse "field direction" format - both are required
+func (m *Model) currentSortCommandStatus() tea.Cmd {
+	current := m.state.UI.Sort
+	return func() tea.Msg {
+		return model.StatusChangeMsg{
+			Status: fmt.Sprintf("Current sort: %s %s. Usage: :sort field direction (e.g., :sort name asc)",
+				current.Field, current.Direction),
+		}
+	}
+}
+
+func parseSortCommand(arg string) (field, direction, problem string) {
 	parts := strings.Fields(arg)
 	if len(parts) != 2 {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Invalid format. Use: :sort field direction (e.g., :sort name asc)"}
-		}
+		return "", "", "Invalid format. Use: :sort field direction (e.g., :sort name asc)"
 	}
-
-	field := strings.ToLower(parts[0])
-	direction := strings.ToLower(parts[1])
-
+	field = strings.ToLower(parts[0])
+	direction = strings.ToLower(parts[1])
 	if !model.IsValidSortField(field) {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Invalid field. Use: name, sync, or health"}
-		}
+		return "", "", "Invalid field. Use: name, sync, or health"
 	}
-
 	if !model.IsValidSortDirection(direction) {
-		return m, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Invalid direction. Use: asc or desc"}
-		}
+		return "", "", "Invalid direction. Use: asc or desc"
 	}
+	return field, direction, ""
+}
 
-	// Update state
+func (m *Model) applySortCommand(field, direction string) {
 	m.state.UI.Sort = model.SortConfig{
 		Field:     model.SortField(field),
 		Direction: model.SortDirection(direction),
 	}
-
-	// Propagate sort to tree view if active
 	if m.treeView != nil {
 		m.treeView.SetSort(m.state.UI.Sort)
 	}
+}
 
-	// Persist to config
+func (m *Model) saveSortCommand(field, direction string) tea.Cmd {
 	err := config.UpdateArgonautConfig(func(c *config.ArgonautConfig) {
 		c.Sort = config.SortConfig{Field: field, Direction: direction}
 	})
 	if errors.Is(err, config.ErrUnreadableConfig) {
 		cblog.Warn("Could not read config, not saving sort preference", "err", err)
-		return m, m.showFooterNotice(unreadableConfigNotice("sort " + field + " " + direction))
+		return m.showFooterNotice(unreadableConfigNotice("sort " + field + " " + direction))
 	}
 	if err != nil {
 		cblog.Warn("Failed to save sort preference", "err", err)
 	}
-
-	return m, func() tea.Msg {
+	return func() tea.Msg {
 		return model.StatusChangeMsg{Status: fmt.Sprintf("Sorting by %s (%s)", field, direction)}
 	}
 }

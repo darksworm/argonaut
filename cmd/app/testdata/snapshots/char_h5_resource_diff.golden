@@ -1,0 +1,499 @@
+### no tree view
+== handleResourceDiff()
+state: unchanged
+cmd: nil
+api: none
+
+### empty tree
+rows:
+  
+== handleResourceDiff()
+state: unchanged
+cmd: nil
+api: none
+
+### root, no diff state
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### root, old diff state
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff.Loading: false -> true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### root, no tree app
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources
+
+### root of web, tree app web in team-a
+rows:
+  0 Application /web root=true
+  1 Deployment web/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-a
+
+### root of web, tree app web in team-b
+rows:
+  0 Application /web root=true
+  1 Deployment web/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+
+### child app with a parent
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### child app with a parent, old diff state
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff.Loading: false -> true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### child app, no tree app
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources
+
+### child app, tree app web in team-b
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=team-b
+
+### child app without a parent
+rows:
+  0 Application / root=true
+  1 Deployment api/api root=false
+  2 Application team-b/web root=false
+== handleResourceDiff()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not determine parent application name"
+api: none
+
+### child app without a parent, old diff state
+rows:
+  0 Application / root=true
+  1 Deployment api/api root=false
+  2 Application team-b/web root=false
+== handleResourceDiff()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not determine parent application name"
+api: none
+
+### root without a name
+rows:
+  0 Application / root=true
+  1 Deployment api/api root=false
+  2 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [validation:APP_NAME_MISSING] Application name is required"
+    msg.SwitchEpoch = 7
+api: none
+
+### resource, tree app api
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### resource, tree app api, old diff state
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff.Loading: false -> true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### resource with a group, tree app api
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### missing resource, tree app api
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### resource, no tree app, tree-view app name api
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources
+
+### resource, tree app without namespace
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources
+
+### resource, no tree app and no tree-view app name
+rows:
+  0 Application / root=true
+  1 Deployment api/api root=false
+  2 Application team-b/web root=false
+== handleResourceDiff()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not determine application name"
+api: none
+
+### resource, tree app with empty name, tree-view app name api
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Could not determine application name"
+api: none
+
+### resource, tree app web in team-b over the tree of api
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+
+### resource of web, tree app web in team-a
+rows:
+  0 Application /web root=true
+  1 Deployment web/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-a
+
+### resource of web, tree app web in team-b
+rows:
+  0 Application /web root=true
+  1 Deployment web/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+
+### root of the child tree web, tree app api
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+  5 Application /web root=true
+  6 Deployment web/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/web/managed-resources?appNamespace=argocd
+
+### root of the child tree web, no tree app
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+  5 Application /web root=true
+  6 Deployment web/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/web/managed-resources
+
+### resource of the child tree web, tree app api
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+  5 Application /web root=true
+  6 Deployment web/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+api:
+  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+
+### resource of the child tree web, no tree app
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+  5 Application /web root=true
+  6 Deployment web/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+api:
+  GET /api/v1/applications/api/managed-resources
+
+### no server, root
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 7
+api: none
+
+### no server, resource
+rows:
+  0 Application /api root=true
+  1 Deployment api/api root=false
+  2 ConfigMap api/api-config root=false
+  3 Service api/api-svc root=false
+  4 Application team-b/web root=false
+== handleResourceDiff()
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 7
+api: none
+

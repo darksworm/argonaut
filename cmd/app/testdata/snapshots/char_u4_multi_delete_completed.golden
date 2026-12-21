@@ -1,0 +1,130 @@
+### success, confirm-delete mode: selections cleared, modal closed
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failure, confirm-delete mode: no status, selections kept, modal closed
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, search mode: mode kept
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### cursor beyond the list: clamped to the last row
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Navigation.SelectedIdx: 6 -> 3
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### cursor at the last row: kept
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### empty list: cursor not moved below 0
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### after a context switch: applied all the same
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

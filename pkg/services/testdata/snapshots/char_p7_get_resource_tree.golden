@@ -1,0 +1,88 @@
+== nil server
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=config sev=high code=SERVER_MISSING msg="Server configuration is required" details="" recoverable=false action="Please run 'argocd login' to configure the server" ctx=map[] ts=true
+
+== empty app name
+call: name="" ns="team-b"
+result: null
+error: argonaut cat=validation sev=medium code=APP_NAME_MISSING msg="Application name is required" details="" recoverable=false action="Specify an application name to load the resource tree" ctx=map[] ts=true
+
+== success with ns
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: {"nodes":[{"kind":"Deployment","name":"web","namespace":"pay","version":"v1","group":"apps","uid":"u1","status":"Synced","resourceRef":{"kind":"Deployment","name":"web","namespace":"pay","group":"apps","version":"v1","uid":"u1"}}]}
+error: <nil>
+
+== success without ns
+request: GET /api/v1/applications/payments/resource-tree auth="Bearer p7-token" body=""
+call: name="payments" ns=""
+result: {"nodes":[{"kind":"Deployment","name":"web","namespace":"pay","version":"v1","group":"apps","uid":"u1","status":"Synced","resourceRef":{"kind":"Deployment","name":"web","namespace":"pay","group":"apps","version":"v1","uid":"u1"}}]}
+error: <nil>
+
+== 401 with argocd error body
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=api sev=medium code=GET_RESOURCE_TREE_FAILED msg="Failed to load resource tree" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments appNamespace:team-b] ts=true
+  caused by: *fmt.wrapError "failed to get resource tree for application payments: [auth:UNAUTHORIZED] token is expired: {\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}"
+  caused by: argonaut cat=auth sev=medium code=UNAUTHORIZED msg="token is expired" details="{\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}" recoverable=false action="Please run 'argocd login' to authenticate" ctx=map[method:GET path:/api/v1/applications/payments/resource-tree?appNamespace=team-b statusCode:401 url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
+
+== 403 plain body
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=api sev=medium code=GET_RESOURCE_TREE_FAILED msg="Failed to load resource tree" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments appNamespace:team-b] ts=true
+  caused by: *fmt.wrapError "failed to get resource tree for application payments: [permission:FORBIDDEN] Insufficient permissions for this operation: permission denied"
+  caused by: argonaut cat=permission sev=medium code=FORBIDDEN msg="Insufficient permissions for this operation" details="permission denied" recoverable=false action="Check your ArgoCD user permissions" ctx=map[method:GET path:/api/v1/applications/payments/resource-tree?appNamespace=team-b statusCode:403 url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
+
+== 404 empty body
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=api sev=medium code=GET_RESOURCE_TREE_FAILED msg="Failed to load resource tree" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments appNamespace:team-b] ts=true
+  caused by: *fmt.wrapError "failed to get resource tree for application payments: [api:NOT_FOUND] Requested resource not found"
+  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:GET path:/api/v1/applications/payments/resource-tree?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
+
+== 500 plain body
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=api sev=medium code=GET_RESOURCE_TREE_FAILED msg="Failed to load resource tree" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments appNamespace:team-b] ts=true
+  caused by: *fmt.wrapError "failed to get resource tree for application payments: [api:SERVER_ERROR] ArgoCD server error: boom"
+  caused by: argonaut cat=api sev=medium code=SERVER_ERROR msg="ArgoCD server error" details="boom" recoverable=true action="Check ArgoCD server status and try again" ctx=map[method:GET path:/api/v1/applications/payments/resource-tree?appNamespace=team-b retryAttempts:2 statusCode:500 url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
+
+== own timeout
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=api sev=medium code=GET_RESOURCE_TREE_FAILED msg="Failed to load resource tree" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments appNamespace:team-b] ts=true
+  caused by: *fmt.wrapError "failed to get resource tree for application payments: [timeout:REQUEST_TIMEOUT] Request timed out after 0s - server did not respond in time"
+  caused by: argonaut cat=timeout sev=medium code=REQUEST_TIMEOUT msg="Request timed out after 0s - server did not respond in time" details="" recoverable=true action="Check network connection and server status. For slow servers, increase request_timeout in config" ctx=map[method:GET timeout:0s url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
+
+== broken json
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=api sev=medium code=GET_RESOURCE_TREE_FAILED msg="Failed to load resource tree" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments appNamespace:team-b] ts=true
+  caused by: *fmt.wrapError "failed to decode resource tree response: unexpected end of JSON input"
+  caused by: *json.SyntaxError "unexpected end of JSON input"
+
+== retry policy that retries every error
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=internal sev=medium code=RETRY_EXHAUSTED msg="All retry attempts failed" details="" recoverable=false action="The operation failed after multiple attempts. Check your connection and try again" ctx=map[appName:payments appNamespace:team-b maxAttempts:2 operation:GetResourceTree] ts=true
+  caused by: *fmt.wrapError "failed to get resource tree for application payments: [api:NOT_FOUND] Requested resource not found"
+  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:GET path:/api/v1/applications/payments/resource-tree?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
+
+== service built for another server
+request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
+call: name="payments" ns="team-b"
+result: null
+error: argonaut cat=api sev=medium code=GET_RESOURCE_TREE_FAILED msg="Failed to load resource tree" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments appNamespace:team-b] ts=true
+  caused by: *fmt.wrapError "failed to get resource tree for application payments: [api:NOT_FOUND] Requested resource not found"
+  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:GET path:/api/v1/applications/payments/resource-tree?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
+

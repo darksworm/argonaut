@@ -1,0 +1,140 @@
+### apps /web
+== direct "ctrl+c"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.UI.SearchQuery: "stale" -> ""
+  ~ inputComponents.searchInput: textinput.Model value="web" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-diff /web
+== direct "ctrl+c"
+state:
+  ~ state.Mode: "search" -> "diff"
+  ~ inputComponents.searchInput: textinput.Model value="web" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree-filtered /svc
+== direct "ctrl+c"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.UI.SearchQuery: "stale" -> ""
+  ~ inputComponents.searchInput: textinput.Model value="svc" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="svc" matches=1 selected=0 nav=0
+
+### tree-filtered-diff /svc
+== direct "ctrl+c"
+state:
+  ~ state.Mode: "search" -> "diff"
+  ~ inputComponents.searchInput: textinput.Model value="svc" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="svc" matches=1 selected=0 nav=0
+
+### apps /web
+== direct "esc"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.UI.SearchQuery: "stale" -> ""
+  ~ inputComponents.searchInput: textinput.Model value="web" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-diff /web
+== direct "esc"
+state:
+  ~ state.Mode: "search" -> "diff"
+  ~ inputComponents.searchInput: textinput.Model value="web" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree-filtered /svc
+== direct "esc"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.UI.SearchQuery: "stale" -> ""
+  ~ inputComponents.searchInput: textinput.Model value="svc" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.filterQuery: "svc" -> ""
+  + treeView.matchIndices = nil
+cmd: nil
+search input: "" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree-filtered-diff /svc
+== direct "esc"
+state:
+  ~ state.Mode: "search" -> "diff"
+  ~ inputComponents.searchInput: textinput.Model value="svc" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="svc" matches=1 selected=0 nav=0
+
+### tree-bare /x
+== direct "esc"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.UI.SearchQuery: "stale" -> ""
+  ~ inputComponents.searchInput: textinput.Model value="x" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+
+### projects /x
+== direct "esc"
+state:
+  ~ state.Mode: "search" -> "normal"
+  ~ state.UI.SearchQuery: "stale" -> ""
+  ~ inputComponents.searchInput: textinput.Model value="x" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+search input: "" focused=false
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-nav /
+== direct "up"
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 1
+  ~ listNav.cursor: 2 -> 1
+  ~ listNav.viewportHeight: 10 -> 23
+cmd: nil
+search input: "" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-nav /
+== direct "down"
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 3
+  ~ listNav.cursor: 2 -> 3
+  ~ listNav.viewportHeight: 10 -> 23
+cmd: nil
+search input: "" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### apps-cursor /
+== direct "down"
+state:
+  ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ listNav.viewportHeight: 10 -> 23
+cmd: nil
+search input: "" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree /
+== direct "up"
+state: unchanged
+cmd: nil
+search input: "" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+
+### tree /
+== direct "down"
+state: unchanged
+cmd: nil
+search input: "" focused=true
+tree: filter="" matches=0 selected=0 nav=0
+

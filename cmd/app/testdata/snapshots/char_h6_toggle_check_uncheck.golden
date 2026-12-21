@@ -1,0 +1,36 @@
+### step 1: cursor 1
+cursor row: app web/team-a
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+checked rows: [web/team-a web/team-b]
+
+### step 2: cursor 0
+cursor row: app api/argocd
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 2
+  + state.Selections.SelectedApps["api"] = true
+cmd: nil
+checked rows: [web/team-a api/argocd web/team-b]
+
+### step 3: cursor 2
+cursor row: app web/team-b
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 2 -> 1
+  - state.Selections.SelectedApps["web"] = true
+cmd: nil
+checked rows: [api/argocd]
+
+### step 4: cursor 1
+cursor row: app web/team-a
+== direct handleToggleSelection()
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 2
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+checked rows: [web/team-a api/argocd web/team-b]
+

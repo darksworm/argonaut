@@ -1,0 +1,10 @@
+== handleRefreshCommand("api", false)
+state: unchanged
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+== handleRefreshCommand("", true)
+state: unchanged
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"

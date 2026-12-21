@@ -1,0 +1,50 @@
+### stale epoch: dropped
+== msg main.paneAgeTickMsg
+  msg.switchEpoch = 1
+  msg.loadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same load: the next tick is armed (not run)
+== msg main.paneAgeTickMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 7
+state: unchanged
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### same load, refresh off: no tick
+== msg main.paneAgeTickMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another load: dropped
+== msg main.paneAgeTickMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 6
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### no pane: dropped
+== msg main.paneAgeTickMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 7
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

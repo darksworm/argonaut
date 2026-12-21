@@ -1,0 +1,338 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state: unchanged
+cmd: nil
+
+== build no server, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build no selection
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No applications selected"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No applications selected"
+state: unchanged
+cmd: nil
+
+== build no selection, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No applications selected"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No applications selected"
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No applications selected"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build only entry set to false: nothing selected
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No applications selected"
+requests: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No applications selected"
+state: unchanged
+cmd: nil
+
+== build api set to false, worker true: api skipped
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+logs: none
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 1 app(s)"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
+
+== build 1 selected: api
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+logs: none
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 1 app(s)"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["api"] = true
+cmd: set
+
+== build 1 selected: api, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+logs: none
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 1 app(s)"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["api"] = true
+cmd: set
+
+== build 1 selected: api, hard
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+    msg.Hard = true
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=hard
+logs: none
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+  msg.Hard = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Hard refresh initiated for 1 app(s)"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["api"] = true
+cmd: set
+
+== build 3 selected: api, worker, web
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 3
+    msg.Success = true
+requests, sorted:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+logs without an app, in order: none
+logs that name an app, sorted: none
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 3
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 3 app(s)"
+  + state.UI.RefreshFlashApps.len = 3
+  + state.UI.RefreshFlashApps["api"] = true
+  + state.UI.RefreshFlashApps["web"] = true
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
+
+== build web selected (team-a and team-b listed): the last listed, team-b
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs: none
+
+== build web selected, state.Apps replaced after the build (team-b listed first)
+state: unchanged
+cmd: set
+then: state.Apps -> a new list with web of team-b first
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+logs: none
+
+== build an app not in state.Apps: no namespace
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/ghost?refresh=true
+logs: none
+
+== build an app without a namespace
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/lone?refresh=true
+logs: none
+
+== build 1 of 3 fails: api answers 403
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 3
+    msg.Success = true
+requests, sorted:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+logs without an app, in order: none
+logs that name an app, sorted:
+  ERRO Refresh failed for app component=api app=api err="failed to refresh application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 3
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 3 app(s)"
+  + state.UI.RefreshFlashApps.len = 3
+  + state.UI.RefreshFlashApps["api"] = true
+  + state.UI.RefreshFlashApps["web"] = true
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
+
+== build 2 of 3 fail: api and worker answer 403
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 3
+    msg.Success = true
+requests, sorted:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+logs without an app, in order: none
+logs that name an app, sorted:
+  ERRO Refresh failed for app component=api app=api err="failed to refresh application api: [permission:FORBIDDEN] permission denied: applications, sync: {\"error\":\"permission denied: applications, sync\",\"code\":7,\"message\":\"permission denied: applications, sync\"}"
+  ERRO Refresh failed for app component=api app=worker err="failed to refresh application worker: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+
+== build every app fails: no canned answers (404)
+state: unchanged
+cmd: set
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 3
+    msg.Success = true
+requests, sorted:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
+logs without an app, in order: none
+logs that name an app, sorted:
+  ERRO Refresh failed for app component=api app=api err="failed to refresh application api: [api:NOT_FOUND] charAPI: no canned answer: {\"error\":\"charAPI: no canned answer\",\"code\":5}"
+  ERRO Refresh failed for app component=api app=web err="failed to refresh application web: [api:NOT_FOUND] charAPI: no canned answer: {\"error\":\"charAPI: no canned answer\",\"code\":5}"
+  ERRO Refresh failed for app component=api app=worker err="failed to refresh application worker: [api:NOT_FOUND] charAPI: no canned answer: {\"error\":\"charAPI: no canned answer\",\"code\":5}"
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 3
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 3 app(s)"
+  + state.UI.RefreshFlashApps.len = 3
+  + state.UI.RefreshFlashApps["api"] = true
+  + state.UI.RefreshFlashApps["web"] = true
+  + state.UI.RefreshFlashApps["worker"] = true
+cmd: set
+
+== build selection changed after the build
+state: unchanged
+cmd: set
+then: selection -> worker
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+logs: none
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+logs: none
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.MultiRefreshCompletedMsg
+    msg.AppCount = 1
+    msg.Success = true
+requests:
+  GET /api/v1/applications/api?appNamespace=argocd&refresh=true
+logs: none
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 1 app(s)"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["api"] = true
+cmd: set
+

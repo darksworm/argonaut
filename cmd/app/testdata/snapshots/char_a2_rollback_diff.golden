@@ -1,0 +1,738 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build web in team-b (last listed): empty manifests dropped, files removed before the pager
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+cmd: nil
+
+== build web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-a
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-a
+tools:
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+
+== build selected manifests fail at a tag
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load manifests at v1.1.0: failed to get manifests for web@v1.1.0: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build selected manifests fail at a short sha
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load manifests at abc1234: failed to get manifests for web@abc1234: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=abc1234&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=abc1234&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build current manifests fail at a long sha
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load manifests at 01234567: failed to get manifests for web@0123456789abcdef0123456789abcdef01234567: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build no changes
+state: unchanged
+cmd: set
+run:
+  msg main.rollbackDiffNoChangesMsg
+    msg.switchEpoch = 2
+    msg.revision = "fedcba98"
+requests:
+  GET /api/v1/applications/web/manifests?revision=fedcba9876543210fedcba9876543210fedcba98&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg main.rollbackDiffNoChangesMsg
+  msg.switchEpoch = 2
+  msg.revision = "fedcba98"
+state:
+  ~ state.Rollback.Notice: "" -> "No differences vs fedcba98"
+cmd: nil
+
+== build no changes, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg main.rollbackDiffNoChangesMsg
+    msg.switchEpoch = 2
+    msg.revision = "fedcba98"
+requests:
+  GET /api/v1/applications/web/manifests?revision=fedcba9876543210fedcba9876543210fedcba98&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg main.rollbackDiffNoChangesMsg
+  msg.switchEpoch = 2
+  msg.revision = "fedcba98"
+state: unchanged
+cmd: nil
+
+== build no changes, no rollback state
+state: unchanged
+cmd: set
+run:
+  msg main.rollbackDiffNoChangesMsg
+    msg.switchEpoch = 2
+    msg.revision = "fedcba98"
+requests:
+  GET /api/v1/applications/web/manifests?revision=fedcba9876543210fedcba9876543210fedcba98&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg main.rollbackDiffNoChangesMsg
+  msg.switchEpoch = 2
+  msg.revision = "fedcba98"
+state: unchanged
+cmd: nil
+
+== build 401
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load manifests at v1.1.0: failed to get manifests for web@v1.1.0: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to load manifests at v1.1.0: failed to get manifests for web@v1.1.0: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Error: "" -> "Failed to load manifests at v1.1.0: failed to get manifests for web@v1.1.0: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+cmd: nil
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load manifests at v1.1.0: failed to get manifests for web@v1.1.0: [permission:FORBIDDEN] permission denied: {\"error\":\"permission denied\",\"code\":7,\"message\":\"permission denied\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load manifests at v1.1.0: failed to get manifests for web@v1.1.0: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load manifests at v1.1.0: failed to get manifests for web@v1.1.0: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to load manifests at v1.1.0: failed to get manifests for web@v1.1.0: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build git exits 2
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Error: "" -> "Diff failed: exit status 2"
+cmd: nil
+
+== build git missing from PATH
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exec: \"git\": executable file not found in $PATH"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build temp files cannot be written
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: open <out>/not-a-dir/current-N.yaml: not a directory"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build viewer set
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  viewer ran with: <tmp>/current-N.yaml <tmp>/rollback-N.yaml
+  saw in TMPDIR:
+    current-N.yaml
+    rollback-N.yaml
+  read:
+    apiVersion: v1
+    data:
+        value: new-color
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: same
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+    apiVersion: v1
+    data:
+        value: old-color
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: same
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: new-color
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: same
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+  rollback-N.yaml:
+    apiVersion: v1
+    data:
+        value: old-color
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: same
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+logs: none
+
+== build viewer set after the build
+state: unchanged
+cmd: set
+then: config.Diff.Viewer set
+run:
+  msg main.pagerDoneMsg
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  viewer ran with: <tmp>/current-N.yaml <tmp>/rollback-N.yaml
+  saw in TMPDIR:
+    current-N.yaml
+    rollback-N.yaml
+  read:
+    apiVersion: v1
+    data:
+        value: new-color
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: same
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+    apiVersion: v1
+    data:
+        value: old-color
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: same
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: new-color
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: same
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+  rollback-N.yaml:
+    apiVersion: v1
+    data:
+        value: old-color
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: same
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+logs: none
+
+== build formatter set
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    rollback-N.yaml
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    formatted:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+
+== build formatter fails
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    rollback-N.yaml
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+
+== build formatter prints only blanks
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    rollback-N.yaml
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+
+== build delta found
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  delta ran with: --side-by-side --line-numbers --navigate --paging=never --width=100
+  saw in TMPDIR:
+    current-N.yaml
+    rollback-N.yaml
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    Δ web: Live ⟶ Desired
+    delta body:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+cmd: nil
+
+== build delta found, terminal resized after the build
+state: unchanged
+cmd: set
+then: Terminal.Cols 100 -> 120
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  delta ran with: --side-by-side --line-numbers --navigate --paging=never --width=120
+  saw in TMPDIR:
+    current-N.yaml
+    rollback-N.yaml
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    Δ web: Live ⟶ Desired
+    delta body:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/rollback-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: new-color
+    +    value: old-color
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left: none
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+cmd: nil
+
+== build git exits 2, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build temp files cannot be written, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: open <out>/not-a-dir/current-N.yaml: not a directory"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/manifests?revision=v1.1.0&appNamespace=team-b
+  GET /api/v1/applications/web/manifests?revision=0123456789abcdef0123456789abcdef01234567&appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Diff failed: open <out>/not-a-dir/current-N.yaml: not a directory"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+

@@ -1,0 +1,58 @@
+index: clusters=["in-cluster" "prod"] namespaces=["api" "jobs" "web"] projects=["batch" "shop"] appsets=["alpha" "fleet"]
+== no pending scope: unchanged
+== index not built yet: unchanged
+== cluster found (last):
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== cluster found (first):
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== cluster missing:
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Modals.DefaultViewWarning: nil -> &"Cluster \"nowhere\" from default_view not found.\nFalling back to default view."
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== namespace found:
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== namespace missing:
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Modals.DefaultViewWarning: nil -> &"Namespace \"prod\" from default_view not found.\nFalling back to default view."
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== project found:
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== project missing:
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Modals.DefaultViewWarning: nil -> &"Project \"web\" from default_view not found.\nFalling back to default view."
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== appset found:
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== appset missing:
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Modals.DefaultViewWarning: nil -> &"ApplicationSet \"shop\" from default_view not found.\nFalling back to default view."
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil
+== unknown scope type (not reachable from config):
+  ~ state.Navigation.View: "projects" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Modals.DefaultViewWarning: nil -> &" \"web\" from default_view not found.\nFalling back to default view."
+  ~ pendingDefaultViewScope: &main.defaultViewScope -> nil

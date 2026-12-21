@@ -1,0 +1,23 @@
+### pause rendering
+== msg main.pauseRenderingMsg
+  
+state:
+  ~ inPager: false -> true
+cmd: nil
+logs: none
+
+### resume rendering
+== msg main.resumeRenderingMsg
+  
+state:
+  ~ inPager: true -> false
+cmd: nil
+logs: none
+
+### delta tip expired
+== msg main.deltaHintExpiredMsg
+  
+state: unchanged
+cmd: nil
+logs: none
+

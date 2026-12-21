@@ -1,0 +1,92 @@
+=== rollback, auto-sync on, action button, watch on ===
+                                    
+ [96m╭────────────────────────────────╮[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m       [90mRollback [m[1;97mdemo-app[m[90m?[m       [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [95ma1b2c3d4[m[90m (current) →[m          [96m│[m 
+ [96m│[m  [90m[m[95m11223344[m[90m (21h ago)[m            [96m│[m 
+ [96m│[m     [90mchore: bump every d...[m     [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [93m⚠ Auto-sync on — will be[m      [96m│[m 
+ [96m│[m  [93mdisabled first[m                [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [105m  [m[1;38;2;0;0;0;105mRollback (y)[m[105m  [m    [48;5;238m  [m[97;48;5;238mCancel[m[48;5;238m[m  [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m   [90mp: Prune [m[90mOff[m[90m • w: Watch [m[1;93mOn[m   [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m╰────────────────────────────────╯[m 
+                                    
+=== redeploy, auto-sync off, cancel button, prune on ===
+                                    
+ [96m╭────────────────────────────────╮[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m       [90mRedeploy [m[1;97mdemo-app[m[90m?[m       [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [95ma1b2c3d4[m[90m (current) →[m          [96m│[m 
+ [96m│[m  [90m[m[95ma1b2c3d4[m[90m (1h ago)[m             [96m│[m 
+ [96m│[m     [90mfeat: add the deplo...[m     [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [48;5;238m  [m[97;48;5;238mRedeploy (y)[m[48;5;238m  [m    [105m  [m[1;38;2;0;0;0;105mCancel[m[105m[m  [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m   [90mp: Prune [m[1;93mOn[m[90m • w: Watch [m[90mOff[m   [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m╰────────────────────────────────╯[m 
+                                    
+=== no timestamp, no subject ===
+                                    
+ [96m╭────────────────────────────────╮[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m       [90mRollback [m[1;97mdemo-app[m[90m?[m       [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [95ma1b2c3d4[m[90m (current) →[m          [96m│[m 
+ [96m│[m  [90m[m[95m55667788[m                      [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [93m⚠ Auto-sync on — will be[m      [96m│[m 
+ [96m│[m  [93mdisabled first[m                [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [105m  [m[1;38;2;0;0;0;105mRollback (y)[m[105m  [m    [48;5;238m  [m[97;48;5;238mCancel[m[48;5;238m[m  [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m   [90mp: Prune [m[90mOff[m[90m • w: Watch [m[1;93mOn[m   [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m╰────────────────────────────────╯[m 
+                                    
+=== automated row without metadata ===
+                                    
+ [96m╭────────────────────────────────╮[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m       [90mRollback [m[1;97mdemo-app[m[90m?[m       [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [95ma1b2c3d4[m[90m (current) →[m          [96m│[m 
+ [96m│[m  [90m[m[95mdeadbeef[m[90m (2d ago)[m             [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [93m⚠ Auto-sync on — will be[m      [96m│[m 
+ [96m│[m  [93mdisabled first[m                [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [105m  [m[1;38;2;0;0;0;105mRollback (y)[m[105m  [m    [48;5;238m  [m[97;48;5;238mCancel[m[48;5;238m[m  [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m   [90mp: Prune [m[90mOff[m[90m • w: Watch [m[1;93mOn[m   [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m╰────────────────────────────────╯[m 
+                                    
+=== long subject ===
+                                    
+ [96m╭────────────────────────────────╮[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m       [90mRollback [m[1;97mdemo-app[m[90m?[m       [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [95ma1b2c3d4[m[90m (current) →[m          [96m│[m 
+ [96m│[m  [90m[m[95m11223344[m[90m (21h ago)[m            [96m│[m 
+ [96m│[m     [90ma very long commit ...[m     [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [93m⚠ Auto-sync on — will be[m      [96m│[m 
+ [96m│[m  [93mdisabled first[m                [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m  [105m  [m[1;38;2;0;0;0;105mRollback (y)[m[105m  [m    [48;5;238m  [m[97;48;5;238mCancel[m[48;5;238m[m  [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m│[m   [90mp: Prune [m[90mOff[m[90m • w: Watch [m[1;93mOn[m   [96m│[m 
+ [96m│[m                                [96m│[m 
+ [96m╰────────────────────────────────╯[m 
+                                    
+=== selection out of range ===
+<empty modal>

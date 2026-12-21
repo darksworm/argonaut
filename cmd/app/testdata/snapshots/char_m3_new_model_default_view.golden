@@ -1,0 +1,82 @@
+== default_view "", against NewModel(nil): unchanged
+== default_view "   ", against NewModel(nil):
+  ~ config.DefaultView: "" -> "   "
+== default_view "bogus", against NewModel(nil):
+  ~ state.Modals.DefaultViewWarning: nil -> &"Malformed default_view in config: \"bogus\"\nValid options: apps, clusters, ns, proj, appset\nExample: default_view = \"cluster production\""
+  ~ config.DefaultView: "" -> "bogus"
+== default_view "bogus prod", against NewModel(nil):
+  ~ state.Modals.DefaultViewWarning: nil -> &"Malformed default_view in config: \"bogus prod\"\nValid options: apps, clusters, ns, proj, appset\nExample: default_view = \"cluster production\""
+  ~ config.DefaultView: "" -> "bogus prod"
+== default_view "apps", against NewModel(nil):
+  ~ config.DefaultView: "" -> "apps"
+== default_view "app web", against NewModel(nil):
+  ~ config.DefaultView: "" -> "app web"
+== default_view "clusters", against NewModel(nil):
+  ~ state.Navigation.View: "apps" -> "clusters"
+  ~ config.DefaultView: "" -> "clusters"
+== default_view "cluster prod", against NewModel(nil):
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ config.DefaultView: "" -> "cluster prod"
+  ~ pendingDefaultViewScope: nil -> &main.defaultViewScope
+  + state.Selections.ScopeClusters["prod"] = true
+  + pendingDefaultViewScope.scopeType = "cluster"
+  + pendingDefaultViewScope.scopeValue = "prod"
+== default_view "cls prod extra", against NewModel(nil):
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ config.DefaultView: "" -> "cls prod extra"
+  ~ pendingDefaultViewScope: nil -> &main.defaultViewScope
+  + state.Selections.ScopeClusters["prod"] = true
+  + pendingDefaultViewScope.scopeType = "cluster"
+  + pendingDefaultViewScope.scopeValue = "prod"
+== default_view "ns", against NewModel(nil):
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ config.DefaultView: "" -> "ns"
+== default_view "ns web", against NewModel(nil):
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ config.DefaultView: "" -> "ns web"
+  ~ pendingDefaultViewScope: nil -> &main.defaultViewScope
+  + state.Selections.ScopeNamespaces["web"] = true
+  + pendingDefaultViewScope.scopeType = "namespace"
+  + pendingDefaultViewScope.scopeValue = "web"
+== default_view "namespace web", against NewModel(nil):
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ config.DefaultView: "" -> "namespace web"
+  ~ pendingDefaultViewScope: nil -> &main.defaultViewScope
+  + state.Selections.ScopeNamespaces["web"] = true
+  + pendingDefaultViewScope.scopeType = "namespace"
+  + pendingDefaultViewScope.scopeValue = "web"
+== default_view "proj shop", against NewModel(nil):
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ config.DefaultView: "" -> "proj shop"
+  ~ pendingDefaultViewScope: nil -> &main.defaultViewScope
+  + state.Selections.ScopeProjects["shop"] = true
+  + pendingDefaultViewScope.scopeType = "project"
+  + pendingDefaultViewScope.scopeValue = "shop"
+== default_view "project shop", against NewModel(nil):
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ config.DefaultView: "" -> "project shop"
+  ~ pendingDefaultViewScope: nil -> &main.defaultViewScope
+  + state.Selections.ScopeProjects["shop"] = true
+  + pendingDefaultViewScope.scopeType = "project"
+  + pendingDefaultViewScope.scopeValue = "shop"
+== default_view "appsets", against NewModel(nil):
+  ~ state.Navigation.View: "apps" -> "applicationsets"
+  ~ config.DefaultView: "" -> "appsets"
+== default_view "appset fleet", against NewModel(nil):
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ config.DefaultView: "" -> "appset fleet"
+  ~ pendingDefaultViewScope: nil -> &main.defaultViewScope
+  + state.Selections.ScopeApplicationSets["fleet"] = true
+  + pendingDefaultViewScope.scopeType = "appset"
+  + pendingDefaultViewScope.scopeValue = "fleet"
+== default_view "as fleet", against NewModel(nil):
+  ~ state.Selections.ScopeApplicationSets.len: 0 -> 1
+  ~ config.DefaultView: "" -> "as fleet"
+  ~ pendingDefaultViewScope: nil -> &main.defaultViewScope
+  + state.Selections.ScopeApplicationSets["fleet"] = true
+  + pendingDefaultViewScope.scopeType = "appset"
+  + pendingDefaultViewScope.scopeValue = "fleet"

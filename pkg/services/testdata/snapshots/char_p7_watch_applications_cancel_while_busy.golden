@@ -1,0 +1,3 @@
+at least 100 events: true
+only app-updated: true
+log messages: [debug startWatchStream: context debug startWatchStream: received info startWatchStream: calling info startWatchStream: entering info startWatchStream: starting]

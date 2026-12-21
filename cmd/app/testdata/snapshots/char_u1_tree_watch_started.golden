@@ -1,0 +1,16 @@
+### no cleanup: ignored
+== msg main.treeWatchStartedMsg
+state: unchanged
+cmd: nil
+
+### cleanup: stored, status set
+== msg main.treeWatchStartedMsg
+  msg.cleanup = set
+state:
+  ~ statusService.currentStatus: "" -> "Watching tree…"
+  - treeWatchCleanups = nil
+  + treeWatchCleanups.len = 1
+  + treeWatchCleanups[0] = set
+cmd: nil
+
+cleanup calls: 0

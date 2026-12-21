@@ -1,0 +1,160 @@
+=== ok returns open body and headers
+wire: GET http://p1.invalid/root/api/v1/stream?watch=1
+wire header: Accept=["text/event-stream"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Cache-Control=["no-cache"]
+wire body: <nil>
+stream body: "data: one\n\n" (read error: <nil>)
+stream headers: map[X-P1:[yes]]
+err: <nil>
+logs:
+DEBU Making stream request component=api op=stream method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" type=SSE
+
+=== status 399 returns the stream
+wire: GET http://p1.invalid/root/api/v1/stream?watch=1
+wire header: Accept=["text/event-stream"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Cache-Control=["no-cache"]
+wire body: <nil>
+stream body: "data: 399\n\n" (read error: <nil>)
+stream headers: map[X-P1:[yes]]
+err: <nil>
+logs:
+DEBU Making stream request component=api op=stream method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" type=SSE
+
+=== status 400 maps the error and closes the body
+wire: GET http://p1.invalid/root/api/v1/stream?watch=1
+wire header: Accept=["text/event-stream"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Cache-Control=["no-cache"]
+wire body: <nil>
+stream: <nil>
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 400"
+err.Details: "nope"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[method]: string "GET"
+err.Context[path]: string "/api/v1/stream?watch=1"
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/root/api/v1/stream?watch=1"
+logs:
+DEBU Making stream request component=api op=stream method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" type=SSE
+
+=== status 401 with argo json
+wire: GET http://p1.invalid/root/api/v1/stream?watch=1
+wire header: Accept=["text/event-stream"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Cache-Control=["no-cache"]
+wire body: <nil>
+stream: <nil>
+err.Category: auth
+err.Severity: medium
+err.Code: UNAUTHORIZED
+err.Message: "token expired"
+err.Details: "{\"error\":\"token expired\"}"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[method]: string "GET"
+err.Context[path]: string "/api/v1/stream?watch=1"
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/root/api/v1/stream?watch=1"
+logs:
+DEBU Making stream request component=api op=stream method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" type=SSE
+DEBU Parsed ArgoCD error component=api code=0 message="token expired" statusCode=401
+
+=== invalid url fails request creation
+stream: <nil>
+err.Category: network
+err.Severity: medium
+err.Code: REQUEST_CREATE_FAILED
+err.Message: "Failed to create stream request"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: "Check the server URL and try again"
+err.Cause: *url.Error "parse \"http://p1\\x7f.invalid/root/api/v1/stream?watch=1\": net/url: invalid control character in URL"
+err.Context[url]: string "http://p1\x7f.invalid/root/api/v1/stream?watch=1"
+logs:
+
+=== deadline exceeded
+wire: GET http://p1.invalid/root/api/v1/stream?watch=1
+wire header: Accept=["text/event-stream"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Cache-Control=["no-cache"]
+wire body: <nil>
+stream: <nil>
+err.Category: timeout
+err.Severity: medium
+err.Code: OPERATION_TIMEOUT
+err.Message: "Operation timed out after 0s"
+err.Details: "Operation type: stream"
+err.Recoverable: true
+err.UserAction: "The operation timed out. Please try again"
+err.Cause: <nil>
+err.Context[url]: string "http://p1.invalid/root/api/v1/stream?watch=1"
+logs:
+DEBU Making stream request component=api op=stream method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" type=SSE
+
+=== canceled
+wire: GET http://p1.invalid/root/api/v1/stream?watch=1
+wire header: Accept=["text/event-stream"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Cache-Control=["no-cache"]
+wire body: <nil>
+stream: <nil>
+err.Category: internal
+err.Severity: medium
+err.Code: OPERATION_CANCELED
+err.Message: "Operation was canceled"
+err.Details: "Operation type: stream"
+err.Recoverable: false
+err.UserAction: ""
+err.Cause: <nil>
+err.Context[url]: string "http://p1.invalid/root/api/v1/stream?watch=1"
+logs:
+DEBU Making stream request component=api op=stream method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" type=SSE
+
+=== transport error
+wire: GET http://p1.invalid/root/api/v1/stream?watch=1
+wire header: Accept=["text/event-stream"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Cache-Control=["no-cache"]
+wire body: <nil>
+stream: <nil>
+err.Category: network
+err.Severity: medium
+err.Code: STREAM_REQUEST_FAILED
+err.Message: "Stream request failed: Get \"http://p1.invalid/root/api/v1/stream?watch=1\": p1 connection refused"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check your network connection and ArgoCD server status"
+err.Cause: *url.Error "Get \"http://p1.invalid/root/api/v1/stream?watch=1\": p1 connection refused"
+err.Context[url]: string "http://p1.invalid/root/api/v1/stream?watch=1"
+logs:
+DEBU Making stream request component=api op=stream method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" type=SSE
+WARN HTTP request failed component=api op=http method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" error="Get \"http://p1.invalid/root/api/v1/stream?watch=1\": p1 connection refused"
+
+=== net timeout without ctx error
+wire: GET http://p1.invalid/root/api/v1/stream?watch=1
+wire header: Accept=["text/event-stream"]
+wire header: Authorization=["Bearer p1-token"]
+wire header: Cache-Control=["no-cache"]
+wire body: <nil>
+stream: <nil>
+err.Category: network
+err.Severity: medium
+err.Code: STREAM_REQUEST_FAILED
+err.Message: "Stream request failed: Get \"http://p1.invalid/root/api/v1/stream?watch=1\": p1 net error (timeout=true)"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check your network connection and ArgoCD server status"
+err.Cause: *url.Error "Get \"http://p1.invalid/root/api/v1/stream?watch=1\": p1 net error (timeout=true)"
+err.Context[url]: string "http://p1.invalid/root/api/v1/stream?watch=1"
+logs:
+DEBU Making stream request component=api op=stream method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" type=SSE
+WARN HTTP request failed component=api op=http method=GET url="http://p1.invalid/root/api/v1/stream?watch=1" error="Get \"http://p1.invalid/root/api/v1/stream?watch=1\": p1 net error (timeout=true)"
+

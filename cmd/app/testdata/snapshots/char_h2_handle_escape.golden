@@ -1,0 +1,610 @@
+### text selection is cleared first
+== handleEscape
+state:
+  ~ selection.Start.Row: 1 -> 0
+  ~ selection.Start.Col: 2 -> 0
+  ~ selection.End.Row: 3 -> 0
+  ~ selection.End.Col: 4 -> 0
+  ~ selection.Active: true -> false
+cmd: nil
+logs: none
+
+### search mode
+== handleEscape
+state:
+  ~ state.Mode: "search" -> "normal"
+cmd: nil
+logs: none
+
+### command mode
+== handleEscape
+state:
+  ~ state.Mode: "command" -> "normal"
+cmd: nil
+logs: none
+
+### theme mode
+== handleEscape
+state:
+  ~ state.Mode: "theme" -> "normal"
+cmd: nil
+logs: none
+
+### confirm sync mode
+== handleEscape
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+cmd: nil
+logs: none
+
+### rollback mode
+== handleEscape
+state:
+  ~ state.Mode: "rollback" -> "normal"
+cmd: nil
+logs: none
+
+### diff mode
+== handleEscape
+state:
+  ~ state.Mode: "diff" -> "normal"
+cmd: nil
+logs: none
+
+### no-diff mode
+== handleEscape
+state:
+  ~ state.Mode: "no-diff" -> "normal"
+cmd: nil
+logs: none
+
+### app delete mode goes up like normal mode
+== handleEscape
+state:
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ scopeVersion: 0 -> 1
+cmd: set
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[shop] new=[]
+
+### apps view with a search query: only cleared
+== handleEscape
+state:
+  ~ state.UI.SearchQuery: "we" -> ""
+cmd: nil
+logs: none
+
+### apps view with a filter: only cleared
+== handleEscape
+state:
+  ~ state.UI.ActiveFilter: "web" -> ""
+cmd: nil
+logs: none
+
+### apps view scoped by an ApplicationSet
+== handleEscape
+state:
+  ~ state.Navigation.View: "apps" -> "applicationsets"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeApplicationSets.len: 1 -> 0
+  - state.Selections.ScopeApplicationSets["shop-set"] = true
+  ~ state.UI.Command: "app" -> ""
+cmd: nil
+logs: none
+
+### apps view scoped by an ApplicationSet, watch scope differs: no watch restart
+== handleEscape
+state:
+  ~ state.Navigation.View: "apps" -> "applicationsets"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeApplicationSets.len: 1 -> 0
+  - state.Selections.ScopeApplicationSets["shop-set"] = true
+cmd: nil
+logs: none
+
+### apps view goes up to projects
+== handleEscape
+state:
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.UI.Command: "app" -> ""
+  ~ scopeVersion: 0 -> 1
+cmd: set
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[shop] new=[]
+
+### apps view, watch scope already empty
+== handleEscape
+state:
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+cmd: nil
+logs: none
+
+### applicationsets view clears the ApplicationSet scope
+== handleEscape
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeApplicationSets.len: 1 -> 0
+  - state.Selections.ScopeApplicationSets["shop-set"] = true
+cmd: nil
+logs: none
+
+### projects view clears the inputs
+== handleEscape
+state:
+  ~ state.Navigation.View: "projects" -> "namespaces"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.UI.SearchQuery: "sh" -> ""
+  ~ state.UI.ActiveFilter: "shop" -> ""
+  ~ state.UI.Command: "proj" -> ""
+  ~ scopeVersion: 0 -> 1
+cmd: set
+logs:
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current=[shop] new=[]
+
+### namespaces view
+== handleEscape
+state:
+  ~ state.Navigation.View: "namespaces" -> "clusters"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+cmd: nil
+logs: none
+
+### clusters view
+== handleEscape
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+logs: none
+
+### contexts view
+== handleEscape
+state:
+  ~ state.Navigation.View: "contexts" -> "clusters"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+cmd: nil
+logs: none
+
+### tree view without a tree
+== handleEscape
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+cmd: nil
+logs: none
+
+### tree view back to apps, filter restored
+== handleEscape
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.UI.SearchQuery: "" -> "we"
+  ~ state.UI.ActiveFilter: "" -> "web"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ state.SavedNavigation.len: 1 -> 0
+  - state.SavedNavigation[0].View = "apps"
+  - state.SavedNavigation[0].SelectedIdx = 2
+  - state.SavedNavigation[0].SavedSearchQuery = "we"
+  - state.SavedNavigation[0].SavedActiveFilter = "web"
+  ~ treeView.filterQuery: "api" -> ""
+  + treeView.matchIndices = nil
+cmd: nil
+logs: none
+
+### tree view back to apps, top of the stack is a tree
+== handleEscape
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.UI.SearchQuery: "dep" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+cmd: nil
+logs: none
+
+### rollback watch tree goes back to the history
+== handleEscape
+state:
+  ~ state.Mode: "normal" -> "rollback"
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ state.Modals.RollbackAppName: nil -> &"web"
+  ~ state.Rollback: nil -> &model.RollbackState
+  ~ rollbackWatchApp: &model.TreeAppInfo -> nil
+  + state.Rollback.AppName = "web"
+  + state.Rollback.AppNamespace = &"team-b"
+  + state.Rollback.Loading = true
+  + state.Rollback.Mode = "list"
+cmd: set
+logs: none
+
+### app-of-apps: parent web in team-b
+== handleEscape
+state:
+  ~ state.UI.TreeApp.Name: "api" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"argocd" -> &"team-b"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  ~ state.SavedNavigation.len: 2 -> 1
+  - state.SavedNavigation[1].View = "tree"
+  - state.SavedNavigation[1].SelectedIdx = 1
+  - state.SavedNavigation[1].TreeApp = &model.TreeAppInfo
+  - state.SavedNavigation[1].TreeApp.Name = "web"
+  - state.SavedNavigation[1].TreeApp.AppNamespace = &"team-b"
+  ~ treeView.SelectedUID: "api::__app_root__" -> ""
+  ~ treeView.width: 100 -> 94
+  ~ treeView.nodesByUID.len: 5 -> 0
+  - treeView.nodesByUID["api::__app_root__"] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].uid = "api::__app_root__"
+  - treeView.nodesByUID["api::__app_root__"].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].status = "OutOfSync"
+  - treeView.nodesByUID["api::__app_root__"].health = "Degraded"
+  - treeView.nodesByUID["api::__app_root__"].children.len = 4
+  - treeView.nodesByUID["api::__app_root__"].children[0] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[0].uid = "api::dep-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[0].group = "apps"
+  - treeView.nodesByUID["api::__app_root__"].children[0].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[0].kind = "Deployment"
+  - treeView.nodesByUID["api::__app_root__"].children[0].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[1] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[1].uid = "api::cm-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[1].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[1].kind = "ConfigMap"
+  - treeView.nodesByUID["api::__app_root__"].children[1].name = "api-config"
+  - treeView.nodesByUID["api::__app_root__"].children[1].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[1].health = "Missing"
+  - treeView.nodesByUID["api::__app_root__"].children[1].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[2] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[2].uid = "api::svc-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[2].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[2].kind = "Service"
+  - treeView.nodesByUID["api::__app_root__"].children[2].name = "api-svc"
+  - treeView.nodesByUID["api::__app_root__"].children[2].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[2].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[3] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[3].uid = "api::child-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[3].group = "argoproj.io"
+  - treeView.nodesByUID["api::__app_root__"].children[3].version = "v1alpha1"
+  - treeView.nodesByUID["api::__app_root__"].children[3].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].children[3].name = "web"
+  - treeView.nodesByUID["api::__app_root__"].children[3].namespace = "team-b"
+  - treeView.nodesByUID["api::__app_root__"].children[3].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::child-uid"] = &treeView.nodesByUID["api::__app_root__"].children[3]
+  - treeView.nodesByUID["api::cm-uid"] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  - treeView.nodesByUID["api::dep-uid"] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  - treeView.nodesByUID["api::svc-uid"] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  ~ treeView.nodesByApp.len: 1 -> 0
+  - treeView.nodesByApp["api"].len = 5
+  - treeView.nodesByApp["api"][0] = "api::child-uid"
+  - treeView.nodesByApp["api"][1] = "api::dep-uid"
+  - treeView.nodesByApp["api"][2] = "api::cm-uid"
+  - treeView.nodesByApp["api"][3] = "api::svc-uid"
+  - treeView.nodesByApp["api"][4] = "api::__app_root__"
+  ~ treeView.rootByApp.len: 1 -> 0
+  - treeView.rootByApp["api"] = &treeView.nodesByUID["api::__app_root__"]
+  ~ treeView.expanded.len: 5 -> 0
+  - treeView.expanded["api::__app_root__"] = true
+  - treeView.expanded["api::child-uid"] = true
+  - treeView.expanded["api::cm-uid"] = true
+  - treeView.expanded["api::dep-uid"] = true
+  - treeView.expanded["api::svc-uid"] = true
+  ~ treeView.appName: "api" -> ""
+  ~ treeView.appHealth: "Degraded" -> ""
+  ~ treeView.appSync: "OutOfSync" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["api"].health = "Degraded"
+  - treeView.appMeta["api"].sync = "OutOfSync"
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + treeView.roots = nil
+  + treeView.order = nil
+cmd: set
+batch of 3, first:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 5
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+logs: none
+
+### app-of-apps: parent web without a namespace takes the first listed
+== handleEscape
+state:
+  ~ state.UI.TreeApp.Name: "api" -> "web"
+  ~ state.UI.TreeApp.AppNamespace: &"argocd" -> &"team-a"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"web"
+  ~ state.UI.TreeApp.Project: nil -> &"shop"
+  ~ state.SavedNavigation.len: 2 -> 1
+  - state.SavedNavigation[1].View = "tree"
+  - state.SavedNavigation[1].SelectedIdx = 1
+  - state.SavedNavigation[1].TreeApp = &model.TreeAppInfo
+  - state.SavedNavigation[1].TreeApp.Name = "web"
+  ~ treeView.SelectedUID: "api::__app_root__" -> ""
+  ~ treeView.width: 100 -> 94
+  ~ treeView.nodesByUID.len: 5 -> 0
+  - treeView.nodesByUID["api::__app_root__"] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].uid = "api::__app_root__"
+  - treeView.nodesByUID["api::__app_root__"].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].status = "OutOfSync"
+  - treeView.nodesByUID["api::__app_root__"].health = "Degraded"
+  - treeView.nodesByUID["api::__app_root__"].children.len = 4
+  - treeView.nodesByUID["api::__app_root__"].children[0] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[0].uid = "api::dep-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[0].group = "apps"
+  - treeView.nodesByUID["api::__app_root__"].children[0].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[0].kind = "Deployment"
+  - treeView.nodesByUID["api::__app_root__"].children[0].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[1] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[1].uid = "api::cm-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[1].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[1].kind = "ConfigMap"
+  - treeView.nodesByUID["api::__app_root__"].children[1].name = "api-config"
+  - treeView.nodesByUID["api::__app_root__"].children[1].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[1].health = "Missing"
+  - treeView.nodesByUID["api::__app_root__"].children[1].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[2] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[2].uid = "api::svc-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[2].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[2].kind = "Service"
+  - treeView.nodesByUID["api::__app_root__"].children[2].name = "api-svc"
+  - treeView.nodesByUID["api::__app_root__"].children[2].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[2].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[3] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[3].uid = "api::child-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[3].group = "argoproj.io"
+  - treeView.nodesByUID["api::__app_root__"].children[3].version = "v1alpha1"
+  - treeView.nodesByUID["api::__app_root__"].children[3].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].children[3].name = "web"
+  - treeView.nodesByUID["api::__app_root__"].children[3].namespace = "team-b"
+  - treeView.nodesByUID["api::__app_root__"].children[3].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::child-uid"] = &treeView.nodesByUID["api::__app_root__"].children[3]
+  - treeView.nodesByUID["api::cm-uid"] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  - treeView.nodesByUID["api::dep-uid"] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  - treeView.nodesByUID["api::svc-uid"] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  ~ treeView.nodesByApp.len: 1 -> 0
+  - treeView.nodesByApp["api"].len = 5
+  - treeView.nodesByApp["api"][0] = "api::child-uid"
+  - treeView.nodesByApp["api"][1] = "api::dep-uid"
+  - treeView.nodesByApp["api"][2] = "api::cm-uid"
+  - treeView.nodesByApp["api"][3] = "api::svc-uid"
+  - treeView.nodesByApp["api"][4] = "api::__app_root__"
+  ~ treeView.rootByApp.len: 1 -> 0
+  - treeView.rootByApp["api"] = &treeView.nodesByUID["api::__app_root__"]
+  ~ treeView.expanded.len: 5 -> 0
+  - treeView.expanded["api::__app_root__"] = true
+  - treeView.expanded["api::child-uid"] = true
+  - treeView.expanded["api::cm-uid"] = true
+  - treeView.expanded["api::dep-uid"] = true
+  - treeView.expanded["api::svc-uid"] = true
+  ~ treeView.appName: "api" -> ""
+  ~ treeView.appHealth: "Degraded" -> ""
+  ~ treeView.appSync: "OutOfSync" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["api"].health = "Degraded"
+  - treeView.appMeta["api"].sync = "OutOfSync"
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + treeView.roots = nil
+  + treeView.order = nil
+cmd: set
+batch of 3, first:
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-a"
+    msg.Health = "Healthy"
+    msg.Sync = "Synced"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 5
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+logs: none
+
+### app-of-apps: parent worker in argocd
+== handleEscape
+state:
+  ~ state.UI.TreeApp.Name: "api" -> "worker"
+  ~ state.UI.TreeApp.DestNamespace: nil -> &"jobs"
+  ~ state.UI.TreeApp.Project: nil -> &"batch"
+  ~ state.SavedNavigation.len: 2 -> 1
+  - state.SavedNavigation[1].View = "tree"
+  - state.SavedNavigation[1].SelectedIdx = 1
+  - state.SavedNavigation[1].TreeApp = &model.TreeAppInfo
+  - state.SavedNavigation[1].TreeApp.Name = "worker"
+  - state.SavedNavigation[1].TreeApp.AppNamespace = &"argocd"
+  ~ treeView.SelectedUID: "api::__app_root__" -> ""
+  ~ treeView.width: 100 -> 94
+  ~ treeView.nodesByUID.len: 5 -> 0
+  - treeView.nodesByUID["api::__app_root__"] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].uid = "api::__app_root__"
+  - treeView.nodesByUID["api::__app_root__"].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].status = "OutOfSync"
+  - treeView.nodesByUID["api::__app_root__"].health = "Degraded"
+  - treeView.nodesByUID["api::__app_root__"].children.len = 4
+  - treeView.nodesByUID["api::__app_root__"].children[0] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[0].uid = "api::dep-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[0].group = "apps"
+  - treeView.nodesByUID["api::__app_root__"].children[0].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[0].kind = "Deployment"
+  - treeView.nodesByUID["api::__app_root__"].children[0].name = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[0].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[1] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[1].uid = "api::cm-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[1].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[1].kind = "ConfigMap"
+  - treeView.nodesByUID["api::__app_root__"].children[1].name = "api-config"
+  - treeView.nodesByUID["api::__app_root__"].children[1].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[1].health = "Missing"
+  - treeView.nodesByUID["api::__app_root__"].children[1].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[2] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[2].uid = "api::svc-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[2].version = "v1"
+  - treeView.nodesByUID["api::__app_root__"].children[2].kind = "Service"
+  - treeView.nodesByUID["api::__app_root__"].children[2].name = "api-svc"
+  - treeView.nodesByUID["api::__app_root__"].children[2].namespace = "api"
+  - treeView.nodesByUID["api::__app_root__"].children[2].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::__app_root__"].children[3] = &treeview.treeNode
+  - treeView.nodesByUID["api::__app_root__"].children[3].uid = "api::child-uid"
+  - treeView.nodesByUID["api::__app_root__"].children[3].group = "argoproj.io"
+  - treeView.nodesByUID["api::__app_root__"].children[3].version = "v1alpha1"
+  - treeView.nodesByUID["api::__app_root__"].children[3].kind = "Application"
+  - treeView.nodesByUID["api::__app_root__"].children[3].name = "web"
+  - treeView.nodesByUID["api::__app_root__"].children[3].namespace = "team-b"
+  - treeView.nodesByUID["api::__app_root__"].children[3].parent = &treeView.nodesByUID["api::__app_root__"]
+  - treeView.nodesByUID["api::child-uid"] = &treeView.nodesByUID["api::__app_root__"].children[3]
+  - treeView.nodesByUID["api::cm-uid"] = &treeView.nodesByUID["api::__app_root__"].children[1]
+  - treeView.nodesByUID["api::dep-uid"] = &treeView.nodesByUID["api::__app_root__"].children[0]
+  - treeView.nodesByUID["api::svc-uid"] = &treeView.nodesByUID["api::__app_root__"].children[2]
+  ~ treeView.nodesByApp.len: 1 -> 0
+  - treeView.nodesByApp["api"].len = 5
+  - treeView.nodesByApp["api"][0] = "api::child-uid"
+  - treeView.nodesByApp["api"][1] = "api::dep-uid"
+  - treeView.nodesByApp["api"][2] = "api::cm-uid"
+  - treeView.nodesByApp["api"][3] = "api::svc-uid"
+  - treeView.nodesByApp["api"][4] = "api::__app_root__"
+  ~ treeView.rootByApp.len: 1 -> 0
+  - treeView.rootByApp["api"] = &treeView.nodesByUID["api::__app_root__"]
+  ~ treeView.expanded.len: 5 -> 0
+  - treeView.expanded["api::__app_root__"] = true
+  - treeView.expanded["api::child-uid"] = true
+  - treeView.expanded["api::cm-uid"] = true
+  - treeView.expanded["api::dep-uid"] = true
+  - treeView.expanded["api::svc-uid"] = true
+  ~ treeView.appName: "api" -> ""
+  ~ treeView.appHealth: "Degraded" -> ""
+  ~ treeView.appSync: "OutOfSync" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["api"].health = "Degraded"
+  - treeView.appMeta["api"].sync = "OutOfSync"
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + treeView.roots = nil
+  + treeView.order = nil
+cmd: set
+logs: none
+
+### app-of-apps: parent not listed
+== handleEscape
+state:
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.UI.SearchQuery: "" -> "we"
+  ~ state.UI.ActiveFilter: "" -> "web"
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ state.SavedNavigation.len: 2 -> 0
+  - state.SavedNavigation[0].View = "apps"
+  - state.SavedNavigation[0].SelectedIdx = 2
+  - state.SavedNavigation[0].SavedSearchQuery = "we"
+  - state.SavedNavigation[0].SavedActiveFilter = "web"
+  - state.SavedNavigation[1].View = "tree"
+  - state.SavedNavigation[1].SelectedIdx = 1
+  - state.SavedNavigation[1].TreeApp = &model.TreeAppInfo
+  - state.SavedNavigation[1].TreeApp.Name = "ghost"
+  - state.SavedNavigation[1].TreeApp.AppNamespace = &"argocd"
+cmd: nil
+logs: none
+

@@ -1,0 +1,159 @@
+### apps, no file
+== direct handleEventsCommand("on")
+state:
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane on"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleEventsCommand("off")
+state:
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane off"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleEventsCommand("ON")
+state:
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane on"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleEventsCommand("  Off  ")
+state:
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane off"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleEventsCommand("on always")
+state:
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane on (saved to config)"
+config after:
+  [appearance]
+  theme = 'tokyo-night'
+  
+  [sort]
+  field = 'name'
+  direction = 'asc'
+  
+  [events]
+  auto_open = true
+logs: none
+
+### apps, valid file
+== direct handleEventsCommand("  OFF   Always ")
+state:
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane off (saved to config)"
+config after:
+  [appearance]
+  theme = 'nord'
+  
+  [appearance.overrides]
+  accent = '#123456'
+  
+  [sort]
+  field = 'health'
+  direction = 'desc'
+  
+  [events]
+  auto_open = false
+logs: none
+
+### apps, no file
+== direct handleEventsCommand("")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Usage: :events on|off [always]"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleEventsCommand("maybe")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Usage: :events on|off [always]"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleEventsCommand("always")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Usage: :events on|off [always]"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleEventsCommand("on never")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Usage: :events on|off [always]"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, valid file
+== direct handleEventsCommand("on always now")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Usage: :events on|off [always]"
+config after:
+  [appearance]
+  theme = "nord"
+  
+  [appearance.overrides]
+  accent = "#123456"
+  
+  [sort]
+  field = "health"
+  direction = "desc"
+  
+  [events]
+  auto_open = true
+logs: none
+
+### apps-pane-open, no file
+== direct handleEventsCommand("off")
+state:
+  ~ state.Events: &model.EventsState -> nil
+  ~ eventsAutoOpenOverride: nil -> &false
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane off"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps-pane-open, no file
+== direct handleEventsCommand("on")
+state:
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Events pane on"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+

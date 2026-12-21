@@ -1,0 +1,38 @@
+### stale epoch: dropped, debug log
+== msg model.AuthValidationResultMsg
+  msg.Mode = "normal"
+  msg.Username = "alice"
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  DEBU AuthValidationResultMsg: ignoring stale epoch component=model msg_epoch=1 current_epoch=2
+
+### no username: the old user kept, the mode follows
+== msg model.AuthValidationResultMsg
+  msg.Mode = "auth-required"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "auth-required"
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### username: replaced, the mode follows
+== msg model.AuthValidationResultMsg
+  msg.Mode = "normal"
+  msg.Username = "alice"
+  msg.SwitchEpoch = 2
+state:
+  ~ currentUsername: "old-user" -> "alice"
+cmd: ran
+  msg model.SetModeMsg
+    msg.Mode = "normal"
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

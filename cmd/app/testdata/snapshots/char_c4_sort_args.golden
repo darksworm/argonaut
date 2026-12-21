@@ -1,0 +1,176 @@
+### apps, no file
+== direct handleSortCommand("")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Current sort: name asc. Usage: :sort field direction (e.g., :sort name asc)"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps-health-desc, no file
+== direct handleSortCommand("")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Current sort: health desc. Usage: :sort field direction (e.g., :sort name asc)"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleSortCommand("name")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Invalid format. Use: :sort field direction (e.g., :sort name asc)"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleSortCommand("name asc extra")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Invalid format. Use: :sort field direction (e.g., :sort name asc)"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleSortCommand("size asc")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Invalid field. Use: name, sync, or health"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleSortCommand("name up")
+state: unchanged
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Invalid direction. Use: asc or desc"
+config after: open $DIR/config.toml: no such file or directory
+logs: none
+
+### apps, no file
+== direct handleSortCommand("Name DESC")
+state:
+  ~ state.UI.Sort.Direction: "asc" -> "desc"
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  + treeView.sortConfig.Field = "name"
+  + treeView.sortConfig.Direction = "desc"
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Sorting by name (desc)"
+config after:
+  [appearance]
+  theme = 'tokyo-night'
+  
+  [sort]
+  field = 'name'
+  direction = 'desc'
+logs: none
+
+### apps-health-desc, valid file
+== direct handleSortCommand("SYNC asc")
+state:
+  ~ state.UI.Sort.Field: "health" -> "sync"
+  ~ state.UI.Sort.Direction: "desc" -> "asc"
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  + treeView.sortConfig.Field = "sync"
+  + treeView.sortConfig.Direction = "asc"
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Sorting by sync (asc)"
+config after:
+  [appearance]
+  theme = 'nord'
+  
+  [appearance.overrides]
+  accent = '#123456'
+  
+  [sort]
+  field = 'sync'
+  direction = 'asc'
+  
+  [events]
+  auto_open = true
+logs: none
+
+### apps, no file
+== direct handleSortCommand("  health   Desc ")
+state:
+  ~ state.UI.Sort.Field: "name" -> "health"
+  ~ state.UI.Sort.Direction: "asc" -> "desc"
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "desc"
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Sorting by health (desc)"
+config after:
+  [appearance]
+  theme = 'tokyo-night'
+  
+  [sort]
+  field = 'health'
+  direction = 'desc'
+logs: none
+
+### tree, no file
+== direct handleSortCommand("sync desc")
+state:
+  ~ state.UI.Sort.Field: "name" -> "sync"
+  ~ state.UI.Sort.Direction: "asc" -> "desc"
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].uid: "web::roll-uid" -> "web::svc-uid"
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].group: "argoproj.io" -> ""
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].version: "v1alpha1" -> "v1"
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].kind: "Rollout" -> "Service"
+  ~ treeView.nodesByUID["web::__app_root__"].children[0].name: "web-rollout" -> "web-svc"
+  ~ treeView.nodesByUID["web::__app_root__"].children[1].uid: "web::svc-uid" -> "web::roll-uid"
+  ~ treeView.nodesByUID["web::__app_root__"].children[1].group: "" -> "argoproj.io"
+  ~ treeView.nodesByUID["web::__app_root__"].children[1].version: "v1" -> "v1alpha1"
+  ~ treeView.nodesByUID["web::__app_root__"].children[1].kind: "Service" -> "Rollout"
+  ~ treeView.nodesByUID["web::__app_root__"].children[1].name: "web-svc" -> "web-rollout"
+  ~ treeView.nodesByUID["web::roll-uid"]: &treeView.nodesByUID["web::__app_root__"].children[0] -> &treeView.nodesByUID["web::__app_root__"].children[1]
+  ~ treeView.nodesByUID["web::svc-uid"]: &treeView.nodesByUID["web::__app_root__"].children[1] -> &treeView.nodesByUID["web::__app_root__"].children[0]
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  + treeView.sortConfig.Field = "sync"
+  + treeView.sortConfig.Direction = "desc"
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Sorting by sync (desc)"
+config after:
+  [appearance]
+  theme = 'tokyo-night'
+  
+  [sort]
+  field = 'sync'
+  direction = 'desc'
+logs: none
+
+### tree, valid file
+== direct handleSortCommand("health asc")
+state:
+  ~ state.UI.Sort.Field: "name" -> "health"
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  + treeView.sortConfig.Field = "health"
+  + treeView.sortConfig.Direction = "asc"
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Sorting by health (asc)"
+config after:
+  [appearance]
+  theme = 'nord'
+  
+  [appearance.overrides]
+  accent = '#123456'
+  
+  [sort]
+  field = 'health'
+  direction = 'asc'
+  
+  [events]
+  auto_open = true
+logs: none
+

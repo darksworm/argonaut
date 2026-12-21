@@ -1,0 +1,208 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state: unchanged
+cmd: nil
+
+== build no server, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+state:
+  ~ state.Rollback.Error: "" -> "No server configured"
+cmd: nil
+
+== build row 1 of web in team-b (last listed)
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackMetadataLoadedMsg
+    msg.RowIndex = 1
+    msg.Metadata.Author = "ann <ann@example.com>"
+    msg.Metadata.Date = 2026-08-02T09:00:00Z
+    msg.Metadata.Message = "bump web"
+    msg.Metadata.Tags.len = 1
+    msg.Metadata.Tags[0] = "v1.1.0"
+    msg.AppName = "web"
+    msg.Revision = "bbb2222"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.RollbackMetadataLoadedMsg
+  msg.RowIndex = 1
+  msg.Metadata.Author = "ann <ann@example.com>"
+  msg.Metadata.Date = 2026-08-02T09:00:00Z
+  msg.Metadata.Message = "bump web"
+  msg.Metadata.Tags.len = 1
+  msg.Metadata.Tags[0] = "v1.1.0"
+  msg.AppName = "web"
+  msg.Revision = "bbb2222"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Rows[1].Author: nil -> &"ann <ann@example.com>"
+  ~ state.Rollback.Rows[1].Date: nil -> &2026-08-02T09:00:00Z
+  ~ state.Rollback.Rows[1].Message: nil -> &"bump web"
+cmd: nil
+
+== build row 1 of web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackMetadataLoadedMsg
+    msg.RowIndex = 1
+    msg.Metadata.Author = "ann <ann@example.com>"
+    msg.Metadata.Date = 2026-08-02T09:00:00Z
+    msg.Metadata.Message = "bump web"
+    msg.Metadata.Tags.len = 1
+    msg.Metadata.Tags[0] = "v1.1.0"
+    msg.AppName = "web"
+    msg.Revision = "bbb2222"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-a
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackMetadataErrorMsg
+    msg.RowIndex = 1
+    msg.Error = "failed to get revision metadata for web@bbb2222: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.AppName = "web"
+    msg.Revision = "bbb2222"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-b
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.RollbackMetadataErrorMsg
+  msg.RowIndex = 1
+  msg.Error = "failed to get revision metadata for web@bbb2222: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+  msg.AppName = "web"
+  msg.Revision = "bbb2222"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Rows[1].MetaError: nil -> &"failed to get revision metadata for web@bbb2222: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+cmd: nil
+
+== build 401
+state: unchanged
+cmd: set
+run:
+  msg model.RollbackMetadataErrorMsg
+    msg.RowIndex = 1
+    msg.Error = "failed to get revision metadata for web@bbb2222: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+    msg.AppName = "web"
+    msg.Revision = "bbb2222"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.RollbackMetadataErrorMsg
+    msg.RowIndex = 1
+    msg.Error = "failed to get revision metadata for web@bbb2222: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.AppName = "web"
+    msg.Revision = "bbb2222"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-b
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.RollbackMetadataErrorMsg
+  msg.RowIndex = 1
+  msg.Error = "failed to get revision metadata for web@bbb2222: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+  msg.AppName = "web"
+  msg.Revision = "bbb2222"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.RollbackMetadataLoadedMsg
+    msg.RowIndex = 1
+    msg.Metadata.Author = "ann <ann@example.com>"
+    msg.Metadata.Date = 2026-08-02T09:00:00Z
+    msg.Metadata.Message = "bump web"
+    msg.Metadata.Tags.len = 1
+    msg.Metadata.Tags[0] = "v1.1.0"
+    msg.AppName = "web"
+    msg.Revision = "bbb2222"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.RollbackMetadataLoadedMsg
+    msg.RowIndex = 1
+    msg.Metadata.Author = "ann <ann@example.com>"
+    msg.Metadata.Date = 2026-08-02T09:00:00Z
+    msg.Metadata.Message = "bump web"
+    msg.Metadata.Tags.len = 1
+    msg.Metadata.Tags[0] = "v1.1.0"
+    msg.AppName = "web"
+    msg.Revision = "bbb2222"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/revisions/bbb2222/metadata?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.RollbackMetadataLoadedMsg
+  msg.RowIndex = 1
+  msg.Metadata.Author = "ann <ann@example.com>"
+  msg.Metadata.Date = 2026-08-02T09:00:00Z
+  msg.Metadata.Message = "bump web"
+  msg.Metadata.Tags.len = 1
+  msg.Metadata.Tags[0] = "v1.1.0"
+  msg.AppName = "web"
+  msg.Revision = "bbb2222"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+

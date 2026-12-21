@@ -1,0 +1,205 @@
+### apps :events on
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "events on" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="events on" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  ~ eventsAutoOpenOverride: nil -> &true
+cmd: set
+
+### apps :delta-hint off
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "delta-hint off" -> ""
+  ~ state.UI.FooterNotice: "" -> "Delta tip turned off (saved to config)"
+  ~ config.Diff.DeltaHint: nil -> &false
+  ~ inputComponents.commandInput: textinput.Model value="delta-hint off" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### apps :syncpolicy api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "confirm-sync-policy"
+  ~ state.UI.Command: "syncpolicy api" -> ""
+  ~ state.Modals.SyncPolicy: nil -> &model.SyncPolicyState
+  ~ inputComponents.commandInput: textinput.Model value="syncpolicy api" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+  + state.Modals.SyncPolicy.Targets.len = 1
+  + state.Modals.SyncPolicy.Targets[0].AppName = "api"
+  + state.Modals.SyncPolicy.Targets[0].AppNamespace = &"argocd"
+cmd: nil
+
+### apps :terminate
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "terminate" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="terminate" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### cursor-web-a :refresh
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "refresh" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="refresh" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### cursor-web-b :refresh!
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "refresh!" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="refresh!" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+cmd: set
+
+### apps :help
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "help"
+  ~ state.UI.Command: "help" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="help" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### apps :theme
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "theme"
+  ~ state.UI.Command: "theme" -> ""
+  ~ state.UI.ThemeSelectedIndex: 0 -> 18
+  ~ state.UI.ThemeOriginalName: "" -> "tokyo-night"
+  ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+  ~ themeNav.cursor: 0 -> 18
+  ~ themeNav.itemCount: 0 -> 20
+  ~ themeNav.viewportHeight: 10 -> 20
+  - themeOptions = nil
+  + themeOptions.len = 20
+  + themeOptions[0].Name = "catppuccin-latte"
+  + themeOptions[0].Display = "catppuccin-latte"
+  + themeOptions[1].Name = "catppuccin-mocha"
+  + themeOptions[1].Display = "catppuccin-mocha"
+  + themeOptions[2].Name = "colorblind-safe"
+  + themeOptions[2].Display = "colorblind-safe"
+  + themeOptions[3].Name = "dracula"
+  + themeOptions[3].Display = "dracula"
+  + themeOptions[4].Name = "grayscale-lowchroma"
+  + themeOptions[4].Display = "grayscale-lowchroma"
+  + themeOptions[5].Name = "gruvbox"
+  + themeOptions[5].Display = "gruvbox"
+  + themeOptions[6].Name = "gruvbox-dark"
+  + themeOptions[6].Display = "gruvbox-dark"
+  + themeOptions[7].Name = "gruvbox-light"
+  + themeOptions[7].Display = "gruvbox-light"
+  + themeOptions[8].Name = "high-contrast"
+  + themeOptions[8].Display = "high-contrast"
+  + themeOptions[9].Name = "inherit-terminal"
+  + themeOptions[9].Display = "inherit-terminal"
+  + themeOptions[10].Name = "monokai"
+  + themeOptions[10].Display = "monokai"
+  + themeOptions[11].Name = "nord"
+  + themeOptions[11].Display = "nord"
+  + themeOptions[12].Name = "one-dark"
+  + themeOptions[12].Display = "one-dark"
+  + themeOptions[13].Name = "one-light"
+  + themeOptions[13].Display = "one-light"
+  + themeOptions[14].Name = "onehalf-light"
+  + themeOptions[14].Display = "onehalf-light"
+  + themeOptions[15].Name = "oxocarbon"
+  + themeOptions[15].Display = "oxocarbon"
+  + themeOptions[16].Name = "solarized-dark"
+  + themeOptions[16].Display = "solarized-dark"
+  + themeOptions[17].Name = "solarized-light"
+  + themeOptions[17].Display = "solarized-light"
+  + themeOptions[18].Name = "tokyo-night"
+  + themeOptions[18].Display = "tokyo-night"
+  + themeOptions[19].Name = "tokyo-storm"
+  + themeOptions[19].Display = "tokyo-storm"
+cmd: nil
+
+### apps :sort name desc
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "sort name desc" -> ""
+  ~ state.UI.Sort.Direction: "asc" -> "desc"
+  ~ inputComponents.commandInput: textinput.Model value="sort name desc" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.sortConfig: nil -> &model.SortConfig
+  + treeView.sortConfig.Field = "name"
+  + treeView.sortConfig.Direction = "desc"
+cmd: set
+
+### apps :cluster prod
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "cluster prod" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="cluster prod" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### apps :ns web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "projects"
+  ~ state.Selections.ScopeNamespaces.len: 0 -> 1
+  ~ state.UI.Command: "ns web" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="ns web" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeNamespaces["web"] = true
+cmd: nil
+
+### apps :proj batch
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.ScopeProjects.len: 0 -> 1
+  ~ state.UI.Command: "proj batch" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="proj batch" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeProjects["batch"] = true
+cmd: nil
+
+### apps :app api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  ~ state.UI.Command: "app api" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="app api" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.SelectedApps["api"] = true
+cmd: nil
+
+### apps :appset
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "applicationsets"
+  ~ state.UI.Command: "appset" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="appset" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### several :all
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "all" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "All filtering cleared."
+
+### tree :up
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "apps"
+  ~ state.UI.Command: "up" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="up" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+

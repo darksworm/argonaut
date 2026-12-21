@@ -1,0 +1,244 @@
+=== no_options @ 80x24
+||
+raw: ""
+=== empty_options_selected_2 @ 80x24
+||
+raw: ""
+=== one_option @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│   ► kind-argonaut                              │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► kind-argonaut\x1b[m\x1b[106m \x1b[m                             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== three_first @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│   ► ctx-00                                     │|
+|│    ctx-01                                      │|
+|│    ctx-02                                      │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-00\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== three_last @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ctx-00                                      │|
+|│    ctx-01                                      │|
+|│   ► ctx-02                                     │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-00                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-02\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== three_selected_past_end @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ▲ more above                                │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more above\x1b[m                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== three_selected_negative @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ctx-00                                      │|
+|│    ctx-01                                      │|
+|│    ctx-02                                      │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-00                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== ten_last @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ctx-00                                      │|
+|│    ctx-01                                      │|
+|│    ctx-02                                      │|
+|│    ctx-03                                      │|
+|│    ctx-04                                      │|
+|│    ctx-05                                      │|
+|│    ctx-06                                      │|
+|│    ctx-07                                      │|
+|│    ctx-08                                      │|
+|│   ► ctx-09                                     │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-00                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-03                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-04                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-05                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-06                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-07                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-08                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-09\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== eleven_selected_9 @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ctx-00                                      │|
+|│    ctx-01                                      │|
+|│    ctx-02                                      │|
+|│    ctx-03                                      │|
+|│    ctx-04                                      │|
+|│    ctx-05                                      │|
+|│    ctx-06                                      │|
+|│    ctx-07                                      │|
+|│    ctx-08                                      │|
+|│   ► ctx-09                                     │|
+|│    ▼ more below                                │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-00                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-03                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-04                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-05                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-06                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-07                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-08                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-09\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more below\x1b[m                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== eleven_selected_10 @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ▲ more above                                │|
+|│    ctx-01                                      │|
+|│    ctx-02                                      │|
+|│    ctx-03                                      │|
+|│    ctx-04                                      │|
+|│    ctx-05                                      │|
+|│    ctx-06                                      │|
+|│    ctx-07                                      │|
+|│    ctx-08                                      │|
+|│    ctx-09                                      │|
+|│   ► ctx-10                                     │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more above\x1b[m                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-03                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-04                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-05                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-06                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-07                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-08                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-09                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-10\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== twelve_first @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│   ► ctx-00                                     │|
+|│    ctx-01                                      │|
+|│    ctx-02                                      │|
+|│    ctx-03                                      │|
+|│    ctx-04                                      │|
+|│    ctx-05                                      │|
+|│    ctx-06                                      │|
+|│    ctx-07                                      │|
+|│    ctx-08                                      │|
+|│    ctx-09                                      │|
+|│    ▼ more below                                │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-00\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-03                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-04                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-05                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-06                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-07                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-08                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-09                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more below\x1b[m                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== twelve_middle @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ctx-00                                      │|
+|│    ctx-01                                      │|
+|│    ctx-02                                      │|
+|│    ctx-03                                      │|
+|│    ctx-04                                      │|
+|│   ► ctx-05                                     │|
+|│    ctx-06                                      │|
+|│    ctx-07                                      │|
+|│    ctx-08                                      │|
+|│    ctx-09                                      │|
+|│    ▼ more below                                │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-00                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-03                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-04                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-05\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-06                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-07                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-08                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-09                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more below\x1b[m                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== twelve_selected_10 @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ▲ more above                                │|
+|│    ctx-01                                      │|
+|│    ctx-02                                      │|
+|│    ctx-03                                      │|
+|│    ctx-04                                      │|
+|│    ctx-05                                      │|
+|│    ctx-06                                      │|
+|│    ctx-07                                      │|
+|│    ctx-08                                      │|
+|│    ctx-09                                      │|
+|│   ► ctx-10                                     │|
+|│    ▼ more below                                │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more above\x1b[m                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-01                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-03                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-04                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-05                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-06                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-07                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-08                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-09                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-10\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▼ more below\x1b[m                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== twelve_last @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    ▲ more above                                │|
+|│    ctx-02                                      │|
+|│    ctx-03                                      │|
+|│    ctx-04                                      │|
+|│    ctx-05                                      │|
+|│    ctx-06                                      │|
+|│    ctx-07                                      │|
+|│    ctx-08                                      │|
+|│    ctx-09                                      │|
+|│    ctx-10                                      │|
+|│   ► ctx-11                                     │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[96m  ▲ more above\x1b[m                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-02                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-03                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-04                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-05                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-06                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-07                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-08                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-09                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    ctx-10                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► ctx-11\x1b[m\x1b[106m \x1b[m                                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== long_names_selected_long @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    kind-argonaut                               │|
+|│   ► arn:aws:eks:eu-central-                    │|
+|│  1:123456789012:cluster/production-platform-   │|
+|│  cluster                                       │|
+|│    gke_my-project_europe-west1-b_staging       │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    kind-argonaut                               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► arn:aws:eks:eu-central-\x1b[m                    \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[38;2;0;0;0;106m1:123456789012:cluster/production-platform-\x1b[m   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[38;2;0;0;0;106mcluster\x1b[m\x1b[106m \x1b[m                                      \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    gke_my-project_europe-west1-b_staging       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"
+=== long_names_selected_other @ 80x24
+|╭────────────────────────────────────────────────╮|
+|│                                                │|
+|│  Select Kubernetes Context for k9s             │|
+|│                                                │|
+|│    kind-argonaut                               │|
+|│    arn:aws:eks:eu-central-                     │|
+|│  1:123456789012:cluster/production-platform-   │|
+|│  cluster                                       │|
+|│   ► gke_my-project_europe-west1-b_staging      │|
+|│                                                │|
+|│  Enter to select • Esc to cancel               │|
+|│                                                │|
+|╰────────────────────────────────────────────────╯|
+raw: "\x1b[92m╭────────────────────────────────────────────────╮\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[1;93mSelect Kubernetes Context\x1b[m \x1b[90mfor k9s\x1b[m             \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    kind-argonaut                               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m    arn:aws:eks:eu-central-                     \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  1:123456789012:cluster/production-platform-   \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  cluster                                       \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[106m \x1b[m\x1b[38;2;0;0;0;106m► gke_my-project_europe-west1-b_staging\x1b[m\x1b[106m \x1b[m     \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m  \x1b[90mEnter to select • Esc to cancel\x1b[m               \x1b[92m│\x1b[m\n\x1b[92m│\x1b[m                                                \x1b[92m│\x1b[m\n\x1b[92m╰────────────────────────────────────────────────╯\x1b[m"

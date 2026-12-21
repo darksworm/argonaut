@@ -41,7 +41,14 @@ func applyTheme(p theme.Palette) {
 	// Store the current palette globally
 	currentPalette = p
 
-	// Defensive defaults for optional fields
+	p = withThemeDefaults(p)
+	applyThemeColors(p)
+	applyThemeContrast(p)
+	applyThemeStyles(p)
+}
+
+// withThemeDefaults fills in the optional palette fields that are nil.
+func withThemeDefaults(p theme.Palette) theme.Palette {
 	if p.CursorSelectedBG == nil {
 		p.CursorSelectedBG = p.Accent
 	}
@@ -58,7 +65,11 @@ func applyTheme(p theme.Palette) {
 	if p.SelectedBG == nil {
 		p.SelectedBG = p.Accent
 	}
+	return p
+}
 
+// applyThemeColors sets the base, help and background colors.
+func applyThemeColors(p theme.Palette) {
 	// Update base color variables in view.go
 	magentaBright = p.Accent
 	yellowBright = p.Warning
@@ -81,7 +92,11 @@ func applyTheme(p theme.Palette) {
 
 	// Store background colors
 	mutedBG = p.MutedBG
+}
 
+// applyThemeContrast sets the modal and table colors and the foregrounds
+// that keep text readable on themed backgrounds.
+func applyThemeContrast(p theme.Palette) {
 	// Calculate high-contrast foregrounds for key backgrounds
 	textOnSelected = ensureContrastingForeground(p.SelectedBG, p.Text)
 	textOnCursorSelected = ensureContrastingForeground(p.CursorSelectedBG, textOnSelected)
@@ -98,8 +113,10 @@ func applyTheme(p theme.Palette) {
 	textOnAccent = ensureContrastingForeground(p.Accent, p.Text)
 	textOnInfo = ensureContrastingForeground(p.Info, p.Text)
 	textOnDanger = ensureContrastingForeground(p.Danger, p.Text)
+}
 
-	// Rebuild frequently used styles so they pick up new colors
+// applyThemeStyles rebuilds frequently used styles so they pick up new colors.
+func applyThemeStyles(p theme.Palette) {
 	contentBorderStyle = lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(p.Border).

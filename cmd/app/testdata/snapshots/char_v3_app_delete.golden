@@ -1,0 +1,1257 @@
+=== web_team_a_cascade_foreground @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │              Delete (y)              │ |
+| │                                      │ |
+| │     c: Cascade On (all resources     │ |
+| │               deleted)               │ |
+| │    p: Policy foreground (wait for    │ |
+| │               cleanup)               │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mdeleted)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mcleanup)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== web_team_a_cascade_foreground @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │     c: Cascade On (all resources deleted)      │ |
+| │    p: Policy foreground (wait for cleanup)     │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== web_team_a_cascade_foreground @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │           Delete (y)           │ |
+| │                                │ |
+| │  c: Cascade On (all resources  │ |
+| │            deleted)            │ |
+| │   p: Policy foreground (wait   │ |
+| │          for cleanup)          │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mdeleted)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[90mfor cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== web_team_a_cascade_foreground @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  (y)   │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │   On   │ |
+| │  (all  │ |
+| │  reso  │ |
+| │  urce  │ |
+| │   s    │ |
+| │  dele  │ |
+| │  ted)  │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  fore  │ |
+| │  grou  │ |
+| │   nd   │ |
+| │  (wai  │ |
+| │   t    │ |
+| │  for   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[48;5;238m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97;48;5;238mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97;48;5;238m(y)\x1b[m\x1b[48;5;238m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m\x1b[m\x1b[1;93mOn\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(all\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mreso\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90murce\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90ms\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mdele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mted)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mfore\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;93mgrou\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mnd\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(wai\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mt\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mfor\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== web_team_a_cascade_foreground @ 10x24
+|                                               |
+| ╭───────────────────────────────────────────╮ |
+| │                                           │ |
+| │  Delete web?                              │ |
+| │                                           │ |
+| │    Delete (y)                             │ |
+| │                                           │ |
+| │  c: Cascade On (all resources deleted)    │ |
+| │  p: Policy foreground (wait for cleanup)  │ |
+| │                                           │ |
+| ╰───────────────────────────────────────────╯ |
+|                                               |
+raw: "                                               \n \x1b[91m╭───────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────────╯\x1b[m \n                                               "
+=== web_team_b_key_y_background @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │                Delete                │ |
+| │                                      │ |
+| │      c: Cascade Off (resources       │ |
+| │              orphaned)               │ |
+| │     p: Policy background (async      │ |
+| │               cleanup)               │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[90morphaned)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mcleanup)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== web_team_b_key_y_background @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                     Delete                     │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │      p: Policy background (async cleanup)      │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                   \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async cleanup)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== web_team_b_key_y_background @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │             Delete             │ |
+| │                                │ |
+| │   c: Cascade Off (resources    │ |
+| │           orphaned)            │ |
+| │  p: Policy background (async   │ |
+| │            cleanup)            │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90morphaned)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mcleanup)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== web_team_b_key_y_background @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │  te    │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │  Off   │ |
+| │  (res  │ |
+| │  ourc  │ |
+| │   es   │ |
+| │  orph  │ |
+| │  aned  │ |
+| │   )    │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  back  │ |
+| │  grou  │ |
+| │   nd   │ |
+| │  (asy  │ |
+| │   nc   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[101m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[101m\x1b[m\x1b[1;38;2;0;0;0;101mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;38;2;0;0;0;101mte\x1b[m\x1b[101m  \x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(res\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mourc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mes\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90maned\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mback\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;93mgrou\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mnd\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(asy\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mnc\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== web_team_b_key_y_background @ 10x24
+|                                            |
+| ╭────────────────────────────────────────╮ |
+| │                                        │ |
+| │  Delete web?                           │ |
+| │                                        │ |
+| │    Delete                              │ |
+| │                                        │ |
+| │  c: Cascade Off (resources orphaned)   │ |
+| │  p: Policy background (async cleanup)  │ |
+| │                                        │ |
+| ╰────────────────────────────────────────╯ |
+|                                            |
+raw: "                                            \n \x1b[91m╭────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async cleanup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────╯\x1b[m \n                                            "
+=== key_upper_Y_orphan @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │                Delete                │ |
+| │                                      │ |
+| │     c: Cascade On (all resources     │ |
+| │               deleted)               │ |
+| │    p: Policy orphan (no cleanup)     │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mdeleted)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93morphan\x1b[m\x1b[90m (no cleanup)\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== key_upper_Y_orphan @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                     Delete                     │ |
+| │                                                │ |
+| │     c: Cascade On (all resources deleted)      │ |
+| │         p: Policy orphan (no cleanup)          │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                   \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[90mp: Policy \x1b[m\x1b[1;93morphan\x1b[m\x1b[90m (no cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== key_upper_Y_orphan @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │             Delete             │ |
+| │                                │ |
+| │  c: Cascade On (all resources  │ |
+| │            deleted)            │ |
+| │      p: Policy orphan (no      │ |
+| │            cleanup)            │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mdeleted)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mp: Policy \x1b[m\x1b[1;93morphan\x1b[m\x1b[90m (no\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mcleanup)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== key_upper_Y_orphan @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │  te    │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │   On   │ |
+| │  (all  │ |
+| │  reso  │ |
+| │  urce  │ |
+| │   s    │ |
+| │  dele  │ |
+| │  ted)  │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  orph  │ |
+| │   an   │ |
+| │  (no   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[101m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[101m\x1b[m\x1b[1;38;2;0;0;0;101mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;38;2;0;0;0;101mte\x1b[m\x1b[101m  \x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m\x1b[m\x1b[1;93mOn\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(all\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mreso\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90murce\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90ms\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mdele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mted)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93man\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(no\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== key_upper_Y_orphan @ 10x24
+|                                             |
+| ╭─────────────────────────────────────────╮ |
+| │                                         │ |
+| │  Delete web?                            │ |
+| │                                         │ |
+| │    Delete                               │ |
+| │                                         │ |
+| │  c: Cascade On (all resources deleted)  │ |
+| │  p: Policy orphan (no cleanup)          │ |
+| │                                         │ |
+| ╰─────────────────────────────────────────╯ |
+|                                             |
+raw: "                                             \n \x1b[91m╭─────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93morphan\x1b[m\x1b[90m (no cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m╰─────────────────────────────────────────╯\x1b[m \n                                             "
+=== key_n @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │              Delete (y)              │ |
+| │                                      │ |
+| │      c: Cascade Off (resources       │ |
+| │              orphaned)               │ |
+| │    p: Policy foreground (wait for    │ |
+| │               cleanup)               │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[90morphaned)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mcleanup)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== key_n @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │    p: Policy foreground (wait for cleanup)     │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== key_n @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │           Delete (y)           │ |
+| │                                │ |
+| │   c: Cascade Off (resources    │ |
+| │           orphaned)            │ |
+| │   p: Policy foreground (wait   │ |
+| │          for cleanup)          │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90morphaned)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[90mfor cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== key_n @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  (y)   │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │  Off   │ |
+| │  (res  │ |
+| │  ourc  │ |
+| │   es   │ |
+| │  orph  │ |
+| │  aned  │ |
+| │   )    │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  fore  │ |
+| │  grou  │ |
+| │   nd   │ |
+| │  (wai  │ |
+| │   t    │ |
+| │  for   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[48;5;238m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97;48;5;238mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97;48;5;238m(y)\x1b[m\x1b[48;5;238m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(res\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mourc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mes\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90maned\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mfore\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;93mgrou\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mnd\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(wai\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mt\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mfor\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== key_n @ 10x24
+|                                               |
+| ╭───────────────────────────────────────────╮ |
+| │                                           │ |
+| │  Delete web?                              │ |
+| │                                           │ |
+| │    Delete (y)                             │ |
+| │                                           │ |
+| │  c: Cascade Off (resources orphaned)      │ |
+| │  p: Policy foreground (wait for cleanup)  │ |
+| │                                           │ |
+| ╰───────────────────────────────────────────╯ |
+|                                               |
+raw: "                                               \n \x1b[91m╭───────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────────╯\x1b[m \n                                               "
+=== key_yy @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │              Delete (y)              │ |
+| │                                      │ |
+| │      c: Cascade Off (resources       │ |
+| │              orphaned)               │ |
+| │    p: Policy foreground (wait for    │ |
+| │               cleanup)               │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[90morphaned)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mcleanup)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== key_yy @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │    p: Policy foreground (wait for cleanup)     │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== key_yy @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │           Delete (y)           │ |
+| │                                │ |
+| │   c: Cascade Off (resources    │ |
+| │           orphaned)            │ |
+| │   p: Policy foreground (wait   │ |
+| │          for cleanup)          │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90morphaned)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[90mfor cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== key_yy @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  (y)   │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │  Off   │ |
+| │  (res  │ |
+| │  ourc  │ |
+| │   es   │ |
+| │  orph  │ |
+| │  aned  │ |
+| │   )    │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  fore  │ |
+| │  grou  │ |
+| │   nd   │ |
+| │  (wai  │ |
+| │   t    │ |
+| │  for   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[48;5;238m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97;48;5;238mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97;48;5;238m(y)\x1b[m\x1b[48;5;238m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(res\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mourc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mes\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90maned\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mfore\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;93mgrou\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mnd\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(wai\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mt\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mfor\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== key_yy @ 10x24
+|                                               |
+| ╭───────────────────────────────────────────╮ |
+| │                                           │ |
+| │  Delete web?                              │ |
+| │                                           │ |
+| │    Delete (y)                             │ |
+| │                                           │ |
+| │  c: Cascade Off (resources orphaned)      │ |
+| │  p: Policy foreground (wait for cleanup)  │ |
+| │                                           │ |
+| ╰───────────────────────────────────────────╯ |
+|                                               |
+raw: "                                               \n \x1b[91m╭───────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────────╯\x1b[m \n                                               "
+=== policy_unknown @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │              Delete (y)              │ |
+| │                                      │ |
+| │     c: Cascade On (all resources     │ |
+| │               deleted)               │ |
+| │           p: Policy custom           │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mdeleted)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90mp: Policy \x1b[m\x1b[1;93mcustom\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== policy_unknown @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │     c: Cascade On (all resources deleted)      │ |
+| │                p: Policy custom                │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                \x1b[90mp: Policy \x1b[m\x1b[1;93mcustom\x1b[m                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== policy_unknown @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │           Delete (y)           │ |
+| │                                │ |
+| │  c: Cascade On (all resources  │ |
+| │            deleted)            │ |
+| │        p: Policy custom        │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mdeleted)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[90mp: Policy \x1b[m\x1b[1;93mcustom\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== policy_unknown @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  (y)   │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │   On   │ |
+| │  (all  │ |
+| │  reso  │ |
+| │  urce  │ |
+| │   s    │ |
+| │  dele  │ |
+| │  ted)  │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  cust  │ |
+| │   om   │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[48;5;238m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97;48;5;238mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97;48;5;238m(y)\x1b[m\x1b[48;5;238m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m\x1b[m\x1b[1;93mOn\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(all\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mreso\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90murce\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90ms\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mdele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mted)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mcust\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mom\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== policy_unknown @ 10x24
+|                                             |
+| ╭─────────────────────────────────────────╮ |
+| │                                         │ |
+| │  Delete web?                            │ |
+| │                                         │ |
+| │    Delete (y)                           │ |
+| │                                         │ |
+| │  c: Cascade On (all resources deleted)  │ |
+| │  p: Policy custom                       │ |
+| │                                         │ |
+| ╰─────────────────────────────────────────╯ |
+|                                             |
+raw: "                                             \n \x1b[91m╭─────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mcustom\x1b[m                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m╰─────────────────────────────────────────╯\x1b[m \n                                             "
+=== policy_empty @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │              Delete (y)              │ |
+| │                                      │ |
+| │      c: Cascade Off (resources       │ |
+| │              orphaned)               │ |
+| │              p: Policy               │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[90morphaned)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[90mp: Policy \x1b[m\x1b[1;93m\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== policy_empty @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │                   p: Policy                    │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                   \x1b[90mp: Policy \x1b[m\x1b[1;93m\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== policy_empty @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │           Delete (y)           │ |
+| │                                │ |
+| │   c: Cascade Off (resources    │ |
+| │           orphaned)            │ |
+| │           p: Policy            │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90morphaned)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90mp: Policy \x1b[m\x1b[1;93m\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== policy_empty @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  (y)   │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │  Off   │ |
+| │  (res  │ |
+| │  ourc  │ |
+| │   es   │ |
+| │  orph  │ |
+| │  aned  │ |
+| │   )    │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │  cy    │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[48;5;238m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97;48;5;238mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97;48;5;238m(y)\x1b[m\x1b[48;5;238m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(res\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mourc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mes\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90maned\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mcy \x1b[m\x1b[1;93m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== policy_empty @ 10x24
+|                                           |
+| ╭───────────────────────────────────────╮ |
+| │                                       │ |
+| │  Delete web?                          │ |
+| │                                       │ |
+| │    Delete (y)                         │ |
+| │                                       │ |
+| │  c: Cascade Off (resources orphaned)  │ |
+| │  p: Policy                            │ |
+| │                                       │ |
+| ╰───────────────────────────────────────╯ |
+|                                           |
+raw: "                                           \n \x1b[91m╭───────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93m\x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                       \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────╯\x1b[m \n                                           "
+=== multi_three @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │       Delete 3 application(s)?       │ |
+| │                                      │ |
+| │              Delete (y)              │ |
+| │                                      │ |
+| │     c: Cascade On (all resources     │ |
+| │               deleted)               │ |
+| │    p: Policy foreground (wait for    │ |
+| │               cleanup)               │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m       \x1b[97mDelete \x1b[m\x1b[1;97m3 application(s)\x1b[m\x1b[97m?\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mdeleted)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mcleanup)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== multi_three @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │            Delete 3 application(s)?            │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │     c: Cascade On (all resources deleted)      │ |
+| │    p: Policy foreground (wait for cleanup)     │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[97mDelete \x1b[m\x1b[1;97m3 application(s)\x1b[m\x1b[97m?\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== multi_three @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │    Delete 3 application(s)?    │ |
+| │                                │ |
+| │           Delete (y)           │ |
+| │                                │ |
+| │  c: Cascade On (all resources  │ |
+| │            deleted)            │ |
+| │   p: Policy foreground (wait   │ |
+| │          for cleanup)          │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[97mDelete \x1b[m\x1b[1;97m3 application(s)\x1b[m\x1b[97m?\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mdeleted)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[90mfor cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== multi_three @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │  te 3  │ |
+| │  appl  │ |
+| │  icat  │ |
+| │  ion(  │ |
+| │  s)?   │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  (y)   │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │   On   │ |
+| │  (all  │ |
+| │  reso  │ |
+| │  urce  │ |
+| │   s    │ |
+| │  dele  │ |
+| │  ted)  │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  fore  │ |
+| │  grou  │ |
+| │   nd   │ |
+| │  (wai  │ |
+| │   t    │ |
+| │  for   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mte \x1b[m\x1b[1;97m3\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mappl\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97micat\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mion(\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97ms)\x1b[m\x1b[97m?\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[48;5;238m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97;48;5;238mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97;48;5;238m(y)\x1b[m\x1b[48;5;238m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m\x1b[m\x1b[1;93mOn\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(all\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mreso\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90murce\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90ms\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mdele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mted)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mfore\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;93mgrou\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mnd\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(wai\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mt\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mfor\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== multi_three @ 10x24
+|                                               |
+| ╭───────────────────────────────────────────╮ |
+| │                                           │ |
+| │  Delete 3 application(s)?                 │ |
+| │                                           │ |
+| │    Delete (y)                             │ |
+| │                                           │ |
+| │  c: Cascade On (all resources deleted)    │ |
+| │  p: Policy foreground (wait for cleanup)  │ |
+| │                                           │ |
+| ╰───────────────────────────────────────────╯ |
+|                                               |
+raw: "                                               \n \x1b[91m╭───────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97m3 application(s)\x1b[m\x1b[97m?\x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────────╯\x1b[m \n                                               "
+=== multi_none @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │       Delete 0 application(s)?       │ |
+| │                                      │ |
+| │                Delete                │ |
+| │                                      │ |
+| │      c: Cascade Off (resources       │ |
+| │              orphaned)               │ |
+| │     p: Policy background (async      │ |
+| │               cleanup)               │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m       \x1b[97mDelete \x1b[m\x1b[1;97m0 application(s)\x1b[m\x1b[97m?\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[90morphaned)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mcleanup)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== multi_none @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │            Delete 0 application(s)?            │ |
+| │                                                │ |
+| │                     Delete                     │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │      p: Policy background (async cleanup)      │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[97mDelete \x1b[m\x1b[1;97m0 application(s)\x1b[m\x1b[97m?\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                   \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async cleanup)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== multi_none @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │    Delete 0 application(s)?    │ |
+| │                                │ |
+| │             Delete             │ |
+| │                                │ |
+| │   c: Cascade Off (resources    │ |
+| │           orphaned)            │ |
+| │  p: Policy background (async   │ |
+| │            cleanup)            │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[97mDelete \x1b[m\x1b[1;97m0 application(s)\x1b[m\x1b[97m?\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90morphaned)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mcleanup)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== multi_none @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │  te 0  │ |
+| │  appl  │ |
+| │  icat  │ |
+| │  ion(  │ |
+| │  s)?   │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │  te    │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │  Off   │ |
+| │  (res  │ |
+| │  ourc  │ |
+| │   es   │ |
+| │  orph  │ |
+| │  aned  │ |
+| │   )    │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  back  │ |
+| │  grou  │ |
+| │   nd   │ |
+| │  (asy  │ |
+| │   nc   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mte \x1b[m\x1b[1;97m0\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mappl\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97micat\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mion(\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97ms)\x1b[m\x1b[97m?\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[101m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[101m\x1b[m\x1b[1;38;2;0;0;0;101mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;38;2;0;0;0;101mte\x1b[m\x1b[101m  \x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(res\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mourc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mes\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90maned\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mback\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;93mgrou\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mnd\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(asy\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mnc\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== multi_none @ 10x24
+|                                            |
+| ╭────────────────────────────────────────╮ |
+| │                                        │ |
+| │  Delete 0 application(s)?              │ |
+| │                                        │ |
+| │    Delete                              │ |
+| │                                        │ |
+| │  c: Cascade Off (resources orphaned)   │ |
+| │  p: Policy background (async cleanup)  │ |
+| │                                        │ |
+| ╰────────────────────────────────────────╯ |
+|                                            |
+raw: "                                            \n \x1b[91m╭────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97m0 application(s)\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mbackground\x1b[m\x1b[90m (async cleanup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                        \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────╯\x1b[m \n                                            "
+=== error @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │              Delete (y)              │ |
+| │                                      │ |
+| │     c: Cascade On (all resources     │ |
+| │               deleted)               │ |
+| │    p: Policy foreground (wait for    │ |
+| │               cleanup)               │ |
+| │                                      │ |
+| │       Error: permission denied       │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mdeleted)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mcleanup)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m       \x1b[91mError: permission denied\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== error @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │     c: Cascade On (all resources deleted)      │ |
+| │    p: Policy foreground (wait for cleanup)     │ |
+| │                                                │ |
+| │            Error: permission denied            │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91mError: permission denied\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== error @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │           Delete (y)           │ |
+| │                                │ |
+| │  c: Cascade On (all resources  │ |
+| │            deleted)            │ |
+| │   p: Policy foreground (wait   │ |
+| │          for cleanup)          │ |
+| │                                │ |
+| │    Error: permission denied    │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mdeleted)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[90mfor cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[91mError: permission denied\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== error @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  (y)   │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │   On   │ |
+| │  (all  │ |
+| │  reso  │ |
+| │  urce  │ |
+| │   s    │ |
+| │  dele  │ |
+| │  ted)  │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  fore  │ |
+| │  grou  │ |
+| │   nd   │ |
+| │  (wai  │ |
+| │   t    │ |
+| │  for   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| │  Erro  │ |
+| │   r:   │ |
+| │  perm  │ |
+| │  issi  │ |
+| │   on   │ |
+| │  deni  │ |
+| │   ed   │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[48;5;238m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97;48;5;238mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97;48;5;238m(y)\x1b[m\x1b[48;5;238m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m\x1b[m\x1b[1;93mOn\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(all\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mreso\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90murce\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90ms\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mdele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mted)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mfore\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;93mgrou\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mnd\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(wai\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mt\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mfor\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mErro\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91mr:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mperm\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91missi\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91mon\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mdeni\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91med\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== error @ 10x24
+|                                               |
+| ╭───────────────────────────────────────────╮ |
+| │                                           │ |
+| │  Delete web?                              │ |
+| │                                           │ |
+| │    Delete (y)                             │ |
+| │                                           │ |
+| │  c: Cascade On (all resources deleted)    │ |
+| │  p: Policy foreground (wait for cleanup)  │ |
+| │                                           │ |
+| │  Error: permission denied                 │ |
+| │                                           │ |
+| ╰───────────────────────────────────────────╯ |
+|                                               |
+raw: "                                               \n \x1b[91m╭───────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[1;93mOn\x1b[m\x1b[90m (all resources deleted)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mError: permission denied\x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────────╯\x1b[m \n                                               "
+=== error_empty @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │             Delete web?              │ |
+| │                                      │ |
+| │              Delete (y)              │ |
+| │                                      │ |
+| │      c: Cascade Off (resources       │ |
+| │              orphaned)               │ |
+| │    p: Policy foreground (wait for    │ |
+| │               cleanup)               │ |
+| │                                      │ |
+| │               Error:                 │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m             \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[90morphaned)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[90mcleanup)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m               \x1b[91mError: \x1b[m                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== error_empty @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │                  Delete web?                   │ |
+| │                                                │ |
+| │                   Delete (y)                   │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │    p: Policy foreground (wait for cleanup)     │ |
+| │                                                │ |
+| │                    Error:                      │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                 \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                    \x1b[91mError: \x1b[m                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== error_empty @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │          Delete web?           │ |
+| │                                │ |
+| │           Delete (y)           │ |
+| │                                │ |
+| │   c: Cascade Off (resources    │ |
+| │           orphaned)            │ |
+| │   p: Policy foreground (wait   │ |
+| │          for cleanup)          │ |
+| │                                │ |
+| │            Error:              │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90morphaned)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m          \x1b[90mfor cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[91mError: \x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== error_empty @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  web?  │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  (y)   │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │  Off   │ |
+| │  (res  │ |
+| │  ourc  │ |
+| │   es   │ |
+| │  orph  │ |
+| │  aned  │ |
+| │   )    │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  fore  │ |
+| │  grou  │ |
+| │   nd   │ |
+| │  (wai  │ |
+| │   t    │ |
+| │  for   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| │  Erro  │ |
+| │  r:    │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[48;5;238m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m\x1b[m\x1b[97;48;5;238mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97;48;5;238mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97;48;5;238m(y)\x1b[m\x1b[48;5;238m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(res\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mourc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mes\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90maned\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93mfore\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;93mgrou\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93mnd\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(wai\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mt\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mfor\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mErro\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mr: \x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== error_empty @ 10x24
+|                                               |
+| ╭───────────────────────────────────────────╮ |
+| │                                           │ |
+| │  Delete web?                              │ |
+| │                                           │ |
+| │    Delete (y)                             │ |
+| │                                           │ |
+| │  c: Cascade Off (resources orphaned)      │ |
+| │  p: Policy foreground (wait for cleanup)  │ |
+| │                                           │ |
+| │  Error:                                   │ |
+| │                                           │ |
+| ╰───────────────────────────────────────────╯ |
+|                                               |
+raw: "                                               \n \x1b[91m╭───────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mweb\x1b[m\x1b[97m?\x1b[m                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[48;5;238m  \x1b[m\x1b[97;48;5;238mDelete (y)\x1b[m\x1b[48;5;238m  \x1b[m                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93mforeground\x1b[m\x1b[90m (wait for cleanup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mError: \x1b[m                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                           \x1b[91m│\x1b[m \n \x1b[91m╰───────────────────────────────────────────╯\x1b[m \n                                               "
+=== long_name_and_error @ 80x24
+|                                          |
+| ╭──────────────────────────────────────╮ |
+| │                                      │ |
+| │  Delete payments-payments-payments-  │ |
+| │     payments-payments-payments-      │ |
+| │            payments-api?             │ |
+| │                                      │ |
+| │                Delete                │ |
+| │                                      │ |
+| │      c: Cascade Off (resources       │ |
+| │              orphaned)               │ |
+| │    p: Policy orphan (no cleanup)     │ |
+| │                                      │ |
+| │       Error: rpc error: code =       │ |
+| │  PermissionDenied desc = permission  │ |
+| │    denied: applications, delete,     │ |
+| │    default/web, sub: alice, iat:     │ |
+| │         2026-12-17T04:00:00Z         │ |
+| │                                      │ |
+| ╰──────────────────────────────────────╯ |
+|                                          |
+raw: "                                          \n \x1b[91m╭──────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mpayments-payments-payments-\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[1;97mpayments-payments-payments-\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[1;97mpayments-api\x1b[m\x1b[97m?\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m              \x1b[90morphaned)\x1b[m               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[90mp: Policy \x1b[m\x1b[1;93morphan\x1b[m\x1b[90m (no cleanup)\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m       \x1b[91mError: rpc error: code =\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mPermissionDenied desc = permission\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[91mdenied: applications, delete,\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[91mdefault/web, sub: alice, iat: \x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[91m2026-12-17T04:00:00Z\x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                      \x1b[91m│\x1b[m \n \x1b[91m╰──────────────────────────────────────╯\x1b[m \n                                          "
+=== long_name_and_error @ 100x30
+|                                                    |
+| ╭────────────────────────────────────────────────╮ |
+| │                                                │ |
+| │  Delete payments-payments-payments-payments-   │ |
+| │        payments-payments-payments-api?         │ |
+| │                                                │ |
+| │                     Delete                     │ |
+| │                                                │ |
+| │      c: Cascade Off (resources orphaned)       │ |
+| │         p: Policy orphan (no cleanup)          │ |
+| │                                                │ |
+| │   Error: rpc error: code = PermissionDenied    │ |
+| │    desc = permission denied: applications,     │ |
+| │  delete, default/web, sub: alice, iat: 2026-   │ |
+| │                12-17T04:00:00Z                 │ |
+| │                                                │ |
+| ╰────────────────────────────────────────────────╯ |
+|                                                    |
+raw: "                                                    \n \x1b[91m╭────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mpayments-payments-payments-payments-\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[1;97mpayments-payments-payments-api\x1b[m\x1b[97m?\x1b[m         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                   \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m         \x1b[90mp: Policy \x1b[m\x1b[1;93morphan\x1b[m\x1b[90m (no cleanup)\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91mError: rpc error: code = PermissionDenied\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[91mdesc = permission denied: applications,\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mdelete, default/web, sub: alice, iat: 2026-\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                \x1b[91m12-17T04:00:00Z\x1b[m                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────╯\x1b[m \n                                                    "
+=== long_name_and_error @ 40x24
+|                                    |
+| ╭────────────────────────────────╮ |
+| │                                │ |
+| │   Delete payments-payments-    │ |
+| │  payments-payments-payments-   │ |
+| │     payments-payments-api?     │ |
+| │                                │ |
+| │             Delete             │ |
+| │                                │ |
+| │   c: Cascade Off (resources    │ |
+| │           orphaned)            │ |
+| │      p: Policy orphan (no      │ |
+| │            cleanup)            │ |
+| │                                │ |
+| │    Error: rpc error: code =    │ |
+| │    PermissionDenied desc =     │ |
+| │       permission denied:       │ |
+| │     applications, delete,      │ |
+| │    default/web, sub: alice,    │ |
+| │   iat: 2026-12-17T04:00:00Z    │ |
+| │                                │ |
+| ╰────────────────────────────────╯ |
+|                                    |
+raw: "                                    \n \x1b[91m╭────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mDelete \x1b[m\x1b[1;97mpayments-payments-\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mpayments-payments-payments-\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[1;97mpayments-payments-api\x1b[m\x1b[97m?\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m           \x1b[90morphaned)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m      \x1b[90mp: Policy \x1b[m\x1b[1;93morphan\x1b[m\x1b[90m (no\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m            \x1b[90mcleanup)\x1b[m            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[91mError: rpc error: code =\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[91mPermissionDenied desc =\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m       \x1b[91mpermission denied:\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m     \x1b[91mapplications, delete,\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[91mdefault/web, sub: alice,\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91miat: 2026-12-17T04:00:00Z\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────╯\x1b[m \n                                    "
+=== long_name_and_error @ 16x24
+|            |
+| ╭────────╮ |
+| │        │ |
+| │  Dele  │ |
+| │   te   │ |
+| │  paym  │ |
+| │  ents  │ |
+| │  -pay  │ |
+| │  ment  │ |
+| │   s-   │ |
+| │  paym  │ |
+| │  ents  │ |
+| │  -pay  │ |
+| │  ment  │ |
+| │   s-   │ |
+| │  paym  │ |
+| │  ents  │ |
+| │  -pay  │ |
+| │  ment  │ |
+| │   s-   │ |
+| │  paym  │ |
+| │  ents  │ |
+| │  -api  │ |
+| │   ?    │ |
+| │        │ |
+| │        │ |
+| │  Dele  │ |
+| │  te    │ |
+| │        │ |
+| │   c:   │ |
+| │  Casc  │ |
+| │  ade   │ |
+| │  Off   │ |
+| │  (res  │ |
+| │  ourc  │ |
+| │   es   │ |
+| │  orph  │ |
+| │  aned  │ |
+| │   )    │ |
+| │   p:   │ |
+| │  Poli  │ |
+| │   cy   │ |
+| │  orph  │ |
+| │   an   │ |
+| │  (no   │ |
+| │  clea  │ |
+| │  nup)  │ |
+| │        │ |
+| │  Erro  │ |
+| │   r:   │ |
+| │  rpc   │ |
+| │  erro  │ |
+| │   r:   │ |
+| │  code  │ |
+| │   =    │ |
+| │  Perm  │ |
+| │  issi  │ |
+| │  onDe  │ |
+| │  nied  │ |
+| │  desc  │ |
+| │   =    │ |
+| │  perm  │ |
+| │  issi  │ |
+| │   on   │ |
+| │  deni  │ |
+| │  ed:   │ |
+| │  appl  │ |
+| │  icat  │ |
+| │  ions  │ |
+| │   ,    │ |
+| │  dele  │ |
+| │  te,   │ |
+| │  defa  │ |
+| │  ult/  │ |
+| │  web,  │ |
+| │  sub:  │ |
+| │  alic  │ |
+| │   e,   │ |
+| │  iat:  │ |
+| │  2026  │ |
+| │  -12-  │ |
+| │  17T0  │ |
+| │  4:00  │ |
+| │  :00Z  │ |
+| │        │ |
+| ╰────────╯ |
+|            |
+raw: "            \n \x1b[91m╭────────╮\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[97mte\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97m\x1b[m\x1b[1;97mpaym\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97ments\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97m-pay\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mment\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;97ms-\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mpaym\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97ments\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97m-pay\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mment\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;97ms-\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mpaym\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97ments\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97m-pay\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mment\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;97ms-\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97mpaym\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97ments\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;97m-api\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;97m\x1b[m\x1b[97m?\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m    \x1b[101m\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[101m\x1b[m\x1b[1;38;2;0;0;0;101mDele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[1;38;2;0;0;0;101mte\x1b[m\x1b[101m  \x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mc:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mCasc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90made\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[90mOff\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(res\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mourc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mes\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90maned\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90m)\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mp:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mPoli\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[90mcy\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m\x1b[m\x1b[1;93morph\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[1;93man\x1b[m\x1b[90m\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90m(no\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mclea\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mnup)\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mErro\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91mr:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mrpc\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91merro\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91mr:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mcode\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91m=\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mPerm\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91missi\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91monDe\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mnied\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mdesc\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91m=\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mperm\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91missi\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91mon\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mdeni\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91med:\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mappl\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91micat\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mions\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91m,\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mdele\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mte,\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mdefa\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mult/\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mweb,\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91msub:\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91malic\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m   \x1b[91me,\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91miat:\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m2026\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m-12-\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m17T0\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m4:00\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91m:00Z\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m        \x1b[91m│\x1b[m \n \x1b[91m╰────────╯\x1b[m \n            "
+=== long_name_and_error @ 10x24
+|                                                                                                                                                    |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                                                                                                │ |
+| │  Delete payments-payments-payments-payments-payments-payments-payments-api?                                                                    │ |
+| │                                                                                                                                                │ |
+| │    Delete                                                                                                                                      │ |
+| │                                                                                                                                                │ |
+| │  c: Cascade Off (resources orphaned)                                                                                                           │ |
+| │  p: Policy orphan (no cleanup)                                                                                                                 │ |
+| │                                                                                                                                                │ |
+| │  Error: rpc error: code = PermissionDenied desc = permission denied: applications, delete, default/web, sub: alice, iat: 2026-12-17T04:00:00Z  │ |
+| │                                                                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+|                                                                                                                                                    |
+raw: "                                                                                                                                                    \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[97mDelete \x1b[m\x1b[1;97mpayments-payments-payments-payments-payments-payments-payments-api\x1b[m\x1b[97m?\x1b[m                                                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[101m  \x1b[m\x1b[1;38;2;0;0;0;101mDelete\x1b[m\x1b[101m  \x1b[m                                                                                                                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mc: Cascade \x1b[m\x1b[90mOff\x1b[m\x1b[90m (resources orphaned)\x1b[m                                                                                                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[90mp: Policy \x1b[m\x1b[1;93morphan\x1b[m\x1b[90m (no cleanup)\x1b[m                                                                                                                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m  \x1b[91mError: rpc error: code = PermissionDenied desc = permission denied: applications, delete, default/web, sub: alice, iat: 2026-12-17T04:00:00Z\x1b[m  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n                                                                                                                                                    "

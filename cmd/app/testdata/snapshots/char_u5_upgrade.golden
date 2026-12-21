@@ -1,0 +1,61 @@
+### progress: status set
+== msg model.UpgradeProgressMsg
+  msg.Stage = "downloading"
+  msg.Message = "Downloading v2.0.0"
+state:
+  ~ statusService.currentStatus: "old status" -> "Downloading v2.0.0"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Downloading v2.0.0 component=status
+  INFO Downloading v2.0.0 component=status
+
+### progress, after a context switch: applied all the same
+== msg model.UpgradeProgressMsg
+  msg.Stage = "downloading"
+  msg.Message = "Downloading v2.0.0"
+state:
+  ~ statusService.currentStatus: "old status" -> "Downloading v2.0.0"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Downloading v2.0.0 component=status
+  INFO Downloading v2.0.0 component=status
+
+### completed: success mode, loading off, old error kept
+== msg model.UpgradeCompletedMsg
+  msg.Success = true
+state:
+  ~ state.Mode: "upgrade" -> "upgrade-success"
+  ~ state.Modals.UpgradeLoading: true -> false
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failed: error mode with the error text, loading off
+== msg model.UpgradeCompletedMsg
+  msg.Error = error(*errors.errorString) "checksum mismatch"
+state:
+  ~ state.Mode: "upgrade" -> "upgrade-error"
+  ~ state.Modals.UpgradeLoading: true -> false
+  ~ state.Modals.UpgradeError: &"old upgrade error" -> &"checksum mismatch"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failed, after a context switch: applied all the same
+== msg model.UpgradeCompletedMsg
+  msg.Error = error(*errors.errorString) "checksum mismatch"
+state:
+  ~ state.Mode: "upgrade" -> "upgrade-error"
+  ~ state.Modals.UpgradeLoading: true -> false
+  ~ state.Modals.UpgradeError: &"old upgrade error" -> &"checksum mismatch"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

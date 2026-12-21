@@ -1,0 +1,12 @@
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-b"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"

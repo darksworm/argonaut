@@ -1,0 +1,12 @@
+### in pager: true
+== msg spinner.TickMsg
+state: unchanged
+cmd: nil
+spinner frame changed: false
+
+### in pager: false
+== msg spinner.TickMsg
+state: unchanged
+cmd: set
+spinner frame changed: true
+

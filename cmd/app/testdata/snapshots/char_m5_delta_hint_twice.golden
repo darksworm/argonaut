@@ -1,0 +1,14 @@
+== first diff
+state:
+  ~ config.Diff.DeltaHintShown: 0 -> 1
+  ~ deltaHint: "" -> "sudo apt install git-delta"
+  ~ deltaHintShownAt: <zero> -> <set>
+  ~ deltaHintOffered: false -> true
+cmd: ran
+  msg main.deltaHintExpiredMsg
+    
+saved: delta_hint=nil shown=1
+== second diff
+state: unchanged
+cmd: nil
+saved: delta_hint=nil shown=1

@@ -1,0 +1,900 @@
+### apps :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "resources" -> ""
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "api"
+  + state.UI.TreeApp.AppNamespace = &"argocd"
+  + state.UI.TreeApp.DestNamespace = &"api"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+cmd: batch of 3, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Degraded"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### cursor-web-a :res
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "res" -> ""
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="res" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 1
+cmd: batch of 3, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-a"
+    msg.Health = "Healthy"
+    msg.Sync = "Synced"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+
+### cursor-web-b :res
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "res" -> ""
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="res" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-b"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 2
+cmd: batch of 3, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-b"
+    msg.Health = "Missing"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
+
+### empty :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "resources" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for resources"
+
+### out-of-range :r
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "r" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="r" focused=true pos=1 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "No app selected for resources"
+
+### one :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "resources" -> ""
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "worker"
+  + state.UI.TreeApp.AppNamespace = &"argocd"
+  + state.UI.TreeApp.DestNamespace = &"jobs"
+  + state.UI.TreeApp.Project = &"batch"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedSelections.SelectedApps.len = 1
+  + state.SavedSelections.SelectedApps["worker"] = true
+cmd: batch of 3, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "worker"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Progressing"
+    msg.Sync = "Synced"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### one-web :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "resources" -> ""
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedNavigation[0].SelectedIdx = 2
+  + state.SavedSelections.SelectedApps.len = 1
+  + state.SavedSelections.SelectedApps["web"] = true
+cmd: batch of 3, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-a"
+    msg.Health = "Healthy"
+    msg.Sync = "Synced"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+
+### one-unknown :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "resources" -> ""
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "gone"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedSelections.SelectedApps.len = 1
+  + state.SavedSelections.SelectedApps["gone"] = true
+cmd: batch of 3, tree loads run
+  msg model.ApiErrorMsg
+    msg.Message = "[api:GET_RESOURCE_TREE_FAILED] Failed to load resource tree"
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/gone/resource-tree
+
+### several :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "resources" -> ""
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+cmd: batch of 5, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Degraded"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "worker"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Progressing"
+    msg.Sync = "Synced"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### several-unknown :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "resources" -> ""
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["gone"] = true
+cmd: batch of 5, tree loads run
+  msg model.ApiErrorMsg
+    msg.Message = "[api:GET_RESOURCE_TREE_FAILED] Failed to load resource tree"
+    msg.SwitchEpoch = 3
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Degraded"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/gone/resource-tree
+
+### tree :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "resources" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for resources"
+
+### tree-several :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "resources" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.SelectedUID: "web::__app_root__" -> ""
+  ~ treeView.width: 100 -> 94
+  ~ treeView.nodesByUID.len: 3 -> 0
+  - treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  - treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  - treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  - treeView.nodesByUID["web::__app_root__"].name = "web"
+  - treeView.nodesByUID["web::__app_root__"].status = "OutOfSync"
+  - treeView.nodesByUID["web::__app_root__"].health = "Missing"
+  - treeView.nodesByUID["web::__app_root__"].children.len = 2
+  - treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  - treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::roll-uid"
+  - treeView.nodesByUID["web::__app_root__"].children[0].group = "argoproj.io"
+  - treeView.nodesByUID["web::__app_root__"].children[0].version = "v1alpha1"
+  - treeView.nodesByUID["web::__app_root__"].children[0].kind = "Rollout"
+  - treeView.nodesByUID["web::__app_root__"].children[0].name = "web-rollout"
+  - treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  - treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  - treeView.nodesByUID["web::__app_root__"].children[1] = &treeview.treeNode
+  - treeView.nodesByUID["web::__app_root__"].children[1].uid = "web::svc-uid"
+  - treeView.nodesByUID["web::__app_root__"].children[1].version = "v1"
+  - treeView.nodesByUID["web::__app_root__"].children[1].kind = "Service"
+  - treeView.nodesByUID["web::__app_root__"].children[1].name = "web-svc"
+  - treeView.nodesByUID["web::__app_root__"].children[1].namespace = "web"
+  - treeView.nodesByUID["web::__app_root__"].children[1].parent = &treeView.nodesByUID["web::__app_root__"]
+  - treeView.nodesByUID["web::roll-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  - treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[1]
+  ~ treeView.nodesByApp.len: 1 -> 0
+  - treeView.nodesByApp["web"].len = 3
+  - treeView.nodesByApp["web"][0] = "web::roll-uid"
+  - treeView.nodesByApp["web"][1] = "web::svc-uid"
+  - treeView.nodesByApp["web"][2] = "web::__app_root__"
+  ~ treeView.rootByApp.len: 1 -> 0
+  - treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  ~ treeView.expanded.len: 3 -> 0
+  - treeView.expanded["web::__app_root__"] = true
+  - treeView.expanded["web::roll-uid"] = true
+  - treeView.expanded["web::svc-uid"] = true
+  ~ treeView.appName: "web" -> ""
+  ~ treeView.appHealth: "Missing" -> ""
+  ~ treeView.appSync: "OutOfSync" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["web"].health = "Missing"
+  - treeView.appMeta["web"].sync = "OutOfSync"
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "tree"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "web"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"team-b"
+  + state.SavedNavigation[0].TreeApp.DestNamespace = &"web"
+  + state.SavedNavigation[0].TreeApp.Project = &"shop"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeView.roots = nil
+  + treeView.order = nil
+cmd: batch of 5, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Degraded"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "worker"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Progressing"
+    msg.Sync = "Synced"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### projects :resources
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "resources" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="resources" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Navigate to apps view first to select an app for resources"
+
+### apps :resources web
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "resources web" -> ""
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="resources web" focused=true pos=13 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+cmd: batch of 3, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = "team-a"
+    msg.Health = "Healthy"
+    msg.Sync = "Synced"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+
+### tree :r api
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.UI.Command: "r api" -> ""
+  ~ state.UI.TreeApp.Name: "web" -> "api"
+  ~ state.UI.TreeApp.AppNamespace: &"team-b" -> &"argocd"
+  ~ state.UI.TreeApp.DestNamespace: &"web" -> &"api"
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="r api" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.SelectedUID: "web::__app_root__" -> ""
+  ~ treeView.width: 100 -> 94
+  ~ treeView.nodesByUID.len: 3 -> 0
+  - treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
+  - treeView.nodesByUID["web::__app_root__"].uid = "web::__app_root__"
+  - treeView.nodesByUID["web::__app_root__"].kind = "Application"
+  - treeView.nodesByUID["web::__app_root__"].name = "web"
+  - treeView.nodesByUID["web::__app_root__"].status = "OutOfSync"
+  - treeView.nodesByUID["web::__app_root__"].health = "Missing"
+  - treeView.nodesByUID["web::__app_root__"].children.len = 2
+  - treeView.nodesByUID["web::__app_root__"].children[0] = &treeview.treeNode
+  - treeView.nodesByUID["web::__app_root__"].children[0].uid = "web::roll-uid"
+  - treeView.nodesByUID["web::__app_root__"].children[0].group = "argoproj.io"
+  - treeView.nodesByUID["web::__app_root__"].children[0].version = "v1alpha1"
+  - treeView.nodesByUID["web::__app_root__"].children[0].kind = "Rollout"
+  - treeView.nodesByUID["web::__app_root__"].children[0].name = "web-rollout"
+  - treeView.nodesByUID["web::__app_root__"].children[0].namespace = "web"
+  - treeView.nodesByUID["web::__app_root__"].children[0].parent = &treeView.nodesByUID["web::__app_root__"]
+  - treeView.nodesByUID["web::__app_root__"].children[1] = &treeview.treeNode
+  - treeView.nodesByUID["web::__app_root__"].children[1].uid = "web::svc-uid"
+  - treeView.nodesByUID["web::__app_root__"].children[1].version = "v1"
+  - treeView.nodesByUID["web::__app_root__"].children[1].kind = "Service"
+  - treeView.nodesByUID["web::__app_root__"].children[1].name = "web-svc"
+  - treeView.nodesByUID["web::__app_root__"].children[1].namespace = "web"
+  - treeView.nodesByUID["web::__app_root__"].children[1].parent = &treeView.nodesByUID["web::__app_root__"]
+  - treeView.nodesByUID["web::roll-uid"] = &treeView.nodesByUID["web::__app_root__"].children[0]
+  - treeView.nodesByUID["web::svc-uid"] = &treeView.nodesByUID["web::__app_root__"].children[1]
+  ~ treeView.nodesByApp.len: 1 -> 0
+  - treeView.nodesByApp["web"].len = 3
+  - treeView.nodesByApp["web"][0] = "web::roll-uid"
+  - treeView.nodesByApp["web"][1] = "web::svc-uid"
+  - treeView.nodesByApp["web"][2] = "web::__app_root__"
+  ~ treeView.rootByApp.len: 1 -> 0
+  - treeView.rootByApp["web"] = &treeView.nodesByUID["web::__app_root__"]
+  ~ treeView.expanded.len: 3 -> 0
+  - treeView.expanded["web::__app_root__"] = true
+  - treeView.expanded["web::roll-uid"] = true
+  - treeView.expanded["web::svc-uid"] = true
+  ~ treeView.appName: "web" -> ""
+  ~ treeView.appHealth: "Missing" -> ""
+  ~ treeView.appSync: "OutOfSync" -> ""
+  ~ treeView.appMeta.len: 1 -> 0
+  - treeView.appMeta["web"].health = "Missing"
+  - treeView.appMeta["web"].sync = "OutOfSync"
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "tree"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "web"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"team-b"
+  + state.SavedNavigation[0].TreeApp.DestNamespace = &"web"
+  + state.SavedNavigation[0].TreeApp.Project = &"shop"
+  + treeView.roots = nil
+  + treeView.order = nil
+cmd: batch of 3, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Degraded"
+    msg.Sync = "OutOfSync"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+
+### apps :res WORKER
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.Command: "res WORKER" -> ""
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ inputComponents.commandInput: textinput.Model value="res WORKER" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeView.palette.Accent: set color.Color -> nil
+  ~ treeView.palette.Warning: set color.Color -> nil
+  ~ treeView.palette.Dim: set color.Color -> nil
+  ~ treeView.palette.Success: set color.Color -> nil
+  ~ treeView.palette.Danger: set color.Color -> nil
+  ~ treeView.palette.Progress: set color.Color -> nil
+  ~ treeView.palette.Unknown: set color.Color -> nil
+  ~ treeView.palette.Info: set color.Color -> nil
+  ~ treeView.palette.Text: set color.Color -> nil
+  ~ treeView.palette.Gray: set color.Color -> nil
+  ~ treeView.palette.SelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorSelectedBG: set color.Color -> nil
+  ~ treeView.palette.CursorBG: set color.Color -> nil
+  ~ treeView.palette.Border: set color.Color -> nil
+  ~ treeView.palette.MutedBG: set color.Color -> nil
+  ~ treeView.palette.ShadeBG: set color.Color -> nil
+  ~ treeView.palette.DarkBG: set color.Color -> nil
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "worker"
+  + state.UI.TreeApp.AppNamespace = &"argocd"
+  + state.UI.TreeApp.DestNamespace = &"jobs"
+  + state.UI.TreeApp.Project = &"batch"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+cmd: batch of 3, tree loads run
+  msg model.ResourceTreeLoadedMsg
+    msg.AppName = "worker"
+    msg.AppNamespace = "argocd"
+    msg.Health = "Progressing"
+    msg.Sync = "Synced"
+    msg.TreeJSON.len = 12
+    msg.TreeJSON[0] = 123
+    msg.TreeJSON[1] = 34
+    msg.TreeJSON[2] = 110
+    msg.TreeJSON[3] = 111
+    msg.TreeJSON[4] = 100
+    msg.TreeJSON[5] = 101
+    msg.TreeJSON[6] = 115
+    msg.TreeJSON[7] = 34
+    msg.TreeJSON[8] = 58
+    msg.TreeJSON[9] = 91
+    msg.TreeJSON[10] = 93
+    msg.TreeJSON[11] = 125
+    msg.SwitchEpoch = 3
+
+requests:
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+
+### apps :resources nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+

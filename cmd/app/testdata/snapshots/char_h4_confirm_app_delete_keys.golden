@@ -1,0 +1,233 @@
+### q
+== handleConfirmAppDeleteKeys("q")
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"web" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"team-a" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+cmd: nil
+api: none
+
+### esc
+== handleConfirmAppDeleteKeys("esc")
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"web" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"team-a" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+cmd: nil
+api: none
+
+### ctrl+c
+== handleConfirmAppDeleteKeys("ctrl+c")
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteAppName: &"web" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"team-a" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "x" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ state.Modals.DeleteError: &"old error" -> nil
+cmd: nil
+api: none
+
+### backspace on x
+== handleConfirmAppDeleteKeys("backspace")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "x" -> ""
+cmd: nil
+api: none
+
+### backspace on an empty key
+== handleConfirmAppDeleteKeys("backspace")
+state: unchanged
+cmd: nil
+api: none
+
+### backspace on 2 characters
+== handleConfirmAppDeleteKeys("backspace")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "ab" -> "a"
+cmd: nil
+api: none
+
+### c with cascade on
+== handleConfirmAppDeleteKeys("c")
+state:
+  ~ state.Modals.DeleteCascade: true -> false
+cmd: nil
+api: none
+
+### c with cascade off
+== handleConfirmAppDeleteKeys("c")
+state:
+  ~ state.Modals.DeleteCascade: false -> true
+cmd: nil
+api: none
+
+### p on foreground
+== handleConfirmAppDeleteKeys("p")
+state:
+  ~ state.Modals.DeletePropagationPolicy: "foreground" -> "background"
+cmd: nil
+api: none
+
+### p on background
+== handleConfirmAppDeleteKeys("p")
+state:
+  ~ state.Modals.DeletePropagationPolicy: "background" -> "orphan"
+cmd: nil
+api: none
+
+### p on orphan
+== handleConfirmAppDeleteKeys("p")
+state:
+  ~ state.Modals.DeletePropagationPolicy: "orphan" -> "foreground"
+cmd: nil
+api: none
+
+### p on an empty policy
+== handleConfirmAppDeleteKeys("p")
+state:
+  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+cmd: nil
+api: none
+
+### p on an unknown policy
+== handleConfirmAppDeleteKeys("p")
+state:
+  ~ state.Modals.DeletePropagationPolicy: "Orphan" -> "foreground"
+cmd: nil
+api: none
+
+### space
+== handleConfirmAppDeleteKeys("space")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> " "
+cmd: nil
+api: none
+
+### space over x
+== handleConfirmAppDeleteKeys("space")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "x" -> " "
+cmd: nil
+api: none
+
+### f
+== handleConfirmAppDeleteKeys("f")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "f"
+cmd: nil
+api: none
+
+### x
+== handleConfirmAppDeleteKeys("x")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "x"
+cmd: nil
+api: none
+
+### n over y
+== handleConfirmAppDeleteKeys("n")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "y" -> "n"
+cmd: nil
+api: none
+
+### enter
+== handleConfirmAppDeleteKeys("enter")
+state: unchanged
+cmd: nil
+api: none
+
+### tab
+== handleConfirmAppDeleteKeys("tab")
+state: unchanged
+cmd: nil
+api: none
+
+### ctrl+y
+== handleConfirmAppDeleteKeys("ctrl+y")
+state: unchanged
+cmd: nil
+api: none
+
+### y
+== handleConfirmAppDeleteKeys("y")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: ran
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+api:
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+
+### Y
+== handleConfirmAppDeleteKeys("Y")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "Y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: ran
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+api:
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+
+### y with cascade off and orphan
+== handleConfirmAppDeleteKeys("y")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: ran
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+api:
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=false&propagationPolicy=orphan
+
+### y with background, last-listed web in team-b
+== handleConfirmAppDeleteKeys("y")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: ran
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+api:
+  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=background
+
+### y with no namespace
+== handleConfirmAppDeleteKeys("y")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: ran
+  msg model.AppDeleteSuccessMsg
+    msg.AppName = "web"
+api:
+  DELETE /api/v1/applications/web?cascade=true&propagationPolicy=foreground
+
+### y for 2 selected apps
+== handleConfirmAppDeleteKeys("y")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: ran
+  msg model.MultiDeleteCompletedMsg
+    msg.AppCount = 2
+    msg.Success = true
+api:
+  DELETE /api/v1/applications/api?appNamespace=argocd&cascade=true&propagationPolicy=background
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=background
+
+### y with no app name
+== handleConfirmAppDeleteKeys("y")
+state:
+  ~ state.Modals.DeleteConfirmationKey: "" -> "y"
+cmd: nil
+api: none
+

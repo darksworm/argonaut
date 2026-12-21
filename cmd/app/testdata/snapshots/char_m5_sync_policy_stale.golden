@@ -1,0 +1,33 @@
+== msg model.SyncPolicyCompletedMsg
+  msg.Targets.len = 3
+  msg.Targets[0].AppName = "web"
+  msg.Targets[0].AppNamespace = &"team-a"
+  msg.Targets[1].AppName = "worker"
+  msg.Targets[1].AppNamespace = &"argocd"
+  msg.Targets[2].AppName = "web"
+  msg.Targets[2].AppNamespace = &"team-b"
+  msg.Applied.len = 1
+  msg.Applied[0].Target.AppName = "web"
+  msg.Applied[0].Target.AppNamespace = &"team-a"
+  msg.Applied[0].Enabled = true
+  msg.SaveSeq = 1
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+== msg model.SyncPolicyErrorMsg
+  msg.Targets.len = 3
+  msg.Targets[0].AppName = "web"
+  msg.Targets[0].AppNamespace = &"team-a"
+  msg.Targets[1].AppName = "worker"
+  msg.Targets[1].AppNamespace = &"argocd"
+  msg.Targets[2].AppName = "web"
+  msg.Targets[2].AppNamespace = &"team-b"
+  msg.Applied.len = 1
+  msg.Applied[0].Target.AppName = "web"
+  msg.Applied[0].Target.AppNamespace = &"team-a"
+  msg.Applied[0].Enabled = true
+  msg.Error = "x"
+  msg.SaveSeq = 1
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil

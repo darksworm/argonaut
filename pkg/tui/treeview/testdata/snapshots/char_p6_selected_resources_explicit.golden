@@ -1,0 +1,20 @@
+== pod1, cm and jpod selected across 2 apps, cursor on svc ==
+selIdx=10 nil=false len=3
+  {AppName:alpha Group: Version: Kind:Pod Namespace:db Name:migrate-x UID: Status: Health:Degraded HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:ConfigMap Namespace:prod Name:settings UID: Status:Synced Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:Pod Namespace:prod Name:web-6d4-a UID: Status: Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+== a uid that does not exist, a child Application and the synthetic root added ==
+selIdx=10 nil=false len=5
+  {AppName:alpha Group: Version: Kind:Application Namespace:argocd Name:alpha-child UID: Status:Synced Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:alpha Group: Version: Kind:Pod Namespace:db Name:migrate-x UID: Status: Health:Degraded HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:Application Namespace: Name:demo UID: Status:Synced Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:ConfigMap Namespace:prod Name:settings UID: Status:Synced Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:Pod Namespace:prod Name:web-6d4-a UID: Status: Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+== svc Missing and selected ==
+selIdx=10 nil=false len=6
+  {AppName:alpha Group: Version: Kind:Application Namespace:argocd Name:alpha-child UID: Status:Synced Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:alpha Group: Version: Kind:Pod Namespace:db Name:migrate-x UID: Status: Health:Degraded HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:Application Namespace: Name:demo UID: Status:Synced Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:ConfigMap Namespace:prod Name:settings UID: Status:Synced Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:Pod Namespace:prod Name:web-6d4-a UID: Status: Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+  {AppName:demo Group: Version: Kind:Service Namespace:prod Name:web UID: Status:Missing Health:Healthy HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=true

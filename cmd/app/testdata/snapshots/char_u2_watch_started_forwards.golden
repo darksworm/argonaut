@@ -1,0 +1,37 @@
+### current start: the old watch stops, the new one is stored
+== msg main.watchStartedMsg
+  msg.eventChan = set
+  msg.cleanup = set
+  msg.generation = 5
+  msg.scopeProjects.len = 2
+  msg.scopeProjects[0] = "shop"
+  msg.scopeProjects[1] = "batch"
+  msg.startSequenceNum = 3
+state:
+  ~ watchChan: nil -> set
+  ~ watchDone: nil -> set
+  ~ watchStreamEnded: nil -> &atomic.Bool false
+  ~ watchCleanup: nil -> set
+  ~ watchGeneration: 4 -> 5
+  - watchScopeProjects = nil
+  + watchScopeProjects.len = 2
+  + watchScopeProjects[0] = "shop"
+  + watchScopeProjects[1] = "batch"
+cmd: set
+old watch cleanup calls: 1
+scope after the sender changed its slice: [shop batch]
+watch channel capacity: 100
+
+### 2 events reach the watch channel in order
+event 1: app-updated team-a/web
+event 2: app-deleted team-b/web
+
+### the upstream channel closes: stream ended, done closed
+stream ended: true
+upstream cleanup calls: 0
+logs:
+  DEBU watchStartedMsg: setting up watch channel forwarding component=watch generation=5
+  DEBU watchStartedMsg: goroutine started component=watch
+  DEBU watchStartedMsg: forwarding event component=watch event_number=1 type=app-updated
+  DEBU watchStartedMsg: forwarding event component=watch event_number=2 type=app-deleted
+  DEBU watchStartedMsg: eventChan closed component=watch

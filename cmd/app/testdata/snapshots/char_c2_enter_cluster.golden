@@ -1,0 +1,128 @@
+### apps :cluster prod
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "cluster prod" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="cluster prod" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### apps :cls prod
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "cls prod" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="cls prod" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### apps :clusters in-cluster
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "clusters in-cluster" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="clusters in-cluster" focused=true pos=19 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["in-cluster"] = true
+cmd: nil
+
+### apps :cluster PROD x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "cluster PROD x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="cluster PROD x" focused=true pos=14 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### apps :CLS prod x
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "CLS prod x" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="CLS prod x" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### apps :cluster nope
+== key "enter"
+state:
+  ~ state.UI.CommandInvalid: false -> true
+cmd: nil
+
+### apps :cluster
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "clusters"
+  ~ state.UI.Command: "cluster" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="cluster" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :cluster prod
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "namespaces"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "cluster prod" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="cluster prod" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### scoped :cls
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "apps" -> "clusters"
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+  ~ state.Selections.ScopeClusters.len: 1 -> 0
+  - state.Selections.ScopeClusters["prod"] = true
+  ~ state.Selections.ScopeNamespaces.len: 1 -> 0
+  - state.Selections.ScopeNamespaces["web"] = true
+  ~ state.Selections.ScopeProjects.len: 1 -> 0
+  - state.Selections.ScopeProjects["shop"] = true
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.UI.Command: "cls" -> ""
+  ~ inputComponents.commandInput: textinput.Model value="cls" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
+cmd: nil
+
+### tree :cluster prod
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "namespaces"
+  ~ state.Selections.ScopeClusters.len: 0 -> 1
+  ~ state.UI.Command: "cluster prod" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="cluster prod" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+  + state.Selections.ScopeClusters["prod"] = true
+cmd: nil
+
+### tree :clusters
+== key "enter"
+state:
+  ~ state.Mode: "command" -> "normal"
+  ~ state.Navigation.View: "tree" -> "clusters"
+  ~ state.UI.Command: "clusters" -> ""
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ inputComponents.commandInput: textinput.Model value="clusters" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
+  ~ treeLoading: true -> false
+cmd: nil
+

@@ -1,0 +1,41 @@
+=== kubectl missing: 
+exit: 1
+--- stdout
+--- stderr
+Error: kubectl is required for port-forward mode but was not found.
+Please install kubectl and ensure it's in your PATH.
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Port-forward mode detected, starting kubectl port-forward component=app
+=== no ready pod: 
+exit: 1
+--- stdout
+--- stderr
+Error: failed to establish port-forward: failed to find ArgoCD server pod: no ready pods found with selector app.kubernetes.io/name=argocd-server in namespace team-argo
+
+Troubleshooting tips:
+  • Ensure ArgoCD is installed in namespace 'team-argo'
+  • Check that you have kubectl access to the cluster
+  • Verify the argocd-server pod is running
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Port-forward mode detected, starting kubectl port-forward component=app
+=== no ready pod default namespace: 
+exit: 1
+--- stdout
+--- stderr
+Error: failed to establish port-forward: failed to find ArgoCD server pod: no ready pods found with selector app.kubernetes.io/name=argocd-server in namespace argocd
+
+Troubleshooting tips:
+  • Ensure ArgoCD is installed in namespace 'argocd'
+  • Check that you have kubectl access to the cluster
+  • Verify the argocd-server pod is running
+--- log
+INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
+DEBU Applied request timeout component=app timeout=7s
+INFO Loading Argo CD config… component=app
+INFO Port-forward mode detected, starting kubectl port-forward component=app

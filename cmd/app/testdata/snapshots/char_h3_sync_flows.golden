@@ -1,0 +1,164 @@
+### last-listed web: s then y
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-b"
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false}
+
+### first-listed web: s, p, d, enter
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"web"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"team-a"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ConfirmSyncPrune: false -> true
+cmd: nil
+== key "d"
+state:
+  ~ state.Modals.ConfirmSyncDryRun: false -> true
+cmd: nil
+== key "enter"
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":true,"prune":true}
+
+### api: s, f, y, y
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+== key "f"
+state:
+  ~ state.Modals.ConfirmSyncForce: false -> true
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ConfirmSyncForcePending: false -> true
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ConfirmSyncForcePending: true -> false
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Success = true
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"strategy":{"hook":{"force":true}}}
+
+### api: s, f, y, esc, f, y
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"api"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+== key "f"
+state:
+  ~ state.Modals.ConfirmSyncForce: false -> true
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ConfirmSyncForcePending: false -> true
+cmd: nil
+== key "esc"
+state:
+  ~ state.Navigation.LastEscPressed: <zero> -> <set>
+  ~ state.Modals.ConfirmSyncForcePending: true -> false
+cmd: nil
+== key "f"
+state:
+  ~ state.Modals.ConfirmSyncForce: true -> false
+cmd: nil
+== key "y"
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.SyncCompletedMsg
+    msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
+    msg.Success = true
+api:
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
+
+### worker: s, w, right, enter
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"worker"
+  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+cmd: nil
+== key "w"
+state:
+  ~ state.Modals.ConfirmSyncWatch: true -> false
+cmd: nil
+== key "right"
+state:
+  ~ state.Modals.ConfirmSyncSelected: 0 -> 1
+cmd: nil
+== key "enter"
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"worker" -> nil
+  ~ state.Modals.ConfirmTargetNamespace: &"argocd" -> nil
+cmd: nil
+api: none
+
+### 2 selected: s, p, f, d, enter
+== key "s"
+state:
+  ~ state.Mode: "normal" -> "confirm-sync"
+  ~ state.Modals.ConfirmTarget: nil -> &"__MULTI__"
+cmd: nil
+== key "p"
+state:
+  ~ state.Modals.ConfirmSyncPrune: false -> true
+cmd: nil
+== key "f"
+state:
+  ~ state.Modals.ConfirmSyncForce: false -> true
+cmd: nil
+== key "d"
+state:
+  ~ state.Modals.ConfirmSyncDryRun: false -> true
+cmd: nil
+== key "enter"
+state:
+  ~ state.Modals.ConfirmSyncLoading: false -> true
+cmd: ran
+  msg model.MultiSyncCompletedMsg
+    msg.AppCount = 2
+    msg.Success = true
+api:
+  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
+  POST /api/v1/applications/worker/sync body={"appNamespace":"","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
+
+### tree view without a tree: s goes to resource sync
+== key "s"
+state: unchanged
+cmd: nil
+api: none
+

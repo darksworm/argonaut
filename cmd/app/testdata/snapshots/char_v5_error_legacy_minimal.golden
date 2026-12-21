@@ -1,0 +1,110 @@
+=== legacy_minimal @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │ API Error                                                                  │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │ Message:                                                                   │ |
+| │ Something broke                                                            │ |
+| │                                                                            │ |
+| │ Time: 1970-01-01 00:00:00                                                  │ |
+| │                                                                            │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs           │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mAPI Error\x1b[m                                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mSomething broke\x1b[m                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m1970-01-01 00:00:00\x1b[m                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== legacy_minimal @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │ API Error                                                                                      │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │ Message:                                                                                       │ |
+| │ Something broke                                                                                │ |
+| │                                                                                                │ |
+| │ Time: 1970-01-01 00:00:00                                                                      │ |
+| │                                                                                                │ |
+| │ Press Esc to return to main view | Press 'l' to view system logs                               │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mAPI Error\x1b[m                                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                                                                                       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mSomething broke\x1b[m                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m1970-01-01 00:00:00\x1b[m                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view | Press 'l' to view system logs\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m "
+=== legacy_minimal @ 40x24
+| Context: prod               Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │ API Error                          │ |
+| │                                    │ |
+| │                                    │ |
+| │ Message:                           │ |
+| │ Something broke                    │ |
+| │                                    │ |
+| │ Time: 1970-01-01 00:00:00          │ |
+| │                                    │ |
+| │ Press Esc to return to main view | │ |
+| │ Press 'l' to view system logs      │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mAPI Error\x1b[m                          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Message:                           \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[97mSomething broke\x1b[m                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m Time: \x1b[90m1970-01-01 00:00:00\x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress Esc to return to main view |\x1b[m \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[96mPress 'l' to view system logs\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m "
+=== legacy_minimal @ 16x24
+| Context: prod    Argonaut   |
+| ╭────────────╮              |
+| │ API Error  │              |
+| │            │              |
+| │            │              |
+| │ Message:   │              |
+| │ Something  │              |
+| │ broke      │              |
+| │            │              |
+| │ Time:      │              |
+| │ 1970-01-01 │              |
+| │ 00:00:00   │              |
+| │            │              |
+| │ Press Esc  │              |
+| │ to return  │              |
+| │ to main    │              |
+| │ view |     │              |
+| │ Press 'l'  │              |
+| │ to view    │              |
+| │ system     │              |
+| │ logs       │              |
+| │            │              |
+| │            │              |
+| ╰────────────╯              |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────╮\x1b[m              \n \x1b[91m│\x1b[m \x1b[1;91mAPI Error\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Message:   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mSomething\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[97mbroke\x1b[m      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m Time:      \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90m1970-01-01\x1b[m \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[90m00:00:00\x1b[m   \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress Esc\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto return\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto main\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mview |\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mPress 'l'\x1b[m  \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mto view\x1b[m    \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96msystem\x1b[m     \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m \x1b[96mlogs\x1b[m       \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m│\x1b[m            \x1b[91m│\x1b[m              \n \x1b[91m╰────────────╯\x1b[m              "

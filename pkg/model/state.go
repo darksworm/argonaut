@@ -155,6 +155,9 @@ type ModalState struct {
 	InitialLoading  bool    `json:"initialLoading"`
 	RollbackAppName *string `json:"rollbackAppName,omitempty"`
 	SyncViewApp     *string `json:"syncViewApp,omitempty"`
+	// HelpScrollOffset is the first visible body line of the help modal
+	// when it is taller than the terminal
+	HelpScrollOffset int `json:"helpScrollOffset"`
 	// Upgrade confirmation modal state
 	UpgradeSelected int     `json:"upgradeSelected"` // 0 = Continue, 1 = Cancel
 	UpgradeLoading  bool    `json:"upgradeLoading"`
@@ -197,6 +200,9 @@ type ModalState struct {
 	K9sError *string `json:"k9sError,omitempty"`
 	// Default view warning modal state
 	DefaultViewWarning *string `json:"defaultViewWarning,omitempty"`
+	// ConfigLoadWarning says the config file could not be read. It shares
+	// the default view warning modal; an unreadable file means no default_view.
+	ConfigLoadWarning *string `json:"configLoadWarning,omitempty"`
 }
 
 // AppState represents the complete application state for Bubbletea
@@ -322,30 +328,40 @@ func NewAppState() *AppState {
 			LastEscPressed: 0,
 			LastZPressed:   0,
 		},
-		Selections: *NewSelectionState(),
-		UI: UIState{
-			SearchQuery:       "",
-			ActiveFilter:      "",
-			Command:           "",
-			IsVersionOutdated: false,
-			LatestVersion:     nil,
-			CommandInputKey:   0,
-			Sort:              DefaultSortConfig(),
-		},
-		Modals: ModalState{
-			ConfirmTarget:       nil,
-			ConfirmSyncPrune:    false,
-			ConfirmSyncWatch:    true,
-			ConfirmSyncSelected: 0,
-			ConfirmSyncLoading:  false,
-			InitialLoading:      false,
-			RollbackAppName:     nil,
-			SyncViewApp:         nil,
-		},
+		Selections:      *NewSelectionState(),
+		UI:              newUIState(),
+		Modals:          newModalState(),
 		Server:          nil,
 		Apps:            []App{},
 		APIVersion:      "",
 		SavedNavigation: nil, // nil slice is valid zero value
 		SavedSelections: nil,
+	}
+}
+
+// newUIState returns the UI state of a new AppState.
+func newUIState() UIState {
+	return UIState{
+		SearchQuery:       "",
+		ActiveFilter:      "",
+		Command:           "",
+		IsVersionOutdated: false,
+		LatestVersion:     nil,
+		CommandInputKey:   0,
+		Sort:              DefaultSortConfig(),
+	}
+}
+
+// newModalState returns the modal state of a new AppState.
+func newModalState() ModalState {
+	return ModalState{
+		ConfirmTarget:       nil,
+		ConfirmSyncPrune:    false,
+		ConfirmSyncWatch:    true,
+		ConfirmSyncSelected: 0,
+		ConfirmSyncLoading:  false,
+		InitialLoading:      false,
+		RollbackAppName:     nil,
+		SyncViewApp:         nil,
 	}
 }

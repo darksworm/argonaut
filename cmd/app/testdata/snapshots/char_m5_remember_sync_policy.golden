@@ -1,0 +1,60 @@
+== rememberSyncPolicy: nothing applied
+state: unchanged
+cmd: nil
+== rememberSyncPolicy: web in team-b only
+state:
+  ~ state.Apps[3].AutoSyncEnabled: false -> true
+  ~ state.Apps[3].AutoSyncPrune: false -> true
+  ~ state.Index.Total: -1 -> 4
+  - syncPolicyAppliedSeq = nil
+  + syncPolicyAppliedSeq.len = 1
+  + syncPolicyAppliedSeq[{name: "web", namespace: "team-b"}] = 2
+cmd: nil
+== rememberSyncPolicy: the same save again
+state: unchanged
+cmd: nil
+== rememberSyncPolicy: an older save
+state: unchanged
+cmd: nil
+== rememberSyncPolicy: a newer save, web in both namespaces
+state:
+  ~ state.Apps[0].AutoSyncEnabled: false -> true
+  ~ state.Apps[0].AutoSyncSelfHeal: false -> true
+  ~ state.Apps[3].AutoSyncEnabled: true -> false
+  ~ state.Apps[3].AutoSyncSelfHeal: false -> true
+  ~ state.Index.Total: -1 -> 4
+  ~ syncPolicyAppliedSeq.len: 1 -> 2
+  ~ syncPolicyAppliedSeq[{name: "web", namespace: "team-b"}]: 2 -> 3
+  + syncPolicyAppliedSeq[{name: "web", namespace: "team-a"}] = 3
+cmd: nil
+== rememberSyncPolicy: the watch wrote api after the save started
+state:
+  ~ syncPolicyAppliedSeq.len: 2 -> 3
+  + syncPolicyAppliedSeq[{name: "api", namespace: "argocd"}] = 4
+cmd: nil
+== rememberSyncPolicy: the watch wrote api before the save started
+state:
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Index.Total: -1 -> 4
+  ~ syncPolicyAppliedSeq[{name: "api", namespace: "argocd"}]: 4 -> 5
+cmd: nil
+== rememberSyncPolicy: an app that is not listed
+state: unchanged
+cmd: nil
+== rememberSyncPolicy: web without a namespace matches neither
+state: unchanged
+cmd: nil
+== rememberSyncPolicy: a save number of 0
+state:
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  ~ state.Apps[2].AutoSyncPrune: false -> true
+  ~ state.Index.Total: -1 -> 4
+  ~ syncPolicyAppliedSeq.len: 3 -> 4
+  + syncPolicyAppliedSeq[{name: "worker", namespace: "argocd"}] = 0
+cmd: nil
+== rememberSyncPolicy: a save number of 0 again
+state:
+  ~ state.Apps[2].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].AutoSyncSelfHeal: false -> true
+  ~ state.Index.Total: -1 -> 4
+cmd: nil

@@ -1,0 +1,775 @@
+### list: esc
+== handleRollbackModeKeys("esc")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### list: q
+== handleRollbackModeKeys("q")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### list: ctrl+c
+== handleRollbackModeKeys("ctrl+c")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### list: :
+== handleRollbackModeKeys(":")
+state:
+  ~ state.Mode: "rollback" -> "command"
+  ~ inputComponents.commandInput: textinput.Model value="" focused=false pos=0 -> textinput.Model value="" focused=true pos=0
+cmd: nil
+api: none
+
+### list: u
+== handleRollbackModeKeys("u")
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 3
+cmd: nil
+api: none
+
+### list: shift+down
+== handleRollbackModeKeys("shift+down")
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 3
+cmd: nil
+api: none
+
+### list: i
+== handleRollbackModeKeys("i")
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 1
+cmd: nil
+api: none
+
+### list: shift+up
+== handleRollbackModeKeys("shift+up")
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 1
+cmd: nil
+api: none
+
+### list: p
+== handleRollbackModeKeys("p")
+state: unchanged
+cmd: nil
+api: none
+
+### list: w
+== handleRollbackModeKeys("w")
+state: unchanged
+cmd: nil
+api: none
+
+### list: left
+== handleRollbackModeKeys("left")
+state: unchanged
+cmd: nil
+api: none
+
+### list: h
+== handleRollbackModeKeys("h")
+state: unchanged
+cmd: nil
+api: none
+
+### list: right
+== handleRollbackModeKeys("right")
+state: unchanged
+cmd: nil
+api: none
+
+### list: l
+== handleRollbackModeKeys("l")
+state: unchanged
+cmd: nil
+api: none
+
+### list: R
+== handleRollbackModeKeys("R")
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+cmd: nil
+api: none
+
+### list: enter
+== handleRollbackModeKeys("enter")
+state:
+  ~ state.Rollback.Mode: "list" -> "confirm"
+cmd: nil
+api: none
+
+### list: y
+== handleRollbackModeKeys("y")
+state: unchanged
+cmd: nil
+api: none
+
+### list: x
+== handleRollbackModeKeys("x")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm: esc
+== handleRollbackModeKeys("esc")
+state:
+  ~ state.Rollback.Mode: "confirm" -> "list"
+cmd: nil
+api: none
+
+### confirm: q
+== handleRollbackModeKeys("q")
+state:
+  ~ state.Rollback.Mode: "confirm" -> "list"
+cmd: nil
+api: none
+
+### confirm: ctrl+c
+== handleRollbackModeKeys("ctrl+c")
+state:
+  ~ state.Rollback.Mode: "confirm" -> "list"
+cmd: nil
+api: none
+
+### confirm: :
+== handleRollbackModeKeys(":")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm: u
+== handleRollbackModeKeys("u")
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 3
+cmd: nil
+api: none
+
+### confirm: shift+down
+== handleRollbackModeKeys("shift+down")
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 3
+cmd: nil
+api: none
+
+### confirm: i
+== handleRollbackModeKeys("i")
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 1
+cmd: nil
+api: none
+
+### confirm: shift+up
+== handleRollbackModeKeys("shift+up")
+state:
+  ~ state.Rollback.DetailOffset: 2 -> 1
+cmd: nil
+api: none
+
+### confirm: p
+== handleRollbackModeKeys("p")
+state:
+  ~ state.Rollback.Prune: false -> true
+cmd: nil
+api: none
+
+### confirm: w
+== handleRollbackModeKeys("w")
+state:
+  ~ state.Rollback.Watch: false -> true
+cmd: nil
+api: none
+
+### confirm: left
+== handleRollbackModeKeys("left")
+state:
+  ~ state.Rollback.ConfirmSelected: 1 -> 0
+cmd: nil
+api: none
+
+### confirm: h
+== handleRollbackModeKeys("h")
+state:
+  ~ state.Rollback.ConfirmSelected: 1 -> 0
+cmd: nil
+api: none
+
+### confirm: right
+== handleRollbackModeKeys("right")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm: l
+== handleRollbackModeKeys("l")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm: R
+== handleRollbackModeKeys("R")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm: enter
+== handleRollbackModeKeys("enter")
+state:
+  ~ state.Rollback.Mode: "confirm" -> "list"
+cmd: nil
+api: none
+
+### confirm: y
+== handleRollbackModeKeys("y")
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: ran
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web"}
+
+### confirm: x
+== handleRollbackModeKeys("x")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: esc
+== handleRollbackModeKeys("esc")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### list, loading: q
+== handleRollbackModeKeys("q")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### list, loading: ctrl+c
+== handleRollbackModeKeys("ctrl+c")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### list, loading: :
+== handleRollbackModeKeys(":")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: u
+== handleRollbackModeKeys("u")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: shift+down
+== handleRollbackModeKeys("shift+down")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: i
+== handleRollbackModeKeys("i")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: shift+up
+== handleRollbackModeKeys("shift+up")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: p
+== handleRollbackModeKeys("p")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: w
+== handleRollbackModeKeys("w")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: left
+== handleRollbackModeKeys("left")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: h
+== handleRollbackModeKeys("h")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: right
+== handleRollbackModeKeys("right")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: l
+== handleRollbackModeKeys("l")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: R
+== handleRollbackModeKeys("R")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: enter
+== handleRollbackModeKeys("enter")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: y
+== handleRollbackModeKeys("y")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: x
+== handleRollbackModeKeys("x")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: esc
+== handleRollbackModeKeys("esc")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### confirm, loading: q
+== handleRollbackModeKeys("q")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### confirm, loading: ctrl+c
+== handleRollbackModeKeys("ctrl+c")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+cmd: nil
+api: none
+
+### confirm, loading: :
+== handleRollbackModeKeys(":")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: u
+== handleRollbackModeKeys("u")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: shift+down
+== handleRollbackModeKeys("shift+down")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: i
+== handleRollbackModeKeys("i")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: shift+up
+== handleRollbackModeKeys("shift+up")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: p
+== handleRollbackModeKeys("p")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: w
+== handleRollbackModeKeys("w")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: left
+== handleRollbackModeKeys("left")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: h
+== handleRollbackModeKeys("h")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: right
+== handleRollbackModeKeys("right")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: l
+== handleRollbackModeKeys("l")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: R
+== handleRollbackModeKeys("R")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: enter
+== handleRollbackModeKeys("enter")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: y
+== handleRollbackModeKeys("y")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, loading: x
+== handleRollbackModeKeys("x")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: esc
+== handleRollbackModeKeys("esc")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+cmd: nil
+api: none
+
+### no rollback state: q
+== handleRollbackModeKeys("q")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+cmd: nil
+api: none
+
+### no rollback state: ctrl+c
+== handleRollbackModeKeys("ctrl+c")
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+cmd: nil
+api: none
+
+### no rollback state: :
+== handleRollbackModeKeys(":")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: u
+== handleRollbackModeKeys("u")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: shift+down
+== handleRollbackModeKeys("shift+down")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: i
+== handleRollbackModeKeys("i")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: shift+up
+== handleRollbackModeKeys("shift+up")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: p
+== handleRollbackModeKeys("p")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: w
+== handleRollbackModeKeys("w")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: left
+== handleRollbackModeKeys("left")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: h
+== handleRollbackModeKeys("h")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: right
+== handleRollbackModeKeys("right")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: l
+== handleRollbackModeKeys("l")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: R
+== handleRollbackModeKeys("R")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: enter
+== handleRollbackModeKeys("enter")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: y
+== handleRollbackModeKeys("y")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: x
+== handleRollbackModeKeys("x")
+state: unchanged
+cmd: nil
+api: none
+
+### list, no rows: enter
+== handleRollbackModeKeys("enter")
+state: unchanged
+cmd: nil
+api: none
+
+### list, no rows: R
+== handleRollbackModeKeys("R")
+state: unchanged
+cmd: nil
+api: none
+
+### list, no rows: y
+== handleRollbackModeKeys("y")
+state: unchanged
+cmd: nil
+api: none
+
+### list: u at offset 0
+== handleRollbackModeKeys("u")
+state:
+  ~ state.Rollback.DetailOffset: 0 -> 1
+cmd: nil
+api: none
+
+### list: i at offset 0
+== handleRollbackModeKeys("i")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm: enter on Confirm
+== handleRollbackModeKeys("enter")
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: ran
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web"}
+
+### confirm: enter on Cancel
+== handleRollbackModeKeys("enter")
+state:
+  ~ state.Rollback.Mode: "confirm" -> "list"
+cmd: nil
+api: none
+
+### confirm: enter on a stray index 2
+== handleRollbackModeKeys("enter")
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: ran
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web"}
+
+### confirm: y on Cancel with prune and watch
+== handleRollbackModeKeys("y")
+state:
+  ~ state.Rollback.Loading: false -> true
+  ~ state.Rollback.Error: "old error" -> ""
+cmd: ran
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+    msg.Watch = true
+api:
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+
+### confirm: enter on Confirm with prune, auto-sync on
+== handleRollbackModeKeys("enter")
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: ran
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
+    msg.Success = true
+api:
+  PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
+
+### confirm: y on the first-listed web in team-a
+== handleRollbackModeKeys("y")
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: ran
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/rollback?appNamespace=team-a body={"appNamespace":"team-a","id":3,"name":"web"}
+
+### confirm: y with no namespace
+== handleRollbackModeKeys("y")
+state:
+  ~ state.Rollback.Loading: false -> true
+cmd: ran
+  msg model.RollbackExecutedMsg
+    msg.AppName = "web"
+    msg.Success = true
+api:
+  POST /api/v1/applications/web/rollback body={"id":2,"name":"web"}
+
+### confirm, no rows: y
+== handleRollbackModeKeys("y")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm, cursor past the rows: enter on Confirm
+== handleRollbackModeKeys("enter")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm: p with prune on
+== handleRollbackModeKeys("p")
+state:
+  ~ state.Rollback.Prune: true -> false
+cmd: nil
+api: none
+
+### confirm: w with watch on
+== handleRollbackModeKeys("w")
+state:
+  ~ state.Rollback.Watch: true -> false
+cmd: nil
+api: none
+
+### confirm: left on Cancel
+== handleRollbackModeKeys("left")
+state:
+  ~ state.Rollback.ConfirmSelected: 1 -> 0
+cmd: nil
+api: none
+
+### confirm: right on Confirm
+== handleRollbackModeKeys("right")
+state:
+  ~ state.Rollback.ConfirmSelected: 0 -> 1
+cmd: nil
+api: none
+
+### list: d past the last row
+== handleRollbackModeKeys("d")
+state: unchanged
+cmd: nil
+api: none
+
+### confirm: d
+== handleRollbackModeKeys("d")
+state: unchanged
+cmd: nil
+api: none
+
+### list, loading: d
+== handleRollbackModeKeys("d")
+state: unchanged
+cmd: nil
+api: none
+
+### no rollback state: d
+== handleRollbackModeKeys("d")
+state: unchanged
+cmd: nil
+api: none
+

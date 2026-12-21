@@ -1,0 +1,961 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "No server configured"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "No server configured"
+    msg.SwitchEpoch = 2
+requests: none
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "No server configured"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build diff of web in team-b (last listed): a hook, an identical, a live-only and a desired-only resource
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+    @@ -9,8 +9,8 @@ metadata:
+     ---
+     apiVersion: v1
+     data:
+    -    value: only-live
+    -kind: Service
+    +    value: only-desired
+    +kind: Secret
+     metadata:
+    -    name: web-svc
+    +    name: web-secret
+         namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: only-live
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: only-desired
+    kind: Secret
+    metadata:
+        name: web-secret
+        namespace: web
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state: unchanged
+cmd: nil
+
+== build diff of web in team-a (first listed)
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-a
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+    @@ -9,8 +9,8 @@ metadata:
+     ---
+     apiVersion: v1
+     data:
+    -    value: only-live
+    -kind: Service
+    +    value: only-desired
+    +kind: Secret
+     metadata:
+    -    name: web-svc
+    +    name: web-secret
+         namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: only-live
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    
+    ---
+    apiVersion: v1
+    data:
+        value: only-desired
+    kind: Secret
+    metadata:
+        name: web-secret
+        namespace: web
+logs: none
+
+== build only the live side
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,7 +0,0 @@
+    -apiVersion: v1
+    -data:
+    -    value: only-live
+    -kind: Service
+    -metadata:
+    -    name: web-svc
+    -    namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: only-live
+    kind: Service
+    metadata:
+        name: web-svc
+        namespace: web
+  predicted-N.yaml:
+    (empty)
+logs: none
+
+== build only the desired side
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -0,0 +1,7 @@
+    +apiVersion: v1
+    +data:
+    +    value: only-desired
+    +kind: Secret
+    +metadata:
+    +    name: web-secret
+    +    namespace: web
+temp files left:
+  current-N.yaml:
+    (empty)
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: only-desired
+    kind: Secret
+    metadata:
+        name: web-secret
+        namespace: web
+logs: none
+
+== build only a hook resource
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build only identical resources
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build no resources
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build a manifest moves between resources: equal files, empty diff
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: moved
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: moved
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build 401
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+
+== build 500, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left: none
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build git exits 2
+state: unchanged
+cmd: set
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "Diff failed: exit status 2"
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+== build git missing from PATH
+state: unchanged
+cmd: set
+run:
+  msg model.SetModeMsg
+    msg.Mode = "no-diff"
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build temp files cannot be written
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    error: Could not access ''
+temp files left: none
+logs: none
+
+== build viewer set
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  viewer ran with: <tmp>/current-N.yaml <tmp>/predicted-N.yaml
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build viewer set after the build
+state: unchanged
+cmd: set
+then: config.Diff.Viewer set
+run:
+  msg main.pagerDoneMsg
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  viewer ran with: <tmp>/current-N.yaml <tmp>/predicted-N.yaml
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build formatter set
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    formatted:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build formatter fails
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build formatter prints only blanks
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  fmt ran with: --flag
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build delta found
+state: unchanged
+cmd: set
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  delta ran with: --side-by-side --line-numbers --navigate --paging=never --width=100
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    Δ web: Live ⟶ Desired
+    delta body:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state: unchanged
+cmd: nil
+
+== build delta found, terminal resized after the build
+state: unchanged
+cmd: set
+then: Terminal.Cols 100 -> 120
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  delta ran with: --side-by-side --line-numbers --navigate --paging=never --width=120
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    Δ web: Live ⟶ Desired
+    delta body:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR:
+    current-N.yaml
+    predicted-N.yaml
+  read:
+    --- a<tmp>/current-N.yaml
+    +++ b<tmp>/predicted-N.yaml
+    @@ -1,6 +1,6 @@
+     apiVersion: v1
+     data:
+    -    value: blue
+    +    value: green
+     kind: ConfigMap
+     metadata:
+         name: web-config
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state: unchanged
+cmd: nil
+
+== build git exits 2, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools: none ran
+temp files left:
+  current-N.yaml:
+    apiVersion: v1
+    data:
+        value: blue
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+  predicted-N.yaml:
+    apiVersion: v1
+    data:
+        value: green
+    kind: ConfigMap
+    metadata:
+        name: web-config
+        namespace: web
+logs: none
+== msg model.ApiErrorMsg
+  msg.Message = "Diff failed: exit status 2"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build temp files cannot be written, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg main.pagerDoneMsg
+    msg.Diff = true
+requests:
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+tools:
+  less ran with: -R
+  saw in TMPDIR: nothing
+  read:
+    error: Could not access ''
+temp files left: none
+logs: none
+== msg main.pagerDoneMsg
+  msg.Diff = true
+state: unchanged
+cmd: nil
+

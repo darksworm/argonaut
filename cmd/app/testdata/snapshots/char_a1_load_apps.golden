@@ -1,0 +1,395 @@
+== build no server
+state: unchanged
+cmd: set
+run:
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.errorString) "no server configured"
+    msg.SwitchEpoch = 2
+requests: none
+logs:
+  INFO startLoadingApplications called component=api_integration
+
+== build no server, context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.errorString) "no server configured"
+    msg.SwitchEpoch = 2
+requests: none
+logs:
+  INFO startLoadingApplications called component=api_integration
+== msg model.AuthErrorMsg
+  msg.Error = error(*errors.errorString) "no server configured"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+
+== build apps listed
+state: unchanged
+cmd: set
+run:
+  msg model.AppsLoadedMsg
+    msg.Apps.len = 4
+    msg.Apps[0].Name = "web"
+    msg.Apps[0].Sync = "Synced"
+    msg.Apps[0].Health = "Healthy"
+    msg.Apps[0].Project = &"shop"
+    msg.Apps[0].ClusterID = &"in-cluster"
+    msg.Apps[0].ClusterLabel = &"in-cluster"
+    msg.Apps[0].Namespace = &"web"
+    msg.Apps[0].AppNamespace = &"team-a"
+    msg.Apps[1].Name = "api"
+    msg.Apps[1].Sync = "OutOfSync"
+    msg.Apps[1].Health = "Degraded"
+    msg.Apps[1].Project = &"shop"
+    msg.Apps[1].ClusterID = &"in-cluster"
+    msg.Apps[1].ClusterLabel = &"in-cluster"
+    msg.Apps[1].Namespace = &"api"
+    msg.Apps[1].AppNamespace = &"argocd"
+    msg.Apps[2].Name = "worker"
+    msg.Apps[2].Sync = "Synced"
+    msg.Apps[2].Health = "Progressing"
+    msg.Apps[2].Project = &"batch"
+    msg.Apps[2].ClusterID = &"prod"
+    msg.Apps[2].ClusterLabel = &"prod"
+    msg.Apps[2].Namespace = &"jobs"
+    msg.Apps[2].AppNamespace = &"argocd"
+    msg.Apps[2].AutoSyncEnabled = true
+    msg.Apps[3].Name = "web"
+    msg.Apps[3].Sync = "OutOfSync"
+    msg.Apps[3].Health = "Missing"
+    msg.Apps[3].Project = &"shop"
+    msg.Apps[3].ClusterID = &"prod"
+    msg.Apps[3].ClusterLabel = &"prod"
+    msg.Apps[3].Namespace = &"web"
+    msg.Apps[3].AppNamespace = &"team-b"
+    msg.ResourceVersion = "1"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build apps listed, epoch 0
+state: unchanged
+cmd: set
+run:
+  msg model.AppsLoadedMsg
+    msg.Apps.len = 4
+    msg.Apps[0].Name = "web"
+    msg.Apps[0].Sync = "Synced"
+    msg.Apps[0].Health = "Healthy"
+    msg.Apps[0].Project = &"shop"
+    msg.Apps[0].ClusterID = &"in-cluster"
+    msg.Apps[0].ClusterLabel = &"in-cluster"
+    msg.Apps[0].Namespace = &"web"
+    msg.Apps[0].AppNamespace = &"team-a"
+    msg.Apps[1].Name = "api"
+    msg.Apps[1].Sync = "OutOfSync"
+    msg.Apps[1].Health = "Degraded"
+    msg.Apps[1].Project = &"shop"
+    msg.Apps[1].ClusterID = &"in-cluster"
+    msg.Apps[1].ClusterLabel = &"in-cluster"
+    msg.Apps[1].Namespace = &"api"
+    msg.Apps[1].AppNamespace = &"argocd"
+    msg.Apps[2].Name = "worker"
+    msg.Apps[2].Sync = "Synced"
+    msg.Apps[2].Health = "Progressing"
+    msg.Apps[2].Project = &"batch"
+    msg.Apps[2].ClusterID = &"prod"
+    msg.Apps[2].ClusterLabel = &"prod"
+    msg.Apps[2].Namespace = &"jobs"
+    msg.Apps[2].AppNamespace = &"argocd"
+    msg.Apps[2].AutoSyncEnabled = true
+    msg.Apps[3].Name = "web"
+    msg.Apps[3].Sync = "OutOfSync"
+    msg.Apps[3].Health = "Missing"
+    msg.Apps[3].Project = &"shop"
+    msg.Apps[3].ClusterID = &"prod"
+    msg.Apps[3].ClusterLabel = &"prod"
+    msg.Apps[3].Namespace = &"web"
+    msg.Apps[3].AppNamespace = &"team-b"
+    msg.ResourceVersion = "1"
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build empty list
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "LIST_APPS_FAILED"
+    msg.Error.Message = "Failed to list applications"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to parse applications array: json: cannot unmarshal object into Go value of type []json.RawMessage"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your ArgoCD server connection and try again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 1
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build 401
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "LIST_APPS_FAILED"
+    msg.Error.Message = "Failed to list applications"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to list applications: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your ArgoCD server connection and try again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 1
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build 403
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "LIST_APPS_FAILED"
+    msg.Error.Message = "Failed to list applications"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to list applications: [permission:FORBIDDEN] permission denied: applications, list: {\"error\":\"permission denied: applications, list\",\"code\":7,\"message\":\"permission denied: applications, list\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your ArgoCD server connection and try again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 1
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build 500, retried
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "LIST_APPS_FAILED"
+    msg.Error.Message = "Failed to list applications"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to list applications: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your ArgoCD server connection and try again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 1
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build 400 with an auth word in a raw body
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "LIST_APPS_FAILED"
+    msg.Error.Message = "Failed to list applications"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to list applications: [auth:AUTHENTICATION_FAILED] API request failed with status 400: invalid token"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your ArgoCD server connection and try again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 1
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build timeout
+state: unchanged
+cmd: set
+run:
+  msg model.StructuredErrorMsg
+    msg.Error = &errors.ArgonautError
+    msg.Error.Category = "api"
+    msg.Error.Severity = "medium"
+    msg.Error.Code = "LIST_APPS_FAILED"
+    msg.Error.Message = "Failed to list applications"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to list applications: [timeout:REQUEST_TIMEOUT] Request timed out after 0s - server did not respond in time"
+    msg.Error.Recoverable = true
+    msg.Error.UserAction = "Check your ArgoCD server connection and try again"
+    msg.Error.Timestamp = <set>
+    msg.Error.Context.len = 1
+    msg.Error.Context["server"] = (string) "<srv>"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build server dropped after the build
+state: unchanged
+cmd: set
+then: state.Server -> nil
+run:
+  msg model.AppsLoadedMsg
+    msg.Apps.len = 4
+    msg.Apps[0].Name = "web"
+    msg.Apps[0].Sync = "Synced"
+    msg.Apps[0].Health = "Healthy"
+    msg.Apps[0].Project = &"shop"
+    msg.Apps[0].ClusterID = &"in-cluster"
+    msg.Apps[0].ClusterLabel = &"in-cluster"
+    msg.Apps[0].Namespace = &"web"
+    msg.Apps[0].AppNamespace = &"team-a"
+    msg.Apps[1].Name = "api"
+    msg.Apps[1].Sync = "OutOfSync"
+    msg.Apps[1].Health = "Degraded"
+    msg.Apps[1].Project = &"shop"
+    msg.Apps[1].ClusterID = &"in-cluster"
+    msg.Apps[1].ClusterLabel = &"in-cluster"
+    msg.Apps[1].Namespace = &"api"
+    msg.Apps[1].AppNamespace = &"argocd"
+    msg.Apps[2].Name = "worker"
+    msg.Apps[2].Sync = "Synced"
+    msg.Apps[2].Health = "Progressing"
+    msg.Apps[2].Project = &"batch"
+    msg.Apps[2].ClusterID = &"prod"
+    msg.Apps[2].ClusterLabel = &"prod"
+    msg.Apps[2].Namespace = &"jobs"
+    msg.Apps[2].AppNamespace = &"argocd"
+    msg.Apps[2].AutoSyncEnabled = true
+    msg.Apps[3].Name = "web"
+    msg.Apps[3].Sync = "OutOfSync"
+    msg.Apps[3].Health = "Missing"
+    msg.Apps[3].Project = &"shop"
+    msg.Apps[3].ClusterID = &"prod"
+    msg.Apps[3].ClusterLabel = &"prod"
+    msg.Apps[3].Namespace = &"web"
+    msg.Apps[3].AppNamespace = &"team-b"
+    msg.ResourceVersion = "1"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+
+== build context switched after the build
+state: unchanged
+cmd: set
+then: switchEpoch 2 -> 3
+run:
+  msg model.AppsLoadedMsg
+    msg.Apps.len = 4
+    msg.Apps[0].Name = "web"
+    msg.Apps[0].Sync = "Synced"
+    msg.Apps[0].Health = "Healthy"
+    msg.Apps[0].Project = &"shop"
+    msg.Apps[0].ClusterID = &"in-cluster"
+    msg.Apps[0].ClusterLabel = &"in-cluster"
+    msg.Apps[0].Namespace = &"web"
+    msg.Apps[0].AppNamespace = &"team-a"
+    msg.Apps[1].Name = "api"
+    msg.Apps[1].Sync = "OutOfSync"
+    msg.Apps[1].Health = "Degraded"
+    msg.Apps[1].Project = &"shop"
+    msg.Apps[1].ClusterID = &"in-cluster"
+    msg.Apps[1].ClusterLabel = &"in-cluster"
+    msg.Apps[1].Namespace = &"api"
+    msg.Apps[1].AppNamespace = &"argocd"
+    msg.Apps[2].Name = "worker"
+    msg.Apps[2].Sync = "Synced"
+    msg.Apps[2].Health = "Progressing"
+    msg.Apps[2].Project = &"batch"
+    msg.Apps[2].ClusterID = &"prod"
+    msg.Apps[2].ClusterLabel = &"prod"
+    msg.Apps[2].Namespace = &"jobs"
+    msg.Apps[2].AppNamespace = &"argocd"
+    msg.Apps[2].AutoSyncEnabled = true
+    msg.Apps[3].Name = "web"
+    msg.Apps[3].Sync = "OutOfSync"
+    msg.Apps[3].Health = "Missing"
+    msg.Apps[3].Project = &"shop"
+    msg.Apps[3].ClusterID = &"prod"
+    msg.Apps[3].ClusterLabel = &"prod"
+    msg.Apps[3].Namespace = &"web"
+    msg.Apps[3].AppNamespace = &"team-b"
+    msg.ResourceVersion = "1"
+    msg.SwitchEpoch = 2
+requests:
+  GET /api/v1/applications?fields=metadata.resourceVersion%2Citems.metadata.name%2Citems.metadata.namespace%2Citems.metadata.ownerReferences%2Citems.spec%2Citems.status.sync.status%2Citems.status.health%2Citems.status.operationState.phase%2Citems.status.operationState.finishedAt%2Citems.status.operationState.startedAt
+logs:
+  INFO startLoadingApplications called component=api_integration
+  INFO startLoadingApplications: executing load component=api_integration
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 4
+  msg.Apps[0].Name = "web"
+  msg.Apps[0].Sync = "Synced"
+  msg.Apps[0].Health = "Healthy"
+  msg.Apps[0].Project = &"shop"
+  msg.Apps[0].ClusterID = &"in-cluster"
+  msg.Apps[0].ClusterLabel = &"in-cluster"
+  msg.Apps[0].Namespace = &"web"
+  msg.Apps[0].AppNamespace = &"team-a"
+  msg.Apps[1].Name = "api"
+  msg.Apps[1].Sync = "OutOfSync"
+  msg.Apps[1].Health = "Degraded"
+  msg.Apps[1].Project = &"shop"
+  msg.Apps[1].ClusterID = &"in-cluster"
+  msg.Apps[1].ClusterLabel = &"in-cluster"
+  msg.Apps[1].Namespace = &"api"
+  msg.Apps[1].AppNamespace = &"argocd"
+  msg.Apps[2].Name = "worker"
+  msg.Apps[2].Sync = "Synced"
+  msg.Apps[2].Health = "Progressing"
+  msg.Apps[2].Project = &"batch"
+  msg.Apps[2].ClusterID = &"prod"
+  msg.Apps[2].ClusterLabel = &"prod"
+  msg.Apps[2].Namespace = &"jobs"
+  msg.Apps[2].AppNamespace = &"argocd"
+  msg.Apps[2].AutoSyncEnabled = true
+  msg.Apps[3].Name = "web"
+  msg.Apps[3].Sync = "OutOfSync"
+  msg.Apps[3].Health = "Missing"
+  msg.Apps[3].Project = &"shop"
+  msg.Apps[3].ClusterID = &"prod"
+  msg.Apps[3].ClusterLabel = &"prod"
+  msg.Apps[3].Namespace = &"web"
+  msg.Apps[3].AppNamespace = &"team-b"
+  msg.ResourceVersion = "1"
+  msg.SwitchEpoch = 2
+state: unchanged
+cmd: nil
+

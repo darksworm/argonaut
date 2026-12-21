@@ -1,0 +1,92 @@
+=== rollback, auto-sync on, action button, watch on ===
+                                    
+ ╭────────────────────────────────╮ 
+ │                                │ 
+ │       Rollback demo-app?       │ 
+ │                                │ 
+ │  a1b2c3d4 (current) →          │ 
+ │  11223344 (21h ago)            │ 
+ │     chore: bump every d...     │ 
+ │                                │ 
+ │  ⚠ Auto-sync on — will be      │ 
+ │  disabled first                │ 
+ │                                │ 
+ │    Rollback (y)        Cancel  │ 
+ │                                │ 
+ │   p: Prune Off • w: Watch On   │ 
+ │                                │ 
+ ╰────────────────────────────────╯ 
+                                    
+=== redeploy, auto-sync off, cancel button, prune on ===
+                                    
+ ╭────────────────────────────────╮ 
+ │                                │ 
+ │       Redeploy demo-app?       │ 
+ │                                │ 
+ │  a1b2c3d4 (current) →          │ 
+ │  a1b2c3d4 (1h ago)             │ 
+ │     feat: add the deplo...     │ 
+ │                                │ 
+ │    Redeploy (y)        Cancel  │ 
+ │                                │ 
+ │   p: Prune On • w: Watch Off   │ 
+ │                                │ 
+ ╰────────────────────────────────╯ 
+                                    
+=== no timestamp, no subject ===
+                                    
+ ╭────────────────────────────────╮ 
+ │                                │ 
+ │       Rollback demo-app?       │ 
+ │                                │ 
+ │  a1b2c3d4 (current) →          │ 
+ │  55667788                      │ 
+ │                                │ 
+ │  ⚠ Auto-sync on — will be      │ 
+ │  disabled first                │ 
+ │                                │ 
+ │    Rollback (y)        Cancel  │ 
+ │                                │ 
+ │   p: Prune Off • w: Watch On   │ 
+ │                                │ 
+ ╰────────────────────────────────╯ 
+                                    
+=== automated row without metadata ===
+                                    
+ ╭────────────────────────────────╮ 
+ │                                │ 
+ │       Rollback demo-app?       │ 
+ │                                │ 
+ │  a1b2c3d4 (current) →          │ 
+ │  deadbeef (2d ago)             │ 
+ │                                │ 
+ │  ⚠ Auto-sync on — will be      │ 
+ │  disabled first                │ 
+ │                                │ 
+ │    Rollback (y)        Cancel  │ 
+ │                                │ 
+ │   p: Prune Off • w: Watch On   │ 
+ │                                │ 
+ ╰────────────────────────────────╯ 
+                                    
+=== long subject ===
+                                    
+ ╭────────────────────────────────╮ 
+ │                                │ 
+ │       Rollback demo-app?       │ 
+ │                                │ 
+ │  a1b2c3d4 (current) →          │ 
+ │  11223344 (21h ago)            │ 
+ │     a very long commit ...     │ 
+ │                                │ 
+ │  ⚠ Auto-sync on — will be      │ 
+ │  disabled first                │ 
+ │                                │ 
+ │    Rollback (y)        Cancel  │ 
+ │                                │ 
+ │   p: Prune Off • w: Watch On   │ 
+ │                                │ 
+ ╰────────────────────────────────╯ 
+                                    
+=== selection out of range ===
+<empty modal>

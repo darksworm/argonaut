@@ -1,0 +1,21 @@
+== msg tea.MouseClickMsg x=1 y=1 button=1
+state:
+  ~ selection.Start.Row: 0 -> 1
+  ~ selection.Start.Col: 0 -> 1
+  ~ selection.End.Row: 0 -> 1
+  ~ selection.End.Col: 0 -> 1
+  ~ selection.Active: false -> true
+cmd: set
+== msg tea.MouseMotionMsg x=4 y=1 button=1
+state:
+  ~ selection.End.Col: 1 -> 4
+cmd: nil
+== msg tea.MouseReleaseMsg x=4 y=1 button=1
+state:
+  ~ state.UI.SelectionCopied: false -> true
+  ~ selection.Start.Row: 1 -> 0
+  ~ selection.Start.Col: 1 -> 0
+  ~ selection.End.Row: 1 -> 0
+  ~ selection.End.Col: 4 -> 0
+  ~ selection.Active: true -> false
+cmd: set

@@ -1,0 +1,2067 @@
+=== 400 empty
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 400"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 400 argo message
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=400
+
+=== 400 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=400
+
+=== 400 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 400"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 400 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 400"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 400 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 400"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 400 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 400"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 400 raw other
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 400"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 400 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 400"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 400 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 400"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 400 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=400
+
+=== 400 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 400"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 400
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 empty
+err.Category: auth
+err.Severity: medium
+err.Code: UNAUTHORIZED
+err.Message: "Authentication required or token expired"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 argo message
+err.Category: auth
+err.Severity: medium
+err.Code: UNAUTHORIZED
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=401
+
+=== 401 argo error only
+err.Category: auth
+err.Severity: medium
+err.Code: UNAUTHORIZED
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=401
+
+=== 401 json without message or error
+err.Category: auth
+err.Severity: medium
+err.Code: UNAUTHORIZED
+err.Message: "Authentication required or token expired"
+err.Details: "{\"code\":3}"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Authentication required or token expired"
+err.Details: "Request Unauthorized here"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Authentication required or token expired"
+err.Details: "INVALID TOKEN"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Authentication required or token expired"
+err.Details: "authentication needed"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 raw other
+err.Category: auth
+err.Severity: medium
+err.Code: UNAUTHORIZED
+err.Message: "Authentication required or token expired"
+err.Details: "plain failure"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Authentication required or token expired"
+err.Details: "unauthorizedx*487"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 raw unauthorized 500 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: UNAUTHORIZED
+err.Message: "Authentication required or token expired"
+err.Details: "unauthorizedx*488"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 401 argo message with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: UNAUTHORIZED
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=401
+
+=== 401 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Authentication required or token expired"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 401
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 empty
+err.Category: permission
+err.Severity: medium
+err.Code: FORBIDDEN
+err.Message: "Insufficient permissions for this operation"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: "Check your ArgoCD user permissions"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 argo message
+err.Category: permission
+err.Severity: medium
+err.Code: FORBIDDEN
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: false
+err.UserAction: "Check your ArgoCD user permissions"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=403
+
+=== 403 argo error only
+err.Category: permission
+err.Severity: medium
+err.Code: FORBIDDEN
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: false
+err.UserAction: "Check your ArgoCD user permissions"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=403
+
+=== 403 json without message or error
+err.Category: permission
+err.Severity: medium
+err.Code: FORBIDDEN
+err.Message: "Insufficient permissions for this operation"
+err.Details: "{\"code\":3}"
+err.Recoverable: false
+err.UserAction: "Check your ArgoCD user permissions"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Insufficient permissions for this operation"
+err.Details: "Request Unauthorized here"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Insufficient permissions for this operation"
+err.Details: "INVALID TOKEN"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Insufficient permissions for this operation"
+err.Details: "authentication needed"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 raw other
+err.Category: permission
+err.Severity: medium
+err.Code: FORBIDDEN
+err.Message: "Insufficient permissions for this operation"
+err.Details: "plain failure"
+err.Recoverable: false
+err.UserAction: "Check your ArgoCD user permissions"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Insufficient permissions for this operation"
+err.Details: "unauthorizedx*487"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 raw unauthorized 500 bytes
+err.Category: permission
+err.Severity: medium
+err.Code: FORBIDDEN
+err.Message: "Insufficient permissions for this operation"
+err.Details: "unauthorizedx*488"
+err.Recoverable: false
+err.UserAction: "Check your ArgoCD user permissions"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 403 argo message with auth words
+err.Category: permission
+err.Severity: medium
+err.Code: FORBIDDEN
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: false
+err.UserAction: "Check your ArgoCD user permissions"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=403
+
+=== 403 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Insufficient permissions for this operation"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 403
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 empty
+err.Category: api
+err.Severity: medium
+err.Code: NOT_FOUND
+err.Message: "Requested resource not found"
+err.Details: ""
+err.Recoverable: false
+err.UserAction: "Verify the resource exists and the path is correct"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 argo message
+err.Category: api
+err.Severity: medium
+err.Code: NOT_FOUND
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: false
+err.UserAction: "Verify the resource exists and the path is correct"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=404
+
+=== 404 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: NOT_FOUND
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: false
+err.UserAction: "Verify the resource exists and the path is correct"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=404
+
+=== 404 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: NOT_FOUND
+err.Message: "Requested resource not found"
+err.Details: "{\"code\":3}"
+err.Recoverable: false
+err.UserAction: "Verify the resource exists and the path is correct"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Requested resource not found"
+err.Details: "Request Unauthorized here"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Requested resource not found"
+err.Details: "INVALID TOKEN"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Requested resource not found"
+err.Details: "authentication needed"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 raw other
+err.Category: api
+err.Severity: medium
+err.Code: NOT_FOUND
+err.Message: "Requested resource not found"
+err.Details: "plain failure"
+err.Recoverable: false
+err.UserAction: "Verify the resource exists and the path is correct"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Requested resource not found"
+err.Details: "unauthorizedx*487"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: NOT_FOUND
+err.Message: "Requested resource not found"
+err.Details: "unauthorizedx*488"
+err.Recoverable: false
+err.UserAction: "Verify the resource exists and the path is correct"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 404 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: NOT_FOUND
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: false
+err.UserAction: "Verify the resource exists and the path is correct"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=404
+
+=== 404 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Requested resource not found"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: false
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 404
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 empty
+err.Category: validation
+err.Severity: medium
+err.Code: CONFLICT
+err.Message: "Request conflicts with current state"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check the current state and adjust your request"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 argo message
+err.Category: validation
+err.Severity: medium
+err.Code: CONFLICT
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check the current state and adjust your request"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=409
+
+=== 409 argo error only
+err.Category: validation
+err.Severity: medium
+err.Code: CONFLICT
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check the current state and adjust your request"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=409
+
+=== 409 json without message or error
+err.Category: validation
+err.Severity: medium
+err.Code: CONFLICT
+err.Message: "Request conflicts with current state"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check the current state and adjust your request"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Request conflicts with current state"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Request conflicts with current state"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Request conflicts with current state"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 raw other
+err.Category: validation
+err.Severity: medium
+err.Code: CONFLICT
+err.Message: "Request conflicts with current state"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check the current state and adjust your request"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Request conflicts with current state"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 raw unauthorized 500 bytes
+err.Category: validation
+err.Severity: medium
+err.Code: CONFLICT
+err.Message: "Request conflicts with current state"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check the current state and adjust your request"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 409 argo message with auth words
+err.Category: validation
+err.Severity: medium
+err.Code: CONFLICT
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check the current state and adjust your request"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=409
+
+=== 409 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Request conflicts with current state"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 409
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 empty
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 418"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 argo message
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=418
+
+=== 418 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=418
+
+=== 418 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 418"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 418"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 418"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 418"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 raw other
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 418"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 418"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 418"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 418 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=418
+
+=== 418 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 418"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 418
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 empty
+err.Category: api
+err.Severity: medium
+err.Code: RATE_LIMITED
+err.Message: "Too many requests - rate limited"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Wait a moment and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 argo message
+err.Category: api
+err.Severity: medium
+err.Code: RATE_LIMITED
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Wait a moment and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=429
+
+=== 429 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: RATE_LIMITED
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Wait a moment and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=429
+
+=== 429 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: RATE_LIMITED
+err.Message: "Too many requests - rate limited"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Wait a moment and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Too many requests - rate limited"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Too many requests - rate limited"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Too many requests - rate limited"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 raw other
+err.Category: api
+err.Severity: medium
+err.Code: RATE_LIMITED
+err.Message: "Too many requests - rate limited"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Wait a moment and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Too many requests - rate limited"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: RATE_LIMITED
+err.Message: "Too many requests - rate limited"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Wait a moment and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 429 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: RATE_LIMITED
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Wait a moment and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=429
+
+=== 429 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "Too many requests - rate limited"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 429
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 empty
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 499"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 argo message
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=499
+
+=== 499 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=499
+
+=== 499 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 499"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 499"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 499"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 499"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 raw other
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 499"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 499"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 499"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 499 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=499
+
+=== 499 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 499"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 499
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 empty
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 argo message
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=500
+
+=== 500 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=500
+
+=== 500 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 raw other
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 500 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=500
+
+=== 500 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 500
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 empty
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 argo message
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=502
+
+=== 502 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=502
+
+=== 502 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 raw other
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 502 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=502
+
+=== 502 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 502
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 empty
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 argo message
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=503
+
+=== 503 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=503
+
+=== 503 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 raw other
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 503 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=503
+
+=== 503 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 503
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 empty
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 argo message
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=504
+
+=== 504 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=504
+
+=== 504 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 raw other
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "ArgoCD server error"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 504 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: SERVER_ERROR
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check ArgoCD server status and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=504
+
+=== 504 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "ArgoCD server error"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 504
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 empty
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 505"
+err.Details: ""
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 argo message
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "msg text"
+err.Details: "{\"code\":7,\"error\":\"err text\",\"message\":\"msg text\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=7 message="msg text" statusCode=505
+
+=== 505 argo error only
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "only error"
+err.Details: "{\"code\":16,\"error\":\"only error\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=16 message="only error" statusCode=505
+
+=== 505 json without message or error
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 505"
+err.Details: "{\"code\":3}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 raw unauthorized
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 505"
+err.Details: "Request Unauthorized here"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 raw invalid token
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 505"
+err.Details: "INVALID TOKEN"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 raw authentication
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 505"
+err.Details: "authentication needed"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 raw other
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 505"
+err.Details: "plain failure"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 raw unauthorized 499 bytes
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 505"
+err.Details: "unauthorizedx*487"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 raw unauthorized 500 bytes
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "API request failed with status 505"
+err.Details: "unauthorizedx*488"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+
+=== 505 argo message with auth words
+err.Category: api
+err.Severity: medium
+err.Code: API_ERROR
+err.Message: "unauthorized: invalid token"
+err.Details: "{\"message\":\"unauthorized: invalid token\"}"
+err.Recoverable: true
+err.UserAction: "Check the request and try again"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+DEBU Parsed ArgoCD error component=api code=0 message="unauthorized: invalid token" statusCode=505
+
+=== 505 json without message but with auth words
+err.Category: auth
+err.Severity: medium
+err.Code: AUTHENTICATION_FAILED
+err.Message: "API request failed with status 505"
+err.Details: "{\"code\":16,\"detail\":\"authentication\"}"
+err.Recoverable: true
+err.UserAction: "Please run 'argocd login' to authenticate"
+err.Cause: <nil>
+err.Context[statusCode]: int 505
+err.Context[url]: string "http://p1.invalid/u"
+logs:
+

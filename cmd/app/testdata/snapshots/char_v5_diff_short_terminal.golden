@@ -1,0 +1,82 @@
+=== top @ 60x4
+| Diff: demo/web                                             |
+| ╭──────────────────────────────────────────────────────╮   |
+| │ Line-01 + added                                      │   |
+| │ Line-02 - removed                                    │   |
+| │ Line-03   same                                       │   |
+| ╰──────────────────────────────────────────────────────╯   |
+| 1-3/12  j/k, g/G, / search, esc/q back                     |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                             \n \x1b[95m╭──────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-01 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                                    \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-03   same                                       \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m1-3/12  j/k, g/G, / search, esc/q back\x1b[m                     \n[offset after: 0]"
+=== top @ 60x7
+| Diff: demo/web                                             |
+| ╭──────────────────────────────────────────────────────╮   |
+| │ Line-01 + added                                      │   |
+| │ Line-02 - removed                                    │   |
+| │ Line-03   same                                       │   |
+| ╰──────────────────────────────────────────────────────╯   |
+| 1-3/12  j/k, g/G, / search, esc/q back                     |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                             \n \x1b[95m╭──────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-01 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                                    \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-03   same                                       \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m1-3/12  j/k, g/G, / search, esc/q back\x1b[m                     \n[offset after: 0]"
+=== top @ 60x8
+| Diff: demo/web                                             |
+| ╭──────────────────────────────────────────────────────╮   |
+| │ Line-01 + added                                      │   |
+| │ Line-02 - removed                                    │   |
+| │ Line-03   same                                       │   |
+| ╰──────────────────────────────────────────────────────╯   |
+| 1-3/12  j/k, g/G, / search, esc/q back                     |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                             \n \x1b[95m╭──────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-01 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                                    \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-03   same                                       \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m1-3/12  j/k, g/G, / search, esc/q back\x1b[m                     \n[offset after: 0]"
+=== top @ 60x9
+| Diff: demo/web                                             |
+| ╭──────────────────────────────────────────────────────╮   |
+| │ Line-01 + added                                      │   |
+| │ Line-02 - removed                                    │   |
+| │ Line-03   same                                       │   |
+| │ Line-04 + added                                      │   |
+| ╰──────────────────────────────────────────────────────╯   |
+| 1-4/12  j/k, g/G, / search, esc/q back                     |
+|[offset after: 0]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                             \n \x1b[95m╭──────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-01 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-02 - removed                                    \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-03   same                                       \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-04 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m1-4/12  j/k, g/G, / search, esc/q back\x1b[m                     \n[offset after: 0]"
+=== offset_past_end @ 60x4
+| Diff: demo/web                                             |
+| ╭──────────────────────────────────────────────────────╮   |
+| │ Line-10 + added                                      │   |
+| │ Line-11 - removed                                    │   |
+| │ Line-12   same                                       │   |
+| ╰──────────────────────────────────────────────────────╯   |
+| 10-12/12  j/k, g/G, / search, esc/q back                   |
+|[offset after: 9]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                             \n \x1b[95m╭──────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-10 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-11 - removed                                    \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-12   same                                       \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m10-12/12  j/k, g/G, / search, esc/q back\x1b[m                   \n[offset after: 9]"
+=== offset_past_end @ 60x7
+| Diff: demo/web                                             |
+| ╭──────────────────────────────────────────────────────╮   |
+| │ Line-10 + added                                      │   |
+| │ Line-11 - removed                                    │   |
+| │ Line-12   same                                       │   |
+| ╰──────────────────────────────────────────────────────╯   |
+| 10-12/12  j/k, g/G, / search, esc/q back                   |
+|[offset after: 9]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                             \n \x1b[95m╭──────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-10 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-11 - removed                                    \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-12   same                                       \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m10-12/12  j/k, g/G, / search, esc/q back\x1b[m                   \n[offset after: 9]"
+=== offset_past_end @ 60x8
+| Diff: demo/web                                             |
+| ╭──────────────────────────────────────────────────────╮   |
+| │ Line-10 + added                                      │   |
+| │ Line-11 - removed                                    │   |
+| │ Line-12   same                                       │   |
+| ╰──────────────────────────────────────────────────────╯   |
+| 10-12/12  j/k, g/G, / search, esc/q back                   |
+|[offset after: 9]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                             \n \x1b[95m╭──────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-10 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-11 - removed                                    \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-12   same                                       \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m10-12/12  j/k, g/G, / search, esc/q back\x1b[m                   \n[offset after: 9]"
+=== offset_past_end @ 60x9
+| Diff: demo/web                                             |
+| ╭──────────────────────────────────────────────────────╮   |
+| │ Line-09   same                                       │   |
+| │ Line-10 + added                                      │   |
+| │ Line-11 - removed                                    │   |
+| │ Line-12   same                                       │   |
+| ╰──────────────────────────────────────────────────────╯   |
+| 9-12/12  j/k, g/G, / search, esc/q back                    |
+|[offset after: 8]|
+raw: " \x1b[1;93mDiff: demo/web\x1b[m                                             \n \x1b[95m╭──────────────────────────────────────────────────────╮\x1b[m   \n \x1b[95m│\x1b[m Line-09   same                                       \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-10 + added                                      \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-11 - removed                                    \x1b[95m│\x1b[m   \n \x1b[95m│\x1b[m Line-12   same                                       \x1b[95m│\x1b[m   \n \x1b[95m╰──────────────────────────────────────────────────────╯\x1b[m   \n \x1b[90m9-12/12  j/k, g/G, / search, esc/q back\x1b[m                    \n[offset after: 8]"

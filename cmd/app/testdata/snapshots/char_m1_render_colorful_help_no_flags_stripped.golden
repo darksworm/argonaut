@@ -1,0 +1,16 @@
+argonaut - Interactive terminal UI for Argo CD
+
+USAGE
+  argonaut [options]
+
+OPTIONS
+
+PREREQUISITES
+  • ArgoCD CLI must be installed and configured
+  • Run 'argocd login <server>' to authenticate before using argonaut
+
+OPTIONAL DEPENDENCIES
+  • delta - Enhanced diff viewer for better syntax highlighting
+    Install: https://github.com/dandavison/delta
+
+For more information, visit: https://github.com/darksworm/argonaut

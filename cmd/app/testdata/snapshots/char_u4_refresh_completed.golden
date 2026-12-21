@@ -1,0 +1,87 @@
+### failure: nothing
+== msg model.RefreshCompletedMsg
+  msg.AppName = "api"
+  msg.Error = error(*errors.errorString) "boom"
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failure in the tree view: nothing
+== msg model.RefreshCompletedMsg
+  msg.AppName = "api"
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, apps view, no flash map: map made, tick set
+== msg model.RefreshCompletedMsg
+  msg.AppName = "api"
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for api"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["api"] = true
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### hard, apps view, existing flash map: app added
+== msg model.RefreshCompletedMsg
+  msg.AppName = "api"
+  msg.Success = true
+  msg.Hard = true
+state:
+  ~ state.UI.RefreshFlashApps.len: 1 -> 2
+  ~ statusService.currentStatus: "" -> "Hard refresh initiated for api"
+  + state.UI.RefreshFlashApps["api"] = true
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, tree view: tree flash, apps map untouched
+== msg model.RefreshCompletedMsg
+  msg.AppName = "api"
+  msg.Success = true
+state:
+  ~ state.UI.RefreshFlashTree: false -> true
+  ~ statusService.currentStatus: "" -> "Refresh initiated for api"
+  ~ treeView.flashAll: false -> true
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### hard, tree view without a tree view model
+== msg model.RefreshCompletedMsg
+  msg.AppName = "api"
+  msg.Success = true
+  msg.Hard = true
+state:
+  ~ state.UI.RefreshFlashTree: false -> true
+  ~ statusService.currentStatus: "" -> "Hard refresh initiated for api"
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### after a context switch: applied all the same
+== msg model.RefreshCompletedMsg
+  msg.AppName = "api"
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for api"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["api"] = true
+cmd: set
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+

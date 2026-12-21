@@ -1,0 +1,13 @@
+nil error: false
+nil context: false
+no statusCode key: false
+int match: true
+int no match: false
+int64 match: true
+int64 no match: false
+float64 match: true
+float64 truncated match: true
+float64 no match: false
+string value: false
+int32 value: false
+no statuses: false

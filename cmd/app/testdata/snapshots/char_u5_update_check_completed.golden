@@ -1,0 +1,208 @@
+### error: logged, nothing else
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+  msg.Error = error(*errors.errorString) "github down"
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  ERRO Update check failed component=update err="github down"
+
+### no info: nothing
+== msg model.UpdateCheckCompletedMsg
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### not available: stored, not outdated, latest version kept
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+state:
+  ~ state.UI.IsVersionOutdated: true -> false
+  ~ state.UI.UpdateInfo.Available: true -> false
+  ~ state.UI.UpdateInfo.LatestVersion: "v1.5.0" -> "v2.0.0"
+  ~ state.UI.UpdateInfo.NotificationShownAt: <set> -> <zero>
+cmd: nil
+stored info is the message's pointer: true
+latest version points into the message: false
+message notification stamp: set false, the one it came with false
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### available, no info before: new, stamped
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+state:
+  ~ state.UI.IsVersionOutdated: false -> true
+  ~ state.UI.LatestVersion: nil -> &"v2.0.0"
+  ~ state.UI.UpdateInfo: nil -> &model.UpdateInfo
+  + state.UI.UpdateInfo.Available = true
+  + state.UI.UpdateInfo.CurrentVersion = "v1.0.0"
+  + state.UI.UpdateInfo.LatestVersion = "v2.0.0"
+  + state.UI.UpdateInfo.InstallMethod = "brew"
+  + state.UI.UpdateInfo.LastChecked = <set>
+  + state.UI.UpdateInfo.CheckIntervalMin = 60
+  + state.UI.UpdateInfo.NotificationShownAt = <set>
+cmd: nil
+stored info is the message's pointer: true
+latest version points into the message: true
+message notification stamp: set true, the one it came with false
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Update available component=update current=v1.0.0 latest=v2.0.0 install_method=brew
+
+### available, an older version before: new, stamped
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+state:
+  ~ state.UI.LatestVersion: &"v1.5.0" -> &"v2.0.0"
+  ~ state.UI.UpdateInfo.LatestVersion: "v1.5.0" -> "v2.0.0"
+cmd: nil
+stored info is the message's pointer: true
+latest version points into the message: true
+message notification stamp: set true, the one it came with false
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Update available component=update current=v1.0.0 latest=v2.0.0 install_method=brew
+
+### available, same version not available before: new, stamped
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+state:
+  ~ state.UI.IsVersionOutdated: false -> true
+  ~ state.UI.UpdateInfo.Available: false -> true
+  ~ state.UI.UpdateInfo.NotificationShownAt: <zero> -> <set>
+cmd: nil
+stored info is the message's pointer: true
+latest version points into the message: true
+message notification stamp: set true, the one it came with false
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Update available component=update current=v1.0.0 latest=v2.0.0 install_method=brew
+
+### available, same version available before: not new, not stamped
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+state: unchanged
+cmd: nil
+stored info is the message's pointer: true
+latest version points into the message: true
+message notification stamp: set false, the one it came with false
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Update available component=update current=v1.0.0 latest=v2.0.0 install_method=brew
+
+### available, same version available and stamped before: not new, the old stamp dropped
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+state:
+  ~ state.UI.UpdateInfo.NotificationShownAt: <set> -> <zero>
+cmd: nil
+stored info is the message's pointer: true
+latest version points into the message: true
+message notification stamp: set false, the one it came with false
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Update available component=update current=v1.0.0 latest=v2.0.0 install_method=brew
+
+### available and new, the message already stamped: the stamp kept
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+  msg.UpdateInfo.NotificationShownAt = <set>
+state:
+  ~ state.UI.LatestVersion: &"v1.5.0" -> &"v2.0.0"
+  ~ state.UI.UpdateInfo.LatestVersion: "v1.5.0" -> "v2.0.0"
+cmd: nil
+stored info is the message's pointer: true
+latest version points into the message: true
+message notification stamp: set true, the one it came with true
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Update available component=update current=v1.0.0 latest=v2.0.0 install_method=brew
+
+### available, after a context switch: applied all the same
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.CurrentVersion = "v1.0.0"
+  msg.UpdateInfo.LatestVersion = "v2.0.0"
+  msg.UpdateInfo.InstallMethod = "brew"
+  msg.UpdateInfo.LastChecked = <set>
+  msg.UpdateInfo.CheckIntervalMin = 60
+state:
+  ~ state.UI.IsVersionOutdated: false -> true
+  ~ state.UI.LatestVersion: nil -> &"v2.0.0"
+  ~ state.UI.UpdateInfo: nil -> &model.UpdateInfo
+  + state.UI.UpdateInfo.Available = true
+  + state.UI.UpdateInfo.CurrentVersion = "v1.0.0"
+  + state.UI.UpdateInfo.LatestVersion = "v2.0.0"
+  + state.UI.UpdateInfo.InstallMethod = "brew"
+  + state.UI.UpdateInfo.LastChecked = <set>
+  + state.UI.UpdateInfo.CheckIntervalMin = 60
+  + state.UI.UpdateInfo.NotificationShownAt = <set>
+cmd: nil
+stored info is the message's pointer: true
+latest version points into the message: true
+message notification stamp: set true, the one it came with false
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs:
+  INFO Update available component=update current=v1.0.0 latest=v2.0.0 install_method=brew
+

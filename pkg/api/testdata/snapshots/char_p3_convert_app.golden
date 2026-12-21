@@ -1,0 +1,102 @@
+== bare
+  name="bare" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== guestbook in argocd
+  name="guestbook" sync="Synced" health="Healthy"
+  project="default" appNamespace="argocd" namespace="web" applicationSet="set-a"
+  clusterID="prod-cluster" clusterLabel="prod-cluster" sharedPointer=false
+  autoSync enabled=true prune=true selfHeal=false
+  syncOp: phase="Succeeded" started=2026-12-01T10:00:00Z finished=2026-12-01T10:01:30Z revision="synced" initiatedBy="alice" automated=false
+== guestbook in team-b
+  name="guestbook" sync="OutOfSync" health="Degraded"
+  project="team" appNamespace="team-b" namespace="web" applicationSet="team-set"
+  clusterID="in-cluster" clusterLabel="in-cluster" sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=true
+  syncOp: phase="Running" started=2026-12-01T11:00:00Z finished=zero revision="abc123" initiatedBy="" automated=true
+== destination name only
+  name="n" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID="edge" clusterLabel="edge" sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== in-cluster server with a trailing slash
+  name="a" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID="kubernetes.default.svc" clusterLabel="kubernetes.default.svc" sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== server with host, port and path
+  name="b" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID="api.example.com:6443" clusterLabel="api.example.com:6443" sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== server without a scheme
+  name="c" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID="cluster.local:6443" clusterLabel="cluster.local:6443" sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== server that does not parse
+  name="d" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID="http://[::1" clusterLabel="http://[::1" sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== server that is a bare word
+  name="e" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID="remote" clusterLabel="remote" sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== destination namespace only
+  name="f" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace="web" applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== phase empty with timestamps
+  name="g" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== phase without any operation
+  name="h" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: phase="Error" started=zero finished=zero revision="" initiatedBy="" automated=false
+== lower-case applicationset owner
+  name="i" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== health only
+  name="j" sync="Unknown" health="Progressing"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== sync only
+  name="k" sync="Synced" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>
+== automated block empty
+  name="l" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=true prune=false selfHeal=false
+  syncOp: <nil>
+== sync policy without automated
+  name="m" sync="Unknown" health="Unknown"
+  project=<nil> appNamespace=<nil> namespace=<nil> applicationSet=<nil>
+  clusterID=<nil> clusterLabel=<nil> sharedPointer=false
+  autoSync enabled=false prune=false selfHeal=false
+  syncOp: <nil>

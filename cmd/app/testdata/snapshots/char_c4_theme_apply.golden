@@ -1,0 +1,196 @@
+### command, valid file
+== direct handleThemeCommand("zzz")
+state:
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Unknown theme: zzz. Type ':theme' to see available themes."
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after:
+  [appearance]
+  theme = "nord"
+  
+  [appearance.overrides]
+  accent = "#123456"
+  
+  [sort]
+  field = "health"
+  direction = "desc"
+  
+  [events]
+  auto_open = true
+logs: none
+
+### apps, no file
+== direct handleThemeCommand("dracula")
+state:
+  ~ config.Appearance.Theme: "tokyo-night" -> "dracula"
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> dracula
+tree render changed: false
+config after:
+  [appearance]
+  theme = 'dracula'
+  
+  [sort]
+  field = 'name'
+  direction = 'asc'
+logs: none
+
+### no-session, no file
+== direct handleThemeCommand("dracula")
+state:
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> dracula
+tree render changed: false
+config after:
+  [appearance]
+  theme = 'dracula'
+  
+  [sort]
+  field = 'name'
+  direction = 'asc'
+logs: none
+
+### no-session, valid file
+== direct handleThemeCommand("monokai")
+state:
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent {18 52 86 255})
+tree render changed: false
+config after:
+  [appearance]
+  theme = 'monokai'
+  
+  [appearance.overrides]
+  accent = '#123456'
+  
+  [sort]
+  field = 'health'
+  direction = 'desc'
+  
+  [events]
+  auto_open = true
+logs: none
+
+### session-nord, valid file
+== direct handleThemeCommand("Dracula")
+state:
+  ~ config.Appearance.Theme: "nord" -> "Dracula"
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent {18 52 86 255})
+tree render changed: false
+config after:
+  [appearance]
+  theme = 'Dracula'
+  
+  [appearance.overrides]
+  accent = '#123456'
+  
+  [sort]
+  field = 'health'
+  direction = 'desc'
+  
+  [events]
+  auto_open = true
+logs: none
+
+### tree, valid file
+== direct handleThemeCommand("dracula")
+state:
+  ~ config.Appearance.Theme: "tokyo-night" -> "dracula"
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: nil
+palette: custom (accent 13) -> custom (accent {18 52 86 255})
+tree render changed: true
+config after:
+  [appearance]
+  theme = 'dracula'
+  
+  [appearance.overrides]
+  accent = '#123456'
+  
+  [sort]
+  field = 'health'
+  direction = 'desc'
+  
+  [events]
+  auto_open = true
+logs: none
+
+### session-nord, broken file
+== direct handleThemeCommand("dracula")
+state:
+  ~ state.UI.FooterNotice: "" -> "Could not read config; theme dracula for this session only"
+  ~ config.Appearance.Theme: "nord" -> "dracula"
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: set
+palette: custom (accent 13) -> dracula
+tree render changed: false
+config after:
+  # mine
+  [sort
+  field = "sync"
+logs:
+  WARN Could not load config, using defaults err="failed to parse config: toml: expected ']' to close table name"
+  WARN Could not read config, not saving theme err="could not read config: failed to parse config: toml: expected ']' to close table name"
+
+### apps, directory is a regular file
+== direct handleThemeCommand("dracula")
+state:
+  ~ state.UI.FooterNotice: "" -> "Could not read config; theme dracula for this session only"
+  ~ config.Appearance.Theme: "tokyo-night" -> "dracula"
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: set
+palette: custom (accent 13) -> dracula
+tree render changed: false
+config after: open $DIR/plain/config.toml: not a directory
+logs:
+  WARN Could not load config, using defaults err="failed to read config from $DIR/plain/config.toml: open $DIR/plain/config.toml: not a directory"
+  WARN Could not read config, not saving theme err="could not read config: failed to read config from $DIR/plain/config.toml: open $DIR/plain/config.toml: not a directory"
+
+### tree, broken file
+== direct handleThemeCommand("dracula")
+state:
+  ~ state.UI.FooterNotice: "" -> "Could not read config; theme dracula for this session only"
+  ~ config.Appearance.Theme: "tokyo-night" -> "dracula"
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: set
+palette: custom (accent 13) -> dracula
+tree render changed: true
+config after:
+  # mine
+  [sort
+  field = "sync"
+logs:
+  WARN Could not load config, using defaults err="failed to parse config: toml: expected ']' to close table name"
+  WARN Could not read config, not saving theme err="could not read config: failed to parse config: toml: expected ']' to close table name"
+
+### session-nord, symlink into a missing directory
+== direct handleThemeCommand("dracula")
+state:
+  ~ themeOptions[3].Name: "stale" -> "dracula"
+  ~ themeOptions[3].Display: "stale" -> "dracula"
+cmd: ran
+  msg model.StatusChangeMsg
+    msg.Status = "Failed to save theme configuration: failed to write config to $DIR/config.toml: open $DIR/config.toml: no such file or directory"
+palette: custom (accent 13) -> custom (accent 13)
+tree render changed: false
+config after: open $DIR/config.toml: no such file or directory
+logs:
+  ERRO Failed to save config err="failed to write config to $DIR/config.toml: open $DIR/config.toml: no such file or directory"
+

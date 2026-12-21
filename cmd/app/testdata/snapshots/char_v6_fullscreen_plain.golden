@@ -1,0 +1,124 @@
+=== plain @ 80x24
+| HEADER    |
+| body line |
+| body 2    |
+| status    |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+raw: " HEADER    \n body line \n body 2    \n status    \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           "
+=== plain @ 100x30
+| HEADER    |
+| body line |
+| body 2    |
+| status    |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+raw: " HEADER    \n body line \n body 2    \n status    \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           "
+=== plain @ 40x24
+| HEADER    |
+| body line |
+| body 2    |
+| status    |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+raw: " HEADER    \n body line \n body 2    \n status    \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           "
+=== plain @ 16x24
+| HEADER    |
+| body line |
+| body 2    |
+| status    |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+|           |
+raw: " HEADER    \n body line \n body 2    \n status    \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           \n           "
+=== plain @ 1x6
+| HEADER    |
+| body line |
+| body 2    |
+| status    |
+|           |
+|           |
+raw: " HEADER    \n body line \n body 2    \n status    \n           \n           "
+=== plain @ 30x4
+| HEADER    |
+| body line |
+| body 2    |
+| status    |
+raw: " HEADER    \n body line \n body 2    \n status    "

@@ -1,0 +1,83 @@
+### rollback: open from the first-listed web
+old server api:
+  GET /api/v1/applications/web?appNamespace=team-a
+new server api: none
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "ccc333"
+  msg.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "aaa111"
+  msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.CurrentRevision = "ccc333"
+  msg.SwitchEpoch = 3
+state: unchanged
+cmd: nil
+
+### rollback: y in confirm
+old server api:
+  POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web"}
+new server api: none
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Success = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Modals.RollbackAppName: &"web" -> nil
+  ~ state.Rollback: &model.RollbackState -> nil
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+cmd: nil
+
+### app delete: y on web in team-a
+old server api:
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
+new server api: none
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 3
+state: unchanged
+cmd: nil
+
+### app delete: y for 2 selected apps
+old server api:
+  DELETE /api/v1/applications/worker?appNamespace=argocd&cascade=true&propagationPolicy=foreground
+new server api: none
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  ~ state.Modals.DeleteAppName: &"api" -> nil
+  ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
+  ~ state.Modals.DeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 app(s)"
+cmd: nil
+
+### resource delete: y
+old server api:
+  DELETE /api/v1/applications/api/resource?group=apps&kind=Deployment&namespace=api&resourceName=api&version=v1
+  DELETE /api/v1/applications/api/resource?kind=Service&namespace=api&resourceName=api-svc&version=v1
+new server api: none
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 2
+  msg.AppNames.len = 1
+  msg.AppNames[0] = "api"
+state:
+  ~ state.Mode: "confirm-resource-delete" -> "normal"
+  ~ state.Modals.ResourceDeleteAppName: &"api" -> nil
+  ~ state.Modals.ResourceDeleteConfirmationKey: "y" -> ""
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 resource(s)"
+  + state.Modals.ResourceDeleteTargets = nil
+cmd: set
+

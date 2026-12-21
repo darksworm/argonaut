@@ -38,6 +38,16 @@ jobs:
             exit 1
           fi
 
+      - name: Check comments
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            git fetch --depth=1 origin "$BASE_REF"
+            tools/commentguard/base-baseline.sh FETCH_HEAD "$RUNNER_TEMP/base-baseline.tsv"
+          fi
+          go run ./tools/commentguard -against "$RUNNER_TEMP/base-baseline.tsv"
+
       - name: Run staticcheck
         run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 

@@ -1,0 +1,157 @@
+== newer release with checksum (current "v1.0.0")
+info: available=true current="v1.0.0" latest="v2.0.0" published=2026-03-04T05:06:07Z method=<detected> download="<asset-url>" checksumURL="https://dl.example/v2.0.0/checksums.txt" sha="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" interval=45 shown=<nil>
+err: <nil>
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\"" "GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 2
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+DEBU Latest release component=update version=v2.0.0 published="2026-03-04 05:06:07 +0000 UTC"
+DEBU Detecting install method component=update exec_path=<exe>
+DEBU Detected <method> component=update
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=<asset>
+DEBU Found matching asset component=update name=<asset> url=<asset-url>
+DEBU Found download URL component=update url=<asset-url>
+DEBU Loaded release checksum component=update checksum_url=https://dl.example/v2.0.0/checksums.txt
+INFO Update check completed component=update available=true current=v1.0.0 latest=v2.0.0 install_method=<detected>
+
+== dev build (current "dev")
+info: available=true current="dev" latest="v2.0.0" published=2026-03-04T05:06:07Z method=<detected> download="<asset-url>" checksumURL="https://dl.example/v2.0.0/checksums.txt" sha="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" interval=45 shown=<nil>
+err: <nil>
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\"" "GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 2
+logs:
+DEBU Checking for updates component=update current_version=dev
+DEBU Latest release component=update version=v2.0.0 published="2026-03-04 05:06:07 +0000 UTC"
+DEBU Detecting install method component=update exec_path=<exe>
+DEBU Detected <method> component=update
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=<asset>
+DEBU Found matching asset component=update name=<asset> url=<asset-url>
+DEBU Found download URL component=update url=<asset-url>
+DEBU Loaded release checksum component=update checksum_url=https://dl.example/v2.0.0/checksums.txt
+INFO Update check completed component=update available=true current=dev latest=v2.0.0 install_method=<detected>
+
+== newer release, no checksum asset (current "v1.0.0")
+info: available=true current="v1.0.0" latest="v2.0.0" published=2026-03-04T05:06:07Z method=<detected> download="<asset-url>" checksumURL="" sha="" interval=45 shown=<nil>
+err: <nil>
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 1
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+DEBU Latest release component=update version=v2.0.0 published="2026-03-04 05:06:07 +0000 UTC"
+DEBU Detecting install method component=update exec_path=<exe>
+DEBU Detected <method> component=update
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=<asset>
+DEBU Found matching asset component=update name=<asset> url=<asset-url>
+DEBU Found download URL component=update url=<asset-url>
+WARN Failed to load release checksum component=update err="no checksum asset found in release"
+INFO Update check completed component=update available=true current=v1.0.0 latest=v2.0.0 install_method=<detected>
+
+== newer release, checksum status 404 (current "v1.0.0")
+info: available=true current="v1.0.0" latest="v2.0.0" published=2026-03-04T05:06:07Z method=<detected> download="<asset-url>" checksumURL="" sha="" interval=45 shown=<nil>
+err: <nil>
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\"" "GET https://dl.example/v2.0.0/checksums.txt ua=\"argonaut-update-checker\""]
+closes: 2
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+DEBU Latest release component=update version=v2.0.0 published="2026-03-04 05:06:07 +0000 UTC"
+DEBU Detecting install method component=update exec_path=<exe>
+DEBU Detected <method> component=update
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=<asset>
+DEBU Found matching asset component=update name=<asset> url=<asset-url>
+DEBU Found download URL component=update url=<asset-url>
+WARN Failed to load release checksum component=update err="checksum asset download failed with status 404"
+INFO Update check completed component=update available=true current=v1.0.0 latest=v2.0.0 install_method=<detected>
+
+== newer release, no asset for this platform (current "1.0.0")
+info: available=true current="1.0.0" latest="v2.0.0" published=2026-03-04T05:06:07Z method=<detected> download="" checksumURL="" sha="" interval=45 shown=<nil>
+err: <nil>
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 1
+logs:
+DEBU Checking for updates component=update current_version=1.0.0
+DEBU Latest release component=update version=v2.0.0 published="2026-03-04 05:06:07 +0000 UTC"
+DEBU Detecting install method component=update exec_path=<exe>
+DEBU Detected <method> component=update
+DEBU Looking for download URL component=update os=<os> arch=<arch>
+DEBU Checking asset component=update name=argonaut-2.0.0-plan9-mips.tar.gz
+DEBU Checking asset component=update name=checksums.txt
+WARN No matching asset found component=update os=<os> arch=<arch>
+WARN No download URL found for platform component=update os=<os> arch=<arch>
+INFO Update check completed component=update available=true current=1.0.0 latest=v2.0.0 install_method=<detected>
+
+== same version (current "v2.0.0")
+info: available=false current="v2.0.0" latest="v2.0.0" published=2026-03-04T05:06:07Z method=<detected> download="" checksumURL="" sha="" interval=45 shown=<nil>
+err: <nil>
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 1
+logs:
+DEBU Checking for updates component=update current_version=v2.0.0
+DEBU Latest release component=update version=v2.0.0 published="2026-03-04 05:06:07 +0000 UTC"
+DEBU Detecting install method component=update exec_path=<exe>
+DEBU Detected <method> component=update
+INFO Update check completed component=update available=false current=v2.0.0 latest=v2.0.0 install_method=<detected>
+
+== older release (current "v3.0.0")
+info: available=false current="v3.0.0" latest="v2.0.0" published=2026-03-04T05:06:07Z method=<detected> download="" checksumURL="" sha="" interval=45 shown=<nil>
+err: <nil>
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 1
+logs:
+DEBU Checking for updates component=update current_version=v3.0.0
+DEBU Latest release component=update version=v2.0.0 published="2026-03-04 05:06:07 +0000 UTC"
+DEBU Detecting install method component=update exec_path=<exe>
+DEBU Detected <method> component=update
+INFO Update check completed component=update available=false current=v3.0.0 latest=v2.0.0 install_method=<detected>
+
+== bad repo name (current "v1.0.0")
+info: <nil>
+err: failed to create request: parse "https://api.github.com/repos/bad\x7frepo/releases/latest": net/url: invalid control character in URL
+requests: []
+closes: 0
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+
+== transport error (current "v1.0.0")
+info: <nil>
+err: failed to fetch release info: Get "https://api.github.com/repos/darksworm/argonaut/releases/latest": dial refused
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 0
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+
+== status 403 (current "v1.0.0")
+info: <nil>
+err: GitHub API returned status 403
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 1
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+
+== status 204 with a release body (current "v1.0.0")
+info: <nil>
+err: GitHub API returned status 204
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 1
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+
+== body read error (current "v1.0.0")
+info: <nil>
+err: failed to read response body: connection reset
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 1
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+
+== bad JSON (current "v1.0.0")
+info: <nil>
+err: failed to parse release JSON: invalid character 'o' in literal null (expecting 'u')
+requests: ["GET https://api.github.com/repos/darksworm/argonaut/releases/latest ua=\"argonaut-update-checker\""]
+closes: 1
+logs:
+DEBU Checking for updates component=update current_version=v1.0.0
+

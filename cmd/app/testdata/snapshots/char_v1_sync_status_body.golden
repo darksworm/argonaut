@@ -1,0 +1,1589 @@
+=== running, initiated by self, width 46 (19 lines)
+Operation     Sync
+Phase         Running  [t] terminate
+Waiting on    prune confirmation
+Started       3 minutes ago
+Duration      3m30s
+Revision      a1b2c3d4
+Initiated by  you
+Message       waiting for healthy state of app
+              s/Deployment/web and 3 more reso
+              urces before the next wave
+
+RESULT
+✔ Deployment   demo/web                 Synced
+  deployment.apps/web configured
+◌ CustomResour…widgets.example.com     Running
+– ConfigMap    demo/a-very-long-… PruneSkipped
+  ignored: requires confirmation
+✖ Job          demo/migrate         SyncFailed
+  first line
+          
+third line
+=== running, self unknown, width 46 (19 lines)
+Operation     Sync
+Phase         Running  [t] terminate
+Waiting on    prune confirmation
+Started       3 minutes ago
+Duration      3m30s
+Revision      a1b2c3d4
+Initiated by  alice
+Message       waiting for healthy state of app
+              s/Deployment/web and 3 more reso
+              urces before the next wave
+
+RESULT
+✔ Deployment   demo/web                 Synced
+  deployment.apps/web configured
+◌ CustomResour…widgets.example.com     Running
+– ConfigMap    demo/a-very-long-… PruneSkipped
+  ignored: requires confirmation
+✖ Job          demo/migrate         SyncFailed
+  first line
+          
+third line
+=== dry run by another user, width 46 (6 lines)
+Operation     Sync (dry run)
+Phase         Succeeded
+Started       2 hours ago
+Duration      1m5s
+Revision      abc1234
+Initiated by  bob
+=== automated rollback, width 46 (7 lines)
+Operation     Rollback
+Phase         Failed
+Started       1 day ago
+Duration      40s
+Initiated by  automated sync policy
+Message       one or more objects failed to ap
+              ply
+=== no initiator, width 46 (4 lines)
+Operation     Sync
+Phase         Error
+Started       1 minute ago
+Duration      1s
+=== no initiator, self unknown, width 46 (4 lines)
+Operation     Sync
+Phase         Error
+Started       1 minute ago
+Duration      1s
+=== running, initiated by self, width 36 (21 lines)
+Operation     Sync
+Phase         Running  [t] terminate
+Waiting on    prune confirmation
+Started       3 minutes ago
+Duration      3m30s
+Revision      a1b2c3d4
+Initiated by  you
+Message       waiting for healthy st
+              ate of apps/Deployment
+              /web and 3 more resour
+              ces before the next wa
+              ve
+
+RESULT
+✔ Deployment   demo/web       Synced
+  deployment.apps/web configured
+◌ CustomResour…widgets.exam… Running
+– ConfigMap    demo/a-… PruneSkipped
+  ignored: requires confirmation
+✖ Job          demo/migr… SyncFailed
+  first line
+          
+third line
+=== running, self unknown, width 36 (21 lines)
+Operation     Sync
+Phase         Running  [t] terminate
+Waiting on    prune confirmation
+Started       3 minutes ago
+Duration      3m30s
+Revision      a1b2c3d4
+Initiated by  alice
+Message       waiting for healthy st
+              ate of apps/Deployment
+              /web and 3 more resour
+              ces before the next wa
+              ve
+
+RESULT
+✔ Deployment   demo/web       Synced
+  deployment.apps/web configured
+◌ CustomResour…widgets.exam… Running
+– ConfigMap    demo/a-… PruneSkipped
+  ignored: requires confirmation
+✖ Job          demo/migr… SyncFailed
+  first line
+          
+third line
+=== dry run by another user, width 36 (6 lines)
+Operation     Sync (dry run)
+Phase         Succeeded
+Started       2 hours ago
+Duration      1m5s
+Revision      abc1234
+Initiated by  bob
+=== automated rollback, width 36 (7 lines)
+Operation     Rollback
+Phase         Failed
+Started       1 day ago
+Duration      40s
+Initiated by  automated sync policy
+Message       one or more objects fa
+              iled to apply
+=== no initiator, width 36 (4 lines)
+Operation     Sync
+Phase         Error
+Started       1 minute ago
+Duration      1s
+=== no initiator, self unknown, width 36 (4 lines)
+Operation     Sync
+Phase         Error
+Started       1 minute ago
+Duration      1s
+=== running, initiated by self, width 35 (21 lines)
+Operation     Sync
+Phase         Running
+Waiting on    prune confirmation
+Started       3 minutes ago
+Duration      3m30s
+Revision      a1b2c3d4
+Initiated by  you
+Message       waiting for healthy s
+              tate of apps/Deployme
+              nt/web and 3 more res
+              ources before the nex
+              t wave
+
+RESULT
+✔ Deployment   demo/web      Synced
+  deployment.apps/web configured
+◌ CustomResour…widgets.exa… Running
+– ConfigMap    demo/a… PruneSkipped
+  ignored: requires confirmation
+✖ Job          demo/mig… SyncFailed
+  first line
+          
+third line
+=== running, self unknown, width 35 (21 lines)
+Operation     Sync
+Phase         Running
+Waiting on    prune confirmation
+Started       3 minutes ago
+Duration      3m30s
+Revision      a1b2c3d4
+Initiated by  alice
+Message       waiting for healthy s
+              tate of apps/Deployme
+              nt/web and 3 more res
+              ources before the nex
+              t wave
+
+RESULT
+✔ Deployment   demo/web      Synced
+  deployment.apps/web configured
+◌ CustomResour…widgets.exa… Running
+– ConfigMap    demo/a… PruneSkipped
+  ignored: requires confirmation
+✖ Job          demo/mig… SyncFailed
+  first line
+          
+third line
+=== dry run by another user, width 35 (6 lines)
+Operation     Sync (dry run)
+Phase         Succeeded
+Started       2 hours ago
+Duration      1m5s
+Revision      abc1234
+Initiated by  bob
+=== automated rollback, width 35 (7 lines)
+Operation     Rollback
+Phase         Failed
+Started       1 day ago
+Duration      40s
+Initiated by  automated sync policy
+Message       one or more objects f
+              ailed to apply
+=== no initiator, width 35 (4 lines)
+Operation     Sync
+Phase         Error
+Started       1 minute ago
+Duration      1s
+=== no initiator, self unknown, width 35 (4 lines)
+Operation     Sync
+Phase         Error
+Started       1 minute ago
+Duration      1s
+=== running, initiated by self, width 28 (26 lines)
+Operation     Sync
+Phase         Running
+Waiting on    prune confirma
+              tion
+Started       3 minutes ago
+Duration      3m30s
+Revision      a1b2c3d4
+Initiated by  you
+Message       waiting for he
+              althy state of
+               apps/Deployme
+              nt/web and 3 m
+              ore resources 
+              before the nex
+              t wave
+
+RESULT
+✔ Deployment   demo/… Synced
+  deployment.apps/web config
+  ured
+◌ CustomResour…widg… Running
+– ConfigMap    … PruneSkipped
+  ignored: requires confirma
+  tion
+✖ Job          d… SyncFailed
+  first line
+          
+third line
+=== running, self unknown, width 28 (26 lines)
+Operation     Sync
+Phase         Running
+Waiting on    prune confirma
+              tion
+Started       3 minutes ago
+Duration      3m30s
+Revision      a1b2c3d4
+Initiated by  alice
+Message       waiting for he
+              althy state of
+               apps/Deployme
+              nt/web and 3 m
+              ore resources 
+              before the nex
+              t wave
+
+RESULT
+✔ Deployment   demo/… Synced
+  deployment.apps/web config
+  ured
+◌ CustomResour…widg… Running
+– ConfigMap    … PruneSkipped
+  ignored: requires confirma
+  tion
+✖ Job          d… SyncFailed
+  first line
+          
+third line
+=== dry run by another user, width 28 (6 lines)
+Operation     Sync (dry run)
+Phase         Succeeded
+Started       2 hours ago
+Duration      1m5s
+Revision      abc1234
+Initiated by  bob
+=== automated rollback, width 28 (9 lines)
+Operation     Rollback
+Phase         Failed
+Started       1 day ago
+Duration      40s
+Initiated by  automated sync
+               policy
+Message       one or more ob
+              jects failed t
+              o apply
+=== no initiator, width 28 (4 lines)
+Operation     Sync
+Phase         Error
+Started       1 minute ago
+Duration      1s
+=== no initiator, self unknown, width 28 (4 lines)
+Operation     Sync
+Phase         Error
+Started       1 minute ago
+Duration      1s
+=== running, initiated by self, width 20 (39 lines)
+Operation     Sync
+Phase         Runnin
+              g
+Waiting on    prune 
+              confir
+              mation
+Started       3 minu
+              tes ag
+              o
+Duration      3m30s
+Revision      a1b2c3
+              d4
+Initiated by  you
+Message       waitin
+              g for 
+              health
+              y stat
+              e of a
+              pps/De
+              ployme
+              nt/web
+               and 3
+               more 
+              resour
+              ces be
+              fore t
+              he nex
+              t wave
+
+RESULT
+✔ Deployment   … Synced
+  deployment.apps/we
+  b configured
+◌ CustomResour…… Running
+– ConfigMap    … PruneSkipped
+  ignored: requires 
+  confirmation
+✖ Job          … SyncFailed
+  first line
+          
+third line
+=== running, self unknown, width 20 (39 lines)
+Operation     Sync
+Phase         Runnin
+              g
+Waiting on    prune 
+              confir
+              mation
+Started       3 minu
+              tes ag
+              o
+Duration      3m30s
+Revision      a1b2c3
+              d4
+Initiated by  alice
+Message       waitin
+              g for 
+              health
+              y stat
+              e of a
+              pps/De
+              ployme
+              nt/web
+               and 3
+               more 
+              resour
+              ces be
+              fore t
+              he nex
+              t wave
+
+RESULT
+✔ Deployment   … Synced
+  deployment.apps/we
+  b configured
+◌ CustomResour…… Running
+– ConfigMap    … PruneSkipped
+  ignored: requires 
+  confirmation
+✖ Job          … SyncFailed
+  first line
+          
+third line
+=== dry run by another user, width 20 (11 lines)
+Operation     Sync (
+              dry ru
+              n)
+Phase         Succee
+              ded
+Started       2 hour
+              s ago
+Duration      1m5s
+Revision      abc123
+              4
+Initiated by  bob
+=== automated rollback, width 20 (16 lines)
+Operation     Rollba
+              ck
+Phase         Failed
+Started       1 day 
+              ago
+Duration      40s
+Initiated by  automa
+              ted sy
+              nc pol
+              icy
+Message       one or
+               more 
+              object
+              s fail
+              ed to 
+              apply
+=== no initiator, width 20 (5 lines)
+Operation     Sync
+Phase         Error
+Started       1 minu
+              te ago
+Duration      1s
+=== no initiator, self unknown, width 20 (5 lines)
+Operation     Sync
+Phase         Error
+Started       1 minu
+              te ago
+Duration      1s
+=== running, initiated by self, width 14 (161 lines)
+Operation     S
+              y
+              n
+              c
+Phase         R
+              u
+              n
+              n
+              i
+              n
+              g
+Waiting on    p
+              r
+              u
+              n
+              e
+               
+              c
+              o
+              n
+              f
+              i
+              r
+              m
+              a
+              t
+              i
+              o
+              n
+Started       3
+               
+              m
+              i
+              n
+              u
+              t
+              e
+              s
+               
+              a
+              g
+              o
+Duration      3
+              m
+              3
+              0
+              s
+Revision      a
+              1
+              b
+              2
+              c
+              3
+              d
+              4
+Initiated by  y
+              o
+              u
+Message       w
+              a
+              i
+              t
+              i
+              n
+              g
+               
+              f
+              o
+              r
+               
+              h
+              e
+              a
+              l
+              t
+              h
+              y
+               
+              s
+              t
+              a
+              t
+              e
+               
+              o
+              f
+               
+              a
+              p
+              p
+              s
+              /
+              D
+              e
+              p
+              l
+              o
+              y
+              m
+              e
+              n
+              t
+              /
+              w
+              e
+              b
+               
+              a
+              n
+              d
+               
+              3
+               
+              m
+              o
+              r
+              e
+               
+              r
+              e
+              s
+              o
+              u
+              r
+              c
+              e
+              s
+               
+              b
+              e
+              f
+              o
+              r
+              e
+               
+              t
+              h
+              e
+               
+              n
+              e
+              x
+              t
+               
+              w
+              a
+              v
+              e
+
+RESULT
+✔ Deployment   … Synced
+  deployment.a
+  pps/web conf
+  igured
+◌ CustomResour…… Running
+– ConfigMap    … PruneSkipped
+  ignored: req
+  uires confir
+  mation
+✖ Job          … SyncFailed
+  first line
+          
+third line
+=== running, self unknown, width 14 (163 lines)
+Operation     S
+              y
+              n
+              c
+Phase         R
+              u
+              n
+              n
+              i
+              n
+              g
+Waiting on    p
+              r
+              u
+              n
+              e
+               
+              c
+              o
+              n
+              f
+              i
+              r
+              m
+              a
+              t
+              i
+              o
+              n
+Started       3
+               
+              m
+              i
+              n
+              u
+              t
+              e
+              s
+               
+              a
+              g
+              o
+Duration      3
+              m
+              3
+              0
+              s
+Revision      a
+              1
+              b
+              2
+              c
+              3
+              d
+              4
+Initiated by  a
+              l
+              i
+              c
+              e
+Message       w
+              a
+              i
+              t
+              i
+              n
+              g
+               
+              f
+              o
+              r
+               
+              h
+              e
+              a
+              l
+              t
+              h
+              y
+               
+              s
+              t
+              a
+              t
+              e
+               
+              o
+              f
+               
+              a
+              p
+              p
+              s
+              /
+              D
+              e
+              p
+              l
+              o
+              y
+              m
+              e
+              n
+              t
+              /
+              w
+              e
+              b
+               
+              a
+              n
+              d
+               
+              3
+               
+              m
+              o
+              r
+              e
+               
+              r
+              e
+              s
+              o
+              u
+              r
+              c
+              e
+              s
+               
+              b
+              e
+              f
+              o
+              r
+              e
+               
+              t
+              h
+              e
+               
+              n
+              e
+              x
+              t
+               
+              w
+              a
+              v
+              e
+
+RESULT
+✔ Deployment   … Synced
+  deployment.a
+  pps/web conf
+  igured
+◌ CustomResour…… Running
+– ConfigMap    … PruneSkipped
+  ignored: req
+  uires confir
+  mation
+✖ Job          … SyncFailed
+  first line
+          
+third line
+=== dry run by another user, width 14 (48 lines)
+Operation     S
+              y
+              n
+              c
+               
+              (
+              d
+              r
+              y
+               
+              r
+              u
+              n
+              )
+Phase         S
+              u
+              c
+              c
+              e
+              e
+              d
+              e
+              d
+Started       2
+               
+              h
+              o
+              u
+              r
+              s
+               
+              a
+              g
+              o
+Duration      1
+              m
+              5
+              s
+Revision      a
+              b
+              c
+              1
+              2
+              3
+              4
+Initiated by  b
+              o
+              b
+=== automated rollback, width 14 (82 lines)
+Operation     R
+              o
+              l
+              l
+              b
+              a
+              c
+              k
+Phase         F
+              a
+              i
+              l
+              e
+              d
+Started       1
+               
+              d
+              a
+              y
+               
+              a
+              g
+              o
+Duration      4
+              0
+              s
+Initiated by  a
+              u
+              t
+              o
+              m
+              a
+              t
+              e
+              d
+               
+              s
+              y
+              n
+              c
+               
+              p
+              o
+              l
+              i
+              c
+              y
+Message       o
+              n
+              e
+               
+              o
+              r
+               
+              m
+              o
+              r
+              e
+               
+              o
+              b
+              j
+              e
+              c
+              t
+              s
+               
+              f
+              a
+              i
+              l
+              e
+              d
+               
+              t
+              o
+               
+              a
+              p
+              p
+              l
+              y
+=== no initiator, width 14 (23 lines)
+Operation     S
+              y
+              n
+              c
+Phase         E
+              r
+              r
+              o
+              r
+Started       1
+               
+              m
+              i
+              n
+              u
+              t
+              e
+               
+              a
+              g
+              o
+Duration      1
+              s
+=== no initiator, self unknown, width 14 (23 lines)
+Operation     S
+              y
+              n
+              c
+Phase         E
+              r
+              r
+              o
+              r
+Started       1
+               
+              m
+              i
+              n
+              u
+              t
+              e
+               
+              a
+              g
+              o
+Duration      1
+              s
+=== running, initiated by self, width 1 (233 lines)
+Operation     S
+              y
+              n
+              c
+Phase         R
+              u
+              n
+              n
+              i
+              n
+              g
+Waiting on    p
+              r
+              u
+              n
+              e
+               
+              c
+              o
+              n
+              f
+              i
+              r
+              m
+              a
+              t
+              i
+              o
+              n
+Started       3
+               
+              m
+              i
+              n
+              u
+              t
+              e
+              s
+               
+              a
+              g
+              o
+Duration      3
+              m
+              3
+              0
+              s
+Revision      a
+              1
+              b
+              2
+              c
+              3
+              d
+              4
+Initiated by  y
+              o
+              u
+Message       w
+              a
+              i
+              t
+              i
+              n
+              g
+               
+              f
+              o
+              r
+               
+              h
+              e
+              a
+              l
+              t
+              h
+              y
+               
+              s
+              t
+              a
+              t
+              e
+               
+              o
+              f
+               
+              a
+              p
+              p
+              s
+              /
+              D
+              e
+              p
+              l
+              o
+              y
+              m
+              e
+              n
+              t
+              /
+              w
+              e
+              b
+               
+              a
+              n
+              d
+               
+              3
+               
+              m
+              o
+              r
+              e
+               
+              r
+              e
+              s
+              o
+              u
+              r
+              c
+              e
+              s
+               
+              b
+              e
+              f
+              o
+              r
+              e
+               
+              t
+              h
+              e
+               
+              n
+              e
+              x
+              t
+               
+              w
+              a
+              v
+              e
+
+RESULT
+✔ Deployment   … Synced
+  d
+  e
+  p
+  l
+  o
+  y
+  m
+  e
+  n
+  t
+  .
+  a
+  p
+  p
+  s
+  /
+  w
+  e
+  b
+   
+  c
+  o
+  n
+  f
+  i
+  g
+  u
+  r
+  e
+  d
+◌ CustomResour…… Running
+– ConfigMap    … PruneSkipped
+  i
+  g
+  n
+  o
+  r
+  e
+  d
+  :
+   
+  r
+  e
+  q
+  u
+  i
+  r
+  e
+  s
+   
+  c
+  o
+  n
+  f
+  i
+  r
+  m
+  a
+  t
+  i
+  o
+  n
+✖ Job          … SyncFailed
+  f
+  i
+  r
+  s
+  t
+   
+  l
+  i
+  n
+  e
+ 
+t
+  h
+  i
+  r
+  d
+   
+  l
+  i
+  n
+  e
+=== running, self unknown, width 1 (235 lines)
+Operation     S
+              y
+              n
+              c
+Phase         R
+              u
+              n
+              n
+              i
+              n
+              g
+Waiting on    p
+              r
+              u
+              n
+              e
+               
+              c
+              o
+              n
+              f
+              i
+              r
+              m
+              a
+              t
+              i
+              o
+              n
+Started       3
+               
+              m
+              i
+              n
+              u
+              t
+              e
+              s
+               
+              a
+              g
+              o
+Duration      3
+              m
+              3
+              0
+              s
+Revision      a
+              1
+              b
+              2
+              c
+              3
+              d
+              4
+Initiated by  a
+              l
+              i
+              c
+              e
+Message       w
+              a
+              i
+              t
+              i
+              n
+              g
+               
+              f
+              o
+              r
+               
+              h
+              e
+              a
+              l
+              t
+              h
+              y
+               
+              s
+              t
+              a
+              t
+              e
+               
+              o
+              f
+               
+              a
+              p
+              p
+              s
+              /
+              D
+              e
+              p
+              l
+              o
+              y
+              m
+              e
+              n
+              t
+              /
+              w
+              e
+              b
+               
+              a
+              n
+              d
+               
+              3
+               
+              m
+              o
+              r
+              e
+               
+              r
+              e
+              s
+              o
+              u
+              r
+              c
+              e
+              s
+               
+              b
+              e
+              f
+              o
+              r
+              e
+               
+              t
+              h
+              e
+               
+              n
+              e
+              x
+              t
+               
+              w
+              a
+              v
+              e
+
+RESULT
+✔ Deployment   … Synced
+  d
+  e
+  p
+  l
+  o
+  y
+  m
+  e
+  n
+  t
+  .
+  a
+  p
+  p
+  s
+  /
+  w
+  e
+  b
+   
+  c
+  o
+  n
+  f
+  i
+  g
+  u
+  r
+  e
+  d
+◌ CustomResour…… Running
+– ConfigMap    … PruneSkipped
+  i
+  g
+  n
+  o
+  r
+  e
+  d
+  :
+   
+  r
+  e
+  q
+  u
+  i
+  r
+  e
+  s
+   
+  c
+  o
+  n
+  f
+  i
+  r
+  m
+  a
+  t
+  i
+  o
+  n
+✖ Job          … SyncFailed
+  f
+  i
+  r
+  s
+  t
+   
+  l
+  i
+  n
+  e
+ 
+t
+  h
+  i
+  r
+  d
+   
+  l
+  i
+  n
+  e
+=== dry run by another user, width 1 (48 lines)
+Operation     S
+              y
+              n
+              c
+               
+              (
+              d
+              r
+              y
+               
+              r
+              u
+              n
+              )
+Phase         S
+              u
+              c
+              c
+              e
+              e
+              d
+              e
+              d
+Started       2
+               
+              h
+              o
+              u
+              r
+              s
+               
+              a
+              g
+              o
+Duration      1
+              m
+              5
+              s
+Revision      a
+              b
+              c
+              1
+              2
+              3
+              4
+Initiated by  b
+              o
+              b
+=== automated rollback, width 1 (82 lines)
+Operation     R
+              o
+              l
+              l
+              b
+              a
+              c
+              k
+Phase         F
+              a
+              i
+              l
+              e
+              d
+Started       1
+               
+              d
+              a
+              y
+               
+              a
+              g
+              o
+Duration      4
+              0
+              s
+Initiated by  a
+              u
+              t
+              o
+              m
+              a
+              t
+              e
+              d
+               
+              s
+              y
+              n
+              c
+               
+              p
+              o
+              l
+              i
+              c
+              y
+Message       o
+              n
+              e
+               
+              o
+              r
+               
+              m
+              o
+              r
+              e
+               
+              o
+              b
+              j
+              e
+              c
+              t
+              s
+               
+              f
+              a
+              i
+              l
+              e
+              d
+               
+              t
+              o
+               
+              a
+              p
+              p
+              l
+              y
+=== no initiator, width 1 (23 lines)
+Operation     S
+              y
+              n
+              c
+Phase         E
+              r
+              r
+              o
+              r
+Started       1
+               
+              m
+              i
+              n
+              u
+              t
+              e
+               
+              a
+              g
+              o
+Duration      1
+              s
+=== no initiator, self unknown, width 1 (23 lines)
+Operation     S
+              y
+              n
+              c
+Phase         E
+              r
+              r
+              o
+              r
+Started       1
+               
+              m
+              i
+              n
+              u
+              t
+              e
+               
+              a
+              g
+              o
+Duration      1
+              s

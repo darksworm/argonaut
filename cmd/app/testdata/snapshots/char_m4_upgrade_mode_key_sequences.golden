@@ -1,0 +1,61 @@
+### keys ["right" "enter"]
+== key "right"
+state:
+  ~ state.Modals.UpgradeSelected: 0 -> 1
+cmd: nil
+== key "enter"
+state:
+  ~ state.Mode: "upgrade" -> "normal"
+cmd: nil
+logs: none
+### keys ["l" "h" "enter"]
+== key "l"
+state:
+  ~ state.Modals.UpgradeSelected: 0 -> 1
+cmd: nil
+== key "h"
+state:
+  ~ state.Modals.UpgradeSelected: 1 -> 0
+cmd: nil
+== key "enter"
+state:
+  ~ state.Modals.UpgradeLoading: false -> true
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via aur"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "binary upgrade failed: disk full\n\nThis may be due to pacman file protection.\nRecommended solution: yay -Syu argonaut\n\nOr download manually from:\nhttps://github.com/darksworm/argonaut/releases/latest"
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=aur
+  WARN User proceeding with binary upgrade on AUR installation component=upgrade
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  ERRO Binary upgrade failed component=upgrade err="disk full"
+### keys ["right" "right" "left" "enter"]
+== key "right"
+state:
+  ~ state.Modals.UpgradeSelected: 0 -> 1
+cmd: nil
+== key "right"
+state: unchanged
+cmd: nil
+== key "left"
+state:
+  ~ state.Modals.UpgradeSelected: 1 -> 0
+cmd: nil
+== key "enter"
+state:
+  ~ state.Modals.UpgradeLoading: false -> true
+  - updateService.calls = nil
+  + updateService.calls.len = 1
+  + updateService.calls[0] = "v1.0.0 -> v2.0.0 via aur"
+cmd: ran
+  msg model.UpgradeCompletedMsg
+    msg.Error = error(*errors.errorString) "binary upgrade failed: disk full\n\nThis may be due to pacman file protection.\nRecommended solution: yay -Syu argonaut\n\nOr download manually from:\nhttps://github.com/darksworm/argonaut/releases/latest"
+logs:
+  INFO Starting upgrade process component=upgrade from=v1.0.0 to=v2.0.0 install_method=aur
+  WARN User proceeding with binary upgrade on AUR installation component=upgrade
+  WARN User proceeding with binary upgrade on Docker installation component=upgrade
+  INFO Performing manual binary upgrade component=upgrade
+  ERRO Binary upgrade failed component=upgrade err="disk full"

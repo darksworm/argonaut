@@ -1,0 +1,97 @@
+commands: 26
+00 autocomplete.CommandAlias{Command:"cluster", Aliases:[]string{"cluster", "clusters", "cls"}, Description:"Navigate to clusters view", TakesArg:true, ArgType:"cluster"}
+01 autocomplete.CommandAlias{Command:"namespace", Aliases:[]string{"namespace", "namespaces", "ns"}, Description:"Navigate to namespaces view", TakesArg:true, ArgType:"namespace"}
+02 autocomplete.CommandAlias{Command:"project", Aliases:[]string{"project", "projects", "proj"}, Description:"Navigate to projects view", TakesArg:true, ArgType:"project"}
+03 autocomplete.CommandAlias{Command:"app", Aliases:[]string{"app", "apps", "application", "applications"}, Description:"Navigate to applications view", TakesArg:true, ArgType:"app"}
+04 autocomplete.CommandAlias{Command:"appset", Aliases:[]string{"appset", "appsets", "applicationset", "applicationsets", "as"}, Description:"Navigate to ApplicationSets view", TakesArg:true, ArgType:"appset"}
+05 autocomplete.CommandAlias{Command:"sync", Aliases:[]string{"sync", "s"}, Description:"Sync selected applications", TakesArg:true, ArgType:"app"}
+06 autocomplete.CommandAlias{Command:"syncpolicy", Aliases:[]string{"syncpolicy"}, Description:"Edit auto-sync, prune, and self heal", TakesArg:true, ArgType:"app"}
+07 autocomplete.CommandAlias{Command:"diff", Aliases:[]string{"diff", "d"}, Description:"Show diff for application", TakesArg:true, ArgType:"app"}
+08 autocomplete.CommandAlias{Command:"rollback", Aliases:[]string{"rollback", "rb", "revert"}, Description:"Rollback application to previous revision", TakesArg:true, ArgType:"app"}
+09 autocomplete.CommandAlias{Command:"delete", Aliases:[]string{"delete", "del", "rm"}, Description:"Delete application", TakesArg:true, ArgType:"app"}
+10 autocomplete.CommandAlias{Command:"resources", Aliases:[]string{"resources", "res", "r"}, Description:"Show resources for application", TakesArg:true, ArgType:"app"}
+11 autocomplete.CommandAlias{Command:"events", Aliases:[]string{"events"}, Description:"Auto-open the events pane: on|off, add 'always' to persist", TakesArg:true, ArgType:"events"}
+12 autocomplete.CommandAlias{Command:"delta-hint", Aliases:[]string{"delta-hint"}, Description:"Tip to install delta for coloured diffs: on|off (saved to config)", TakesArg:true, ArgType:"on-off"}
+13 autocomplete.CommandAlias{Command:"logs", Aliases:[]string{"logs", "log", "l"}, Description:"Show application logs", TakesArg:false, ArgType:""}
+14 autocomplete.CommandAlias{Command:"all", Aliases:[]string{"all", "clear", "reset"}, Description:"Clear all filters and selections", TakesArg:false, ArgType:""}
+15 autocomplete.CommandAlias{Command:"up", Aliases:[]string{"up", "back", ".."}, Description:"Go up one level in navigation", TakesArg:false, ArgType:""}
+16 autocomplete.CommandAlias{Command:"theme", Aliases:[]string{"theme", "themes"}, Description:"Switch UI theme (built-in presets or 'custom')", TakesArg:true, ArgType:"theme"}
+17 autocomplete.CommandAlias{Command:"quit", Aliases:[]string{"quit", "q", "q!", "wq", "wq!", "exit"}, Description:"Exit the application", TakesArg:false, ArgType:""}
+18 autocomplete.CommandAlias{Command:"help", Aliases:[]string{"help", "h", "?"}, Description:"Show help modal", TakesArg:false, ArgType:""}
+19 autocomplete.CommandAlias{Command:"upgrade", Aliases:[]string{"upgrade", "update"}, Description:"Upgrade to the latest version", TakesArg:false, ArgType:""}
+20 autocomplete.CommandAlias{Command:"sort", Aliases:[]string{"sort"}, Description:"Sort apps by field and direction (e.g., :sort name asc)", TakesArg:true, ArgType:"sort"}
+21 autocomplete.CommandAlias{Command:"changelog", Aliases:[]string{"changelog", "whatsnew", "news"}, Description:"View release changelog", TakesArg:false, ArgType:""}
+22 autocomplete.CommandAlias{Command:"context", Aliases:[]string{"context", "contexts", "argocd", "ctx"}, Description:"Switch or browse ArgoCD server contexts", TakesArg:true, ArgType:"argocd-context"}
+23 autocomplete.CommandAlias{Command:"terminate", Aliases:[]string{"terminate", "term"}, Description:"Terminate the application's running sync", TakesArg:false, ArgType:""}
+24 autocomplete.CommandAlias{Command:"refresh", Aliases:[]string{"refresh", "ref"}, Description:"Refresh application (compare with git)", TakesArg:true, ArgType:"app"}
+25 autocomplete.CommandAlias{Command:"refresh!", Aliases:[]string{"refresh!"}, Description:"Hard refresh application (invalidate cache)", TakesArg:true, ArgType:"app"}
+aliasMap: 69
+".." -> "up"
+"?" -> "help"
+"all" -> "all"
+"app" -> "app"
+"application" -> "app"
+"applications" -> "app"
+"applicationset" -> "appset"
+"applicationsets" -> "appset"
+"apps" -> "app"
+"appset" -> "appset"
+"appsets" -> "appset"
+"argocd" -> "context"
+"as" -> "appset"
+"back" -> "up"
+"changelog" -> "changelog"
+"clear" -> "all"
+"cls" -> "cluster"
+"cluster" -> "cluster"
+"clusters" -> "cluster"
+"context" -> "context"
+"contexts" -> "context"
+"ctx" -> "context"
+"d" -> "diff"
+"del" -> "delete"
+"delete" -> "delete"
+"delta-hint" -> "delta-hint"
+"diff" -> "diff"
+"events" -> "events"
+"exit" -> "quit"
+"h" -> "help"
+"help" -> "help"
+"l" -> "logs"
+"log" -> "logs"
+"logs" -> "logs"
+"namespace" -> "namespace"
+"namespaces" -> "namespace"
+"news" -> "changelog"
+"ns" -> "namespace"
+"proj" -> "project"
+"project" -> "project"
+"projects" -> "project"
+"q" -> "quit"
+"q!" -> "quit"
+"quit" -> "quit"
+"r" -> "resources"
+"rb" -> "rollback"
+"ref" -> "refresh"
+"refresh" -> "refresh"
+"refresh!" -> "refresh!"
+"res" -> "resources"
+"reset" -> "all"
+"resources" -> "resources"
+"revert" -> "rollback"
+"rm" -> "delete"
+"rollback" -> "rollback"
+"s" -> "sync"
+"sort" -> "sort"
+"sync" -> "sync"
+"syncpolicy" -> "syncpolicy"
+"term" -> "terminate"
+"terminate" -> "terminate"
+"theme" -> "theme"
+"themes" -> "theme"
+"up" -> "up"
+"update" -> "upgrade"
+"upgrade" -> "upgrade"
+"whatsnew" -> "changelog"
+"wq" -> "quit"
+"wq!" -> "quit"

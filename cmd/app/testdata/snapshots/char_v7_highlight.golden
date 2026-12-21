@@ -1,0 +1,204 @@
+--- empty
+in:  ""
+out: ""
+txt: ""
+--- spaces
+in:  "   "
+out: "   "
+txt: "   "
+--- tab_only
+in:  "\t"
+out: "\t"
+txt: "\t"
+--- newline_only
+in:  "\n"
+out: "\n"
+txt: "\n"
+--- one_part
+in:  "hello"
+out: "hello"
+txt: "hello"
+--- two_parts
+in:  "hello world"
+out: "hello world"
+txt: "hello world"
+--- two_parts_wide_spaces
+in:  "  hello    world  "
+out: "  hello    world  "
+txt: "  hello    world  "
+--- three_plain
+in:  "alpha beta gamma"
+out: "\x1b[92malpha\x1b[m \x1b[92mbeta\x1b[m \x1b[92mgamma\x1b[m"
+txt: "alpha beta gamma"
+--- iso_info
+in:  "2024-01-15T10:30:45Z INFO server started on port=8080"
+out: "\x1b[90m2024-01-15T10:30:45Z\x1b[m \x1b[1;96mINFO\x1b[m \x1b[92mserver\x1b[m \x1b[92mstarted\x1b[m \x1b[92mon\x1b[m \x1b[96mport\x1b[m\x1b[90m=\x1b[m\x1b[97m8080\x1b[m"
+txt: "2024-01-15T10:30:45Z INFO server started on port=8080"
+--- date_time_warn
+in:  "2024/01/15 10:30:45 WARN disk almost full"
+out: "\x1b[90m2024/01/15\x1b[m \x1b[90m10:30:45\x1b[m \x1b[1;93mWARN\x1b[m \x1b[92mdisk\x1b[m \x1b[92malmost\x1b[m \x1b[92mfull\x1b[m"
+txt: "2024/01/15 10:30:45 WARN disk almost full"
+--- date_t_time
+in:  "2024/01/15T10:30:45 controller reconcile done"
+out: "\x1b[90m2024/01/15T10:30:45\x1b[m \x1b[92mcontroller\x1b[m \x1b[92mreconcile\x1b[m \x1b[92mdone\x1b[m"
+txt: "2024/01/15T10:30:45 controller reconcile done"
+--- date_slash_suffix
+in:  "2024/01/15x 10:30:45 x y"
+out: "\x1b[92m2024/01/15x\x1b[m \x1b[97m10:30:45\x1b[m \x1b[97mx\x1b[m \x1b[97my\x1b[m"
+txt: "2024/01/15x 10:30:45 x y"
+--- time_first_twice
+in:  "10:30:45 10:30:45 ERROR boom now"
+out: "\x1b[90m10:30:45\x1b[m \x1b[90m10:30:45\x1b[m \x1b[1;91mERROR\x1b[m \x1b[92mboom\x1b[m \x1b[92mnow\x1b[m"
+txt: "10:30:45 10:30:45 ERROR boom now"
+--- time_frac_debug
+in:  "10:30:45.123 debug cache warmed"
+out: "\x1b[90m10:30:45.123\x1b[m \x1b[1;95mdebug\x1b[m \x1b[92mcache\x1b[m \x1b[92mwarmed\x1b[m"
+txt: "10:30:45.123 debug cache warmed"
+--- time_then_time_frac
+in:  "2024-01-15 10:30:45.5 INFO a b"
+out: "\x1b[90m2024-01-15\x1b[m \x1b[97m10:30:45.5\x1b[m \x1b[92mINFO\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "2024-01-15 10:30:45.5 INFO a b"
+--- level_only_prefix
+in:  "2024-01-15 10:30:45 INFO"
+out: "\x1b[90m2024-01-15\x1b[m \x1b[90m10:30:45\x1b[m \x1b[1;96mINFO\x1b[m "
+txt: "2024-01-15 10:30:45 INFO "
+--- level_first
+in:  "INFO a b"
+out: "\x1b[1;96mINFO\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "INFO a b"
+--- level_trace
+in:  "TRACE a b"
+out: "\x1b[1;95mTRACE\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "TRACE a b"
+--- level_debug
+in:  "DEBUG a b"
+out: "\x1b[1;95mDEBUG\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "DEBUG a b"
+--- level_info_lower
+in:  "info a b"
+out: "\x1b[1;96minfo\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "info a b"
+--- level_warn
+in:  "WARN a b"
+out: "\x1b[1;93mWARN\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "WARN a b"
+--- level_warning_mixed
+in:  "Warning a b"
+out: "\x1b[1;93mWarning\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "Warning a b"
+--- level_error
+in:  "ERROR a b"
+out: "\x1b[1;91mERROR\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "ERROR a b"
+--- level_fatal_lower
+in:  "fatal a b"
+out: "\x1b[1;91mfatal\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "fatal a b"
+--- level_not_prefix
+in:  "a b INFO"
+out: "\x1b[97ma\x1b[m \x1b[97mb\x1b[m \x1b[92mINFO\x1b[m"
+txt: "a b INFO"
+--- level_twice
+in:  "INFO ERROR x"
+out: "\x1b[1;96mINFO\x1b[m \x1b[92mERROR\x1b[m \x1b[97mx\x1b[m"
+txt: "INFO ERROR x"
+--- no_level_after_time
+in:  "10:30:45 notalevel x y"
+out: "\x1b[90m10:30:45\x1b[m \x1b[92mnotalevel\x1b[m \x1b[97mx\x1b[m \x1b[97my\x1b[m"
+txt: "10:30:45 notalevel x y"
+--- kv_plain
+in:  "msg starting key=value other=2"
+out: "\x1b[92mmsg\x1b[m \x1b[92mstarting\x1b[m \x1b[96mkey\x1b[m\x1b[90m=\x1b[m\x1b[97mvalue\x1b[m \x1b[96mother\x1b[m\x1b[90m=\x1b[m\x1b[97m2\x1b[m"
+txt: "msg starting key=value other=2"
+--- kv_quoted
+in:  "level=info msg=\"hello world\" count=3"
+out: "\x1b[96mlevel\x1b[m\x1b[90m=\x1b[m\x1b[97minfo\x1b[m \x1b[96mmsg\x1b[m\x1b[90m=\x1b[m\x1b[97mhello world\x1b[m \x1b[96mcount\x1b[m\x1b[90m=\x1b[m\x1b[97m3\x1b[m"
+txt: "level=info msg=hello world count=3"
+--- kv_single_quoted
+in:  "a b k='v w'"
+out: "\x1b[97ma\x1b[m \x1b[97mb\x1b[m \x1b[96mk\x1b[m\x1b[90m=\x1b[m\x1b[97m'v w'\x1b[m"
+txt: "a b k='v w'"
+--- kv_eq_first
+in:  "a b =x"
+out: "\x1b[97ma\x1b[m \x1b[97mb\x1b[m =x"
+txt: "a b =x"
+--- kv_double_eq
+in:  "a b a==b"
+out: "\x1b[97ma\x1b[m \x1b[97mb\x1b[m \x1b[96ma\x1b[m\x1b[90m=\x1b[m\x1b[97m=b\x1b[m"
+txt: "a b a==b"
+--- kv_empty_value
+in:  "a b k="
+out: "\x1b[97ma\x1b[m \x1b[97mb\x1b[m \x1b[96mk\x1b[m\x1b[90m=\x1b[m\x1b[97m\x1b[m"
+txt: "a b k="
+--- kv_many_quotes
+in:  "a b k=\"\"x\"\""
+out: "\x1b[97ma\x1b[m \x1b[97mb\x1b[m \x1b[96mk\x1b[m\x1b[90m=\x1b[m\x1b[97mx\x1b[m"
+txt: "a b k=x"
+--- kv_only_eq
+in:  "a b ="
+out: "\x1b[97ma\x1b[m \x1b[97mb\x1b[m ="
+txt: "a b ="
+--- component_short
+in:  "x y a"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[97ma\x1b[m"
+txt: "x y a"
+--- component_dotted
+in:  "x y pkg.sub_mod"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[92mpkg.sub_mod\x1b[m"
+txt: "x y pkg.sub_mod"
+--- component_digits
+in:  "x y 12345"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[97m12345\x1b[m"
+txt: "x y 12345"
+--- component_dash
+in:  "x y foo-bar"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[97mfoo-bar\x1b[m"
+txt: "x y foo-bar"
+--- component_paren
+in:  "x y (paren)"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[97m(paren)\x1b[m"
+txt: "x y (paren)"
+--- component_unicode
+in:  "x y über"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[92müber\x1b[m"
+txt: "x y über"
+--- component_cjk
+in:  "x y 日本"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[97m日本\x1b[m"
+txt: "x y 日本"
+--- component_49
+in:  "x y aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[92maaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x1b[m"
+txt: "x y aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+--- component_50
+in:  "x y aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[97maaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x1b[m"
+txt: "x y aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+--- quoted_middle
+in:  "INFO \"quoted part with spaces\" end"
+out: "\x1b[1;96mINFO\x1b[m \x1b[97m\"quoted part with spaces\"\x1b[m \x1b[92mend\x1b[m"
+txt: "INFO \"quoted part with spaces\" end"
+--- quoted_unterminated
+in:  "x y \"unterminated rest of line"
+out: "\x1b[97mx\x1b[m \x1b[97my\x1b[m \x1b[97m\"unterminated rest of line\x1b[m"
+txt: "x y \"unterminated rest of line"
+--- tab_inside
+in:  "a\tb c d"
+out: "\x1b[97ma    b\x1b[m \x1b[97mc\x1b[m \x1b[97md\x1b[m"
+txt: "a    b c d"
+--- trailing_space
+in:  "a b c "
+out: "\x1b[97ma\x1b[m \x1b[97mb\x1b[m \x1b[97mc\x1b[m"
+txt: "a b c"
+--- ansi_input
+in:  "\x1b[31mred\x1b[0m a b"
+out: "\x1b[97m\x1b[31mred\x1b[0m\x1b[m \x1b[97ma\x1b[m \x1b[97mb\x1b[m"
+txt: "red a b"
+--- utf8_split
+in:  "héllo wörld ñ"
+out: "\x1b[92mhéllo\x1b[m \x1b[92mwörld\x1b[m \x1b[97mñ\x1b[m"
+txt: "héllo wörld ñ"
+--- realistic_klog
+in:  "I1217 06:05:14.815 1 controller.go:42] \"Synced\" app=\"argocd/web\" ns=team-a"
+out: "\x1b[92mI1217\x1b[m \x1b[97m06:05:14.815\x1b[m \x1b[97m1\x1b[m \x1b[97mcontroller.go:42]\x1b[m \x1b[97m\"Synced\"\x1b[m \x1b[96mapp\x1b[m\x1b[90m=\x1b[m\x1b[97margocd/web\x1b[m \x1b[96mns\x1b[m\x1b[90m=\x1b[m\x1b[97mteam-a\x1b[m"
+txt: "I1217 06:05:14.815 1 controller.go:42] \"Synced\" app=argocd/web ns=team-a"

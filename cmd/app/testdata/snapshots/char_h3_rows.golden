@@ -1,0 +1,11 @@
+apps:
+0 argocd/api
+1 team-a/web
+2 team-b/web
+3 argocd/worker
+tree:
+0 Application /api root=true
+1 Deployment api/api root=false
+2 ConfigMap api/api-config root=false
+3 Service api/api-svc root=false
+4 Application team-b/web root=false

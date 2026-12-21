@@ -1,0 +1,127 @@
+### api (argocd)
+== direct openK9sForApplicationCR("api")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 2
+  ~ k9sPendingKind: "OldKind" -> "Application"
+  ~ k9sPendingNamespace: "old-ns" -> "argocd"
+  ~ k9sPendingName: "old-name" -> "api"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "prod"
+  + k9sContextOptions[2] = "staging"
+cmd: nil
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=api namespace=argocd usingDefault=false
+
+### web, team-a listed first
+== direct openK9sForApplicationCR("web")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 2
+  ~ k9sPendingKind: "OldKind" -> "Application"
+  ~ k9sPendingNamespace: "old-ns" -> "team-a"
+  ~ k9sPendingName: "old-name" -> "web"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "prod"
+  + k9sContextOptions[2] = "staging"
+cmd: nil
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=web namespace=team-a usingDefault=false
+
+### web, team-b listed first
+== direct openK9sForApplicationCR("web")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 2
+  ~ k9sPendingKind: "OldKind" -> "Application"
+  ~ k9sPendingNamespace: "old-ns" -> "team-b"
+  ~ k9sPendingName: "old-name" -> "web"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "prod"
+  + k9sContextOptions[2] = "staging"
+cmd: nil
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=web namespace=team-b usingDefault=false
+
+### web, first-listed web without a namespace
+== direct openK9sForApplicationCR("web")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 2
+  ~ k9sPendingKind: "OldKind" -> "Application"
+  ~ k9sPendingNamespace: "old-ns" -> "argocd"
+  ~ k9sPendingName: "old-name" -> "web"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "prod"
+  + k9sContextOptions[2] = "staging"
+cmd: nil
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=web namespace=argocd usingDefault=true
+
+### worker, empty-string namespace
+== direct openK9sForApplicationCR("worker")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 2
+  ~ k9sPendingKind: "OldKind" -> "Application"
+  ~ k9sPendingNamespace: "old-ns" -> ""
+  ~ k9sPendingName: "old-name" -> "worker"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "prod"
+  + k9sContextOptions[2] = "staging"
+cmd: nil
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=worker namespace="" usingDefault=false
+
+### ghost, not in the list
+== direct openK9sForApplicationCR("ghost")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 2
+  ~ k9sPendingKind: "OldKind" -> "Application"
+  ~ k9sPendingNamespace: "old-ns" -> "argocd"
+  ~ k9sPendingName: "old-name" -> "ghost"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "prod"
+  + k9sContextOptions[2] = "staging"
+cmd: nil
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=ghost namespace=argocd usingDefault=true
+
+### web, no apps
+== direct openK9sForApplicationCR("web")
+state:
+  ~ state.Mode: "normal" -> "k9s-context-select"
+  - k9sContextOptions = nil
+  ~ k9sContextSelected: 5 -> 2
+  ~ k9sPendingKind: "OldKind" -> "Application"
+  ~ k9sPendingNamespace: "old-ns" -> "argocd"
+  ~ k9sPendingName: "old-name" -> "web"
+  + k9sContextOptions.len = 3
+  + k9sContextOptions[0] = "dev"
+  + k9sContextOptions[1] = "prod"
+  + k9sContextOptions[2] = "staging"
+cmd: nil
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=web namespace=argocd usingDefault=true
+
+### web, no kubeconfig
+== direct openK9sForApplicationCR("web")
+state: unchanged
+cmd: set
+logs:
+  DEBU Opening k9s for Application CR component=k9s name=web namespace=team-a usingDefault=false
+  WARN Could not load kubeconfig contexts component=k9s err="failed to read kubeconfig at $TMP/missing-kubeconfig: open $TMP/missing-kubeconfig: no such file or directory"
+

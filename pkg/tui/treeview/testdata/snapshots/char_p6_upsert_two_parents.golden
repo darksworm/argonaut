@@ -1,0 +1,29 @@
+== node with two parents in the tree and one missing ==
+size=100x30 selIdx=0 SelectedUID="demo::__app_root__"
+filter="" matches=nil currentMatch=0
+sort=nil
+row 0: demo::__app_root__ expanded=true
+row 1:   demo::a expanded=true
+row 2:     demo::shared expanded=true
+row 3:   demo::b expanded=true
+row 4:     demo::shared expanded=true
+roots=[demo::__app_root__]
+nodesByApp[demo]=[demo::a demo::b demo::shared demo::__app_root__]
+rootByApp[demo]=demo::__app_root__ held=true
+expanded[demo::__app_root__]=true
+expanded[demo::a]=true
+expanded[demo::b]=true
+expanded[demo::shared]=true
+node demo::__app_root__: uid=demo::__app_root__ kind="Application" name="demo" group="" version="" ns=""
+  status="" health="" healthMsg="" created=zero
+  parent=- children=[demo::a demo::b]
+node demo::a: uid=demo::a kind="Deployment" name="a" group="" version="" ns=""
+  status="" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[demo::shared]
+node demo::b: uid=demo::b kind="Deployment" name="b" group="" version="" ns=""
+  status="" health="" healthMsg="" created=zero
+  parent=demo::__app_root__ children=[demo::shared]
+node demo::shared: uid=demo::shared kind="Pod" name="shared" group="" version="" ns=""
+  status="" health="" healthMsg="" created=zero
+  parent=demo::b children=[]
+

@@ -1,0 +1,288 @@
+### stale epoch: dropped
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failure, confirm-sync mode: no status, selections kept, modal closed
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### failure, search mode: mode kept
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, watch off, 2 selected: selections cleared, modal closed
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, watch on, 1 selected: no multi tree
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, watch on, 2 selected (web, api): multi tree, first web, loads run
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["web"] = true
+  + treeWatchCleanups = nil
+cmd: batch of 5 commands, ran [0 2], results sorted
+  loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
+  loaded app="web" namespace="team-a" health="Healthy" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests, sorted:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+logs: none
+
+### success, watch on, 2 selected, search mode: multi tree, mode kept
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["web"] = true
+  + treeWatchCleanups = nil
+cmd: batch of 5 commands, ran [0 2], results sorted
+  loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
+  loaded app="web" namespace="team-a" health="Healthy" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests, sorted:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+logs: none
+
+### success, watch on, 2 selected, one not in the list: bare ghost loads
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["ghost"] = true
+  - state.Selections.SelectedApps["worker"] = true
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["ghost"] = true
+  + state.SavedSelections.SelectedApps["worker"] = true
+  + treeWatchCleanups = nil
+cmd: batch of 5 commands, ran [0 2], results sorted
+  loaded app="ghost" namespace="" health="" sync="" tree={"nodes":[]} resources="" epoch=2
+  loaded app="worker" namespace="argocd" health="Progressing" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests, sorted:
+  GET /api/v1/applications/ghost
+  GET /api/v1/applications/ghost/resource-tree
+  GET /api/v1/applications/worker/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/worker?appNamespace=argocd
+logs: none
+
+### success, watch on, 2 in the set, 1 selected: multi tree of 1 app
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["worker"] = false
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["worker"] = false
+  + treeWatchCleanups = nil
+cmd: batch of 3 commands, ran [0], results sorted
+  loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests, sorted:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+logs: none
+
+### success, watch on, 2 in the set, none selected: no multi tree
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = false
+  - state.Selections.SelectedApps["worker"] = false
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### success, watch on, tree without a tree view model: a new one
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["web"] = true
+  ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
+  ~ state.Modals.ConfirmTarget: &"web" -> nil
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+  ~ treeView: nil -> &treeview.TreeView
+  ~ treeLoading: false -> true
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "tree"
+  + state.SavedNavigation[0].TreeApp = &model.TreeAppInfo
+  + state.SavedNavigation[0].TreeApp.Name = "web"
+  + state.SavedNavigation[0].TreeApp.AppNamespace = &"team-b"
+  + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["web"] = true
+  + treeView.Model = set tea.Model
+  + treeView.width = 94
+  + treeView.height = 30
+  + treeView.palette.Accent = set color.Color
+  + treeView.palette.Warning = set color.Color
+  + treeView.palette.Dim = set color.Color
+  + treeView.palette.Success = set color.Color
+  + treeView.palette.Danger = set color.Color
+  + treeView.palette.Progress = set color.Color
+  + treeView.palette.Unknown = set color.Color
+  + treeView.palette.Info = set color.Color
+  + treeView.palette.Text = set color.Color
+  + treeView.palette.Gray = set color.Color
+  + treeView.palette.SelectedBG = set color.Color
+  + treeView.palette.CursorSelectedBG = set color.Color
+  + treeView.palette.CursorBG = set color.Color
+  + treeView.palette.Border = set color.Color
+  + treeView.palette.MutedBG = set color.Color
+  + treeView.palette.ShadeBG = set color.Color
+  + treeView.palette.DarkBG = set color.Color
+  + treeView.now = set
+  + treeWatchCleanups = nil
+cmd: batch of 5 commands, ran [0 2], results sorted
+  loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
+  loaded app="web" namespace="team-a" health="Healthy" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+app watch cleanups: 0, tree watch cleanups: 1, old tree stream done closed: true
+requests, sorted:
+  GET /api/v1/applications/api/resource-tree?appNamespace=argocd
+  GET /api/v1/applications/api?appNamespace=argocd
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
+  GET /api/v1/applications/web?appNamespace=team-a
+logs: none
+

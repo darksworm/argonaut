@@ -1,0 +1,61 @@
+=== plain
+╭─ Application shop ───────────────────╮
+│                                      │
+│ first                                │
+│                                      │
+│ a line that is much longer than the… │
+│ last                                 │
+│                                      │
+╰──────────────────────────────────────╯
+=== flush
+╭─ Application shop ───────────────────╮
+│ first                                │
+│                                      │
+│ a line that is much longer than the… │
+│ last                                 │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+=== status
+╭─ Pod web ──────── ⟳ updated 12s ago ─╮
+│                                      │
+│ first                                │
+│                                      │
+╰──────────────────────────────────────╯
+=== both markers
+╭─ Pod web ───────────── ▲ more above ─╮
+│                                      │
+│ first                                │
+│                                      │
+╰─────────────────────── ▼ more below ─╯
+=== status and markers
+╭─ Pod web ─────────── ⟳ 10s ─ ▲ more above ─╮
+│                                            │
+│ first                                      │
+╰───────────────────────────── ▼ more below ─╯
+=== long title clipped
+╭─ Deployment a-very-long-de… ─ ⟳ 10s ─╮
+│                                      │
+│ first                                │
+╰──────────────────────────────────────╯
+=== title squeezed out
+╭─ …  ⟳ updated 1m ago ─ ▲ more above ─╮
+│                  │
+╰──────────────────╯
+=== zero rows
+╭─ Pod web ──────────────────╮
+╰───────────── ▼ more below ─╯
+=== no body
+╭─ Pod web ──────────────────╮
+│                            │
+│                            │
+╰────────────────────────────╯
+=== tiny width
+╭─ … ╮
+│  │
+│ first │
+╰ ▼ more below ─╯
+=== zero width
+╭─ … ╮
+│  │
+╰╯
