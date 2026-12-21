@@ -7,25 +7,17 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-// helpSection is one titled block of the help modal. Each row is a list of
-// items; a row that does not fit wraps between items, never inside one.
 type helpSection struct {
 	title string
 	rows  [][]string
 }
 
 const (
-	// helpWideMinCols is the width from which section titles sit in a
-	// column left of their rows instead of above them
 	helpWideMinCols = 60
-	// helpTitleCol is the width of that title column
-	helpTitleCol = 12
-	// helpHangIndent indents the continuation lines of a wrapped row
-	helpHangIndent = 2
-	// helpChromeCols is the main padding, border and inner padding around
-	// the help text
-	helpChromeCols = 6
-	helpCloseHint  = "Press ?, q or Esc to close"
+	helpTitleCol    = 12
+	helpHangIndent  = 2
+	helpChromeCols  = 6
+	helpCloseHint   = "Press ?, q or Esc to close"
 )
 
 func (m *Model) renderHelpModal() string {
@@ -34,18 +26,14 @@ func (m *Model) renderHelpModal() string {
 	body := m.helpBodyLines(area.width)
 	offset := max(0, min(m.state.Modals.HelpScrollOffset, area.maxOffset(len(body))))
 	lines := layoutHelp(body, area, offset)
-	// No header: occupy full screen with the help box and status line
 	return m.renderFullScreenViewWithOptions("", strings.Join(lines, "\n"), status,
 		FullScreenViewOptions{ContentBordered: true, BorderColor: magentaBright})
 }
 
-// helpArea is the text area inside the help box, in cells
 type helpArea struct {
 	width, height int
 }
 
-// helpTextArea sizes the text area for a box that fills the terminal above
-// the status line.
 func (m *Model) helpTextArea(status string) helpArea {
 	return helpArea{
 		width:  max(1, m.state.Terminal.Cols-helpChromeCols),
@@ -60,14 +48,10 @@ func (a helpArea) maxOffset(bodyLines int) int {
 	return max(0, bodyLines-a.viewportRows())
 }
 
-// fits reports whether the body and the close hint fit without scrolling
-// (with one blank line between them).
 func (a helpArea) fits(bodyLines int) bool {
 	return bodyLines+2 <= a.height
 }
 
-// viewportRows is how many body lines show when the help scrolls: the last
-// line of the box holds the close hint.
 func (a helpArea) viewportRows() int {
 	return max(1, a.height-1)
 }
@@ -82,16 +66,11 @@ func (m *Model) helpPageSize() int {
 	return area.viewportRows()
 }
 
-// helpScrollMetrics returns the help text area and the body's line count
-// for the current terminal size.
 func (m *Model) helpScrollMetrics() (helpArea, int) {
 	area := m.helpTextArea(m.renderStatusLine())
 	return area, len(m.helpBodyLines(area.width))
 }
 
-// layoutHelp fits the help body into the area. A body that fits keeps its
-// blank padding where there is room; a taller one shows a window starting
-// at offset, with the close hint pinned to the last line.
 func layoutHelp(body []string, area helpArea, offset int) []string {
 	if area.fits(len(body)) {
 		return padHelpBody(body, area)
@@ -101,8 +80,6 @@ func layoutHelp(body []string, area helpArea, offset int) []string {
 	return append(lines, window.footer(area.width))
 }
 
-// padHelpBody frames a body that fits with blank lines and the close hint,
-// dropping the trailing blank line and then the leading one if needed.
 func padHelpBody(body []string, area helpArea) []string {
 	hint := statusStyle.Render(truncateWithEllipsis(helpCloseHint, area.width))
 	lines := append(append([]string{""}, body...), "", hint, "")
@@ -115,14 +92,10 @@ func padHelpBody(body []string, area helpArea) []string {
 	return lines
 }
 
-// helpWindow is the part of the help body on screen: lines offset to end
-// (exclusive) of total.
 type helpWindow struct {
 	offset, end, total int
 }
 
-// footer is the close hint plus where the window is in the body, in the
-// longest form that fits the width.
 func (w helpWindow) footer(width int) string {
 	if w.offset == 0 && w.end >= w.total {
 		return statusStyle.Render(truncateWithEllipsis(helpCloseHint, width))
@@ -139,7 +112,6 @@ func (w helpWindow) footer(width int) string {
 	return statusStyle.Render(truncateWithEllipsis(helpCloseHint, width))
 }
 
-// arrow points to where more of the body is
 func (w helpWindow) arrow() string {
 	switch {
 	case w.offset > 0 && w.end < w.total:
@@ -152,9 +124,6 @@ func (w helpWindow) arrow() string {
 	return ""
 }
 
-// helpBodyLines renders all help sections, a blank line apart, for a text
-// area width cells wide. From helpWideMinCols on, section titles sit in a
-// column left of their rows; below it they sit above them.
 func (m *Model) helpBodyLines(width int) []string {
 	render := helpSectionTitleAbove
 	if m.state.Terminal.Cols >= helpWideMinCols {
@@ -185,7 +154,6 @@ func helpSectionTitle(section helpSection) string {
 	return lipgloss.NewStyle().Foreground(syncedColor).Bold(true).Render(section.title)
 }
 
-// helpRowLines wraps each row to fit width after indent and indents it.
 func helpRowLines(rows [][]string, width, indent int) []string {
 	pad := strings.Repeat(" ", indent)
 	var lines []string
@@ -197,8 +165,6 @@ func helpRowLines(rows [][]string, width, indent int) []string {
 	return lines
 }
 
-// wrapHelpRow packs a row's items into lines at most width cells wide,
-// breaking only between items. Continuation lines get a hanging indent.
 func wrapHelpRow(items []string, width int) []string {
 	sep := " " + helpBullet() + " "
 	hang := strings.Repeat(" ", helpHangIndent)
@@ -217,8 +183,6 @@ func wrapHelpRow(items []string, width int) []string {
 	return hardWrapHelpLines(lines, width)
 }
 
-// hardWrapHelpLines breaks lines holding an item wider than the row itself;
-// the pieces after the first keep the hanging indent.
 func hardWrapHelpLines(lines []string, width int) []string {
 	hang := strings.Repeat(" ", helpHangIndent)
 	wrapper := lipgloss.NewStyle().Width(max(1, width-helpHangIndent))
@@ -238,9 +202,6 @@ func hardWrapHelpLines(lines []string, width int) []string {
 	return out
 }
 
-// splitHelpLines breaks lines at embedded newlines (a diff formatter
-// command may hold one) so each line is measured as it shows on screen;
-// the pieces after the first get the hanging indent.
 func splitHelpLines(lines []string, hang string) []string {
 	var out []string
 	for _, line := range lines {
@@ -302,7 +263,6 @@ func helpViewsSection() helpSection {
 	}}
 }
 
-// helpAppsViewSection lists hotkeys and commands specific to the apps view
 func helpAppsViewSection() helpSection {
 	k, c := helpKeycap, helpMono
 	return helpSection{title: "APPS VIEW", rows: [][]string{
@@ -315,7 +275,6 @@ func helpAppsViewSection() helpSection {
 	}}
 }
 
-// helpTreeViewSection lists hotkeys specific to the tree/resources view
 func helpTreeViewSection() helpSection {
 	k, c := helpKeycap, helpMono
 	return helpSection{title: "TREE VIEW", rows: [][]string{
@@ -335,8 +294,6 @@ func (m *Model) helpCommandsSection() helpSection {
 	}}
 }
 
-// helpDiffTool names the diff tool for the help screen. Plain diffs stand
-// out in yellow with a nudge towards delta; delta in use shows green.
 func (m *Model) helpDiffTool() []string {
 	bold := lipgloss.NewStyle().Bold(true)
 	switch summary := m.diffToolSummary(); summary {

@@ -172,7 +172,7 @@
 [95m╭─ [m[97mPod web-6f7d9b-x4k2m[m[95m ─────────────────[m[95m [m[90m⟳ 10s[m[95m ─[m[95m╮[m
 [95m│[m                                                [95m│[m
 [95m│[m [90mHealth        [m[91mDegraded[m                         [95m│[m
-[95m│[m [90mSync          [m[90mOutOfSync[m                        [95m│[m
+[95m│[m [90mSync          [m[91mOutOfSync[m                        [95m│[m
 [95m│[m [90mAge           [m[97m3d[m                               [95m│[m
 [95m│[m [90mMessage       [m[90mcontainers with unready status: [m [95m│[m
 [95m│[m               [90m[web] and the readiness probe ke[m [95m│[m

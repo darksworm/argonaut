@@ -71,7 +71,7 @@ state:
   ~ inputComponents.commandInput: textinput.Model value="theme" focused=true pos=5 -> textinput.Model value="" focused=false pos=0
   ~ themeNav.cursor: 0 -> 18
   ~ themeNav.itemCount: 0 -> 20
-  ~ themeNav.viewportHeight: 10 -> 19
+  ~ themeNav.viewportHeight: 10 -> 20
   - themeOptions = nil
   + themeOptions.len = 20
   + themeOptions[0].Name = "catppuccin-latte"

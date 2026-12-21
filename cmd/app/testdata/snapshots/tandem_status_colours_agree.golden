@@ -1,0 +1,16 @@
+Healthy: pane Success, tree Success: agree
+Running: pane Success, tree Success: agree
+Synced: pane Success, tree Success: agree
+Succeeded: pane Success, tree Success: agree
+Progressing: pane Progress, tree Progress: agree
+Pending: pane Progress, tree Progress: agree
+Degraded: pane Danger, tree Danger: agree
+Error: pane Danger, tree Danger: agree
+CrashLoop: pane Danger, tree Danger: agree
+Failed: pane Danger, tree Danger: agree
+SyncFailed: pane Danger, tree Danger: agree
+OutOfSync: pane Danger, tree Danger: agree
+Missing: pane Unknown, tree Unknown: agree
+Unknown: pane Unknown, tree Unknown: agree
+Suspended: pane Unknown, tree Unknown: agree
+Terminating: pane Unknown, tree Unknown: agree

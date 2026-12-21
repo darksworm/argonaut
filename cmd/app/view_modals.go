@@ -1264,18 +1264,19 @@ type themeWindow struct {
 // offset and the terminal height.
 func (m *Model) visibleThemes() themeWindow {
 	total := len(m.themeOptions)
-	maxThemeLines := m.themeListHeight()
-
-	// Always reserve space for scroll indicators to keep popup size consistent
-	scrollIndicatorLines := 0
-	if total > maxThemeLines {
-		scrollIndicatorLines = 2 // Reserve space for both up and down indicators
-	}
-	availableLines := maxThemeLines - scrollIndicatorLines
-
+	availableLines, reserve := m.themeRowBudget()
 	start := m.state.UI.ThemeScrollOffset
 	end := min(total, start+availableLines)
-	return themeWindow{start: start, end: end, total: total, reserve: scrollIndicatorLines > 0}
+	return themeWindow{start: start, end: end, total: total, reserve: reserve}
+}
+
+func (m *Model) themeRowBudget() (int, bool) {
+	total := len(m.themeOptions)
+	maxThemeLines := m.themeListHeight()
+	if total > maxThemeLines {
+		return maxThemeLines - 2, true
+	}
+	return total, false
 }
 
 // themeListHeight is the number of lines the theme list may use: the terminal

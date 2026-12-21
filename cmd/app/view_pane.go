@@ -348,21 +348,6 @@ func paneMessageLines(message string, width int) []string {
 	return lines
 }
 
-// severityColor mirrors the tree rows' status coloring for the pane's
-// status fields.
-func severityColor(s string) color.Color {
-	switch strings.ToLower(s) {
-	case "healthy", "running", "synced", "succeeded":
-		return currentPalette.Success
-	case "progressing", "pending":
-		return currentPalette.Progress
-	case "degraded", "error", "crashloop", "failed", "syncfailed":
-		return currentPalette.Danger
-	default:
-		return currentPalette.Unknown
-	}
-}
-
 // renderResourceStatusBody formats a resource row's status block: the tree's
 // local knowledge (health, sync, age, health message) plus the resource's
 // own row from the app's last sync RESULT. Unknown fields are skipped.
@@ -393,6 +378,10 @@ func addResourceStatusFields(fields *paneFields, status *model.ResourceStatusSum
 	if status.HealthMessage != "" {
 		fields.row("Message", status.HealthMessage, lipgloss.NewStyle().Foreground(currentPalette.Dim))
 	}
+}
+
+func severityColor(status string) color.Color {
+	return currentPalette.StatusColor(status)
 }
 
 // findSyncResult returns the first RESULT row for the target, or nil.

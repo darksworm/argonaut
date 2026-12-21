@@ -46,11 +46,6 @@ func (m *Model) handleNavigationDown() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// treeViewportHeight computes the number of rows available to render the
-// tree panel body, mirroring the layout math in renderMainLayout/renderTreePanel.
-// viewportRowBudget returns the rows available to the content box after the
-// banner, bars and status line — the budget paneLayout splits when a pane
-// is open.
 func (m *Model) viewportRowBudget() int {
 	const (
 		BORDER_LINES       = 2
@@ -60,14 +55,8 @@ func (m *Model) viewportRowBudget() int {
 	)
 	header := m.renderBanner()
 	headerLines := countLines(header)
-	searchLines := 0
-	if m.state.Mode == model.ModeSearch {
-		searchLines = 1 // search bar is single-line
-	}
-	commandLines := 0
-	if m.state.Mode == model.ModeCommand {
-		commandLines = 1 // command bar is single-line
-	}
+	searchLines := countLines(m.renderEnhancedSearchBar())
+	commandLines := countLines(m.renderEnhancedCommandBar())
 	overhead := BORDER_LINES + headerLines + searchLines + commandLines + TABLE_HEADER_LINES + TAG_LINE + STATUS_LINES
 	return max(0, m.state.Terminal.Rows-overhead)
 }
@@ -689,15 +678,9 @@ func (m *Model) applyThemePreview(themeName string) {
 	m.applyThemeToModel()
 }
 
-// themePageSize returns the number of visible theme rows for page scrolling
 func (m *Model) themePageSize() int {
-	headerLines := 2 // title + blank line
-	borderLines := 4 // top + bottom border + padding
-	footerLines := 2 // potential warning message + blank line
-	statusLine := 1  // status line at bottom
-	maxAvailableHeight := m.state.Terminal.Rows - headerLines - borderLines - footerLines - statusLine
-	maxThemeLines := max(5, maxAvailableHeight)
-	return max(1, maxThemeLines-2) // Reserve 2 lines for scroll indicators
+	rows, _ := m.themeRowBudget()
+	return rows
 }
 
 // handleHelpModeKeys handles input when in help mode

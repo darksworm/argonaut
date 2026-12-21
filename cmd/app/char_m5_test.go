@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -304,6 +305,7 @@ func m5FakeTools(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	script := "#!/bin/sh\n" +
+		"[ \"${M5_SH:-}\" = 1 ] || { echo \"tool called without sh wrapper\" >&2; exit 96; }\n" +
 		"echo \"$0 args: $*\"\n" +
 		"echo \"COLUMNS=${COLUMNS-unset} DELTA_PAGER=${DELTA_PAGER-unset}\"\n" +
 		"printf '\\033[1mΔ %s/live.yaml ⟶ desired\\033[0m\\n' \"$M5_TMP\"\n" +
@@ -314,10 +316,31 @@ func m5FakeTools(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
+	m5WriteShWrapper(t, dir)
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("M5_TMP", filepath.Join(os.TempDir(), "argonaut-diff"))
+	t.Setenv("M5_SH", "")
 	t.Setenv("COLUMNS", "inherited")
 	return dir
+}
+
+func m5WriteShWrapper(t *testing.T, dir string) {
+	t.Helper()
+	shPath, err := exec.LookPath("sh")
+	if err != nil {
+		t.Fatalf("look up sh: %v", err)
+	}
+	if abs, err := filepath.Abs(shPath); err == nil {
+		shPath = abs
+	}
+	wrapper := "#!" + shPath + "\n" +
+		"[ \"$1\" = -lc ] || { echo \"sh called without -lc: $*\" >&2; exit 97; }\n" +
+		"shift\n" +
+		"export M5_SH=1\n" +
+		"exec " + shellEscape(shPath) + " -c \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(dir, "sh"), []byte(wrapper), 0o755); err != nil {
+		t.Fatal(err)
+	}
 }
 
 type m5FormatCase struct {

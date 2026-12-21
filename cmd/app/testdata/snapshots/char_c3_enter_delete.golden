@@ -4,7 +4,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "delete" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"api"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"api"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
@@ -16,7 +16,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "del" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"web"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="del" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
@@ -28,7 +28,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "delete" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"web"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-b"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
@@ -40,7 +40,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "delete" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"worker"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"jobs"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="delete" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
@@ -124,7 +124,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "delete web" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"web"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="delete web" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
@@ -136,7 +136,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "delete WEB" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"web"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="delete WEB" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
@@ -148,7 +148,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "delete WEB x" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"WEB"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="delete WEB x" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
@@ -160,7 +160,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "delete web" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"web"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"web"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="delete web" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
@@ -172,7 +172,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "delete api" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"api"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"api"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="delete api" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
@@ -184,7 +184,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "del worker" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"worker"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"jobs"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="del worker" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
@@ -196,7 +196,7 @@ state:
   ~ state.Mode: "command" -> "confirm-app-delete"
   ~ state.UI.Command: "rm api x" -> ""
   ~ state.Modals.DeleteAppName: nil -> &"api"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"api"
+  ~ state.Modals.DeleteAppNamespace: nil -> &"argocd"
   ~ state.Modals.DeleteCascade: false -> true
   ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
   ~ inputComponents.commandInput: textinput.Model value="rm api x" focused=true pos=8 -> textinput.Model value="" focused=false pos=0

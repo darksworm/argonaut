@@ -1,0 +1,28 @@
+tree normal 80x24: renders 20 rows, viewportRowBudget 20: agree
+tree search 80x24: renders 17 rows, viewportRowBudget 17: agree
+tree command 80x24: renders 17 rows, viewportRowBudget 17: agree
+theme modal 80x24: renders 13 of 20 themes, themePageSize 13: agree
+diff 80x24: renders 19 lines, diffContentHeight 19: agree
+search bar 80x24: width 78, main box 78: agree
+command bar 80x24: width 78, main box 78: agree
+tree normal 100x30: renders 26 rows, viewportRowBudget 26: agree
+tree search 100x30: renders 23 rows, viewportRowBudget 23: agree
+tree command 100x30: renders 23 rows, viewportRowBudget 23: agree
+theme modal 100x30: renders 20 of 20 themes, themePageSize 20: agree
+diff 100x30: renders 25 lines, diffContentHeight 25: agree
+search bar 100x30: width 98, main box 98: agree
+command bar 100x30: width 98, main box 98: agree
+tree normal 40x24: renders 20 rows, viewportRowBudget 20: agree
+tree search 40x24: renders 17 rows, viewportRowBudget 17: agree
+tree command 40x24: renders 17 rows, viewportRowBudget 17: agree
+theme modal 40x24: renders 13 of 20 themes, themePageSize 13: agree
+diff 40x24: renders 19 lines, diffContentHeight 19: agree
+search bar 40x24: width 38, main box 38: agree
+command bar 40x24: width 38, main box 38: agree
+tree normal 120x40: renders 31 rows, viewportRowBudget 31: agree
+tree search 120x40: renders 28 rows, viewportRowBudget 28: agree
+tree command 120x40: renders 28 rows, viewportRowBudget 28: agree
+theme modal 120x40: renders 20 of 20 themes, themePageSize 20: agree
+diff 120x40: renders 35 lines, diffContentHeight 35: agree
+search bar 120x40: width 118, main box 118: agree
+command bar 120x40: width 118, main box 118: agree

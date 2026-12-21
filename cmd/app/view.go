@@ -15,35 +15,29 @@ import (
 	"github.com/darksworm/argonaut/pkg/sort"
 )
 
-// Color mappings from TypeScript colorFor() function
 var (
-	// Color scheme matching React+Ink app
 	magentaBright = lipgloss.Color("13") // Selection highlight
 	yellowBright  = lipgloss.Color("11") // Headers
-	dimColor      = lipgloss.Color("8")  // Dimmed text
+	dimColor      = lipgloss.Color("8")
 
-	// Status colors (matching TypeScript colorFor function)
-	syncedColor    = lipgloss.Color("10") // Green for Synced/Healthy
-	outOfSyncColor = lipgloss.Color("9")  // Red for OutOfSync/Degraded
-	progressColor  = lipgloss.Color("11") // Yellow for Progressing
-	unknownColor   = lipgloss.Color("8")  // Dim for Unknown
-	cyanBright     = lipgloss.Color("14") // Cyan accents
-	whiteBright    = lipgloss.Color("15") // Bright white
+	syncedColor    = lipgloss.Color("10")
+	outOfSyncColor = lipgloss.Color("9")
+	progressColor  = lipgloss.Color("11")
+	unknownColor   = lipgloss.Color("8")
+	cyanBright     = lipgloss.Color("14")
+	whiteBright    = lipgloss.Color("15")
 
-	// Additional colors for modals
-	redColor = lipgloss.Color("9") // Red
+	redColor = lipgloss.Color("9")
 )
 
-// HighlightLogLine applies syntax highlighting to a single log line
 func HighlightLogLine(line string) string {
 	if strings.TrimSpace(line) == "" {
 		return line
 	}
 
-	// Use a more sophisticated parser that handles quoted strings
 	parts, err := parseLogLineParts(line)
 	if err != nil || len(parts) < 3 {
-		return line // Fallback to original line if parsing fails
+		return line
 	}
 
 	var highlighted strings.Builder
@@ -52,19 +46,15 @@ func HighlightLogLine(line string) string {
 	return highlighted.String()
 }
 
-// writeLogLinePrefix writes the timestamp, the time and the log level that
-// open a log line, each only when present, and returns how many parts it used.
 func writeLogLinePrefix(highlighted *strings.Builder, parts []string) int {
 	partIndex := 0
 
-	// Try to identify timestamp (first part that looks like a timestamp)
 	if partIndex < len(parts) && looksLikeTimestamp(parts[partIndex]) {
 		highlighted.WriteString(lipgloss.NewStyle().Foreground(dimColor).Render(parts[partIndex]))
 		highlighted.WriteString(" ")
 		partIndex++
 	}
 
-	// Try to identify time (second part that looks like HH:MM:SS)
 	if partIndex < len(parts) && looksLikeTime(parts[partIndex]) {
 		highlighted.WriteString(lipgloss.NewStyle().Foreground(dimColor).Render(parts[partIndex]))
 		highlighted.WriteString(" ")
@@ -79,7 +69,6 @@ func writeLogLinePrefix(highlighted *strings.Builder, parts []string) int {
 	return partIndex
 }
 
-// logLevelStyle returns the bold colour style of a log level word.
 func logLevelStyle(level string) lipgloss.Style {
 	switch strings.ToUpper(level) {
 	case "DEBUG", "TRACE":
@@ -95,7 +84,6 @@ func logLevelStyle(level string) lipgloss.Style {
 	}
 }
 
-// writeLogLineBody writes the parts after the prefix, separated by spaces.
 func writeLogLineBody(highlighted *strings.Builder, parts []string) {
 	for i, part := range parts {
 		highlighted.WriteString(highlightLogPart(part))
@@ -105,8 +93,6 @@ func writeLogLineBody(highlighted *strings.Builder, parts []string) {
 	}
 }
 
-// highlightLogPart colours one body part: a key=value pair, a component
-// name or regular text.
 func highlightLogPart(part string) string {
 	if strings.Contains(part, "=") {
 		return highlightLogKeyValue(part)
@@ -117,9 +103,6 @@ func highlightLogPart(part string) string {
 	return lipgloss.NewStyle().Foreground(whiteBright).Render(part)
 }
 
-// highlightLogKeyValue colours a part that holds an "=". It splits on the
-// first "=" only; a part that starts with "=" is not a key=value pair and
-// stays as it is.
 func highlightLogKeyValue(part string) string {
 	eqIndex := strings.Index(part, "=")
 	if eqIndex <= 0 {
@@ -133,7 +116,6 @@ func highlightLogKeyValue(part string) string {
 		lipgloss.NewStyle().Foreground(whiteBright).Render(value)
 }
 
-// parseLogLineParts parses a log line into parts, properly handling quoted strings
 func parseLogLineParts(line string) ([]string, error) {
 	var splitter logLineSplitter
 	for i := 0; i < len(line); i++ {
@@ -143,8 +125,6 @@ func parseLogLineParts(line string) ([]string, error) {
 	return splitter.parts, nil
 }
 
-// logLineSplitter is the state of parseLogLineParts while it walks a line
-// byte by byte.
 type logLineSplitter struct {
 	parts     []string
 	current   strings.Builder
@@ -152,8 +132,6 @@ type logLineSplitter struct {
 	quoteChar byte
 }
 
-// add takes the next byte of the line. A space outside quotes ends a part;
-// inside quotes every byte belongs to the part.
 func (s *logLineSplitter) add(char byte) {
 	switch {
 	case !s.inQuotes && (char == '"' || char == '\''):
@@ -172,7 +150,6 @@ func (s *logLineSplitter) add(char byte) {
 	}
 }
 
-// flush ends the current part, if it has any bytes.
 func (s *logLineSplitter) flush() {
 	if s.current.Len() > 0 {
 		s.parts = append(s.parts, s.current.String())
@@ -180,14 +157,12 @@ func (s *logLineSplitter) flush() {
 	}
 }
 
-// looksLikeTimestamp checks if a string resembles a timestamp
 func looksLikeTimestamp(s string) bool {
-	// Match patterns like: 2024/01/15, 10:30:45, 2024-01-15T10:30:45, etc.
 	timestampPatterns := []string{
-		`^\d{4}/\d{2}/\d{2}$`,                  // 2024/01/15
-		`^\d{2}:\d{2}:\d{2}`,                   // 10:30:45
-		`^\d{4}-\d{2}-\d{2}`,                   // 2024-01-15
-		`^\d{4}/\d{2}/\d{2}T\d{2}:\d{2}:\d{2}`, // 2024/01/15T10:30:45
+		`^\d{4}/\d{2}/\d{2}$`,
+		`^\d{2}:\d{2}:\d{2}`,
+		`^\d{4}-\d{2}-\d{2}`,
+		`^\d{4}/\d{2}/\d{2}T\d{2}:\d{2}:\d{2}`,
 	}
 
 	for _, pattern := range timestampPatterns {
@@ -198,7 +173,6 @@ func looksLikeTimestamp(s string) bool {
 	return false
 }
 
-// looksLikeLogLevel checks if a string is a log level
 func looksLikeLogLevel(s string) bool {
 	levels := []string{"DEBUG", "INFO", "WARN", "WARNING", "ERROR", "FATAL", "TRACE"}
 	s = strings.ToUpper(s)
@@ -210,21 +184,16 @@ func looksLikeLogLevel(s string) bool {
 	return false
 }
 
-// looksLikeTime checks if a string resembles a time (HH:MM:SS)
 func looksLikeTime(s string) bool {
 	timePattern := `^\d{2}:\d{2}:\d{2}$`
 	matched, _ := regexp.MatchString(timePattern, s)
 	return matched
 }
 
-// isLikelyComponent checks if a string looks like a component name
 func isLikelyComponent(s string) bool {
-	// Component names typically contain letters, numbers, underscores, dots
-	// No spaces, no special characters except underscore and dot
 	if strings.ContainsAny(s, " \t\n\r\"'()[]{}<>,;:!@#$%^&*+-=|\\") {
 		return false
 	}
-	// Should have at least one letter
 	hasLetter := false
 	for _, r := range s {
 		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') {
@@ -235,42 +204,32 @@ func isLikelyComponent(s string) bool {
 	return hasLetter && len(s) > 1 && len(s) < 50
 }
 
-// Styles matching React+Ink components
 var (
-	// Main container style (matches MainLayout Box)
 	mainContainerStyle = lipgloss.NewStyle().
 				PaddingLeft(1).
 				PaddingRight(1)
 
-	// Border style for main content area (matches ListView container)
-	// Add inner padding for readability; width calculations account for it
 	contentBorderStyle = lipgloss.NewStyle().
 				Border(lipgloss.RoundedBorder()).
 				BorderForeground(magentaBright).
 				PaddingLeft(1).
 				PaddingRight(1)
 
-	// Header styles (matches ListView header)
 	headerStyle = lipgloss.NewStyle().
 			Bold(true).
 			Foreground(yellowBright)
 
-	// Selection highlight style (matches ListView active items)
 	selectedStyle = lipgloss.NewStyle().
 			Background(magentaBright)
-	// Cursor sitting on a selected row should stand out
 	cursorOnSelectedStyle = lipgloss.NewStyle().
 				Background(cyanBright)
-	// Flash highlight for refresh feedback
 	refreshFlashStyle = lipgloss.NewStyle().
 				Background(syncedColor)
 
-	// Status bar style (matches MainLayout status line)
 	statusStyle = lipgloss.NewStyle().
 			Foreground(dimColor)
 )
 
-// ASCII icons matching React ListView
 const (
 	checkIcon = "V"
 	warnIcon  = "!"
@@ -279,37 +238,28 @@ const (
 	dotIcon   = "."
 )
 
-// View implements tea.Model.View - 1:1 mapping from React App.tsx
 func (m *Model) View() tea.View {
 	m.renderCount++
 
 	content := m.viewScreen()
 
-	// Store plain text content for text selection extraction
 	m.storeRenderedContent(content)
 
-	// Apply selection highlighting if there's an active selection
 	content = m.applySelectionHighlight(content)
 
 	v := tea.NewView(content)
 	v.AltScreen = true
-	v.MouseMode = tea.MouseModeAllMotion // Track all motion for better selection support
+	v.MouseMode = tea.MouseModeAllMotion
 	return v
 }
 
-// viewScreen renders the screen for the current mode.
 func (m *Model) viewScreen() string {
-	// Don't show plain "Starting..." - let renderMainLayout handle the loading modal
 	if !m.ready && m.state.Mode != model.ModeNormal {
 		return statusStyle.Render("Starting…")
 	}
 	return m.viewModeScreen()
 }
 
-// viewModeScreen maps the React App.tsx switch statement exactly. Modes
-// without an arm, ModeLoading and ModeConfirmAppDelete among them, get the
-// main layout, which draws their overlay (the initial loading modal, the
-// delete confirmation) instead of a separate view.
 func (m *Model) viewModeScreen() string {
 	switch m.state.Mode {
 	case model.ModeAuthRequired:
@@ -337,8 +287,6 @@ func (m *Model) viewModeScreen() string {
 	}
 }
 
-// viewCommandScreen: the command bar renders inside whichever layout owns the
-// screen.
 func (m *Model) viewCommandScreen() string {
 	if m.state.Rollback != nil {
 		return m.renderRollbackLayout()
@@ -346,7 +294,6 @@ func (m *Model) viewCommandScreen() string {
 	return m.renderMainLayout()
 }
 
-// countLines returns the number of lines in a rendered string
 func countLines(s string) int {
 	if s == "" {
 		return 0
@@ -354,13 +301,11 @@ func countLines(s string) int {
 	return strings.Count(s, "\n") + 1
 }
 
-// FullScreenViewOptions configures the full-screen layout
 type FullScreenViewOptions struct {
 	ContentBordered bool
-	BorderColor     color.Color // Optional: override border color (defaults to magentaBright)
+	BorderColor     color.Color
 }
 
-// renderFullScreenViewWithOptions provides the full-screen layout with customizable options
 func (m *Model) renderFullScreenViewWithOptions(header, content, status string, opts FullScreenViewOptions) string {
 	var sections []string
 	if header != "" {
@@ -374,19 +319,15 @@ func (m *Model) renderFullScreenViewWithOptions(header, content, status string, 
 		sections = append(sections, status)
 	}
 
-	// Apply main container with full height
 	finalContent := strings.Join(sections, "\n")
 	totalHeight := m.state.Terminal.Rows
 	return mainContainerStyle.Height(totalHeight).Render(finalContent)
 }
 
-// fullScreenContentBorder is the rounded border around full-screen content.
-// It fills the rows that the header and the status line leave free.
 func (m *Model) fullScreenContentBorder(header, status string, borderColor color.Color) lipgloss.Style {
-	// lipgloss Height() sets total visual height including borders
 	overhead := countLines(header) + countLines(status)
 	availableRows := max(1, m.state.Terminal.Rows-overhead)
-	contentWidth := max(0, m.state.Terminal.Cols-2) // Adjusted to fill space properly
+	contentWidth := max(0, m.state.Terminal.Cols-2)
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(borderColor).
@@ -394,10 +335,9 @@ func (m *Model) fullScreenContentBorder(header, status string, borderColor color
 		Height(availableRows).
 		PaddingLeft(1).
 		PaddingRight(1).
-		AlignVertical(lipgloss.Top) // Align content to top for help/everywhere
+		AlignVertical(lipgloss.Top)
 }
 
-// normalizeLinesToWidth pads or trims each line to an exact width (ANSI-aware)
 func normalizeLinesToWidth(s string, width int) string {
 	if width <= 0 || s == "" {
 		return s
@@ -408,38 +348,16 @@ func normalizeLinesToWidth(s string, width int) string {
 		if w < width {
 			lines[i] = padRight(line, width)
 		} else if w > width {
-			// An ellipsis marks the clip so truncation is visible
 			lines[i] = clipAnsiToWidth(line, max(0, width-1)) + "…"
 		}
 	}
 	return strings.Join(lines, "\n")
 }
 
-// ANSI escape sequence regex for colors/styles
 var ansiRE = regexp.MustCompile("\x1b\\[[0-9;]*m")
 
-// Regex to detect background color codes in ANSI sequences. Used by
-// tests; the runtime path in segmentHasBgColor parses SGR parameters
-// properly to avoid false positives where a trailing truecolor-fg
-// blue byte (e.g. ";106m" in `\x1b[38;2;158;206;106m`) accidentally
-// looks like the bright-bg pattern `10[0-7]m`.
 var bgColorRE = regexp.MustCompile("\x1b\\[(?:[0-9;]*;)?(?:4[0-7]|10[0-7]|48;[25];[0-9;]+)m")
 
-// segmentHasBgColor reports whether the given styled segment contains
-// any SGR sequence that sets a background color. It walks the SGR
-// parameter list properly (instead of regex-matching the raw byte
-// stream) so a truecolor foreground like 38;2;R;G;B isn't confused
-// with a bright-bg byte just because B happens to fall in 100-107.
-//
-// Recognised bg forms:
-//   - 40-47       basic bg
-//   - 100-107     bright bg
-//   - 48;5;N      256-color bg
-//   - 48;2;R;G;B  truecolor bg
-//
-// 38-prefixed (fg) sequences and any other params are skipped over,
-// including their parameter tails (38;5;N consumes 3 params,
-// 38;2;R;G;B consumes 5).
 func segmentHasBgColor(seg string) bool {
 	sgrs := ansiRE.FindAllString(seg, -1)
 	for _, sgr := range sgrs {
@@ -455,8 +373,6 @@ func segmentHasBgColor(seg string) bool {
 	return false
 }
 
-// sgrParamsHaveBg walks the parameter list of one SGR sequence and reports
-// whether a parameter sets a background color.
 func sgrParamsHaveBg(params []string) bool {
 	for i := 0; i < len(params); i++ {
 		p := params[i]
@@ -464,16 +380,12 @@ func sgrParamsHaveBg(params []string) bool {
 		case isBgColorParam(p):
 			return true
 		case p == "38":
-			// Skip the fg payload so its bytes can't be
-			// misread as a bg code.
 			i += fgPayloadLen(params[i+1:])
 		}
 	}
 	return false
 }
 
-// isBgColorParam reports whether one SGR parameter is 40-47, 100-107 or the
-// 48 that starts an extended bg color.
 func isBgColorParam(p string) bool {
 	switch {
 	case len(p) == 2 && p[0] == '4' && p[1] >= '0' && p[1] <= '7':
@@ -484,8 +396,6 @@ func isBgColorParam(p string) bool {
 	return p == "48"
 }
 
-// fgPayloadLen returns how many parameters after a 38 belong to it:
-// 2 for 38;5;N, 4 for 38;2;R;G;B, 0 otherwise.
 func fgPayloadLen(rest []string) int {
 	if len(rest) == 0 {
 		return 0
@@ -499,27 +409,8 @@ func fgPayloadLen(rest []string) int {
 	return 0
 }
 
-// Matches an SGR reset: both `\x1b[0m` and the shorthand `\x1b[m`
-// (lipgloss emits the shorthand). Used by desaturateANSI to split a
-// styled line into segments.
 var resetRE = regexp.MustCompile("\x1b\\[0?m")
 
-// desaturateANSI strips foreground colors from a styled string so a
-// popup overlay can sit cleanly on top of a dimmed base. Lines are
-// processed per-ANSI-segment (split on SGR reset) so a single styled
-// span on a line doesn't cause the whole line to be skipped.
-//
-// For each segment:
-//   - If the segment carries a background color, the styled run is kept
-//     intact (bg + original fg). Bg-styled runs are deliberate UI
-//     elements — selection highlights, the ":upgrade" token in the
-//     status bar, the "Argonaut dev" badge — and dimming their fg
-//     would either bleed the bg across nearby unstyled text or change
-//     the badge's contrast. Saturated status hues that ride alongside
-//     a selection bg are addressed at the source (see
-//     renderStatusPartNeutralBG in pkg/tui/treeview).
-//   - Segments without a bg are stripped of all ANSI and re-rendered
-//     with the dim foreground.
 func desaturateANSI(s string) string {
 	dim := lipgloss.NewStyle().Foreground(dimColor)
 	lines := strings.Split(s, "\n")
@@ -529,7 +420,6 @@ func desaturateANSI(s string) string {
 	return strings.Join(lines, "\n")
 }
 
-// desaturateLine desaturates one line, segment by segment between SGR resets.
 func desaturateLine(line string, dim lipgloss.Style) string {
 	if !strings.Contains(line, "\x1b") {
 		return dim.Render(line)
@@ -544,8 +434,6 @@ func desaturateLine(line string, dim lipgloss.Style) string {
 	return b.String()
 }
 
-// desaturateSegment keeps a segment with a bg color and its reset as they
-// are, and re-renders any other segment as plain text in the dim style.
 func desaturateSegment(seg, reset string, dim lipgloss.Style) string {
 	if seg == "" && reset == "" {
 		return ""
@@ -556,7 +444,6 @@ func desaturateSegment(seg, reset string, dim lipgloss.Style) string {
 	return dim.Render(ansiRE.ReplaceAllString(seg, ""))
 }
 
-// padLeft returns s left-padded with spaces to the given visible width (ANSI-aware)
 func padLeft(s string, width int) string {
 	n := width - lipgloss.Width(s)
 	if n > 0 {
@@ -565,7 +452,6 @@ func padLeft(s string, width int) string {
 	return s
 }
 
-// padRight returns s right-padded with spaces to the given visible width (ANSI-aware)
 func padRight(s string, width int) string {
 	n := width - lipgloss.Width(s)
 	if n > 0 {
@@ -591,10 +477,8 @@ func (m *Model) getVisibleItems() []interface{} {
 	return filterVisibleStrings(base, f)
 }
 
-// visibleItemsIndex returns the pre-computed app index.
 func (m *Model) visibleItemsIndex() *model.AppIndex {
 	idx := m.state.Index
-	// Defensive: build index lazily if apps exist but index hasn't been built
 	if idx == nil && len(m.state.Apps) > 0 {
 		idx = model.BuildAppIndex(m.state.Apps)
 		m.state.Index = idx
@@ -602,25 +486,20 @@ func (m *Model) visibleItemsIndex() *model.AppIndex {
 	return idx
 }
 
-// visibleBaseItems builds the base list of the current view from the index.
 func (m *Model) visibleBaseItems(idx *model.AppIndex) []interface{} {
 	sel := &m.state.Selections
 	switch m.state.Navigation.View {
 	case model.ViewClusters:
-		// Pre-computed sorted unique clusters from ALL apps
 		return visibleIndexItems(idx, func(i *model.AppIndex) []string { return i.Clusters })
 	case model.ViewNamespaces:
-		// Unique namespaces from apps filtered by cluster scope
 		return visibleIndexItems(idx, func(i *model.AppIndex) []string {
 			return i.ScopedNamespaces(m.state.Apps, sel.ScopeClusters)
 		})
 	case model.ViewProjects:
-		// Unique projects from apps filtered by cluster+namespace scopes
 		return visibleIndexItems(idx, func(i *model.AppIndex) []string {
 			return i.ScopedProjects(m.state.Apps, sel.ScopeClusters, sel.ScopeNamespaces)
 		})
 	case model.ViewApplicationSets:
-		// Pre-computed sorted unique ApplicationSets from ALL apps
 		return visibleIndexItems(idx, func(i *model.AppIndex) []string { return i.ApplicationSets })
 	case model.ViewApps:
 		return m.visibleAppItems(idx)
@@ -630,8 +509,6 @@ func (m *Model) visibleBaseItems(idx *model.AppIndex) []interface{} {
 	return nil
 }
 
-// visibleIndexItems lists the values that values reads from the index, or
-// nil when there is no index.
 func visibleIndexItems(idx *model.AppIndex, values func(*model.AppIndex) []string) []interface{} {
 	if idx == nil {
 		return nil
@@ -639,7 +516,6 @@ func visibleIndexItems(idx *model.AppIndex, values func(*model.AppIndex) []strin
 	return visibleStringItems(values(idx))
 }
 
-// visibleStringItems turns strings into items; no strings give nil.
 func visibleStringItems(values []string) []interface{} {
 	var items []interface{}
 	for _, v := range values {
@@ -648,8 +524,6 @@ func visibleStringItems(values []string) []interface{} {
 	return items
 }
 
-// visibleAppItems gets the scoped apps using index-based filtering, then
-// sorts a copy, so m.state.Apps keeps its order.
 func (m *Model) visibleAppItems(idx *model.AppIndex) []interface{} {
 	var apps []model.App
 	if idx != nil {
@@ -667,8 +541,6 @@ func (m *Model) visibleAppItems(idx *model.AppIndex) []interface{} {
 	return items
 }
 
-// filterVisibleApps keeps the apps whose name, sync, health, namespace or
-// project contains f.
 func filterVisibleApps(items []interface{}, f string) []interface{} {
 	filtered := make([]interface{}, 0, len(items))
 	for _, it := range items {
@@ -679,7 +551,6 @@ func filterVisibleApps(items []interface{}, f string) []interface{} {
 	return filtered
 }
 
-// visibleAppMatches compares f with each searched field of app in lower case.
 func visibleAppMatches(app model.App, f string) bool {
 	name := strings.ToLower(app.Name)
 	sync := strings.ToLower(app.Sync)
@@ -694,7 +565,6 @@ func visibleAppMatches(app model.App, f string) bool {
 	return strings.Contains(name, f) || strings.Contains(sync, f) || strings.Contains(health, f) || strings.Contains(ns, f) || strings.Contains(prj, f)
 }
 
-// filterVisibleStrings keeps the items whose text contains f in lower case.
 func filterVisibleStrings(items []interface{}, f string) []interface{} {
 	filtered := make([]interface{}, 0, len(items))
 	for _, it := range items {
@@ -706,9 +576,7 @@ func filterVisibleStrings(items []interface{}, f string) []interface{} {
 	return filtered
 }
 
-// sortStrings sorts a slice of strings in-place (lexicographically)
 func sortStrings(items []string) {
-	// Simple insertion sort to avoid pulling extra deps; lists are small
 	for i := 1; i < len(items); i++ {
 		j := i
 		for j > 0 && items[j-1] > items[j] {
@@ -730,14 +598,11 @@ func (m *Model) renderAuthRequiredView() string {
 
 	return m.renderFullScreenViewWithOptions(header, content, status, FullScreenViewOptions{
 		ContentBordered: true,
-		BorderColor:     outOfSyncColor, // red border for auth error
+		BorderColor:     outOfSyncColor,
 	})
 }
 
-// authRequiredSections is the content of the auth screen, one entry per line.
-// The context line is left out when serverText is the "—" placeholder.
 func authRequiredSections(serverText string) []string {
-	// Instructions (matches AuthRequiredView.tsx instructions array)
 	instructions := []string{
 		"1. Run: argocd login <your-argocd-server>",
 		"2. Follow prompts to authenticate",
@@ -787,27 +652,20 @@ func (m *Model) renderConfirmSyncModal() string {
 		return m.renderForceSyncConfirm(target, isMulti)
 	}
 
-	// Modal width: compact and centered
 	half := m.state.Terminal.Cols / 2
 	modalWidth := min(max(36, half), m.state.Terminal.Cols-6)
-	innerWidth := max(0, modalWidth-6) // border(2) + padding(2*2)
+	innerWidth := max(0, modalWidth-6)
 
 	center := lipgloss.NewStyle().Width(innerWidth).Align(lipgloss.Center)
 	title := center.Render(confirmSyncTitle(m.confirmSyncSubject(target)))
 	buttons := center.Render(m.confirmSyncButtons())
 
-	// Left-aligned so the eye scans one column of values; the title and
-	// buttons stay centered, because they are not a list.
 	aux := renderSyncOptions(m.confirmSyncOptions(), innerWidth)
 
-	// Lines are already centered to innerWidth; avoid re-normalizing which can
-	// introduce asymmetric trailing padding.
 	body := strings.Join([]string{title, "", aux, "", buttons}, "\n")
 	return confirmSyncFrame(body, modalWidth)
 }
 
-// confirmSyncSubject is what the modal syncs: the app, or the count of
-// selected apps.
 func (m *Model) confirmSyncSubject(target string) string {
 	if target == "__MULTI__" {
 		return fmt.Sprintf("%d application(s)", len(m.state.Selections.SelectedApps))
@@ -815,7 +673,6 @@ func (m *Model) confirmSyncSubject(target string) string {
 	return target
 }
 
-// confirmSyncTitle de-emphasizes the "Sync" verb and highlights the subject.
 func confirmSyncTitle(subject string) string {
 	syncPart := statusStyle.Render("Sync ")
 	subjectStyled := lipgloss.NewStyle().Foreground(whiteBright).Bold(true).Render(subject)
@@ -823,7 +680,6 @@ func confirmSyncTitle(subject string) string {
 	return syncPart + subjectStyled + qmark
 }
 
-// confirmSyncButtons highlights the selected button using stronger contrast.
 func (m *Model) confirmSyncButtons() string {
 	inactiveFG := ensureContrastingForeground(inactiveBG, whiteBright)
 	active := lipgloss.NewStyle().Background(syncedColor).Foreground(textOnDanger).Bold(true).Padding(0, 2)
@@ -839,10 +695,7 @@ func (m *Model) confirmSyncButtons() string {
 	return lipgloss.JoinHorizontal(lipgloss.Center, syncBtn, strings.Repeat(" ", 4), cancelBtn)
 }
 
-// confirmSyncOptions are the prune, force, dry run and watch toggles.
 func (m *Model) confirmSyncOptions() []syncOption {
-	// A client-side dry run never touches a live resource, so force cannot
-	// delete or recreate anything: say so rather than leaving it looking armed.
 	force := syncOption{Key: "f", Label: "Force", On: m.state.Modals.ConfirmSyncForce, Clause: "delete & recreate", Danger: true}
 	if m.state.Modals.ConfirmSyncDryRun {
 		force.Clause, force.Danger, force.Inert = "inert in dry run", false, true
@@ -855,8 +708,6 @@ func (m *Model) confirmSyncOptions() []syncOption {
 	}
 }
 
-// confirmSyncFrame puts the body in a simple rounded border with a cyan
-// accent.
 func confirmSyncFrame(body string, modalWidth int) string {
 	wrapper := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
@@ -864,12 +715,10 @@ func confirmSyncFrame(body string, modalWidth int) string {
 		Padding(1, 2).
 		Width(modalWidth)
 
-	// Add outer whitespace so the modal doesn't sit directly on top of content
-	outer := lipgloss.NewStyle().Padding(1, 1) // 1 blank line top/bottom, 1 space left/right
+	outer := lipgloss.NewStyle().Padding(1, 1)
 	return outer.Render(wrapper.Render(body))
 }
 
-// renderDiffView - simple pager for diff content
 func (m *Model) renderDiffView() string {
 	if m.state.Diff == nil {
 		return contentBorderStyle.Render("No diff loaded")
@@ -881,20 +730,14 @@ func (m *Model) renderDiffView() string {
 	title := headerStyle.Render(m.state.Diff.Title)
 	status := statusStyle.Render(fmt.Sprintf("%d-%d/%d  j/k, g/G, / search, esc/q back", start+1, end, len(lines)))
 
-	// Width should account for main container padding (2) and content border padding (2)
 	contentWidth := max(0, m.state.Terminal.Cols-4)
 
-	// Don't set a fixed height on the content border - let it size naturally
 	content := contentBorderStyle.Width(contentWidth).Render(body)
 
-	// Join sections and apply main container style WITHOUT fixed height:
-	// a fixed height can clip the header, so title and status stay visible
 	viewContent := strings.Join([]string{title, content, status}, "\n")
 	return mainContainerStyle.Width(m.state.Terminal.Cols).Render(viewContent)
 }
 
-// filterDiffLines keeps the lines that contain the query, ignoring case and
-// the query's surrounding spaces. A blank query keeps every line.
 func filterDiffLines(lines []string, query string) []string {
 	q := strings.ToLower(strings.TrimSpace(query))
 	if q == "" {
@@ -909,24 +752,17 @@ func filterDiffLines(lines []string, query string) []string {
 	return filtered
 }
 
-// diffContentHeight is the number of diff lines that fit on a terminal of
-// the given rows, at least 3.
 func diffContentHeight(rows int) int {
-	// Compute viewport height: account for all UI elements like main layout does
-	// The diff view structure: title + bordered_content + status
-	// contentBorderStyle adds 2 lines (top+bottom border), no vertical padding
 	const (
-		TITLE_LINES            = 1 // diff title line
-		STATUS_LINES           = 1 // diff status line
-		BORDER_LINES           = 2 // contentBorderStyle border top+bottom
-		MAIN_CONTAINER_PADDING = 1 // main container has some margin
+		TITLE_LINES            = 1
+		STATUS_LINES           = 1
+		BORDER_LINES           = 2
+		MAIN_CONTAINER_PADDING = 1
 	)
 	overhead := TITLE_LINES + STATUS_LINES + BORDER_LINES + MAIN_CONTAINER_PADDING
 	return max(3, rows-overhead)
 }
 
-// clampDiffOffset keeps the stored diff offset inside the last full page of
-// total lines, writes it back to the state, and returns the visible range.
 func (m *Model) clampDiffOffset(total, height int) (start, end int) {
 	if m.state.Diff.Offset < 0 {
 		m.state.Diff.Offset = 0
@@ -938,28 +774,23 @@ func (m *Model) clampDiffOffset(total, height int) (start, end int) {
 	return start, min(total, start+height)
 }
 
-// truncateWithEllipsis truncates text to fit width, adding ellipsis if needed
 func truncateWithEllipsis(text string, maxWidth int) string {
 	if maxWidth <= 0 {
 		return ""
 	}
 	if maxWidth <= 3 {
-		// Too narrow even for ellipsis
 		return text[:min(len(text), maxWidth)]
 	}
 
-	// Use lipgloss.Width to handle ANSI sequences properly
 	if lipgloss.Width(text) <= maxWidth {
 		return text
 	}
 
-	// Need to truncate - reserve 3 characters for "..."
 	targetWidth := maxWidth - 3
 	if targetWidth <= 0 {
 		return "..."
 	}
 
-	// Truncate character by character until we fit
 	for i := len(text); i > 0; i-- {
 		truncated := text[:i]
 		if lipgloss.Width(truncated) <= targetWidth {
@@ -970,7 +801,6 @@ func truncateWithEllipsis(text string, maxWidth int) string {
 	return "..."
 }
 
-// readLogContent reads the actual log file content
 func (m *Model) readLogContent() string {
 	// Try to read the log file path from environment (set by setupLogging)
 	logFile := os.Getenv("ARGONAUT_LOG_FILE")
@@ -991,8 +821,6 @@ func (m *Model) readLogContent() string {
 	return header + "--- Log Content ---\n\n" + highlightLogText(logText)
 }
 
-// highlightLogText applies syntax highlighting to each log line. Blank lines
-// are kept as they are.
 func highlightLogText(logText string) string {
 	lines := strings.Split(logText, "\n")
 	var highlightedLines []string
@@ -1006,7 +834,6 @@ func highlightLogText(logText string) string {
 	return strings.Join(highlightedLines, "\n")
 }
 
-// renderErrorView displays API errors in a user-friendly format
 func (m *Model) renderErrorView() string {
 	header := m.renderBanner()
 	errorContent := m.errorViewBody()
@@ -1022,12 +849,10 @@ func (m *Model) renderErrorView() string {
 
 	return m.renderFullScreenViewWithOptions(header, errorContent, status, FullScreenViewOptions{
 		ContentBordered: true,
-		BorderColor:     outOfSyncColor, // red border for errors
+		BorderColor:     outOfSyncColor,
 	})
 }
 
-// errorViewBody describes the current error. The structured error wins over
-// the legacy one.
 func (m *Model) errorViewBody() string {
 	if m.state.ErrorState != nil && m.state.ErrorState.Current != nil {
 		return structuredErrorText(m.state.ErrorState.Current)
@@ -1056,8 +881,6 @@ func structuredErrorText(err *apperrors.ArgonautError) string {
 	return errorContent
 }
 
-// structuredErrorTitle is the error category in title case, "Error" when
-// the category is empty.
 func structuredErrorTitle(err *apperrors.ArgonautError) string {
 	titleStyle := lipgloss.NewStyle().Foreground(outOfSyncColor).Bold(true)
 	errorTitle := string(err.Category)
@@ -1067,8 +890,6 @@ func structuredErrorTitle(err *apperrors.ArgonautError) string {
 	return titleStyle.Render(titleWords(strings.ReplaceAll(errorTitle, "_", " "))) + "\n\n"
 }
 
-// structuredErrorHints is the suggestion and the underlying cause of a
-// wrapped error, each when present.
 func structuredErrorHints(err *apperrors.ArgonautError) string {
 	hints := ""
 	if err.UserAction != "" {
@@ -1082,8 +903,6 @@ func structuredErrorHints(err *apperrors.ArgonautError) string {
 	return hints
 }
 
-// errorContextText lists the error's context, in map order. The header shows
-// whenever the map has entries, even if every entry is skipped.
 func errorContextText(err *apperrors.ArgonautError) string {
 	if len(err.Context) == 0 {
 		return ""
@@ -1095,10 +914,7 @@ func errorContextText(err *apperrors.ArgonautError) string {
 	return text
 }
 
-// errorContextLine is one context entry, or "" for an entry that would only
-// repeat the message or add noise.
 func errorContextLine(message, key string, value interface{}) string {
-	// Skip timeout in context if it's already in the message
 	if key == "timeout" && strings.Contains(message, fmt.Sprintf("%v", value)) {
 		return ""
 	}
@@ -1106,14 +922,13 @@ func errorContextLine(message, key string, value interface{}) string {
 		codeStyle := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
 		return fmt.Sprintf("  HTTP Status: %s\n", codeStyle.Render(fmt.Sprintf("%v", value)))
 	}
-	if key == "url" || key == "method" { // Skip URL and method as they're often verbose
+	if key == "url" || key == "method" {
 		return ""
 	}
 	contextStyle := lipgloss.NewStyle().Foreground(unknownColor)
 	return fmt.Sprintf("  %s: %s\n", contextStyle.Render(key), contextStyle.Render(fmt.Sprintf("%v", value)))
 }
 
-// legacyErrorText describes an error of the legacy ApiError structure.
 func legacyErrorText(err *model.ApiError) string {
 	titleStyle := lipgloss.NewStyle().Foreground(outOfSyncColor).Bold(true)
 	errorContent := titleStyle.Render("API Error") + "\n\n"
@@ -1133,7 +948,6 @@ func legacyErrorText(err *model.ApiError) string {
 	return errorContent
 }
 
-// legacyErrorCodes is the status code and the error code, each when above 0.
 func legacyErrorCodes(err *model.ApiError) string {
 	codes := ""
 	codeStyle := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
@@ -1146,7 +960,6 @@ func legacyErrorCodes(err *model.ApiError) string {
 	return codes
 }
 
-// renderConnectionErrorView displays connection error in a user-friendly format
 func (m *Model) renderConnectionErrorView() string {
 	header := m.renderBanner()
 	errorContent := connectionErrorText()
@@ -1155,7 +968,7 @@ func (m *Model) renderConnectionErrorView() string {
 
 	return m.renderFullScreenViewWithOptions(header, errorContent, status, FullScreenViewOptions{
 		ContentBordered: true,
-		BorderColor:     outOfSyncColor, // red border for connection errors
+		BorderColor:     outOfSyncColor,
 	})
 }
 
@@ -1166,7 +979,6 @@ func connectionErrorText() string {
 	messageStyle := lipgloss.NewStyle().Foreground(whiteBright)
 	errorContent += messageStyle.Render("Unable to connect to Argo CD server.\n\nPlease check that:\n• Argo CD server is running\n• Network connection is available\n• Server URL and port are correct") + "\n\n"
 
-	// Tip: encourage checking the current context and re-auth
 	tipStyle := lipgloss.NewStyle().Foreground(cyanBright)
 	tip := "Tip: Ensure you are using the correct Argo CD context. You can switch or re-authenticate with: argocd login <server>"
 	errorContent += tipStyle.Render(tip) + "\n\n"
@@ -1180,7 +992,6 @@ func connectionErrorText() string {
 	return errorContent + instructStyle.Render(strings.Join(instructions, " | "))
 }
 
-// renderCoreDetectedView displays helpful instructions for ArgoCD core installations
 func (m *Model) renderCoreDetectedView() string {
 	header := m.renderBanner()
 	errorContent := strings.Join(coreDetectedSections(), "\n")
@@ -1188,11 +999,10 @@ func (m *Model) renderCoreDetectedView() string {
 
 	return m.renderFullScreenViewWithOptions(header, errorContent, status, FullScreenViewOptions{
 		ContentBordered: true,
-		BorderColor:     yellowBright, // yellow border for warnings
+		BorderColor:     yellowBright,
 	})
 }
 
-// coreDetectedSections is the content of the core screen, one entry per line.
 func coreDetectedSections() []string {
 	titleStyle := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
 	messageStyle := lipgloss.NewStyle().Foreground(whiteBright)
@@ -1205,7 +1015,6 @@ func coreDetectedSections() []string {
 	return append(sections, coreDetectedSteps()...)
 }
 
-// coreDetectedSteps are the commands that run the dashboard locally.
 func coreDetectedSteps() []string {
 	codeStyle := lipgloss.NewStyle().Foreground(syncedColor)
 	commentStyle := lipgloss.NewStyle().Foreground(dimColor)
@@ -1223,9 +1032,6 @@ func coreDetectedSteps() []string {
 	}
 }
 
-// titleWords upper-cases the first letter of each space-separated word.
-// Error categories are ASCII identifiers, so this replaces the deprecated
-// strings.Title without pulling in x/text.
 func titleWords(s string) string {
 	words := strings.Fields(s)
 	for i, w := range words {

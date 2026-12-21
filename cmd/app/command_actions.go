@@ -41,14 +41,11 @@ func (m *Model) runDeleteCommand(call commandCall) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) openCursorAppDeleteConfirm() (tea.Model, tea.Cmd) {
-	target := ""
-	if app, ok := m.cursorAppForCommand(); ok {
-		target = app.Name
-	}
-	if target == "" {
+	app, ok := m.cursorAppForCommand()
+	if !ok || app.Name == "" {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for deletion"} }
 	}
-	return m.openAppDeleteConfirm(target)
+	return m.openCommandAppDeleteConfirm(app.Name, app.AppNamespace)
 }
 
 func (m *Model) cursorAppForCommand() (model.App, bool) {
@@ -71,16 +68,12 @@ func (m *Model) openAppDeleteConfirm(target string) (tea.Model, tea.Cmd) {
 	if targetApp == nil {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "App not found: " + target} }
 	}
+	return m.openCommandAppDeleteConfirm(target, targetApp.AppNamespace)
+}
 
-	cblog.With("component", "app-delete").Debug(":delete command invoked", "app", target)
-	m.state.Mode = model.ModeConfirmAppDelete
-	m.state.Modals.DeleteAppName = &target
-	m.state.Modals.DeleteAppNamespace = targetApp.Namespace
-	m.state.Modals.DeleteConfirmationKey = ""
-	m.state.Modals.DeleteError = nil
-	m.state.Modals.DeleteLoading = false
-	m.state.Modals.DeleteCascade = true // Default to cascade
-	m.state.Modals.DeletePropagationPolicy = "foreground"
+func (m *Model) openCommandAppDeleteConfirm(name string, appNamespace *string) (tea.Model, tea.Cmd) {
+	cblog.With("component", "app-delete").Debug(":delete command invoked", "app", name)
+	m.openAppDeleteModal(&name, appNamespace)
 	return m, nil
 }
 

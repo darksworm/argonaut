@@ -10,7 +10,6 @@ import (
 )
 
 func (m *Model) renderBanner() string {
-	// If the terminal is short, collapse the header into 1–2 lines
 	if m.state.Terminal.Rows <= 22 {
 		return m.renderCompactBanner()
 	}
@@ -22,8 +21,6 @@ func (m *Model) renderBanner() string {
 	return m.renderWideBanner()
 }
 
-// renderNarrowBanner floats the small badge to the right of the first
-// context line to save vertical space.
 func (m *Model) renderNarrowBanner() string {
 	ctx := m.renderContextBlock(true)
 	ctxLines := strings.Split(ctx, "\n")
@@ -44,8 +41,6 @@ func (m *Model) renderNarrowBanner() string {
 	return top
 }
 
-// renderWideBanner puts the context block on the left and the ASCII logo on
-// the right, bottom-aligned.
 func (m *Model) renderWideBanner() string {
 	left := m.renderContextBlock(false)
 	right := m.renderAsciiLogo()
@@ -61,7 +56,6 @@ func (m *Model) renderWideBanner() string {
 	return joinWithRightAlignment(left, right, total)
 }
 
-// renderSmallBadge renders the compact badge used in narrow terminals.
 func (m *Model) renderSmallBadge(grayscale bool, withVersion bool) string {
 	st := lipgloss.NewStyle().
 		Bold(true).
@@ -79,16 +73,9 @@ func (m *Model) renderSmallBadge(grayscale bool, withVersion bool) string {
 	return st.Render(text)
 }
 
-// renderCompactBanner produces a 1–2 line banner optimized for low terminal height.
-// Right-aligned shows the small badge; left-aligned shows a breadcrumb
-// (ctx > cls > ns > proj). If it doesn't fit on 1 line beside the badge, the
-// breadcrumb wraps to a second line; if it still doesn't fit, the badge is
-// hidden; then the breadcrumb drops context, then cluster, then namespace
-// until it fits.
 func (m *Model) renderCompactBanner() string {
 	b := compactBanner{total: max(0, m.state.Terminal.Cols-2), parts: m.compactBreadcrumbParts()}
 
-	// Tiny width: don't show version in badge
 	withVersion := m.state.Terminal.Cols >= 72
 	b.badge = m.renderSmallBadge(false, withVersion)
 	if b.badge != "" {
@@ -101,12 +88,9 @@ func (m *Model) renderCompactBanner() string {
 	if out, ok := b.withoutBadge(); ok {
 		return out
 	}
-	// Fallback: just show whatever fits on one line
 	return clipAnsiToWidth(" "+joinBreadcrumb(b.parts), b.total)
 }
 
-// compactBreadcrumbParts are the context (or server host), cluster,
-// namespace and project of the compact banner, "—" where unset.
 func (m *Model) compactBreadcrumbParts() []string {
 	host := "—"
 	if m.currentContextName != "" {
@@ -119,8 +103,6 @@ func (m *Model) compactBreadcrumbParts() []string {
 	return []string{host, cls, ns, pr}
 }
 
-// joinBreadcrumb joins breadcrumb tokens with dim separators, dropping empty
-// and placeholder tokens.
 func joinBreadcrumb(items []string) string {
 	sep := " " + lipgloss.NewStyle().Foreground(dimColor).Render(">") + " "
 	xs := make([]string, 0, len(items))
@@ -135,18 +117,13 @@ func joinBreadcrumb(items []string) string {
 	return strings.Join(xs, sep)
 }
 
-// compactBanner holds what the compact banner's layouts are tried with:
-// the breadcrumb parts, the badge (with its trailing space) and the width.
 type compactBanner struct {
 	parts []string
 	badge string
 	total int
 }
 
-// withBadge tries the full breadcrumb beside the badge on 1 line, then
-// host+cls beside the badge with ns+proj on line 2.
 func (b compactBanner) withBadge() (string, bool) {
-	// Always add one space of left padding to align with content box
 	left1 := " " + joinBreadcrumb(b.parts)
 	if lipgloss.Width(left1)+lipgloss.Width(b.badge) <= b.total {
 		return joinWithRightAlignment(left1, b.badge, b.total), true
@@ -162,8 +139,6 @@ func (b compactBanner) withBadge() (string, bool) {
 	return "", false
 }
 
-// withoutBadge tries the full breadcrumb on 2 lines, then drops context,
-// cluster or namespace (one of them at a time) until it fits in 2 lines.
 func (b compactBanner) withoutBadge() (string, bool) {
 	left1 := " " + joinBreadcrumb(b.parts[:2])
 	left2 := " " + joinBreadcrumb(b.parts[2:])
@@ -180,8 +155,6 @@ func (b compactBanner) withoutBadge() (string, bool) {
 	return "", false
 }
 
-// fitWithout lays out the breadcrumb without the parts at the toDrop
-// indexes, on 1 or 2 lines, if that fits.
 func (b compactBanner) fitWithout(toDrop []int) (string, bool) {
 	w := withoutIndexes(b.parts, toDrop)
 	left1 := " " + joinBreadcrumb(w[:min(2, len(w))])
@@ -198,7 +171,6 @@ func (b compactBanner) fitWithout(toDrop []int) (string, bool) {
 	return "", false
 }
 
-// withoutIndexes returns parts without the entries at the given indexes.
 func withoutIndexes(parts []string, indexes []int) []string {
 	w := make([]string, 0, len(parts))
 	drop := make(map[int]bool)
@@ -240,8 +212,6 @@ func (m *Model) renderContextBlock(isNarrow bool) string {
 	return lipgloss.NewStyle().PaddingRight(2).Render(block)
 }
 
-// contextScopeLines are the Cluster, Namespace and Project lines of the
-// context block, each only when it has a value.
 func (m *Model) contextScopeLines(label lipgloss.Style) []string {
 	clusterScope := scopeToText(m.state.Selections.ScopeClusters)
 	namespaceScope, projectScope := m.effectiveNamespaceProjectScope()

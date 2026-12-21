@@ -13,7 +13,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/config"
 	"github.com/darksworm/argonaut/pkg/model"
 	"github.com/darksworm/argonaut/pkg/services"
-	"github.com/darksworm/argonaut/pkg/tui/clipboard"
 	"github.com/darksworm/argonaut/pkg/tui/listnav"
 	"github.com/darksworm/argonaut/pkg/tui/selection"
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
@@ -183,278 +182,11 @@ type Model struct {
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch msg := msg.(type) {
-
-	// Terminal/System messages
-	case tea.WindowSizeMsg:
-		return m.onWindowSize(msg)
-
-	case tea.KeyMsg:
-		return m.handleKeyMsg(msg)
-
-	case tea.PasteMsg:
-		return m.onPaste(msg)
-
-	case tea.MouseClickMsg:
-		return m.handleMouseClickMsg(msg)
-
-	case tea.MouseMotionMsg:
-		return m.handleMouseMotionMsg(msg)
-
-	case tea.MouseReleaseMsg:
-		return m.handleMouseReleaseMsg(msg)
-
-	case clearCopiedStatusMsg:
-		return m.onClearCopiedStatus(msg)
-
-	case clearFooterNoticeMsg:
-		return m.onClearFooterNotice(msg)
-
-	case clipboard.CopyMsg:
-		return m.onClipboardCopy(msg)
-
-	// Tree stream messages from watcher goroutine
-	case model.ResourceTreeStreamMsg:
-		return m.onResourceTreeStream(msg)
-
-	// Tree watch started (store cleanup)
-	case treeWatchStartedMsg:
-		return m.onTreeWatchStarted(msg)
-
-		// Spinner messages
-	case spinner.TickMsg:
-		return m.onSpinnerTick(msg)
-
-	// Navigation messages
-	case model.SetViewMsg:
-		return m.onSetView(msg)
-
-	case model.SetSelectedIdxMsg:
-		return m.onSetSelectedIdx(msg)
-
-	case model.ResetNavigationMsg:
-		return m.onResetNavigation(msg)
-
-	// Selection messages
-	case model.SetSelectedAppsMsg:
-		return m.onSetSelectedApps(msg)
-
-	case model.ClearAllSelectionsMsg:
-		return m.onClearAllSelections(msg)
-
-	// UI messages
-	case model.SetSearchQueryMsg:
-		return m.onSetSearchQuery(msg)
-
-	case model.SetActiveFilterMsg:
-		return m.onSetActiveFilter(msg)
-
-	case model.SetCommandMsg:
-		return m.onSetCommand(msg)
-
-	case model.ClearFiltersMsg:
-		return m.onClearFilters(msg)
-
-	case model.SetAPIVersionMsg:
-		return m.onSetAPIVersion(msg)
-
-		// Mode messages
-	case model.SetModeMsg:
-		return m.onSetMode(msg)
-
-	// Data messages
-	case model.SetAppsMsg:
-		return m.onSetApps(msg)
-
-	case model.SetServerMsg:
-		return m.onSetServer(msg)
-
-	case watchStartedMsg:
-		return m.onWatchStarted(msg)
-
-	case watchEndedMsg:
-		return m.onWatchEnded(msg)
-
-	case watchReconnectMsg:
-		return m.onWatchReconnect(msg)
-
-	// API Event messages
-	case model.AppsLoadedMsg:
-		return m.onAppsLoaded(msg)
-
-	case model.AppsBatchUpdateMsg:
-		return m.onAppsBatchUpdate(msg)
-
-	case model.StatusChangeMsg:
-		return m.onStatusChange(msg)
-
-	case model.ResourceTreeLoadedMsg:
-		return m.onResourceTreeLoaded(msg)
-
-	case model.StructuredErrorMsg:
-		return m.onStructuredError(msg)
-
-	case model.ApiErrorMsg:
-		return m.onApiError(msg)
-
-	case pauseRenderingMsg:
-		return m.onPauseRendering(msg)
-
-	case resumeRenderingMsg:
-		return m.onResumeRendering(msg)
-
-	case pagerDoneMsg:
-		return m.onPagerDone(msg)
-
-	case deltaHintExpiredMsg:
-		return m.onDeltaHintExpired(msg)
-
-	case k9sDoneMsg:
-		return m.onK9sDone(msg)
-
-	case model.AuthErrorMsg:
-		return m.onAuthError(msg)
-
-	case model.NavigationUpdateMsg:
-		return m.onNavigationUpdate(msg)
-
-	case watchScopeDebounceMsg:
-		return m.onWatchScopeDebounce(msg)
-
-	case model.SyncCompletedMsg:
-		return m.onSyncCompleted(msg)
-
-	case model.AppDeleteRequestMsg:
-		return m.onAppDeleteRequest(msg)
-
-	case model.AppDeleteSuccessMsg:
-		return m.onAppDeleteSuccess(msg)
-
-	case model.AppDeleteErrorMsg:
-		return m.onAppDeleteError(msg)
-
-	case model.ResourceDeleteSuccessMsg:
-		return m.onResourceDeleteSuccess(msg)
-
-	case model.ResourceDeleteErrorMsg:
-		return m.onResourceDeleteError(msg)
-
-	case model.ResourceSyncSuccessMsg:
-		return m.onResourceSyncSuccess(msg)
-
-	case model.SyncPolicyCompletedMsg:
-		return m.applySyncPolicyCompleted(msg)
-
-	case model.SyncPolicyErrorMsg:
-		return m.applySyncPolicyError(msg)
-
-	case model.TerminateCompletedMsg:
-		return m.onTerminateCompleted(msg)
-
-	case model.ResourceSyncErrorMsg:
-		return m.onResourceSyncError(msg)
-
-	case model.PaneFetchDueMsg:
-		return m.onPaneFetchDue(msg)
-
-	case paneAgeTickMsg:
-		return m.onPaneAgeTick(msg)
-
-	case paneWatchRefreshDueMsg:
-		return m.onPaneWatchRefreshDue(msg)
-
-	case model.PaneRefreshDueMsg:
-		return m.onPaneRefreshDue(msg)
-
-	case model.EventsLoadedMsg:
-		return m.onEventsLoaded(msg)
-
-	case model.EventsErrorMsg:
-		return m.onEventsError(msg)
-
-	case model.SyncStatusLoadedMsg:
-		return m.onSyncStatusLoaded(msg)
-
-	case model.SyncStatusErrorMsg:
-		return m.onSyncStatusError(msg)
-
-	case model.ResourceActionsLoadedMsg:
-		return m.onResourceActionsLoaded(msg)
-
-	case model.ResourceActionFilterDecayMsg:
-		return m.onResourceActionFilterDecay(msg)
-
-	case model.ResourceActionsErrorMsg:
-		return m.onResourceActionsError(msg)
-
-	case model.ResourceActionExecutedMsg:
-		return m.onResourceActionExecuted(msg)
-
-	case model.ResourceActionExecuteErrorMsg:
-		return m.onResourceActionExecuteError(msg)
-
-	case model.MultiSyncCompletedMsg:
-		return m.onMultiSyncCompleted(msg)
-
-	case model.RefreshCompletedMsg:
-		return m.onRefreshCompleted(msg)
-
-	case model.MultiRefreshCompletedMsg:
-		return m.onMultiRefreshCompleted(msg)
-
-	case model.ClearRefreshFlashMsg:
-		return m.onClearRefreshFlash(msg)
-
-	case model.MultiDeleteCompletedMsg:
-		return m.onMultiDeleteCompleted(msg)
-
-	case model.RollbackHistoryLoadedMsg:
-		return m.onRollbackHistoryLoaded(msg)
-
-	case model.RollbackMetadataLoadedMsg:
-		return m.onRollbackMetadataLoaded(msg)
-
-	case model.RollbackMetadataErrorMsg:
-		return m.onRollbackMetadataError(msg)
-
-	case model.RollbackExecutedMsg:
-		return m.onRollbackExecuted(msg)
-
-	case rollbackMetaDueMsg:
-		return m, m.handleRollbackMetaDue(msg)
-
-	case rollbackDiffNoChangesMsg:
-		m.handleRollbackDiffNoChanges(msg)
-		return m, nil
-
-	case model.AuthValidationResultMsg:
-		return m.onAuthValidationResult(msg)
-
-	case model.ContextSwitchResultMsg:
-		return m.handleContextSwitchResult(msg)
-
-	case model.QuitMsg:
-		return m, tea.Quit
-
-	case model.SetInitialLoadingMsg:
-		return m.onSetInitialLoading(msg)
-
-	case model.UpdateCheckCompletedMsg:
-		return m.onUpdateCheckCompleted(msg)
-
-	case model.UpgradeRequestedMsg:
-		return m, m.handleUpgradeRequest()
-
-	case model.UpgradeProgressMsg:
-		return m.onUpgradeProgress(msg)
-
-	case model.UpgradeCompletedMsg:
-		return m.onUpgradeCompleted(msg)
-
-	case model.ChangelogLoadedMsg:
-		return m.onChangelogLoaded(msg)
+	for _, route := range updateRouters {
+		if next, cmd, ok := route(m, msg); ok {
+			return next, cmd
+		}
 	}
-
 	return m, nil
 }
 
@@ -471,18 +203,23 @@ func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
 	if !found || autoSyncFieldsDiffer(previous, upd.App) {
 		m.noteSyncPolicyWatch(upd.App)
 	}
+	m.applyBatchTreeStatus(upd)
+}
+
+func (m *Model) applyBatchTreeStatus(upd model.AppUpdatedMsg) {
 	// Update tree view sync statuses, only for the app the tree shows: the
 	// tree is keyed by name, so a same-named app elsewhere would overwrite it
-	if m.treeView != nil && m.state.Navigation.View == model.ViewTree && m.treeShowsApp(upd.App) {
-		if len(upd.ResourcesJSON) > 0 {
-			var resources []api.ResourceStatus
-			if json.Unmarshal(upd.ResourcesJSON, &resources) == nil {
-				m.treeView.SetResourceStatuses(upd.App.Name, resources)
-			}
-		}
-		// The watch delivers full apps, so the summary line updates for free
-		m.treeView.SetAppSyncSummary(upd.App.Name, upd.App.SyncOp)
+	if m.treeView == nil || m.state.Navigation.View != model.ViewTree || !m.treeShowsApp(upd.App) {
+		return
 	}
+	if len(upd.ResourcesJSON) > 0 {
+		var resources []api.ResourceStatus
+		if json.Unmarshal(upd.ResourcesJSON, &resources) == nil {
+			m.treeView.SetResourceStatuses(upd.App.Name, resources)
+		}
+	}
+	// The watch delivers full apps, so the summary line updates for free
+	m.treeView.SetAppSyncSummary(upd.App.Name, upd.App.SyncOp)
 }
 
 // watchAppIndex returns the index in m.state.Apps of the app identified by

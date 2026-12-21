@@ -1,0 +1,976 @@
+### tea.WindowSizeMsg
+== msg tea.WindowSizeMsg 120x40
+state:
+  ~ state.Terminal.Rows: 30 -> 40
+  ~ state.Terminal.Cols: 100 -> 120
+  ~ treeView.width: 0 -> 114
+  ~ treeView.height: 0 -> 40
+cmd: nil
+
+### tea.KeyMsg
+== key "j"
+state:
+  ~ state.Navigation.SelectedIdx: 0 -> 1
+  ~ listNav.cursor: 0 -> 1
+  ~ listNav.itemCount: 0 -> 4
+  ~ listNav.viewportHeight: 10 -> 24
+cmd: nil
+
+### tea.PasteMsg
+== msg tea.PasteMsg "web"
+state:
+  ~ state.UI.SearchQuery: "" -> "web"
+  ~ inputComponents.searchInput: textinput.Model value="" focused=false pos=0 -> textinput.Model value="web" focused=false pos=3
+cmd: nil
+
+### tea.MouseClickMsg
+== msg tea.MouseClickMsg x=5 y=3 button=1
+state:
+  ~ selection.Start.Row: 0 -> 3
+  ~ selection.Start.Col: 0 -> 5
+  ~ selection.End.Row: 0 -> 3
+  ~ selection.End.Col: 0 -> 5
+  ~ selection.Active: false -> true
+cmd: set
+
+### tea.MouseMotionMsg
+== msg tea.MouseMotionMsg x=8 y=2 button=1
+state:
+  ~ selection.End.Row: 1 -> 2
+  ~ selection.End.Col: 1 -> 8
+cmd: nil
+
+### tea.MouseReleaseMsg
+== msg tea.MouseReleaseMsg x=8 y=2 button=1
+state:
+  ~ selection.Start.Row: 1 -> 0
+  ~ selection.Start.Col: 1 -> 0
+  ~ selection.End.Row: 1 -> 0
+  ~ selection.End.Col: 1 -> 0
+  ~ selection.Active: true -> false
+cmd: nil
+
+### clearCopiedStatusMsg
+== msg main.clearCopiedStatusMsg
+  
+state:
+  ~ state.UI.SelectionCopied: true -> false
+cmd: nil
+
+### clearFooterNoticeMsg
+== msg main.clearFooterNoticeMsg
+  msg.notice = "notice"
+state:
+  ~ state.UI.FooterNotice: "notice" -> ""
+cmd: nil
+
+### clipboard.CopyMsg
+== msg clipboard.CopyMsg
+  msg.Success = true
+  msg.Text = "web"
+state: unchanged
+cmd: nil
+
+### model.ResourceTreeStreamMsg
+== msg model.ResourceTreeStreamMsg
+  msg.AppName = "web"
+state:
+  ~ treeLoading: true -> false
+cmd: set
+
+### treeWatchStartedMsg
+== msg main.treeWatchStartedMsg
+  msg.cleanup = set
+state:
+  ~ statusService.currentStatus: "" -> "Watching tree…"
+  - treeWatchCleanups = nil
+  + treeWatchCleanups.len = 1
+  + treeWatchCleanups[0] = set
+cmd: nil
+
+### spinner.TickMsg
+== msg spinner.TickMsg
+state: unchanged
+cmd: set
+
+### model.SetViewMsg
+== msg model.SetViewMsg
+  msg.View = "clusters"
+state:
+  ~ state.Navigation.View: "apps" -> "clusters"
+cmd: nil
+
+### model.SetSelectedIdxMsg
+== msg model.SetSelectedIdxMsg
+  msg.SelectedIdx = 2
+state:
+  ~ state.Navigation.SelectedIdx: 0 -> 2
+cmd: nil
+
+### model.ResetNavigationMsg
+== msg model.ResetNavigationMsg
+state:
+  ~ state.Navigation.SelectedIdx: 2 -> 0
+cmd: nil
+
+### model.SetSelectedAppsMsg
+== msg model.SetSelectedAppsMsg
+  msg.Apps.len = 1
+  msg.Apps["web"] = true
+state:
+  ~ state.Selections.SelectedApps.len: 0 -> 1
+  + state.Selections.SelectedApps["web"] = true
+cmd: nil
+
+### model.ClearAllSelectionsMsg
+== msg model.ClearAllSelectionsMsg
+  
+state:
+  ~ state.Selections.SelectedApps.len: 1 -> 0
+  - state.Selections.SelectedApps["web"] = true
+cmd: nil
+
+### model.SetSearchQueryMsg
+== msg model.SetSearchQueryMsg
+  msg.Query = "api"
+state:
+  ~ state.UI.SearchQuery: "" -> "api"
+cmd: nil
+
+### model.SetActiveFilterMsg
+== msg model.SetActiveFilterMsg
+  msg.Filter = "shop"
+state:
+  ~ state.UI.ActiveFilter: "" -> "shop"
+cmd: nil
+
+### model.SetCommandMsg
+== msg model.SetCommandMsg
+  msg.Command = "sync"
+state:
+  ~ state.UI.Command: "" -> "sync"
+cmd: nil
+
+### model.ClearFiltersMsg
+== msg model.ClearFiltersMsg
+  
+state:
+  ~ state.UI.SearchQuery: "x" -> ""
+  ~ state.UI.ActiveFilter: "y" -> ""
+cmd: nil
+
+### model.SetAPIVersionMsg
+== msg model.SetAPIVersionMsg
+  msg.Version = "v2.13.0"
+  msg.Server = &model.Server
+  msg.Server.BaseURL = "http://char-api"
+  msg.Server.Token = "char-token"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.APIVersion: "" -> "v2.13.0"
+cmd: nil
+
+### model.SetModeMsg
+== msg model.SetModeMsg
+  msg.Mode = "help"
+state:
+  ~ state.Mode: "normal" -> "help"
+cmd: nil
+
+### model.SetAppsMsg
+== msg model.SetAppsMsg
+  msg.Apps.len = 1
+  msg.Apps[0].Name = "one"
+state:
+  ~ state.Apps.len: 4 -> 1
+  ~ state.Apps[0].Name: "web" -> "one"
+  ~ state.Apps[0].Sync: "Synced" -> ""
+  ~ state.Apps[0].Health: "Healthy" -> ""
+  ~ state.Apps[0].Project: &"shop" -> nil
+  ~ state.Apps[0].ClusterID: &"in-cluster" -> nil
+  ~ state.Apps[0].ClusterLabel: &"in-cluster" -> nil
+  ~ state.Apps[0].Namespace: &"web" -> nil
+  ~ state.Apps[0].AppNamespace: &"team-a" -> nil
+  - state.Apps[1].Name = "api"
+  - state.Apps[1].Sync = "OutOfSync"
+  - state.Apps[1].Health = "Degraded"
+  - state.Apps[1].Project = &"shop"
+  - state.Apps[1].ClusterID = &"in-cluster"
+  - state.Apps[1].ClusterLabel = &"in-cluster"
+  - state.Apps[1].Namespace = &"api"
+  - state.Apps[1].AppNamespace = &"argocd"
+  - state.Apps[2].Name = "worker"
+  - state.Apps[2].Sync = "Synced"
+  - state.Apps[2].Health = "Progressing"
+  - state.Apps[2].Project = &"batch"
+  - state.Apps[2].ClusterID = &"prod"
+  - state.Apps[2].ClusterLabel = &"prod"
+  - state.Apps[2].Namespace = &"jobs"
+  - state.Apps[2].AppNamespace = &"argocd"
+  - state.Apps[2].AutoSyncEnabled = true
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Clusters.len: 2 -> 0
+  - state.Index.Clusters[0] = "in-cluster"
+  - state.Index.Clusters[1] = "prod"
+  ~ state.Index.Namespaces.len: 3 -> 0
+  - state.Index.Namespaces[0] = "api"
+  - state.Index.Namespaces[1] = "jobs"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.Projects.len: 2 -> 0
+  - state.Index.Projects[0] = "batch"
+  - state.Index.Projects[1] = "shop"
+  ~ state.Index.ByCluster.len: 2 -> 0
+  - state.Index.ByCluster["in-cluster"].len = 2
+  - state.Index.ByCluster["in-cluster"][0] = 0
+  - state.Index.ByCluster["in-cluster"][1] = 1
+  - state.Index.ByCluster["prod"].len = 2
+  - state.Index.ByCluster["prod"][0] = 2
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace.len: 3 -> 0
+  - state.Index.ByNamespace["api"].len = 1
+  - state.Index.ByNamespace["api"][0] = 1
+  - state.Index.ByNamespace["jobs"].len = 1
+  - state.Index.ByNamespace["jobs"][0] = 2
+  - state.Index.ByNamespace["web"].len = 2
+  - state.Index.ByNamespace["web"][0] = 0
+  - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject.len: 2 -> 0
+  - state.Index.ByProject["batch"].len = 1
+  - state.Index.ByProject["batch"][0] = 2
+  - state.Index.ByProject["shop"].len = 3
+  - state.Index.ByProject["shop"][0] = 0
+  - state.Index.ByProject["shop"][1] = 1
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex.len: 3 -> 1
+  - state.Index.NameToIndex["api"] = 1
+  - state.Index.NameToIndex["web"] = 3
+  - state.Index.NameToIndex["worker"] = 2
+  ~ state.Index.Total: 4 -> 1
+  + state.Index.NameToIndex["one"] = 0
+cmd: nil
+
+### model.SetServerMsg
+== msg model.SetServerMsg
+  msg.Server = &model.Server
+  msg.Server.BaseURL = "http://127.0.0.1:2"
+state:
+  ~ state.Server.BaseURL: "http://char-api" -> "http://127.0.0.1:2"
+  ~ state.Server.Token: "char-token" -> ""
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+
+### watchStartedMsg
+== msg main.watchStartedMsg
+  msg.eventChan = set
+  msg.generation = 5
+  msg.scopeProjects.len = 1
+  msg.scopeProjects[0] = "shop"
+  msg.startSequenceNum = 3
+state:
+  ~ watchChan: nil -> set
+  ~ watchDone: nil -> set
+  ~ watchStreamEnded: nil -> &atomic.Bool false
+  ~ appWatchCleanup: nil -> set
+  ~ watchGeneration: 4 -> 5
+  - watchScopeProjects = nil
+  + watchScopeProjects.len = 1
+  + watchScopeProjects[0] = "shop"
+cmd: set
+
+### watchEndedMsg
+== msg main.watchEndedMsg
+  msg.startSequenceNum = 3
+  msg.switchEpoch = 2
+state: unchanged
+cmd: set
+
+### watchReconnectMsg
+== msg main.watchReconnectMsg
+  msg.startSequenceNum = 3
+  msg.switchEpoch = 2
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+
+### model.AppsLoadedMsg
+== msg model.AppsLoadedMsg
+  msg.Apps.len = 1
+  msg.Apps[0].Name = "loaded"
+  msg.ResourceVersion = "42"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Apps.len: 4 -> 1
+  ~ state.Apps[0].Name: "web" -> "loaded"
+  ~ state.Apps[0].Sync: "Synced" -> ""
+  ~ state.Apps[0].Health: "Healthy" -> ""
+  ~ state.Apps[0].Project: &"shop" -> nil
+  ~ state.Apps[0].ClusterID: &"in-cluster" -> nil
+  ~ state.Apps[0].ClusterLabel: &"in-cluster" -> nil
+  ~ state.Apps[0].Namespace: &"web" -> nil
+  ~ state.Apps[0].AppNamespace: &"team-a" -> nil
+  - state.Apps[1].Name = "api"
+  - state.Apps[1].Sync = "OutOfSync"
+  - state.Apps[1].Health = "Degraded"
+  - state.Apps[1].Project = &"shop"
+  - state.Apps[1].ClusterID = &"in-cluster"
+  - state.Apps[1].ClusterLabel = &"in-cluster"
+  - state.Apps[1].Namespace = &"api"
+  - state.Apps[1].AppNamespace = &"argocd"
+  - state.Apps[2].Name = "worker"
+  - state.Apps[2].Sync = "Synced"
+  - state.Apps[2].Health = "Progressing"
+  - state.Apps[2].Project = &"batch"
+  - state.Apps[2].ClusterID = &"prod"
+  - state.Apps[2].ClusterLabel = &"prod"
+  - state.Apps[2].Namespace = &"jobs"
+  - state.Apps[2].AppNamespace = &"argocd"
+  - state.Apps[2].AutoSyncEnabled = true
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Clusters.len: 2 -> 0
+  - state.Index.Clusters[0] = "in-cluster"
+  - state.Index.Clusters[1] = "prod"
+  ~ state.Index.Namespaces.len: 3 -> 0
+  - state.Index.Namespaces[0] = "api"
+  - state.Index.Namespaces[1] = "jobs"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.Projects.len: 2 -> 0
+  - state.Index.Projects[0] = "batch"
+  - state.Index.Projects[1] = "shop"
+  ~ state.Index.ByCluster.len: 2 -> 0
+  - state.Index.ByCluster["in-cluster"].len = 2
+  - state.Index.ByCluster["in-cluster"][0] = 0
+  - state.Index.ByCluster["in-cluster"][1] = 1
+  - state.Index.ByCluster["prod"].len = 2
+  - state.Index.ByCluster["prod"][0] = 2
+  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByNamespace.len: 3 -> 0
+  - state.Index.ByNamespace["api"].len = 1
+  - state.Index.ByNamespace["api"][0] = 1
+  - state.Index.ByNamespace["jobs"].len = 1
+  - state.Index.ByNamespace["jobs"][0] = 2
+  - state.Index.ByNamespace["web"].len = 2
+  - state.Index.ByNamespace["web"][0] = 0
+  - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject.len: 2 -> 0
+  - state.Index.ByProject["batch"].len = 1
+  - state.Index.ByProject["batch"][0] = 2
+  - state.Index.ByProject["shop"].len = 3
+  - state.Index.ByProject["shop"][0] = 0
+  - state.Index.ByProject["shop"][1] = 1
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex.len: 3 -> 1
+  - state.Index.NameToIndex["api"] = 1
+  - state.Index.NameToIndex["web"] = 3
+  - state.Index.NameToIndex["worker"] = 2
+  ~ state.Index.Total: 4 -> 1
+  ~ watchStartSequence: 3 -> 4
+  ~ lastResourceVersion: "" -> "42"
+  + state.Index.NameToIndex["loaded"] = 0
+cmd: set
+
+### model.AppsBatchUpdateMsg
+== msg model.AppsBatchUpdateMsg
+  msg.Updates.len = 1
+  msg.Updates[0].App.Name = "batch"
+  msg.Generation = 4
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Apps.len: 4 -> 5
+  ~ state.Index.NameToIndex.len: 3 -> 4
+  ~ state.Index.Total: 4 -> 5
+  - syncPolicyWatchSeq = nil
+  + state.Apps[4].Name = "batch"
+  + state.Index.NameToIndex["batch"] = 4
+  + syncPolicyWatchSeq.len = 1
+  + syncPolicyWatchSeq[{name: "batch", namespace: ""}] = 1
+cmd: set
+
+### model.StatusChangeMsg
+== msg model.StatusChangeMsg
+  msg.Status = "No diffs"
+state:
+  ~ state.Diff.Loading: true -> false
+  ~ statusService.currentStatus: "" -> "No diffs"
+cmd: nil
+
+### model.ResourceTreeLoadedMsg
+== msg model.ResourceTreeLoadedMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ treeLoading: true -> false
+cmd: nil
+
+### model.StructuredErrorMsg
+== msg model.StructuredErrorMsg
+  msg.Error = &errors.ArgonautError
+  msg.Error.Category = "api"
+  msg.Error.Severity = "medium"
+  msg.Error.Code = "E1"
+  msg.Error.Message = "boom"
+  msg.Error.Timestamp = <set>
+  msg.SwitchEpoch = 2
+state:
+  ~ state.ErrorState: nil -> &model.ErrorState
+  + state.ErrorState.Current = &errors.ArgonautError
+  + state.ErrorState.Current.Category = "api"
+  + state.ErrorState.Current.Severity = "medium"
+  + state.ErrorState.Current.Code = "E1"
+  + state.ErrorState.Current.Message = "boom"
+  + state.ErrorState.Current.Timestamp = <set>
+  + state.ErrorState.History.len = 1
+  + state.ErrorState.History[0].Category = "api"
+  + state.ErrorState.History[0].Severity = "medium"
+  + state.ErrorState.History[0].Code = "E1"
+  + state.ErrorState.History[0].Message = "boom"
+  + state.ErrorState.History[0].Timestamp = <set>
+cmd: nil
+
+### model.ApiErrorMsg
+== msg model.ApiErrorMsg
+  msg.Message = "boom"
+  msg.StatusCode = 500
+  msg.SwitchEpoch = 2
+state:
+  ~ state.CurrentError: nil -> &model.ApiError
+  + state.CurrentError.Message = "boom"
+  + state.CurrentError.StatusCode = 500
+  + state.CurrentError.Timestamp = <set>
+cmd: set
+
+### pauseRenderingMsg
+== msg main.pauseRenderingMsg
+  
+state:
+  ~ inPager: false -> true
+cmd: nil
+
+### resumeRenderingMsg
+== msg main.resumeRenderingMsg
+  
+state:
+  ~ inPager: true -> false
+cmd: nil
+
+### pagerDoneMsg
+== msg main.pagerDoneMsg
+state:
+  ~ state.Mode: "diff" -> "normal"
+  ~ inPager: true -> false
+cmd: nil
+
+### deltaHintExpiredMsg
+== msg main.deltaHintExpiredMsg
+  
+state: unchanged
+cmd: nil
+
+### k9sDoneMsg
+== msg main.k9sDoneMsg
+state:
+  ~ inPager: true -> false
+cmd: nil
+
+### model.AuthErrorMsg
+== msg model.AuthErrorMsg
+  msg.Error = error(*errors.errorString) "unauth"
+  msg.SwitchEpoch = 2
+state:
+  ~ err: nil -> error(*errors.errorString) "unauth"
+cmd: set
+
+### model.NavigationUpdateMsg
+== msg model.NavigationUpdateMsg
+  msg.NewView = &"projects"
+state:
+  ~ state.Navigation.View: "apps" -> "projects"
+cmd: nil
+
+### watchScopeDebounceMsg
+== msg main.watchScopeDebounceMsg
+state:
+  ~ watchStartSequence: 3 -> 4
+cmd: set
+
+### model.SyncCompletedMsg
+== msg model.SyncCompletedMsg
+  msg.AppName = "web"
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Navigation.View: "apps" -> "tree"
+  ~ state.UI.TreeApp: nil -> &model.TreeAppInfo
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  - state.SavedNavigation = nil
+  ~ state.SavedSelections: nil -> &model.SelectionState
+  ~ statusService.currentStatus: "" -> "Sync initiated for web"
+  ~ treeView.width: 0 -> 94
+  ~ treeView.height: 0 -> 30
+  ~ treeLoading: false -> true
+  + state.UI.TreeApp.Name = "web"
+  + state.UI.TreeApp.AppNamespace = &"team-a"
+  + state.UI.TreeApp.DestNamespace = &"web"
+  + state.UI.TreeApp.Project = &"shop"
+  + state.SavedNavigation.len = 1
+  + state.SavedNavigation[0].View = "apps"
+cmd: set
+
+### model.AppDeleteRequestMsg
+== msg model.AppDeleteRequestMsg
+  msg.AppName = "web"
+state:
+  ~ state.Modals.DeleteLoading: false -> true
+cmd: set
+
+### model.AppDeleteSuccessMsg
+== msg model.AppDeleteSuccessMsg
+  msg.AppName = "api"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
+  - state.Apps[3].Name = "web"
+  - state.Apps[3].Sync = "OutOfSync"
+  - state.Apps[3].Health = "Missing"
+  - state.Apps[3].Project = &"shop"
+  - state.Apps[3].ClusterID = &"prod"
+  - state.Apps[3].ClusterLabel = &"prod"
+  - state.Apps[3].Namespace = &"web"
+  - state.Apps[3].AppNamespace = &"team-b"
+  ~ state.Index.Namespaces.len: 3 -> 2
+  ~ state.Index.Namespaces[0]: "api" -> "jobs"
+  ~ state.Index.Namespaces[1]: "jobs" -> "web"
+  - state.Index.Namespaces[2] = "web"
+  ~ state.Index.ByCluster["in-cluster"].len: 2 -> 1
+  - state.Index.ByCluster["in-cluster"][1] = 1
+  ~ state.Index.ByCluster["prod"][0]: 2 -> 1
+  ~ state.Index.ByCluster["prod"][1]: 3 -> 2
+  ~ state.Index.ByNamespace.len: 3 -> 2
+  - state.Index.ByNamespace["api"].len = 1
+  - state.Index.ByNamespace["api"][0] = 1
+  ~ state.Index.ByNamespace["jobs"][0]: 2 -> 1
+  ~ state.Index.ByNamespace["web"][1]: 3 -> 2
+  ~ state.Index.ByProject["batch"][0]: 2 -> 1
+  ~ state.Index.ByProject["shop"].len: 3 -> 2
+  ~ state.Index.ByProject["shop"][1]: 1 -> 2
+  - state.Index.ByProject["shop"][2] = 3
+  ~ state.Index.NameToIndex.len: 3 -> 2
+  - state.Index.NameToIndex["api"] = 1
+  ~ state.Index.NameToIndex["web"]: 3 -> 2
+  ~ state.Index.NameToIndex["worker"]: 2 -> 1
+  ~ state.Index.Total: 4 -> 3
+  ~ statusService.currentStatus: "" -> "Application api deleted successfully"
+cmd: nil
+
+### model.AppDeleteErrorMsg
+== msg model.AppDeleteErrorMsg
+  msg.AppName = "api"
+  msg.Error = "denied"
+state:
+  ~ state.Modals.DeleteError: nil -> &"denied"
+  ~ statusService.currentStatus: "" -> "Failed to delete api: denied"
+cmd: nil
+
+### model.ResourceDeleteSuccessMsg
+== msg model.ResourceDeleteSuccessMsg
+  msg.Count = 1
+state:
+  ~ state.Modals.ResourceDeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 1 resource(s)"
+cmd: nil
+
+### model.ResourceDeleteErrorMsg
+== msg model.ResourceDeleteErrorMsg
+  msg.Error = "denied"
+state:
+  ~ state.Modals.ResourceDeleteError: nil -> &"denied"
+  ~ statusService.currentStatus: "" -> "Resource deletion failed: denied"
+cmd: nil
+
+### model.ResourceSyncSuccessMsg
+== msg model.ResourceSyncSuccessMsg
+  msg.Count = 1
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully synced 1 resource(s)"
+cmd: nil
+
+### model.SyncPolicyCompletedMsg
+== msg model.SyncPolicyCompletedMsg
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Version = "v2.14.0"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.UI.FooterNotice: "" -> "Sync policy updated for web"
+  ~ state.APIVersion: "" -> "v2.14.0"
+  ~ statusService.currentStatus: "" -> "Sync policy updated for web"
+cmd: set
+
+### model.SyncPolicyErrorMsg
+== msg model.SyncPolicyErrorMsg
+  msg.Error = "failed"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.UI.FooterNotice: "" -> "Sync policy failed: failed"
+  ~ statusService.currentStatus: "" -> "Sync policy failed: failed"
+cmd: set
+
+### model.TerminateCompletedMsg
+== msg model.TerminateCompletedMsg
+  msg.AppName = "web"
+  msg.Error = "fail"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.Terminate.Loading: true -> false
+  ~ state.Modals.Terminate.Error: "" -> "fail"
+  ~ statusService.currentStatus: "" -> "Failed to terminate web: fail"
+cmd: nil
+
+### model.ResourceSyncErrorMsg
+== msg model.ResourceSyncErrorMsg
+  msg.Error = "denied"
+state:
+  ~ state.Modals.ResourceSyncError: nil -> &"denied"
+  ~ statusService.currentStatus: "" -> "Resource sync failed: denied"
+cmd: nil
+
+### model.PaneFetchDueMsg
+== msg model.PaneFetchDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 1
+state: unchanged
+cmd: set
+
+### paneAgeTickMsg
+== msg main.paneAgeTickMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 1
+state: unchanged
+cmd: set
+
+### paneWatchRefreshDueMsg
+== msg main.paneWatchRefreshDueMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 1
+state:
+  ~ paneWatchRefreshArmedSeq: 1 -> 0
+cmd: nil
+
+### model.PaneRefreshDueMsg
+== msg model.PaneRefreshDueMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 1
+state: unchanged
+cmd: set
+
+### model.EventsLoadedMsg
+== msg model.EventsLoadedMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 1
+state:
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.LastRefreshed: time.Time(zero) -> 2026-12-19T12:00:00Z
+cmd: nil
+
+### model.EventsErrorMsg
+== msg model.EventsErrorMsg
+  msg.Error = "err"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 1
+state:
+  ~ state.Events.Loading: true -> false
+  ~ state.Events.Error: "" -> "err"
+cmd: nil
+
+### model.SyncStatusLoadedMsg
+== msg model.SyncStatusLoadedMsg
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 1
+state:
+  ~ state.Events.DetailsLoading: true -> false
+  ~ state.Events.LastRefreshed: time.Time(zero) -> 2026-12-19T12:00:00Z
+cmd: nil
+
+### model.SyncStatusErrorMsg
+== msg model.SyncStatusErrorMsg
+  msg.Error = "err"
+  msg.SwitchEpoch = 2
+  msg.LoadSeq = 1
+state:
+  ~ state.Events.DetailsLoading: true -> false
+  ~ state.Events.DetailsError: "" -> "err"
+cmd: nil
+
+### model.ResourceActionsLoadedMsg
+== msg model.ResourceActionsLoadedMsg
+  msg.Actions.len = 1
+  msg.Actions[0] = "restart"
+  msg.SwitchEpoch = 2
+state:
+  - state.Modals.ResourceAction.Actions = nil
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  + state.Modals.ResourceAction.Actions.len = 1
+  + state.Modals.ResourceAction.Actions[0] = "restart"
+cmd: nil
+
+### model.ResourceActionFilterDecayMsg
+== msg model.ResourceActionFilterDecayMsg
+  msg.SwitchEpoch = 2
+  msg.Seq = 1
+state:
+  ~ state.Modals.ResourceAction.Filter: "re" -> ""
+cmd: nil
+
+### model.ResourceActionsErrorMsg
+== msg model.ResourceActionsErrorMsg
+  msg.Error = "err"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Loading: true -> false
+  ~ state.Modals.ResourceAction.Error: "" -> "err"
+cmd: nil
+
+### model.ResourceActionExecutedMsg
+== msg model.ResourceActionExecutedMsg
+  msg.Action = "restart"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "resource-action" -> "normal"
+  ~ state.Modals.ResourceAction: &model.ResourceActionState -> nil
+  ~ statusService.currentStatus: "" -> "Ran restart on /"
+cmd: nil
+
+### model.ResourceActionExecuteErrorMsg
+== msg model.ResourceActionExecuteErrorMsg
+  msg.Error = "err"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.ResourceAction.Executing: true -> false
+  ~ state.Modals.ResourceAction.Error: "" -> "err"
+cmd: nil
+
+### model.MultiSyncCompletedMsg
+== msg model.MultiSyncCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Mode: "confirm-sync" -> "normal"
+  ~ state.Modals.ConfirmSyncLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
+cmd: nil
+
+### model.RefreshCompletedMsg
+== msg model.RefreshCompletedMsg
+  msg.AppName = "web"
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for web"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["web"] = true
+cmd: set
+
+### model.MultiRefreshCompletedMsg
+== msg model.MultiRefreshCompletedMsg
+  msg.AppCount = 1
+  msg.Success = true
+state:
+  - state.UI.RefreshFlashApps = nil
+  ~ statusService.currentStatus: "" -> "Refresh initiated for 1 app(s)"
+  + state.UI.RefreshFlashApps.len = 1
+  + state.UI.RefreshFlashApps["web"] = true
+cmd: set
+
+### model.ClearRefreshFlashMsg
+== msg model.ClearRefreshFlashMsg
+  
+state:
+  ~ state.UI.RefreshFlashTree: true -> false
+cmd: nil
+
+### model.MultiDeleteCompletedMsg
+== msg model.MultiDeleteCompletedMsg
+  msg.AppCount = 2
+  msg.Success = true
+state:
+  ~ state.Mode: "confirm-app-delete" -> "normal"
+  ~ state.Modals.DeleteLoading: true -> false
+  ~ statusService.currentStatus: "" -> "Successfully deleted 2 app(s)"
+cmd: nil
+
+### model.RollbackHistoryLoadedMsg
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback: nil -> &model.RollbackState
+  + state.Rollback.AppName = "web"
+  + state.Rollback.Mode = "list"
+  + state.Rollback.Watch = true
+cmd: nil
+
+### model.RollbackMetadataLoadedMsg
+== msg model.RollbackMetadataLoadedMsg
+  msg.Metadata.Author = "alice"
+  msg.AppName = "web"
+  msg.Revision = "r1"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Rows[0].Author: nil -> &"alice"
+  ~ state.Rollback.Rows[0].Date: nil -> &time.Time(zero)
+  ~ state.Rollback.Rows[0].Message: nil -> &""
+cmd: nil
+
+### model.RollbackMetadataErrorMsg
+== msg model.RollbackMetadataErrorMsg
+  msg.Error = "err"
+  msg.AppName = "web"
+  msg.Revision = "r1"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Rollback.Rows[0].MetaError: nil -> &"err"
+cmd: nil
+
+### model.RollbackExecutedMsg
+== msg model.RollbackExecutedMsg
+  msg.AppName = "web"
+  msg.Success = true
+state:
+  ~ state.Mode: "rollback" -> "normal"
+  ~ state.Rollback: &model.RollbackState -> nil
+  ~ statusService.currentStatus: "" -> "Rollback initiated for web"
+cmd: nil
+
+### rollbackMetaDueMsg
+== msg main.rollbackMetaDueMsg
+  msg.switchEpoch = 2
+  msg.loadSeq = 1
+state: unchanged
+cmd: set
+
+### rollbackDiffNoChangesMsg
+== msg main.rollbackDiffNoChangesMsg
+  msg.switchEpoch = 2
+  msg.revision = "r1"
+state:
+  ~ state.Rollback.Notice: "" -> "No differences vs r1"
+cmd: nil
+
+### model.AuthValidationResultMsg
+== msg model.AuthValidationResultMsg
+  msg.Mode = "normal"
+  msg.Username = "alice"
+  msg.SwitchEpoch = 2
+state:
+  ~ currentUsername: "" -> "alice"
+cmd: set
+
+### model.ContextSwitchResultMsg
+== msg model.ContextSwitchResultMsg
+  msg.Server = &model.Server
+  msg.Server.BaseURL = "http://127.0.0.1:3"
+  msg.ContextName = "prod"
+  msg.ContextNames.len = 1
+  msg.ContextNames[0] = "prod"
+model: replaced by *main.Model
+state: unchanged
+cmd: set
+
+### model.QuitMsg
+== msg model.QuitMsg
+  
+state: unchanged
+cmd: set
+
+### model.SetInitialLoadingMsg
+== msg model.SetInitialLoadingMsg
+  msg.Loading = true
+state:
+  ~ state.Modals.InitialLoading: false -> true
+cmd: nil
+
+### model.UpdateCheckCompletedMsg
+== msg model.UpdateCheckCompletedMsg
+  msg.UpdateInfo = &model.UpdateInfo
+  msg.UpdateInfo.Available = true
+  msg.UpdateInfo.LatestVersion = "v9.0.0"
+state:
+  ~ state.UI.IsVersionOutdated: false -> true
+  ~ state.UI.LatestVersion: nil -> &"v9.0.0"
+  ~ state.UI.UpdateInfo: nil -> &model.UpdateInfo
+  + state.UI.UpdateInfo.Available = true
+  + state.UI.UpdateInfo.LatestVersion = "v9.0.0"
+  + state.UI.UpdateInfo.NotificationShownAt = <set>
+cmd: nil
+
+### model.UpgradeRequestedMsg
+== msg model.UpgradeRequestedMsg
+  
+state:
+  ~ state.Mode: "normal" -> "upgrade"
+cmd: set
+
+### model.UpgradeProgressMsg
+== msg model.UpgradeProgressMsg
+  msg.Message = "downloading"
+state:
+  ~ statusService.currentStatus: "" -> "downloading"
+cmd: nil
+
+### model.UpgradeCompletedMsg
+== msg model.UpgradeCompletedMsg
+  msg.Success = true
+state:
+  ~ state.Mode: "normal" -> "upgrade-success"
+cmd: nil
+
+### model.ChangelogLoadedMsg
+== msg model.ChangelogLoadedMsg
+  msg.Error = error(*errors.errorString) "boom"
+state:
+  ~ state.Modals.ChangelogLoading: true -> false
+cmd: set
+
+### nil
+== msg <nil>
+state: unchanged
+cmd: nil
+
+### unhandled
+== msg main.u6UnhandledMsg
+  msg.tag = "ignored"
+state: unchanged
+cmd: nil
+
