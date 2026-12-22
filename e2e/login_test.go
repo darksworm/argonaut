@@ -282,8 +282,38 @@ save_new_login "$@"`)
 	}
 	_ = tf.Send("typed-by-the-user\r")
 	requireAppsLoaded(t, tf)
-	run.requireOneCall(t, "relogin")
+	run.requireOneCall(t, "relogin --argocd-context prod")
 	run.requireNoTokenLeft(t)
+}
+
+func TestEnterNeverLogsInToAnotherContextThanTheOneOnTheScreen(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	srv := newLoginServer(t, acceptOnly(newSessionToken))
+	fake := newFakeArgocd(t, `save_new_login "$@"`)
+	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	run := &loginRun{tf: tf, fake: fake}
+	config := loginConfig(srv.URL, "auth-token: "+expiredToken(passwordIssuer))
+	run.start(t, config)
+	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+		t.Fatalf("no login offer:\n%s", tf.Screen())
+	}
+	stagingIsCurrent := strings.Replace(config, "current-context: prod\ncontexts:\n",
+		"current-context: staging\ncontexts:\n  - {name: staging, server: staging.example.com, user: staging}\n", 1)
+	if err := os.WriteFile(run.configPath, []byte(stagingIsCurrent), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_ = tf.Enter()
+	if !tf.WaitForScreen("current argocd context.", 10*time.Second) {
+		t.Fatalf("no notice that login changes the current context:\n%s", tf.Screen())
+	}
+	if got := fake.calls(t); len(got) != 0 {
+		t.Fatalf("argocd ran with %q before the notice", got)
+	}
+	_ = tf.Enter()
+	requireAppsLoaded(t, tf)
+	run.requireOneCall(t, "login "+srv.URL+" --name prod --username alice")
 }
 
 func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {

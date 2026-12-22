@@ -523,6 +523,11 @@ func u6DispatchRows() []u6DispatchRow {
 			},
 		},
 		{
+			caseType: "loginRecheckedMsg",
+			setup:    func(m *Model) { m.login.running = true },
+			msg:      func(m *Model) tea.Msg { return loginRecheckedMsg{method: loginMethodSSO, switchEpoch: 2} },
+		},
+		{
 			caseType: "loginFinishedMsg",
 			setup:    func(m *Model) { m.login.running = true },
 			msg:      func(m *Model) tea.Msg { return loginFinishedMsg{err: errors.New("exit status 1"), switchEpoch: 2} },

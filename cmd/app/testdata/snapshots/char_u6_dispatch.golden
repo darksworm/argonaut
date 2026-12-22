@@ -918,6 +918,14 @@ state:
   + login.offer.identity.method = "sso"
 cmd: nil
 
+### loginRecheckedMsg
+== msg main.loginRecheckedMsg
+  msg.method = "sso"
+  msg.switchEpoch = 2
+state:
+  ~ login.running: true -> false
+cmd: nil
+
 ### loginFinishedMsg
 == msg main.loginFinishedMsg
   msg.err = error(*errors.errorString) "exit status 1"

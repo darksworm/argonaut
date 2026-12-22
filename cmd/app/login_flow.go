@@ -24,6 +24,12 @@ type loginOfferMsg struct {
 	switchEpoch int
 }
 
+type loginRecheckedMsg struct {
+	offer       *loginOffer
+	method      loginMethod
+	switchEpoch int
+}
+
 type loginFinishedMsg struct {
 	err         error
 	switchEpoch int
@@ -38,6 +44,8 @@ func (m *Model) updateLogin(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
 	switch msg := msg.(type) {
 	case loginOfferMsg:
 		return routed(m.onLoginOffer(msg))
+	case loginRecheckedMsg:
+		return routed(m.onLoginRechecked(msg))
 	case loginFinishedMsg:
 		return routed(m.onLoginFinished(msg))
 	case loginReloadMsg:
@@ -100,28 +108,55 @@ func (m *Model) onLoginOffer(msg loginOfferMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (offer *loginOffer) argsForKey(key string) []string {
-	if offer == nil {
+func (m *Model) startLoginWithKey(key string) tea.Cmd {
+	method := m.login.offer.methodForKey(key)
+	if method == "" || m.login.running {
 		return nil
+	}
+	m.login.running = true
+	epoch := m.switchEpoch
+	target := m.loginTarget()
+	return func() tea.Msg {
+		return loginRecheckedMsg{offer: readLoginOffer(target), method: method, switchEpoch: epoch}
+	}
+}
+
+func (offer *loginOffer) methodForKey(key string) loginMethod {
+	if offer == nil {
+		return ""
 	}
 	methodIsUnknown := offer.identity.method == loginMethodUnknown
 	switch {
 	case key == "enter" && methodIsUnknown:
-		return offer.args(loginMethodPassword)
+		return loginMethodPassword
 	case key == "enter":
-		return offer.args(offer.identity.method)
+		return offer.identity.method
 	case key == "s" && methodIsUnknown:
-		return offer.args(loginMethodSSO)
+		return loginMethodSSO
 	}
-	return nil
+	return ""
 }
 
-func (m *Model) startLoginWithKey(key string) tea.Cmd {
-	args := m.login.offer.argsForKey(key)
-	if args == nil || m.login.running {
-		return nil
+func (m *Model) onLoginRechecked(msg loginRecheckedMsg) (tea.Model, tea.Cmd) {
+	if msg.switchEpoch != m.switchEpoch {
+		return m, nil
 	}
-	m.login.running = true
+	shown := m.login.offer
+	m.login.offer = msg.offer
+	if !msg.offer.looksLike(shown) {
+		m.login.running = false
+		return m, nil
+	}
+	return m, m.runLogin(msg.offer.args(msg.method))
+}
+
+func (offer *loginOffer) looksLike(shown *loginOffer) bool {
+	return offer != nil && shown != nil &&
+		offer.identity.method == shown.identity.method &&
+		offer.becomesCurrent == shown.becomesCurrent
+}
+
+func (m *Model) runLogin(args []string) tea.Cmd {
 	epoch := m.switchEpoch
 	return tea.Exec(&loginProcess{command: newArgocdCommand(context.Background(), args)}, func(err error) tea.Msg {
 		return loginFinishedMsg{err: err, switchEpoch: epoch}

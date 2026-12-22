@@ -5,6 +5,7 @@ deltaHintExpiredMsg
 k9sDoneMsg
 loginFinishedMsg
 loginOfferMsg
+loginRecheckedMsg
 loginReloadMsg
 loginRenewalCheckedMsg
 loginRenewedMsg

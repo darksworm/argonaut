@@ -75,6 +75,7 @@ func TestLoginMessagesOfAnOldEpochAreDropped(t *testing.T) {
 	stale := m.switchEpoch - 1
 	for _, msg := range []tea.Msg{
 		loginOfferMsg{switchEpoch: stale},
+		loginRecheckedMsg{method: loginMethodPassword, switchEpoch: stale},
 		loginFinishedMsg{switchEpoch: stale},
 		loginReloadMsg{result: model.ContextSwitchResultMsg{Server: &model.Server{}, ContextName: "prod"}, switchEpoch: stale},
 	} {
@@ -95,24 +96,91 @@ func TestEnterStartsOneLogin(t *testing.T) {
 	}
 }
 
+func pressEnterToLogIn(t *testing.T, m *Model) (*Model, tea.Cmd) {
+	t.Helper()
+	m, cmd := updated(m, tea.KeyPressMsg{Code: tea.KeyEnter})
+	return updated(m, messageOfType[loginRecheckedMsg](t, cmd))
+}
+
+func TestEnterStartsTheLoginThatTheScreenOffers(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m, start := pressEnterToLogIn(t, modelOnAuthScreen(t, passwordConfig(t)))
+	if start == nil || !m.login.running {
+		t.Error("Enter started no login")
+	}
+}
+
+func TestEnterStartsNoLoginThatTheScreenDoesNotOffer(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	shown := passwordConfig(t)
+	sso := withToken(fakeJWT(t, dexIssuer, "x"))
+	for name, changed := range map[string]string{
+		"another context became current": strings.Replace(shown, "current-context: prod", "current-context: dev", 1),
+		"the login method changed":       loginConfigYAML(prodURL, sso, sso),
+	} {
+		m := modelOnAuthScreen(t, shown)
+		writeLoginConfig(t, m.argoConfigPath, changed)
+		m, start := pressEnterToLogIn(t, m)
+		if start != nil || m.login.running || m.state.Mode != model.ModeAuthRequired {
+			t.Errorf("%s: started %t, mode %s, want the login screen with the new offer", name, start != nil, m.state.Mode)
+		}
+		if _, start = pressEnterToLogIn(t, m); start == nil {
+			t.Errorf("%s: a second Enter started no login", name)
+		}
+	}
+}
+
+func TestTheScreenWarnsBeforeEnterMovesTheCurrentContextBack(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	requireNoScreenLine(t, m, "current argocd context.")
+	writeLoginConfig(t, m.argoConfigPath, strings.Replace(passwordConfig(t), "current-context: prod", "current-context: dev", 1))
+	m, _ = pressEnterToLogIn(t, m)
+	requireScreenLines(t, m, "Login also makes this the", "current argocd context.")
+	want := "login " + prodURL + " --name prod --username alice --config " + m.argoConfigPath
+	if got := strings.Join(m.login.offer.args(loginMethodPassword), " "); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestEnterShowsTheStepsWhenTheConfigBecameUnreadable(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	writeLoginConfig(t, m.argoConfigPath, "contexts: [")
+	m, start := pressEnterToLogIn(t, m)
+	if start != nil || m.login.running {
+		t.Error("a login started without a config")
+	}
+	requireScreenLines(t, m, "Run: argocd login")
+}
+
+func TestAContextSwitchDropsTheOfferOfTheOldContext(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	m, _ = updated(m, m.performContextSwitch("dev")())
+	if m.login.offer != nil || m.login.running {
+		t.Errorf("offer %+v, running %t after a context switch, want none", m.login.offer, m.login.running)
+	}
+}
+
 func TestLoginKeys(t *testing.T) {
-	known := &loginOffer{identity: tokenIdentity{method: loginMethodSSO}, loginArgs: []string{"login"}}
-	unknown := &loginOffer{identity: tokenIdentity{method: loginMethodUnknown}, loginArgs: []string{"login"}}
+	known := &loginOffer{identity: tokenIdentity{method: loginMethodSSO}}
+	unknown := &loginOffer{identity: tokenIdentity{method: loginMethodUnknown}}
 	for _, tc := range []struct {
 		name  string
 		offer *loginOffer
 		key   string
-		want  string
+		want  loginMethod
 	}{
-		{"known method, enter", known, "enter", "login --sso"},
+		{"known method, enter", known, "enter", loginMethodSSO},
 		{"known method, s", known, "s", ""},
-		{"unknown method, enter", unknown, "enter", "login"},
-		{"unknown method, s", unknown, "s", "login --sso"},
+		{"unknown method, enter", unknown, "enter", loginMethodPassword},
+		{"unknown method, s", unknown, "s", loginMethodSSO},
 		{"unknown method, another key", unknown, "x", ""},
 		{"no offer, enter", nil, "enter", ""},
 		{"no offer, s", nil, "s", ""},
 	} {
-		if got := strings.Join(tc.offer.argsForKey(tc.key), " "); got != tc.want {
+		if got := tc.offer.methodForKey(tc.key); got != tc.want {
 			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
 		}
 	}
@@ -124,7 +192,7 @@ func TestLoginAfterAContextSwitchTargetsTheNewContext(t *testing.T) {
 	m, _ = updated(m, m.performContextSwitch("dev")())
 	m, cmd := updated(m, model.SetModeMsg{Mode: model.ModeAuthRequired})
 	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
-	got := strings.Join(m.login.offer.argsForKey("enter"), " ")
+	got := strings.Join(m.login.offer.args(m.login.offer.methodForKey("enter")), " ")
 	want := "login dev.example.com --name dev --sso --insecure --config " + m.argoConfigPath
 	if got != want || !m.login.offer.becomesCurrent {
 		t.Errorf("got %q with becomesCurrent %t, want %q with true", got, m.login.offer.becomesCurrent, want)

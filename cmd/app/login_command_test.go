@@ -92,8 +92,8 @@ func loginArgsCases(t *testing.T) []loginArgsCase {
 	const loginPF = "login --port-forward --port-forward-namespace argo-ns --name pf"
 	const pfFlags = " --plaintext --config /tmp/argo config"
 	return []loginArgsCase{
-		{"current context, password", "prod", "prod", password, loginMethodPassword, "relogin" + prodFlags},
-		{"current context, SSO", "prod", "prod", sso, loginMethodSSO, "relogin" + prodFlags},
+		{"current context, password", "prod", "prod", password, loginMethodPassword, "relogin --argocd-context prod" + prodFlags},
+		{"current context, SSO", "prod", "prod", sso, loginMethodSSO, "relogin --argocd-context prod" + prodFlags},
 		{"current context, no token, password", "prod", "prod", "", loginMethodPassword, loginProd + " --insecure" + prodFlags},
 		{"current context, no token, SSO", "prod", "prod", "", loginMethodSSO, loginProd + " --sso --insecure" + prodFlags},
 		{"current context, token is no JWT", "prod", "prod", "unused", loginMethodPassword, loginProd + " --insecure" + prodFlags},

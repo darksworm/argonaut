@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/base64"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/darksworm/argonaut/pkg/config"
@@ -42,6 +43,7 @@ type loginOffer struct {
 	identity       tokenIdentity
 	becomesCurrent bool
 	reloginWorks   bool
+	reloginArgs    []string
 	loginArgs      []string
 	tlsArgs        []string
 	connectionArgs []string
@@ -55,6 +57,7 @@ func offerLogin(cfg *config.ArgoCLIConfig, target loginTarget) *loginOffer {
 	offer := &loginOffer{
 		identity:       identityFromToken(entries.User.AuthToken),
 		becomesCurrent: cfg.CurrentContext != target.contextName,
+		reloginArgs:    []string{"relogin", "--argocd-context", target.contextName},
 		loginArgs:      loginArgs(entries, target),
 		tlsArgs:        tlsArgs(entries.Server),
 		connectionArgs: target.connectionArgs(entries.Server),
@@ -142,9 +145,9 @@ func argocdSavesTokenWhereContextReadsIt(entries config.ContextEntries) bool {
 
 func (offer *loginOffer) args(method loginMethod) []string {
 	if offer.reloginWorks {
-		return append([]string{"relogin"}, offer.connectionArgs...)
+		return slices.Concat(offer.reloginArgs, offer.connectionArgs)
 	}
-	args := append([]string{}, offer.loginArgs...)
+	args := slices.Clone(offer.loginArgs)
 	if method == loginMethodSSO {
 		args = append(args, "--sso")
 	} else if offer.identity.username != "" {
