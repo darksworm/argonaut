@@ -117,6 +117,7 @@ func TestEnterStartsNoLoginThatTheScreenDoesNotOffer(t *testing.T) {
 	for name, changed := range map[string]string{
 		"another context became current": strings.Replace(shown, "current-context: prod", "current-context: dev", 1),
 		"the login method changed":       loginConfigYAML(prodURL, sso, sso),
+		"the context got another server": strings.ReplaceAll(shown, prodURL, "https://moved.example.com"),
 	} {
 		m := modelOnAuthScreen(t, shown)
 		writeLoginConfig(t, m.argoConfigPath, changed)
@@ -140,6 +141,37 @@ func TestTheScreenWarnsBeforeEnterMovesTheCurrentContextBack(t *testing.T) {
 	want := "login " + prodURL + " --name prod --username alice --config " + m.argoConfigPath
 	if got := strings.Join(m.login.offer.args(loginMethodPassword), " "); got != want {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestTheScreenNamesTheServerThatTheLoginGoesTo(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	requireScreenLines(t, m, "Server: "+prodURL)
+	writeLoginConfig(t, m.argoConfigPath, strings.ReplaceAll(passwordConfig(t), prodURL, "https://moved.example.com"))
+	m, _ = pressEnterToLogIn(t, m)
+	requireScreenLines(t, m, "Server: https://moved.example.com")
+}
+
+func TestTheScreenNamesTheTunnelInPortForwardMode(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := loginTestModel(t, passwordConfig(t))
+	m.currentContextName = "pf"
+	m.state.Server = &model.Server{BaseURL: "http://127.0.0.1:31007"}
+	m, cmd := updated(m, model.SetModeMsg{Mode: model.ModeAuthRequired})
+	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
+	requireScreenLines(t, m, "Server: http://127.0.0.1:31007")
+}
+
+func TestEnterOffersTheLoginAgainOnceTheConfigIsReadable(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, "contexts: [")
+	writeLoginConfig(t, m.argoConfigPath, passwordConfig(t))
+	m, cmd := updated(m, tea.KeyPressMsg{Code: tea.KeyEnter})
+	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
+	requireScreenLines(t, m, "Enter  log in")
+	if _, start := pressEnterToLogIn(t, m); start == nil {
+		t.Error("Enter started no login after the config came back")
 	}
 }
 

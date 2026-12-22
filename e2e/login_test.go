@@ -323,6 +323,32 @@ func TestEnterNeverLogsInToAnotherContextThanTheOneOnTheScreen(t *testing.T) {
 	run.requireOneCall(t, "login "+srv.URL+" --name prod --username alice")
 }
 
+func TestTheSSOKeyLogsInWithSSOAndTheLatestSettings(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	srv := newLoginServer(t, acceptOnly(newSessionToken))
+	fake := newFakeArgocd(t, `save_new_login "$@"`)
+	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	run := &loginRun{tf: tf, fake: fake}
+	loggedOut := loginConfig(srv.URL, "auth-token: ''")
+	run.start(t, loggedOut)
+	if !tf.WaitForScreen("s      log in with SSO", 10*time.Second) {
+		t.Fatalf("no SSO login offer:\n%s", tf.Screen())
+	}
+	server := "{server: '" + srv.URL + "'"
+	withGrpcWeb := strings.Replace(loggedOut, "servers:\n  - "+server, "servers:\n  - "+server+", grpc-web: true", 1)
+	if err := os.WriteFile(run.configPath, []byte(withGrpcWeb), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_ = tf.Send("s")
+	requireAppsLoaded(t, tf)
+	want := []string{"login " + srv.URL + " --name prod --sso --config " + run.configPath + " --grpc-web"}
+	if got := fake.calls(t); !slices.Equal(got, want) {
+		t.Errorf("argocd ran with %q, want %q", got, want)
+	}
+}
+
 func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)

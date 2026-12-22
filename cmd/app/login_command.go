@@ -41,6 +41,7 @@ type loginTarget struct {
 
 type loginOffer struct {
 	identity       tokenIdentity
+	serverURL      string
 	becomesCurrent bool
 	reloginWorks   bool
 	reloginArgs    []string
@@ -56,6 +57,7 @@ func offerLogin(cfg *config.ArgoCLIConfig, target loginTarget) *loginOffer {
 	}
 	offer := &loginOffer{
 		identity:       identityFromToken(entries.User.AuthToken),
+		serverURL:      directServerURL(cfg, target.contextName),
 		becomesCurrent: cfg.CurrentContext != target.contextName,
 		reloginArgs:    []string{"relogin", "--argocd-context", target.contextName},
 		loginArgs:      loginArgs(entries, target),
@@ -83,6 +85,14 @@ func identityFromToken(token string) tokenIdentity {
 	}
 	username, _, _ := strings.Cut(claims.Subject, ":")
 	return tokenIdentity{method: loginMethodPassword, username: username}
+}
+
+func directServerURL(cfg *config.ArgoCLIConfig, contextName string) string {
+	server, err := cfg.ToServerConfigForContext(contextName)
+	if isPortForward, _ := cfg.IsContextPortForward(contextName); err != nil || isPortForward {
+		return ""
+	}
+	return server.BaseURL
 }
 
 func unverifiedJWTPayload(token string) ([]byte, error) {

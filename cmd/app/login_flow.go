@@ -109,6 +109,9 @@ func (m *Model) onLoginOffer(msg loginOfferMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) startLoginWithKey(key string) tea.Cmd {
+	if m.login.offer == nil && key == "enter" {
+		return m.offerLoginOnAuthScreen()
+	}
 	method := m.login.offer.methodForKey(key)
 	if method == "" || m.login.running {
 		return nil
@@ -153,6 +156,7 @@ func (m *Model) onLoginRechecked(msg loginRecheckedMsg) (tea.Model, tea.Cmd) {
 func (offer *loginOffer) looksLike(shown *loginOffer) bool {
 	return offer != nil && shown != nil &&
 		offer.identity.method == shown.identity.method &&
+		offer.serverURL == shown.serverURL &&
 		offer.becomesCurrent == shown.becomesCurrent
 }
 
