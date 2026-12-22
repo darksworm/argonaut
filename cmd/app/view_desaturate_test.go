@@ -229,10 +229,8 @@ func TestRender_AppsList_SyncModal_NoColorLeaks_RealTheme(t *testing.T) {
 	if !ok {
 		t.Skip("nord theme not available")
 	}
+	charKeepTheme(t)
 	applyTheme(palette)
-	// Restore default theme afterwards so we don't leak global
-	// theme state into other tests in the package.
-	t.Cleanup(func() { applyTheme(theme.Default()) })
 
 	m := buildTestModelWithApps(100, 30)
 	m.applyThemeToModel()
@@ -336,7 +334,7 @@ func TestSegmentHasBgColor_TruecolorFgFalsePositives(t *testing.T) {
 // parser fix), the test fails and pinpoints the offending
 // preset+field.
 func TestDesaturateANSI_AllPaletteColorsCollapseToDim(t *testing.T) {
-	t.Cleanup(func() { applyTheme(theme.Default()) })
+	charKeepTheme(t)
 
 	// Pull the SGR run that wraps the rendered text: the sequence
 	// from the first \x1b[ to its terminating m. Returns "" when the
@@ -412,7 +410,7 @@ func TestDesaturateANSI_AllPaletteColorsCollapseToDim(t *testing.T) {
 // theme's Success/Danger/Warning hues. This catches future themes
 // whose RGB bytes fall in the same trap as nord/monokai/etc.
 func TestRender_TreeUnderModal_AllThemes_NoStatusColorLeak(t *testing.T) {
-	t.Cleanup(func() { applyTheme(theme.Default()) })
+	charKeepTheme(t)
 
 	themes := []string{"nord", "dracula", "solarized-light", "solarized-dark", "monokai", "tokyo-night", "gruvbox-dark", "gruvbox-light", "one-dark", "one-light"}
 	for _, name := range themes {
