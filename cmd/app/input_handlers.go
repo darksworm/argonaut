@@ -1475,14 +1475,26 @@ func (m *Model) handleTerminateOperation() (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) terminateTarget() (name string, appNamespace *string, phase string) {
-	if st := m.state.Events; st != nil && st.Target.AppName != "" && st.Details != nil {
-		return terminateTargetFromPane(st)
+	if m.paneHasDetailsOfTheCursorApp() {
+		return terminateTargetFromPane(m.state.Events)
 	}
 	name, appNamespace, ok := m.terminateTargetCandidate()
 	if !ok {
 		return "", nil, ""
 	}
 	return m.terminateTargetPhase(name, appNamespace)
+}
+
+func (m *Model) paneHasDetailsOfTheCursorApp() bool {
+	st := m.state.Events
+	if st == nil || st.Target.AppName == "" || st.Details == nil {
+		return false
+	}
+	if m.state.Navigation.View != model.ViewTree || m.treeView == nil {
+		return true
+	}
+	appName := m.treeView.SelectedNodeApp()
+	return m.paneShowsApp(model.App{Name: appName, AppNamespace: m.shownTreeAppNamespace(appName)})
 }
 
 func terminateTargetFromPane(st *model.EventsState) (string, *string, string) {
@@ -1499,13 +1511,21 @@ func (m *Model) terminateTargetCandidate() (name string, appNamespace *string, o
 	case model.ViewApps:
 		return m.terminateTargetFromCursor()
 	case model.ViewTree:
-		if m.state.UI.TreeApp == nil {
-			return "", nil, false
-		}
-		return m.state.UI.TreeApp.Name, m.state.UI.TreeApp.AppNamespace, true
+		return m.terminateTargetFromTree()
 	default:
 		return "", nil, false
 	}
+}
+
+func (m *Model) terminateTargetFromTree() (name string, appNamespace *string, ok bool) {
+	if treeApp := m.state.UI.TreeApp; treeApp != nil {
+		return treeApp.Name, treeApp.AppNamespace, true
+	}
+	if m.treeView == nil {
+		return "", nil, false
+	}
+	name = m.treeView.SelectedNodeApp()
+	return name, m.shownTreeAppNamespace(name), name != ""
 }
 
 func (m *Model) terminateTargetFromCursor() (name string, appNamespace *string, ok bool) {
