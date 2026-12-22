@@ -635,8 +635,9 @@ func (m *Model) renderTerminateConfirmModal() string {
 	}
 
 	bright := lipgloss.NewStyle().Foreground(whiteBright)
-	title := bright.Render("Terminate the running sync of ") +
-		bright.Bold(true).Render(terminateSubject(st.Targets)) +
+	question, subject := terminateQuestion(st)
+	title := bright.Render(question) +
+		bright.Bold(true).Render(subject) +
 		bright.Render("?")
 
 	return m.renderTwoButtonConfirm(title, outOfSyncColor, "Terminate", st.ConfirmSelected, st.Error)

@@ -12,7 +12,50 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-const terminateRequestTimeout = 30 * time.Second
+const (
+	runningPhase            = "Running"
+	terminateRequestTimeout = 30 * time.Second
+)
+
+func (m *Model) openTerminateConfirm(targets []model.AppActionTarget, checkedCount int) {
+	m.state.Mode = model.ModeConfirmTerminate
+	m.state.Modals.Terminate = &model.TerminateState{Targets: targets, CheckedCount: checkedCount}
+	cblog.With("component", "terminate").Debug("Opening terminate confirmation", "app", terminateSubject(targets))
+}
+
+func (m *Model) openTerminateForCheckedApps() tea.Cmd {
+	checked := m.selectedSyncPolicyApps()
+	if name := duplicateAppName(checked); name != "" {
+		return m.showFooterNotice("Multiple apps named " + name + " — clear the selection and use that row")
+	}
+	running := m.appsWithRunningSync(checked)
+	if len(running) == 0 {
+		return m.showFooterNotice("No running sync in the checked apps")
+	}
+	m.openTerminateConfirm(running, len(checked))
+	return nil
+}
+
+func (m *Model) appsWithRunningSync(apps []model.App) []model.AppActionTarget {
+	var targets []model.AppActionTarget
+	for _, app := range apps {
+		if m.newestKnownPhase(app) == runningPhase {
+			targets = append(targets, model.AppActionTarget{AppName: app.Name, AppNamespace: app.AppNamespace})
+		}
+	}
+	return targets
+}
+
+func (m *Model) newestKnownPhase(app model.App) string {
+	if pane := m.state.Events; pane != nil && pane.Details != nil &&
+		pane.Target.AppName == app.Name && sameAppNamespace(&pane.Target.AppNamespace, app.AppNamespace) {
+		return pane.Details.Phase
+	}
+	if app.SyncOp == nil {
+		return ""
+	}
+	return app.SyncOp.Phase
+}
 
 type errNoServerConfigured struct{}
 
@@ -76,4 +119,15 @@ func terminateSubject(targets []model.AppActionTarget) string {
 		return targets[0].AppName
 	}
 	return fmt.Sprintf("%d applications", len(targets))
+}
+
+func terminateQuestion(st *model.TerminateState) (question, subject string) {
+	switch count := len(st.Targets); {
+	case count == 1:
+		return "Terminate the running sync of ", st.Targets[0].AppName
+	case count < st.CheckedCount:
+		return "Terminate the running syncs of ", fmt.Sprintf("%d of %d applications", count, st.CheckedCount)
+	default:
+		return "Terminate the running syncs of ", fmt.Sprintf("%d applications", count)
+	}
 }
