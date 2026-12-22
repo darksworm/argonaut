@@ -1285,7 +1285,7 @@ type refreshCommandRequest struct {
 func (m *Model) refreshTreeViewApp(req refreshCommandRequest) tea.Cmd {
 	appName := ""
 	if m.treeView != nil {
-		appName = m.treeView.GetAppName()
+		appName = m.treeView.SelectedNodeApp()
 	}
 
 	if appName == "" {
@@ -1294,19 +1294,8 @@ func (m *Model) refreshTreeViewApp(req refreshCommandRequest) tea.Cmd {
 		}
 	}
 
-	appNamespace := m.refreshTreeAppNamespace(appName)
-
 	cblog.With("component", req.refreshType).Debug(":refresh command invoked from tree view", "app", appName, "hard", req.hard)
-	return m.refreshSingleApplication(appName, appNamespace, req.hard)
-}
-
-func (m *Model) refreshTreeAppNamespace(appName string) *string {
-	for _, app := range m.state.Apps {
-		if app.Name == appName {
-			return app.AppNamespace
-		}
-	}
-	return nil
+	return m.refreshSingleApplication(appName, m.shownTreeAppNamespace(appName), req.hard)
 }
 
 func (m *Model) refreshCommandTarget(req refreshCommandRequest) (string, tea.Cmd) {
