@@ -1,0 +1,60 @@
+sort "name" "asc"
+100x30
+|▲NAME                                                          SYNC          HEALTH  AUTO-SYNC|
+raw "\x1b[1;93m▲NAME\x1b[m                                                          \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|▲NAME                     S  H  A |
+sort "name" "desc"
+100x30
+|▼NAME                                                          SYNC          HEALTH  AUTO-SYNC|
+raw "\x1b[1;93m▼NAME\x1b[m                                                          \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|▼NAME                     S  H  A |
+sort "sync" "asc"
+100x30
+|NAME                                                          ▲SYNC          HEALTH  AUTO-SYNC|
+raw "\x1b[1;93mNAME\x1b[m                                                          \x1b[1;93m▲SYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|NAME                      ▲S H  A |
+sort "sync" "desc"
+100x30
+|NAME                                                          ▼SYNC          HEALTH  AUTO-SYNC|
+raw "\x1b[1;93mNAME\x1b[m                                                          \x1b[1;93m▼SYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|NAME                      ▼S H  A |
+sort "health" "asc"
+100x30
+|NAME                                                           SYNC         ▲HEALTH  AUTO-SYNC|
+raw "\x1b[1;93mNAME\x1b[m                                                           \x1b[1;93mSYNC\x1b[m         \x1b[1;93m▲HEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|NAME                      S  ▲H A |
+sort "health" "desc"
+100x30
+|NAME                                                           SYNC         ▼HEALTH  AUTO-SYNC|
+raw "\x1b[1;93mNAME\x1b[m                                                           \x1b[1;93mSYNC\x1b[m         \x1b[1;93m▼HEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|NAME                      S  ▼H A |
+sort "" "asc"
+100x30
+|NAME                                                           SYNC          HEALTH  AUTO-SYNC|
+raw "\x1b[1;93mNAME\x1b[m                                                           \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|NAME                      S  H  A |
+sort "" "desc"
+100x30
+|NAME                                                           SYNC          HEALTH  AUTO-SYNC|
+raw "\x1b[1;93mNAME\x1b[m                                                           \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|NAME                      S  H  A |
+sort "kind" "asc"
+100x30
+|NAME                                                           SYNC          HEALTH  AUTO-SYNC|
+raw "\x1b[1;93mNAME\x1b[m                                                           \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|NAME                      S  H  A |
+sort "kind" "desc"
+100x30
+|NAME                                                           SYNC          HEALTH  AUTO-SYNC|
+raw "\x1b[1;93mNAME\x1b[m                                                           \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+40x24
+|NAME                      S  H  A |

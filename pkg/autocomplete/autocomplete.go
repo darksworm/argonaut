@@ -9,25 +9,21 @@ import (
 	"github.com/darksworm/argonaut/pkg/theme"
 )
 
-// CommandAlias represents a command with its aliases and metadata
 type CommandAlias struct {
-	Command     string   // Primary command name
-	Aliases     []string // All possible aliases for this command
-	Description string   // Help text for the command
-	TakesArg    bool     // Whether command accepts an argument
-	ArgType     string   // Type of argument (e.g., "app", "cluster")
+	Command     string
+	Aliases     []string
+	Description string
+	TakesArg    bool
+	ArgType     string
 }
 
-// AliasMap maps all command variants to their canonical command
 type AliasMap map[string]string
 
-// AutocompleteEngine handles command completion and aliases
 type AutocompleteEngine struct {
 	commands []CommandAlias
 	aliasMap AliasMap
 }
 
-// NewAutocompleteEngine creates a new autocomplete engine with command definitions
 func NewAutocompleteEngine() *AutocompleteEngine {
 	commands := slices.Concat(
 		autocompleteViewCommands(),
@@ -136,7 +132,6 @@ func autocompleteAliasMap(commands []CommandAlias) AliasMap {
 	return aliasMap
 }
 
-// ResolveAlias converts any command alias to its canonical form
 func (e *AutocompleteEngine) ResolveAlias(input string) string {
 	if canonical, exists := e.aliasMap[strings.ToLower(input)]; exists {
 		return canonical
@@ -144,7 +139,6 @@ func (e *AutocompleteEngine) ResolveAlias(input string) string {
 	return input
 }
 
-// GetCommandInfo returns command information for a given command or alias
 func (e *AutocompleteEngine) GetCommandInfo(input string) *CommandAlias {
 	canonical := e.ResolveAlias(input)
 	for _, cmd := range e.commands {
@@ -155,9 +149,7 @@ func (e *AutocompleteEngine) GetCommandInfo(input string) *CommandAlias {
 	return nil
 }
 
-// GetCommandAutocomplete returns autocomplete suggestions for command input
 func (e *AutocompleteEngine) GetCommandAutocomplete(input string, state *model.AppState) []string {
-	// Check for trailing space BEFORE trimming
 	hasTrailingSpace := strings.HasSuffix(input, " ")
 
 	input = strings.TrimSpace(input)
@@ -186,8 +178,6 @@ func (e *AutocompleteEngine) GetCommandAutocomplete(input string, state *model.A
 }
 
 func (e *AutocompleteEngine) getTypedFirstArgumentSuggestions(command, firstArg string, state *model.AppState) []string {
-	// Check if first arg exactly matches a valid option for commands with second args
-	// This shows second-arg suggestions right after typing a complete first arg
 	if e.isCompleteFirstArgument(command, firstArg) {
 		return e.getSecondArgumentSuggestions(command, firstArg, "", false, state)
 	}
@@ -217,7 +207,6 @@ func (e *AutocompleteEngine) firstArgumentOptionsWithSecondArg(command string) [
 	return nil
 }
 
-// getAllCommandSuggestions returns command name suggestions
 func (e *AutocompleteEngine) getAllCommandSuggestions(prefix string) []string {
 	suggestions := e.uniqueAliasSuggestionsWithPrefix(strings.ToLower(prefix))
 	sort.Strings(suggestions)
@@ -244,12 +233,10 @@ func (e *AutocompleteEngine) allCommandAliases() []string {
 	return aliases
 }
 
-// GetArgumentSuggestions returns argument suggestions for a command (public for debugging)
 func (e *AutocompleteEngine) GetArgumentSuggestions(command, argPrefix string, state *model.AppState) []string {
 	return e.getArgumentSuggestions(command, argPrefix, state)
 }
 
-// getArgumentSuggestions returns argument suggestions for a command
 func (e *AutocompleteEngine) getArgumentSuggestions(command, argPrefix string, state *model.AppState) []string {
 	cmdInfo := e.GetCommandInfo(command)
 	if cmdInfo == nil || !cmdInfo.TakesArg {
@@ -292,7 +279,6 @@ func prefixAutocompleteSuggestions(head string, suggestions []string) []string {
 	return prefixedSuggestions
 }
 
-// getClusterSuggestions returns cluster name suggestions
 func (e *AutocompleteEngine) getClusterSuggestions(prefix string, state *model.AppState) []string {
 	var suggestions []string
 	seen := make(map[string]bool)
@@ -312,7 +298,6 @@ func (e *AutocompleteEngine) getClusterSuggestions(prefix string, state *model.A
 	return suggestions
 }
 
-// getNamespaceSuggestions returns namespace suggestions (filtered by selected clusters)
 func (e *AutocompleteEngine) getNamespaceSuggestions(prefix string, state *model.AppState) []string {
 	var suggestions []string
 	seen := make(map[string]bool)
@@ -343,7 +328,6 @@ func autocompleteScopeAllows(scope map[string]bool, value *string) bool {
 	return value != nil && model.HasInStringSet(scope, *value)
 }
 
-// getProjectSuggestions returns project suggestions (filtered by selected clusters/namespaces)
 func (e *AutocompleteEngine) getProjectSuggestions(prefix string, state *model.AppState) []string {
 	var suggestions []string
 	seen := make(map[string]bool)
@@ -368,7 +352,6 @@ func (e *AutocompleteEngine) getProjectSuggestions(prefix string, state *model.A
 	return suggestions
 }
 
-// getAppSetSuggestions returns unique ApplicationSet name suggestions
 func (e *AutocompleteEngine) getAppSetSuggestions(prefix string, state *model.AppState) []string {
 	var suggestions []string
 	seen := make(map[string]bool)
@@ -389,7 +372,6 @@ func (e *AutocompleteEngine) getAppSetSuggestions(prefix string, state *model.Ap
 	return suggestions
 }
 
-// getAppSuggestions returns app name suggestions (filtered by current selections)
 func (e *AutocompleteEngine) getAppSuggestions(prefix string, state *model.AppState) []string {
 	var suggestions []string
 
@@ -412,11 +394,9 @@ func appInAutocompleteScope(app model.App, selections *model.SelectionState) boo
 		autocompleteScopeAllows(selections.ScopeProjects, app.Project)
 }
 
-// getThemeSuggestions returns available theme suggestions
 func (e *AutocompleteEngine) getThemeSuggestions(prefix string) []string {
 	var suggestions []string
 
-	// Get all built-in theme names
 	themeNames := theme.GetAvailableThemes()
 
 	for _, themeName := range themeNames {
@@ -429,7 +409,6 @@ func (e *AutocompleteEngine) getThemeSuggestions(prefix string) []string {
 	return suggestions
 }
 
-// getArgocdContextSuggestions returns ArgoCD context name suggestions
 func (e *AutocompleteEngine) getArgocdContextSuggestions(prefix string, state *model.AppState) []string {
 	var suggestions []string
 	prefix = strings.ToLower(prefix)
@@ -444,9 +423,7 @@ func (e *AutocompleteEngine) getArgocdContextSuggestions(prefix string, state *m
 	return suggestions
 }
 
-// getSortSuggestions returns available sort option suggestions
 func (e *AutocompleteEngine) getSortSuggestions(prefix string) []string {
-	// Sort suggestions are just field names - direction is a second argument
 	options := []string{
 		"name", "sync", "health",
 	}
@@ -464,7 +441,6 @@ func (e *AutocompleteEngine) getSortSuggestions(prefix string) []string {
 	return suggestions
 }
 
-// getOnOffSuggestions returns the on/off options for :events and :delta-hint
 func (e *AutocompleteEngine) getOnOffSuggestions(prefix string) []string {
 	var suggestions []string
 	prefix = strings.ToLower(prefix)
@@ -478,8 +454,6 @@ func (e *AutocompleteEngine) getOnOffSuggestions(prefix string) []string {
 	return suggestions
 }
 
-// getSecondArgumentSuggestions returns suggestions for a second argument (e.g., sort direction)
-// The hasTrailingSpace parameter indicates if the original input had a trailing space after the current token
 func (e *AutocompleteEngine) getSecondArgumentSuggestions(command, firstArg, prefix string, hasTrailingSpace bool, state *model.AppState) []string {
 	cmdInfo := e.GetCommandInfo(command)
 	if cmdInfo == nil {
@@ -518,7 +492,6 @@ func optionsWithAutocompletePrefix(options []string, prefix string) []string {
 	return suggestions
 }
 
-// GetAllCommands returns all available commands for help/reference
 func (e *AutocompleteEngine) GetAllCommands() []CommandAlias {
 	return e.commands
 }

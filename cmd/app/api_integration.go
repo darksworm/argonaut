@@ -25,7 +25,6 @@ import (
 	yaml "gopkg.in/yaml.v3"
 )
 
-// startLoadingApplications initiates loading applications from ArgoCD API
 func (m *Model) startLoadingApplications() tea.Cmd {
 	cblog.With("component", "api_integration").Info("startLoadingApplications called")
 	if m.state.Server == nil {
@@ -35,23 +34,20 @@ func (m *Model) startLoadingApplications() tea.Cmd {
 		}
 	}
 
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
+	epoch := m.switchEpoch
+	server := m.state.Server
 	return func() tea.Msg {
 		cblog.With("component", "api_integration").Info("startLoadingApplications: executing load")
 		return loadApplicationsMsg(server, epoch)
 	}
 }
 
-// loadApplicationsMsg lists the applications of server and maps the result
-// to a message that carries epoch.
 func loadApplicationsMsg(server *model.Server, epoch int) tea.Msg {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
 	defer cancel()
 
 	apiService := services.NewArgoApiService(server)
 
-	// Load applications with metadata (resourceVersion for watch coordination)
 	result, err := apiService.ListApplicationsWithMeta(ctx, server)
 	if err != nil {
 		return appsLoadErrorMsg(err, epoch)
@@ -64,14 +60,12 @@ func loadApplicationsMsg(server *model.Server, epoch int) tea.Msg {
 	}
 }
 
-// appsLoadErrorMsg maps an error of the application list to a message.
 func appsLoadErrorMsg(err error, epoch int) tea.Msg {
 	var argErr *apperrors.ArgonautError
 	if stdErrors.As(err, &argErr) {
 		if argErr.IsCategory(apperrors.ErrorAuth) || argErr.Code == "UNAUTHORIZED" || argErr.Code == "AUTHENTICATION_FAILED" || hasHTTPStatusCtx(argErr, 401, 403) {
 			return model.AuthErrorMsg{Error: argErr, SwitchEpoch: epoch}
 		}
-		// Surface structured errors so error view can show details/context
 		return model.StructuredErrorMsg{Error: argErr, SwitchEpoch: epoch}
 	}
 	if isAuthenticationError(err.Error()) {
@@ -80,7 +74,6 @@ func appsLoadErrorMsg(err error, epoch int) tea.Msg {
 	return model.ApiErrorMsg{Message: err.Error(), SwitchEpoch: epoch}
 }
 
-// watchStartedMsg indicates the watch stream has started
 type watchStartedMsg struct {
 	eventChan        <-chan services.ArgoApiEvent
 	cleanup          func()
@@ -89,8 +82,6 @@ type watchStartedMsg struct {
 	startSequenceNum int
 }
 
-// watchScopeDebounce is the delay before a scoped watch restart fires after a
-// scope change. Overridable via ARGONAUT_WATCH_SCOPE_DEBOUNCE for tests.
 var watchScopeDebounce = func() time.Duration {
 	if v := os.Getenv("ARGONAUT_WATCH_SCOPE_DEBOUNCE"); v != "" {
 		if d, err := time.ParseDuration(v); err == nil && d >= 0 {
@@ -100,10 +91,6 @@ var watchScopeDebounce = func() time.Duration {
 	return 500 * time.Millisecond
 }()
 
-// watchBatchDrain is the maximum time the watch-event consumer batches
-// updates before flushing to the UI. Larger values reduce render churn for
-// busy streams; smaller values shorten time-to-first-render. Overridable
-// via ARGONAUT_WATCH_BATCH_DRAIN for tests.
 var watchBatchDrain = func() time.Duration {
 	if v := os.Getenv("ARGONAUT_WATCH_BATCH_DRAIN"); v != "" {
 		if d, err := time.ParseDuration(v); err == nil && d >= 0 {
@@ -113,31 +100,20 @@ var watchBatchDrain = func() time.Duration {
 	return 500 * time.Millisecond
 }()
 
-// watchScopeDebounceMsg is sent after watchScopeDebounce to trigger a scoped
-// watch restart. The version field prevents stale debounce ticks from
-// restarting the watch.
 type watchScopeDebounceMsg struct {
 	version int
 }
 
-// watchEndedMsg indicates the watch stream ended (EOF) with no replacement
-// pending. Carries the identity of the ended watch so receivers can ignore
-// ends from superseded streams (ADR-0003).
 type watchEndedMsg struct {
 	startSequenceNum int
 	switchEpoch      int
 }
 
-// watchReconnectMsg fires after watchReconnectDelay to restart an ended
-// watch. Carries the ended watch's identity for staleness gating.
 type watchReconnectMsg struct {
 	startSequenceNum int
 	switchEpoch      int
 }
 
-// watchReconnectDelay is the pause before reconnecting an ended watch
-// stream, so a server that instantly closes streams can't drive a hot
-// reconnect loop. Overridable via ARGONAUT_WATCH_RECONNECT_DELAY for tests.
 var watchReconnectDelay = func() time.Duration {
 	if v := os.Getenv("ARGONAUT_WATCH_RECONNECT_DELAY"); v != "" {
 		if d, err := time.ParseDuration(v); err == nil && d >= 0 {
@@ -147,7 +123,6 @@ var watchReconnectDelay = func() time.Duration {
 	return time.Second
 }()
 
-// startWatchingApplications starts the real-time watch stream
 func (m *Model) startWatchingApplications() tea.Cmd {
 	return m.startWatchingApplicationsWithConfig(m.watchScopeProjects, m.watchGeneration)
 }
@@ -163,7 +138,6 @@ func (m *Model) startWatchingApplicationsWithConfig(projects []string, generatio
 	}
 
 	m.watchStartSequence++
-	// Capture values at call time (before closure executes)
 	req := appWatchRequest{
 		startSeq:        m.watchStartSequence,
 		resourceVersion: m.lastResourceVersion,
@@ -175,7 +149,6 @@ func (m *Model) startWatchingApplicationsWithConfig(projects []string, generatio
 	return req.start
 }
 
-// appWatchRequest is what the app watch command captures when it is built.
 type appWatchRequest struct {
 	startSeq        int
 	resourceVersion string
@@ -185,7 +158,6 @@ type appWatchRequest struct {
 	server          *model.Server
 }
 
-// start opens the app watch stream and maps the result to a message.
 func (r appWatchRequest) start() tea.Msg {
 	cblog.With("component", "api_integration").Info("startWatchingApplications: executing watch setup",
 		"resourceVersion", r.resourceVersion,
@@ -204,7 +176,6 @@ func (r appWatchRequest) start() tea.Msg {
 		return appWatchErrorMsg(err, "Failed to start watch: ", r.epoch)
 	}
 
-	// Return message with the event channel so Update can set it properly
 	cblog.With("component", "watch").Info("Watch started successfully, returning watchStartedMsg")
 	return watchStartedMsg{
 		eventChan:        eventChan,
@@ -215,8 +186,6 @@ func (r appWatchRequest) start() tea.Msg {
 	}
 }
 
-// appWatchErrorMsg maps an error of the app watch to a message: auth-related
-// errors become AuthErrorMsg. prefix goes before the text of a plain error.
 func appWatchErrorMsg(err error, prefix string, epoch int) tea.Msg {
 	var argErr *apperrors.ArgonautError
 	if stdErrors.As(err, &argErr) {
@@ -231,9 +200,8 @@ func appWatchErrorMsg(err error, prefix string, epoch int) tea.Msg {
 	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: epoch}
 }
 
-// fetchAPIVersion fetches the ArgoCD API version and updates state
 func (m *Model) fetchAPIVersion() tea.Cmd {
-	epoch := m.switchEpoch // capture at call time
+	epoch := m.switchEpoch
 	server := m.state.Server
 	if server == nil {
 		return nil
@@ -250,11 +218,10 @@ func (m *Model) fetchAPIVersion() tea.Cmd {
 	}
 }
 
-// eventResult holds the classification of a single watch event
 type eventResult struct {
-	update    *model.AppUpdatedMsg // non-nil for app-updated events
-	delete    *model.AppDeletedMsg // non-nil for app-deleted events
-	immediate tea.Msg              // non-nil for non-batchable events (auth-error, api-error, etc.)
+	update    *model.AppUpdatedMsg
+	delete    *model.AppDeletedMsg
+	immediate tea.Msg
 }
 
 func (r eventResult) toBatchOperation() (model.AppBatchOperation, bool) {
@@ -273,10 +240,6 @@ func (r eventResult) toBatchOperation() (model.AppBatchOperation, bool) {
 	return model.AppBatchOperation{}, false
 }
 
-// classifyWatchEvent converts a service event into an eventResult for batching.
-// Batchable events (app-updated, app-deleted) are returned via the update/delete fields.
-// Non-batchable events (auth-error, api-error, etc.) are returned via immediate field.
-// epoch is included in all immediate messages so they pass epoch gating when re-dispatched.
 func classifyWatchEvent(ev services.ArgoApiEvent, epoch int) eventResult {
 	switch ev.Type {
 	case "app-updated":
@@ -307,8 +270,6 @@ func classifyWatchEvent(ev services.ArgoApiEvent, epoch int) eventResult {
 	return eventResult{}
 }
 
-// appUpdatedResult is the update of an app-updated event, with the resource
-// statuses as JSON.
 func appUpdatedResult(ev services.ArgoApiEvent) eventResult {
 	var resourcesData []byte
 	if len(ev.Resources) > 0 {
@@ -317,15 +278,6 @@ func appUpdatedResult(ev services.ArgoApiEvent) eventResult {
 	return eventResult{update: &model.AppUpdatedMsg{App: *ev.App, ResourcesJSON: resourcesData}}
 }
 
-// consumeWatchEvents reads events from the watch channel, batching app-updated
-// and app-deleted events for up to 500ms to reduce render cycles.
-// Non-batchable events (auth-error, api-error, etc.) are returned immediately
-// or included in the batch's Immediate field if encountered during batching.
-//
-// IMPORTANT: ch and gen are captured at call time so that if the watch is restarted
-// (m.watchChan replaced), this closure operates on the old channel and produces a
-// batch tagged with the old generation. The handler checks the generation to avoid
-// spawning duplicate consumers for the new channel.
 func (m *Model) consumeWatchEvents() tea.Cmd {
 	w := appWatchConsumer{
 		ch:          m.watchChan,
@@ -338,7 +290,6 @@ func (m *Model) consumeWatchEvents() tea.Cmd {
 	return w.consume
 }
 
-// appWatchConsumer is what consumeWatchEvents captures when it is built.
 type appWatchConsumer struct {
 	ch          chan services.ArgoApiEvent
 	gen         int
@@ -348,7 +299,6 @@ type appWatchConsumer struct {
 	streamEnded *atomic.Bool
 }
 
-// consume waits for the first event, then batches the events that follow.
 func (w appWatchConsumer) consume() tea.Msg {
 	if w.ch == nil {
 		cblog.With("component", "watch").Debug("consumeWatchEvents: watchChan is nil")
@@ -361,8 +311,6 @@ func (w appWatchConsumer) consume() tea.Msg {
 
 	result := classifyWatchEvent(ev, w.epoch)
 
-	// If first event is non-batchable, wrap it in a batch so the
-	// AppsBatchUpdateMsg handler continues the watch consumer chain.
 	if result.immediate != nil {
 		return model.AppsBatchUpdateMsg{
 			Immediate:   result.immediate,
@@ -377,12 +325,7 @@ func (w appWatchConsumer) consume() tea.Msg {
 	return w.batchMsg(batch)
 }
 
-// first blocks on the first event. ok is false when there is none; then
-// endMsg is what the command returns: nil, or watchEndedMsg when the stream
-// ended by itself.
 func (w appWatchConsumer) first() (ev services.ArgoApiEvent, ok bool, endMsg tea.Msg) {
-	// Block on first event (also listen on done so we don't block forever
-	// when cleanupAppWatcher stops the forwarding goroutine).
 	select {
 	case ev, ok = <-w.ch:
 		if !ok {
@@ -394,11 +337,7 @@ func (w appWatchConsumer) first() (ev services.ArgoApiEvent, ok bool, endMsg tea
 	}
 }
 
-// firstAfterDone takes an event that is still buffered after done.
 func (w appWatchConsumer) firstAfterDone() (services.ArgoApiEvent, bool, tea.Msg) {
-	// done and a buffered event can be ready at the same time (a
-	// stream that emits and then ends); select picks randomly, so
-	// drain the channel before treating the watch as finished.
 	select {
 	case ev, ok := <-w.ch:
 		if !ok {
@@ -410,13 +349,10 @@ func (w appWatchConsumer) firstAfterDone() (services.ArgoApiEvent, bool, tea.Msg
 		if w.streamEnded != nil && w.streamEnded.Load() {
 			return services.ArgoApiEvent{}, false, watchEndedMsg{startSequenceNum: w.seq, switchEpoch: w.epoch}
 		}
-		// Intentional stop (cleanup) — no reconnect.
 		return services.ArgoApiEvent{}, false, nil
 	}
 }
 
-// drain adds the events that arrive within watchBatchDrain to the batch. It
-// stops early when the channel closes or a non-batchable event arrives.
 func (w appWatchConsumer) drain(batch *appWatchBatch) {
 	timer := time.NewTimer(watchBatchDrain)
 	defer timer.Stop()
@@ -427,7 +363,6 @@ func (w appWatchConsumer) drain(batch *appWatchBatch) {
 	}
 }
 
-// drainOne waits for one event or the timer and reports whether to go on.
 func (w appWatchConsumer) drainOne(batch *appWatchBatch, timeout <-chan time.Time) bool {
 	select {
 	case ev, ok := <-w.ch:
@@ -440,7 +375,6 @@ func (w appWatchConsumer) drainOne(batch *appWatchBatch, timeout <-chan time.Tim
 	}
 }
 
-// batchMsg logs the batch and wraps it in the message of this watch.
 func (w appWatchConsumer) batchMsg(batch appWatchBatch) tea.Msg {
 	cblog.With("component", "watch").Debug("consumeWatchEvents: batch complete",
 		"updates", len(batch.updates),
@@ -458,7 +392,6 @@ func (w appWatchConsumer) batchMsg(batch appWatchBatch) tea.Msg {
 	}
 }
 
-// appWatchBatch collects the events of one consumeWatchEvents run.
 type appWatchBatch struct {
 	updates    []model.AppUpdatedMsg
 	deletes    []model.AppDeletedMsg
@@ -466,8 +399,6 @@ type appWatchBatch struct {
 	immediate  tea.Msg
 }
 
-// addOrEnd adds a batchable event and reports true. A non-batchable event
-// ends the batch as its immediate message.
 func (b *appWatchBatch) addOrEnd(result eventResult) bool {
 	if result.immediate != nil {
 		b.immediate = result.immediate
@@ -477,7 +408,6 @@ func (b *appWatchBatch) addOrEnd(result eventResult) bool {
 	return true
 }
 
-// add adds the update or delete of a batchable event.
 func (b *appWatchBatch) add(result eventResult) {
 	if result.update != nil {
 		b.updates = append(b.updates, *result.update)
@@ -490,13 +420,10 @@ func (b *appWatchBatch) add(result eventResult) {
 	}
 }
 
-// maybeRestartWatchForScope checks if the current watch stream's project filter
-// differs from the user's active ScopeProjects selection. If different, it schedules
-// a debounced watch restart (500ms) to avoid thrashing during rapid navigation.
 func (m *Model) maybeRestartWatchForScope() tea.Cmd {
 	newProjects := sortedScopeProjects(m.state.Selections.ScopeProjects)
 	if stringSlicesEqual(newProjects, m.watchScopeProjects) {
-		return nil // No change
+		return nil
 	}
 	cblog.With("component", "watch").Info("maybeRestartWatchForScope: scope changed, scheduling restart",
 		"current", m.watchScopeProjects,
@@ -508,9 +435,6 @@ func (m *Model) maybeRestartWatchForScope() tea.Cmd {
 	})
 }
 
-// restartWatchWithScope stops the current watch stream and starts a new one
-// filtered to the active ScopeProjects. This reduces ongoing SSE traffic when
-// the user has drilled down to specific projects.
 func (m *Model) restartWatchWithScope() tea.Cmd {
 	newProjects := sortedScopeProjects(m.state.Selections.ScopeProjects)
 	targetGeneration := m.watchGeneration + 1
@@ -518,12 +442,9 @@ func (m *Model) restartWatchWithScope() tea.Cmd {
 		"projects", newProjects,
 		"target_generation", targetGeneration)
 
-	// Start the new watch first; once it is confirmed via watchStartedMsg,
-	// we stop the old stream to avoid dropping updates during setup failures.
 	return m.startWatchingApplicationsWithConfig(newProjects, targetGeneration)
 }
 
-// sortedScopeProjects extracts project names from a scope map and returns them sorted.
 func sortedScopeProjects(scope map[string]bool) []string {
 	var projects []string
 	for p, ok := range scope {
@@ -535,7 +456,6 @@ func sortedScopeProjects(scope map[string]bool) []string {
 	return projects
 }
 
-// stringSlicesEqual returns true if two string slices have equal content.
 func stringSlicesEqual(a, b []string) bool {
 	if len(a) != len(b) {
 		return false
@@ -548,7 +468,6 @@ func stringSlicesEqual(a, b []string) bool {
 	return true
 }
 
-// startDiffSession loads diffs and opens the diff pager
 func (m *Model) startDiffSession(appName string, appNamespace *string) tea.Cmd {
 	if m.state.Server == nil {
 		epoch := m.switchEpoch
@@ -589,14 +508,12 @@ func appDiffDocs(diffs []services.ResourceDiff) ([]string, []string) {
 	normalizedDocs := make([]string, 0)
 	predictedDocs := make([]string, 0)
 	for _, d := range diffs {
-		// Filter out hook resources (like ArgoCD UI does)
 		if d.Hook {
 			continue
 		}
 
 		normalizedYAML, predictedYAML := resourceDiffYAML(d)
 
-		// Filter out resources with identical states (like ArgoCD UI does)
 		if normalizedYAML == predictedYAML {
 			continue
 		}
@@ -614,7 +531,6 @@ func appendNonEmptyDiffDoc(docs []string, doc string) []string {
 	return docs
 }
 
-// startResourceDiffSession loads the diff for a specific resource and opens the diff pager
 func (m *Model) startResourceDiffSession(res ResourceIdentifier) tea.Cmd {
 	if m.state.Server == nil {
 		epoch := m.switchEpoch
@@ -697,7 +613,6 @@ func (m *Model) showLiveDiff(docs liveDiffDocs) tea.Msg {
 	leftFile, _ := writeTempYAML("current-", docs.normalized)
 	rightFile, _ := writeTempYAML("predicted-", docs.predicted)
 
-	// Build raw unified diff via git (no color so delta can format it)
 	cmd := sessionGitDiffCommand(leftFile, rightFile)
 	out, err := cmd.CombinedOutput()
 	if err != nil && cmd.ProcessState != nil && cmd.ProcessState.ExitCode() != 1 {
@@ -736,14 +651,11 @@ func writeTempYAML(prefix string, docs []string) (string, error) {
 }
 
 func cleanManifestToYAML(jsonOrYaml string) string {
-	// Use kubectl-neat implementation to clean the manifest
 	cleaned, err := neat.CleanYAMLToJSON(jsonOrYaml)
 	if err != nil {
-		// If cleaning fails, return original
 		return jsonOrYaml
 	}
 
-	// Convert cleaned JSON back to YAML
 	var obj interface{}
 	if err := json.Unmarshal([]byte(cleaned), &obj); err != nil {
 		return jsonOrYaml
@@ -757,7 +669,6 @@ func cleanManifestToYAML(jsonOrYaml string) string {
 	return string(yamlBytes)
 }
 
-// startLoadingResourceTree loads the resource tree for the given app
 func (m *Model) startLoadingResourceTree(app model.App) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -768,15 +679,12 @@ func (m *Model) startLoadingResourceTree(app model.App) tea.Cmd {
 	return load.run
 }
 
-// resourceTreeLoad is what the tree load command captures when it is built.
 type resourceTreeLoad struct {
 	app    model.App
 	epoch  int
 	server *model.Server
 }
 
-// run fetches the tree and the resource statuses of the app and maps them
-// to a message.
 func (l resourceTreeLoad) run() tea.Msg {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
 	defer cancel()
@@ -787,7 +695,6 @@ func (l resourceTreeLoad) run() tea.Msg {
 	if err != nil {
 		return model.ApiErrorMsg{Message: err.Error(), SwitchEpoch: l.epoch}
 	}
-	// Marshal to JSON to avoid import cycle in model messages
 	data, merr := json.Marshal(tree)
 	if merr != nil {
 		return model.ApiErrorMsg{Message: merr.Error(), SwitchEpoch: l.epoch}
@@ -804,8 +711,6 @@ func (l resourceTreeLoad) run() tea.Msg {
 	}
 }
 
-// resourcesJSON fetches the app details for status.resources, the sync
-// status of each resource. It is nil when the fetch fails or there are none.
 func (l resourceTreeLoad) resourcesJSON(ctx context.Context, argo services.ArgoApiService) []byte {
 	argoApp, appErr := argo.GetApplication(ctx, l.server, l.app.Name, l.app.AppNamespace)
 	var resourcesData []byte
@@ -815,7 +720,6 @@ func (l resourceTreeLoad) resourcesJSON(ctx context.Context, argo services.ArgoA
 	return resourcesData
 }
 
-// resourceTreeAppNamespace is the app's namespace, or "" when it has none.
 func resourceTreeAppNamespace(app model.App) string {
 	if app.AppNamespace != nil {
 		return *app.AppNamespace
@@ -823,15 +727,14 @@ func resourceTreeAppNamespace(app model.App) string {
 	return ""
 }
 
-// startWatchingResourceTree starts a streaming watcher for resource tree updates
 type treeWatchStartedMsg struct{ cleanup func() }
 
 func (m *Model) startWatchingResourceTree(app model.App) tea.Cmd {
 	if m.state.Server == nil {
 		return nil
 	}
-	server := m.state.Server // capture at call time
-	done := m.treeStreamDone // capture at call time
+	server := m.state.Server
+	done := m.treeStreamDone
 	return func() tea.Msg {
 		ctx := context.Background()
 		apiService := services.NewArgoApiService(server)
@@ -848,8 +751,6 @@ func (m *Model) startWatchingResourceTree(app model.App) tea.Cmd {
 	}
 }
 
-// treeEventForward is the state of one tree watch goroutine: it forwards
-// the trees of ch until ch closes or done is signalled.
 type treeEventForward struct {
 	appName      string
 	appNamespace string
@@ -858,7 +759,6 @@ type treeEventForward struct {
 	eventCount   int
 }
 
-// forwardTreeEvents sends the trees of a tree watch to the tree stream.
 func (m *Model) forwardTreeEvents(fwd *treeEventForward) {
 	more := true
 	for more {
@@ -866,8 +766,6 @@ func (m *Model) forwardTreeEvents(fwd *treeEventForward) {
 	}
 }
 
-// forwardTreeEvent handles one tree or the done signal and reports whether
-// to go on.
 func (m *Model) forwardTreeEvent(fwd *treeEventForward) bool {
 	select {
 	case t, ok := <-fwd.ch:
@@ -883,7 +781,6 @@ func (m *Model) forwardTreeEvent(fwd *treeEventForward) bool {
 	}
 }
 
-// deliverTreeEvent sends one tree to the tree stream; a nil tree is skipped.
 func (m *Model) deliverTreeEvent(fwd *treeEventForward, t *api.ResourceTree) {
 	if t == nil {
 		return
@@ -910,7 +807,6 @@ func stripDiffHeader(out string) string {
 	return strings.Join(lines[start:], "\n")
 }
 
-// syncSelectedApplications syncs the currently selected applications
 func (m *Model) syncSelectedApplications(prune, force, dryRun bool) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -959,7 +855,6 @@ func (s multiAppSync) run() tea.Msg {
 
 func (s multiAppSync) syncApp(apiService services.ArgoApiService, appName string) tea.Msg {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
-	// Multi-app sync doesn't track per-app namespaces; pass nil (uses Argo CD default)
 	err := apiService.SyncApplication(ctx, s.server, appName, nil, s.opts)
 	cancel()
 	if err != nil {
@@ -968,7 +863,6 @@ func (s multiAppSync) syncApp(apiService services.ArgoApiService, appName string
 	return nil
 }
 
-// deleteApplication deletes a specific application
 func (m *Model) deleteApplication(req model.AppDeleteRequestMsg) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1036,7 +930,6 @@ func (c appDeleteCall) result(response *appdelete.AppDeleteResponse) tea.Msg {
 	return model.AppDeleteSuccessMsg{AppName: c.req.AppName, SwitchEpoch: c.epoch}
 }
 
-// syncSingleApplication syncs a specific application
 func (m *Model) syncSingleApplication(appName string, appNamespace *string, prune, force, dryRun bool) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1100,7 +993,6 @@ func (c appSyncCall) failed(operation string, err error) tea.Msg {
 	}
 }
 
-// refreshSingleApplication refreshes a specific application
 func (m *Model) refreshSingleApplication(appName string, appNamespace *string, hard bool) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1168,7 +1060,6 @@ func (c appRefreshCall) failed(err error) tea.Msg {
 	}
 }
 
-// refreshMultipleApplications refreshes multiple selected applications
 func (m *Model) refreshMultipleApplications(hard bool) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1229,11 +1120,9 @@ func (r multiAppRefresh) refreshApp(appService *api.ApplicationService, appName 
 	cancel()
 	if err != nil {
 		cblog.With("component", "api").Error("Refresh failed for app", "app", appName, "err", err)
-		// Continue with other apps
 	}
 }
 
-// isAuthenticationError checks if an error is related to authentication
 func isAuthenticationError(errMsg string) bool {
 	authIndicators := []string{
 		"401", "403", "unauthorized", "forbidden", "authentication", "auth",
@@ -1248,7 +1137,6 @@ func isAuthenticationError(errMsg string) bool {
 	return false
 }
 
-// hasHTTPStatusCtx checks ArgonautError.Context for specific HTTP status codes
 func hasHTTPStatusCtx(err *apperrors.ArgonautError, statuses ...int) bool {
 	if err == nil || err.Context == nil {
 		return false
@@ -1282,7 +1170,6 @@ func httpStatusListed(status int, statuses []int) bool {
 	return false
 }
 
-// startRollbackSession loads deployment history for rollback
 func (m *Model) startRollbackSession(appName string, appNamespace *string) tea.Cmd {
 	if m.state.Server == nil {
 		epoch := m.switchEpoch
@@ -1339,8 +1226,6 @@ func (l rollbackHistoryLoad) loadFailed(err error) tea.Msg {
 }
 
 func newestFirstRollbackRows(history []api.DeploymentHistory) []model.RollbackRow {
-	// Convert history to rollback rows, newest first so index 0 is the
-	// current deployment (the "redeploy" row)
 	rows := api.ConvertDeploymentHistoryToRollbackRows(history)
 	for i, j := 0, len(rows)-1; i < j; i, j = i+1, j-1 {
 		rows[i], rows[j] = rows[j], rows[i]
@@ -1358,7 +1243,6 @@ func rollbackCurrentRevision(sync api.SyncStatus) string {
 	return ""
 }
 
-// loadRevisionMetadata loads git metadata for a specific rollback row
 func (m *Model) loadRevisionMetadata(appName string, rowIndex int, revision string, appNamespace *string) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1404,9 +1288,6 @@ func (l revisionMetadataLoad) run() tea.Msg {
 	}
 }
 
-// executeRollback performs the actual rollback operation. When
-// disableAutoSync is set, the automated sync policy is removed first so the
-// rollback isn't immediately synced back to the current target revision.
 func (m *Model) executeRollback(request model.RollbackRequest, disableAutoSync bool) tea.Cmd {
 	if m.state.Server == nil {
 		epoch := m.switchEpoch
@@ -1464,10 +1345,6 @@ func (r rollbackExecution) rollbackFailed(prefix string, err error) tea.Msg {
 	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch}
 }
 
-// startRollbackDiffSession shows diff between current and selected revision
-// startRollbackDiffSession diffs the app's rendered manifests at the selected
-// historical revision against those at the currently synced revision — a
-// git-terms answer to "what would this rollback change".
 func (m *Model) startRollbackDiffSession(appName string, appNamespace *string, revision string, currentRevision string) tea.Cmd {
 	if m.state.Server == nil {
 		epoch := m.switchEpoch
@@ -1559,7 +1436,6 @@ func (s rollbackDiffSession) showRollbackDiff(files rollbackDiffFiles) tea.Msg {
 		return rollbackDiffNoChangesMsg{switchEpoch: s.epoch, revision: shortRevision(s.revision)}
 	}
 
-	// The interactive viewer reads the files itself — leave them for it
 	if viewer := s.m.config.GetDiffViewer(); viewer != "" {
 		return s.m.openInteractiveDiffViewer(files.left, files.right, viewer)
 	}
@@ -1579,8 +1455,6 @@ func rollbackGitDiffFailed(err error) bool {
 	if err == nil {
 		return false
 	}
-	// git exits 1 when the files differ; anything else — including
-	// a start failure with no process state — is a real error
 	var exitErr *exec.ExitError
 	return !stdErrors.As(err, &exitErr) || exitErr.ExitCode() != 1
 }
@@ -1597,8 +1471,6 @@ func (m *Model) formatSessionDiff(cleaned, title string) string {
 	return formatted
 }
 
-// shortRevision truncates a git revision for display without panicking on
-// tags or short SHAs.
 func shortRevision(revision string) string {
 	if len(revision) > 8 {
 		return revision[:8]
@@ -1606,7 +1478,6 @@ func shortRevision(revision string) string {
 	return revision
 }
 
-// deleteSelectedApplications deletes the currently selected applications
 func (m *Model) deleteSelectedApplications(cascade bool, propagationPolicy string) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1646,7 +1517,6 @@ func (d multiAppDelete) run() tea.Msg {
 
 	deleteService := appdelete.NewAppDeleteService(d.server)
 
-	// Delete applications sequentially to avoid race conditions and dependency issues
 	var failedApps []string
 	successCount := 0
 
@@ -1707,7 +1577,6 @@ func (d multiAppDelete) result(failedApps []string, successCount int) tea.Msg {
 	return model.MultiDeleteCompletedMsg{AppCount: successCount, Success: true}
 }
 
-// deleteApplicationHelper performs the actual deletion of a single app
 func (m *Model) deleteApplicationHelper(ctx context.Context, server *model.Server, deleteService appdelete.AppDeleteService, params AppDeleteParams) error {
 	deleteReq := appdelete.AppDeleteRequest{
 		AppName:           params.AppName,
@@ -1732,7 +1601,6 @@ func (m *Model) deleteApplicationHelper(ctx context.Context, server *model.Serve
 	return nil
 }
 
-// deleteSingleApplication deletes a specific application
 func (m *Model) deleteSingleApplication(params AppDeleteParams) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1743,8 +1611,8 @@ func (m *Model) deleteSingleApplication(params AppDeleteParams) tea.Cmd {
 		}
 	}
 
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
+	epoch := m.switchEpoch
+	server := m.state.Server
 	return func() tea.Msg {
 		ctx, cancel := appcontext.WithAPITimeout(context.Background())
 		defer cancel()
@@ -1762,7 +1630,6 @@ func (m *Model) deleteSingleApplication(params AppDeleteParams) tea.Cmd {
 	}
 }
 
-// deleteSelectedResources deletes the specified resources from the cluster
 func (m *Model) deleteSelectedResources(targets []model.ResourceDeleteTarget, opts DeleteOptions) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1776,8 +1643,6 @@ func (m *Model) deleteSelectedResources(targets []model.ResourceDeleteTarget, op
 		}
 	}
 
-	// Map cascade/propagationPolicy to orphan parameter
-	// orphan=true when cascade=false OR propagationPolicy="orphan"
 	orphan := !opts.Cascade || opts.PropagationPolicy == "orphan"
 
 	call := resourceDeleteCall{
@@ -1878,9 +1743,6 @@ func (c resourceDeleteCall) result(failedResources []string, successCount int) t
 	return model.ResourceDeleteSuccessMsg{Count: successCount, AppNames: c.appNames}
 }
 
-// extractUserFriendlyError extracts a user-friendly error message from an error chain.
-// It looks for ArgonautError in the chain and returns its Message field,
-// which typically contains the ArgoCD error message parsed from the API response.
 func extractUserFriendlyError(err error) string {
 	if err == nil {
 		return ""
@@ -1888,7 +1750,6 @@ func extractUserFriendlyError(err error) string {
 
 	var argoErr *apperrors.ArgonautError
 	if stdErrors.As(err, &argoErr) {
-		// The Message field contains the parsed ArgoCD error (or our default message)
 		return argoErr.Message
 	}
 
@@ -1918,8 +1779,6 @@ func friendlyErrorAfterPrefix(errStr, prefix string) (string, bool) {
 	return strings.TrimSpace(afterPrefix[colonIdx+2:]), true
 }
 
-// syncSelectedResources syncs the specified resources via ArgoCD
-// terminateOperation cancels the application's in-flight operation.
 func (m *Model) terminateOperation(appName string, appNamespace *string) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {
@@ -1927,8 +1786,8 @@ func (m *Model) terminateOperation(appName string, appNamespace *string) tea.Cmd
 		}
 	}
 
-	epoch := m.switchEpoch   // capture at call time
-	server := m.state.Server // capture at call time
+	epoch := m.switchEpoch
+	server := m.state.Server
 	return func() tea.Msg {
 		cblog.With("component", "terminate").Info("Terminating operation", "app", appName)
 
@@ -1958,7 +1817,6 @@ func (m *Model) syncSelectedResources(targets []model.ResourceSyncTarget, prune,
 
 	appResources := resourceSyncTargetsByApp(targets)
 
-	// Collect unique app names for refresh after sync
 	appNames := make([]string, 0, len(appResources))
 	for name := range appResources {
 		appNames = append(appNames, name)
@@ -1970,7 +1828,6 @@ func (m *Model) syncSelectedResources(targets []model.ResourceSyncTarget, prune,
 }
 
 func resourceSyncTargetsByApp(targets []model.ResourceSyncTarget) map[string][]api.SyncResourceTarget {
-	// Group targets by app name (ArgoCD API requires separate calls per app)
 	appResources := make(map[string][]api.SyncResourceTarget)
 	for _, target := range targets {
 		appResources[target.AppName] = append(appResources[target.AppName], api.SyncResourceTarget{
@@ -2040,7 +1897,6 @@ func (c resourceSyncCall) syncApp(appService *api.ApplicationService, appName st
 }
 
 func (c resourceSyncCall) appNamespace(appName string) string {
-	// Look up app namespace from state (required for namespaced ArgoCD installations)
 	var appNamespace string
 	for _, app := range c.m.state.Apps {
 		if app.Name == appName && app.AppNamespace != nil {
@@ -2063,9 +1919,6 @@ func (c resourceSyncCall) result(failedApps []string, successCount int) tea.Msg 
 	return model.ResourceSyncSuccessMsg{Count: successCount, AppNames: c.appNames, SwitchEpoch: c.epoch}
 }
 
-// loadResourceActions lists the custom actions available for a resource via ArgoCD
-// loadEvents fetches events for the events pane, application- or
-// resource-scoped depending on the target.
 func (m *Model) loadEvents(target model.EventsTarget, loadSeq int) tea.Cmd {
 	epoch := m.switchEpoch
 	server := m.state.Server
@@ -2116,8 +1969,6 @@ func (l eventsLoad) failed(err error) tea.Msg {
 	return model.EventsErrorMsg{Target: l.target, Error: errMsg, SwitchEpoch: l.epoch, LoadSeq: l.loadSeq}
 }
 
-// loadSyncStatus fetches the full application (unprojected, so the complete
-// syncResult is present) and converts its operation state for the pane.
 func (m *Model) loadSyncStatus(target model.SyncStatusTarget, loadSeq int) tea.Cmd {
 	epoch := m.switchEpoch
 	server := m.state.Server
@@ -2206,7 +2057,6 @@ func (l resourceActionsLoad) failed(err error) tea.Msg {
 	return model.ResourceActionsErrorMsg{Target: l.target, Error: errMsg, SwitchEpoch: l.epoch}
 }
 
-// executeResourceAction runs a custom action on the target resource via ArgoCD
 func (m *Model) executeResourceAction(target model.ResourceActionTarget, action string) tea.Cmd {
 	epoch := m.switchEpoch
 	server := m.state.Server

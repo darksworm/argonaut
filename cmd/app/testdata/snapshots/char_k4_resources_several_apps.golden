@@ -1,0 +1,10 @@
+### apps view after a scrolled tree, 2 apps checked: reset
+before: tree cursor 42, scroll offset 33; apps view of argocd/api
+press :resources
+after: tree cursor 0, scroll offset 0; tree view, tree loading
+
+### tree view, 2 apps checked: reset
+before: tree cursor 42, scroll offset 33; tree view of argocd/api
+press :resources
+after: tree cursor 0, scroll offset 0; tree view, tree loading
+

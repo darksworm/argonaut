@@ -833,6 +833,15 @@ func (l *charAPILog) String() string {
 	return b.String()
 }
 
+func charKeepTheme(t *testing.T) {
+	t.Helper()
+	restore, palette := v2SaveGlobals(), currentPalette
+	t.Cleanup(func() {
+		restore()
+		currentPalette = palette
+	})
+}
+
 func charStr(s string) *string { return &s }
 
 // charApps is the standard fixture: 4 apps, with 2 apps named "web" in

@@ -1,0 +1,26 @@
+100x30
+|╭────────────────────────────────────────────────────────────────────────────────────────────────╮|
+|│ ▲NAME                                                          SYNC          HEALTH  AUTO-SYNC │|
+|│ api                                                     ^ OutOfSync      ! Degraded        Off │|
+|│ web                                                        V Synced       V Healthy        Off │|
+|│ web                                                     ^ OutOfSync       ? Missing        Off │|
+|│ worker                                                     V Synced   . Progressing  V Enabled │|
+|│                                                                                                │|
+|╰────────────────────────────────────────────────────────────────────────────────────────────────╯|
+raw "\x1b[95m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m"
+raw "\x1b[95m│\x1b[m \x1b[1;93m▲NAME\x1b[m                                                          \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m \x1b[38;2;0;0;0;105mapi                                                     ^ OutOfSync      ! Degraded        Off\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m \x1b[38;2;0;0;0;102mweb                                                        \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m \x1b[38;2;0;0;0;102mweb                                                     \x1b[91m^ OutOfSync\x1b[m       \x1b[90m? Missing\x1b[m        \x1b[90mOff\x1b[m\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m worker                                                     \x1b[92mV Synced\x1b[m   \x1b[93m. Progressing\x1b[m  \x1b[92mV Enabled\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m                                                                                                \x1b[95m│\x1b[m"
+raw "\x1b[95m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m"
+40x24
+|╭────────────────────────────────────╮|
+|│ ▲NAME                     S  H  A  │|
+|│ api                       ^  !   - │|
+|│ web                       V  V   - │|
+|│ web                       ^  ?   - │|
+|│ worker                    V  .   V │|
+|│                                    │|
+|╰────────────────────────────────────╯|

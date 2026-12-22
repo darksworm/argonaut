@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/darksworm/argonaut/pkg/config"
-	"github.com/darksworm/argonaut/pkg/theme"
 )
 
 // Commands that save settings must never replace a config file they could
@@ -62,7 +61,7 @@ func TestThemeCommand_KeepsAnUnparsableConfigFile(t *testing.T) {
 	if err := os.WriteFile(path, []byte(brokenConfig), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { applyTheme(theme.Default()) })
+	charKeepTheme(t)
 	m := buildSyncTestModel(200, 30)
 
 	m = runCommand(t, m, "theme dracula")

@@ -1,0 +1,16 @@
+### child application: reset
+before: tree cursor 42, scroll offset 33; tree view of argocd/api
+press enter
+after: tree cursor 0, scroll offset 0; tree view of team-b/web, tree loading
+
+### child application that is not listed: kept
+before: tree cursor 31, scroll offset 22; tree view of argocd/api
+press enter
+after: tree cursor 31, scroll offset 22; tree view of argocd/api
+status: Application "child-30" in namespace "argocd" not found
+
+### resource, its events open: kept
+before: tree cursor 41, scroll offset 32; tree view of argocd/api
+press enter
+after: tree cursor 41, scroll offset 32; tree view of argocd/api, side pane open
+
