@@ -81,12 +81,12 @@ func m3Diff(label, before, after string) string {
 	return label + ":\n" + charIndent(diff+"\n")
 }
 
-// m3Theme starts the test on the default palette and restores it at the end:
+// m3Theme starts the test on the default palette and puts back the one it found:
 // theme navigation and context switches write package-level styles.
 func m3Theme(t *testing.T) {
 	t.Helper()
+	charKeepTheme(t)
 	applyTheme(theme.Default())
-	t.Cleanup(func() { applyTheme(theme.Default()) })
 }
 
 // ---------------------------------------------------------------- NewModel

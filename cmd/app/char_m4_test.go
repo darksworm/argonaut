@@ -350,8 +350,8 @@ var m4ChangelogFixtures = map[string]string{
 }
 
 func TestChar_M4_FormatChangelog(t *testing.T) {
+	charKeepTheme(t)
 	applyTheme(theme.Default())
-	t.Cleanup(func() { applyTheme(theme.Default()) })
 	for name, input := range m4ChangelogFixtures {
 		t.Run(name, func(t *testing.T) {
 			got := FormatChangelog(input)
@@ -364,7 +364,7 @@ func TestChar_M4_FormatChangelog(t *testing.T) {
 
 // The styles come from the palette in force when FormatChangelog runs.
 func TestChar_M4_FormatChangelogFollowsTheme(t *testing.T) {
-	t.Cleanup(func() { applyTheme(theme.Default()) })
+	charKeepTheme(t)
 	applyTheme(theme.FromName("solarized-light"))
 	compareWithGolden(t, "char_m4_format_changelog_solarized_light_raw", FormatChangelog(m4ChangelogFixtures["full"]))
 }
@@ -372,8 +372,8 @@ func TestChar_M4_FormatChangelogFollowsTheme(t *testing.T) {
 // processInlineFormatting keeps a match unchanged when a pattern has no
 // group to take the text from.
 func TestChar_M4_ProcessInlineFormattingWithoutGroups(t *testing.T) {
+	charKeepTheme(t)
 	applyTheme(theme.Default())
-	t.Cleanup(func() { applyTheme(theme.Default()) })
 	link := regexp.MustCompile(`\[[a-z]+\]`)
 	code := regexp.MustCompile("`x`")
 	bold := regexp.MustCompile(`\*\*`)
@@ -492,7 +492,7 @@ func m4ThemeColors() []m4NamedColor {
 }
 
 func TestChar_M4_ApplyTheme(t *testing.T) {
-	t.Cleanup(func() { applyTheme(theme.Default()) })
+	charKeepTheme(t)
 	var b strings.Builder
 	for _, c := range m4Palettes() {
 		applyTheme(c.p)
@@ -504,7 +504,7 @@ func TestChar_M4_ApplyTheme(t *testing.T) {
 // What applyTheme leaves behind depends only on the palette it gets, not
 // on the palette applied before it.
 func TestChar_M4_ApplyThemeForgetsPreviousPalette(t *testing.T) {
-	t.Cleanup(func() { applyTheme(theme.Default()) })
+	charKeepTheme(t)
 	palettes := m4Palettes()
 	for _, c := range palettes {
 		m4CheckThemeAfterEach(t, palettes, c)
