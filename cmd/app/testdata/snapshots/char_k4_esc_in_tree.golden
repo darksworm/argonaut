@@ -1,0 +1,15 @@
+### child tree, back to the parent tree: reset
+before: tree cursor 41, scroll offset 32; tree view of team-b/web, tree loading
+press esc
+after: tree cursor 0, scroll offset 0; tree view of argocd/api, tree loading
+
+### child tree, the parent is no longer listed: kept
+before: tree cursor 41, scroll offset 32; tree view of team-b/web, tree loading
+press esc
+after: tree cursor 41, scroll offset 32; apps view, tree loading
+
+### tree without a parent tree, back to the apps: kept
+before: tree cursor 42, scroll offset 33; tree view of argocd/api
+press esc
+after: tree cursor 42, scroll offset 33; apps view
+
