@@ -27,15 +27,12 @@ func (m *Model) onWindowSize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// onPaste appends pasted text to the search or the command input; other
-// modes ignore it.
 func (m *Model) onPaste(msg tea.PasteMsg) (tea.Model, tea.Cmd) {
 	if m.state.Mode == model.ModeSearch {
 		currentValue := m.inputComponents.GetSearchValue()
 		newValue := currentValue + msg.Content
 		m.inputComponents.SetSearchValue(newValue)
 		m.state.UI.SearchQuery = newValue
-		// Clamp selection within new filtered results
 		m.state.Navigation.SelectedIdx = m.navigationService.ValidateBounds(
 			m.state.Navigation.SelectedIdx,
 			len(m.getVisibleItems()),
@@ -58,7 +55,6 @@ func (m *Model) onClearCopiedStatus(msg clearCopiedStatusMsg) (tea.Model, tea.Cm
 }
 
 func (m *Model) onClearFooterNotice(msg clearFooterNoticeMsg) (tea.Model, tea.Cmd) {
-	// Only clear the notice this tick was armed for — a newer one wins
 	if m.state.UI.FooterNotice == msg.notice {
 		m.state.UI.FooterNotice = ""
 	}
@@ -66,7 +62,6 @@ func (m *Model) onClearFooterNotice(msg clearFooterNoticeMsg) (tea.Model, tea.Cm
 }
 
 func (m *Model) onClipboardCopy(msg clipboard.CopyMsg) (tea.Model, tea.Cmd) {
-	// Clipboard copy completed (success or failure logged elsewhere)
 	return m, nil
 }
 
@@ -75,13 +70,10 @@ func (m *Model) onResourceTreeStream(msg model.ResourceTreeStreamMsg) (tea.Model
 	if len(msg.TreeJSON) > 0 && m.treeView != nil && m.state.Navigation.View == model.ViewTree {
 		m.applyStreamedTree(msg)
 	}
-	// Any tree stream activity implies data is arriving; clear loading overlay
 	m.treeLoading = false
 	return m, m.consumeTreeEvent()
 }
 
-// applyStreamedTree puts a streamed tree into the tree view, with the sync
-// summary of the app it belongs to.
 func (m *Model) applyStreamedTree(msg model.ResourceTreeStreamMsg) {
 	var tree api.ResourceTree
 	if err := json.Unmarshal(msg.TreeJSON, &tree); err == nil {
@@ -106,7 +98,6 @@ func (m *Model) onTreeWatchStarted(msg treeWatchStartedMsg) (tea.Model, tea.Cmd)
 
 func (m *Model) onSpinnerTick(msg spinner.TickMsg) (tea.Model, tea.Cmd) {
 	if m.inPager {
-		// Suspend spinner updates while pager owns the terminal
 		return m, nil
 	}
 	var cmd tea.Cmd
@@ -182,9 +173,6 @@ func (m *Model) onSetMode(msg model.SetModeMsg) (tea.Model, tea.Cmd) {
 		"old_mode", oldMode,
 		"new_mode", msg.Mode)
 
-	// If the user is browsing the contexts picker, suppress loading-pipeline
-	// mode transitions (ModeLoading, ModeConnectionError, ModeAuthRequired)
-	// so the picker stays visible. Still trigger API loads in the background.
 	if m.state.Navigation.View == model.ViewContexts {
 		if cmd, handled := m.setModeInContextsPicker(msg.Mode, oldMode); handled {
 			return m, cmd
@@ -200,8 +188,6 @@ func (m *Model) onSetMode(msg model.SetModeMsg) (tea.Model, tea.Cmd) {
 	return m, m.setModeAndOpenDiff(msg.Mode)
 }
 
-// setModeInContextsPicker applies a loading-pipeline mode in the contexts
-// picker. handled is false for the other modes, which change as anywhere.
 func (m *Model) setModeInContextsPicker(mode, oldMode model.Mode) (tea.Cmd, bool) {
 	switch mode {
 	case model.ModeLoading:
@@ -219,11 +205,8 @@ func (m *Model) setModeInContextsPicker(mode, oldMode model.Mode) (tea.Cmd, bool
 	return nil, false
 }
 
-// setModeAndOpenDiff sets the mode and, entering diff mode with content
-// available, shows the diff in the external pager.
 func (m *Model) setModeAndOpenDiff(mode model.Mode) tea.Cmd {
 	m.state.Mode = mode
-	// Clear diff loading whenever mode changes — the closure no longer does it.
 	if m.state.Diff != nil {
 		m.state.Diff.Loading = false
 	}
