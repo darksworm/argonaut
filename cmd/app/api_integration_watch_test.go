@@ -159,6 +159,33 @@ func TestS2_ClosedWatchFlushesTheBatchWithoutWaitingForTheDrainTimer(t *testing.
 	}
 }
 
+func s2SendTwentyUpdates(ch chan<- services.ArgoApiEvent, pause time.Duration) {
+	defer close(ch)
+	for range 20 {
+		ch <- services.ArgoApiEvent{Type: "app-updated", App: &model.App{Name: "web"}}
+		time.Sleep(pause)
+	}
+}
+
+func TestS2_BusyWatchFlushesTheBatchOnceTheDrainTimeIsOver(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ch := make(chan services.ArgoApiEvent)
+		start := time.Now()
+		go s2SendTwentyUpdates(ch, watchBatchDrain*3/10)
+
+		batch, ok := (&Model{watchChan: ch}).consumeWatchEvents()().(model.AppsBatchUpdateMsg)
+
+		if waited := time.Since(start); !ok || waited != watchBatchDrain {
+			t.Errorf("a busy stream flushed after %s, want %s", waited, watchBatchDrain)
+		}
+		if len(batch.Updates) != 4 {
+			t.Errorf("the batch holds %d updates, want the 4 of the first %s", len(batch.Updates), watchBatchDrain)
+		}
+		for range ch {
+		}
+	})
+}
+
 func TestS2_PlainWatchErrorShowsThePrefixBeforeItsText(t *testing.T) {
 	msg := appWatchErrorMsg(errors.New("connection refused"), "Failed to start watch: ", 4)
 
