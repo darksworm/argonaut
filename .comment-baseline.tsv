@@ -18,7 +18,6 @@ cmd/app/delete_integration_test.go	68
 cmd/app/delta_hint.go	34
 cmd/app/delta_hint_test.go	5
 cmd/app/events_command_input_test.go	3
-cmd/app/events_pane.go	23
 cmd/app/events_pane_empty_app_test.go	5
 cmd/app/events_pane_test.go	66
 cmd/app/goroutine_leak_test.go	8
@@ -46,7 +45,6 @@ cmd/app/race_conditions_test.go	7
 cmd/app/resource_action_test.go	34
 cmd/app/resource_types.go	19
 cmd/app/resources_json_test.go	44
-cmd/app/rollback_pane.go	11
 cmd/app/rollback_pane_test.go	25
 cmd/app/startup_config.go	10
 cmd/app/startup_config_test.go	2
@@ -74,18 +72,14 @@ cmd/app/view_layout.go	*
 cmd/app/view_list_sync_status.go	*
 cmd/app/view_list_sync_status_test.go	*
 cmd/app/view_lists.go	*
-cmd/app/view_modals.go	89
 cmd/app/view_modals_golden_test.go	12
 cmd/app/view_modals_sync_policy_test.go	1
 cmd/app/view_modals_sync_test.go	2
 cmd/app/view_modals_terminate_test.go	1
-cmd/app/view_pane.go	71
 cmd/app/view_pane_golden_test.go	5
-cmd/app/view_pane_sync_policy.go	1
 cmd/app/view_pane_sync_policy_test.go	1
 cmd/app/view_pane_test.go	31
 cmd/app/view_render_test.go	10
-cmd/app/view_rollback.go	29
 cmd/app/view_rollback_golden_test.go	5
 cmd/app/view_selection_test.go	1
 cmd/app/view_status_test.go	2
