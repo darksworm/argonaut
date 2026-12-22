@@ -668,8 +668,11 @@ cmd: set
 
 ### model.TerminateCompletedMsg
 == msg model.TerminateCompletedMsg
-  msg.AppName = "web"
-  msg.Error = "fail"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Failed.len = 1
+  msg.Failed[0].Target.AppName = "web"
+  msg.Failed[0].Reason = "fail"
   msg.SwitchEpoch = 2
 state:
   ~ state.Modals.Terminate.Loading: true -> false

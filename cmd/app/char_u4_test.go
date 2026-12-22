@@ -326,15 +326,17 @@ func TestChar_U4_ResourceSyncSuccess(t *testing.T) {
 
 func u4Terminate(m *Model) {
 	m.state.Mode = model.ModeConfirmTerminate
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "web", AppNamespace: charStr("team-b"), Loading: true, Error: "old"}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "web", AppNamespace: charStr("team-b")}}, Loading: true, Error: "old"}
 }
 
 func TestChar_U4_TerminateCompleted(t *testing.T) {
 	failed := func(app string, epoch int) model.TerminateCompletedMsg {
-		return model.TerminateCompletedMsg{AppName: app, Error: "no operation", SwitchEpoch: epoch}
+		target := model.AppActionTarget{AppName: app, AppNamespace: charStr("team-b")}
+		return model.TerminateCompletedMsg{Targets: []model.AppActionTarget{target}, SwitchEpoch: epoch,
+			Failed: []model.TerminateFailure{{Target: target, Reason: "no operation"}}}
 	}
 	done := func(app string, epoch int) model.TerminateCompletedMsg {
-		return model.TerminateCompletedMsg{AppName: app, SwitchEpoch: epoch}
+		return model.TerminateCompletedMsg{Targets: []model.AppActionTarget{{AppName: app, AppNamespace: charStr("team-b")}}, SwitchEpoch: epoch}
 	}
 	cases := []u4Case{
 		{name: "error, modal waits on web: error shown, loading cleared", setup: u4Terminate, msg: failed("web", 2)},

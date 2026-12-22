@@ -328,11 +328,12 @@ type SyncPolicyState struct {
 }
 
 type TerminateState struct {
-	AppName         string  `json:"appName"`
-	AppNamespace    *string `json:"appNamespace,omitempty"`
-	ConfirmSelected int     `json:"confirmSelected"`
-	Loading         bool    `json:"loading"`
-	Error           string  `json:"error"`
+	Targets         []AppActionTarget `json:"targets"`
+	CheckedCount    int               `json:"checkedCount,omitempty"`
+	RequestSeq      int               `json:"requestSeq,omitempty"`
+	ConfirmSelected int               `json:"confirmSelected"`
+	Loading         bool              `json:"loading"`
+	Error           string            `json:"error"`
 }
 
 type ResourceActionState struct {

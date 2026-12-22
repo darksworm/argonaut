@@ -46,6 +46,8 @@ type Model struct {
 
 	syncPolicySaveSeq int
 
+	terminateRequestSeq int
+
 	syncPolicyAppliedSeq map[syncPolicyAppKey]int
 
 	syncPolicyWatchSeq map[syncPolicyAppKey]int
