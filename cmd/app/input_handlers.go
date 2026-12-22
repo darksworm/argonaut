@@ -1045,7 +1045,7 @@ func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	m.openResourceDeleteModal(resourceDeleteTargetsFrom(validSelections))
+	m.openResourceDeleteModal(m.resourceDeleteTargetsFrom(validSelections))
 
 	return m, nil
 }
@@ -1061,19 +1061,30 @@ func liveResourceDeleteSelections(selections []treeview.ResourceSelection) []tre
 	return validSelections
 }
 
-func resourceDeleteTargetsFrom(validSelections []treeview.ResourceSelection) []model.ResourceDeleteTarget {
+func (m *Model) resourceDeleteTargetsFrom(validSelections []treeview.ResourceSelection) []model.ResourceDeleteTarget {
 	targets := make([]model.ResourceDeleteTarget, 0, len(validSelections))
 	for _, sel := range validSelections {
 		targets = append(targets, model.ResourceDeleteTarget{
-			AppName:   sel.AppName,
-			Group:     sel.Group,
-			Version:   sel.Version,
-			Kind:      sel.Kind,
-			Namespace: sel.Namespace,
-			Name:      sel.Name,
+			AppName:      sel.AppName,
+			AppNamespace: m.shownTreeAppNamespace(sel.AppName),
+			Group:        sel.Group,
+			Version:      sel.Version,
+			Kind:         sel.Kind,
+			Namespace:    sel.Namespace,
+			Name:         sel.Name,
 		})
 	}
 	return targets
+}
+
+func (m *Model) shownTreeAppNamespace(appName string) *string {
+	if treeApp := m.state.UI.TreeApp; treeApp != nil && treeApp.Name == appName {
+		return treeApp.AppNamespace
+	}
+	if ns, ok := m.treeView.AppNamespace(appName); ok && ns != "" {
+		return &ns
+	}
+	return nil
 }
 
 func (m *Model) openResourceDeleteModal(targets []model.ResourceDeleteTarget) {
@@ -1084,7 +1095,7 @@ func (m *Model) openResourceDeleteModal(targets []model.ResourceDeleteTarget) {
 
 	m.state.Mode = model.ModeConfirmResourceDelete
 	m.state.Modals.ResourceDeleteAppName = &appName
-	m.state.Modals.ResourceDeleteAppNamespace = nil
+	m.state.Modals.ResourceDeleteAppNamespace = m.shownTreeAppNamespace(appName)
 	m.state.Modals.ResourceDeleteTargets = targets
 	m.state.Modals.ResourceDeleteConfirmationKey = ""
 	m.state.Modals.ResourceDeleteError = nil

@@ -1720,6 +1720,7 @@ func (c resourceDeleteCall) deleteResource(appService *api.ApplicationService, t
 func (c resourceDeleteCall) request(target model.ResourceDeleteTarget) api.DeleteResourceRequest {
 	return api.DeleteResourceRequest{
 		AppName:      target.AppName,
+		AppNamespace: target.AppNamespace,
 		ResourceName: target.Name,
 		Kind:         target.Kind,
 		Namespace:    target.Namespace,

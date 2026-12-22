@@ -282,12 +282,13 @@ type UpdateInfo struct {
 }
 
 type ResourceDeleteTarget struct {
-	AppName   string `json:"appName"`
-	Group     string `json:"group"`
-	Kind      string `json:"kind"`
-	Namespace string `json:"namespace"`
-	Name      string `json:"name"`
-	Version   string `json:"version"`
+	AppName      string  `json:"appName"`
+	AppNamespace *string `json:"appNamespace,omitempty"`
+	Group        string  `json:"group"`
+	Kind         string  `json:"kind"`
+	Namespace    string  `json:"namespace"`
+	Name         string  `json:"name"`
+	Version      string  `json:"version"`
 }
 
 type ResourceSyncTarget struct {

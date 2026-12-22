@@ -302,7 +302,7 @@ func (m *Model) applyTreeLoaded(msg model.ResourceTreeLoadedMsg) {
 
 func (m *Model) updateTreeLoadedView(msg model.ResourceTreeLoadedMsg, tree *api.ResourceTree) {
 	appNamespace := msg.AppNamespace
-	if appNamespace == "" {
+	if appNamespace == "" && m.watchAppIndex(msg.AppName, nil) < 0 {
 		appNamespace = m.resolveAppNamespace(msg.AppName)
 	}
 	m.treeView.SetAppMeta(msg.AppName, msg.Health, msg.Sync)
