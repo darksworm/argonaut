@@ -205,9 +205,10 @@ type TerminateFailure struct {
 }
 
 type TerminateCompletedMsg struct {
-	Targets     []AppActionTarget
-	Failed      []TerminateFailure
-	SwitchEpoch int
+	Targets         []AppActionTarget
+	AlreadyFinished int
+	Failed          []TerminateFailure
+	SwitchEpoch     int
 }
 
 type SyncPolicyApplied struct {

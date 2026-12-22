@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -152,5 +153,78 @@ func TestTerminateModal_TitleSaysHowManySyncsStop(t *testing.T) {
 		if got := terminateDialogText(m); !strings.Contains(got, c.want) {
 			t.Errorf("%d targets of %d checked: got %q, want %q", c.targets, c.checked, got, c.want)
 		}
+	}
+}
+
+const noOperationInProgress = `{"error":"Unable to terminate operation. No operation is in progress"}`
+
+func terminateRoute(app string) string {
+	return "DELETE /api/v1/applications/" + app + "/operation"
+}
+
+func serveTerminations(t *testing.T, m *Model) *charAPILog {
+	t.Helper()
+	srv, log := charAPI(t)
+	m.state.Server = &model.Server{BaseURL: srv.URL, Token: "token"}
+	for _, app := range m.state.Apps {
+		log.answer(terminateRoute(app.Name), http.StatusOK, "{}")
+	}
+	return log
+}
+
+func confirmTerminate(t *testing.T, m *Model, key string) model.TerminateCompletedMsg {
+	t.Helper()
+	_, cmd := m.handleKeyMsg(testKeyMsg(key))
+	if cmd == nil {
+		t.Fatalf("%s sent nothing", key)
+	}
+	msg, ok := charRunWithTimeout(t, cmd).(model.TerminateCompletedMsg)
+	if !ok {
+		t.Fatalf("got %T, want model.TerminateCompletedMsg", msg)
+	}
+	return msg
+}
+
+func TestTerminate_FinishedSyncIsNotAFailure(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	log := serveTerminations(t, m)
+	log.answer(terminateRoute("billing"), http.StatusBadRequest, noOperationInProgress)
+	m.handleTerminateOperation()
+
+	msg := confirmTerminate(t, m, "y")
+
+	if len(msg.Failed) != 0 || msg.AlreadyFinished != 1 {
+		t.Errorf("got failures %+v and %d already finished, want none and 1", msg.Failed, msg.AlreadyFinished)
+	}
+}
+
+func TestTerminate_SendsEachAppItsOwnNamespace(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	log := serveTerminations(t, m)
+	m.handleTerminateOperation()
+
+	confirmTerminate(t, m, "y")
+
+	want := terminateRoute("api") + "?appNamespace=argocd\n" +
+		terminateRoute("billing") + "?appNamespace=team-a\n" +
+		terminateRoute("web") + "?appNamespace=team-b\n"
+	if got := log.String(); got != want {
+		t.Errorf("requests:\n%swant:\n%s", got, want)
+	}
+}
+
+func TestTerminate_OneFailureDoesNotStopTheRest(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	log := serveTerminations(t, m)
+	log.answer(terminateRoute("api"), http.StatusForbidden, `{"error":"permission denied"}`)
+	m.handleTerminateOperation()
+
+	msg := confirmTerminate(t, m, "y")
+
+	if got := len(log.Requests()); got != 3 {
+		t.Errorf("sent %d requests, want 3:\n%s", got, log)
+	}
+	if len(msg.Failed) != 1 || msg.Failed[0].Target.AppName != "api" {
+		t.Errorf("failures %+v, want only api", msg.Failed)
 	}
 }

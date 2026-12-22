@@ -75,7 +75,12 @@ func (m *Model) terminateOperations(targets []model.AppActionTarget) tea.Cmd {
 func (b terminateBatch) run() tea.Msg {
 	msg := model.TerminateCompletedMsg{Targets: b.targets, SwitchEpoch: b.epoch}
 	for _, target := range b.targets {
-		if err := b.terminate(target); err != nil {
+		err := b.terminate(target)
+		switch {
+		case err == nil:
+		case api.IsNoOperationInProgress(err):
+			msg.AlreadyFinished++
+		default:
 			msg.Failed = append(msg.Failed, model.TerminateFailure{Target: target, Reason: err.Error()})
 		}
 	}

@@ -1114,6 +1114,10 @@ func (s *ApplicationService) TerminateOperation(ctx context.Context, name string
 	return nil
 }
 
+func IsNoOperationInProgress(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "No operation is in progress")
+}
+
 func (s *ApplicationService) GetApplicationManifests(ctx context.Context, name string, revision string, appNamespace *string) ([]string, error) {
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/manifests?revision=%s", url.PathEscape(name), url.QueryEscape(revision))
 	if appNamespace != nil && *appNamespace != "" {
