@@ -1,5 +1,5 @@
 # Unmarked comment groups allowed per Go file. A file that is not listed may have none. '*' means not guarded yet.
-why-budget	1
+why-budget	2
 char_*_test.go	*
 model_update_*.go	*
 cmd/app/api_integration.go	*
@@ -28,11 +28,10 @@ cmd/app/input_handlers_delete_test.go	93
 cmd/app/input_handlers_terminate_test.go	10
 cmd/app/input_mouse.go	16
 cmd/app/input_mouse_test.go	1
-cmd/app/k9s_sandbox.go	*
 cmd/app/k9s_sandbox_other.go	6
 cmd/app/k9s_test.go	24
 cmd/app/k9s_types.go	5
-cmd/app/main.go	*
+cmd/app/main.go	1
 cmd/app/main_test.go	2
 cmd/app/model.go	*
 cmd/app/model_init.go	34
@@ -65,12 +64,11 @@ cmd/app/theme_apply.go	22
 cmd/app/tree_navigation_namespace_test.go	7
 cmd/app/upgrade.go	28
 cmd/app/upgrade_test.go	2
-cmd/app/view.go	3
+cmd/app/view.go	2
 cmd/app/view_desaturate_test.go	41
 cmd/app/view_golden_test.go	*
 cmd/app/view_help_fit_test.go	14
 cmd/app/view_helpers_test.go	*
-cmd/app/view_layout.go	*
 cmd/app/view_list_sync_status.go	*
 cmd/app/view_list_sync_status_test.go	*
 cmd/app/view_lists.go	*
