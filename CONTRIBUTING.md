@@ -68,6 +68,19 @@ not cleaned yet have an allowance in `.comment-baseline.tsv`; that number
 only goes down. A new why-comment needs the `why-budget` line in that file
 raised by 1 in the same PR.
 
+## Characterization tests
+
+A `TestChar_` test pins what the code does today, so a refactor can prove that
+it changed nothing. Many of them compare with a golden file in the package's
+`testdata/snapshots` folder (`char_*.golden`). To update goldens there, name
+the tests with a pattern: `make char-goldens RUN='^TestChar_V5_'`.
+`make goldens` is for the `TestGolden_` tests only.
+
+Every golden change in a PR must be intended. Read the diff line by line, and
+say in the PR which lines changed and why. A few of these tests pin a known
+bug. Don't change such a golden or expected value to make the test pass: fix
+the bug in its own `fix:` commit, and let it change there on purpose.
+
 ## How to Contribute a New Theme
 
 To add a new theme to the project:
