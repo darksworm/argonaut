@@ -164,7 +164,7 @@ cmd: ran
     msg.Message = "Diff failed: exit status 2"
     msg.SwitchEpoch = 7
 api:
-  GET /api/v1/applications/api/managed-resources?appNamespace=team-b
+  GET /api/v1/applications/api/managed-resources
 
 ### child app without a parent
 rows:
@@ -332,11 +332,15 @@ rows:
   3 Service api/api-svc root=false
   4 Application team-b/web root=false
 == handleResourceDiff()
-state: unchanged
+state:
+  ~ state.Diff: nil -> &model.DiffState
+  + state.Diff.Loading = true
 cmd: ran
-  msg model.StatusChangeMsg
-    msg.Status = "Could not determine application name"
-api: none
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
+api:
+  GET /api/v1/applications/api/managed-resources
 
 ### resource, tree app web in team-b over the tree of api
 rows:
@@ -350,10 +354,11 @@ state:
   ~ state.Diff: nil -> &model.DiffState
   + state.Diff.Loading = true
 cmd: ran
-  msg model.SetModeMsg
-    msg.Mode = "no-diff"
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
 api:
-  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+  GET /api/v1/applications/api/managed-resources
 
 ### resource of web, tree app web in team-a
 rows:
@@ -403,7 +408,7 @@ cmd: ran
     msg.Message = "Diff failed: exit status 2"
     msg.SwitchEpoch = 7
 api:
-  GET /api/v1/applications/web/managed-resources?appNamespace=argocd
+  GET /api/v1/applications/web/managed-resources
 
 ### root of the child tree web, no tree app
 rows:
@@ -439,10 +444,11 @@ state:
   ~ state.Diff: nil -> &model.DiffState
   + state.Diff.Loading = true
 cmd: ran
-  msg model.SetModeMsg
-    msg.Mode = "no-diff"
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
 api:
-  GET /api/v1/applications/api/managed-resources?appNamespace=argocd
+  GET /api/v1/applications/web/managed-resources
 
 ### resource of the child tree web, no tree app
 rows:
@@ -458,10 +464,11 @@ state:
   ~ state.Diff: nil -> &model.DiffState
   + state.Diff.Loading = true
 cmd: ran
-  msg model.SetModeMsg
-    msg.Mode = "no-diff"
+  msg model.ApiErrorMsg
+    msg.Message = "Diff failed: exit status 2"
+    msg.SwitchEpoch = 7
 api:
-  GET /api/v1/applications/api/managed-resources
+  GET /api/v1/applications/web/managed-resources
 
 ### no server, root
 rows:

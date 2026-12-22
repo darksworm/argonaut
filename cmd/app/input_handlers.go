@@ -2414,13 +2414,6 @@ func (m *Model) findAppByNameAndNamespace(name string, namespace string) *model.
 	return fallback
 }
 
-func (m *Model) currentTreeAppNamespace() *string {
-	if m.state.UI.TreeApp == nil {
-		return nil
-	}
-	return m.state.UI.TreeApp.AppNamespace
-}
-
 func (m *Model) handleResourceDiff() (*Model, tea.Cmd) {
 	if m.treeView == nil {
 		return m, nil
@@ -2443,7 +2436,7 @@ func (m *Model) handleResourceDiff() (*Model, tea.Cmd) {
 
 func (m *Model) resourceDiffOfViewedApp(name string) tea.Cmd {
 	m.markDiffStateLoading()
-	return m.startDiffSession(name, m.currentTreeAppNamespace())
+	return m.startDiffSession(name, m.shownTreeAppNamespace(name))
 }
 
 func (m *Model) resourceDiffOfChildApp(res ResourceIdentifier) tea.Cmd {
@@ -2455,35 +2448,20 @@ func (m *Model) resourceDiffOfChildApp(res ResourceIdentifier) tea.Cmd {
 	}
 	m.markDiffStateLoading()
 	res.AppName = parentApp
-	res.AppNamespace = m.currentTreeAppNamespace()
+	res.AppNamespace = m.shownTreeAppNamespace(parentApp)
 	return m.startResourceDiffSession(res)
 }
 
 func (m *Model) resourceDiffOfResource(res ResourceIdentifier) tea.Cmd {
-	appName := m.resourceDiffAppName()
+	appName := m.treeView.SelectedNodeApp()
 	if appName == "" {
 		return func() tea.Msg { return model.StatusChangeMsg{Status: "Could not determine application name"} }
 	}
 
 	m.markDiffStateLoading()
-
-	var treeAppNS *string
-	if m.state.UI.TreeApp != nil {
-		treeAppNS = m.state.UI.TreeApp.AppNamespace
-	}
 	res.AppName = appName
-	res.AppNamespace = treeAppNS
+	res.AppNamespace = m.shownTreeAppNamespace(appName)
 	return m.startResourceDiffSession(res)
-}
-
-func (m *Model) resourceDiffAppName() string {
-	if m.state.UI.TreeApp != nil {
-		return m.state.UI.TreeApp.Name
-	}
-	if m.treeView != nil {
-		return m.treeView.GetAppName()
-	}
-	return ""
 }
 
 func (m *Model) markDiffStateLoading() {
