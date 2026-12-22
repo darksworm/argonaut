@@ -164,6 +164,7 @@ state:
 cmd: ran
   msg model.AppDeleteSuccessMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
 api:
   DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
 
@@ -175,6 +176,7 @@ state:
 cmd: ran
   msg model.AppDeleteSuccessMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
 api:
   DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
 
@@ -186,6 +188,7 @@ state:
 cmd: ran
   msg model.AppDeleteSuccessMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
 api:
   DELETE /api/v1/applications/web?appNamespace=team-a&cascade=false&propagationPolicy=orphan
 
@@ -197,6 +200,7 @@ state:
 cmd: ran
   msg model.AppDeleteSuccessMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
 api:
   DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=background
 

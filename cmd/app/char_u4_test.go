@@ -240,24 +240,24 @@ func u4OnlyApi(m *Model) {
 }
 
 func TestChar_U4_AppDeleteSuccess(t *testing.T) {
-	del := func(name string) model.AppDeleteSuccessMsg {
-		return model.AppDeleteSuccessMsg{AppName: name, SwitchEpoch: 2}
+	del := func(name, appNamespace string) model.AppDeleteSuccessMsg {
+		return model.AppDeleteSuccessMsg{AppName: name, AppNamespace: charStr(appNamespace), SwitchEpoch: 2}
 	}
 	outOfRange := []model.App{{Name: "x"}, {Name: "x"}, {Name: "x"}, {Name: "x"}, {Name: "api"}}
 	cases := []u4Case{
 		{name: "stale epoch: dropped", setup: u4All(u4DeleteModal, u4Cursor(1)), msg: model.AppDeleteSuccessMsg{AppName: "api", SwitchEpoch: 1}},
-		{name: "index fresh, api, cursor in the middle: removed, cursor kept", setup: u4All(u4DeleteModal, u4Cursor(1)), msg: del("api")},
-		{name: "index fresh, worker, cursor at the end: removed, cursor clamped", setup: u4All(u4DeleteModal, u4Cursor(3)), msg: del("worker")},
-		{name: "index stale (points at worker): linear scan removes api", setup: u4All(u4DeleteModal, u4Cursor(1), u4Index(u4Reversed())), msg: del("api")},
-		{name: "index stale (out of range): linear scan removes api", setup: u4All(u4DeleteModal, u4Cursor(1), u4Index(outOfRange)), msg: del("api")},
-		{name: "index without the name: linear scan removes worker", setup: u4All(u4DeleteModal, u4Cursor(0), u4Index(charApps()[:2])), msg: del("worker")},
-		{name: "no index: linear scan removes api", setup: u4All(u4DeleteModal, u4Cursor(1), u4NoIndex), msg: del("api")},
-		{name: "index fresh, name not in the list: nothing removed, cursor at the end kept", setup: u4All(u4DeleteModal, u4Cursor(3)), msg: del("ghost")},
-		{name: "no index, name not in the list: nothing removed", setup: u4All(u4DeleteModal, u4NoIndex), msg: del("ghost")},
-		{name: "same name, index fresh: the last web (team-b) is removed", setup: u4All(u4DeleteModal, u4Cursor(0)), msg: del("web")},
-		{name: "same name, no index: the first web (team-a) is removed", setup: u4All(u4DeleteModal, u4Cursor(0), u4NoIndex), msg: del("web")},
-		{name: "last app removed: empty list, cursor not moved below 0", setup: u4All(u4DeleteModal, u4OnlyApi, u4Cursor(0)), msg: del("api")},
-		{name: "search mode: mode reset to normal all the same", setup: u4All(u4DeleteModal, u4Mode(model.ModeSearch)), msg: del("api")},
+		{name: "index fresh, api, cursor in the middle: removed, cursor kept", setup: u4All(u4DeleteModal, u4Cursor(1)), msg: del("api", "argocd")},
+		{name: "index fresh, worker, cursor at the end: removed, cursor clamped", setup: u4All(u4DeleteModal, u4Cursor(3)), msg: del("worker", "argocd")},
+		{name: "index stale (points at worker): linear scan removes api", setup: u4All(u4DeleteModal, u4Cursor(1), u4Index(u4Reversed())), msg: del("api", "argocd")},
+		{name: "index stale (out of range): linear scan removes api", setup: u4All(u4DeleteModal, u4Cursor(1), u4Index(outOfRange)), msg: del("api", "argocd")},
+		{name: "index without the name: linear scan removes worker", setup: u4All(u4DeleteModal, u4Cursor(0), u4Index(charApps()[:2])), msg: del("worker", "argocd")},
+		{name: "no index: linear scan removes api", setup: u4All(u4DeleteModal, u4Cursor(1), u4NoIndex), msg: del("api", "argocd")},
+		{name: "index fresh, name not in the list: nothing removed, cursor at the end kept", setup: u4All(u4DeleteModal, u4Cursor(3)), msg: del("ghost", "argocd")},
+		{name: "no index, name not in the list: nothing removed", setup: u4All(u4DeleteModal, u4NoIndex), msg: del("ghost", "argocd")},
+		{name: "same name, index fresh: the last web (team-b) is removed", setup: u4All(u4DeleteModal, u4Cursor(0)), msg: del("web", "team-b")},
+		{name: "same name, no index: the first web (team-a) is removed", setup: u4All(u4DeleteModal, u4Cursor(0), u4NoIndex), msg: del("web", "team-a")},
+		{name: "last app removed: empty list, cursor not moved below 0", setup: u4All(u4DeleteModal, u4OnlyApi, u4Cursor(0)), msg: del("api", "argocd")},
+		{name: "search mode: mode reset to normal all the same", setup: u4All(u4DeleteModal, u4Mode(model.ModeSearch)), msg: del("api", "argocd")},
 	}
 	compareWithGolden(t, "char_u4_app_delete_success", u4Run(t, cases))
 }

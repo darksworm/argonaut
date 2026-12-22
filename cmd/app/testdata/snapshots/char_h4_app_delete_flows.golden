@@ -14,6 +14,7 @@ state:
 cmd: set
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Modals.DeleteAppName: &"web" -> nil
@@ -21,6 +22,26 @@ state:
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""
   ~ state.Modals.DeleteLoading: true -> false
   ~ state.Apps.len: 4 -> 3
+  ~ state.Apps[0].Name: "web" -> "api"
+  ~ state.Apps[0].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[0].Health: "Healthy" -> "Degraded"
+  ~ state.Apps[0].Namespace: &"web" -> &"api"
+  ~ state.Apps[0].AppNamespace: &"team-a" -> &"argocd"
+  ~ state.Apps[1].Name: "api" -> "worker"
+  ~ state.Apps[1].Sync: "OutOfSync" -> "Synced"
+  ~ state.Apps[1].Health: "Degraded" -> "Progressing"
+  ~ state.Apps[1].Project: &"shop" -> &"batch"
+  ~ state.Apps[1].ClusterID: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].ClusterLabel: &"in-cluster" -> &"prod"
+  ~ state.Apps[1].Namespace: &"api" -> &"jobs"
+  ~ state.Apps[1].AutoSyncEnabled: false -> true
+  ~ state.Apps[2].Name: "worker" -> "web"
+  ~ state.Apps[2].Sync: "Synced" -> "OutOfSync"
+  ~ state.Apps[2].Health: "Progressing" -> "Missing"
+  ~ state.Apps[2].Project: &"batch" -> &"shop"
+  ~ state.Apps[2].Namespace: &"jobs" -> &"web"
+  ~ state.Apps[2].AppNamespace: &"argocd" -> &"team-b"
+  ~ state.Apps[2].AutoSyncEnabled: true -> false
   - state.Apps[3].Name = "web"
   - state.Apps[3].Sync = "OutOfSync"
   - state.Apps[3].Health = "Missing"
@@ -29,13 +50,22 @@ state:
   - state.Apps[3].ClusterLabel = &"prod"
   - state.Apps[3].Namespace = &"web"
   - state.Apps[3].AppNamespace = &"team-b"
-  ~ state.Index.ByCluster["prod"].len: 2 -> 1
-  - state.Index.ByCluster["prod"][1] = 3
+  ~ state.Index.ByCluster["in-cluster"].len: 2 -> 1
+  - state.Index.ByCluster["in-cluster"][1] = 1
+  ~ state.Index.ByCluster["prod"][0]: 2 -> 1
+  ~ state.Index.ByCluster["prod"][1]: 3 -> 2
+  ~ state.Index.ByNamespace["api"][0]: 1 -> 0
+  ~ state.Index.ByNamespace["jobs"][0]: 2 -> 1
   ~ state.Index.ByNamespace["web"].len: 2 -> 1
+  ~ state.Index.ByNamespace["web"][0]: 0 -> 2
   - state.Index.ByNamespace["web"][1] = 3
+  ~ state.Index.ByProject["batch"][0]: 2 -> 1
   ~ state.Index.ByProject["shop"].len: 3 -> 2
+  ~ state.Index.ByProject["shop"][1]: 1 -> 2
   - state.Index.ByProject["shop"][2] = 3
-  ~ state.Index.NameToIndex["web"]: 3 -> 0
+  ~ state.Index.NameToIndex["api"]: 1 -> 0
+  ~ state.Index.NameToIndex["web"]: 3 -> 2
+  ~ state.Index.NameToIndex["worker"]: 2 -> 1
   ~ state.Index.Total: 4 -> 3
   ~ statusService.currentStatus: "" -> "Application web deleted successfully"
 cmd: nil
@@ -70,6 +100,7 @@ state:
 cmd: set
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Modals.DeleteAppName: &"web" -> nil

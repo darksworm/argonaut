@@ -927,7 +927,7 @@ func (c appDeleteCall) result(response *appdelete.AppDeleteResponse) tea.Msg {
 	}
 
 	cblog.With("component", "app-delete").Info("Delete completed", "app", c.req.AppName)
-	return model.AppDeleteSuccessMsg{AppName: c.req.AppName, SwitchEpoch: c.epoch}
+	return model.AppDeleteSuccessMsg{AppName: c.req.AppName, AppNamespace: c.req.AppNamespace, SwitchEpoch: c.epoch}
 }
 
 func (m *Model) syncSingleApplication(appName string, appNamespace *string, prune, force, dryRun bool) tea.Cmd {
@@ -1626,7 +1626,7 @@ func (m *Model) deleteSingleApplication(params AppDeleteParams) tea.Cmd {
 			}
 		}
 
-		return model.AppDeleteSuccessMsg{AppName: params.AppName, SwitchEpoch: epoch}
+		return model.AppDeleteSuccessMsg{AppName: params.AppName, AppNamespace: params.Namespace, SwitchEpoch: epoch}
 	}
 }
 

@@ -41,6 +41,7 @@ old server api:
 new server api: none
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
   msg.SwitchEpoch = 3
 state: unchanged
 cmd: nil

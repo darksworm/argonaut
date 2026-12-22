@@ -284,7 +284,9 @@ func u6DispatchRows() []u6DispatchRow {
 		},
 		{
 			caseType: "model.AppDeleteSuccessMsg",
-			msg:      func(m *Model) tea.Msg { return model.AppDeleteSuccessMsg{AppName: "api", SwitchEpoch: 2} },
+			msg: func(m *Model) tea.Msg {
+				return model.AppDeleteSuccessMsg{AppName: "api", AppNamespace: charStr("argocd"), SwitchEpoch: 2}
+			},
 		},
 		{
 			caseType: "model.AppDeleteErrorMsg",

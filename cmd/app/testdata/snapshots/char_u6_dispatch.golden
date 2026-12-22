@@ -560,6 +560,7 @@ cmd: set
 ### model.AppDeleteSuccessMsg
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Apps.len: 4 -> 3

@@ -52,32 +52,11 @@ func (m *Model) onAppDeleteSuccess(msg model.AppDeleteSuccessMsg) (tea.Model, te
 		return m, nil
 	}
 	m.statusService.Set(fmt.Sprintf("Application %s deleted successfully", msg.AppName))
-	m.appDeleteSuccessRemoveApp(msg.AppName)
+	m.applyBatchAppDelete(model.AppDeletedMsg{AppName: msg.AppName, AppNamespace: msg.AppNamespace})
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
 	m.appDeleteSuccessResetModal()
 	m.appDeleteSuccessClampCursor()
 	return m, nil
-}
-
-func (m *Model) appDeleteSuccessRemoveApp(appName string) {
-	if idx := m.state.Index; idx != nil {
-		if i, ok := idx.NameToIndex[appName]; ok && i < len(m.state.Apps) && m.state.Apps[i].Name == appName {
-			m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-		} else {
-			m.appDeleteSuccessScanRemove(appName)
-		}
-	} else {
-		m.appDeleteSuccessScanRemove(appName)
-	}
-}
-
-func (m *Model) appDeleteSuccessScanRemove(appName string) {
-	for i, app := range m.state.Apps {
-		if app.Name == appName {
-			m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-			break
-		}
-	}
 }
 
 func (m *Model) appDeleteSuccessResetModal() {

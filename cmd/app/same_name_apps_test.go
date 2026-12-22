@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"net/url"
+	"slices"
 	"testing"
 
 	"github.com/darksworm/argonaut/pkg/api"
@@ -102,5 +104,81 @@ func TestResourceDelete_OfAnAppWithoutANamespaceSendsNone(t *testing.T) {
 
 	if query := sameNameOnlyRequestQuery(t, apiLog, sameNameResourceRoute); query.Has("appNamespace") {
 		t.Errorf("want no appNamespace, got %v", query)
+	}
+}
+
+func sameNameApps() []model.App {
+	return []model.App{
+		{Name: "web", AppNamespace: charStr("team-a")},
+		{Name: "web", AppNamespace: charStr("team-b")},
+		{Name: "web"},
+	}
+}
+
+func sameNameListModel(t *testing.T, cursorOn string) *Model {
+	t.Helper()
+	m := h3Model()
+	m.state.Apps = sameNameApps()
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	sameNameMoveCursorTo(t, m, cursorOn)
+	return m
+}
+
+func sameNameMoveCursorTo(t *testing.T, m *Model, appNamespace string) {
+	t.Helper()
+	for i, item := range m.getVisibleItemsForCurrentView() {
+		if appNamespaceOrEmpty(item.(model.App).AppNamespace) == appNamespace {
+			m.state.Navigation.SelectedIdx = i
+			return
+		}
+	}
+	t.Fatalf("no row in namespace %q", appNamespace)
+}
+
+func sameNameListedNamespaces(m *Model) []string {
+	var namespaces []string
+	for _, app := range m.state.Apps {
+		namespaces = append(namespaces, appNamespaceOrEmpty(app.AppNamespace))
+	}
+	return namespaces
+}
+
+var sameNameNeighboursLeft = map[string][]string{
+	"team-a": {"team-b", ""},
+	"team-b": {"team-a", ""},
+	"":       {"team-a", "team-b"},
+}
+
+func TestAppDelete_RemovesOnlyTheDeletedAppFromTheList(t *testing.T) {
+	for deleted, want := range sameNameNeighboursLeft {
+		t.Run(fmt.Sprintf("web in %q", deleted), func(t *testing.T) {
+			m := sameNameListModel(t, deleted)
+			apiLog := h4API(t, m)
+
+			m = sameNameFeedKeys(t, m, "ctrl+d", "y")
+
+			if got := sameNameOnlyRequestQuery(t, apiLog, a3WebRoute).Get("appNamespace"); got != deleted {
+				t.Fatalf("the request deleted web in %q", got)
+			}
+			if got := sameNameListedNamespaces(m); !slices.Equal(got, want) {
+				t.Errorf("want web left in %q, got %q", want, got)
+			}
+		})
+	}
+}
+
+func TestAppDeleteRequest_RemovesOnlyTheDeletedAppFromTheList(t *testing.T) {
+	for deleted, want := range sameNameNeighboursLeft {
+		t.Run(fmt.Sprintf("web in %q", deleted), func(t *testing.T) {
+			m := sameNameListModel(t, deleted)
+			h4API(t, m)
+
+			next, cmd := m.Update(model.AppDeleteRequestMsg{AppName: "web", AppNamespace: charStr(deleted), Cascade: true})
+			next, _ = next.(*Model).Update(charRunWithTimeout(t, cmd))
+
+			if got := sameNameListedNamespaces(next.(*Model)); !slices.Equal(got, want) {
+				t.Errorf("want web left in %q, got %q", want, got)
+			}
+		})
 	}
 }
