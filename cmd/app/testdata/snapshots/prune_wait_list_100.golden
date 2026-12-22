@@ -1,0 +1,9 @@
+╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ▲NAME                                                          SYNC          HEALTH  AUTO-SYNC │
+│ billing                                                    V Synced       V Healthy  V Enabled │
+│ legacy-jobs                                               ‖ Waiting       V Healthy        Off │
+│ shop                                                      ‖ Waiting       V Healthy  V Enabled │
+│ web                                                     ^ OutOfSync      ! Degraded        Off │
+│                                                                                                │
+│                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────╯

@@ -6,6 +6,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/tui/treeview"
 )
 
 const syncPolicyWideFrom = 9
@@ -225,14 +226,21 @@ type appStatusCell struct {
 }
 
 func (m *Model) appStatusCells(app model.App, widths appListWidths) []appStatusCell {
-	syncText := m.getSyncIcon(app.Sync) + " " + app.Sync
+	syncText, syncStyle := m.appSyncCell(app)
 	healthText := m.getHealthIcon(app.Health) + " " + app.Health
 	syncPolicyText := syncPolicyColumnText(app.AutoSyncEnabled, widths.syncPolicy >= syncPolicyWideFrom)
 	return []appStatusCell{
-		{syncText, m.getColorForStatus(app.Sync), widths.sync},
+		{syncText, syncStyle, widths.sync},
 		{healthText, m.getColorForStatus(app.Health), widths.health},
 		{syncPolicyText, syncPolicyColumnStyle(app.AutoSyncEnabled), widths.syncPolicy},
 	}
+}
+
+func (m *Model) appSyncCell(app model.App) (string, lipgloss.Style) {
+	if app.SyncOp != nil && app.SyncOp.AwaitingPruneConfirmation {
+		return treeview.PruneWaitGlyph + " Waiting", lipgloss.NewStyle().Foreground(yellowBright)
+	}
+	return m.getSyncIcon(app.Sync) + " " + app.Sync, m.getColorForStatus(app.Sync)
 }
 
 // renderSimpleRow - matches ListView non-app row rendering

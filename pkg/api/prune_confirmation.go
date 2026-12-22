@@ -13,13 +13,9 @@ func awaitingPruneConfirmation(argoApp ArgoApplication) bool {
 		return false
 	}
 	if opState.Message != "" {
-		return opState.messageAsksForPruneConfirmation()
+		return strings.Contains(strings.ToLower(opState.Message), "pruning confirmation of")
 	}
 	return syncPrunesFlaggedResource(opState.Operation.Sync, argoApp.Status.Resources)
-}
-
-func (o OperationState) messageAsksForPruneConfirmation() bool {
-	return o.Phase == "Running" && strings.Contains(strings.ToLower(o.Message), "pruning confirmation of")
 }
 
 func deletionApprovedSince(metadata ApplicationMetadata, syncStart time.Time) bool {

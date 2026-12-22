@@ -196,6 +196,13 @@ func u6DispatchRows() []u6DispatchRow {
 			},
 		},
 		{
+			caseType: "runningSyncReadMsg",
+			msg: func(m *Model) tea.Msg {
+				syncOp := &model.SyncOpSummary{Phase: "Running", AwaitingPruneConfirmation: true}
+				return runningSyncReadMsg{listed: m.state.Apps[0], syncOp: syncOp, switchEpoch: 2}
+			},
+		},
+		{
 			caseType: "model.AppsBatchUpdateMsg",
 			msg: func(m *Model) tea.Msg {
 				return model.AppsBatchUpdateMsg{

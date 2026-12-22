@@ -602,7 +602,7 @@ func (s *ApplicationService) ConvertToApp(argoApp ArgoApplication) model.App {
 	}
 
 	app.ClusterID, app.ClusterLabel = destinationCluster(argoApp.Spec.Destination)
-	app.SyncOp = syncOpSummary(argoApp.Status.OperationState)
+	app.SyncOp = syncOpSummary(argoApp)
 	app.ApplicationSet = applicationSetOwner(argoApp.Metadata.OwnerReferences)
 	normalizeAppStatus(&app)
 
@@ -631,17 +631,19 @@ func destinationClusterID(dest ApplicationDestination) string {
 	return dest.Server
 }
 
-func syncOpSummary(opState OperationState) *model.SyncOpSummary {
+func syncOpSummary(argoApp ArgoApplication) *model.SyncOpSummary {
+	opState := argoApp.Status.OperationState
 	if opState.Phase == "" {
 		return nil
 	}
 	return &model.SyncOpSummary{
-		Phase:       opState.Phase,
-		StartedAt:   opState.StartedAt,
-		FinishedAt:  opState.FinishedAt,
-		Revision:    opState.resolvedRevision(),
-		InitiatedBy: opState.Operation.InitiatedBy.Username,
-		Automated:   opState.Operation.InitiatedBy.Automated,
+		Phase:                     opState.Phase,
+		StartedAt:                 opState.StartedAt,
+		FinishedAt:                opState.FinishedAt,
+		Revision:                  opState.resolvedRevision(),
+		InitiatedBy:               opState.Operation.InitiatedBy.Username,
+		Automated:                 opState.Operation.InitiatedBy.Automated,
+		AwaitingPruneConfirmation: awaitingPruneConfirmation(argoApp),
 	}
 }
 

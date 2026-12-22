@@ -25,6 +25,7 @@ state:
   - treeView.syncSummaries["web"].Revision = "old111"
   - treeView.syncSummaries["web"].InitiatedBy = ""
   - treeView.syncSummaries["web"].Automated = false
+  - treeView.syncSummaries["web"].AwaitingPruneConfirmation = false
   + state.Apps[0].SyncOp.Phase = "Succeeded"
   + state.Apps[0].SyncOp.Revision = "new222"
 
@@ -42,6 +43,7 @@ state:
   - treeView.syncSummaries["web"].Revision = "old111"
   - treeView.syncSummaries["web"].InitiatedBy = ""
   - treeView.syncSummaries["web"].Automated = false
+  - treeView.syncSummaries["web"].AwaitingPruneConfirmation = false
   + state.Apps[0].SyncOp.Phase = "Succeeded"
   + state.Apps[0].SyncOp.Revision = "new333"
   + syncPolicyWatchSeq.len = 1
@@ -65,6 +67,7 @@ state:
   - treeView.syncSummaries["web"].Revision = "old111"
   - treeView.syncSummaries["web"].InitiatedBy = ""
   - treeView.syncSummaries["web"].Automated = false
+  - treeView.syncSummaries["web"].AwaitingPruneConfirmation = false
   + state.Apps[0].SyncOp.Phase = "Succeeded"
   + state.Apps[0].SyncOp.Revision = "new222"
 
@@ -103,6 +106,7 @@ state:
   - treeView.syncSummaries["web"].Revision = "old111"
   - treeView.syncSummaries["web"].InitiatedBy = ""
   - treeView.syncSummaries["web"].Automated = false
+  - treeView.syncSummaries["web"].AwaitingPruneConfirmation = false
   + state.Apps[0].SyncOp.Phase = "Succeeded"
   + state.Apps[0].SyncOp.Revision = "new222"
 
