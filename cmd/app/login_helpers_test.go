@@ -79,12 +79,12 @@ func updated(m *Model, msg tea.Msg) (*Model, tea.Cmd) {
 	return next.(*Model), cmd
 }
 
-const onlyFakesOnPath = "#!/bin/sh\nPATH=/usr/bin:/bin\n"
+var toolsOfTheTestRun = os.Getenv("PATH")
 
 func putFakeArgocdOnPath(t *testing.T, script string) {
 	t.Helper()
 	bin := t.TempDir()
-	if err := os.WriteFile(filepath.Join(bin, "argocd"), []byte(onlyFakesOnPath+script), 0o700); err != nil {
+	if err := os.WriteFile(filepath.Join(bin, "argocd"), []byte("#!/bin/sh\nPATH='"+toolsOfTheTestRun+"'\n"+script), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", bin)

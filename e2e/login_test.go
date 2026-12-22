@@ -136,7 +136,7 @@ save_new_login() {
   done
 }
 `
-	content := "#!/bin/sh\nPATH=/usr/bin:/bin\nfake='" + fake.dir + "'\n" +
+	content := "#!/bin/sh\nPATH='" + os.Getenv("PATH") + "'\nfake='" + fake.dir + "'\n" +
 		"echo \"$*\" >> \"$fake/calls\"\nenv >> \"$fake/env\"\n" + saveNewLogin + script + "\n"
 	fake.write(t, "bin/argocd", content)
 	return fake
