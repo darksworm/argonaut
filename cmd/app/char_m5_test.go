@@ -963,9 +963,9 @@ func TestChar_M5_AppsForSyncPolicy(t *testing.T) {
 		setup func(m *Model)
 	}
 	picks := []pick{
-		{"apps view, selection of two names", func(m *Model) { m.state.Selections.SelectedApps = map[string]bool{"api": true, "worker": true} }},
-		{"apps view, selection of a shared name", func(m *Model) { m.state.Selections.SelectedApps = map[string]bool{"web": true, "api": true} }},
-		{"apps view, selection of an unknown name", func(m *Model) { m.state.Selections.SelectedApps = map[string]bool{"ghost": true} }},
+		{"apps view, selection of two names", func(m *Model) { m.state.Selections.SelectedApps = charCheckSet("api", "worker") }},
+		{"apps view, selection of a shared name", func(m *Model) { m.state.Selections.SelectedApps = charCheckSet("web", "api") }},
+		{"apps view, selection of an unknown name", func(m *Model) { m.state.Selections.SelectedApps = charCheckSet("ghost") }},
 		{"apps view, cursor on row 0", func(m *Model) { m.state.Navigation.SelectedIdx = 0 }},
 		{"apps view, cursor on row 3", func(m *Model) { m.state.Navigation.SelectedIdx = 3 }},
 		{"apps view, cursor past the list", func(m *Model) { m.state.Navigation.SelectedIdx = 9 }},
@@ -976,7 +976,7 @@ func TestChar_M5_AppsForSyncPolicy(t *testing.T) {
 		}},
 		{"tree view ignores the selection", func(m *Model) {
 			m.state.Navigation.View = model.ViewTree
-			m.state.Selections.SelectedApps = map[string]bool{"api": true}
+			m.state.Selections.SelectedApps = charCheckSet("api")
 			m.state.UI.TreeApp = &model.TreeAppInfo{Name: "web", AppNamespace: charStr("team-a")}
 		}},
 		{"tree view of an app no longer listed", func(m *Model) {
@@ -987,15 +987,15 @@ func TestChar_M5_AppsForSyncPolicy(t *testing.T) {
 		{"projects view", func(m *Model) { m.state.Navigation.View = model.ViewProjects }},
 		{"projects view with a selection", func(m *Model) {
 			m.state.Navigation.View = model.ViewProjects
-			m.state.Selections.SelectedApps = map[string]bool{"api": true}
+			m.state.Selections.SelectedApps = charCheckSet("api")
 		}},
 	}
 	var b strings.Builder
 	for _, p := range picks {
 		m := m5Model()
 		p.setup(m)
-		apps, ambiguous := m.appsForSyncPolicy()
-		fmt.Fprintf(&b, "%s: apps=%s nil=%t ambiguous=%q\n", p.name, m5AppList(apps), apps == nil, ambiguous)
+		apps := m.appsForSyncPolicy()
+		fmt.Fprintf(&b, "%s: apps=%s nil=%t\n", p.name, m5AppList(apps), apps == nil)
 	}
 	m5Golden(t, "apps_for_sync_policy", b.String())
 }

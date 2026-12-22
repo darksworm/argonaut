@@ -1,8 +1,11 @@
 package model
 
 import (
+	"strings"
 	"time"
 )
+
+const checkKeySeparator = "/"
 
 type View string
 
@@ -95,6 +98,21 @@ type App struct {
 	AutoSyncEnabled  bool           `json:"autoSyncEnabled,omitempty"`
 	AutoSyncPrune    bool           `json:"autoSyncPrune,omitempty"`
 	AutoSyncSelfHeal bool           `json:"autoSyncSelfHeal,omitempty"`
+}
+
+func (a App) CheckKey() string {
+	if a.AppNamespace == nil || *a.AppNamespace == "" {
+		return a.Name
+	}
+	return *a.AppNamespace + checkKeySeparator + a.Name
+}
+
+func CheckedAppTarget(checkKey string) AppActionTarget {
+	appNamespace, name, qualified := strings.Cut(checkKey, checkKeySeparator)
+	if !qualified {
+		return AppActionTarget{AppName: checkKey}
+	}
+	return AppActionTarget{AppName: name, AppNamespace: &appNamespace}
 }
 
 func (a App) SortKey() SortKey {

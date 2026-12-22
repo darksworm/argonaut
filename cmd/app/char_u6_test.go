@@ -121,12 +121,12 @@ func u6DispatchRows() []u6DispatchRow {
 		{
 			caseType: "model.SetSelectedAppsMsg",
 			msg: func(m *Model) tea.Msg {
-				return model.SetSelectedAppsMsg{Apps: model.StringSetFromSlice([]string{"web"})}
+				return model.SetSelectedAppsMsg{Apps: charCheckSet("web")}
 			},
 		},
 		{
 			caseType: "model.ClearAllSelectionsMsg",
-			setup:    func(m *Model) { m.state.Selections.SelectedApps["web"] = true },
+			setup:    func(m *Model) { m.state.Selections.SelectedApps[charCheckKey("web")] = true },
 			msg:      func(m *Model) tea.Msg { return model.ClearAllSelectionsMsg{} },
 		},
 		{
@@ -437,7 +437,7 @@ func u6DispatchRows() []u6DispatchRow {
 		},
 		{
 			caseType: "model.MultiRefreshCompletedMsg",
-			setup:    func(m *Model) { m.state.Selections.SelectedApps["web"] = true },
+			setup:    func(m *Model) { m.state.Selections.SelectedApps[charCheckKey("web")] = true },
 			msg:      func(m *Model) tea.Msg { return model.MultiRefreshCompletedMsg{AppCount: 1, Success: true} },
 		},
 		{

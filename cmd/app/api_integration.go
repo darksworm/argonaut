@@ -815,8 +815,8 @@ func (m *Model) syncSelectedApplications(prune, force, dryRun bool) tea.Cmd {
 	}
 
 	selectedApps := make([]string, 0, len(m.state.Selections.SelectedApps))
-	for appName := range m.state.Selections.SelectedApps {
-		selectedApps = append(selectedApps, appName)
+	for checkKey := range m.state.Selections.SelectedApps {
+		selectedApps = append(selectedApps, checkKey)
 	}
 
 	if len(selectedApps) == 0 {
@@ -844,8 +844,8 @@ type multiAppSync struct {
 func (s multiAppSync) run() tea.Msg {
 	apiService := services.NewArgoApiService(s.server)
 
-	for _, appName := range s.apps {
-		if failed := s.syncApp(apiService, appName); failed != nil {
+	for _, checkKey := range s.apps {
+		if failed := s.syncApp(apiService, model.CheckedAppTarget(checkKey)); failed != nil {
 			return failed
 		}
 	}
@@ -853,12 +853,12 @@ func (s multiAppSync) run() tea.Msg {
 	return model.MultiSyncCompletedMsg{AppCount: len(s.apps), Success: true, SwitchEpoch: s.epoch}
 }
 
-func (s multiAppSync) syncApp(apiService services.ArgoApiService, appName string) tea.Msg {
+func (s multiAppSync) syncApp(apiService services.ArgoApiService, app model.AppActionTarget) tea.Msg {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
-	err := apiService.SyncApplication(ctx, s.server, appName, nil, s.opts)
+	err := apiService.SyncApplication(ctx, s.server, app.AppName, app.AppNamespace, s.opts)
 	cancel()
 	if err != nil {
-		return appSyncCall{appName: appName, epoch: s.epoch}.failed("multi-sync", err)
+		return appSyncCall{appName: app.AppName, epoch: s.epoch}.failed("multi-sync", err)
 	}
 	return nil
 }
@@ -1068,9 +1068,9 @@ func (m *Model) refreshMultipleApplications(hard bool) tea.Cmd {
 	}
 
 	selectedApps := make([]string, 0, len(m.state.Selections.SelectedApps))
-	for appName, selected := range m.state.Selections.SelectedApps {
+	for checkKey, selected := range m.state.Selections.SelectedApps {
 		if selected {
-			selectedApps = append(selectedApps, appName)
+			selectedApps = append(selectedApps, checkKey)
 		}
 	}
 
@@ -1080,46 +1080,37 @@ func (m *Model) refreshMultipleApplications(hard bool) tea.Cmd {
 		}
 	}
 
-	refresh := multiAppRefresh{apps: selectedApps, namespaces: multiAppRefreshNamespaces(m.state.Apps), hard: hard, server: m.state.Server}
+	refresh := multiAppRefresh{apps: selectedApps, hard: hard, server: m.state.Server}
 	return refresh.run
 }
 
-func multiAppRefreshNamespaces(apps []model.App) map[string]*string {
-	appNamespaces := make(map[string]*string)
-	for _, app := range apps {
-		appNamespaces[app.Name] = app.AppNamespace
-	}
-	return appNamespaces
-}
-
 type multiAppRefresh struct {
-	apps       []string
-	namespaces map[string]*string
-	hard       bool
-	server     *model.Server
+	apps   []string
+	hard   bool
+	server *model.Server
 }
 
 func (r multiAppRefresh) run() tea.Msg {
 	appService := api.NewApplicationService(r.server)
 
-	for _, appName := range r.apps {
-		r.refreshApp(appService, appName)
+	for _, checkKey := range r.apps {
+		r.refreshApp(appService, model.CheckedAppTarget(checkKey))
 	}
 
 	return model.MultiRefreshCompletedMsg{AppCount: len(r.apps), Success: true, Hard: r.hard}
 }
 
-func (r multiAppRefresh) refreshApp(appService *api.ApplicationService, appName string) {
+func (r multiAppRefresh) refreshApp(appService *api.ApplicationService, app model.AppActionTarget) {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
 	opts := &api.RefreshOptions{
 		Hard:         r.hard,
-		AppNamespace: r.namespaces[appName],
+		AppNamespace: app.AppNamespace,
 	}
 
-	err := appService.RefreshApplication(ctx, appName, opts)
+	err := appService.RefreshApplication(ctx, app.AppName, opts)
 	cancel()
 	if err != nil {
-		cblog.With("component", "api").Error("Refresh failed for app", "app", appName, "err", err)
+		cblog.With("component", "api").Error("Refresh failed for app", "app", app.AppName, "err", err)
 	}
 }
 
@@ -1486,8 +1477,8 @@ func (m *Model) deleteSelectedApplications(cascade bool, propagationPolicy strin
 	}
 
 	selectedApps := make([]string, 0, len(m.state.Selections.SelectedApps))
-	for appName := range m.state.Selections.SelectedApps {
-		selectedApps = append(selectedApps, appName)
+	for checkKey := range m.state.Selections.SelectedApps {
+		selectedApps = append(selectedApps, checkKey)
 	}
 
 	if len(selectedApps) == 0 {
@@ -1499,7 +1490,7 @@ func (m *Model) deleteSelectedApplications(cascade bool, propagationPolicy strin
 	multi := multiAppDelete{
 		m:       m,
 		server:  m.state.Server,
-		names:   selectedApps,
+		apps:    selectedApps,
 		options: DeleteOptions{Cascade: cascade, PropagationPolicy: propagationPolicy},
 	}
 	return multi.run
@@ -1508,20 +1499,20 @@ func (m *Model) deleteSelectedApplications(cascade bool, propagationPolicy strin
 type multiAppDelete struct {
 	m       *Model
 	server  *model.Server
-	names   []string
+	apps    []string
 	options DeleteOptions
 }
 
 func (d multiAppDelete) run() tea.Msg {
-	cblog.With("component", "app-delete").Info("Starting sequential multi-delete", "count", len(d.names), "cascade", d.options.Cascade, "policy", d.options.PropagationPolicy)
+	cblog.With("component", "app-delete").Info("Starting sequential multi-delete", "count", len(d.apps), "cascade", d.options.Cascade, "policy", d.options.PropagationPolicy)
 
 	deleteService := appdelete.NewAppDeleteService(d.server)
 
 	var failedApps []string
 	successCount := 0
 
-	for _, appName := range d.names {
-		failure, failed := d.deleteApp(deleteService, appName, successCount+len(failedApps)+1)
+	for _, checkKey := range d.apps {
+		failure, failed := d.deleteApp(deleteService, model.CheckedAppTarget(checkKey), successCount+len(failedApps)+1)
 		if failed {
 			failedApps = append(failedApps, failure)
 		} else {
@@ -1532,41 +1523,30 @@ func (d multiAppDelete) run() tea.Msg {
 	return d.result(failedApps, successCount)
 }
 
-func (d multiAppDelete) deleteApp(deleteService appdelete.AppDeleteService, appName string, position int) (string, bool) {
-	cblog.With("component", "app-delete").Debug("Deleting app", "app", appName, "progress", fmt.Sprintf("%d/%d", position, len(d.names)))
-
-	appNamespace := d.appNamespace(appName)
+func (d multiAppDelete) deleteApp(deleteService appdelete.AppDeleteService, app model.AppActionTarget, position int) (string, bool) {
+	cblog.With("component", "app-delete").Debug("Deleting app", "app", app.AppName, "progress", fmt.Sprintf("%d/%d", position, len(d.apps)))
 
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
 	err := d.m.deleteApplicationHelper(ctx, d.server, deleteService, AppDeleteParams{
-		AppName:   appName,
-		Namespace: appNamespace,
+		AppName:   app.AppName,
+		Namespace: app.AppNamespace,
 		Options:   d.options,
 	})
 	cancel()
 	if err != nil {
-		cblog.With("component", "app-delete").Error("Failed to delete app", "app", appName, "err", err)
-		return fmt.Sprintf("%s (%v)", appName, err), true
+		cblog.With("component", "app-delete").Error("Failed to delete app", "app", app.AppName, "err", err)
+		return fmt.Sprintf("%s (%v)", app.AppName, err), true
 	}
-	cblog.With("component", "app-delete").Info("Successfully deleted app", "app", appName)
+	cblog.With("component", "app-delete").Info("Successfully deleted app", "app", app.AppName)
 	return "", false
-}
-
-func (d multiAppDelete) appNamespace(appName string) *string {
-	for _, app := range d.m.state.Apps {
-		if app.Name == appName {
-			return app.AppNamespace
-		}
-	}
-	return nil
 }
 
 func (d multiAppDelete) result(failedApps []string, successCount int) tea.Msg {
 	if len(failedApps) > 0 {
 		cblog.With("component", "app-delete").Error("Multi-delete partially failed",
-			"failed", len(failedApps), "succeeded", successCount, "total", len(d.names))
+			"failed", len(failedApps), "succeeded", successCount, "total", len(d.apps))
 		errorMsg := fmt.Sprintf("Failed to delete %d/%d apps: %s",
-			len(failedApps), len(d.names), strings.Join(failedApps, ", "))
+			len(failedApps), len(d.apps), strings.Join(failedApps, ", "))
 		return model.AppDeleteErrorMsg{
 			AppName: "multiple",
 			Error:   errorMsg,

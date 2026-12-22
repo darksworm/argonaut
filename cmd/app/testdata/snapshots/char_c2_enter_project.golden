@@ -69,7 +69,7 @@ state:
   ~ state.Mode: "command" -> "normal"
   ~ state.Navigation.SelectedIdx: 2 -> 0
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "proj shop" -> ""
   ~ inputComponents.commandInput: textinput.Model value="proj shop" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
 cmd: nil
@@ -89,7 +89,7 @@ state:
   ~ state.Selections.ScopeProjects.len: 1 -> 0
   - state.Selections.ScopeProjects["shop"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "projects" -> ""
   ~ inputComponents.commandInput: textinput.Model value="projects" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
 cmd: nil

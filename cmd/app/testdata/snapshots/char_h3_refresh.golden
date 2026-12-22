@@ -208,7 +208,7 @@ cmd: ran
     msg.Success = true
 api:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
-  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
 
 ### projects view, 2 selected

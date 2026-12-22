@@ -135,7 +135,7 @@ func u4Select(names ...string) func(m *Model) {
 	return func(m *Model) {
 		m.state.Selections.SelectedApps = model.NewStringSet()
 		for _, n := range names {
-			m.state.Selections.SelectedApps[n] = true
+			m.state.Selections.SelectedApps[charCheckKey(n)] = true
 		}
 	}
 }
@@ -143,7 +143,7 @@ func u4Select(names ...string) func(m *Model) {
 func u4Unselect(names ...string) func(m *Model) {
 	return func(m *Model) {
 		for _, n := range names {
-			m.state.Selections.SelectedApps[n] = false
+			m.state.Selections.SelectedApps[charCheckKey(n)] = false
 		}
 	}
 }

@@ -117,7 +117,7 @@ func v11ModalStates() []v11State {
 
 func v11Select(m *Model, cursor int, app string) {
 	m.state.Navigation.SelectedIdx = cursor
-	m.state.Selections.AddSelectedApp(app)
+	m.state.Selections.AddSelectedApp(charCheckKey(app))
 }
 
 func v11Flash(m *Model, cursor int, app string) {

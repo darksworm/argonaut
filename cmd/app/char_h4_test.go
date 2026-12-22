@@ -375,7 +375,7 @@ var h4ConfirmAppDeleteCases = []h4KeyScenario{
 	{"y for 2 selected apps", func(m *Model) {
 		m.state.Modals.DeleteAppName = charStr("__MULTI__")
 		m.state.Modals.DeleteAppNamespace = nil
-		m.state.Selections.SelectedApps = map[string]bool{"api": true, "web": true}
+		m.state.Selections.SelectedApps = charCheckSet("api", "web")
 		m.state.Modals.DeletePropagationPolicy = "background"
 	}, "y"},
 	{"y with no app name", func(m *Model) { m.state.Modals.DeleteAppName = nil }, "y"},
@@ -648,7 +648,7 @@ var h4Captures = []h4Capture{
 	{"app delete: y on web in team-a", h4AppDeleteModel, h3NoSetup, "y"},
 	{"app delete: y for 2 selected apps", h4AppDeleteModel, func(m *Model) {
 		m.state.Modals.DeleteAppName = charStr("__MULTI__")
-		m.state.Selections.SelectedApps = map[string]bool{"worker": true}
+		m.state.Selections.SelectedApps = charCheckSet("worker")
 	}, "y"},
 	{"resource delete: y", h4ResourceDeleteModel, h3NoSetup, "y"},
 }
@@ -660,7 +660,7 @@ func h4Retarget(m *Model) {
 	m.state.Modals.DeleteAppNamespace = charStr("argocd")
 	m.state.Modals.DeleteCascade = false
 	m.state.Modals.DeletePropagationPolicy = "orphan"
-	m.state.Selections.SelectedApps = map[string]bool{"api": true}
+	m.state.Selections.SelectedApps = charCheckSet("api")
 	m.state.Modals.ResourceDeleteTargets = []model.ResourceDeleteTarget{{AppName: "api", Kind: "ConfigMap", Name: "other"}}
 	m.state.Modals.ResourceDeleteForce = true
 	if m.state.Rollback != nil {

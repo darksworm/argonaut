@@ -294,7 +294,7 @@ func u3NavCases() []u3Case {
 		m.listNav.SetViewportHeight(3)
 		m.listNav.SetCursor(6)
 		m.state.Selections.ScopeClusters = map[string]bool{"old": true}
-		m.state.Selections.SelectedApps = map[string]bool{"api": true}
+		m.state.Selections.SelectedApps = charCheckSet("api")
 		m.scopeVersion = 5
 	}
 	same := func(m *Model) {

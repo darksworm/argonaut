@@ -8,14 +8,8 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// handleSyncPolicy opens the sync-policy confirmation for the current app or the selection.
-// An ambiguous or missing target stays closed and shows a footer notice.
 func (m *Model) handleSyncPolicy() (tea.Model, tea.Cmd) {
-	apps, ambiguous := m.appsForSyncPolicy()
-	if ambiguous != "" {
-		status := "Multiple apps named " + ambiguous + " — clear the selection and edit that row"
-		return m, m.syncPolicyNotice(status)
-	}
+	apps := m.appsForSyncPolicy()
 	if len(apps) == 0 {
 		return m, m.syncPolicyNotice("No application selected")
 	}
@@ -108,45 +102,35 @@ func (m *Model) openSyncPolicy(apps []model.App) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// appsForSyncPolicy resolves which applications Ctrl+S refers to
-// The name result is set when a selected name matches more than one app
-func (m *Model) appsForSyncPolicy() ([]model.App, string) {
+func (m *Model) appsForSyncPolicy() []model.App {
 	if m.state.Navigation.View == model.ViewApps && len(m.state.Selections.SelectedApps) > 0 {
-		apps := m.selectedSyncPolicyApps()
-		if name := duplicateAppName(apps); name != "" {
-			return nil, name
-		}
-		return apps, ""
+		return m.selectedSyncPolicyApps()
 	}
 
 	name, appNamespace := m.syncPolicyTargetIdentity()
 	if name == "" {
-		return nil, ""
+		return nil
 	}
 	for i := range m.state.Apps {
 		app := m.state.Apps[i]
 		if app.Name == name && sameAppNamespace(app.AppNamespace, appNamespace) {
-			return []model.App{app}, ""
+			return []model.App{app}
 		}
 	}
-	return nil, ""
+	return nil
 }
 
-// selectedSyncPolicyApps returns the listed apps whose name is selected, in
-// list order
 func (m *Model) selectedSyncPolicyApps() []model.App {
 	var apps []model.App
 	for i := range m.state.Apps {
 		app := m.state.Apps[i]
-		if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
+		if model.HasInStringSet(m.state.Selections.SelectedApps, app.CheckKey()) {
 			apps = append(apps, app)
 		}
 	}
 	return apps
 }
 
-// duplicateAppName returns a name that appears more than once
-// Selection is stored by name, so those apps cannot be told apart
 func duplicateAppName(apps []model.App) string {
 	seen := make(map[string]int, len(apps))
 	for _, app := range apps {

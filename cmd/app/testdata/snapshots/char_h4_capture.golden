@@ -56,7 +56,7 @@ new server api: none
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
   ~ state.Modals.DeleteAppName: &"api" -> nil
   ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""

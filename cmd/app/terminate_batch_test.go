@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -18,8 +19,10 @@ func terminateTestApp(name, namespace, phase string) model.App {
 }
 
 func checkApps(m *Model, names ...string) {
-	for _, name := range names {
-		m.toggleSelectionOfApp(name)
+	for _, app := range m.state.Apps {
+		if slices.Contains(names, app.Name) {
+			m.toggleSelectionOfApp(app.CheckKey())
+		}
 	}
 }
 
@@ -232,7 +235,7 @@ func confirmAndApply(t *testing.T, m *Model, key string) {
 func checkedNames(m *Model) string {
 	var names []string
 	for _, app := range m.state.Apps {
-		if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
+		if model.HasInStringSet(m.state.Selections.SelectedApps, app.CheckKey()) {
 			names = append(names, app.Name)
 		}
 	}
@@ -587,7 +590,7 @@ func TestTerminate_WithoutAServerEveryCheckedAppFailsWithThatReason(t *testing.T
 
 func TestTerminate_CheckOfADeletedAppLeavesTheAppUnderTheCursorAsTheTarget(t *testing.T) {
 	m := modelWithApps(terminateTestApp("api", "argocd", "Running"))
-	checkApps(m, "docs")
+	m.toggleSelectionOfApp(terminateTestApp("docs", "argocd", "").CheckKey())
 
 	m.handleTerminateOperation()
 

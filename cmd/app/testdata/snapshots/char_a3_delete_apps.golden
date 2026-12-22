@@ -98,7 +98,7 @@ logs:
   msg.Success = true
 state:
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
   ~ statusService.currentStatus: "" -> "Successfully deleted 1 app(s)"
 cmd: nil
 
@@ -149,9 +149,9 @@ logs that name an app, progress masked, sorted:
   msg.Success = true
 state:
   ~ state.Selections.SelectedApps.len: 3 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ statusService.currentStatus: "" -> "Successfully deleted 3 app(s)"
 cmd: nil
 
@@ -333,7 +333,7 @@ run:
     msg.AppCount = 1
     msg.Success = true
 requests:
-  DELETE /api/v1/applications/web?appNamespace=team-b&cascade=true&propagationPolicy=foreground
+  DELETE /api/v1/applications/web?appNamespace=team-a&cascade=true&propagationPolicy=foreground
 logs:
   INFO Starting sequential multi-delete component=app-delete count=1 cascade=true policy=foreground
   DEBU Deleting app component=app-delete app=web progress=1/1
@@ -392,7 +392,7 @@ logs:
   msg.Success = true
 state:
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
   ~ statusService.currentStatus: "" -> "Successfully deleted 1 app(s)"
 cmd: nil
 

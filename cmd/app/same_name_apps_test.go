@@ -2,10 +2,13 @@ package main
 
 import (
 	"fmt"
+	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/darksworm/argonaut/pkg/api"
 	"github.com/darksworm/argonaut/pkg/model"
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
@@ -178,6 +181,189 @@ func TestAppDeleteRequest_RemovesOnlyTheDeletedAppFromTheList(t *testing.T) {
 
 			if got := sameNameListedNamespaces(next.(*Model)); !slices.Equal(got, want) {
 				t.Errorf("want web left in %q, got %q", want, got)
+			}
+		})
+	}
+}
+
+func charCheckSet(names ...string) map[string]bool {
+	set := model.NewStringSet()
+	for _, name := range names {
+		set[charCheckKey(name)] = true
+	}
+	return set
+}
+
+func charCheckKey(name string) string {
+	for _, app := range charApps() {
+		if app.Name == name {
+			return app.CheckKey()
+		}
+	}
+	return name
+}
+
+func sameNameCheckedModel(t *testing.T, checked ...string) *Model {
+	t.Helper()
+	m := sameNameListModel(t, "")
+	m.state.Apps = append(m.state.Apps, model.App{Name: "api", AppNamespace: charStr("argocd")})
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	for _, appNamespace := range checked {
+		sameNameMoveCursorTo(t, m, appNamespace)
+		m = sameNameFeedKeys(t, m, "space")
+	}
+	return m
+}
+
+func sameNameHighlighted(m *Model) []string {
+	plain := h3Model()
+	var namespaces []string
+	for _, app := range m.state.Apps {
+		if m.renderAppRow(app, false) != plain.renderAppRow(app, false) {
+			namespaces = append(namespaces, appNamespaceOrEmpty(app.AppNamespace))
+		}
+	}
+	return namespaces
+}
+
+func TestCheck_HighlightsOnlyTheRowTheUserChecked(t *testing.T) {
+	v11PinTheme(t)
+	for _, checked := range [][]string{{"team-a"}, {"team-b"}, {""}, {"team-a", ""}, {"team-a", "team-b", ""}} {
+		t.Run(fmt.Sprintf("%q", checked), func(t *testing.T) {
+			if got := sameNameHighlighted(sameNameCheckedModel(t, checked...)); !slices.Equal(got, checked) {
+				t.Errorf("want web highlighted in %q, got %q", checked, got)
+			}
+		})
+	}
+}
+
+func TestCheck_ASecondSpaceUnchecksOnlyThatRow(t *testing.T) {
+	v11PinTheme(t)
+	m := sameNameCheckedModel(t, "team-a", "team-b", "team-a")
+	if got := sameNameHighlighted(m); !slices.Equal(got, []string{"team-b"}) {
+		t.Errorf("want only web in team-b highlighted, got %q", got)
+	}
+}
+
+func sameNameRequestedApps(t *testing.T, apiLog *charAPILog) []string {
+	t.Helper()
+	var apps []string
+	for _, req := range apiLog.Requests() {
+		query, err := url.ParseQuery(req.Query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		name := strings.Split(strings.TrimPrefix(req.Path, "/api/v1/applications/"), "/")[0]
+		apps = append(apps, query.Get("appNamespace")+"/"+name)
+	}
+	slices.Sort(apps)
+	return apps
+}
+
+func TestCheckedApps_EachRequestGoesToACheckedAppInItsNamespace(t *testing.T) {
+	refresh := func(t *testing.T, m *Model) {
+		_, cmd := m.handleRefreshCommand("", false)
+		charRunWithTimeout(t, cmd)
+	}
+	actions := map[string]func(t *testing.T, m *Model){
+		"sync":    func(t *testing.T, m *Model) { sameNameFeedKeys(t, m, "s", "y") },
+		"delete":  func(t *testing.T, m *Model) { sameNameFeedKeys(t, m, "ctrl+d", "y") },
+		"refresh": refresh,
+	}
+	checks := [][]string{{"team-a/web"}, {"team-b/web"}, {"/web"}, {"argocd/api", "team-b/web"}, {"team-a/web", "team-b/web"}, {"/web", "argocd/api", "team-a/web", "team-b/web"}}
+	for action, run := range actions {
+		for _, checked := range checks {
+			t.Run(fmt.Sprintf("%s %q", action, checked), func(t *testing.T) {
+				m := sameNameCheckedModel(t, sameNameNamespacesOf(checked)...)
+				apiLog := h4API(t, m)
+				apiLog.answer("POST /api/v1/applications/web/sync", http.StatusOK, "{}")
+				apiLog.answer("POST /api/v1/applications/api/sync", http.StatusOK, "{}")
+
+				run(t, m)
+
+				if got := sameNameRequestedApps(t, apiLog); !slices.Equal(got, checked) {
+					t.Errorf("want requests for %q, got %q", checked, got)
+				}
+			})
+		}
+	}
+}
+
+func TestCheckedApp_ThatLeftTheListIsNotSwappedForItsNeighbourOnRefresh(t *testing.T) {
+	m := sameNameCheckedModel(t, "team-b")
+	m.applyBatchAppDelete(model.AppDeletedMsg{AppName: "web", AppNamespace: charStr("team-b")})
+	apiLog := h4API(t, m)
+
+	_, cmd := m.handleRefreshCommand("", false)
+	charRunWithTimeout(t, cmd)
+
+	if got := sameNameRequestedApps(t, apiLog); len(got) != 0 {
+		t.Errorf("web in team-b is gone: want no request, got %q", got)
+	}
+}
+
+func sameNameNamespacesOf(apps []string) []string {
+	namespaces := make([]string, len(apps))
+	for i, app := range apps {
+		namespaces[i], _, _ = strings.Cut(app, "/")
+	}
+	return namespaces
+}
+
+func TestCheckedApp_OpensItsOwnTreeAndDiff(t *testing.T) {
+	for _, checked := range []string{"team-a", "team-b", ""} {
+		t.Run(fmt.Sprintf("tree of web in %q", checked), func(t *testing.T) {
+			m := sameNameCheckedModel(t, checked)
+			next, _ := m.runResourcesCommand(commandCall{})
+			if treeApp := next.(*Model).state.UI.TreeApp; appNamespaceOrEmpty(treeApp.AppNamespace) != checked {
+				t.Errorf("want the tree of web in %q, got %+v", checked, treeApp)
+			}
+		})
+		t.Run(fmt.Sprintf("diff of web in %q", checked), func(t *testing.T) {
+			m := sameNameCheckedModel(t, checked)
+			apiLog := h4API(t, m)
+			_, cmd := m.handleOpenDiffForSelection()
+			charRunWithTimeout(t, cmd)
+			if got := sameNameRequestedApps(t, apiLog); !slices.Equal(got, []string{checked + "/web"}) {
+				t.Errorf("want one diff request for web in %q, got %q", checked, got)
+			}
+		})
+	}
+}
+
+func TestCheckedApps_SyncPolicyOpensForExactlyTheCheckedApps(t *testing.T) {
+	for _, checked := range [][]string{{"team-b"}, {"team-a", "team-b"}} {
+		next, _ := sameNameCheckedModel(t, checked...).handleSyncPolicy()
+		st := next.(*Model).state.Modals.SyncPolicy
+		if st == nil {
+			t.Fatalf("%q checked: the sync policy dialog did not open", checked)
+		}
+		var got []string
+		for _, target := range st.Targets {
+			got = append(got, appNamespaceOrEmpty(target.AppNamespace))
+		}
+		if !slices.Equal(got, checked) {
+			t.Errorf("want targets %q, got %q", checked, got)
+		}
+	}
+}
+
+func TestCheckedApps_OfTheSameNameDoNotShareOneTree(t *testing.T) {
+	const want = "Multiple apps named web — open one tree at a time"
+	openers := map[string]func(m *Model) (tea.Model, tea.Cmd){
+		"enter":      func(m *Model) (tea.Model, tea.Cmd) { return m.handleOpenResourcesForSelection() },
+		":resources": func(m *Model) (tea.Model, tea.Cmd) { return m.runResourcesCommand(commandCall{}) },
+		"sync with watch": func(m *Model) (tea.Model, tea.Cmd) {
+			m.state.Modals.ConfirmSyncWatch = true
+			return m.Update(model.MultiSyncCompletedMsg{AppCount: 2, Success: true, SwitchEpoch: m.switchEpoch})
+		},
+	}
+	for name, open := range openers {
+		t.Run(name, func(t *testing.T) {
+			next, _ := open(sameNameCheckedModel(t, "team-a", "team-b"))
+			m := next.(*Model)
+			if m.state.Navigation.View != model.ViewApps || m.state.UI.FooterNotice != want {
+				t.Errorf("want the app list with notice %q, got view %s and notice %q", want, m.state.Navigation.View, m.state.UI.FooterNotice)
 			}
 		})
 	}

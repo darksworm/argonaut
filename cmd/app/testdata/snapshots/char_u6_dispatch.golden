@@ -116,10 +116,10 @@ cmd: nil
 ### model.SetSelectedAppsMsg
 == msg model.SetSelectedAppsMsg
   msg.Apps.len = 1
-  msg.Apps["web"] = true
+  msg.Apps["team-a/web"] = true
 state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
-  + state.Selections.SelectedApps["web"] = true
+  + state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
 
 ### model.ClearAllSelectionsMsg
@@ -127,7 +127,7 @@ cmd: nil
   
 state:
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
 
 ### model.SetSearchQueryMsg

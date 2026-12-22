@@ -90,7 +90,7 @@ state:
   ~ state.Navigation.SelectedIdx: 2 -> 0
   - state.Selections.ScopeApplicationSets["shop-set"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "appset Batch-Set" -> ""
   ~ inputComponents.commandInput: textinput.Model value="appset Batch-Set" focused=true pos=16 -> textinput.Model value="" focused=false pos=0
   + state.Selections.ScopeApplicationSets["Batch-Set"] = true
@@ -105,7 +105,7 @@ state:
   ~ state.Selections.ScopeApplicationSets.len: 1 -> 0
   - state.Selections.ScopeApplicationSets["shop-set"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "as" -> ""
   ~ inputComponents.commandInput: textinput.Model value="as" focused=true pos=2 -> textinput.Model value="" focused=false pos=0
 cmd: nil

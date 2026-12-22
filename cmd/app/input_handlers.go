@@ -98,18 +98,18 @@ func (m *Model) handleToggleSelection() (tea.Model, tea.Cmd) {
 	switch m.state.Navigation.View {
 	case model.ViewApps:
 		if app, ok := selectedItem.(model.App); ok {
-			m.toggleSelectionOfApp(app.Name)
+			m.toggleSelectionOfApp(app.CheckKey())
 		}
 	}
 
 	return m, nil
 }
 
-func (m *Model) toggleSelectionOfApp(name string) {
-	if model.HasInStringSet(m.state.Selections.SelectedApps, name) {
-		m.state.Selections.SelectedApps = model.RemoveFromStringSet(m.state.Selections.SelectedApps, name)
+func (m *Model) toggleSelectionOfApp(checkKey string) {
+	if model.HasInStringSet(m.state.Selections.SelectedApps, checkKey) {
+		m.state.Selections.SelectedApps = model.RemoveFromStringSet(m.state.Selections.SelectedApps, checkKey)
 	} else {
-		m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, name)
+		m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, checkKey)
 	}
 }
 
@@ -1328,25 +1328,33 @@ func (m *Model) refreshCommandTarget(req refreshCommandRequest) (string, tea.Cmd
 }
 
 func (m *Model) refreshTargetFromSelection(req refreshCommandRequest) (string, tea.Cmd) {
-	names := m.checkedRefreshAppNames()
-	if len(names) > 1 {
-		cblog.With("component", req.refreshType).Debug(":refresh command invoked for multi-selection", "count", len(names), "hard", req.hard)
+	checked := m.checkedRefreshApps()
+	if len(checked) > 1 {
+		cblog.With("component", req.refreshType).Debug(":refresh command invoked for multi-selection", "count", len(checked), "hard", req.hard)
 		return "", m.refreshMultipleApplications(req.hard)
-	} else if len(names) == 1 {
-		return names[0], nil
+	} else if len(checked) == 1 {
+		return m.refreshTargetFromCheck(req, checked[0])
 	}
 	return m.refreshTargetFromCursor()
 }
 
-func (m *Model) checkedRefreshAppNames() []string {
+func (m *Model) refreshTargetFromCheck(req refreshCommandRequest, checkKey string) (string, tea.Cmd) {
+	target := model.CheckedAppTarget(checkKey)
+	if m.watchAppIndex(target.AppName, target.AppNamespace) < 0 {
+		return checkKey, nil
+	}
+	return "", m.refreshSingleApplication(target.AppName, target.AppNamespace, req.hard)
+}
+
+func (m *Model) checkedRefreshApps() []string {
 	sel := m.state.Selections.SelectedApps
-	names := make([]string, 0, len(sel))
-	for name, ok := range sel {
+	checked := make([]string, 0, len(sel))
+	for checkKey, ok := range sel {
 		if ok {
-			names = append(names, name)
+			checked = append(checked, checkKey)
 		}
 	}
-	return names
+	return checked
 }
 
 func (m *Model) refreshTargetFromCursor() (string, tea.Cmd) {
@@ -2296,12 +2304,15 @@ func openSelectionCheckedNames(sel map[string]bool) []string {
 }
 
 func (m *Model) openResourcesForCheckedApps(selected []string) tea.Cmd {
+	apps, refusal := m.checkedAppsForOneTree(selected)
+	if refusal != nil {
+		return refusal
+	}
 	m.resetOpenResourcesTree()
 	m.clearTreeApp()
 	m.treeLoading = true
 	var cmds []tea.Cmd
-	for _, name := range selected {
-		app := m.openResourcesAppByName(name)
+	for _, app := range apps {
 		cmds = append(cmds, m.startLoadingResourceTree(app))
 		cmds = append(cmds, m.startWatchingResourceTree(app))
 	}
@@ -2309,13 +2320,23 @@ func (m *Model) openResourcesForCheckedApps(selected []string) tea.Cmd {
 	return tea.Batch(cmds...)
 }
 
-func (m *Model) openResourcesAppByName(name string) model.App {
-	for i := range m.state.Apps {
-		if m.state.Apps[i].Name == name {
-			return m.state.Apps[i]
-		}
+func (m *Model) checkedAppsForOneTree(checkKeys []string) ([]model.App, tea.Cmd) {
+	apps := make([]model.App, 0, len(checkKeys))
+	for _, checkKey := range checkKeys {
+		apps = append(apps, m.checkedApp(checkKey))
 	}
-	return model.App{Name: name}
+	if name := duplicateAppName(apps); name != "" {
+		return nil, m.showFooterNotice("Multiple apps named " + name + " — open one tree at a time")
+	}
+	return apps, nil
+}
+
+func (m *Model) checkedApp(checkKey string) model.App {
+	target := model.CheckedAppTarget(checkKey)
+	if i := m.watchAppIndex(target.AppName, target.AppNamespace); i >= 0 {
+		return m.state.Apps[i]
+	}
+	return model.App{Name: target.AppName, AppNamespace: target.AppNamespace}
 }
 
 func (m *Model) openResourcesForApp(app model.App) tea.Cmd {
@@ -2699,19 +2720,16 @@ func (m *Model) handleOpenDiffForSelection() (tea.Model, tea.Cmd) {
 
 func (m *Model) openDiffTarget(selected []string) (string, *string, tea.Cmd) {
 	if len(selected) == 1 {
-		appName, appNamespace := m.openDiffCheckedApp(selected[0])
+		appName, appNamespace := openDiffCheckedApp(selected[0])
 		return appName, appNamespace, nil
 	}
 	return m.openDiffCursorApp()
 }
 
-func (m *Model) openDiffCheckedApp(appName string) (string, *string) {
-	var appNamespace *string
-	if found := m.findAppByNameAndNamespace(appName, ""); found != nil {
-		appNamespace = found.AppNamespace
-	}
-	cblog.With("component", "diff").Debug("Using single selected app", "app", appName)
-	return appName, appNamespace
+func openDiffCheckedApp(checkKey string) (string, *string) {
+	target := model.CheckedAppTarget(checkKey)
+	cblog.With("component", "diff").Debug("Using single selected app", "app", target.AppName)
+	return target.AppName, target.AppNamespace
 }
 
 func (m *Model) openDiffCursorApp() (string, *string, tea.Cmd) {
