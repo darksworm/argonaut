@@ -63,7 +63,7 @@ cmd/app/tree_navigation_namespace_test.go	7
 cmd/app/upgrade.go	28
 cmd/app/upgrade_test.go	2
 cmd/app/view.go	3
-cmd/app/view_desaturate_test.go	41
+cmd/app/view_desaturate_test.go	40
 cmd/app/view_golden_test.go	*
 cmd/app/view_help_fit_test.go	14
 cmd/app/view_helpers_test.go	*
