@@ -17,7 +17,7 @@ func TestL8_SavesThatShareAppsLockThemInTheSameOrder(t *testing.T) {
 		{web, apiProd, apiDev},
 		{apiProd, web, apiDev},
 	} {
-		if got := uniqueSortedSyncPolicyKeys(picked); !slices.Equal(got, want) {
+		if got := syncPolicyLockOrder(picked); !slices.Equal(got, want) {
 			t.Errorf("picked %v: lock order = %v, want %v", picked, got, want)
 		}
 	}
@@ -48,7 +48,7 @@ func TestL8_ASaveWaitsForItsFirstAppBeforeItLocksTheNext(t *testing.T) {
 func TestL8_AnAppNamedTwiceInOneSaveIsLockedOnce(t *testing.T) {
 	web := syncPolicyAppKey{name: "web", namespace: "dev"}
 
-	if got := uniqueSortedSyncPolicyKeys([]syncPolicyAppKey{web, web}); !slices.Equal(got, []syncPolicyAppKey{web}) {
+	if got := syncPolicyLockOrder([]syncPolicyAppKey{web, web}); !slices.Equal(got, []syncPolicyAppKey{web}) {
 		t.Errorf("lock order = %v, want web once", got)
 	}
 }

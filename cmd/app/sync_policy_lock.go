@@ -33,8 +33,8 @@ func (s *syncPolicyTargetLocks) mutex(key syncPolicyAppKey) *sync.Mutex {
 	return m
 }
 
-// uniqueSortedSyncPolicyKeys is a stable lock order for one save
-func uniqueSortedSyncPolicyKeys(keys []syncPolicyAppKey) []syncPolicyAppKey {
+// syncPolicyLockOrder is a stable lock order for one save
+func syncPolicyLockOrder(keys []syncPolicyAppKey) []syncPolicyAppKey {
 	if len(keys) == 0 {
 		return nil
 	}
@@ -62,14 +62,14 @@ func uniqueSortedSyncPolicyKeys(keys []syncPolicyAppKey) []syncPolicyAppKey {
 // lockAll holds every target this save will write, so a later save cannot
 // patch one of them until this save has finished all of its writes
 func (s *syncPolicyTargetLocks) lockAll(keys []syncPolicyAppKey) {
-	for _, key := range uniqueSortedSyncPolicyKeys(keys) {
+	for _, key := range syncPolicyLockOrder(keys) {
 		s.mutex(key).Lock()
 	}
 }
 
 // unlockAll releases the locks taken by lockAll
 func (s *syncPolicyTargetLocks) unlockAll(keys []syncPolicyAppKey) {
-	sorted := uniqueSortedSyncPolicyKeys(keys)
+	sorted := syncPolicyLockOrder(keys)
 	for i := len(sorted) - 1; i >= 0; i-- {
 		s.mutex(sorted[i]).Unlock()
 	}
