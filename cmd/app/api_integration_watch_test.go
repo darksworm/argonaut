@@ -168,6 +168,9 @@ func s2SendTwentyUpdates(ch chan<- services.ArgoApiEvent, pause time.Duration) {
 }
 
 func TestS2_BusyWatchFlushesTheBatchOnceTheDrainTimeIsOver(t *testing.T) {
+	old := watchBatchDrain
+	watchBatchDrain = 500 * time.Millisecond
+	t.Cleanup(func() { watchBatchDrain = old })
 	synctest.Test(t, func(t *testing.T) {
 		ch := make(chan services.ArgoApiEvent)
 		start := time.Now()

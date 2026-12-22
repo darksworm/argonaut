@@ -75,6 +75,12 @@ type v11State struct {
 	setup func(m *Model)
 }
 
+const (
+	v11FirstWebRow  = 1
+	v11SecondWebRow = 2
+	v11WorkerRow    = 3
+)
+
 func v11SingleAppStates() []v11State {
 	return []v11State{
 		{"cursor", func(m *Model) { m.state.Navigation.SelectedIdx = 1 }},
@@ -82,19 +88,19 @@ func v11SingleAppStates() []v11State {
 		{"cursor_on_selected", func(m *Model) { v11Select(m, 0, "api") }},
 		{"cursor_and_other_selected", func(m *Model) { v11Select(m, 2, "api") }},
 		{"flash", func(m *Model) { v11Flash(m, 0, "worker") }},
-		{"flash_on_cursor", func(m *Model) { v11Flash(m, 1, "worker") }},
+		{"flash_on_cursor", func(m *Model) { v11Flash(m, v11WorkerRow, "worker") }},
 		{"flash_on_selected", func(m *Model) { v11Select(m, 0, "worker"); v11Flash(m, 0, "worker") }},
-		{"flash_on_cursor_on_selected", func(m *Model) { v11Select(m, 1, "worker"); v11Flash(m, 1, "worker") }},
+		{"flash_on_cursor_on_selected", func(m *Model) { v11Select(m, v11WorkerRow, "worker"); v11Flash(m, v11WorkerRow, "worker") }},
 		{"flash_map_without_the_app", func(m *Model) { v11Flash(m, 0, "gone") }},
 	}
 }
 
 func v11SameNameStates() []v11State {
 	return []v11State{
-		{"same_name_cursor_on_first", func(m *Model) { m.state.Navigation.SelectedIdx = 2 }},
-		{"same_name_cursor_on_second", func(m *Model) { m.state.Navigation.SelectedIdx = 3 }},
+		{"same_name_cursor_on_first", func(m *Model) { m.state.Navigation.SelectedIdx = v11FirstWebRow }},
+		{"same_name_cursor_on_second", func(m *Model) { m.state.Navigation.SelectedIdx = v11SecondWebRow }},
 		{"same_name_selected", func(m *Model) { v11Select(m, 0, "web") }},
-		{"same_name_selected_cursor_on_first", func(m *Model) { v11Select(m, 2, "web") }},
+		{"same_name_selected_cursor_on_first", func(m *Model) { v11Select(m, v11FirstWebRow, "web") }},
 		{"same_name_flash", func(m *Model) { v11Flash(m, 0, "web") }},
 	}
 }

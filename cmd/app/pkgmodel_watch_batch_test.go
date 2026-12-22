@@ -1,12 +1,13 @@
 package main
 
 import (
+	"strings"
 	"testing"
-	"time"
 )
 
 func TestPkgModel_WatchBatchWindowMatchesThe500msOfTheArgoCDWebUI(t *testing.T) {
-	if watchBatchDrain != 500*time.Millisecond {
-		t.Errorf("the watch batches events for %v, want 500ms", watchBatchDrain)
+	delays := s2WatchDelaysOfNewProcess(t, nil)
+	if !strings.Contains(delays, "batch 500ms,") {
+		t.Errorf("without overrides the watch delays are %q, want batch 500ms", delays)
 	}
 }
