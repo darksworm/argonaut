@@ -228,3 +228,250 @@ func TestTerminate_OneFailureDoesNotStopTheRest(t *testing.T) {
 		t.Errorf("failures %+v, want only api", msg.Failed)
 	}
 }
+
+func confirmAndApply(t *testing.T, m *Model, key string) {
+	t.Helper()
+	m.Update(confirmTerminate(t, m, key))
+}
+
+func checkedNames(m *Model) string {
+	var names []string
+	for _, app := range m.state.Apps {
+		if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
+			names = append(names, app.Name)
+		}
+	}
+	return strings.Join(names, " ")
+}
+
+const fiveCheckedNames = "api billing cart docs web"
+
+func expectChecks(t *testing.T, m *Model, want string) {
+	t.Helper()
+	if got := checkedNames(m); got != want {
+		t.Errorf("checked apps %q, want %q", got, want)
+	}
+}
+
+func expectFooterNotice(t *testing.T, m *Model, want string) {
+	t.Helper()
+	if got := m.state.UI.FooterNotice; got != want {
+		t.Errorf("footer notice %q, want %q", got, want)
+	}
+}
+
+func modelWithOneRefusedTermination(t *testing.T) (*Model, *charAPILog) {
+	t.Helper()
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	log := serveTerminations(t, m)
+	log.answer(terminateRoute("billing"), http.StatusForbidden, `{"error":"permission denied"}`)
+	m.handleTerminateOperation()
+	return m, log
+}
+
+func TestTerminate_SuccessClosesTheDialogAndClearsTheChecks(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	serveTerminations(t, m)
+	m.handleTerminateOperation()
+
+	confirmAndApply(t, m, "enter")
+
+	if m.state.Mode != model.ModeNormal || m.state.Modals.Terminate != nil {
+		t.Errorf("got mode %q and state %+v, want the dialog closed", m.state.Mode, m.state.Modals.Terminate)
+	}
+	expectChecks(t, m, "")
+	expectFooterNotice(t, m, "Terminating 3 syncs")
+}
+
+func TestTerminate_PartialFailureNamesTheFailedAppAndKeepsTheChecks(t *testing.T) {
+	m, _ := modelWithOneRefusedTermination(t)
+
+	confirmAndApply(t, m, "y")
+
+	st := m.state.Modals.Terminate
+	if m.state.Mode != model.ModeConfirmTerminate || st == nil || st.Loading {
+		t.Fatalf("got mode %q and state %+v, want the dialog open for a retry", m.state.Mode, st)
+	}
+	if want := "Failed to terminate 1/3 applications: billing: permission denied"; st.Error != want {
+		t.Errorf("error %q, want %q", st.Error, want)
+	}
+	if got, want := terminateDialogText(m), "Terminate the running sync of billing?"; !strings.Contains(got, want) {
+		t.Errorf("dialog %q, want the title %q", got, want)
+	}
+	expectChecks(t, m, fiveCheckedNames)
+	expectFooterNotice(t, m, "")
+}
+
+func TestTerminate_RetrySendsOnlyTheFailedApps(t *testing.T) {
+	m, log := modelWithOneRefusedTermination(t)
+	confirmAndApply(t, m, "y")
+	sentBefore := len(log.Requests())
+
+	confirmAndApply(t, m, "enter")
+
+	retried := log.Requests()[sentBefore:]
+	if len(retried) != 1 || retried[0].Path != "/api/v1/applications/billing/operation" || retried[0].Query != "appNamespace=team-a" {
+		t.Errorf("retry sent %+v, want one DELETE for team-a/billing", retried)
+	}
+	if got, want := m.state.Modals.Terminate.Error, "permission denied"; got != want {
+		t.Errorf("error after the retry %q, want %q", got, want)
+	}
+}
+
+func TestTerminate_ClearsTheChecksAfterARetrySucceeds(t *testing.T) {
+	m, log := modelWithOneRefusedTermination(t)
+	confirmAndApply(t, m, "y")
+	log.answer(terminateRoute("billing"), http.StatusOK, "{}")
+
+	confirmAndApply(t, m, "enter")
+
+	if m.state.Modals.Terminate != nil {
+		t.Errorf("got state %+v, want the dialog closed", m.state.Modals.Terminate)
+	}
+	expectChecks(t, m, "")
+	expectFooterNotice(t, m, "Terminating operation for billing")
+}
+
+func TestTerminate_RetryTitleCountsOnlyTheFailedApps(t *testing.T) {
+	m, log := modelWithOneRefusedTermination(t)
+	log.answer(terminateRoute("web"), http.StatusForbidden, `{"error":"permission denied"}`)
+
+	confirmAndApply(t, m, "y")
+
+	if got, want := terminateDialogText(m), "Terminate the running syncs of 2 applications?"; !strings.Contains(got, want) {
+		t.Errorf("dialog %q, want the title %q", got, want)
+	}
+}
+
+func TestTerminate_TreeAppLeavesTheChecksOfTheAppsViewAlone(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	log := serveTerminations(t, m)
+	log.answer(terminateRoute("zebra"), http.StatusForbidden, `{"error":"permission denied"}`)
+	m.state.Navigation.View = model.ViewTree
+	m.state.UI.TreeApp = &model.TreeAppInfo{Name: "zebra", AppNamespace: charStr("argocd")}
+	m.handleTerminateOperation()
+	confirmAndApply(t, m, "y")
+	log.answer(terminateRoute("zebra"), http.StatusOK, "{}")
+
+	confirmAndApply(t, m, "enter")
+
+	if m.state.Modals.Terminate != nil {
+		t.Errorf("got state %+v, want the dialog closed", m.state.Modals.Terminate)
+	}
+	expectChecks(t, m, fiveCheckedNames)
+}
+
+func TestTerminate_ResultFromAPreviousContextKeepsTheChecks(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	serveTerminations(t, m)
+	m.handleTerminateOperation()
+	msg := confirmTerminate(t, m, "y")
+	m.switchEpoch++
+
+	m.Update(msg)
+
+	if m.state.Modals.Terminate == nil {
+		t.Error("the result of the previous context closed the dialog")
+	}
+	expectChecks(t, m, fiveCheckedNames)
+	expectFooterNotice(t, m, "")
+}
+
+func TestTerminate_ResultAfterEscKeepsTheChecksAndShowsInTheFooter(t *testing.T) {
+	for name, c := range map[string]struct {
+		status int
+		want   string
+	}{
+		"success": {http.StatusOK, "Terminating 3 syncs"},
+		"failure": {http.StatusForbidden, "Failed to terminate 1/3 applications: billing: permission denied"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m, log := modelWithOneRefusedTermination(t)
+			log.answer(terminateRoute("billing"), c.status, `{"error":"permission denied"}`)
+			msg := confirmTerminate(t, m, "y")
+			m.handleKeyMsg(testKeyMsg("esc"))
+
+			m.Update(msg)
+
+			if m.state.Mode != model.ModeNormal || m.state.Modals.Terminate != nil {
+				t.Errorf("got mode %q and state %+v, want the dialog to stay closed", m.state.Mode, m.state.Modals.Terminate)
+			}
+			expectChecks(t, m, fiveCheckedNames)
+			expectFooterNotice(t, m, c.want)
+		})
+	}
+}
+
+func TestTerminate_ResultAfterEscLeavesANewerDialogAlone(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	serveTerminations(t, m)
+	m.handleTerminateOperation()
+	msg := confirmTerminate(t, m, "y")
+	m.handleKeyMsg(testKeyMsg("esc"))
+	m.handleTerminateOperation()
+
+	m.Update(msg)
+
+	if m.state.Mode != model.ModeConfirmTerminate || m.state.Modals.Terminate == nil {
+		t.Errorf("got mode %q and state %+v, want the newer dialog open", m.state.Mode, m.state.Modals.Terminate)
+	}
+	expectChecks(t, m, fiveCheckedNames)
+}
+
+func TestTerminate_OneAppWhoseSyncFinishedClosesTheDialogWithANotice(t *testing.T) {
+	m := buildTerminateTestModel("Running")
+	log := serveTerminations(t, m)
+	log.answer(terminateRoute("test-app"), http.StatusBadRequest, noOperationInProgress)
+	m.handleTerminateOperation()
+
+	confirmAndApply(t, m, "y")
+
+	if m.state.Mode != model.ModeNormal || m.state.Modals.Terminate != nil {
+		t.Errorf("got mode %q and state %+v, want the dialog closed", m.state.Mode, m.state.Modals.Terminate)
+	}
+	expectFooterNotice(t, m, "test-app has no running sync any more")
+}
+
+func terminateTargets(count int) []model.AppActionTarget {
+	targets := make([]model.AppActionTarget, count)
+	for i := range targets {
+		targets[i].AppName = fmt.Sprintf("app-%d", i)
+	}
+	return targets
+}
+
+func terminateFailures(count int) []model.TerminateFailure {
+	var failures []model.TerminateFailure
+	for _, target := range terminateTargets(count) {
+		failures = append(failures, model.TerminateFailure{Target: target, Reason: "denied"})
+	}
+	return failures
+}
+
+func TestTerminate_ManyFailuresNameThreeAndCountTheRest(t *testing.T) {
+	msg := model.TerminateCompletedMsg{Targets: terminateTargets(6), Failed: terminateFailures(5)}
+
+	want := "Failed to terminate 5/6 applications: app-0: denied; app-1: denied; app-2: denied; and 2 more"
+	if got := terminateStatus(msg); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestTerminate_StatusCountsTerminatedAndFinishedSyncs(t *testing.T) {
+	for _, c := range []struct {
+		targets, finished int
+		want              string
+	}{
+		{1, 0, "Terminating operation for app-0"},
+		{1, 1, "app-0 has no running sync any more"},
+		{3, 0, "Terminating 3 syncs"},
+		{3, 1, "Terminating 2 syncs, 1 had already finished"},
+		{3, 2, "Terminating 1 sync, 2 had already finished"},
+		{3, 3, "All 3 syncs had already finished"},
+	} {
+		msg := model.TerminateCompletedMsg{Targets: terminateTargets(c.targets), AlreadyFinished: c.finished}
+		if got := terminateStatus(msg); got != c.want {
+			t.Errorf("%d targets, %d finished: got %q, want %q", c.targets, c.finished, got, c.want)
+		}
+	}
+}

@@ -74,7 +74,7 @@ func TestS2_TerminateOperationKeepsTheContextItWasBuiltIn(t *testing.T) {
 			c := s2NewContextSwitch(t)
 			c.builtLog.answer("DELETE /api/v1/applications/web/operation", answer.status, "{}")
 
-			msg := c.runAfterSwitch(t, c.m.terminateOperations([]model.AppActionTarget{{AppName: "web"}}))
+			msg := c.runAfterSwitch(t, c.m.terminateOperations(model.TerminateState{Targets: []model.AppActionTarget{{AppName: "web"}}}))
 
 			done, ok := msg.(model.TerminateCompletedMsg)
 			if !ok {

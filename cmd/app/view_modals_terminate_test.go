@@ -96,3 +96,23 @@ func TestTerminateModal_ShowsWhyTheAttemptFailed(t *testing.T) {
 		t.Errorf("Expected the failure reason in the modal, got:\n%s", out)
 	}
 }
+
+func TestGolden_TerminateModal_CheckedApps(t *testing.T) {
+	for golden, cols := range map[string]int{
+		"modal_terminate_checked_80_cols": 80,
+		"modal_terminate_checked_40_cols": 40,
+	} {
+		t.Run(golden, func(t *testing.T) {
+			m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+			m.state.Terminal.Cols = cols
+			m.handleTerminateOperation()
+			compareWithGolden(t, golden, stripANSI(m.renderTerminateConfirmModal()))
+		})
+	}
+}
+
+func TestGolden_TerminateModal_PartialFailure(t *testing.T) {
+	m, _ := modelWithOneRefusedTermination(t)
+	confirmAndApply(t, m, "y")
+	compareWithGolden(t, "modal_terminate_partial_failure", stripANSI(m.renderTerminateConfirmModal()))
+}

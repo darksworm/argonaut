@@ -1,0 +1,14 @@
+                                          
+ ╭──────────────────────────────────────╮ 
+ │                                      │ 
+ │    Terminate the running sync of     │ 
+ │               billing?               │ 
+ │                                      │ 
+ │        Terminate      Cancel         │ 
+ │                                      │ 
+ │    Error: Failed to terminate 1/3    │ 
+ │  applications: billing: permission   │ 
+ │                denied                │ 
+ │                                      │ 
+ ╰──────────────────────────────────────╯ 
+                                          

@@ -176,17 +176,22 @@ func (m *Model) resourceSyncSuccessResetModal() {
 }
 
 func (m *Model) onTerminateCompleted(msg model.TerminateCompletedMsg) (tea.Model, tea.Cmd) {
-	m.statusService.Set(terminateStatus(msg))
-	if !m.terminateDialogAwaits(msg) {
+	status := terminateStatus(msg)
+	m.statusService.Set(status)
+	if msg.SwitchEpoch != m.switchEpoch {
 		return m, nil
 	}
-	if len(msg.Failed) == 0 {
-		m.closeTerminateModal()
+	if m.terminateDialogAwaits(msg) {
+		if len(msg.Failed) > 0 {
+			m.offerRetryOfFailedTerminations(msg)
+			return m, nil
+		}
+		m.closeSucceededTerminateDialog()
+	}
+	if !msg.FromChecks && msg.AlreadyFinished == 0 {
 		return m, nil
 	}
-	m.state.Modals.Terminate.Error = msg.Failed[0].Reason
-	m.state.Modals.Terminate.Loading = false
-	return m, nil
+	return m, m.showFooterNotice(status)
 }
 
 func (m *Model) onResourceSyncError(msg model.ResourceSyncErrorMsg) (tea.Model, tea.Cmd) {

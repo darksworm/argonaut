@@ -208,6 +208,7 @@ type TerminateCompletedMsg struct {
 	Targets         []AppActionTarget
 	AlreadyFinished int
 	Failed          []TerminateFailure
+	FromChecks      bool
 	SwitchEpoch     int
 }
 

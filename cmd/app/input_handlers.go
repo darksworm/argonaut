@@ -1567,7 +1567,7 @@ func (m *Model) executeTerminate() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	st.Loading = true
-	return m, m.terminateOperations(st.Targets)
+	return m, m.terminateOperations(*st)
 }
 
 func (m *Model) handleResourceAction() (tea.Model, tea.Cmd) {
