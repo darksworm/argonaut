@@ -1216,19 +1216,15 @@ func (m *Model) openTreeAppSyncConfirm() {
 }
 
 func (m *Model) treeAppSyncTarget() (string, *string) {
-	appName := m.treeView.GetAppName()
-	var appNamespace *string
-
-	_, kind, selectedNamespace, selectedName, ok := m.treeView.SelectedResource()
-	if ok && kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
-		appName = selectedName
-		if selectedNamespace != "" {
-			appNamespace = &selectedNamespace
-		}
-	} else if m.state.UI.TreeApp != nil {
-		appNamespace = m.state.UI.TreeApp.AppNamespace
+	_, kind, childNamespace, childName, ok := m.treeView.SelectedResource()
+	if !ok || kind != "Application" || m.treeView.IsSelectedSyntheticRoot() {
+		appName := m.treeView.SelectedNodeApp()
+		return appName, m.shownTreeAppNamespace(appName)
 	}
-	return appName, appNamespace
+	if childNamespace == "" {
+		return childName, nil
+	}
+	return childName, &childNamespace
 }
 
 func treeResourceSyncTargets(selections []treeview.ResourceSelection) []model.ResourceSyncTarget {
