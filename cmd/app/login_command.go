@@ -122,11 +122,7 @@ func (target loginTarget) destinationArgs(server config.ArgoServer) []string {
 	if server.Server != portForwardServerName {
 		return []string{"--core=false", "--port-forward=false", "--port-forward-namespace="}
 	}
-	args := []string{"--core=false", "--port-forward", "--port-forward-namespace", target.portForwardNamespace}
-	if target.kubeContext != "" {
-		args = append(args, "--kube-context", target.kubeContext)
-	}
-	return args
+	return []string{"--core=false", "--port-forward", "--port-forward-namespace", target.portForwardNamespace, "--kube-context", target.kubeContext}
 }
 
 func tlsArgs(server config.ArgoServer) []string {

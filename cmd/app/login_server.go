@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -18,6 +19,9 @@ func (target loginTarget) serverIn(cfg *config.ArgoCLIConfig) (*model.Server, er
 	}
 	if !target.tunnelled {
 		return nil, fmt.Errorf("context %q uses port-forward mode now, restart Argonaut to use it", target.contextName)
+	}
+	if target.kubeContext == "" {
+		return nil, errors.New("the Kubernetes context of the tunnel is unknown, so argocd could log in to another cluster")
 	}
 	return tunnelWithToken(*target.running, server.Token), nil
 }

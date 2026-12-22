@@ -95,9 +95,6 @@ func argocdCanRenew(entries config.ContextEntries) bool {
 }
 
 func (target loginTarget) stillPointsToRunningServer(cfg *config.ArgoCLIConfig) bool {
-	if target.tunnelled && target.kubeContext == "" {
-		return false
-	}
 	server, err := target.serverIn(cfg)
 	return err == nil && sameConnection(server, target.running)
 }

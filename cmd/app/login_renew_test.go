@@ -313,7 +313,7 @@ func TestARenewalInPortForwardModeKeepsTheTunnel(t *testing.T) {
 	}
 }
 
-func TestNoRenewalThroughATunnelToAnUnknownCluster(t *testing.T) {
+func TestNoLoginThroughATunnelToAnUnknownCluster(t *testing.T) {
 	m := portForwardModel(t, renewableConfig(t, prodURL))
 	m.login.tunnelKubeContext = ""
 	fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
@@ -321,6 +321,10 @@ func TestNoRenewalThroughATunnelToAnUnknownCluster(t *testing.T) {
 	if last != m || last.state.Mode != model.ModeAuthRequired || len(fake.argsOfCalls(t)) != 0 {
 		t.Errorf("mode %s, reload %t, argocd ran with %q, want the login screen and no run", last.state.Mode, last != m, fake.argsOfCalls(t))
 	}
+	if last.login.offer != nil {
+		t.Errorf("offer %+v, want none", last.login.offer)
+	}
+	requireScreenLines(t, last, "Run: argocd login")
 }
 
 func TestARenewalNeverChangesWhoIsLoggedIn(t *testing.T) {
