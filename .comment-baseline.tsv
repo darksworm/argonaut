@@ -177,5 +177,5 @@ pkg/tui/listnav/navigator.go	26
 pkg/tui/listnav/navigator_test.go	30
 pkg/tui/selection/selection.go	23
 pkg/tui/selection/selection_test.go	2
-pkg/tui/treeview/treeview.go	*
+pkg/tui/treeview/treeview.go	3
 pkg/tui/treeview/treeview_test.go	62
