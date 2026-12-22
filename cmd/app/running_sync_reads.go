@@ -19,33 +19,61 @@ type runningSyncReadMsg struct {
 }
 
 func (m *Model) readRunningSyncs() []tea.Cmd {
+	m.stopRunningSyncReads()
+	running := appsWithRunningSync(m.state.Apps)
+	if m.state.Server == nil || len(running) == 0 {
+		return nil
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	m.cancelRunningSyncReads = cancel
 	reader := runningSyncReader{
+		ctx:    ctx,
 		server: m.state.Server,
 		epoch:  m.switchEpoch,
 		slots:  make(chan struct{}, maxRunningSyncReadsAtOnce),
 	}
-	if reader.server == nil {
-		return nil
-	}
-	var reads []tea.Cmd
-	for _, app := range m.state.Apps {
-		if app.SyncOp != nil && app.SyncOp.Phase == "Running" {
-			reads = append(reads, func() tea.Msg { return reader.read(app) })
-		}
+	reads := make([]tea.Cmd, 0, len(running))
+	for _, app := range running {
+		reads = append(reads, func() tea.Msg { return reader.read(app) })
 	}
 	return reads
 }
 
+func appsWithRunningSync(apps []model.App) []model.App {
+	var running []model.App
+	for _, app := range apps {
+		if app.SyncOp != nil && app.SyncOp.Phase == "Running" {
+			running = append(running, app)
+		}
+	}
+	return running
+}
+
+func (m *Model) stopRunningSyncReads() {
+	if m.cancelRunningSyncReads != nil {
+		m.cancelRunningSyncReads()
+		m.cancelRunningSyncReads = nil
+	}
+}
+
 type runningSyncReader struct {
+	ctx    context.Context
 	server *model.Server
 	epoch  int
 	slots  chan struct{}
 }
 
 func (r runningSyncReader) read(listed model.App) tea.Msg {
-	r.slots <- struct{}{}
-	defer func() { <-r.slots }()
-	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	select {
+	case r.slots <- struct{}{}:
+		defer func() { <-r.slots }()
+	case <-r.ctx.Done():
+		return nil
+	}
+	if r.ctx.Err() != nil {
+		return nil
+	}
+	ctx, cancel := appcontext.WithAPITimeout(r.ctx)
 	defer cancel()
 
 	service := api.NewApplicationService(r.server)

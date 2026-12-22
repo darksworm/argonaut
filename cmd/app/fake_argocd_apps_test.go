@@ -121,6 +121,12 @@ func (f *fakeArgoCDApps) countReader(change int) {
 	f.maxReading = max(f.maxReading, f.reading)
 }
 
+func (f *fakeArgoCDApps) readingNow() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.reading
+}
+
 func (f *fakeArgoCDApps) seen() []string {
 	f.mu.Lock()
 	defer f.mu.Unlock()

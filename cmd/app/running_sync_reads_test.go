@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
@@ -175,4 +176,64 @@ func TestRunningSyncReads_LeaveTheIndexInStepWithTheApps(t *testing.T) {
 	if want := model.BuildAppIndex(m.state.Apps); !reflect.DeepEqual(m.state.Index, want) {
 		t.Errorf("index\n got %+v\nwant %+v", m.state.Index, want)
 	}
+}
+
+func pruneWaitManyRunningApps() []string {
+	var apps []string
+	for i := range 12 {
+		apps = append(apps, fakeRunningApp(fmt.Sprintf("app-%02d", i), "argocd", pruneWaitMessage))
+	}
+	return apps
+}
+
+type pruneWaitSlowReads struct {
+	msgs           <-chan []tea.Msg
+	requestsBefore int
+}
+
+func pruneWaitStartSlowReads(t *testing.T, m *Model, server *fakeArgoCDApps) pruneWaitSlowReads {
+	t.Helper()
+	server.slowReads = 300 * time.Millisecond
+	_, cmd := m.Update(m.startLoadingApplications()())
+	before := len(server.seen())
+	done := make(chan []tea.Msg, 1)
+	go func() { done <- pruneWaitRunTogether(cmd) }()
+	deadline := time.Now().Add(10 * time.Second)
+	for server.readingNow() < 4 {
+		if time.Now().After(deadline) {
+			t.Fatal("the first 4 reads did not start")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return pruneWaitSlowReads{msgs: done, requestsBefore: before}
+}
+
+func pruneWaitRequireStoppedReads(t *testing.T, server *fakeArgoCDApps, reads pruneWaitSlowReads) {
+	t.Helper()
+	for _, msg := range <-reads.msgs {
+		if msg != nil {
+			t.Errorf("a stopped read sent %T", msg)
+		}
+	}
+	if got := len(server.seen()) - reads.requestsBefore; got != 4 {
+		t.Errorf("%d reads reached the server, want only the 4 that had started", got)
+	}
+}
+
+func TestRunningSyncReads_AContextSwitchStopsTheReadsOfTheOldServer(t *testing.T) {
+	m, _, server := pruneWaitListedModel(t, pruneWaitWide, pruneWaitManyRunningApps()...)
+	reads := pruneWaitStartSlowReads(t, m, server)
+
+	m.Update(model.ContextSwitchResultMsg{ContextName: "other", Server: &model.Server{BaseURL: "http://other.invalid"}})
+
+	pruneWaitRequireStoppedReads(t, server, reads)
+}
+
+func TestRunningSyncReads_ANewListLoadStopsTheReadsOfTheOldOne(t *testing.T) {
+	m, _, server := pruneWaitListedModel(t, pruneWaitWide, pruneWaitManyRunningApps()...)
+	reads := pruneWaitStartSlowReads(t, m, server)
+
+	m.Update(model.AppsLoadedMsg{Apps: m.state.Apps, SwitchEpoch: m.switchEpoch})
+
+	pruneWaitRequireStoppedReads(t, server, reads)
 }
