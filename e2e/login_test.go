@@ -263,7 +263,7 @@ func (run *loginRun) filesWrittenByArgonaut(t *testing.T) map[string]string {
 
 func (run *loginRun) requireOneCall(t *testing.T, args string) {
 	t.Helper()
-	want := []string{args + " --config " + run.configPath}
+	want := []string{args + " --config " + run.configPath + " --grpc-web-root-path="}
 	if got := run.fake.calls(t); !slices.Equal(got, want) {
 		t.Errorf("argocd ran with %q, want %q", got, want)
 	}
@@ -343,7 +343,7 @@ func TestTheSSOKeyLogsInWithSSOAndTheLatestSettings(t *testing.T) {
 	}
 	_ = tf.Send("s")
 	requireAppsLoaded(t, tf)
-	want := []string{"login " + srv.URL + directPins + " --name prod --sso --config " + run.configPath + " --grpc-web"}
+	want := []string{"login " + srv.URL + directPins + " --name prod --sso --config " + run.configPath + " --grpc-web --grpc-web-root-path="}
 	if got := fake.calls(t); !slices.Equal(got, want) {
 		t.Errorf("argocd ran with %q, want %q", got, want)
 	}

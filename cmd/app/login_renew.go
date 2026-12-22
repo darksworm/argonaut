@@ -132,9 +132,9 @@ func renewsRunningServer(result model.ContextSwitchResultMsg, running *model.Ser
 }
 
 func sameUser(renewed, expired string) bool {
-	renewedClaims, renewedOK := unverifiedClaims(renewed)
-	expiredClaims, expiredOK := unverifiedClaims(expired)
-	return renewedOK && expiredOK && renewedClaims == expiredClaims
+	renewedClaims, _ := unverifiedClaims(renewed)
+	expiredClaims, _ := unverifiedClaims(expired)
+	return renewedClaims.Subject != "" && renewedClaims == expiredClaims
 }
 
 func runArgocdQuietly(args []string, limit time.Duration) {

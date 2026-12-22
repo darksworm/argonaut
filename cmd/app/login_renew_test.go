@@ -14,6 +14,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	appcontext "github.com/darksworm/argonaut/pkg/context"
 	apperrors "github.com/darksworm/argonaut/pkg/errors"
 	"github.com/darksworm/argonaut/pkg/model"
 )
@@ -129,7 +130,7 @@ func TestA401RenewsTheLoginAndReloads(t *testing.T) {
 			if len(renewed.state.Selections.SelectedApps) != 0 {
 				t.Error("an app is still checked")
 			}
-			want := []string{"account get-user-info --argocd-context prod --core=false --port-forward=false --port-forward-namespace= --server " + srv.URL + " --config " + m.argoConfigPath}
+			want := []string{"account get-user-info --argocd-context prod --core=false --port-forward=false --port-forward-namespace= --server " + srv.URL + " --config " + m.argoConfigPath + " --grpc-web-root-path="}
 			if got := fake.argsOfCalls(t); !slices.Equal(got, want) {
 				t.Errorf("argocd ran with %q, want %q", got, want)
 			}
@@ -342,6 +343,54 @@ func TestARenewalNeverChangesWhoIsLoggedIn(t *testing.T) {
 	}
 }
 
+func TestSameUser(t *testing.T) {
+	alice := fakeJWT(t, dexIssuer, "alice")
+	for name, tc := range map[string]struct {
+		renewed, expired string
+		want             bool
+	}{
+		"same issuer and subject": {alice, alice, true},
+		"another subject":         {fakeJWT(t, dexIssuer, "bob"), alice, false},
+		"another issuer":          {fakeJWT(t, oidcIssuer, "alice"), alice, false},
+		"no subject in both":      {fakeJWT(t, dexIssuer, ""), fakeJWT(t, dexIssuer, ""), false},
+		"no issuer in both":       {fakeJWT(t, "", "alice"), fakeJWT(t, "", "alice"), false},
+		"no token in both":        {"", "", false},
+	} {
+		if got := sameUser(tc.renewed, tc.expired); got != tc.want {
+			t.Errorf("%s: got %t, want %t", name, got, tc.want)
+		}
+	}
+}
+
+func TestA401WithAnUnreadableBodyRenewsTheLogin(t *testing.T) {
+	for _, stalls := range []bool{false, true} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Length", "100")
+			w.WriteHeader(http.StatusUnauthorized)
+			w.(http.Flusher).Flush()
+			if stalls {
+				<-r.Context().Done()
+			}
+		}))
+		m := renewableModel(t, srv.URL)
+		a1ShortDelays(t)
+		appcontext.SetRequestTimeout(200 * time.Millisecond)
+		for name, load := range map[string]func() tea.Msg{
+			"userinfo": func() tea.Msg { return checkServerAuth(m.state.Server, 0) },
+			"app list": func() tea.Msg { return m.startLoadingApplications()() },
+			"tree":     func() tea.Msg { return m.startLoadingResourceTree(model.App{Name: "web"})() },
+		} {
+			m.login.renewal = renewalAllowed
+			m, _ := updated(m, load())
+			if m.login.renewal != renewalChecking {
+				t.Errorf("%s, stalls %t: stage %d, want a started renewal", name, stalls, m.login.renewal)
+			}
+		}
+		srv.CloseClientConnections()
+		srv.Close()
+	}
+}
+
 func TestTheLoginScreenStopsTheTreeWatch(t *testing.T) {
 	putFakeArgocdOnPath(t, "exit 0")
 	for name, msg := range rejections(0) {
@@ -525,8 +574,8 @@ func TestASpentRenewalStaysSpentAfterALoginButNotInAnotherContext(t *testing.T) 
 func TestRenewalArguments(t *testing.T) {
 	const renew = "account get-user-info --argocd-context "
 	for contextName, want := range map[string]string{
-		"dev": renew + "dev --core=false --port-forward=false --port-forward-namespace= --server dev.example.com:8080 --config /tmp/argo config --grpc-web --grpc-web-root-path /argo --client-crt /c.pem --client-crt-key /k.pem",
-		"pf":  renew + "pf --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --config /tmp/argo config --client-crt /c.pem --client-crt-key /k.pem",
+		"dev": renew + "dev --core=false --port-forward=false --port-forward-namespace= --server dev.example.com:8080 --config /tmp/argo config --grpc-web --grpc-web-root-path=/argo --client-crt /c.pem --client-crt-key /k.pem",
+		"pf":  renew + "pf --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --config /tmp/argo config --grpc-web-root-path= --client-crt /c.pem --client-crt-key /k.pem",
 	} {
 		cfg := loginTestConfig(loginMarker)
 		for i := range cfg.Users {

@@ -141,9 +141,7 @@ func (target loginTarget) connectionArgs(server config.ArgoServer) []string {
 	if server.GrpcWeb {
 		args = append(args, "--grpc-web")
 	}
-	if server.GrpcWebRootPath != "" {
-		args = append(args, "--grpc-web-root-path", server.GrpcWebRootPath)
-	}
+	args = append(args, "--grpc-web-root-path="+server.GrpcWebRootPath)
 	return append(args, target.clientCert.args()...)
 }
 

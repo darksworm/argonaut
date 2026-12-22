@@ -86,13 +86,13 @@ type loginArgsCase struct {
 
 func loginArgsCases(t *testing.T) []loginArgsCase {
 	password, sso := fakeJWT(t, passwordIssuer, "alice:login"), fakeJWT(t, dexIssuer, "x")
-	const prodFlags = " --config /tmp/argo config --grpc-web --grpc-web-root-path /argo"
+	const prodFlags = " --config /tmp/argo config --grpc-web --grpc-web-root-path=/argo"
 	const direct = " --core=false --port-forward=false --port-forward-namespace="
 	const loginProd = "login prod.example.com" + direct + " --name prod"
 	const loginDev = "login dev.example.com:8080" + direct + " --name dev"
 	const devFlags = " --insecure --plaintext" + prodFlags
 	const loginPF = "login --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --name pf"
-	const pfFlags = " --plaintext --config /tmp/argo config"
+	const pfFlags = " --plaintext --config /tmp/argo config --grpc-web-root-path="
 	return []loginArgsCase{
 		{"current context, password", "prod", "prod", password, loginMethodPassword, "relogin --argocd-context prod" + prodFlags},
 		{"current context, SSO", "prod", "prod", sso, loginMethodSSO, "relogin --argocd-context prod" + prodFlags},
