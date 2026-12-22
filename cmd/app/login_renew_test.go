@@ -260,10 +260,10 @@ func TestRenewalMessagesOutOfTurnAreDropped(t *testing.T) {
 		stage renewalStage
 		msg   tea.Msg
 	}{
-		"check of an old epoch":        {renewalChecking, loginRenewalCheckedMsg{args: []string{"account"}, switchEpoch: -1}},
-		"result of an old epoch":       {renewalRunning, loginRenewedMsg{reload: reload, switchEpoch: -1}},
-		"check after the apps loaded":  {renewalAllowed, loginRenewalCheckedMsg{args: []string{"account"}}},
-		"result after the apps loaded": {renewalAllowed, loginRenewedMsg{reload: reload}},
+		"check of an old epoch":    {renewalChecking, loginRenewalCheckedMsg{args: []string{"account"}, switchEpoch: -1}},
+		"result of an old epoch":   {renewalRunning, loginRenewedMsg{reload: reload, switchEpoch: -1}},
+		"check without a renewal":  {renewalAllowed, loginRenewalCheckedMsg{args: []string{"account"}}},
+		"result without a renewal": {renewalAllowed, loginRenewedMsg{reload: reload}},
 	} {
 		m := renewableModel(t, prodURL)
 		m.login.renewal = tc.stage
@@ -283,6 +283,25 @@ func TestTheNextRenewalIsAllowedOnlyAfterAppsHaveLoaded(t *testing.T) {
 	m, _ = updated(m, model.AppsLoadedMsg{SwitchEpoch: m.switchEpoch})
 	if _, renewing := m.renewLogin(true); !renewing {
 		t.Error("no renewal after the apps loaded")
+	}
+}
+
+func TestAppsThatLoadDuringARenewalDoNotDropTheNewToken(t *testing.T) {
+	for _, stage := range []renewalStage{renewalChecking, renewalRunning} {
+		m := renewableModel(t, prodURL)
+		m.login.renewal = stage
+		m, _ = updated(m, model.AppsLoadedMsg{SwitchEpoch: m.switchEpoch})
+		if m.login.renewal != stage {
+			t.Errorf("stage %d became %d", stage, m.login.renewal)
+		}
+	}
+	m := renewableModel(t, prodURL)
+	m.login.renewal = renewalRunning
+	m, _ = updated(m, model.AppsLoadedMsg{SwitchEpoch: m.switchEpoch})
+	reload := &model.ContextSwitchResultMsg{Server: &model.Server{BaseURL: prodURL, Token: "renewed"}, ContextName: "prod"}
+	m, _ = updated(m, loginRenewedMsg{reload: reload, switchEpoch: m.switchEpoch})
+	if m.state.Server.Token != "renewed" {
+		t.Error("the renewed token was dropped")
 	}
 }
 

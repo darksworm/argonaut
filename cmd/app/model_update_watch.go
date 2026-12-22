@@ -173,7 +173,7 @@ func (m *Model) applyAppsLoaded(msg model.AppsLoadedMsg) {
 		m.lastResourceVersion = msg.ResourceVersion
 	}
 	m.state.Modals.InitialLoading = false
-	m.login.renewal = renewalAllowed
+	m.login.allowNextRenewal()
 
 	m.validateDefaultViewScope()
 }

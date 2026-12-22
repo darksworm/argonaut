@@ -132,3 +132,9 @@ func (m *Model) onLoginRenewed(msg loginRenewedMsg) (tea.Model, tea.Cmd) {
 	}
 	return m.handleContextSwitchResult(*msg.reload)
 }
+
+func (login *loginState) allowNextRenewal() {
+	if login.renewal == renewalSpent {
+		login.renewal = renewalAllowed
+	}
+}
