@@ -3,8 +3,8 @@ package main
 import "charm.land/lipgloss/v2"
 
 func (offer *loginOffer) screenSections(serverText string) []string {
-	if offer.serverURL != "" {
-		serverText = offer.serverURL
+	if address := addressOf(offer.server); address != "" {
+		serverText = address
 	}
 	title := lipgloss.NewStyle().Foreground(outOfSyncColor).Bold(true).Render("Argo CD needs you to log in.")
 	sections := []string{"", authRequiredBadge(), "", title, ""}

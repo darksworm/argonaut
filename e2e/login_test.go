@@ -430,6 +430,31 @@ save_new_login "$@"`)
 	run.requireNoTokenLeft(t)
 }
 
+func TestASilentRenewalNeverMovesToAnotherServer(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	connected, other := newLoginServer(t, acceptEveryone), newLoginServer(t, acceptEveryone)
+	connected.statusForTree = acceptOnly(newSessionToken)
+	run := &loginRun{tf: tf, fake: newFakeArgocd(t, "exit 0")}
+	run.start(t, loginConfig(connected.URL, renewableUser()))
+	requireAppsLoaded(t, tf)
+	redefined := loginConfig(other.URL, "auth-token: token-of-the-other, refresh-token: refresh-of-the-other")
+	if err := os.WriteFile(run.configPath, []byte(redefined), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	openResourceTreeOfTheDemoApp(t, tf)
+	if !tf.WaitForScreen("Server: "+other.URL, 10*time.Second) {
+		t.Fatalf("no login screen with the other server:\n%s", tf.Screen())
+	}
+	if got := other.recorded("/"); len(got) != 0 {
+		t.Errorf("%d requests went to the other server without a key press", len(got))
+	}
+	if got := run.fake.calls(t); len(got) != 0 {
+		t.Errorf("argocd ran with %q", got)
+	}
+}
+
 func openResourceTreeOfTheDemoApp(t *testing.T, tf *TUITestFramework) {
 	t.Helper()
 	if err := tf.OpenCommand(); err != nil {

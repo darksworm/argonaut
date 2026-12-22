@@ -174,7 +174,9 @@ func resourceTreeAnswer(t *testing.T, m *Model, status int) tea.Msg {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(status) }))
 	defer srv.Close()
-	m.state.Server.BaseURL = srv.URL
+	connected := m.state.Server
+	defer func() { m.state.Server = connected }()
+	m.state.Server = &model.Server{BaseURL: srv.URL}
 	return m.startLoadingResourceTree(model.App{Name: "web"})()
 }
 
@@ -228,6 +230,94 @@ func TestOtherErrorsOnTheResourceTreeShowTheErrorScreen(t *testing.T) {
 			t.Errorf("status %d: mode %s and %d renewals, want the error screen and none", status, m.state.Mode, len(fake.argsOfCalls(t)))
 		}
 	}
+}
+
+const movedURL = "https://moved.example.com"
+
+func redefinedContexts(t *testing.T) map[string]string {
+	t.Helper()
+	original := renewableConfig(t, prodURL)
+	entry := "{server: '" + prodURL + "'"
+	return map[string]string{
+		"another host":                    renewableConfig(t, movedURL),
+		"another root path, same host":    strings.Replace(original, entry, entry+", grpc-web-root-path: /other", 1),
+		"no more certificate check":       strings.Replace(original, entry, entry+", insecure: true", 1),
+		"port-forward in place of a host": strings.Replace(original, "server: '"+prodURL+"', user: prod", "server: port-forward, user: prod", 1),
+	}
+}
+
+func requireStillOn(t *testing.T, before, after *Model, situation string) {
+	t.Helper()
+	if after != before || after.state.Server.BaseURL != prodURL || after.state.Mode != model.ModeAuthRequired {
+		t.Errorf("%s: on %s in mode %s after a reload %t, want the login screen and %s",
+			situation, after.state.Server.BaseURL, after.state.Mode, after != before, prodURL)
+	}
+}
+
+func TestNoRenewalWhenTheContextWasRedefined(t *testing.T) {
+	for change, content := range redefinedContexts(t) {
+		for path, rejection := range rejections(0) {
+			m := renewableModel(t, prodURL)
+			writeLoginConfig(t, m.argoConfigPath, content)
+			fake := putCountingArgocdOnPath(t, "exit 0")
+			requireStillOn(t, m, settleLogin(t, m, rejection), change+", "+path)
+			if got := fake.argsOfCalls(t); len(got) != 0 {
+				t.Errorf("%s, %s: argocd ran with %q", change, path, got)
+			}
+		}
+	}
+}
+
+func TestARenewalDoesNotFollowAContextThatIsRedefinedMeanwhile(t *testing.T) {
+	for change, content := range redefinedContexts(t) {
+		m := renewableModel(t, prodURL)
+		redefined := filepath.Join(t.TempDir(), "redefined")
+		writeLoginConfig(t, redefined, strings.ReplaceAll(content, ".c2ln", ".bmV3"))
+		fake := putCountingArgocdOnPath(t, "cp '"+redefined+"' '"+m.argoConfigPath+"'")
+		requireStillOn(t, m, settleLogin(t, m, rejections(0)["auth error"]), change)
+		if got := fake.argsOfCalls(t); len(got) != 1 {
+			t.Errorf("%s: argocd ran %d times, want 1", change, len(got))
+		}
+	}
+}
+
+func portForwardModel(t *testing.T, content string) *Model {
+	t.Helper()
+	m := loginTestModel(t, content)
+	m.currentContextName = "pf"
+	m.login.tunnelURL = "http://127.0.0.1:31007"
+	m.state.Server = &model.Server{BaseURL: m.login.tunnelURL, Token: "old", Insecure: true}
+	return m
+}
+
+func TestARenewalInPortForwardModeKeepsTheTunnel(t *testing.T) {
+	m := portForwardModel(t, renewableConfig(t, prodURL))
+	fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
+	m, cmd := updated(m, rejections(0)["auth error"])
+	m, cmd = updated(m, messageOfType[loginRenewalCheckedMsg](t, cmd))
+	m, _ = updated(m, messageOfType[loginRenewedMsg](t, cmd))
+	want := model.Server{BaseURL: "http://127.0.0.1:31007", Token: "renewed-token", Insecure: true}
+	if *m.state.Server != want {
+		t.Errorf("server %+v, want %+v", m.state.Server, want)
+	}
+	if got := fake.argsOfCalls(t); len(got) != 1 || !strings.Contains(got[0], "--port-forward --port-forward-namespace argocd") {
+		t.Errorf("argocd ran with %q, want 1 port-forward call", got)
+	}
+	if !m.loginTarget().tunnelled {
+		t.Error("the new model does not know that it uses the tunnel")
+	}
+}
+
+func TestATunnelIsNotRenewedWithTheTokenOfADirectServer(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := portForwardModel(t, renewableConfig(t, prodURL))
+	content := strings.Replace(renewableConfig(t, prodURL), "server: port-forward, user: pf", "server: dev.example.com, user: pf", 1)
+	writeLoginConfig(t, m.argoConfigPath, content)
+	last := settleLogin(t, m, rejections(0)["auth error"])
+	if last != m || last.state.Mode != model.ModeAuthRequired {
+		t.Errorf("mode %s after a reload %t, want the login screen", last.state.Mode, last != m)
+	}
+	requireScreenLines(t, last, "Server: https://dev.example.com")
 }
 
 func TestNoRenewalForAnythingButA401(t *testing.T) {
@@ -388,6 +478,7 @@ func TestRenewalArguments(t *testing.T) {
 		}
 		target := loginTestTarget(contextName)
 		target.clientCert = clientCertFiles{cert: "/c.pem", key: "/k.pem"}
+		target.running, _ = target.serverIn(cfg)
 		if got := strings.Join(renewalArgs(cfg, target), " "); got != want {
 			t.Errorf("%s:\n got %s\nwant %s", contextName, got, want)
 		}

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"os/exec"
 
@@ -17,6 +18,7 @@ type loginState struct {
 	offer      *loginOffer
 	running    bool
 	renewal    renewalStage
+	tunnelURL  string
 }
 
 type loginOfferMsg struct {
@@ -32,6 +34,7 @@ type loginRecheckedMsg struct {
 
 type loginFinishedMsg struct {
 	err         error
+	loggedInTo  model.Server
 	switchEpoch int
 }
 
@@ -75,7 +78,13 @@ func (m *Model) loginTarget() loginTarget {
 		contextName:          m.currentContextName,
 		portForwardNamespace: m.config.GetPortForwardNamespace(),
 		clientCert:           m.login.clientCert,
+		running:              m.state.Server,
+		tunnelled:            m.usesTunnel(),
 	}
+}
+
+func (m *Model) usesTunnel() bool {
+	return m.login.tunnelURL != "" && m.state.Server != nil && m.state.Server.BaseURL == m.login.tunnelURL
 }
 
 func (target loginTarget) isSet() bool {
@@ -150,20 +159,21 @@ func (m *Model) onLoginRechecked(msg loginRecheckedMsg) (tea.Model, tea.Cmd) {
 		m.login.running = false
 		return m, nil
 	}
-	return m, m.runLogin(msg.offer.args(msg.method))
+	return m, m.runLogin(msg.offer, msg.method)
 }
 
 func (offer *loginOffer) looksLike(shown *loginOffer) bool {
 	return offer != nil && shown != nil &&
 		offer.identity.method == shown.identity.method &&
-		offer.serverURL == shown.serverURL &&
+		addressOf(offer.server) == addressOf(shown.server) &&
 		offer.becomesCurrent == shown.becomesCurrent
 }
 
-func (m *Model) runLogin(args []string) tea.Cmd {
+func (m *Model) runLogin(offer *loginOffer, method loginMethod) tea.Cmd {
 	epoch := m.switchEpoch
-	return tea.Exec(&loginProcess{command: newArgocdCommand(context.Background(), args)}, func(err error) tea.Msg {
-		return loginFinishedMsg{err: err, switchEpoch: epoch}
+	process := &loginProcess{command: newArgocdCommand(context.Background(), offer.args(method))}
+	return tea.Exec(process, func(err error) tea.Msg {
+		return loginFinishedMsg{err: err, loggedInTo: offer.server, switchEpoch: epoch}
 	})
 }
 
@@ -176,36 +186,31 @@ func (m *Model) onLoginFinished(msg loginFinishedMsg) (tea.Model, tea.Cmd) {
 		m.statusService.Error("Login did not finish")
 		return m, m.offerLoginOnAuthScreen()
 	}
-	return m, m.readServerAfterLogin()
+	return m, m.readServerAfterLogin(msg.loggedInTo)
 }
 
-func (m *Model) readServerAfterLogin() tea.Cmd {
+func (m *Model) readServerAfterLogin(loggedInTo model.Server) tea.Cmd {
 	epoch := m.switchEpoch
 	target := m.loginTarget()
-	running := m.state.Server
 	return func() tea.Msg {
-		return loginReloadMsg{result: serverAfterLogin(target, running), switchEpoch: epoch}
+		result := serverAfterLogin(target)
+		if result.Error == nil && !sameArgoCD(*result.Server, loggedInTo) {
+			result.Error = fmt.Errorf("context %q points to another server now", target.contextName)
+		}
+		return loginReloadMsg{result: result, switchEpoch: epoch}
 	}
 }
 
-func serverAfterLogin(target loginTarget, running *model.Server) model.ContextSwitchResultMsg {
+func serverAfterLogin(target loginTarget) model.ContextSwitchResultMsg {
 	cfg, err := config.ReadCLIConfigFromPath(target.configPath)
 	if err != nil {
 		return model.ContextSwitchResultMsg{Error: err}
 	}
-	server, err := cfg.ToServerConfigForContext(target.contextName)
+	server, err := target.serverIn(cfg)
 	if err != nil {
 		return model.ContextSwitchResultMsg{Error: err}
 	}
-	if isPortForward, _ := cfg.IsContextPortForward(target.contextName); isPortForward && running != nil {
-		server = tunnelWithToken(*running, server.Token)
-	}
 	return model.ContextSwitchResultMsg{Server: server, ContextName: target.contextName, ContextNames: cfg.GetContextNames()}
-}
-
-func tunnelWithToken(tunnel model.Server, token string) *model.Server {
-	tunnel.Token = token
-	return &tunnel
 }
 
 func (m *Model) onLoginReload(msg loginReloadMsg) (tea.Model, tea.Cmd) {
@@ -214,14 +219,14 @@ func (m *Model) onLoginReload(msg loginReloadMsg) (tea.Model, tea.Cmd) {
 	}
 	if msg.result.Error != nil {
 		m.login.running = false
-		m.statusService.Error("Could not read the new login: " + msg.result.Error.Error())
-		return m, nil
+		m.statusService.Error("Could not use the new login: " + msg.result.Error.Error())
+		return m, m.offerLoginOnAuthScreen()
 	}
 	return m.handleContextSwitchResult(msg.result)
 }
 
 func (login loginState) carriedToNewModel(contextStays bool) loginState {
-	carried := loginState{clientCert: login.clientCert}
+	carried := loginState{clientCert: login.clientCert, tunnelURL: login.tunnelURL}
 	if contextStays {
 		carried.renewal = login.renewal
 	}

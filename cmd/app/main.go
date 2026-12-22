@@ -309,6 +309,7 @@ func (m *Model) startStartupPortForward(pfErr *PortForwardModeError, argonautCon
 		Token:    pfErr.Token,
 		Insecure: true,
 	}
+	m.login.tunnelURL = m.state.Server.BaseURL
 	return pfManager
 }
 

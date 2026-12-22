@@ -34,6 +34,9 @@ func TestPortForwardWithoutATokenStartsTheTunnel(t *testing.T) {
 	if m.state.Server == nil || *m.state.Server != want {
 		t.Errorf("server %+v, want %+v", m.state.Server, want)
 	}
+	if !m.loginTarget().tunnelled {
+		t.Error("the login does not know that Argonaut uses the tunnel")
+	}
 }
 
 func TestS7_PortForwardServerIsLocalAndSkipsTLSVerification(t *testing.T) {

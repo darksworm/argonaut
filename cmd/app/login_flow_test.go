@@ -117,7 +117,7 @@ func TestEnterStartsNoLoginThatTheScreenDoesNotOffer(t *testing.T) {
 	for name, changed := range map[string]string{
 		"another context became current": strings.Replace(shown, "current-context: prod", "current-context: dev", 1),
 		"the login method changed":       loginConfigYAML(prodURL, sso, sso),
-		"the context got another server": strings.ReplaceAll(shown, prodURL, "https://moved.example.com"),
+		"the context got another server": strings.ReplaceAll(shown, prodURL, movedURL),
 	} {
 		m := modelOnAuthScreen(t, shown)
 		writeLoginConfig(t, m.argoConfigPath, changed)
@@ -148,16 +148,14 @@ func TestTheScreenNamesTheServerThatTheLoginGoesTo(t *testing.T) {
 	putFakeArgocdOnPath(t, "exit 0")
 	m := modelOnAuthScreen(t, passwordConfig(t))
 	requireScreenLines(t, m, "Server: "+prodURL)
-	writeLoginConfig(t, m.argoConfigPath, strings.ReplaceAll(passwordConfig(t), prodURL, "https://moved.example.com"))
+	writeLoginConfig(t, m.argoConfigPath, strings.ReplaceAll(passwordConfig(t), prodURL, movedURL))
 	m, _ = pressEnterToLogIn(t, m)
-	requireScreenLines(t, m, "Server: https://moved.example.com")
+	requireScreenLines(t, m, "Server: "+movedURL)
 }
 
 func TestTheScreenNamesTheTunnelInPortForwardMode(t *testing.T) {
 	putFakeArgocdOnPath(t, "exit 0")
-	m := loginTestModel(t, passwordConfig(t))
-	m.currentContextName = "pf"
-	m.state.Server = &model.Server{BaseURL: "http://127.0.0.1:31007"}
+	m := portForwardModel(t, passwordConfig(t))
 	m, cmd := updated(m, model.SetModeMsg{Mode: model.ModeAuthRequired})
 	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
 	requireScreenLines(t, m, "Server: http://127.0.0.1:31007")
@@ -264,9 +262,13 @@ func (rec *methodRecorder) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func loggedInAgain(t *testing.T, m *Model, newConfig string) (*Model, tea.Cmd) {
 	t.Helper()
+	server, err := m.loginTarget().serverIn(readConfigForArgocd(m.loginTarget()))
+	if err != nil {
+		t.Fatal(err)
+	}
 	writeLoginConfig(t, m.argoConfigPath, newConfig)
 	m.login.running = true
-	m, cmd := updated(m, loginFinishedMsg{switchEpoch: m.switchEpoch})
+	m, cmd := updated(m, loginFinishedMsg{loggedInTo: *server, switchEpoch: m.switchEpoch})
 	return updated(m, messageOfType[loginReloadMsg](t, cmd))
 }
 
@@ -275,7 +277,7 @@ func TestAfterLoginNoAppIsCheckedAndNoActionIsRepeated(t *testing.T) {
 	rec := &methodRecorder{}
 	srv := httptest.NewServer(rec)
 	defer srv.Close()
-	m := modelOnAuthScreen(t, passwordConfig(t))
+	m := modelOnAuthScreen(t, loginConfigYAML(srv.URL, withToken(""), withToken("")))
 	m.state.Selections.SelectedApps = map[string]bool{"web": true, "api": true}
 	m.state.Modals.ConfirmTarget = charStr("__MULTI__")
 	m.state.Modals.ConfirmSyncLoading = true
@@ -296,14 +298,60 @@ func TestAfterLoginNoAppIsCheckedAndNoActionIsRepeated(t *testing.T) {
 
 func TestLoginInPortForwardModeKeepsTheTunnel(t *testing.T) {
 	putFakeArgocdOnPath(t, "exit 0")
-	m := loginTestModel(t, passwordConfig(t))
-	m.currentContextName = "pf"
-	m.state.Server = &model.Server{BaseURL: "http://127.0.0.1:31007", Token: "old", Insecure: true}
+	m := portForwardModel(t, passwordConfig(t))
 	m, _ = loggedInAgain(t, m, loginConfigYAML(prodURL, withToken("new-token"), withToken("")))
 	want := model.Server{BaseURL: "http://127.0.0.1:31007", Token: "new-token", Insecure: true}
 	if *m.state.Server != want {
 		t.Errorf("server %+v, want %+v", m.state.Server, want)
 	}
+}
+
+func TestALoginDoesNotFollowAContextThatIsRedefinedMeanwhile(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	redefined := redefinedContexts(t)
+	delete(redefined, "no more certificate check")
+	for change, content := range redefined {
+		m := modelOnAuthScreen(t, renewableConfig(t, prodURL))
+		m.state.Server = &model.Server{BaseURL: prodURL, Token: "old"}
+		after, _ := loggedInAgain(t, m, content)
+		requireStillOn(t, m, after, change)
+		if after.login.running {
+			t.Errorf("%s: the login screen takes no keys", change)
+		}
+	}
+}
+
+func TestTheLoginScreenShowsTheServerAfterAContextWasRedefinedMeanwhile(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	m, cmd := loggedInAgain(t, m, strings.ReplaceAll(passwordConfig(t), prodURL, movedURL))
+	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
+	requireScreenLines(t, m, "Server: "+movedURL)
+}
+
+func TestALoginKeepsWhatTheUserAcceptedInArgocd(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	plain := strings.ReplaceAll(passwordConfig(t), prodURL, "prod.example.com")
+	m := modelOnAuthScreen(t, plain)
+	accepted := strings.Replace(plain, "{server: 'prod.example.com'}", "{server: 'prod.example.com', plain-text: true, insecure: true}", 1)
+	m, _ = loggedInAgain(t, m, accepted)
+	if m.state.Server.BaseURL != "http://prod.example.com" || !m.state.Server.Insecure {
+		t.Errorf("server %+v, want plain text to the same host", m.state.Server)
+	}
+}
+
+func TestNoLoginOfferWhenTheContextBecamePortForward(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, redefinedContexts(t)["port-forward in place of a host"])
+	if m.login.offer != nil {
+		t.Errorf("offer %+v without a tunnel, want none", m.login.offer)
+	}
+}
+
+func TestTheScreenNamesTheRootPathOfTheServer(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, redefinedContexts(t)["another root path, same host"])
+	requireScreenLines(t, m, "Server: "+prodURL+"/other")
 }
 
 func TestAFailedLoginStaysOnTheAuthScreenAndCanBeTriedAgain(t *testing.T) {

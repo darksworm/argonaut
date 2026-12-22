@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/darksworm/argonaut/pkg/config"
+	"github.com/darksworm/argonaut/pkg/model"
 )
 
 const (
@@ -109,7 +110,10 @@ func loginArgsCases(t *testing.T) []loginArgsCase {
 }
 
 func loginTestTarget(contextName string) loginTarget {
-	return loginTarget{configPath: "/tmp/argo config", contextName: contextName, portForwardNamespace: "argo-ns"}
+	return loginTarget{
+		configPath: "/tmp/argo config", contextName: contextName, portForwardNamespace: "argo-ns",
+		running: &model.Server{BaseURL: "http://127.0.0.1:31007"}, tunnelled: contextName == "pf",
+	}
 }
 
 func TestLoginArguments(t *testing.T) {

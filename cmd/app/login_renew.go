@@ -79,12 +79,21 @@ func (m *Model) checkLoginRenewal() tea.Cmd {
 
 func renewalArgs(cfg *config.ArgoCLIConfig, target loginTarget) []string {
 	entries, found := cfg.EntriesForContext(target.contextName)
-	if !found || entries.Server.Core || entries.User.RefreshToken == "" || !argocdSavesTokenWhereContextReadsIt(entries) {
+	if !found || !argocdCanRenew(entries) || !target.stillPointsToRunningServer(cfg) {
 		return nil
 	}
 	args := []string{"account", "get-user-info", "--argocd-context", target.contextName}
 	args = append(args, target.portForwardArgs(entries.Server)...)
 	return append(args, target.connectionArgs(entries.Server)...)
+}
+
+func argocdCanRenew(entries config.ContextEntries) bool {
+	return !entries.Server.Core && entries.User.RefreshToken != "" && argocdSavesTokenWhereContextReadsIt(entries)
+}
+
+func (target loginTarget) stillPointsToRunningServer(cfg *config.ArgoCLIConfig) bool {
+	server, err := target.serverIn(cfg)
+	return err == nil && sameConnection(server, target.running)
 }
 
 func (m *Model) onLoginRenewalChecked(msg loginRenewalCheckedMsg) (tea.Model, tea.Cmd) {
@@ -104,15 +113,18 @@ func (m *Model) onLoginRenewalChecked(msg loginRenewalCheckedMsg) (tea.Model, te
 func (m *Model) runLoginRenewal(args []string) tea.Cmd {
 	epoch := m.switchEpoch
 	target := m.loginTarget()
-	server := m.state.Server
 	return func() tea.Msg {
 		runArgocdQuietly(args, loginRenewalLimit)
-		result := serverAfterLogin(target, server)
-		if result.Error != nil || result.Server.Token == server.Token {
+		result := serverAfterLogin(target)
+		if !renewsRunningServer(result, target.running) {
 			return loginRenewedMsg{switchEpoch: epoch}
 		}
 		return loginRenewedMsg{reload: &result, switchEpoch: epoch}
 	}
+}
+
+func renewsRunningServer(result model.ContextSwitchResultMsg, running *model.Server) bool {
+	return result.Error == nil && sameConnection(result.Server, running) && result.Server.Token != running.Token
 }
 
 func runArgocdQuietly(args []string, limit time.Duration) {
