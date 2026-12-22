@@ -16,6 +16,17 @@ func buildTerminateTestModel(phase string) *Model {
 	return m
 }
 
+func testAppTarget() model.AppActionTarget {
+	return model.AppActionTarget{AppName: "test-app", AppNamespace: charStr("test-namespace")}
+}
+
+func terminateFailedMsg(target model.AppActionTarget, reason string) model.TerminateCompletedMsg {
+	return model.TerminateCompletedMsg{
+		Targets: []model.AppActionTarget{target},
+		Failed:  []model.TerminateFailure{{Target: target, Reason: reason}},
+	}
+}
+
 func TestTerminate_OpensConfirmationForRunningOperation(t *testing.T) {
 	m := buildTerminateTestModel("Running")
 
@@ -28,11 +39,11 @@ func TestTerminate_OpensConfirmationForRunningOperation(t *testing.T) {
 	if st == nil {
 		t.Fatal("Expected terminate modal state, got nil")
 	}
-	if st.AppName != "test-app" {
-		t.Errorf("Expected the modal to target test-app, got %q", st.AppName)
+	if st.Targets[0].AppName != "test-app" {
+		t.Errorf("Expected the modal to target test-app, got %q", st.Targets[0].AppName)
 	}
-	if st.AppNamespace == nil || *st.AppNamespace != "test-namespace" {
-		t.Errorf("Expected the modal to carry the app namespace, got %v", st.AppNamespace)
+	if st.Targets[0].AppNamespace == nil || *st.Targets[0].AppNamespace != "test-namespace" {
+		t.Errorf("Expected the modal to carry the app namespace, got %v", st.Targets[0].AppNamespace)
 	}
 }
 
@@ -59,7 +70,7 @@ func TestTerminate_TKeyTargetsTheTreesAppInTreeView(t *testing.T) {
 	if m.state.Mode != model.ModeConfirmTerminate {
 		t.Fatalf("Expected t to open the terminate confirmation, got mode %q", m.state.Mode)
 	}
-	if st := m.state.Modals.Terminate; st == nil || st.AppName != "test-app" {
+	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "test-app" {
 		t.Errorf("Expected the modal to target the tree's app, got %+v", st)
 	}
 }
@@ -79,7 +90,7 @@ func TestTerminate_TrustsThePaneOverAStaleAppList(t *testing.T) {
 	if m.state.Mode != model.ModeConfirmTerminate {
 		t.Fatalf("Expected the pane's Running phase to allow terminating, got mode %q", m.state.Mode)
 	}
-	if st := m.state.Modals.Terminate; st == nil || st.AppName != "test-app" {
+	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "test-app" {
 		t.Errorf("Expected the modal to target the pane's app, got %+v", st)
 	}
 }
@@ -97,7 +108,7 @@ func TestTerminate_TargetsThePanesAppNotTheCursor(t *testing.T) {
 
 	m.handleKeyMsg(testKeyMsg("t"))
 
-	if st := m.state.Modals.Terminate; st == nil || st.AppName != "zzz-other-app" {
+	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "zzz-other-app" {
 		t.Errorf("Expected the modal to target the pane's app, got %+v", st)
 	}
 }
@@ -141,7 +152,7 @@ func TestTerminate_ClosesTheModalOnceAccepted(t *testing.T) {
 	m.handleTerminateOperation()
 	m.state.Modals.Terminate.Loading = true
 
-	m.Update(model.TerminateCompletedMsg{AppName: "test-app"})
+	m.Update(model.TerminateCompletedMsg{Targets: []model.AppActionTarget{testAppTarget()}})
 
 	if m.state.Mode != model.ModeNormal {
 		t.Errorf("Expected to return to normal mode, got %q", m.state.Mode)
@@ -159,7 +170,7 @@ func TestTerminate_KeepsTheModalOpenWithTheFailureReason(t *testing.T) {
 	m.handleTerminateOperation()
 	m.state.Modals.Terminate.Loading = true
 
-	m.Update(model.TerminateCompletedMsg{AppName: "test-app", Error: "no operation is in progress"})
+	m.Update(terminateFailedMsg(testAppTarget(), "no operation is in progress"))
 
 	if m.state.Mode != model.ModeConfirmTerminate {
 		t.Errorf("Expected the modal to stay open, got mode %q", m.state.Mode)
@@ -219,7 +230,7 @@ func TestTerminate_LateCompletionLeavesANewerModalAlone(t *testing.T) {
 	// The user has moved on to a different confirmation
 	m.state.Mode = model.ModeConfirmSync
 
-	m.Update(model.TerminateCompletedMsg{AppName: "test-app"})
+	m.Update(model.TerminateCompletedMsg{Targets: []model.AppActionTarget{testAppTarget()}})
 
 	if m.state.Mode != model.ModeConfirmSync {
 		t.Errorf("Expected the newer modal to stay open, got mode %q", m.state.Mode)
@@ -229,9 +240,9 @@ func TestTerminate_LateCompletionLeavesANewerModalAlone(t *testing.T) {
 func TestTerminate_LateFailureDoesNotLandOnAnotherApp(t *testing.T) {
 	m := buildTerminateTestModel("Running")
 	m.handleTerminateOperation()
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "zzz-other-app", Loading: true}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "zzz-other-app"}}, Loading: true}
 
-	m.Update(model.TerminateCompletedMsg{AppName: "test-app", Error: "no operation is in progress"})
+	m.Update(terminateFailedMsg(testAppTarget(), "no operation is in progress"))
 
 	st := m.state.Modals.Terminate
 	if st.Error != "" {
@@ -250,7 +261,7 @@ func TestTerminate_CompletionFromAPreviousContextIsIgnored(t *testing.T) {
 	m.state.Modals.Terminate.Loading = true
 	m.switchEpoch++
 
-	m.Update(model.TerminateCompletedMsg{AppName: "test-app", SwitchEpoch: m.switchEpoch - 1})
+	m.Update(model.TerminateCompletedMsg{Targets: []model.AppActionTarget{testAppTarget()}, SwitchEpoch: m.switchEpoch - 1})
 
 	if m.state.Mode != model.ModeConfirmTerminate {
 		t.Errorf("Expected the modal to survive a stale completion, got mode %q", m.state.Mode)
@@ -277,7 +288,7 @@ func TestTerminate_DistinguishesSameNameAppsInDifferentNamespaces(t *testing.T) 
 	if st == nil {
 		t.Fatal("Expected the running app in team-b to be terminable, got no modal")
 	}
-	if st.AppNamespace == nil || *st.AppNamespace != "team-b" {
-		t.Errorf("Expected the modal to target team-b, got %v", st.AppNamespace)
+	if st.Targets[0].AppNamespace == nil || *st.Targets[0].AppNamespace != "team-b" {
+		t.Errorf("Expected the modal to target team-b, got %v", st.Targets[0].AppNamespace)
 	}
 }

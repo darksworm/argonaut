@@ -11,7 +11,7 @@ var pkgModelBoldButton = regexp.MustCompile("\x1b\\[1;[0-9;]*m(Terminate|Cancel)
 
 func pkgModelHighlightedTerminateButtons(selected int) []string {
 	m := tandemModel()
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "web", ConfirmSelected: selected}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "web"}}, ConfirmSelected: selected}
 	var labels []string
 	for _, match := range pkgModelBoldButton.FindAllStringSubmatch(m.renderTerminateConfirmModal(), -1) {
 		labels = append(labels, match[1])

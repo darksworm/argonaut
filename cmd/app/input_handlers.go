@@ -1452,8 +1452,7 @@ func (m *Model) handleTerminateOperation() (tea.Model, tea.Cmd) {
 
 	m.state.Mode = model.ModeConfirmTerminate
 	m.state.Modals.Terminate = &model.TerminateState{
-		AppName:      name,
-		AppNamespace: appNamespace,
+		Targets: []model.AppActionTarget{{AppName: name, AppNamespace: appNamespace}},
 	}
 
 	cblog.With("component", "terminate").Debug("Opening terminate confirmation", "app", name)
@@ -1572,7 +1571,7 @@ func (m *Model) executeTerminate() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	st.Loading = true
-	return m, m.terminateOperation(st.AppName, st.AppNamespace)
+	return m, m.terminateOperations(st.Targets)
 }
 
 func (m *Model) handleResourceAction() (tea.Model, tea.Cmd) {

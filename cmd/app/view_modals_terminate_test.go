@@ -10,7 +10,7 @@ import (
 func TestTerminateModal_AsksAboutTheAppUnderTheCursor(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmTerminate
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "demo-app"}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "demo-app"}}}
 
 	out := stripANSI(m.renderTerminateConfirmModal())
 
@@ -28,7 +28,7 @@ func TestTerminateModal_AsksAboutTheAppUnderTheCursor(t *testing.T) {
 func TestTerminateModal_IsTheActiveOverlayWhileConfirming(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmTerminate
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "demo-app"}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "demo-app"}}}
 
 	overlay := m.activeOverlay()
 	if overlay == nil {
@@ -48,7 +48,7 @@ func TestTerminateModal_IsTheActiveOverlayWhileConfirming(t *testing.T) {
 func TestGolden_TerminateModal_Confirm(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmTerminate
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "demo-app"}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "demo-app"}}}
 	compareWithGolden(t, "modal_terminate_confirm", stripANSI(m.renderTerminateConfirmModal()))
 }
 
@@ -58,10 +58,10 @@ func TestTerminateModal_HighlightsTheSelectedButton(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmTerminate
 
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "demo-app"}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "demo-app"}}}
 	terminateSelected := m.renderTerminateConfirmModal()
 
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "demo-app", ConfirmSelected: 1}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "demo-app"}}, ConfirmSelected: 1}
 	cancelSelected := m.renderTerminateConfirmModal()
 
 	if terminateSelected == cancelSelected {
@@ -76,7 +76,7 @@ func TestGolden_TerminateModal_Error(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmTerminate
 	m.state.Modals.Terminate = &model.TerminateState{
-		AppName: "demo-app",
+		Targets: []model.AppActionTarget{{AppName: "demo-app"}},
 		Error:   "Unable to terminate operation. No operation is in progress",
 	}
 	compareWithGolden(t, "modal_terminate_error", stripANSI(m.renderTerminateConfirmModal()))
@@ -86,7 +86,7 @@ func TestTerminateModal_ShowsWhyTheAttemptFailed(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmTerminate
 	m.state.Modals.Terminate = &model.TerminateState{
-		AppName: "demo-app",
+		Targets: []model.AppActionTarget{{AppName: "demo-app"}},
 		Error:   "no operation is in progress",
 	}
 

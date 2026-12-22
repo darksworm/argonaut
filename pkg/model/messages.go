@@ -199,9 +199,14 @@ type ResourceSyncErrorMsg struct {
 	Error string
 }
 
+type TerminateFailure struct {
+	Target AppActionTarget
+	Reason string
+}
+
 type TerminateCompletedMsg struct {
-	AppName     string
-	Error       string
+	Targets     []AppActionTarget
+	Failed      []TerminateFailure
 	SwitchEpoch int
 }
 

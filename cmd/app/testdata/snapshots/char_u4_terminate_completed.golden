@@ -1,7 +1,12 @@
 ### error, modal waits on web: error shown, loading cleared
 == msg model.TerminateCompletedMsg
-  msg.AppName = "web"
-  msg.Error = "no operation"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Targets[0].AppNamespace = &"team-b"
+  msg.Failed.len = 1
+  msg.Failed[0].Target.AppName = "web"
+  msg.Failed[0].Target.AppNamespace = &"team-b"
+  msg.Failed[0].Reason = "no operation"
   msg.SwitchEpoch = 2
 state:
   ~ state.Modals.Terminate.Loading: true -> false
@@ -14,8 +19,13 @@ logs: none
 
 ### error for another app: status only
 == msg model.TerminateCompletedMsg
-  msg.AppName = "api"
-  msg.Error = "no operation"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "api"
+  msg.Targets[0].AppNamespace = &"team-b"
+  msg.Failed.len = 1
+  msg.Failed[0].Target.AppName = "api"
+  msg.Failed[0].Target.AppNamespace = &"team-b"
+  msg.Failed[0].Reason = "no operation"
   msg.SwitchEpoch = 2
 state:
   ~ statusService.currentStatus: "" -> "Failed to terminate api: no operation"
@@ -26,8 +36,13 @@ logs: none
 
 ### error, stale epoch: status only
 == msg model.TerminateCompletedMsg
-  msg.AppName = "web"
-  msg.Error = "no operation"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Targets[0].AppNamespace = &"team-b"
+  msg.Failed.len = 1
+  msg.Failed[0].Target.AppName = "web"
+  msg.Failed[0].Target.AppNamespace = &"team-b"
+  msg.Failed[0].Reason = "no operation"
   msg.SwitchEpoch = 1
 state:
   ~ statusService.currentStatus: "" -> "Failed to terminate web: no operation"
@@ -38,8 +53,13 @@ logs: none
 
 ### error, no modal: status only
 == msg model.TerminateCompletedMsg
-  msg.AppName = "web"
-  msg.Error = "no operation"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Targets[0].AppNamespace = &"team-b"
+  msg.Failed.len = 1
+  msg.Failed[0].Target.AppName = "web"
+  msg.Failed[0].Target.AppNamespace = &"team-b"
+  msg.Failed[0].Reason = "no operation"
   msg.SwitchEpoch = 2
 state:
   ~ statusService.currentStatus: "" -> "Failed to terminate web: no operation"
@@ -50,7 +70,9 @@ logs: none
 
 ### success, modal waits on web: modal closed
 == msg model.TerminateCompletedMsg
-  msg.AppName = "web"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Targets[0].AppNamespace = &"team-b"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-terminate" -> "normal"
@@ -63,7 +85,9 @@ logs: none
 
 ### success for another app: status only
 == msg model.TerminateCompletedMsg
-  msg.AppName = "api"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "api"
+  msg.Targets[0].AppNamespace = &"team-b"
   msg.SwitchEpoch = 2
 state:
   ~ statusService.currentStatus: "" -> "Terminating operation for api"
@@ -74,7 +98,9 @@ logs: none
 
 ### success, stale epoch: status only, modal kept
 == msg model.TerminateCompletedMsg
-  msg.AppName = "web"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Targets[0].AppNamespace = &"team-b"
   msg.SwitchEpoch = 1
 state:
   ~ statusService.currentStatus: "" -> "Terminating operation for web"
@@ -85,7 +111,9 @@ logs: none
 
 ### success, no modal: status only
 == msg model.TerminateCompletedMsg
-  msg.AppName = "web"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Targets[0].AppNamespace = &"team-b"
   msg.SwitchEpoch = 2
 state:
   ~ statusService.currentStatus: "" -> "Terminating operation for web"
