@@ -1,0 +1,41 @@
+100x30
+|╭────────────────────────────────────────────────────────────────────────────────────────────────╮|
+|│ ▲NAME                                                          SYNC          HEALTH  AUTO-SYNC │|
+|│ a-synced-healthy                                           V Synced       V Healthy  V Enabled │|
+|│ b-outofsync-degraded                                    ^ OutOfSync      ! Degraded        Off │|
+|│ c-unknown-progressing                                     ? Unknown   . Progressing  V Enabled │|
+|│ d-other-missing                                             ! Other       ? Missing        Off │|
+|│ e-empty-suspended                                                !      ? Suspended        Off │|
+|│ f-synced-unknown                                           V Synced       ? Unknown        Off │|
+|│ g-synced-empty                                             V Synced              ?         Off │|
+|│ h-日本語アプリ                                             V Synced       V Healthy        Off │|
+|│ i-long-name-long-name-long-name-long-name-long-name...  ^ OutOfSync       V Healthy        Off │|
+|│                                                                                                │|
+|╰────────────────────────────────────────────────────────────────────────────────────────────────╯|
+raw "\x1b[95m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m"
+raw "\x1b[95m│\x1b[m \x1b[1;93m▲NAME\x1b[m                                                          \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m a-synced-healthy                                           \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m  \x1b[92mV Enabled\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m b-outofsync-degraded                                    \x1b[91m^ OutOfSync\x1b[m      \x1b[91m! Degraded\x1b[m        \x1b[90mOff\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m c-unknown-progressing                                     \x1b[90m? Unknown\x1b[m   \x1b[93m. Progressing\x1b[m  \x1b[92mV Enabled\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m d-other-missing                                             \x1b[90m! Other\x1b[m       \x1b[90m? Missing\x1b[m        \x1b[90mOff\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m e-empty-suspended                                                \x1b[90m! \x1b[m     \x1b[90m? Suspended\x1b[m        \x1b[90mOff\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m f-synced-unknown                                           \x1b[92mV Synced\x1b[m       \x1b[90m? Unknown\x1b[m        \x1b[90mOff\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m g-synced-empty                                             \x1b[92mV Synced\x1b[m              \x1b[90m? \x1b[m        \x1b[90mOff\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m h-日本語アプリ                                             \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m \x1b[38;2;0;0;0;105mi-long-name-long-name-long-name-long-name-long-name...  ^ OutOfSync       V Healthy        Off\x1b[m \x1b[95m│\x1b[m"
+raw "\x1b[95m│\x1b[m                                                                                                \x1b[95m│\x1b[m"
+raw "\x1b[95m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m"
+40x24
+|╭────────────────────────────────────╮|
+|│ ▲NAME                     S  H  A  │|
+|│ a-synced-healthy          V  V   V │|
+|│ b-outofsync-degraded      ^  !   - │|
+|│ c-unknown-progressing     ?  .   V │|
+|│ d-other-missing           !  ?   - │|
+|│ e-empty-suspended         !  ?   - │|
+|│ f-synced-unknown          V  ?   - │|
+|│ g-synced-empty            V  ?   - │|
+|│ h-日本語アプリ            V  V   - │|
+|│ i-long-name-long-name-... ^  V   - │|
+|│                                    │|
+|╰────────────────────────────────────╯|

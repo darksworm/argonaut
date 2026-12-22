@@ -1,0 +1,60 @@
+cols=0 header=10 row=10 active=10
+  header "\x1b[1;93m▲\x1b[m \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "p \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mp ^  .   V\x1b[m"
+cols=14 header=10 row=10 active=10
+  header "\x1b[1;93m▲\x1b[m \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "p \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mp ^  .   V\x1b[m"
+cols=15 header=10 row=10 active=10
+  header "\x1b[1;93m▲\x1b[m \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "p \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mp ^  .   V\x1b[m"
+cols=16 header=10 row=10 active=10
+  header "\x1b[1;93m▲\x1b[m \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "p \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mp ^  .   V\x1b[m"
+cols=17 header=11 row=11 active=11
+  header "\x1b[1;93m▲N\x1b[m \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "pa \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpa ^  .   V\x1b[m"
+cols=18 header=12 row=12 active=12
+  header "\x1b[1;93m▲NA\x1b[m \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "pay \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpay ^  .   V\x1b[m"
+cols=19 header=13 row=13 active=13
+  header "\x1b[1;93m▲NAM\x1b[m \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "p... \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mp... ^  .   V\x1b[m"
+cols=40 header=34 row=34 active=34
+  header "\x1b[1;93m▲NAME\x1b[m                     \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "payments-api              \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpayments-api              ^  .   V\x1b[m"
+cols=50 header=44 row=44 active=44
+  header "\x1b[1;93m▲NAME\x1b[m                               \x1b[1;93mS \x1b[m \x1b[1;93mH \x1b[m \x1b[1;93mA \x1b[m"
+  row    "payments-api                        \x1b[91m^ \x1b[m \x1b[93m. \x1b[m  \x1b[92mV\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpayments-api                        ^  .   V\x1b[m"
+cols=51 header=45 row=45 active=45
+  header "\x1b[1;93m▲NAME\x1b[m         \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+  row    "pa...  \x1b[91m^ OutOfSync\x1b[m   \x1b[93m. Progressing\x1b[m  \x1b[92mV Enabled\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpa...  ^ OutOfSync   . Progressing  V Enabled\x1b[m"
+cols=52 header=46 row=46 active=46
+  header "\x1b[1;93m▲NAME\x1b[m          \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+  row    "pay...  \x1b[91m^ OutOfSync\x1b[m   \x1b[93m. Progressing\x1b[m  \x1b[92mV Enabled\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpay...  ^ OutOfSync   . Progressing  V Enabled\x1b[m"
+cols=55 header=49 row=49 active=49
+  header "\x1b[1;93m▲NAME\x1b[m             \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+  row    "paymen...  \x1b[91m^ OutOfSync\x1b[m   \x1b[93m. Progressing\x1b[m  \x1b[92mV Enabled\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpaymen...  ^ OutOfSync   . Progressing  V Enabled\x1b[m"
+cols=56 header=50 row=50 active=50
+  header "\x1b[1;93m▲NAME\x1b[m              \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+  row    "payment...  \x1b[91m^ OutOfSync\x1b[m   \x1b[93m. Progressing\x1b[m  \x1b[92mV Enabled\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpayment...  ^ OutOfSync   . Progressing  V Enabled\x1b[m"
+cols=57 header=51 row=51 active=51
+  header "\x1b[1;93m▲NAME\x1b[m               \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+  row    "payments...  \x1b[91m^ OutOfSync\x1b[m   \x1b[93m. Progressing\x1b[m  \x1b[92mV Enabled\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpayments...  ^ OutOfSync   . Progressing  V Enabled\x1b[m"
+cols=100 header=94 row=94 active=94
+  header "\x1b[1;93m▲NAME\x1b[m                                                          \x1b[1;93mSYNC\x1b[m          \x1b[1;93mHEALTH\x1b[m  \x1b[1;93mAUTO-SYNC\x1b[m"
+  row    "payments-api                                            \x1b[91m^ OutOfSync\x1b[m   \x1b[93m. Progressing\x1b[m  \x1b[92mV Enabled\x1b[m"
+  active "\x1b[38;2;0;0;0;105mpayments-api                                            ^ OutOfSync   . Progressing  V Enabled\x1b[m"
