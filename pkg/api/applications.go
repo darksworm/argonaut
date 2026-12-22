@@ -28,10 +28,11 @@ type ApplicationSource struct {
 }
 
 type ApplicationMetadata struct {
-	Name              string           `json:"name"`
-	DeletionTimestamp string           `json:"deletionTimestamp,omitempty"`
-	Namespace         string           `json:"namespace,omitempty"`
-	OwnerReferences   []OwnerReference `json:"ownerReferences,omitempty"`
+	Name              string            `json:"name"`
+	DeletionTimestamp string            `json:"deletionTimestamp,omitempty"`
+	Annotations       map[string]string `json:"annotations,omitempty"`
+	Namespace         string            `json:"namespace,omitempty"`
+	OwnerReferences   []OwnerReference  `json:"ownerReferences,omitempty"`
 }
 
 type ApplicationDestination struct {
@@ -707,22 +708,6 @@ func syncResourceStatus(r ResourceResult) string {
 		return r.HookPhase
 	}
 	return r.Status
-}
-
-func awaitingPruneConfirmation(argoApp ArgoApplication) bool {
-	if argoApp.Status.OperationState.Phase != "Running" {
-		return false
-	}
-	sync := argoApp.Status.OperationState.Operation.Sync
-	if sync == nil || !sync.Prune {
-		return false
-	}
-	for _, r := range argoApp.Status.Resources {
-		if r.RequiresPruning && r.RequiresDeletionConfirmation {
-			return true
-		}
-	}
-	return false
 }
 
 func describeOperation(argoApp ArgoApplication) (operation, note string) {
