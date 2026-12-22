@@ -20,9 +20,6 @@ const (
 )
 
 func (m *Model) openTerminateForCheckedApps(checked []model.App) tea.Cmd {
-	if name := duplicateAppName(checked); name != "" {
-		return m.showFooterNotice("Multiple apps named " + name + " — clear the selection and use that row")
-	}
 	running := m.appsWithRunningSync(checked)
 	if len(running) == 0 {
 		return m.showFooterNotice("No running sync in the checked apps")
