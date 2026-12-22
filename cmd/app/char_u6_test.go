@@ -314,10 +314,12 @@ func u6DispatchRows() []u6DispatchRow {
 		{
 			caseType: "model.TerminateCompletedMsg",
 			setup: func(m *Model) {
-				m.state.Modals.Terminate = &model.TerminateState{AppName: "web", Loading: true}
+				m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "web"}}, Loading: true}
 			},
 			msg: func(m *Model) tea.Msg {
-				return model.TerminateCompletedMsg{AppName: "web", Error: "fail", SwitchEpoch: 2}
+				target := model.AppActionTarget{AppName: "web"}
+				return model.TerminateCompletedMsg{Targets: []model.AppActionTarget{target}, SwitchEpoch: 2,
+					Failed: []model.TerminateFailure{{Target: target, Reason: "fail"}}}
 			},
 		},
 		{

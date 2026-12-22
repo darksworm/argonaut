@@ -81,3 +81,26 @@ func TestTerminateOperation_ReportsServerRejection(t *testing.T) {
 		t.Errorf("Expected Argo CD's reason to reach the caller, got %v", err)
 	}
 }
+
+func TestIsNoOperationInProgress(t *testing.T) {
+	for name, c := range map[string]struct {
+		status int
+		body   string
+		want   bool
+	}{
+		"sync already finished": {http.StatusBadRequest, `{"error":"Unable to terminate operation. No operation is in progress"}`, true},
+		"other bad request":     {http.StatusBadRequest, `{"error":"application name is invalid"}`, false},
+		"permission denied":     {http.StatusForbidden, `{"error":"permission denied"}`, false},
+		"terminated":            {http.StatusOK, "{}", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := p3NewServer(t, c.status, c.body)
+
+			err := s.service().TerminateOperation(context.Background(), "web", nil)
+
+			if got := IsNoOperationInProgress(err); got != c.want {
+				t.Errorf("got %t for %v, want %t", got, err, c.want)
+			}
+		})
+	}
+}

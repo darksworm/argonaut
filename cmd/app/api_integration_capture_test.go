@@ -74,17 +74,17 @@ func TestS2_TerminateOperationKeepsTheContextItWasBuiltIn(t *testing.T) {
 			c := s2NewContextSwitch(t)
 			c.builtLog.answer("DELETE /api/v1/applications/web/operation", answer.status, "{}")
 
-			msg := c.runAfterSwitch(t, c.m.terminateOperation("web", nil))
+			msg := c.runAfterSwitch(t, c.m.terminateOperations(model.TerminateState{Targets: []model.AppActionTarget{{AppName: "web"}}}))
 
 			done, ok := msg.(model.TerminateCompletedMsg)
 			if !ok {
 				t.Fatalf("got %T, want model.TerminateCompletedMsg", msg)
 			}
-			if done.AppName != "web" || done.SwitchEpoch != s2BuildEpoch {
-				t.Errorf("got app %q in epoch %d, want web in epoch %d", done.AppName, done.SwitchEpoch, s2BuildEpoch)
+			if done.Targets[0].AppName != "web" || done.SwitchEpoch != s2BuildEpoch {
+				t.Errorf("got app %q in epoch %d, want web in epoch %d", done.Targets[0].AppName, done.SwitchEpoch, s2BuildEpoch)
 			}
-			if failed := done.Error != ""; failed != answer.fails {
-				t.Errorf("error = %q, want an error: %t", done.Error, answer.fails)
+			if failed := len(done.Failed) > 0; failed != answer.fails {
+				t.Errorf("failures = %+v, want a failure: %t", done.Failed, answer.fails)
 			}
 			c.expectOnlyBuiltServerAsked(t)
 		})
