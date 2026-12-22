@@ -6,19 +6,15 @@ import (
 	"sync"
 )
 
-// syncPolicyTargetLocks serializes writes to the same app while leaving
-// disjoint apps free to patch in parallel
 type syncPolicyTargetLocks struct {
 	mu    sync.Mutex
 	byKey map[syncPolicyAppKey]*sync.Mutex
 }
 
-// newSyncPolicyTargetLocks builds an empty lock table
 func newSyncPolicyTargetLocks() *syncPolicyTargetLocks {
 	return &syncPolicyTargetLocks{byKey: make(map[syncPolicyAppKey]*sync.Mutex)}
 }
 
-// mutex is the lock for one app and namespace
 func (s *syncPolicyTargetLocks) mutex(key syncPolicyAppKey) *sync.Mutex {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -33,7 +29,6 @@ func (s *syncPolicyTargetLocks) mutex(key syncPolicyAppKey) *sync.Mutex {
 	return m
 }
 
-// syncPolicyLockOrder is a stable lock order for one save
 func syncPolicyLockOrder(keys []syncPolicyAppKey) []syncPolicyAppKey {
 	if len(keys) == 0 {
 		return nil
@@ -59,15 +54,12 @@ func syncPolicyLockOrder(keys []syncPolicyAppKey) []syncPolicyAppKey {
 	return uniq
 }
 
-// lockAll holds every target this save will write, so a later save cannot
-// patch one of them until this save has finished all of its writes
 func (s *syncPolicyTargetLocks) lockAll(keys []syncPolicyAppKey) {
 	for _, key := range syncPolicyLockOrder(keys) {
 		s.mutex(key).Lock()
 	}
 }
 
-// unlockAll releases the locks taken by lockAll
 func (s *syncPolicyTargetLocks) unlockAll(keys []syncPolicyAppKey) {
 	sorted := syncPolicyLockOrder(keys)
 	for i := len(sorted) - 1; i >= 0; i-- {

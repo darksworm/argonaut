@@ -8,37 +8,27 @@ import (
 	"github.com/darksworm/argonaut/pkg/theme"
 )
 
-// Global variables for storing current theme colors
 var (
-	// Theme colors (these will be set by applyTheme)
 	currentPalette theme.Palette
 
-	// Background colors for special use cases
 	mutedBG color.Color
 
-	// Derived foreground colors for themed backgrounds
 	textOnSelected       color.Color
 	textOnCursorSelected color.Color
 	textOnAccent         color.Color
 	textOnInfo           color.Color
 	textOnDanger         color.Color
 
-	// Modal-specific colors
 	keycapBG   color.Color
 	neutralBG  color.Color
 	inactiveBG color.Color
 
-	// Table colors
 	tableBorderColor color.Color
 	tableSelectedFG  color.Color
 	tableSelectedBG  color.Color
 )
 
-// applyTheme updates global color variables and derived styles used
-// throughout the TUI. Call this early at startup and whenever the theme
-// changes.
 func applyTheme(p theme.Palette) {
-	// Store the current palette globally
 	currentPalette = p
 
 	p = withThemeDefaults(p)
@@ -47,7 +37,6 @@ func applyTheme(p theme.Palette) {
 	applyThemeStyles(p)
 }
 
-// withThemeDefaults fills in the optional palette fields that are nil.
 func withThemeDefaults(p theme.Palette) theme.Palette {
 	if p.CursorSelectedBG == nil {
 		p.CursorSelectedBG = p.Accent
@@ -68,9 +57,7 @@ func withThemeDefaults(p theme.Palette) theme.Palette {
 	return p
 }
 
-// applyThemeColors sets the base, help and background colors.
 func applyThemeColors(p theme.Palette) {
-	// Update base color variables in view.go
 	magentaBright = p.Accent
 	yellowBright = p.Warning
 	dimColor = p.Dim
@@ -82,7 +69,6 @@ func applyThemeColors(p theme.Palette) {
 	whiteBright = p.Text
 	redColor = outOfSyncColor
 
-	// Update help colors
 	helpTitleColor = p.Info
 	helpSectionColor = p.Warning
 	helpHighlightColor = p.Success
@@ -90,23 +76,17 @@ func applyThemeColors(p theme.Palette) {
 	helpDimColor = p.Dim
 	helpUrlColor = p.Accent
 
-	// Store background colors
 	mutedBG = p.MutedBG
 }
 
-// applyThemeContrast sets the modal and table colors and the foregrounds
-// that keep text readable on themed backgrounds.
 func applyThemeContrast(p theme.Palette) {
-	// Calculate high-contrast foregrounds for key backgrounds
 	textOnSelected = ensureContrastingForeground(p.SelectedBG, p.Text)
 	textOnCursorSelected = ensureContrastingForeground(p.CursorSelectedBG, textOnSelected)
 
-	// Update modal colors
 	keycapBG = p.MutedBG
 	neutralBG = p.ShadeBG
 	inactiveBG = p.MutedBG
 
-	// Update table colors
 	tableBorderColor = p.Border
 	tableSelectedFG = textOnSelected
 	tableSelectedBG = p.SelectedBG
@@ -115,7 +95,6 @@ func applyThemeContrast(p theme.Palette) {
 	textOnDanger = ensureContrastingForeground(p.Danger, p.Text)
 }
 
-// applyThemeStyles rebuilds frequently used styles so they pick up new colors.
 func applyThemeStyles(p theme.Palette) {
 	contentBorderStyle = lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
@@ -129,19 +108,15 @@ func applyThemeStyles(p theme.Palette) {
 		Foreground(textOnSelected)
 	statusStyle = lipgloss.NewStyle().Foreground(dimColor)
 
-	// TODO: Update other styles that depend on theme colors
 	cursorOnSelectedStyle = lipgloss.NewStyle().
 		Background(p.CursorSelectedBG).
 		Foreground(textOnCursorSelected)
-	// cursorStyle = lipgloss.NewStyle().Background(p.CursorBG)
 
-	// Refresh flash uses a success/green-ish highlight
 	refreshFlashStyle = lipgloss.NewStyle().
 		Background(p.Success).
 		Foreground(textOnSelected)
 }
 
-// applyThemeToModel applies the current theme to model components that need it
 func (m *Model) applyThemeToModel() {
 	if m.treeView != nil {
 		m.treeView.ApplyTheme(currentPalette)
