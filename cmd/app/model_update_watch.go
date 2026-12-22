@@ -306,7 +306,7 @@ func (m *Model) updateTreeLoadedView(msg model.ResourceTreeLoadedMsg, tree *api.
 		appNamespace = m.resolveAppNamespace(msg.AppName)
 	}
 	m.treeView.SetAppMeta(msg.AppName, msg.Health, msg.Sync)
-	m.treeView.SetAppNamespace(msg.AppName, appNamespace)
+	m.treeView.SetAppNamespace(msg.AppName, msg.AppNamespace)
 	m.treeView.UpsertAppTree(msg.AppName, tree)
 	if app := m.findAppByNameAndNamespace(msg.AppName, appNamespace); app != nil {
 		m.treeView.SetAppSyncSummary(msg.AppName, app.SyncOp)

@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
+	"slices"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -1774,15 +1776,36 @@ func (m *Model) syncSelectedResources(targets []model.ResourceSyncTarget, prune,
 	}
 
 	appResources := resourceSyncTargetsByApp(targets)
-
-	appNames := make([]string, 0, len(appResources))
-	for name := range appResources {
-		appNames = append(appNames, name)
+	appNames := slices.Sorted(maps.Keys(appResources))
+	if refusal := m.refuseSyncOfGoneApp(appNames); refusal != nil {
+		return refusal
 	}
 
 	call := resourceSyncCall{targetCount: len(targets), appResources: appResources, appNames: appNames,
 		appNamespaces: m.shownAppNamespaces(appNames), prune: prune, force: force, epoch: m.switchEpoch, server: m.state.Server}
 	return call.run
+}
+
+func (m *Model) refuseSyncOfGoneApp(appNames []string) tea.Cmd {
+	for _, name := range appNames {
+		if m.treeShowsAppWithoutNamespace(name) && m.watchAppIndex(name, nil) < 0 {
+			return func() tea.Msg {
+				return model.ResourceSyncErrorMsg{Error: "Application " + name + " is no longer in the list"}
+			}
+		}
+	}
+	return nil
+}
+
+func (m *Model) treeShowsAppWithoutNamespace(appName string) bool {
+	if treeApp := m.state.UI.TreeApp; treeApp != nil && treeApp.Name == appName {
+		return appNamespaceOrEmpty(treeApp.AppNamespace) == ""
+	}
+	if m.treeView == nil {
+		return false
+	}
+	appNamespace, shown := m.treeView.AppNamespace(appName)
+	return shown && appNamespace == ""
 }
 
 func (m *Model) shownAppNamespaces(appNames []string) map[string]string {

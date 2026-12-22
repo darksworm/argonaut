@@ -289,7 +289,7 @@ state:
   + treeView.syncSummaries.len = 1
   + treeView.syncSummaries["web"] = &state.Apps[0].SyncOp
   + treeView.appNamespaces.len = 1
-  + treeView.appNamespaces["web"] = "team-a"
+  + treeView.appNamespaces["web"] = ""
 cmd: set
 logs: none
 

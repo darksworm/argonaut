@@ -231,6 +231,74 @@ func TestResourceSync_OfAnAppWithoutANamespaceSendsNone(t *testing.T) {
 	}
 }
 
+func sameNameWatchDeletes(t *testing.T, m *Model, appNamespace string) *Model {
+	t.Helper()
+	next, _ := m.Update(model.AppsBatchUpdateMsg{SwitchEpoch: m.switchEpoch, Generation: m.watchGeneration,
+		Deletes: []model.AppDeletedMsg{{AppName: "web", AppNamespace: charStr(appNamespace)}}})
+	m = next.(*Model)
+	if m.watchAppIndex("web", charStr(appNamespace)) >= 0 {
+		t.Fatalf("web in %q is still listed", appNamespace)
+	}
+	return m
+}
+
+func sameNameExpectRefusedSync(t *testing.T, m *Model, apiLog *charAPILog) {
+	t.Helper()
+	if got := sameNameResourceSyncNamespaces(t, apiLog); len(got) != 0 {
+		t.Errorf("want no resource sync, got them in %q", got)
+	}
+	modals := m.state.Modals
+	if m.state.Mode != model.ModeConfirmResourceSync || modals.ResourceSyncLoading || modals.ResourceSyncError == nil ||
+		*modals.ResourceSyncError != "Application web is no longer in the list" {
+		t.Errorf("want the dialog to say why it refuses, got mode %s, loading %t, error %v", m.state.Mode, modals.ResourceSyncLoading, modals.ResourceSyncError)
+	}
+}
+
+func TestResourceSync_OfAGoneAppWithoutANamespaceIsRefused(t *testing.T) {
+	gone := map[string]func(t *testing.T, m *Model) *Model{
+		"before the dialog": func(t *testing.T, m *Model) *Model {
+			return sameNameFeedKeys(t, sameNameWatchDeletes(t, m, ""), "s", "y")
+		},
+		"while the dialog is open": func(t *testing.T, m *Model) *Model {
+			return sameNameFeedKeys(t, sameNameWatchDeletes(t, sameNameFeedKeys(t, m, "s"), ""), "y")
+		},
+		"before the tree answer arrives": func(t *testing.T, m *Model) *Model {
+			answer := charRunWithTimeout(t, m.startLoadingResourceTree(model.App{Name: "web"}))
+			next, _ := sameNameWatchDeletes(t, m, "").Update(answer)
+			m = next.(*Model)
+			m.treeView.SetSelectedIndex(1)
+			return sameNameFeedKeys(t, m, "s", "y")
+		},
+	}
+	for when, confirm := range gone {
+		for _, checked := range [][]string{{""}, {"", "argocd"}} {
+			t.Run(fmt.Sprintf("%s, tree of %q", when, checked), func(t *testing.T) {
+				m, apiLog := sameNameTreeOfCheckedApps(t, checked...)
+				sameNameExpectRefusedSync(t, confirm(t, m), apiLog)
+			})
+		}
+	}
+}
+
+func TestResourceSync_OfAGoneAppIsRefusedAlsoWithoutANeighbour(t *testing.T) {
+	m, apiLog := sameNameTreeOfCheckedApps(t, "")
+	for _, appNamespace := range []string{"team-a", "team-b", ""} {
+		m = sameNameWatchDeletes(t, m, appNamespace)
+	}
+	sameNameExpectRefusedSync(t, sameNameFeedKeys(t, m, "s", "y"), apiLog)
+}
+
+func TestResourceSync_OfAGoneAppWithANamespaceKeepsThatNamespace(t *testing.T) {
+	for _, checked := range [][]string{{"team-b"}, {"team-b", "argocd"}} {
+		m, apiLog := sameNameTreeOfCheckedApps(t, checked...)
+		m = sameNameWatchDeletes(t, sameNameWatchDeletes(t, m, ""), "team-b")
+		sameNameFeedKeys(t, m, "s", "y")
+		if got := sameNameResourceSyncNamespaces(t, apiLog); !slices.Equal(got, []string{"team-b"}) {
+			t.Errorf("tree of %q: want 1 sync in team-b, got them in %q", checked, got)
+		}
+	}
+}
+
 func sameNameRestartTreeResource(t *testing.T, m *Model) *Model {
 	t.Helper()
 	next, loadActions := m.handleResourceAction()
