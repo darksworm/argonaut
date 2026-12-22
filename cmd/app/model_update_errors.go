@@ -19,8 +19,17 @@ func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.
 		m.structuredErrorReport(msg.Error)
 	}
 	m.structuredErrorClearLoading()
+	if opensAuthScreen(msg.Error) {
+		if cmd, renewing := m.renewLogin(tokenRejected(msg.Error)); renewing {
+			return m, cmd
+		}
+	}
 	m.structuredErrorSwitchMode(msg.Error)
 	return m, m.offerLoginOnAuthScreen()
+}
+
+func opensAuthScreen(err *apperrors.ArgonautError) bool {
+	return err != nil && (err.Category == apperrors.ErrorAuth || tokenRejected(err))
 }
 
 func (m *Model) structuredErrorReport(err *apperrors.ArgonautError) {
@@ -52,7 +61,7 @@ func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
 	if err == nil || m.state.Navigation.View == model.ViewContexts {
 		return
 	}
-	if err.Category == apperrors.ErrorAuth || tokenRejected(err) {
+	if opensAuthScreen(err) {
 		m.state.Mode = model.ModeAuthRequired
 	} else if m.state.Mode == model.ModeLoading {
 		m.state.Mode = model.ModeError
@@ -217,7 +226,7 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	return m, tea.Batch(func() tea.Msg { return model.SetModeMsg{Mode: model.ModeAuthRequired} })
+	return m, m.renewLoginOrAsk(tokenRejected(msg.Error))
 }
 
 func (m *Model) authErrorShowInRollback(err error) {

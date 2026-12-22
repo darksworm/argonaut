@@ -936,6 +936,20 @@ model: replaced by *main.Model
 state: unchanged
 cmd: set
 
+### loginRenewalCheckedMsg
+== msg main.loginRenewalCheckedMsg
+  msg.switchEpoch = 2
+state:
+  ~ login.renewal: 1 -> 3
+cmd: set
+
+### loginRenewedMsg
+== msg main.loginRenewedMsg
+  msg.switchEpoch = 2
+state:
+  ~ login.renewal: 2 -> 3
+cmd: set
+
 ### model.QuitMsg
 == msg model.QuitMsg
   

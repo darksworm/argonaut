@@ -20,15 +20,19 @@ const loginDemoApp = `{"metadata":{"name":"demo","namespace":"argocd"},"spec":{"
 
 type loginServer struct {
 	*httptest.Server
+	statusForUserinfo int
+
 	mu       sync.Mutex
 	requests []*http.Request
 }
 
 func newLoginServer(t *testing.T, statusForApps func(*http.Request) int) *loginServer {
 	t.Helper()
-	srv := &loginServer{}
+	srv := &loginServer{statusForUserinfo: http.StatusOK}
 	mux := http.NewServeMux()
-	mux.HandleFunc("/api/v1/session/userinfo", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{}`)) })
+	mux.HandleFunc("/api/v1/session/userinfo", loginGuard(
+		func(*http.Request) int { return srv.statusForUserinfo },
+		func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{}`)) }))
 	mux.HandleFunc("/api/version", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{"version":"e2e"}`)) })
 	mux.HandleFunc("/api/v1/applications", loginGuard(statusForApps, func(w http.ResponseWriter) {
 		_, _ = w.Write([]byte(wrapListResponse("["+loginDemoApp+"]", "1000")))
@@ -305,5 +309,92 @@ func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 	_ = tf.Enter()
 	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
 		t.Fatalf("the login screen did not come back:\n%s", tf.Screen())
+	}
+}
+
+const renewalNotice = "Renewing login…"
+
+func renewableUser() string {
+	return "auth-token: " + expiredToken(ssoIssuer) + ", refresh-token: " + tokenMarker + "-refresh"
+}
+
+func TestAnExpiredSSOLoginIsRenewedWithoutAKeyPress(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	srv := newLoginServer(t, acceptOnly(newSessionToken))
+	fake := newFakeArgocd(t, `echo "`+tokenMarker+`-output"
+until [ -e "$fake/release" ]; do sleep 0.02; done
+save_new_login "$@"`)
+	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	run := &loginRun{tf: tf, fake: fake}
+	run.start(t, loginConfig(srv.URL, renewableUser()))
+	if !tf.WaitForPlain(renewalNotice, 10*time.Second) {
+		t.Errorf("the screen never showed %q:\n%s", renewalNotice, tf.Screen())
+	}
+	fake.write(t, "release", "")
+	requireAppsLoaded(t, tf)
+	if strings.Contains(tf.SnapshotPlain(), "AUTHENTICATION REQUIRED") {
+		t.Error("the login screen appeared")
+	}
+	run.requireOneCall(t, "account get-user-info --argocd-context prod")
+	run.requireNoTokenLeft(t)
+}
+
+func TestARejectedRenewalEndsOnTheLoginScreenAfterOneAttempt(t *testing.T) {
+	t.Parallel()
+	for name, statusForUserinfo := range map[string]int{"401 on the app list": http.StatusOK, "401 on userinfo": http.StatusUnauthorized} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			tf := NewTUITest(t)
+			t.Cleanup(tf.Cleanup)
+			srv := newLoginServer(t, func(*http.Request) int { return http.StatusUnauthorized })
+			srv.statusForUserinfo = statusForUserinfo
+			fake := newFakeArgocd(t, `echo "  - {name: prod, auth-token: fresh-$$, refresh-token: r}" > "$fake/user"
+cat "$fake/config-head" "$fake/user" > "$fake/new-config"; save_new_login "$@"`)
+			head := strings.SplitAfter(loginConfig(srv.URL, ""), "users:\n")[0]
+			fake.write(t, "config-head", head)
+			run := &loginRun{tf: tf, fake: fake}
+			run.start(t, loginConfig(srv.URL, renewableUser()))
+			if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+				t.Fatalf("no login screen:\n%s", tf.Screen())
+			}
+			time.Sleep(longEnoughForASecondRenewal)
+			if !strings.Contains(tf.Screen(), "AUTHENTICATION REQUIRED") {
+				t.Errorf("the login screen did not stay:\n%s", tf.Screen())
+			}
+			run.requireOneCall(t, "account get-user-info --argocd-context prod")
+		})
+	}
+}
+
+const longEnoughForASecondRenewal = 500 * time.Millisecond
+
+func TestA403NeverStartsARenewal(t *testing.T) {
+	t.Parallel()
+	for name, tc := range map[string]struct {
+		userinfo int
+		screen   string
+	}{
+		"403 on userinfo":     {http.StatusForbidden, "AUTHENTICATION REQUIRED"},
+		"403 on the app list": {http.StatusOK, "Failed to list applications"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			tf := NewTUITest(t)
+			t.Cleanup(tf.Cleanup)
+			srv := newLoginServer(t, func(*http.Request) int { return http.StatusForbidden })
+			srv.statusForUserinfo = tc.userinfo
+			fake := newFakeArgocd(t, "exit 0")
+			run := &loginRun{tf: tf, fake: fake}
+			run.start(t, loginConfig(srv.URL, renewableUser()))
+			if !tf.WaitForScreen(tc.screen, 10*time.Second) {
+				t.Fatalf("no %q:\n%s", tc.screen, tf.Screen())
+			}
+			time.Sleep(longEnoughForASecondRenewal)
+			if got := fake.calls(t); len(got) != 0 {
+				t.Errorf("argocd ran with %q", got)
+			}
+		})
 	}
 }

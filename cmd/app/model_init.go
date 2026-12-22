@@ -238,7 +238,7 @@ func checkServerAuth(server *model.Server, epoch int) tea.Msg {
 	username, err := appService.GetUserInfo(ctx)
 	if err != nil {
 		cblog.With("component", "auth").Error("Authentication validation failed", "err", err)
-		return model.AuthValidationResultMsg{Mode: authFailureMode(err), SwitchEpoch: epoch}
+		return model.AuthValidationResultMsg{Mode: authFailureMode(err), Rejected: tokenRejected(err), SwitchEpoch: epoch}
 	}
 
 	cblog.With("component", "auth").Info("Authentication validated successfully")

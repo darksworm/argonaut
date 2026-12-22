@@ -6,6 +6,8 @@ k9sDoneMsg
 loginFinishedMsg
 loginOfferMsg
 loginReloadMsg
+loginRenewalCheckedMsg
+loginRenewedMsg
 model.ApiErrorMsg
 model.AppDeleteErrorMsg
 model.AppDeleteRequestMsg

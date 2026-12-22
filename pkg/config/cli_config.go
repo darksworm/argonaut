@@ -31,6 +31,8 @@ type ArgoServer struct {
 type ArgoUser struct {
 	Name      string `yaml:"name"`
 	AuthToken string `yaml:"auth-token,omitempty"`
+
+	RefreshToken string `yaml:"refresh-token,omitempty"`
 }
 
 // ArgoCLIConfig represents the complete ArgoCD CLI configuration

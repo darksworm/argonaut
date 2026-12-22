@@ -107,7 +107,7 @@ func (m *Model) carryAcrossContextSwitch(newM *Model, msg model.ContextSwitchRes
 	newM.deltaHintOffered = m.deltaHintOffered // Delta tip: once per app session
 	// Pending startup config warning (nil once dismissed)
 	newM.state.Modals.ConfigLoadWarning = m.state.Modals.ConfigLoadWarning
-	newM.login = m.login.carriedToNewModel()
+	newM.login = m.login.carriedToNewModel(msg.ContextName == m.currentContextName)
 }
 
 // contextSwitchLoadCmd starts the load cycle of the model a context switch

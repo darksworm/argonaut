@@ -1,0 +1,351 @@
+//go:build unix
+
+package main
+
+import (
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	apperrors "github.com/darksworm/argonaut/pkg/errors"
+	"github.com/darksworm/argonaut/pkg/model"
+)
+
+func withRefreshToken(token string) string {
+	return withToken(token) + ", refresh-token: '" + loginMarker + "-refresh'"
+}
+
+func renewableConfig(t *testing.T, serverURL string) string {
+	expired := withRefreshToken(fakeJWT(t, dexIssuer, "x"))
+	return loginConfigYAML(serverURL, expired, expired)
+}
+
+type countingArgocd struct{ calls string }
+
+func putCountingArgocdOnPath(t *testing.T, script string) countingArgocd {
+	t.Helper()
+	calls := filepath.Join(t.TempDir(), "calls")
+	putFakeArgocdOnPath(t, "echo \"$*\" >> '"+calls+"'\n"+script)
+	return countingArgocd{calls: calls}
+}
+
+func (fake countingArgocd) argsOfCalls(t *testing.T) []string {
+	t.Helper()
+	data, err := os.ReadFile(fake.calls)
+	if err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	return strings.FieldsFunc(string(data), func(r rune) bool { return r == '\n' })
+}
+
+func scriptThatSavesAFreshToken(configPath, before string) string {
+	return "sed 's/" + before + "/" + before + "x/' '" + configPath + "' > '" + configPath + ".new' && mv '" + configPath + ".new' '" + configPath + "'"
+}
+
+func settleLogin(t *testing.T, m *Model, msg tea.Msg) *Model {
+	t.Helper()
+	const moreThanAnyLoginNeeds = 50
+	queue := []tea.Msg{msg}
+	for handled := 0; len(queue) > 0; handled++ {
+		if handled == moreThanAnyLoginNeeds {
+			t.Fatal("the login does not come to an end")
+		}
+		next, cmd := updated(m, queue[0])
+		queue = queue[1:]
+		m = next
+		queue = append(queue, loginRelated(messagesOf(cmd))...)
+	}
+	return m
+}
+
+func loginRelated(msgs []tea.Msg) []tea.Msg {
+	return slices.DeleteFunc(msgs, func(msg tea.Msg) bool {
+		switch msg.(type) {
+		case loginOfferMsg, loginRenewalCheckedMsg, loginRenewedMsg, model.SetModeMsg,
+			model.AuthValidationResultMsg, model.StructuredErrorMsg, model.AuthErrorMsg:
+			return false
+		}
+		return true
+	})
+}
+
+func newStatusServer(t *testing.T, statusOfApps int) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/v1/applications") {
+			w.WriteHeader(statusOfApps)
+		}
+		_, _ = w.Write([]byte("{}"))
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func renewableModel(t *testing.T, serverURL string) *Model {
+	t.Helper()
+	m := loginTestModel(t, renewableConfig(t, serverURL))
+	m.state.Server = &model.Server{BaseURL: serverURL, Token: fakeJWT(t, dexIssuer, "x")}
+	return m
+}
+
+func saveNewSession(t *testing.T, m *Model) string {
+	t.Helper()
+	renewed := filepath.Join(t.TempDir(), "renewed")
+	writeLoginConfig(t, renewed, loginConfigYAML(m.state.Server.BaseURL, withRefreshToken("renewed-token"), withToken("")))
+	return "cp '" + renewed + "' '" + m.argoConfigPath + "'"
+}
+
+func rejections(epoch int) map[string]tea.Msg {
+	return map[string]tea.Msg{
+		"auth error":             model.AuthErrorMsg{Error: rejectedWithStatus(401), SwitchEpoch: epoch},
+		"structured error":       model.StructuredErrorMsg{Error: rejectedWithStatus(401), SwitchEpoch: epoch},
+		"wrapped app list error": model.StructuredErrorMsg{Error: wrappedByTheServiceLayer(rejectedWithStatus(401)), SwitchEpoch: epoch},
+		"userinfo":               model.AuthValidationResultMsg{Mode: model.ModeAuthRequired, Rejected: true, SwitchEpoch: epoch},
+	}
+}
+
+func TestA401RenewsTheLoginAndReloads(t *testing.T) {
+	srv := newStatusServer(t, http.StatusOK)
+	for name, msg := range rejections(0) {
+		t.Run(name, func(t *testing.T) {
+			m := renewableModel(t, srv.URL)
+			fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
+			m.state.Selections.SelectedApps = map[string]bool{"web": true}
+			renewed := settleLogin(t, m, msg)
+			if renewed == m || renewed.state.Server.Token != "renewed-token" || renewed.state.Mode == model.ModeAuthRequired {
+				t.Errorf("mode %s with a new model %t, want the apps with the new token", renewed.state.Mode, renewed != m)
+			}
+			if len(renewed.state.Selections.SelectedApps) != 0 {
+				t.Error("an app is still checked")
+			}
+			want := []string{"account get-user-info --argocd-context prod --config " + m.argoConfigPath}
+			if got := fake.argsOfCalls(t); !slices.Equal(got, want) {
+				t.Errorf("argocd ran with %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestARenewedTokenThatIsRejectedTooEndsOnTheLoginScreenAfterOneAttempt(t *testing.T) {
+	srv := newStatusServer(t, http.StatusUnauthorized)
+	m := renewableModel(t, srv.URL)
+	fake := putCountingArgocdOnPath(t, scriptThatSavesAFreshToken(m.argoConfigPath, "c2ln"))
+	last := settleLogin(t, m, rejections(0)["wrapped app list error"])
+	if last == m || last.state.Mode != model.ModeAuthRequired {
+		t.Errorf("mode %s with a new model %t, want the login screen after a reload", last.state.Mode, last != m)
+	}
+	if last.login.offer == nil {
+		t.Error("the login screen offers no login")
+	}
+	if got := fake.argsOfCalls(t); len(got) != 1 {
+		t.Errorf("argocd ran %d times, want 1", len(got))
+	}
+}
+
+func TestAFailedRenewalEndsOnTheLoginScreenAfterOneAttempt(t *testing.T) {
+	srv := newStatusServer(t, http.StatusUnauthorized)
+	for name, script := range map[string]string{"argocd fails": "exit 20", "argocd changes nothing": "exit 0"} {
+		for path, msg := range rejections(0) {
+			m := renewableModel(t, srv.URL)
+			fake := putCountingArgocdOnPath(t, script)
+			last := settleLogin(t, settleLogin(t, m, msg), msg)
+			if last != m || last.state.Mode != model.ModeAuthRequired {
+				t.Errorf("%s, %s: mode %s after a reload %t, want the login screen without one", name, path, last.state.Mode, last != m)
+			}
+			if got := fake.argsOfCalls(t); len(got) != 1 {
+				t.Errorf("%s, %s: argocd ran %d times, want 1", name, path, len(got))
+			}
+		}
+	}
+}
+
+func forbiddenWithAnAuthWordInItsBody() *apperrors.ArgonautError {
+	return apperrors.New(apperrors.ErrorAuth, "AUTHENTICATION_FAILED", "unauthorized").WithContext("statusCode", 403)
+}
+
+func TestNoRenewalForAnythingButA401(t *testing.T) {
+	forbidden := forbiddenWithAnAuthWordInItsBody()
+	for name, msg := range map[string]tea.Msg{
+		"403 auth error":       model.AuthErrorMsg{Error: forbidden},
+		"403 structured error": model.StructuredErrorMsg{Error: forbidden},
+		"403 on userinfo":      model.AuthValidationResultMsg{Mode: model.ModeAuthRequired},
+		"error without status": model.AuthErrorMsg{Error: errors.New("401 unauthorized token")},
+	} {
+		m := renewableModel(t, prodURL)
+		fake := putCountingArgocdOnPath(t, "exit 0")
+		m = settleLogin(t, m, msg)
+		if m.state.Mode != model.ModeAuthRequired || len(fake.argsOfCalls(t)) != 0 {
+			t.Errorf("%s: mode %s and %d renewals, want the login screen and none", name, m.state.Mode, len(fake.argsOfCalls(t)))
+		}
+	}
+}
+
+func TestUserinfoTellsA401FromA403(t *testing.T) {
+	for status, want := range map[int]bool{401: true, 403: false} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(status)
+			_, _ = w.Write([]byte("unauthorized"))
+		}))
+		got := checkServerAuth(&model.Server{BaseURL: srv.URL}, 0).(model.AuthValidationResultMsg)
+		srv.Close()
+		if got.Mode != model.ModeAuthRequired || got.Rejected != want {
+			t.Errorf("status %d: got %+v, want rejected %t", status, got, want)
+		}
+	}
+}
+
+func TestNoRenewalWhereArgocdCannotRenew(t *testing.T) {
+	expired := fakeJWT(t, dexIssuer, "x")
+	renewable := renewableConfig(t, prodURL)
+	for name, content := range map[string]string{
+		"no refresh token":           loginConfigYAML(prodURL, withToken(expired), withToken("")),
+		"core mode":                  strings.Replace(renewable, "server: '"+prodURL+"'}", "server: '"+prodURL+"', core: true}", 1),
+		"user has another name":      strings.ReplaceAll(strings.Replace(renewable, "user: prod}", "user: alice}", 1), "{name: prod, auth", "{name: alice, auth"),
+		"config that does not parse": "contexts: [",
+	} {
+		m := renewableModel(t, prodURL)
+		writeLoginConfig(t, m.argoConfigPath, content)
+		fake := putCountingArgocdOnPath(t, "exit 0")
+		m = settleLogin(t, m, model.AuthErrorMsg{Error: rejectedWithStatus(401)})
+		if m.state.Mode != model.ModeAuthRequired || len(fake.argsOfCalls(t)) != 0 {
+			t.Errorf("%s: mode %s and %d renewals, want the login screen and none", name, m.state.Mode, len(fake.argsOfCalls(t)))
+		}
+	}
+}
+
+func TestNoRenewalWithoutTheArgocdCLI(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	if m := settleLogin(t, renewableModel(t, prodURL), model.AuthErrorMsg{Error: rejectedWithStatus(401)}); m.state.Mode != model.ModeAuthRequired {
+		t.Errorf("mode %s, want the login screen", m.state.Mode)
+	}
+}
+
+func TestNoRenewalBehindTheContextPicker(t *testing.T) {
+	m := renewableModel(t, prodURL)
+	fake := putCountingArgocdOnPath(t, "exit 0")
+	m.state.Navigation.View = model.ViewContexts
+	for _, msg := range rejections(0) {
+		m = settleLogin(t, m, msg)
+	}
+	if m.state.Navigation.View != model.ViewContexts || len(fake.argsOfCalls(t)) != 0 {
+		t.Errorf("view %s and %d renewals, want the picker and none", m.state.Navigation.View, len(fake.argsOfCalls(t)))
+	}
+}
+
+func TestAuthErrorsDuringARenewalDoNotOpenTheLoginScreen(t *testing.T) {
+	putCountingArgocdOnPath(t, "exit 0")
+	for _, stage := range []renewalStage{renewalChecking, renewalRunning} {
+		m := renewableModel(t, prodURL)
+		m.login.renewal = stage
+		m.state.Mode = model.ModeLoading
+		for name, msg := range rejections(0) {
+			next, cmd := updated(m, msg)
+			if len(loginRelated(messagesOf(cmd))) != 0 || next.state.Mode != model.ModeLoading {
+				t.Errorf("%s in stage %d interrupts the renewal, mode %s", name, stage, next.state.Mode)
+			}
+		}
+	}
+}
+
+func TestRenewalMessagesOutOfTurnAreDropped(t *testing.T) {
+	reload := &model.ContextSwitchResultMsg{Server: &model.Server{}, ContextName: "prod"}
+	for name, tc := range map[string]struct {
+		stage renewalStage
+		msg   tea.Msg
+	}{
+		"check of an old epoch":        {renewalChecking, loginRenewalCheckedMsg{args: []string{"account"}, switchEpoch: -1}},
+		"result of an old epoch":       {renewalRunning, loginRenewedMsg{reload: reload, switchEpoch: -1}},
+		"check after the apps loaded":  {renewalAllowed, loginRenewalCheckedMsg{args: []string{"account"}}},
+		"result after the apps loaded": {renewalAllowed, loginRenewedMsg{reload: reload}},
+	} {
+		m := renewableModel(t, prodURL)
+		m.login.renewal = tc.stage
+		next, cmd := updated(m, tc.msg)
+		if next != m || cmd != nil || m.login.renewal != tc.stage {
+			t.Errorf("%s was applied", name)
+		}
+	}
+}
+
+func TestTheNextRenewalIsAllowedOnlyAfterAppsHaveLoaded(t *testing.T) {
+	m := renewableModel(t, prodURL)
+	m.login.renewal = renewalSpent
+	if _, renewing := m.renewLogin(true); renewing {
+		t.Error("a second renewal started before the apps loaded")
+	}
+	m, _ = updated(m, model.AppsLoadedMsg{SwitchEpoch: m.switchEpoch})
+	if _, renewing := m.renewLogin(true); !renewing {
+		t.Error("no renewal after the apps loaded")
+	}
+}
+
+func TestASpentRenewalStaysSpentAfterALoginButNotInAnotherContext(t *testing.T) {
+	m := renewableModel(t, prodURL)
+	for contextName, want := range map[string]renewalStage{"prod": renewalSpent, "dev": renewalAllowed} {
+		m.login.renewal = renewalSpent
+		next, _ := m.handleContextSwitchResult(model.ContextSwitchResultMsg{Server: &model.Server{}, ContextName: contextName})
+		if got := next.(*Model).login.renewal; got != want {
+			t.Errorf("after a reload of %s: stage %d, want %d", contextName, got, want)
+		}
+	}
+}
+
+func TestRenewalArguments(t *testing.T) {
+	const renew = "account get-user-info --argocd-context "
+	for contextName, want := range map[string]string{
+		"dev": renew + "dev --config /tmp/argo config --grpc-web --grpc-web-root-path /argo --client-crt /c.pem --client-crt-key /k.pem",
+		"pf":  renew + "pf --port-forward --port-forward-namespace argo-ns --config /tmp/argo config --client-crt /c.pem --client-crt-key /k.pem",
+	} {
+		cfg := loginTestConfig(loginMarker)
+		for i := range cfg.Users {
+			cfg.Users[i].RefreshToken = loginMarker
+		}
+		target := loginTestTarget(contextName)
+		target.clientCert = clientCertFiles{cert: "/c.pem", key: "/k.pem"}
+		if got := strings.Join(renewalArgs(cfg, target), " "); got != want {
+			t.Errorf("%s:\n got %s\nwant %s", contextName, got, want)
+		}
+	}
+}
+
+func TestTheRenewalShowsAndLogsNothingFromArgocd(t *testing.T) {
+	logs := captureDebugLogs(t)
+	m := renewableModel(t, prodURL)
+	putCountingArgocdOnPath(t, "echo "+loginMarker+"-out; echo "+loginMarker+"-err >&2; cat; exit 20")
+	m = settleLogin(t, m, model.AuthErrorMsg{Error: rejectedWithStatus(401)})
+	if strings.Contains(m.renderAuthRequiredView()+logs.String(), loginMarker) {
+		t.Errorf("a secret or the output of argocd is on the screen or in the log:\n%s", logs)
+	}
+	if !strings.Contains(logs.String(), "command=\"account get-user-info\" exitCode=20") {
+		t.Errorf("the exit code is not in the log:\n%s", logs)
+	}
+}
+
+func TestARenewalThatHangsIsStopped(t *testing.T) {
+	putFakeArgocdOnPath(t, "exec sleep 60")
+	started := time.Now()
+	runArgocdQuietly([]string{"account", "get-user-info"}, 50*time.Millisecond)
+	if took := time.Since(started); took > 10*time.Second {
+		t.Errorf("the renewal took %s", took)
+	}
+}
+
+func TestTheScreenSaysThatTheLoginIsBeingRenewed(t *testing.T) {
+	m := renewableModel(t, prodURL)
+	putCountingArgocdOnPath(t, "exit 0")
+	m, cmd := updated(m, model.AuthErrorMsg{Error: rejectedWithStatus(401)})
+	if screen := stripANSI(m.renderMainLayout()); strings.Contains(screen, "Renewing login…") {
+		t.Error("the screen speaks of a renewal before there is one")
+	}
+	m, _ = updated(m, messageOfType[loginRenewalCheckedMsg](t, cmd))
+	if screen := stripANSI(m.renderMainLayout()); !strings.Contains(screen, "Renewing login…") {
+		t.Errorf("the screen does not mention the renewal:\n%s", screen)
+	}
+}

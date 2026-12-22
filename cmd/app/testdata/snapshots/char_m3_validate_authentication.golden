@@ -44,6 +44,7 @@ logs:
 ran
   msg model.AuthValidationResultMsg
     msg.Mode = "auth-required"
+    msg.Rejected = true
     msg.SwitchEpoch = 8
 requests:
   GET /api/v1/session/userinfo

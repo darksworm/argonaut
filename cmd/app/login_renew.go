@@ -1,0 +1,134 @@
+package main
+
+import (
+	"context"
+	"os"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/darksworm/argonaut/pkg/config"
+	"github.com/darksworm/argonaut/pkg/model"
+)
+
+type renewalStage int
+
+const (
+	renewalAllowed renewalStage = iota
+	renewalChecking
+	renewalRunning
+	renewalSpent
+)
+
+var loginRenewalLimit = func() time.Duration {
+	if v := os.Getenv("ARGONAUT_LOGIN_RENEWAL_LIMIT"); v != "" {
+		if d, err := time.ParseDuration(v); err == nil && d >= 0 {
+			return d
+		}
+	}
+	return 15 * time.Second
+}()
+
+type loginRenewalCheckedMsg struct {
+	args        []string
+	switchEpoch int
+}
+
+type loginRenewedMsg struct {
+	reload      *model.ContextSwitchResultMsg
+	switchEpoch int
+}
+
+func (m *Model) renewLoginOrAsk(tokenWasRejected bool) tea.Cmd {
+	if cmd, renewing := m.renewLogin(tokenWasRejected); renewing {
+		return cmd
+	}
+	return showAuthScreen
+}
+
+func showAuthScreen() tea.Msg { return model.SetModeMsg{Mode: model.ModeAuthRequired} }
+
+func (m *Model) renewLogin(tokenWasRejected bool) (tea.Cmd, bool) {
+	if m.login.renewal == renewalChecking || m.login.renewal == renewalRunning {
+		return nil, true
+	}
+	if !tokenWasRejected || !m.canRenewLogin() {
+		return nil, false
+	}
+	m.login.renewal = renewalChecking
+	return m.checkLoginRenewal(), true
+}
+
+func (m *Model) canRenewLogin() bool {
+	return m.login.renewal == renewalAllowed &&
+		m.state.Server != nil &&
+		m.state.Navigation.View != model.ViewContexts &&
+		m.loginTarget().isSet()
+}
+
+func (m *Model) checkLoginRenewal() tea.Cmd {
+	epoch := m.switchEpoch
+	target := m.loginTarget()
+	return func() tea.Msg {
+		msg := loginRenewalCheckedMsg{switchEpoch: epoch}
+		if cfg := readConfigForArgocd(target); cfg != nil {
+			msg.args = renewalArgs(cfg, target)
+		}
+		return msg
+	}
+}
+
+func renewalArgs(cfg *config.ArgoCLIConfig, target loginTarget) []string {
+	entries, found := cfg.EntriesForContext(target.contextName)
+	if !found || entries.Server.Core || entries.User.RefreshToken == "" || !argocdSavesTokenWhereContextReadsIt(entries) {
+		return nil
+	}
+	args := []string{"account", "get-user-info", "--argocd-context", target.contextName}
+	args = append(args, target.portForwardArgs(entries.Server)...)
+	return append(args, target.connectionArgs(entries.Server)...)
+}
+
+func (m *Model) onLoginRenewalChecked(msg loginRenewalCheckedMsg) (tea.Model, tea.Cmd) {
+	if msg.switchEpoch != m.switchEpoch || m.login.renewal != renewalChecking {
+		return m, nil
+	}
+	if msg.args == nil {
+		m.login.renewal = renewalSpent
+		return m, showAuthScreen
+	}
+	m.login.renewal = renewalRunning
+	m.state.Mode = model.ModeLoading
+	return m, m.runLoginRenewal(msg.args)
+}
+
+func (m *Model) runLoginRenewal(args []string) tea.Cmd {
+	epoch := m.switchEpoch
+	target := m.loginTarget()
+	server := m.state.Server
+	return func() tea.Msg {
+		runArgocdQuietly(args, loginRenewalLimit)
+		result := serverAfterLogin(target, server)
+		if result.Error != nil || result.Server.Token == server.Token {
+			return loginRenewedMsg{switchEpoch: epoch}
+		}
+		return loginRenewedMsg{reload: &result, switchEpoch: epoch}
+	}
+}
+
+func runArgocdQuietly(args []string, limit time.Duration) {
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
+	defer cancel()
+	command := newArgocdCommand(ctx, args)
+	_ = command.Run()
+	logArgocdResult(command, "account get-user-info")
+}
+
+func (m *Model) onLoginRenewed(msg loginRenewedMsg) (tea.Model, tea.Cmd) {
+	if msg.switchEpoch != m.switchEpoch || m.login.renewal != renewalRunning {
+		return m, nil
+	}
+	m.login.renewal = renewalSpent
+	if msg.reload == nil {
+		return m, showAuthScreen
+	}
+	return m.handleContextSwitchResult(*msg.reload)
+}

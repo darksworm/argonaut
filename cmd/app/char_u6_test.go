@@ -535,6 +535,16 @@ func u6DispatchRows() []u6DispatchRow {
 			},
 		},
 		{
+			caseType: "loginRenewalCheckedMsg",
+			setup:    func(m *Model) { m.login.renewal = renewalChecking },
+			msg:      func(m *Model) tea.Msg { return loginRenewalCheckedMsg{switchEpoch: 2} },
+		},
+		{
+			caseType: "loginRenewedMsg",
+			setup:    func(m *Model) { m.login.renewal = renewalRunning },
+			msg:      func(m *Model) tea.Msg { return loginRenewedMsg{switchEpoch: 2} },
+		},
+		{
 			caseType: "model.QuitMsg",
 			msg:      func(m *Model) tea.Msg { return model.QuitMsg{} },
 		},

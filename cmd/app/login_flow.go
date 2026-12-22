@@ -16,6 +16,7 @@ type loginState struct {
 	clientCert clientCertFiles
 	offer      *loginOffer
 	running    bool
+	renewal    renewalStage
 }
 
 type loginOfferMsg struct {
@@ -41,6 +42,10 @@ func (m *Model) updateLogin(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
 		return routed(m.onLoginFinished(msg))
 	case loginReloadMsg:
 		return routed(m.onLoginReload(msg))
+	case loginRenewalCheckedMsg:
+		return routed(m.onLoginRenewalChecked(msg))
+	case loginRenewedMsg:
+		return routed(m.onLoginRenewed(msg))
 	}
 	return m, nil, false
 }
@@ -176,8 +181,12 @@ func (m *Model) onLoginReload(msg loginReloadMsg) (tea.Model, tea.Cmd) {
 	return m.handleContextSwitchResult(msg.result)
 }
 
-func (login loginState) carriedToNewModel() loginState {
-	return loginState{clientCert: login.clientCert}
+func (login loginState) carriedToNewModel(contextStays bool) loginState {
+	carried := loginState{clientCert: login.clientCert}
+	if contextStays {
+		carried.renewal = login.renewal
+	}
+	return carried
 }
 
 func tokenRejected(err error) bool {
