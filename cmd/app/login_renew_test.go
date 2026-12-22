@@ -170,6 +170,66 @@ func forbiddenWithAnAuthWordInItsBody() *apperrors.ArgonautError {
 	return apperrors.New(apperrors.ErrorAuth, "AUTHENTICATION_FAILED", "unauthorized").WithContext("statusCode", 403)
 }
 
+func resourceTreeAnswer(t *testing.T, m *Model, status int) tea.Msg {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(status) }))
+	defer srv.Close()
+	m.state.Server.BaseURL = srv.URL
+	return m.startLoadingResourceTree(model.App{Name: "web"})()
+}
+
+func openedTree(m *Model) {
+	m.state.Navigation.View = model.ViewTree
+	m.state.UI.TreeApp = &model.TreeAppInfo{Name: "web"}
+	m.treeLoading = true
+}
+
+func TestA401OnTheResourceTreeRenewsTheLoginAndReloads(t *testing.T) {
+	m := renewableModel(t, newStatusServer(t, http.StatusOK).URL)
+	fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
+	openedTree(m)
+	renewed := settleLogin(t, m, resourceTreeAnswer(t, m, http.StatusUnauthorized))
+	if renewed == m || renewed.state.Server.Token != "renewed-token" || renewed.state.Mode == model.ModeAuthRequired {
+		t.Errorf("mode %s with a new model %t, want the apps with the new token", renewed.state.Mode, renewed != m)
+	}
+	if got := fake.argsOfCalls(t); len(got) != 1 {
+		t.Errorf("argocd ran %d times, want 1", len(got))
+	}
+}
+
+func TestA401OnTheResourceTreeWithoutARenewalOpensTheLoginScreen(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := loginTestModel(t, passwordConfig(t))
+	openedTree(m)
+	m = settleLogin(t, m, resourceTreeAnswer(t, m, http.StatusUnauthorized))
+	if m.state.Mode != model.ModeAuthRequired || m.login.offer == nil {
+		t.Errorf("mode %s, offer %+v, want the login screen with an offer", m.state.Mode, m.login.offer)
+	}
+}
+
+func TestTheRenewalNoticeReplacesTheSpinnerOfTheResourceTree(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := renewableModel(t, prodURL)
+	openedTree(m)
+	m, cmd := updated(m, resourceTreeAnswer(t, m, http.StatusUnauthorized))
+	m, _ = updated(m, messageOfType[loginRenewalCheckedMsg](t, cmd))
+	if screen := stripANSI(m.renderMainLayout()); !strings.Contains(screen, "Renewing login…") {
+		t.Errorf("the screen does not mention the renewal:\n%s", screen)
+	}
+}
+
+func TestOtherErrorsOnTheResourceTreeShowTheErrorScreen(t *testing.T) {
+	for _, status := range []int{http.StatusForbidden, http.StatusNotFound} {
+		m := renewableModel(t, prodURL)
+		fake := putCountingArgocdOnPath(t, "exit 0")
+		openedTree(m)
+		m = settleLogin(t, m, resourceTreeAnswer(t, m, status))
+		if m.state.Mode != model.ModeError || len(fake.argsOfCalls(t)) != 0 {
+			t.Errorf("status %d: mode %s and %d renewals, want the error screen and none", status, m.state.Mode, len(fake.argsOfCalls(t)))
+		}
+	}
+}
+
 func TestNoRenewalForAnythingButA401(t *testing.T) {
 	forbidden := forbiddenWithAnAuthWordInItsBody()
 	for name, msg := range map[string]tea.Msg{

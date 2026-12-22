@@ -97,6 +97,7 @@ func (m *Model) onLoginRenewalChecked(msg loginRenewalCheckedMsg) (tea.Model, te
 	}
 	m.login.renewal = renewalRunning
 	m.state.Mode = model.ModeLoading
+	m.treeLoading = false
 	return m, m.runLoginRenewal(msg.args)
 }
 

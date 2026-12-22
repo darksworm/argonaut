@@ -21,6 +21,7 @@ const loginDemoApp = `{"metadata":{"name":"demo","namespace":"argocd"},"spec":{"
 type loginServer struct {
 	*httptest.Server
 	statusForUserinfo int
+	statusForTree     func(*http.Request) int
 
 	mu       sync.Mutex
 	requests []*http.Request
@@ -28,7 +29,7 @@ type loginServer struct {
 
 func newLoginServer(t *testing.T, statusForApps func(*http.Request) int) *loginServer {
 	t.Helper()
-	srv := &loginServer{statusForUserinfo: http.StatusOK}
+	srv := &loginServer{statusForUserinfo: http.StatusOK, statusForTree: statusForApps}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/session/userinfo", loginGuard(
 		func(*http.Request) int { return srv.statusForUserinfo },
@@ -37,6 +38,9 @@ func newLoginServer(t *testing.T, statusForApps func(*http.Request) int) *loginS
 	mux.HandleFunc("/api/v1/applications", loginGuard(statusForApps, func(w http.ResponseWriter) {
 		_, _ = w.Write([]byte(wrapListResponse("["+loginDemoApp+"]", "1000")))
 	}))
+	mux.HandleFunc("/api/v1/applications/demo/resource-tree", loginGuard(
+		func(r *http.Request) int { return srv.statusForTree(r) },
+		func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{"nodes":[]}`)) }))
 	mux.HandleFunc("/api/v1/stream/applications", loginGuard(statusForApps, func(w http.ResponseWriter) {
 		_, _ = w.Write([]byte(sseEvent(`{"result":{"type":"MODIFIED","application":` + loginDemoApp + `}}`)))
 	}))
@@ -81,8 +85,11 @@ func acceptEveryone(*http.Request) int { return http.StatusOK }
 
 func requireAppsLoaded(t *testing.T, tf *TUITestFramework) {
 	t.Helper()
-	const clusterOfTheDemoApp = "cluster-a"
-	if !tf.WaitForScreen(clusterOfTheDemoApp, 10*time.Second) {
+	const clusterOfTheDemoApp, loadingOverlay = "cluster-a", "Loading..."
+	if !waitUntil(t, func() bool {
+		screen := tf.Screen()
+		return strings.Contains(screen, clusterOfTheDemoApp) && !strings.Contains(screen, loadingOverlay)
+	}, 10*time.Second) {
 		t.Fatalf("apps did not load:\n%s", tf.Screen())
 	}
 }
@@ -369,6 +376,40 @@ save_new_login "$@"`)
 	}
 	run.requireOneCall(t, "account get-user-info --argocd-context prod")
 	run.requireNoTokenLeft(t)
+}
+
+func TestALoginThatExpiresMidSessionIsRenewedWhenAnAppIsOpened(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	srv := newLoginServer(t, acceptEveryone)
+	srv.statusForTree = acceptOnly(newSessionToken)
+	fake := newFakeArgocd(t, `until [ -e "$fake/release" ]; do sleep 0.02; done
+save_new_login "$@"`)
+	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	run := &loginRun{tf: tf, fake: fake}
+	run.start(t, loginConfig(srv.URL, renewableUser()))
+	requireAppsLoaded(t, tf)
+	openResourceTreeOfTheDemoApp(t, tf)
+	if !tf.WaitForPlain(renewalNotice, 10*time.Second) {
+		t.Fatalf("the screen never showed %q:\n%s", renewalNotice, tf.Screen())
+	}
+	fake.write(t, "release", "")
+	requireAppsLoaded(t, tf)
+	run.requireOneCall(t, "account get-user-info --argocd-context prod")
+	openResourceTreeOfTheDemoApp(t, tf)
+	if !tf.WaitForScreen("Application [demo]", 10*time.Second) {
+		t.Fatalf("the resource tree did not open with the new login:\n%s", tf.Screen())
+	}
+	run.requireNoTokenLeft(t)
+}
+
+func openResourceTreeOfTheDemoApp(t *testing.T, tf *TUITestFramework) {
+	t.Helper()
+	if err := tf.OpenCommand(); err != nil {
+		t.Fatal(err)
+	}
+	_ = tf.Send("resources demo\r")
 }
 
 func TestARejectedRenewalEndsOnTheLoginScreenAfterOneAttempt(t *testing.T) {

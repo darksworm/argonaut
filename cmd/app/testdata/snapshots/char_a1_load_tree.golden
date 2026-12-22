@@ -113,8 +113,8 @@ logs: none
 state: unchanged
 cmd: set
 run:
-  msg model.ApiErrorMsg
-    msg.Message = "[api:GET_RESOURCE_TREE_FAILED] Failed to load resource tree"
+  msg model.AuthErrorMsg
+    msg.Error = error(*errors.ArgonautError) "[api:GET_RESOURCE_TREE_FAILED] Failed to load resource tree"
     msg.SwitchEpoch = 2
 requests:
   GET /api/v1/applications/web/resource-tree?appNamespace=team-b
