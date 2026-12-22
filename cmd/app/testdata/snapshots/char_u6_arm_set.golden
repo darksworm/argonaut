@@ -72,6 +72,7 @@ pauseRenderingMsg
 resumeRenderingMsg
 rollbackDiffNoChangesMsg
 rollbackMetaDueMsg
+runningSyncReadMsg
 spinner.TickMsg
 tea.KeyMsg
 tea.MouseClickMsg

@@ -50,12 +50,13 @@ const (
 )
 
 type SyncOpSummary struct {
-	Phase       string    `json:"phase"`
-	StartedAt   time.Time `json:"startedAt"`
-	FinishedAt  time.Time `json:"finishedAt"`
-	Revision    string    `json:"revision"`
-	InitiatedBy string    `json:"initiatedBy"`
-	Automated   bool      `json:"automated"`
+	Phase                     string    `json:"phase"`
+	StartedAt                 time.Time `json:"startedAt"`
+	FinishedAt                time.Time `json:"finishedAt"`
+	Revision                  string    `json:"revision"`
+	InitiatedBy               string    `json:"initiatedBy"`
+	Automated                 bool      `json:"automated"`
+	AwaitingPruneConfirmation bool      `json:"awaitingPruneConfirmation,omitempty"`
 }
 
 type SyncResourceResult struct {

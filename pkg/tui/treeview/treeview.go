@@ -978,7 +978,7 @@ func (v *TreeView) compactSyncSummary(n *treeNode, bg color.Color) string {
 		return ""
 	}
 
-	glyph, glyphColor := v.phaseGlyph(s.Phase)
+	glyph, glyphColor := v.syncSummaryGlyph(s)
 	text := v.syncSummaryText(s)
 
 	if bg != nil {
@@ -991,7 +991,19 @@ func (v *TreeView) compactSyncSummary(n *treeNode, bg color.Color) string {
 		dim.Render(" "+text)
 }
 
+const PruneWaitGlyph = "‖"
+
+func (v *TreeView) syncSummaryGlyph(s *model.SyncOpSummary) (string, color.Color) {
+	if s.AwaitingPruneConfirmation {
+		return PruneWaitGlyph, v.palette.Warning
+	}
+	return v.phaseGlyph(s.Phase)
+}
+
 func (v *TreeView) syncSummaryText(s *model.SyncOpSummary) string {
+	if s.AwaitingPruneConfirmation {
+		return "waiting on prune confirmation"
+	}
 	text := syncSummaryPhaseText(s.Phase)
 	if s.Phase != "Running" {
 		at := s.FinishedAt

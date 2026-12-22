@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"sync/atomic"
 	"time"
@@ -124,6 +125,8 @@ type Model struct {
 	argoConfigPath     string
 	currentContextName string
 	switchEpoch        int
+
+	cancelRunningSyncReads context.CancelFunc
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
