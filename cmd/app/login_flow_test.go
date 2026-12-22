@@ -348,6 +348,22 @@ func TestNoLoginOfferWhenTheContextBecamePortForward(t *testing.T) {
 	}
 }
 
+func TestASessionThatLeftItsTunnelTakesNoPortForwardLogin(t *testing.T) {
+	fake := putCountingArgocdOnPath(t, "exit 0")
+	direct := portForwardModel(t, renewableConfig(t, prodURL))
+	direct.currentContextName = "prod"
+	direct.state.Server = &model.Server{BaseURL: prodURL, Token: "old"}
+	writeLoginConfig(t, direct.argoConfigPath, redefinedContexts(t)["port-forward in place of a host"])
+	after := settleLogin(t, direct, rejections(0)["auth error"])
+	requireStillOn(t, direct, after, "context became port-forward")
+	if after.loginTarget().tunnelled || after.login.offer != nil {
+		t.Errorf("tunnelled %t, offer %+v, want a direct session without an offer", after.loginTarget().tunnelled, after.login.offer)
+	}
+	if got := fake.argsOfCalls(t); len(got) != 0 {
+		t.Errorf("argocd ran with %q", got)
+	}
+}
+
 func TestTheScreenNamesTheRootPathOfTheServer(t *testing.T) {
 	putFakeArgocdOnPath(t, "exit 0")
 	m := modelOnAuthScreen(t, redefinedContexts(t)["another root path, same host"])
