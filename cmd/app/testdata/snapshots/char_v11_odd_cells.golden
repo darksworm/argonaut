@@ -1,0 +1,80 @@
+"long-statuses" sync="OutOfSyncForAWhile" health="ProgressingForAWhile" cols=100
+  plain  "long-statuses                                          \x1b[90m! OutOfSyncF\x1b[m \x1b[90m? ProgressingFo\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mlong-statuses                                          ! OutOfSyncF ? ProgressingFo        Off\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mlong-statuses                                          \x1b[90m! OutOfSyncF\x1b[m \x1b[90m? ProgressingFo\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"wide-runes-in-statuses" sync="日本語日本語日本語" health="日本語日本語日本語" cols=100
+  plain  "wide-runes-in-statuses                                 \x1b[90m! 日本語日本\x1b[m  \x1b[90m? 日本語日本語\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mwide-runes-in-statuses                                 ! 日本語日本  ? 日本語日本語        Off\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mwide-runes-in-statuses                                 \x1b[90m! 日本語日本\x1b[m  \x1b[90m? 日本語日本語\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=100
+  plain  "日本語アプリの名前                                         \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m日本語アプリの名前                                         V Synced       V Healthy        Off\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m日本語アプリの名前                                         \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"tab\tin-name" sync="Synced" health="Healthy" cols=100
+  plain  "tab\tin-name                                                 \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mtab    in-name                                                 V Synced       V Healthy       \x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mtab    in-name                                                 \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m       \x1b[m"
+"tab-in-sync" sync="Syn\tced" health="Healthy" cols=100
+  plain  "tab-in-sync                                            \x1b[90m! Syn    ced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mtab-in-sync                                                ! Syn    ced       V Healthy       \x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mtab-in-sync                                            \x1b[90m! Syn    ced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"tab-in-health" sync="Synced" health="Heal\tthy" cols=100
+  plain  "tab-in-health                                              \x1b[92mV Synced\x1b[m   \x1b[90m? Heal    thy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mtab-in-health                                              V Synced       ? Heal    thy       \x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mtab-in-health                                              \x1b[92mV Synced\x1b[m   \x1b[90m? Heal    thy\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"newline-in-health" sync="Synced" health="Heal\nthy" cols=100
+  plain  "newline-in-health                                          \x1b[92mV Synced\x1b[m          \x1b[90m? Heal\x1b[m\n\x1b[90mthy\x1b[m           \x1b[90mOff\x1b[m           "
+  cursor "\x1b[38;2;0;0;0;105mnewline-in-health                                          V Synced          ? Heal\x1b[m\n\x1b[38;2;0;0;0;105mthy        Off           \x1b[m\x1b[105m                                                          \x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mnewline-in-health                                          \x1b[92mV Synced\x1b[m          \x1b[90m? Heal\x1b[m\x1b[m\n\x1b[38;2;0;0;0;102m\x1b[90mthy\x1b[m           \x1b[90mOff\x1b[m           \x1b[m\x1b[102m                                                       \x1b[m"
+"newline-in-long-sync" sync="Syn\nced-and-more-text" health="Healthy" cols=100
+  plain  "newline-in-long-sync                                   \x1b[90m! Syn\x1b[m       \x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mnewline-in-long-sync                                   ! Syn\x1b[m\x1b[105m             \x1b[m\n\x1b[38;2;0;0;0;105mced-and-more       V Healthy        Off                                  \x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mnewline-in-long-sync                                   \x1b[90m! Syn\x1b[m       \x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"newline-in-long-health" sync="Synced" health="Heal\nthy-and-more-text" cols=100
+  plain  "newline-in-long-health                                     \x1b[92mV Synced\x1b[m \x1b[90m? Heal\x1b[m         \x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mnewline-in-long-health                                     V Synced ? Heal\x1b[m\n\x1b[38;2;0;0;0;105mthy-and-more-te        Off                    \x1b[m\x1b[105m                            \x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mnewline-in-long-health                                     \x1b[92mV Synced\x1b[m \x1b[90m? Heal\x1b[m         \x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" sync="Synced" health="Healthy" cols=100
+  plain  "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn     \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn     V Synced       V Healthy        Off\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn     \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" sync="Synced" health="Healthy" cols=100
+  plain  "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn...     \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105mnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn...     V Synced       V Healthy        Off\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102mnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn...     \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"" sync="Synced" health="Healthy" cols=100
+  plain  "                                                           \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m                                                           V Synced       V Healthy        Off\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m                                                           \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=16
+  plain  "\xe6 \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m\xe6 V  V   -\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m\xe6 \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=17
+  plain  "\xe6\x97  \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m\xe6\x97  V  V   -\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m\xe6\x97  \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=18
+  plain  "日  \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m日  V  V   -\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m日  \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=19
+  plain  "\xe6\x97... \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m\xe6\x97... V  V   -\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m\xe6\x97... \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=20
+  plain  "日��... \x1b[92mV \x1b[m \x1b[92mV \x1b[m \x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m日��... V  V  \x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m日��... \x1b[92mV \x1b[m \x1b[92mV \x1b[m \x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=50
+  plain  "日本語アプリの名前                  \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m日本語アプリの名前                  V  V   -\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m日本語アプリの名前                  \x1b[92mV \x1b[m \x1b[92mV \x1b[m  \x1b[90m-\x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=51
+  plain  "日��...     \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mO\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m日��...     V Synced       V Healthy        O\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m日��...     \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mO\x1b[m\x1b[m"
+"日本語アプリの名前" sync="Synced" health="Healthy" cols=56
+  plain  "日本語\xe3\x82...     \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m"
+  cursor "\x1b[38;2;0;0;0;105m日本語\xe3\x82...     V Synced       V Healthy        Off\x1b[m"
+  flash  "\x1b[38;2;0;0;0;102m日本語\xe3\x82...     \x1b[92mV Synced\x1b[m       \x1b[92mV Healthy\x1b[m        \x1b[90mOff\x1b[m\x1b[m"

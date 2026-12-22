@@ -1,0 +1,8 @@
+cols=0 width=0 ""
+cols=6 width=0 ""
+cols=7 width=1 "\x1b[1;93mN\x1b[m"
+cols=9 width=3 "\x1b[1;93mNAM\x1b[m"
+cols=10 width=4 "\x1b[1;93mNAME\x1b[m"
+cols=11 width=5 "\x1b[1;93mNAME\x1b[m "
+cols=40 width=34 "\x1b[1;93mNAME\x1b[m                              "
+cols=100 width=94 "\x1b[1;93mNAME\x1b[m                                                                                          "
