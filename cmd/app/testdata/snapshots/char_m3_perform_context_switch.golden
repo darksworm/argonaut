@@ -37,12 +37,36 @@ ran
 state: unchanged
 ran
   msg model.ContextSwitchResultMsg
-    msg.Error = error(*errors.errorString) "no auth token found for user ghost in context \"notoken\""
+    msg.Server = &model.Server
+    msg.Server.BaseURL = "http://dev.example"
+    msg.Server.GrpcWebRootPath = "/argo"
+    msg.ContextName = "notoken"
+    msg.ContextNames.len = 8
+    msg.ContextNames[0] = "core"
+    msg.ContextNames[1] = "dev"
+    msg.ContextNames[2] = "noserver"
+    msg.ContextNames[3] = "noservercfg"
+    msg.ContextNames[4] = "notoken"
+    msg.ContextNames[5] = "nouser"
+    msg.ContextNames[6] = "pf"
+    msg.ContextNames[7] = "prod"
 == from "prod" to "nouser", config.yaml
 state: unchanged
 ran
   msg model.ContextSwitchResultMsg
-    msg.Error = error(*errors.errorString) "no user specified for context \"nouser\""
+    msg.Server = &model.Server
+    msg.Server.BaseURL = "http://dev.example"
+    msg.Server.GrpcWebRootPath = "/argo"
+    msg.ContextName = "nouser"
+    msg.ContextNames.len = 8
+    msg.ContextNames[0] = "core"
+    msg.ContextNames[1] = "dev"
+    msg.ContextNames[2] = "noserver"
+    msg.ContextNames[3] = "noservercfg"
+    msg.ContextNames[4] = "notoken"
+    msg.ContextNames[5] = "nouser"
+    msg.ContextNames[6] = "pf"
+    msg.ContextNames[7] = "prod"
 == from "prod" to "noserver", config.yaml
 state: unchanged
 ran

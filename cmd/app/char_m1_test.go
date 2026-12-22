@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
+	"github.com/darksworm/argonaut/pkg/model"
 )
 
 func m1KeepHelpColors(t *testing.T) {
@@ -85,10 +86,10 @@ func m1ArgoYAMLFor(server, serverOpts, user string) string {
 		"current-context: main\n"
 }
 
-func m1DescribeArgoResult(server interface{ String() string }, err error) string {
+func m1DescribeArgoResult(server *model.Server, err error) string {
 	switch e := err.(type) {
 	case nil:
-		return "server: " + server.String()
+		return fmt.Sprintf("server: %+v token=%q", server, server.Token)
 	case *PortForwardModeError:
 		return fmt.Sprintf("error %T token=%q: %v", e, e.Token, e)
 	default:
@@ -116,14 +117,10 @@ func m1LoadArgo(t *testing.T, c m1ArgoCase) string {
 	if (server == nil) == (err == nil) {
 		t.Fatalf("%s: server %v with err %v", c.name, server, err)
 	}
-	got := m1DescribeArgoResult(m1ServerString{server}, err)
+	got := m1DescribeArgoResult(server, err)
 	got = strings.ReplaceAll(got, dir, "<dir>")
 	return strings.ReplaceAll(got, testHome, "<home>")
 }
-
-type m1ServerString struct{ s interface{} }
-
-func (m m1ServerString) String() string { return fmt.Sprintf("%+v", m.s) }
 
 func m1ArgoCases() []m1ArgoCase {
 	const host = "argocd.example.com"

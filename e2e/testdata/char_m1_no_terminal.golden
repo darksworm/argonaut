@@ -109,8 +109,7 @@ Error running program: bubbletea: error opening TTY: bubbletea: could not open T
 INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
 DEBU Applied request timeout component=app timeout=7s
 INFO Loading Argo CD config… component=app
-ERRO Could not load Argo CD config component=app err="failed to parse server config: user main-user not found in ArgoCD config"
-INFO Please run 'argocd login' to configure and authenticate component=app
+INFO ArgoCD core installation detected component=app
 === not core without token: 
 exit: 1
 --- stdout
@@ -120,19 +119,22 @@ Error running program: bubbletea: error opening TTY: bubbletea: could not open T
 INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
 DEBU Applied request timeout component=app timeout=7s
 INFO Loading Argo CD config… component=app
-ERRO Could not load Argo CD config component=app err="failed to parse server config: no auth token found for user main-user. Please run 'argocd login' to authenticate"
-INFO Please run 'argocd login' to configure and authenticate component=app
+INFO Loaded Argo CD config component=app server=http://argocd.example.com:8443
 === port-forward without token: 
 exit: 1
 --- stdout
 --- stderr
-Error running program: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tty: <os error>
+Error: failed to establish port-forward: failed to find ArgoCD server pod: no ready pods found with selector app.kubernetes.io/name=argocd-server in namespace argocd
+
+Troubleshooting tips:
+  • Ensure ArgoCD is installed in namespace 'argocd'
+  • Check that you have kubectl access to the cluster
+  • Verify the argocd-server pod is running
 --- log
 INFO Argo CD Apps started component=app version=dev logFile=<ws>/tmp/a9s-<n>.log
 DEBU Applied request timeout component=app timeout=7s
 INFO Loading Argo CD config… component=app
-ERRO Could not load Argo CD config component=app err="port-forward mode requires authentication: no auth token found for user main-user. Please run 'argocd login' to authenticate"
-INFO Please run 'argocd login' to configure and authenticate component=app
+INFO Port-forward mode detected, starting kubectl port-forward component=app
 === unparsable argocd config: 
 exit: 1
 --- stdout

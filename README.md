@@ -293,6 +293,21 @@ argonaut
 namespace = "my-argocd-namespace"
 ```
 
+### Servers without a login
+
+If your Argo CD server asks for no login, for example `argocd admin dashboard`, write the Argo CD CLI config by hand. The context needs no user and no token:
+
+```yaml
+# ~/.config/argocd/config
+current-context: dashboard
+contexts:
+  - name: dashboard
+    server: localhost:8080
+servers:
+  - server: localhost:8080
+    plain-text: true
+```
+
 ## ⚙️ Configuration
 
 Argonaut stores its configuration in a TOML file at `~/.config/argonaut/config.toml` (or `$XDG_CONFIG_HOME/argonaut/config.toml`).

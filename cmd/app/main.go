@@ -395,17 +395,17 @@ func loadArgoConfig(overridePath string) (*model.Server, error) {
 		return nil, fmt.Errorf("failed to read CLI config: %w", err)
 	}
 
+	token := cfg.TokenForContext(cfg.CurrentContext)
 	if isPortForward, pfErr := cfg.IsPortForwardMode(); pfErr == nil && isPortForward {
-		token, tokenErr := cfg.GetCurrentToken()
-		if tokenErr != nil {
-			return nil, fmt.Errorf("port-forward mode requires authentication: %w", tokenErr)
-		}
 		return nil, &PortForwardModeError{Token: token}
+	}
+	if isCore, coreErr := cfg.IsCurrentServerCore(); coreErr == nil && isCore && token == "" {
+		return nil, &CoreModeError{}
 	}
 
 	server, err := cfg.ToServerConfig()
 	if err != nil {
-		return nil, argoServerConfigError(cfg, err)
+		return nil, fmt.Errorf("failed to parse server config: %w", err)
 	}
 
 	return server, nil
@@ -416,15 +416,6 @@ func readArgoCLIConfig(overridePath string) (*config.ArgoCLIConfig, error) {
 		return config.ReadCLIConfigFromPath(overridePath)
 	}
 	return config.ReadCLIConfig()
-}
-
-func argoServerConfigError(cfg *config.ArgoCLIConfig, err error) error {
-	if isCore, coreErr := cfg.IsCurrentServerCore(); coreErr == nil && isCore {
-		if strings.Contains(err.Error(), "auth token") || strings.Contains(err.Error(), "no token") {
-			return &CoreModeError{}
-		}
-	}
-	return fmt.Errorf("failed to parse server config: %w", err)
 }
 
 func createFileStatusHandler() services.StatusChangeHandler {

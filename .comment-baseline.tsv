@@ -139,7 +139,7 @@ pkg/autocomplete/autocomplete_test.go	46
 pkg/autocomplete/command_consistency_test.go	24
 pkg/config/argonaut_config.go	65
 pkg/config/argonaut_config_test.go	55
-pkg/config/cli_config.go	31
+pkg/config/cli_config.go	28
 pkg/config/cli_config_test.go	8
 pkg/context/timeouts.go	1
 pkg/context/timeouts_test.go	20

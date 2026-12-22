@@ -191,26 +191,33 @@ func (c *ArgoCLIConfig) userByName(name string) *ArgoUser {
 	return nil
 }
 
-// ToServerConfig converts the ArgoCD CLI config to our internal Server model
 func (c *ArgoCLIConfig) ToServerConfig() (*model.Server, error) {
 	serverConfig, err := c.GetCurrentServerConfig()
 	if err != nil {
 		return nil, err
 	}
+	return serverConfig.toServer(c.TokenForContext(c.CurrentContext)), nil
+}
 
-	token, err := c.GetCurrentToken()
-	if err != nil {
-		return nil, err
-	}
-
-	baseURL := ensureHTTPS(serverConfig.Server, serverConfig.PlainText)
-
+func (s *ArgoServer) toServer(token string) *model.Server {
 	return &model.Server{
-		BaseURL:         baseURL,
+		BaseURL:         ensureHTTPS(s.Server, s.PlainText),
 		Token:           token,
-		Insecure:        serverConfig.Insecure,
-		GrpcWebRootPath: serverConfig.GrpcWebRootPath,
-	}, nil
+		Insecure:        s.Insecure,
+		GrpcWebRootPath: s.GrpcWebRootPath,
+	}
+}
+
+func (c *ArgoCLIConfig) TokenForContext(contextName string) string {
+	ctx := c.contextByName(contextName)
+	if ctx == nil || ctx.User == "" {
+		return ""
+	}
+	user := c.userByName(ctx.User)
+	if user == nil {
+		return ""
+	}
+	return user.AuthToken
 }
 
 // GetContextNames returns a sorted list of all context names
@@ -223,7 +230,6 @@ func (c *ArgoCLIConfig) GetContextNames() []string {
 	return names
 }
 
-// ToServerConfigForContext converts a named context to a Server model
 func (c *ArgoCLIConfig) ToServerConfigForContext(contextName string) (*model.Server, error) {
 	ctx := c.contextByName(contextName)
 	if ctx == nil {
@@ -239,19 +245,7 @@ func (c *ArgoCLIConfig) ToServerConfigForContext(contextName string) (*model.Ser
 		return nil, fmt.Errorf("server configuration not found for %s", ctx.Server)
 	}
 
-	token, err := c.contextToken(ctx, contextName)
-	if err != nil {
-		return nil, err
-	}
-
-	baseURL := ensureHTTPS(serverConfig.Server, serverConfig.PlainText)
-
-	return &model.Server{
-		BaseURL:         baseURL,
-		Token:           token,
-		Insecure:        serverConfig.Insecure,
-		GrpcWebRootPath: serverConfig.GrpcWebRootPath,
-	}, nil
+	return serverConfig.toServer(c.TokenForContext(contextName)), nil
 }
 
 // serverByURL returns the first server config with the given URL, or nil.
@@ -262,21 +256,6 @@ func (c *ArgoCLIConfig) serverByURL(serverURL string) *ArgoServer {
 		}
 	}
 	return nil
-}
-
-// contextToken returns the auth token of the context's user.
-func (c *ArgoCLIConfig) contextToken(ctx *ArgoContext, contextName string) (string, error) {
-	if ctx.User == "" {
-		return "", fmt.Errorf("no user specified for context %q", contextName)
-	}
-	var token string
-	if user := c.userByName(ctx.User); user != nil {
-		token = user.AuthToken
-	}
-	if token == "" {
-		return "", fmt.Errorf("no auth token found for user %s in context %q", ctx.User, contextName)
-	}
-	return token, nil
 }
 
 // IsContextPortForward returns true if the named context uses port-forward mode
