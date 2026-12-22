@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"image/color"
+	"sort"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -640,7 +641,26 @@ func (m *Model) renderTerminateConfirmModal() string {
 		bright.Bold(true).Render(subject) +
 		bright.Render("?")
 
-	return m.renderTwoButtonConfirm(title, outOfSyncColor, "Terminate", st.ConfirmSelected, st.Error)
+	render := func(errMsg string) string {
+		return m.renderTwoButtonConfirm(title, outOfSyncColor, "Terminate", st.ConfirmSelected, errMsg)
+	}
+	return render(cutToFit(st.Error, func(errMsg string) bool {
+		return lipgloss.Height(render(errMsg)) <= m.state.Terminal.Rows
+	}))
+}
+
+func cutToFit(text string, fits func(string) bool) string {
+	if fits(text) {
+		return text
+	}
+	runes := []rune(text)
+	kept := sort.Search(len(runes), func(i int) bool {
+		return !fits(string(runes[:i+1]) + "…")
+	})
+	if kept == 0 {
+		return ""
+	}
+	return strings.TrimRight(string(runes[:kept]), " ") + "…"
 }
 
 func (m *Model) renderTerminateLoadingModal() string {
