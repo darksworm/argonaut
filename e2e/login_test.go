@@ -3,9 +3,13 @@
 package main
 
 import (
+	"encoding/base64"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -103,5 +107,203 @@ func TestServerWithoutAuthLoadsWithNoTokenAndNoAuthorizationHeader(t *testing.T)
 		if values, sent := r.Header["Authorization"]; sent {
 			t.Errorf("%s sent Authorization %q", r.URL.Path, values)
 		}
+	}
+}
+
+type fakeArgocd struct {
+	dir string
+}
+
+func newFakeArgocd(t *testing.T, script string) fakeArgocd {
+	t.Helper()
+	fake := fakeArgocd{dir: t.TempDir()}
+	const saveNewLogin = `
+save_new_login() {
+  while [ $# -gt 0 ]; do
+    if [ "$1" = "--config" ]; then cp "$fake/new-config" "$2"; fi
+    shift
+  done
+}
+`
+	content := "#!/bin/sh\nPATH=/usr/bin:/bin\nfake='" + fake.dir + "'\n" +
+		"echo \"$*\" >> \"$fake/calls\"\nenv >> \"$fake/env\"\n" + saveNewLogin + script + "\n"
+	fake.write(t, "bin/argocd", content)
+	return fake
+}
+
+func (fake fakeArgocd) write(t *testing.T, name, content string) {
+	t.Helper()
+	path := filepath.Join(fake.dir, name)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o700); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (fake fakeArgocd) read(t *testing.T, name string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(fake.dir, name))
+	if err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func (fake fakeArgocd) calls(t *testing.T) []string {
+	t.Helper()
+	return strings.FieldsFunc(fake.read(t, "calls"), func(r rune) bool { return r == '\n' })
+}
+
+func (fake fakeArgocd) env() []string {
+	return []string{
+		"PATH=" + filepath.Join(fake.dir, "bin"),
+		"ARGOCD_AUTH_TOKEN=" + tokenMarker + "-environment",
+		"ARGOCD_SERVER=wrong.example.com",
+	}
+}
+
+const (
+	tokenMarker     = "MARKER4c1d"
+	passwordIssuer  = "argocd"
+	ssoIssuer       = "https://login.example.com/realms/dev"
+	newSessionToken = tokenMarker + "-new"
+)
+
+func expiredToken(issuer string) string {
+	encode := base64.RawURLEncoding.EncodeToString
+	payload := fmt.Sprintf(`{"iss":%q,"sub":"alice:login","exp":1}`, issuer)
+	return encode([]byte(`{"alg":"HS256"}`)) + "." + encode([]byte(payload)) + "." + tokenMarker
+}
+
+func loginConfig(serverURL, user string) string {
+	return "current-context: prod\ncontexts:\n  - {name: prod, server: '" + serverURL + "', user: prod}\n" +
+		"servers:\n  - {server: '" + serverURL + "'}\nusers:\n  - {name: prod, " + user + "}\n"
+}
+
+func acceptOnly(token string) func(*http.Request) int {
+	return func(r *http.Request) int {
+		if r.Header.Get("Authorization") == "Bearer "+token {
+			return http.StatusOK
+		}
+		return http.StatusUnauthorized
+	}
+}
+
+type loginRun struct {
+	tf         *TUITestFramework
+	fake       fakeArgocd
+	configPath string
+}
+
+func (run *loginRun) start(t *testing.T, config string) {
+	t.Helper()
+	var err error
+	if run.configPath, err = run.tf.SetupWorkspace(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(run.configPath, []byte(config), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	logDir := filepath.Join(run.tf.Workspace(), "logs")
+	if err := os.Mkdir(logDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	env := append(run.fake.env(), "TMPDIR="+logDir, "ARGONAUT_LOG_LEVEL=DEBUG")
+	if err := run.tf.StartAppArgs([]string{"-argocd-config=" + run.configPath}, env...); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (run *loginRun) requireNoTokenLeft(t *testing.T) {
+	t.Helper()
+	places := run.filesWrittenByArgonaut(t)
+	places["terminal output"] = run.tf.Snapshot()
+	places["child arguments"] = run.fake.read(t, "calls")
+	places["child environment"] = run.fake.read(t, "env")
+	for place, content := range places {
+		if strings.Contains(content, tokenMarker) {
+			t.Errorf("a token is in the %s", place)
+		}
+	}
+	logs, _ := filepath.Glob(filepath.Join(run.tf.Workspace(), "logs", "a9s-*.log"))
+	if len(logs) != 1 || !strings.Contains(places[logs[0]], "component=login") {
+		t.Errorf("logs %q, want 1 with a login line", logs)
+	}
+}
+
+func (run *loginRun) filesWrittenByArgonaut(t *testing.T) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	err := filepath.WalkDir(run.tf.Workspace(), func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || path == run.configPath {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		files[path] = string(data)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+func (run *loginRun) requireOneCall(t *testing.T, args string) {
+	t.Helper()
+	want := []string{args + " --config " + run.configPath}
+	if got := run.fake.calls(t); !slices.Equal(got, want) {
+		t.Errorf("argocd ran with %q, want %q", got, want)
+	}
+}
+
+func TestEnterOnTheAuthScreenLogsInAndLoadsTheApps(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	srv := newLoginServer(t, acceptOnly(newSessionToken))
+	fake := newFakeArgocd(t, `printf 'Password: '; read -r password
+[ "$password" = "typed-by-the-user" ] || exit 1
+save_new_login "$@"`)
+	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	run := &loginRun{tf: tf, fake: fake}
+	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(passwordIssuer)))
+	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+		t.Fatalf("no login offer:\n%s", tf.Screen())
+	}
+	_ = tf.Enter()
+	if !tf.WaitForPlain("Password: ", 10*time.Second) {
+		t.Fatalf("argocd did not get the terminal:\n%s", tf.Screen())
+	}
+	_ = tf.Send("typed-by-the-user\r")
+	requireAppsLoaded(t, tf)
+	run.requireOneCall(t, "relogin")
+	run.requireNoTokenLeft(t)
+}
+
+func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	tf.ctrlCSendsASignal = true
+	t.Cleanup(tf.Cleanup)
+	srv := newLoginServer(t, acceptOnly(newSessionToken))
+	fake := newFakeArgocd(t, `echo 'Opening browser'; exec sleep 60`)
+	run := &loginRun{tf: tf, fake: fake}
+	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(ssoIssuer)))
+	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+		t.Fatalf("no login offer:\n%s", tf.Screen())
+	}
+	_ = tf.Enter()
+	if !tf.WaitForPlain("Opening browser", 10*time.Second) {
+		t.Fatalf("argocd did not start:\n%s", tf.Screen())
+	}
+	_ = tf.CtrlC()
+	if !tf.WaitForPlain("Login did not finish. Press Enter to return.", 10*time.Second) {
+		t.Fatalf("no message after ctrl+c:\n%s", tf.Screen())
+	}
+	_ = tf.Enter()
+	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+		t.Fatalf("the login screen did not come back:\n%s", tf.Screen())
 	}
 }

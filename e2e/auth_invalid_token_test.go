@@ -30,7 +30,8 @@ func TestInvalidTokenShowsAuthRequired(t *testing.T) {
 		t.Fatalf("write config: %v", err)
 	}
 
-	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath}); err != nil {
+	noArgocdOnPath := "PATH=" + t.TempDir()
+	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath}, noArgocdOnPath); err != nil {
 		t.Fatalf("start app: %v", err)
 	}
 

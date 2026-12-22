@@ -154,6 +154,7 @@ func main() {
 	setupTLSTrust(flags.tlsConfig())
 	startup := loadStartupConfig()
 	m := newStartupModel(startup, flags.theme)
+	m.login.clientCert = flags.clientCertFiles()
 
 	cblog.With("component", "app").Info("Loading Argo CD config…")
 	m.storeStartupArgoContexts(flags.cfgPath)
@@ -218,6 +219,10 @@ func (f *startupFlags) tlsConfig() TLSConfig {
 		ClientCertFile: f.clientCert,
 		ClientKeyFile:  f.clientKey,
 	}
+}
+
+func (f *startupFlags) clientCertFiles() clientCertFiles {
+	return clientCertFiles{cert: f.clientCert, key: f.clientKey}
 }
 
 func newStartupModel(startup startupConfig, themeFlag string) *Model {

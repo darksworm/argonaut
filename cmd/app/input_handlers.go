@@ -795,7 +795,6 @@ func (m *Model) startConfirmedSync() (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	}
-	return m, nil
 }
 
 func (m *Model) rollbackPageSize() int {
@@ -1799,7 +1798,7 @@ func (m *Model) handleAuthRequiredModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 	case "l":
 		return m, m.authModeKeyOpenLogsPager()
 	}
-	return m, nil
+	return m, m.startLoginWithKey(msg.String())
 }
 
 func (m *Model) authModeKeyOpenLogsPager() tea.Cmd {

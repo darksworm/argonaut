@@ -1,0 +1,300 @@
+//go:build unix
+
+package main
+
+import (
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/darksworm/argonaut/pkg/model"
+)
+
+const prodURL = "https://prod.example.com"
+
+func withToken(token string) string { return "auth-token: '" + token + "'" }
+
+func passwordConfig(t *testing.T) string {
+	return loginConfigYAML(prodURL, withToken(fakeJWT(t, passwordIssuer, "alice:login")), withToken(fakeJWT(t, dexIssuer, "x")))
+}
+
+func TestOpeningTheAuthScreenOffersALogin(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	if m.login.offer == nil || m.login.offer.args(loginMethodPassword)[0] != "relogin" {
+		t.Errorf("offer %+v, want a relogin", m.login.offer)
+	}
+}
+
+func TestAStructuredAuthErrorOffersALogin(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m, cmd := updated(loginTestModel(t, passwordConfig(t)), model.StructuredErrorMsg{Error: rejectedWithStatus(403)})
+	if m.state.Mode != model.ModeAuthRequired {
+		t.Fatalf("mode %s, want %s", m.state.Mode, model.ModeAuthRequired)
+	}
+	if offer := messageOfType[loginOfferMsg](t, cmd).offer; offer == nil {
+		t.Error("no offer")
+	}
+}
+
+func TestA401InsideAnotherErrorOpensTheAuthScreen(t *testing.T) {
+	for status, want := range map[int]model.Mode{401: model.ModeAuthRequired, 403: model.ModeError, 500: model.ModeError} {
+		m := s0Model()
+		m.state.Mode = model.ModeLoading
+		m, _ = updated(m, model.StructuredErrorMsg{Error: wrappedByTheServiceLayer(rejectedWithStatus(status))})
+		if m.state.Mode != want {
+			t.Errorf("status %d: mode %s, want %s", status, m.state.Mode, want)
+		}
+	}
+}
+
+func TestNoLoginOfferWithoutTheArgocdCLI(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	if m := modelOnAuthScreen(t, passwordConfig(t)); m.login.offer != nil {
+		t.Errorf("offer %+v, want none", m.login.offer)
+	}
+}
+
+func TestNoLoginOfferWithoutAReadableConfig(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	if m := modelOnAuthScreen(t, "contexts: ["); m.login.offer != nil {
+		t.Errorf("offer %+v, want none", m.login.offer)
+	}
+}
+
+func TestLoginMessagesOfAnOldEpochAreDropped(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	m.login.running = true
+	offer, server := m.login.offer, m.state.Server
+	stale := m.switchEpoch - 1
+	for _, msg := range []tea.Msg{
+		loginOfferMsg{switchEpoch: stale},
+		loginFinishedMsg{switchEpoch: stale},
+		loginReloadMsg{result: model.ContextSwitchResultMsg{Server: &model.Server{}, ContextName: "prod"}, switchEpoch: stale},
+	} {
+		next, cmd := updated(m, msg)
+		if next != m || cmd != nil || m.login.offer != offer || m.state.Server != server || !m.login.running {
+			t.Errorf("%T of an old epoch was applied", msg)
+		}
+	}
+}
+
+func TestEnterStartsOneLogin(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	m, first := updated(m, tea.KeyPressMsg{Code: tea.KeyEnter})
+	_, second := updated(m, tea.KeyPressMsg{Code: tea.KeyEnter})
+	if first == nil || second != nil {
+		t.Errorf("first Enter started a login: %t, second Enter started another: %t", first != nil, second != nil)
+	}
+}
+
+func TestLoginKeys(t *testing.T) {
+	known := &loginOffer{identity: tokenIdentity{method: loginMethodSSO}, loginArgs: []string{"login"}}
+	unknown := &loginOffer{identity: tokenIdentity{method: loginMethodUnknown}, loginArgs: []string{"login"}}
+	for _, tc := range []struct {
+		name  string
+		offer *loginOffer
+		key   string
+		want  string
+	}{
+		{"known method, enter", known, "enter", "login --sso"},
+		{"known method, s", known, "s", ""},
+		{"unknown method, enter", unknown, "enter", "login"},
+		{"unknown method, s", unknown, "s", "login --sso"},
+		{"unknown method, another key", unknown, "x", ""},
+		{"no offer, enter", nil, "enter", ""},
+		{"no offer, s", nil, "s", ""},
+	} {
+		if got := strings.Join(tc.offer.argsForKey(tc.key), " "); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestLoginAfterAContextSwitchTargetsTheNewContext(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := loginTestModel(t, passwordConfig(t))
+	m, _ = updated(m, m.performContextSwitch("dev")())
+	m, cmd := updated(m, model.SetModeMsg{Mode: model.ModeAuthRequired})
+	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
+	got := strings.Join(m.login.offer.argsForKey("enter"), " ")
+	want := "login dev.example.com --name dev --sso --insecure --config " + m.argoConfigPath
+	if got != want || !m.login.offer.becomesCurrent {
+		t.Errorf("got %q with becomesCurrent %t, want %q with true", got, m.login.offer.becomesCurrent, want)
+	}
+}
+
+func TestTheClientCertificateSurvivesAContextSwitch(t *testing.T) {
+	m := loginTestModel(t, passwordConfig(t))
+	m.login.clientCert = clientCertFiles{cert: "/c.pem", key: "/k.pem"}
+	m, _ = updated(m, m.performContextSwitch("dev")())
+	if got := m.loginTarget().clientCert; got != (clientCertFiles{cert: "/c.pem", key: "/k.pem"}) {
+		t.Errorf("client certificate %+v after a context switch", got)
+	}
+}
+
+func TestTheClientCertificateFlagsReachTheLogin(t *testing.T) {
+	flags := &startupFlags{}
+	if err := newStartupFlagSet(flags).Parse([]string{"--client-cert", "/c.pem", "--client-cert-key", "/k.pem"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := flags.clientCertFiles(); got != (clientCertFiles{cert: "/c.pem", key: "/k.pem"}) {
+		t.Errorf("client certificate %+v", got)
+	}
+}
+
+type methodRecorder struct {
+	mu      sync.Mutex
+	methods []string
+}
+
+func (rec *methodRecorder) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	rec.mu.Lock()
+	defer rec.mu.Unlock()
+	rec.methods = append(rec.methods, r.Method+" "+r.URL.Path)
+	_, _ = w.Write([]byte("{}"))
+}
+
+func loggedInAgain(t *testing.T, m *Model, newConfig string) (*Model, tea.Cmd) {
+	t.Helper()
+	writeLoginConfig(t, m.argoConfigPath, newConfig)
+	m.login.running = true
+	m, cmd := updated(m, loginFinishedMsg{switchEpoch: m.switchEpoch})
+	return updated(m, messageOfType[loginReloadMsg](t, cmd))
+}
+
+func TestAfterLoginNoAppIsCheckedAndNoActionIsRepeated(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	rec := &methodRecorder{}
+	srv := httptest.NewServer(rec)
+	defer srv.Close()
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	m.state.Selections.SelectedApps = map[string]bool{"web": true, "api": true}
+	m.state.Modals.ConfirmTarget = charStr("__MULTI__")
+	m.state.Modals.ConfirmSyncLoading = true
+	m, cmd := loggedInAgain(t, m, loginConfigYAML(srv.URL, withToken("new-token"), withToken("")))
+	if m.state.Server.Token != "new-token" || m.state.Mode == model.ModeAuthRequired {
+		t.Errorf("server %#v in mode %s, want the new token and no login screen", m.state.Server.Token, m.state.Mode)
+	}
+	if len(m.state.Selections.SelectedApps) != 0 || m.state.Modals.ConfirmTarget != nil || m.state.Modals.ConfirmSyncLoading {
+		t.Errorf("the old selection or action is still there: %+v", m.state.Selections)
+	}
+	messagesOf(cmd)
+	for _, request := range rec.methods {
+		if !strings.HasPrefix(request, http.MethodGet+" ") {
+			t.Errorf("the reload sent %s", request)
+		}
+	}
+}
+
+func TestLoginInPortForwardModeKeepsTheTunnel(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := loginTestModel(t, passwordConfig(t))
+	m.currentContextName = "pf"
+	m.state.Server = &model.Server{BaseURL: "http://127.0.0.1:31007", Token: "old", Insecure: true}
+	m, _ = loggedInAgain(t, m, loginConfigYAML(prodURL, withToken("new-token"), withToken("")))
+	want := model.Server{BaseURL: "http://127.0.0.1:31007", Token: "new-token", Insecure: true}
+	if *m.state.Server != want {
+		t.Errorf("server %+v, want %+v", m.state.Server, want)
+	}
+}
+
+func TestAFailedLoginStaysOnTheAuthScreenAndCanBeTriedAgain(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 1")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	m, _ = updated(m, tea.KeyPressMsg{Code: tea.KeyEnter})
+	m, cmd := updated(m, loginFinishedMsg{err: errors.New("exit status 1"), switchEpoch: m.switchEpoch})
+	if m.state.Mode != model.ModeAuthRequired {
+		t.Errorf("mode %s, want %s", m.state.Mode, model.ModeAuthRequired)
+	}
+	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
+	if _, again := updated(m, tea.KeyPressMsg{Code: tea.KeyEnter}); again == nil {
+		t.Error("Enter does not start a login after a failed one")
+	}
+}
+
+func TestAnUnreadableConfigAfterLoginKeepsTheAuthScreen(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	m := modelOnAuthScreen(t, passwordConfig(t))
+	before := m
+	m, _ = loggedInAgain(t, m, "contexts: [")
+	if m != before || m.state.Mode != model.ModeAuthRequired || m.login.running {
+		t.Errorf("mode %s, running %t, want the login screen ready for another try", m.state.Mode, m.login.running)
+	}
+}
+
+func TestTheAuthScreenShowsNoToken(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	logs := captureDebugLogs(t)
+	m := modelOnAuthScreen(t, loginConfigYAML(prodURL, withToken(loginMarker), withToken("")))
+	m, _ = loggedInAgain(t, m, loginConfigYAML(prodURL, withToken(loginMarker+"-new"), withToken("")))
+	if screen := m.renderAuthRequiredView(); strings.Contains(screen, loginMarker) {
+		t.Errorf("the token is on the screen:\n%s", screen)
+	}
+	if strings.Contains(logs.String(), loginMarker) {
+		t.Errorf("the token is in the log:\n%s", logs)
+	}
+}
+
+func TestTheChildGetsNoArgocdSessionFromTheEnvironment(t *testing.T) {
+	t.Setenv("ARGOCD_AUTH_TOKEN", loginMarker)
+	t.Setenv("ARGOCD_SERVER", "wrong.example.com")
+	t.Setenv("ARGOCD_OPTS", "--http-retry-max 2")
+	env := newArgocdCommand(t.Context(), []string{"relogin"}).Env
+	for _, entry := range env {
+		if strings.HasPrefix(entry, "ARGOCD_AUTH_TOKEN=") || strings.HasPrefix(entry, "ARGOCD_SERVER=") {
+			t.Errorf("the child gets %s", strings.SplitN(entry, "=", 2)[0])
+		}
+	}
+	if len(env) != len(os.Environ())-2 {
+		t.Errorf("the child gets %d variables, want all but 2 of %d", len(env), len(os.Environ()))
+	}
+}
+
+func TestTheAuthScreenShowsItsKeysUncut(t *testing.T) {
+	footer := "Press l to view logs, q to quit."
+	unknown := &loginOffer{identity: tokenIdentity{method: loginMethodUnknown}, becomesCurrent: true}
+	known := &loginOffer{identity: tokenIdentity{method: loginMethodSSO}}
+	for _, cols := range []int{80, 40} {
+		m := v5Model(cols, 24)
+		m.login.offer = known
+		requireScreenLines(t, m, "Enter  log in", footer)
+		requireNoScreenLine(t, m, "log in with")
+		requireNoScreenLine(t, m, "current argocd context")
+		requireNoScreenLine(t, m, "Re-run argonaut")
+		m.login.offer = unknown
+		requireScreenLines(t, m, "Enter  log in with a password", "s      log in with SSO", "Login also makes this the", "current argocd context.", footer)
+	}
+}
+
+func requireScreenLines(t *testing.T, m *Model, wants ...string) {
+	t.Helper()
+	for _, want := range wants {
+		if !screenHasLine(m, want) {
+			t.Errorf("%d columns: no line with %q:\n%s", m.state.Terminal.Cols, want, strings.Join(screenLines(m), "\n"))
+		}
+	}
+}
+
+func requireNoScreenLine(t *testing.T, m *Model, unwanted string) {
+	t.Helper()
+	if screenHasLine(m, unwanted) {
+		t.Errorf("%d columns: %q is on the screen", m.state.Terminal.Cols, unwanted)
+	}
+}
+
+func screenHasLine(m *Model, text string) bool {
+	for _, line := range screenLines(m) {
+		if strings.Contains(line, text) {
+			return true
+		}
+	}
+	return false
+}

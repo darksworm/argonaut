@@ -122,6 +122,7 @@ type Model struct {
 	argoConfigPath     string
 	currentContextName string
 	switchEpoch        int
+	login              loginState
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

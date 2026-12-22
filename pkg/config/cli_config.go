@@ -209,15 +209,37 @@ func (s *ArgoServer) toServer(token string) *model.Server {
 }
 
 func (c *ArgoCLIConfig) TokenForContext(contextName string) string {
+	return c.userOfContext(contextName).AuthToken
+}
+
+func (c *ArgoCLIConfig) userOfContext(contextName string) ArgoUser {
 	ctx := c.contextByName(contextName)
 	if ctx == nil || ctx.User == "" {
-		return ""
+		return ArgoUser{}
 	}
 	user := c.userByName(ctx.User)
 	if user == nil {
-		return ""
+		return ArgoUser{}
 	}
-	return user.AuthToken
+	return *user
+}
+
+type ContextEntries struct {
+	Context ArgoContext
+	Server  ArgoServer
+	User    ArgoUser
+}
+
+func (c *ArgoCLIConfig) EntriesForContext(contextName string) (ContextEntries, bool) {
+	ctx := c.contextByName(contextName)
+	if contextName == "" || ctx == nil {
+		return ContextEntries{}, false
+	}
+	server := c.serverByURL(ctx.Server)
+	if server == nil {
+		return ContextEntries{}, false
+	}
+	return ContextEntries{Context: *ctx, Server: *server, User: c.userOfContext(contextName)}, true
 }
 
 // GetContextNames returns a sorted list of all context names

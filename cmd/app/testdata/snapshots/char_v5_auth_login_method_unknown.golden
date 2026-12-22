@@ -1,0 +1,110 @@
+=== method_unknown @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                            │ |
+| │  AUTHENTICATION REQUIRED                                                   │ |
+| │                                                                            │ |
+| │ Argo CD needs you to log in.                                               │ |
+| │                                                                            │ |
+| │ Enter  log in with a password                                              │ |
+| │ s      log in with SSO                                                     │ |
+| │                                                                            │ |
+| │ Server: https://argocd.example.com                                         │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+| Press l to view logs, q to quit.                                               |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mArgo CD needs you to log in.\x1b[m                                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mEnter  log in with a password\x1b[m                                              \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90ms      log in with SSO\x1b[m                                                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mServer: https://argocd.example.com\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m                                               "
+=== method_unknown @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                                                │ |
+| │  AUTHENTICATION REQUIRED                                                                       │ |
+| │                                                                                                │ |
+| │ Argo CD needs you to log in.                                                                   │ |
+| │                                                                                                │ |
+| │ Enter  log in with a password                                                                  │ |
+| │ s      log in with SSO                                                                         │ |
+| │                                                                                                │ |
+| │ Server: https://argocd.example.com                                                             │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+| Press l to view logs, q to quit.                                                                   |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mArgo CD needs you to log in.\x1b[m                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mEnter  log in with a password\x1b[m                                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90ms      log in with SSO\x1b[m                                                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mServer: https://argocd.example.com\x1b[m                                                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m                                                                   "
+=== method_unknown @ 40x24
+| Context: prod               Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │                                    │ |
+| │  AUTHENTICATION REQUIRED           │ |
+| │                                    │ |
+| │ Argo CD needs you to log in.       │ |
+| │                                    │ |
+| │ Enter  log in with a password      │ |
+| │ s      log in with SSO             │ |
+| │                                    │ |
+| │ Server: https://argocd.example.com │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+| Press l to view logs, q to quit.       |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mArgo CD needs you to log in.\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mEnter  log in with a password\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90ms      log in with SSO\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mServer: https://argocd.example.com\x1b[m \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m       "
+=== method_unknown @ 16x24
+| Context: prod    Argonaut        |
+| ╭─────────────╮                  |
+| │             │                  |
+| │  AUTHENTICA │                  |
+| │ TION        │                  |
+| │ REQUIRED    │                  |
+| │             │                  |
+| │ Argo CD     │                  |
+| │ needs you   │                  |
+| │ to log in.  │                  |
+| │             │                  |
+| │ Enter  log  │                  |
+| │ in with a   │                  |
+| │ password    │                  |
+| │ s      log  │                  |
+| │ in with     │                  |
+| │ SSO         │                  |
+| │             │                  |
+| │ Server:     │                  |
+| │ https://ar  │                  |
+| │ gocd.examp  │                  |
+| │ le.com      │                  |
+| ╰─────────────╯                  |
+| Press l to view logs, q to quit. |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m       \n \x1b[91m╭─────────────╮\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICA\x1b[m \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101mTION\x1b[m        \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101mREQUIRED \x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mArgo CD\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mneeds you\x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mto log in.\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mEnter  log\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90min with a\x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mpassword\x1b[m    \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90ms      log\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90min with\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mSSO\x1b[m         \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mServer:\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mhttps://ar\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mgocd.examp\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mle.com\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m╰─────────────╯\x1b[m                  \n \x1b[90mPress l to view logs, q to quit.\x1b[m "

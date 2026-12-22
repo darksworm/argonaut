@@ -185,7 +185,7 @@ func (m *Model) onSetMode(msg model.SetModeMsg) (tea.Model, tea.Cmd) {
 		return m, m.startLoadingApplications()
 	}
 
-	return m, m.setModeAndOpenDiff(msg.Mode)
+	return m, tea.Batch(m.setModeAndOpenDiff(msg.Mode), m.offerLoginOnAuthScreen())
 }
 
 func (m *Model) setModeInContextsPicker(mode, oldMode model.Mode) (tea.Cmd, bool) {

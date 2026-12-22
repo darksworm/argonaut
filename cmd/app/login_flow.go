@@ -1,0 +1,195 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"os/exec"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/darksworm/argonaut/pkg/config"
+	apperrors "github.com/darksworm/argonaut/pkg/errors"
+	"github.com/darksworm/argonaut/pkg/model"
+)
+
+type loginState struct {
+	clientCert clientCertFiles
+	offer      *loginOffer
+	running    bool
+}
+
+type loginOfferMsg struct {
+	offer       *loginOffer
+	switchEpoch int
+}
+
+type loginFinishedMsg struct {
+	err         error
+	switchEpoch int
+}
+
+type loginReloadMsg struct {
+	result      model.ContextSwitchResultMsg
+	switchEpoch int
+}
+
+func (m *Model) updateLogin(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
+	switch msg := msg.(type) {
+	case loginOfferMsg:
+		return routed(m.onLoginOffer(msg))
+	case loginFinishedMsg:
+		return routed(m.onLoginFinished(msg))
+	case loginReloadMsg:
+		return routed(m.onLoginReload(msg))
+	}
+	return m, nil, false
+}
+
+func (m *Model) offerLoginOnAuthScreen() tea.Cmd {
+	target := m.loginTarget()
+	if m.state.Mode != model.ModeAuthRequired || !target.isSet() {
+		return nil
+	}
+	epoch := m.switchEpoch
+	return func() tea.Msg {
+		return loginOfferMsg{offer: readLoginOffer(target), switchEpoch: epoch}
+	}
+}
+
+func (m *Model) loginTarget() loginTarget {
+	return loginTarget{
+		configPath:           m.argoConfigPath,
+		contextName:          m.currentContextName,
+		portForwardNamespace: m.config.GetPortForwardNamespace(),
+		clientCert:           m.login.clientCert,
+	}
+}
+
+func (target loginTarget) isSet() bool {
+	return target.configPath != "" && target.contextName != ""
+}
+
+func readLoginOffer(target loginTarget) *loginOffer {
+	cfg := readConfigForArgocd(target)
+	if cfg == nil {
+		return nil
+	}
+	return offerLogin(cfg, target)
+}
+
+func readConfigForArgocd(target loginTarget) *config.ArgoCLIConfig {
+	if _, err := exec.LookPath(argocdBinary); err != nil {
+		return nil
+	}
+	cfg, err := config.ReadCLIConfigFromPath(target.configPath)
+	if err != nil {
+		return nil
+	}
+	return cfg
+}
+
+func (m *Model) onLoginOffer(msg loginOfferMsg) (tea.Model, tea.Cmd) {
+	if msg.switchEpoch == m.switchEpoch {
+		m.login.offer = msg.offer
+	}
+	return m, nil
+}
+
+func (offer *loginOffer) argsForKey(key string) []string {
+	if offer == nil {
+		return nil
+	}
+	methodIsUnknown := offer.identity.method == loginMethodUnknown
+	switch {
+	case key == "enter" && methodIsUnknown:
+		return offer.args(loginMethodPassword)
+	case key == "enter":
+		return offer.args(offer.identity.method)
+	case key == "s" && methodIsUnknown:
+		return offer.args(loginMethodSSO)
+	}
+	return nil
+}
+
+func (m *Model) startLoginWithKey(key string) tea.Cmd {
+	args := m.login.offer.argsForKey(key)
+	if args == nil || m.login.running {
+		return nil
+	}
+	m.login.running = true
+	epoch := m.switchEpoch
+	return tea.Exec(&loginProcess{command: newArgocdCommand(context.Background(), args)}, func(err error) tea.Msg {
+		return loginFinishedMsg{err: err, switchEpoch: epoch}
+	})
+}
+
+func (m *Model) onLoginFinished(msg loginFinishedMsg) (tea.Model, tea.Cmd) {
+	if msg.switchEpoch != m.switchEpoch {
+		return m, nil
+	}
+	if msg.err != nil {
+		m.login.running = false
+		m.statusService.Error("Login did not finish")
+		return m, m.offerLoginOnAuthScreen()
+	}
+	return m, m.readServerAfterLogin()
+}
+
+func (m *Model) readServerAfterLogin() tea.Cmd {
+	epoch := m.switchEpoch
+	target := m.loginTarget()
+	running := m.state.Server
+	return func() tea.Msg {
+		return loginReloadMsg{result: serverAfterLogin(target, running), switchEpoch: epoch}
+	}
+}
+
+func serverAfterLogin(target loginTarget, running *model.Server) model.ContextSwitchResultMsg {
+	cfg, err := config.ReadCLIConfigFromPath(target.configPath)
+	if err != nil {
+		return model.ContextSwitchResultMsg{Error: err}
+	}
+	server, err := cfg.ToServerConfigForContext(target.contextName)
+	if err != nil {
+		return model.ContextSwitchResultMsg{Error: err}
+	}
+	if isPortForward, _ := cfg.IsContextPortForward(target.contextName); isPortForward && running != nil {
+		server = tunnelWithToken(*running, server.Token)
+	}
+	return model.ContextSwitchResultMsg{Server: server, ContextName: target.contextName, ContextNames: cfg.GetContextNames()}
+}
+
+func tunnelWithToken(tunnel model.Server, token string) *model.Server {
+	tunnel.Token = token
+	return &tunnel
+}
+
+func (m *Model) onLoginReload(msg loginReloadMsg) (tea.Model, tea.Cmd) {
+	if msg.switchEpoch != m.switchEpoch {
+		return m, nil
+	}
+	if msg.result.Error != nil {
+		m.login.running = false
+		m.statusService.Error("Could not read the new login: " + msg.result.Error.Error())
+		return m, nil
+	}
+	return m.handleContextSwitchResult(msg.result)
+}
+
+func (login loginState) carriedToNewModel() loginState {
+	return loginState{clientCert: login.clientCert}
+}
+
+func tokenRejected(err error) bool {
+	for err != nil {
+		var argErr *apperrors.ArgonautError
+		if !errors.As(err, &argErr) {
+			return false
+		}
+		if hasHTTPStatusCtx(argErr, http.StatusUnauthorized) {
+			return true
+		}
+		err = argErr.Unwrap()
+	}
+	return false
+}

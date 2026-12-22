@@ -20,7 +20,7 @@ func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.
 	}
 	m.structuredErrorClearLoading()
 	m.structuredErrorSwitchMode(msg.Error)
-	return m, nil
+	return m, m.offerLoginOnAuthScreen()
 }
 
 func (m *Model) structuredErrorReport(err *apperrors.ArgonautError) {
@@ -52,7 +52,7 @@ func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
 	if err == nil || m.state.Navigation.View == model.ViewContexts {
 		return
 	}
-	if err.Category == apperrors.ErrorAuth {
+	if err.Category == apperrors.ErrorAuth || tokenRejected(err) {
 		m.state.Mode = model.ModeAuthRequired
 	} else if m.state.Mode == model.ModeLoading {
 		m.state.Mode = model.ModeError

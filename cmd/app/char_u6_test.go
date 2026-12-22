@@ -517,6 +517,24 @@ func u6DispatchRows() []u6DispatchRow {
 			},
 		},
 		{
+			caseType: "loginOfferMsg",
+			msg: func(m *Model) tea.Msg {
+				return loginOfferMsg{offer: &loginOffer{identity: tokenIdentity{method: loginMethodSSO}}, switchEpoch: 2}
+			},
+		},
+		{
+			caseType: "loginFinishedMsg",
+			setup:    func(m *Model) { m.login.running = true },
+			msg:      func(m *Model) tea.Msg { return loginFinishedMsg{err: errors.New("exit status 1"), switchEpoch: 2} },
+		},
+		{
+			caseType: "loginReloadMsg",
+			msg: func(m *Model) tea.Msg {
+				server := &model.Server{BaseURL: "http://127.0.0.1:3"}
+				return loginReloadMsg{result: model.ContextSwitchResultMsg{ContextName: "prod", Server: server}, switchEpoch: 2}
+			},
+		},
+		{
 			caseType: "model.QuitMsg",
 			msg:      func(m *Model) tea.Msg { return model.QuitMsg{} },
 		},
