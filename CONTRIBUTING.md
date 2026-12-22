@@ -63,6 +63,11 @@ What may stay:
    hazard that no deterministic test catches (a race, a lock order). Name the
    outside thing and its version. A workaround links its upstream issue.
 
+`go run ./tools/commentguard` checks this, and CI runs it. Files that are
+not cleaned yet have an allowance in `.comment-baseline.tsv`; that number
+only goes down. A new why-comment needs the `why-budget` line in that file
+raised by 1 in the same PR.
+
 ## How to Contribute a New Theme
 
 To add a new theme to the project:
