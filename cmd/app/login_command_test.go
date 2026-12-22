@@ -87,10 +87,11 @@ type loginArgsCase struct {
 func loginArgsCases(t *testing.T) []loginArgsCase {
 	password, sso := fakeJWT(t, passwordIssuer, "alice:login"), fakeJWT(t, dexIssuer, "x")
 	const prodFlags = " --config /tmp/argo config --grpc-web --grpc-web-root-path /argo"
-	const loginProd = "login prod.example.com --name prod"
-	const loginDev = "login dev.example.com:8080 --name dev"
+	const direct = " --core=false --port-forward=false --port-forward-namespace="
+	const loginProd = "login prod.example.com" + direct + " --name prod"
+	const loginDev = "login dev.example.com:8080" + direct + " --name dev"
 	const devFlags = " --insecure --plaintext" + prodFlags
-	const loginPF = "login --port-forward --port-forward-namespace argo-ns --name pf"
+	const loginPF = "login --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --name pf"
 	const pfFlags = " --plaintext --config /tmp/argo config"
 	return []loginArgsCase{
 		{"current context, password", "prod", "prod", password, loginMethodPassword, "relogin --argocd-context prod" + prodFlags},
@@ -105,14 +106,14 @@ func loginArgsCases(t *testing.T) []loginArgsCase {
 		{"port-forward, SSO", "pf", "pf", sso, loginMethodSSO, loginPF + " --sso" + pfFlags},
 		{"port-forward, no token", "pf", "pf", "", loginMethodPassword, loginPF + pfFlags},
 		{"relogin would save the token under a name the context does not use", "shared-user", "shared-user", sso, loginMethodSSO,
-			"login prod.example.com --name shared-user --sso --insecure" + prodFlags},
+			"login prod.example.com" + direct + " --name shared-user --sso --insecure" + prodFlags},
 	}
 }
 
 func loginTestTarget(contextName string) loginTarget {
 	return loginTarget{
 		configPath: "/tmp/argo config", contextName: contextName, portForwardNamespace: "argo-ns",
-		running: &model.Server{BaseURL: "http://127.0.0.1:31007"}, tunnelled: contextName == "pf",
+		running: &model.Server{BaseURL: "http://127.0.0.1:31007"}, tunnelled: contextName == "pf", kubeContext: "kind-prod",
 	}
 }
 

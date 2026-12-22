@@ -270,6 +270,8 @@ If your Argo CD server uses a self-signed certificate, pass the CA certificate t
 argonaut --ca-cert=/path/to/ca.crt
 ```
 
+The `argocd` CLI does not get this option. To log in from Argonaut, add the CA to the trust store of your system too.
+
 ### Port-forward mode
 
 If you cannot reach your Argo CD server directly (for example, it runs in a private cluster), Argonaut can connect through `kubectl port-forward`:

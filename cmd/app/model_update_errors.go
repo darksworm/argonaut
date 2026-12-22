@@ -20,6 +20,7 @@ func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.
 	}
 	m.structuredErrorClearLoading()
 	if opensAuthScreen(msg.Error) {
+		m.stopTreeWatch()
 		if cmd, renewing := m.renewLogin(tokenRejected(msg.Error)); renewing {
 			return m, cmd
 		}
@@ -226,7 +227,14 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
+	m.stopTreeWatch()
 	return m, m.renewLoginOrAsk(tokenRejected(msg.Error))
+}
+
+func (m *Model) stopTreeWatch() {
+	if m.state.Navigation.View == model.ViewTree {
+		m.cleanupTreeWatchers()
+	}
 }
 
 func (m *Model) authErrorShowInRollback(err error) {

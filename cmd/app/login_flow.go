@@ -19,6 +19,8 @@ type loginState struct {
 	running    bool
 	renewal    renewalStage
 	tunnelURL  string
+
+	tunnelKubeContext string
 }
 
 type loginOfferMsg struct {
@@ -80,6 +82,7 @@ func (m *Model) loginTarget() loginTarget {
 		clientCert:           m.login.clientCert,
 		running:              m.state.Server,
 		tunnelled:            m.usesTunnel(),
+		kubeContext:          m.login.tunnelKubeContext,
 	}
 }
 
@@ -226,7 +229,7 @@ func (m *Model) onLoginReload(msg loginReloadMsg) (tea.Model, tea.Cmd) {
 }
 
 func (login loginState) carriedToNewModel(contextStays bool) loginState {
-	carried := loginState{clientCert: login.clientCert, tunnelURL: login.tunnelURL}
+	carried := loginState{clientCert: login.clientCert, tunnelURL: login.tunnelURL, tunnelKubeContext: login.tunnelKubeContext}
 	if contextStays {
 		carried.renewal = login.renewal
 	}

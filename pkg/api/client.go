@@ -419,11 +419,7 @@ func requestFailedError(target requestTarget, err error) *apperrors.ArgonautErro
 func (c *Client) readResponse(resp *http.Response, target requestTarget) ([]byte, error) {
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, apperrors.Wrap(err, apperrors.ErrorNetwork, "RESPONSE_READ_FAILED",
-			"Failed to read response body").
-			WithContext("method", target.method).
-			WithContext("url", target.url).
-			WithUserAction("Try the request again")
+		return nil, responseReadError(resp.StatusCode, target, err)
 	}
 
 	if resp.StatusCode >= 400 {
@@ -450,6 +446,18 @@ func (c *Client) statusError(statusCode int, respBody []byte, target requestTarg
 	return c.createAPIError(statusCode, string(respBody), target.url).
 		WithContext("method", target.method).
 		WithContext("path", target.path)
+}
+
+func responseReadError(statusCode int, target requestTarget, err error) *apperrors.ArgonautError {
+	readErr := apperrors.Wrap(err, apperrors.ErrorNetwork, "RESPONSE_READ_FAILED",
+		"Failed to read response body").
+		WithContext("method", target.method).
+		WithContext("url", target.url).
+		WithUserAction("Try the request again")
+	if statusCode >= http.StatusBadRequest {
+		return readErr.WithContext("statusCode", statusCode)
+	}
+	return readErr
 }
 
 type argocdRuntimeError struct {

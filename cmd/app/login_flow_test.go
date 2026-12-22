@@ -138,7 +138,7 @@ func TestTheScreenWarnsBeforeEnterMovesTheCurrentContextBack(t *testing.T) {
 	writeLoginConfig(t, m.argoConfigPath, strings.Replace(passwordConfig(t), "current-context: prod", "current-context: dev", 1))
 	m, _ = pressEnterToLogIn(t, m)
 	requireScreenLines(t, m, "Login also makes this the", "current argocd context.")
-	want := "login " + prodURL + " --name prod --username alice --config " + m.argoConfigPath
+	want := "login " + prodURL + " --core=false --port-forward=false --port-forward-namespace= --name prod --username alice --config " + m.argoConfigPath
 	if got := strings.Join(m.login.offer.args(loginMethodPassword), " "); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -223,7 +223,7 @@ func TestLoginAfterAContextSwitchTargetsTheNewContext(t *testing.T) {
 	m, cmd := updated(m, model.SetModeMsg{Mode: model.ModeAuthRequired})
 	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
 	got := strings.Join(m.login.offer.args(m.login.offer.methodForKey("enter")), " ")
-	want := "login dev.example.com --name dev --sso --insecure --config " + m.argoConfigPath
+	want := "login dev.example.com --core=false --port-forward=false --port-forward-namespace= --name dev --sso --insecure --config " + m.argoConfigPath
 	if got != want || !m.login.offer.becomesCurrent {
 		t.Errorf("got %q with becomesCurrent %t, want %q with true", got, m.login.offer.becomesCurrent, want)
 	}

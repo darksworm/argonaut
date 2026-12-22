@@ -88,13 +88,15 @@ app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: fals
   msg.Error = error(*errors.errorString) "token expired"
   msg.SwitchEpoch = 2
 state:
+  ~ state.Events: &model.EventsState -> nil
   ~ err: nil -> error(*errors.errorString) "token expired"
   ~ appWatchCleanup: set -> nil
+  + treeWatchCleanups = nil
 cmd: set
 logs:
   ERRO token expired component=status
   ERRO token expired component=status
-app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
+app watch cleanups: 1, tree watch cleanups: 1, old tree stream done closed: true
 
 ### the outer command of the batch, run once
 model.SetModeMsg

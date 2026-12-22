@@ -458,7 +458,7 @@ func TestChar_M1_PortForwardNamespaceReachesKubectl(t *testing.T) {
 	if res.code != 1 {
 		t.Fatalf("exit %d", res.code)
 	}
-	want := "version --client --output=json\nget pods -n team-argo -l app.kubernetes.io/name=argocd-server --field-selector=status.phase=Running -o jsonpath={.items[?(@.status.containerStatuses[0].ready==true)].metadata.name}\n"
+	want := "version --client --output=json\nconfig current-context\nget pods -n team-argo -l app.kubernetes.io/name=argocd-server --field-selector=status.phase=Running -o jsonpath={.items[?(@.status.containerStatuses[0].ready==true)].metadata.name}\n"
 	if got := m1Read(t, filepath.Join(ws, "kubectl_args.txt")); got != want {
 		t.Fatalf("kubectl args:\n got: %q\nwant: %q", got, want)
 	}

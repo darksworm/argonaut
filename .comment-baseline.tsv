@@ -28,7 +28,7 @@ cmd/app/k9s_test.go	24
 cmd/app/k9s_types.go	5
 cmd/app/main.go	1
 cmd/app/main_test.go	2
-cmd/app/model_init.go	34
+cmd/app/model_init.go	31
 cmd/app/model_pager.go	20
 cmd/app/model_tree_stream.go	5
 cmd/app/model_update_errors.go	0
@@ -139,7 +139,7 @@ pkg/autocomplete/autocomplete_test.go	46
 pkg/autocomplete/command_consistency_test.go	24
 pkg/config/argonaut_config.go	65
 pkg/config/argonaut_config_test.go	55
-pkg/config/cli_config.go	28
+pkg/config/cli_config.go	25
 pkg/config/cli_config_test.go	8
 pkg/context/timeouts.go	1
 pkg/context/timeouts_test.go	20

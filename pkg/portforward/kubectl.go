@@ -36,6 +36,8 @@ var reconnectDelay = func() time.Duration {
 var portRegex = regexp.MustCompile(`Forwarding from 127\.0\.0\.1:(\d+)`)
 
 type Manager struct {
+	kubeContext string
+
 	namespace  string
 	serverName string
 	targetPort int
@@ -53,6 +55,8 @@ type Manager struct {
 
 type Options struct {
 	Namespace string
+
+	KubeContext string
 
 	ServerName string
 
@@ -75,6 +79,7 @@ func NewManager(opts Options) *Manager {
 	}
 
 	return &Manager{
+		kubeContext:  opts.KubeContext,
 		namespace:    opts.Namespace,
 		serverName:   opts.ServerName,
 		targetPort:   opts.TargetPort,
@@ -177,12 +182,12 @@ func (m *Manager) ServerAddress() string {
 func (m *Manager) findReadyPod(ctx context.Context) (string, error) {
 	labelSelector := fmt.Sprintf("app.kubernetes.io/name=%s", m.serverName)
 
-	cmd := exec.CommandContext(ctx, "kubectl", "get", "pods",
+	cmd := exec.CommandContext(ctx, "kubectl", m.inKubeContext("get", "pods",
 		"-n", m.namespace,
 		"-l", labelSelector,
 		"--field-selector=status.phase=Running",
 		"-o", "jsonpath={.items[?(@.status.containerStatuses[0].ready==true)].metadata.name}",
-	)
+	)...)
 
 	output, err := cmd.Output()
 	if err != nil {
@@ -198,6 +203,13 @@ func (m *Manager) findReadyPod(ctx context.Context) (string, error) {
 	}
 
 	return pods[0], nil
+}
+
+func (m *Manager) inKubeContext(args ...string) []string {
+	if m.kubeContext == "" {
+		return args
+	}
+	return append(args, "--context", m.kubeContext)
 }
 
 func (m *Manager) startPortForward(ctx context.Context, podName string) (*exec.Cmd, int, error) {
@@ -225,7 +237,7 @@ func (m *Manager) startPortForward(ctx context.Context, podName string) (*exec.C
 func (m *Manager) launchPortForwardCmd(podName string) (*exec.Cmd, io.Reader, error) {
 	portSpec := fmt.Sprintf(":%d", m.targetPort)
 
-	cmd := exec.Command("kubectl", "port-forward", "-n", m.namespace, podName, portSpec)
+	cmd := exec.Command("kubectl", m.inKubeContext("port-forward", "-n", m.namespace, podName, portSpec)...)
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -427,6 +439,14 @@ func (m *Manager) adoptReconnectedPortForward(cmd *exec.Cmd, port int) bool {
 		m.onReconnect(port)
 	}
 	return true
+}
+
+func CurrentKubeContext(ctx context.Context) string {
+	output, err := exec.CommandContext(ctx, "kubectl", "config", "current-context").Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(output))
 }
 
 func CheckKubectl(ctx context.Context) error {

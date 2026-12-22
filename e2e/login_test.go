@@ -320,7 +320,7 @@ func TestEnterNeverLogsInToAnotherContextThanTheOneOnTheScreen(t *testing.T) {
 	}
 	_ = tf.Enter()
 	requireAppsLoaded(t, tf)
-	run.requireOneCall(t, "login "+srv.URL+" --name prod --username alice")
+	run.requireOneCall(t, "login "+srv.URL+directPins+" --name prod --username alice")
 }
 
 func TestTheSSOKeyLogsInWithSSOAndTheLatestSettings(t *testing.T) {
@@ -343,7 +343,7 @@ func TestTheSSOKeyLogsInWithSSOAndTheLatestSettings(t *testing.T) {
 	}
 	_ = tf.Send("s")
 	requireAppsLoaded(t, tf)
-	want := []string{"login " + srv.URL + " --name prod --sso --config " + run.configPath + " --grpc-web"}
+	want := []string{"login " + srv.URL + directPins + " --name prod --sso --config " + run.configPath + " --grpc-web"}
 	if got := fake.calls(t); !slices.Equal(got, want) {
 		t.Errorf("argocd ran with %q, want %q", got, want)
 	}
@@ -375,7 +375,18 @@ func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 	}
 }
 
-const renewalNotice = "Renewing login…"
+const (
+	renewalNotice = "Renewing login…"
+	directPins    = " --core=false --port-forward=false --port-forward-namespace="
+)
+
+func renewedToken(signature string) string {
+	return strings.TrimSuffix(expiredToken(ssoIssuer), tokenMarker) + signature
+}
+
+func renewalOf(srv *loginServer) string {
+	return "account get-user-info --argocd-context prod" + directPins + " --server " + srv.URL
+}
 
 func renewableUser() string {
 	return "auth-token: " + expiredToken(ssoIssuer) + ", refresh-token: " + tokenMarker + "-refresh"
@@ -385,11 +396,11 @@ func TestAnExpiredSSOLoginIsRenewedWithoutAKeyPress(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
 	t.Cleanup(tf.Cleanup)
-	srv := newLoginServer(t, acceptOnly(newSessionToken))
+	srv := newLoginServer(t, acceptOnly(renewedToken(tokenMarker+"-new")))
 	fake := newFakeArgocd(t, `echo "`+tokenMarker+`-output"
 until [ -e "$fake/release" ]; do sleep 0.02; done
 save_new_login "$@"`)
-	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+renewedToken(tokenMarker+"-new")))
 	run := &loginRun{tf: tf, fake: fake}
 	run.start(t, loginConfig(srv.URL, renewableUser()))
 	if !tf.WaitForPlain(renewalNotice, 10*time.Second) {
@@ -400,7 +411,7 @@ save_new_login "$@"`)
 	if strings.Contains(tf.SnapshotPlain(), "AUTHENTICATION REQUIRED") {
 		t.Error("the login screen appeared")
 	}
-	run.requireOneCall(t, "account get-user-info --argocd-context prod")
+	run.requireOneCall(t, renewalOf(srv))
 	run.requireNoTokenLeft(t)
 }
 
@@ -409,10 +420,10 @@ func TestALoginThatExpiresMidSessionIsRenewedWhenAnAppIsOpened(t *testing.T) {
 	tf := NewTUITest(t)
 	t.Cleanup(tf.Cleanup)
 	srv := newLoginServer(t, acceptEveryone)
-	srv.statusForTree = acceptOnly(newSessionToken)
+	srv.statusForTree = acceptOnly(renewedToken(tokenMarker + "-new"))
 	fake := newFakeArgocd(t, `until [ -e "$fake/release" ]; do sleep 0.02; done
 save_new_login "$@"`)
-	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+renewedToken(tokenMarker+"-new")))
 	run := &loginRun{tf: tf, fake: fake}
 	run.start(t, loginConfig(srv.URL, renewableUser()))
 	requireAppsLoaded(t, tf)
@@ -422,7 +433,7 @@ save_new_login "$@"`)
 	}
 	fake.write(t, "release", "")
 	requireAppsLoaded(t, tf)
-	run.requireOneCall(t, "account get-user-info --argocd-context prod")
+	run.requireOneCall(t, renewalOf(srv))
 	openResourceTreeOfTheDemoApp(t, tf)
 	if !tf.WaitForScreen("Application [demo]", 10*time.Second) {
 		t.Fatalf("the resource tree did not open with the new login:\n%s", tf.Screen())
@@ -472,7 +483,7 @@ func TestARejectedRenewalEndsOnTheLoginScreenAfterOneAttempt(t *testing.T) {
 			t.Cleanup(tf.Cleanup)
 			srv := newLoginServer(t, func(*http.Request) int { return http.StatusUnauthorized })
 			srv.statusForUserinfo = statusForUserinfo
-			fake := newFakeArgocd(t, `echo "  - {name: prod, auth-token: fresh-$$, refresh-token: r}" > "$fake/user"
+			fake := newFakeArgocd(t, `echo "  - {name: prod, auth-token: `+renewedToken("")+`fresh-$$, refresh-token: r}" > "$fake/user"
 cat "$fake/config-head" "$fake/user" > "$fake/new-config"; save_new_login "$@"`)
 			head := strings.SplitAfter(loginConfig(srv.URL, ""), "users:\n")[0]
 			fake.write(t, "config-head", head)
@@ -485,7 +496,7 @@ cat "$fake/config-head" "$fake/user" > "$fake/new-config"; save_new_login "$@"`)
 			if !strings.Contains(tf.Screen(), "AUTHENTICATION REQUIRED") {
 				t.Errorf("the login screen did not stay:\n%s", tf.Screen())
 			}
-			run.requireOneCall(t, "account get-user-info --argocd-context prod")
+			run.requireOneCall(t, renewalOf(srv))
 		})
 	}
 }

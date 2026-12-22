@@ -83,7 +83,10 @@ func renewalArgs(cfg *config.ArgoCLIConfig, target loginTarget) []string {
 		return nil
 	}
 	args := []string{"account", "get-user-info", "--argocd-context", target.contextName}
-	args = append(args, target.portForwardArgs(entries.Server)...)
+	args = append(args, target.destinationArgs(entries.Server)...)
+	if !target.tunnelled {
+		args = append(args, "--server", entries.Server.Server)
+	}
 	return append(args, target.connectionArgs(entries.Server)...)
 }
 
@@ -92,6 +95,9 @@ func argocdCanRenew(entries config.ContextEntries) bool {
 }
 
 func (target loginTarget) stillPointsToRunningServer(cfg *config.ArgoCLIConfig) bool {
+	if target.tunnelled && target.kubeContext == "" {
+		return false
+	}
 	server, err := target.serverIn(cfg)
 	return err == nil && sameConnection(server, target.running)
 }
@@ -124,7 +130,14 @@ func (m *Model) runLoginRenewal(args []string) tea.Cmd {
 }
 
 func renewsRunningServer(result model.ContextSwitchResultMsg, running *model.Server) bool {
-	return result.Error == nil && sameConnection(result.Server, running) && result.Server.Token != running.Token
+	return result.Error == nil && sameConnection(result.Server, running) &&
+		result.Server.Token != running.Token && sameUser(result.Server.Token, running.Token)
+}
+
+func sameUser(renewed, expired string) bool {
+	renewedClaims, renewedOK := unverifiedClaims(renewed)
+	expiredClaims, expiredOK := unverifiedClaims(expired)
+	return renewedOK && expiredOK && renewedClaims == expiredClaims
 }
 
 func runArgocdQuietly(args []string, limit time.Duration) {

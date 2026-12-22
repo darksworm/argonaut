@@ -40,6 +40,7 @@ type loginTarget struct {
 	clientCert           clientCertFiles
 	running              *model.Server
 	tunnelled            bool
+	kubeContext          string
 }
 
 type loginOffer struct {
@@ -75,13 +76,22 @@ func offerLogin(cfg *config.ArgoCLIConfig, target loginTarget) *loginOffer {
 	return offer
 }
 
-func identityFromToken(token string) tokenIdentity {
-	var claims struct {
-		Issuer  string `json:"iss"`
-		Subject string `json:"sub"`
-	}
+type tokenClaims struct {
+	Issuer  string `json:"iss"`
+	Subject string `json:"sub"`
+}
+
+func unverifiedClaims(token string) (claims tokenClaims, ok bool) {
 	payload, err := unverifiedJWTPayload(token)
 	if err != nil || json.Unmarshal(payload, &claims) != nil || claims.Issuer == "" {
+		return tokenClaims{}, false
+	}
+	return claims, true
+}
+
+func identityFromToken(token string) tokenIdentity {
+	claims, ok := unverifiedClaims(token)
+	if !ok {
 		return tokenIdentity{method: loginMethodUnknown}
 	}
 	if claims.Issuer != issuerOfPasswordTokens {
@@ -101,19 +111,22 @@ func unverifiedJWTPayload(token string) ([]byte, error) {
 
 func loginArgs(entries config.ContextEntries, target loginTarget) []string {
 	args := []string{"login"}
-	if portForward := target.portForwardArgs(entries.Server); portForward != nil {
-		args = append(args, portForward...)
-	} else {
+	if entries.Server.Server != portForwardServerName {
 		args = append(args, entries.Server.Server)
 	}
+	args = append(args, target.destinationArgs(entries.Server)...)
 	return append(args, "--name", target.contextName)
 }
 
-func (target loginTarget) portForwardArgs(server config.ArgoServer) []string {
+func (target loginTarget) destinationArgs(server config.ArgoServer) []string {
 	if server.Server != portForwardServerName {
-		return nil
+		return []string{"--core=false", "--port-forward=false", "--port-forward-namespace="}
 	}
-	return []string{"--port-forward", "--port-forward-namespace", target.portForwardNamespace}
+	args := []string{"--core=false", "--port-forward", "--port-forward-namespace", target.portForwardNamespace}
+	if target.kubeContext != "" {
+		args = append(args, "--kube-context", target.kubeContext)
+	}
+	return args
 }
 
 func tlsArgs(server config.ArgoServer) []string {

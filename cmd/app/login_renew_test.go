@@ -22,6 +22,10 @@ func withRefreshToken(token string) string {
 	return withToken(token) + ", refresh-token: '" + loginMarker + "-refresh'"
 }
 
+func renewedToken(t *testing.T) string {
+	return strings.Replace(fakeJWT(t, dexIssuer, "x"), ".c2ln", ".bmV3", 1)
+}
+
 func renewableConfig(t *testing.T, serverURL string) string {
 	expired := withRefreshToken(fakeJWT(t, dexIssuer, "x"))
 	return loginConfigYAML(serverURL, expired, expired)
@@ -98,7 +102,7 @@ func renewableModel(t *testing.T, serverURL string) *Model {
 func saveNewSession(t *testing.T, m *Model) string {
 	t.Helper()
 	renewed := filepath.Join(t.TempDir(), "renewed")
-	writeLoginConfig(t, renewed, loginConfigYAML(m.state.Server.BaseURL, withRefreshToken("renewed-token"), withToken("")))
+	writeLoginConfig(t, renewed, loginConfigYAML(m.state.Server.BaseURL, withRefreshToken(renewedToken(t)), withToken("")))
 	return "cp '" + renewed + "' '" + m.argoConfigPath + "'"
 }
 
@@ -119,13 +123,13 @@ func TestA401RenewsTheLoginAndReloads(t *testing.T) {
 			fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
 			m.state.Selections.SelectedApps = map[string]bool{"web": true}
 			renewed := settleLogin(t, m, msg)
-			if renewed == m || renewed.state.Server.Token != "renewed-token" || renewed.state.Mode == model.ModeAuthRequired {
+			if renewed == m || renewed.state.Server.Token != renewedToken(t) || renewed.state.Mode == model.ModeAuthRequired {
 				t.Errorf("mode %s with a new model %t, want the apps with the new token", renewed.state.Mode, renewed != m)
 			}
 			if len(renewed.state.Selections.SelectedApps) != 0 {
 				t.Error("an app is still checked")
 			}
-			want := []string{"account get-user-info --argocd-context prod --config " + m.argoConfigPath}
+			want := []string{"account get-user-info --argocd-context prod --core=false --port-forward=false --port-forward-namespace= --server " + srv.URL + " --config " + m.argoConfigPath}
 			if got := fake.argsOfCalls(t); !slices.Equal(got, want) {
 				t.Errorf("argocd ran with %q, want %q", got, want)
 			}
@@ -191,7 +195,7 @@ func TestA401OnTheResourceTreeRenewsTheLoginAndReloads(t *testing.T) {
 	fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
 	openedTree(m)
 	renewed := settleLogin(t, m, resourceTreeAnswer(t, m, http.StatusUnauthorized))
-	if renewed == m || renewed.state.Server.Token != "renewed-token" || renewed.state.Mode == model.ModeAuthRequired {
+	if renewed == m || renewed.state.Server.Token != renewedToken(t) || renewed.state.Mode == model.ModeAuthRequired {
 		t.Errorf("mode %s with a new model %t, want the apps with the new token", renewed.state.Mode, renewed != m)
 	}
 	if got := fake.argsOfCalls(t); len(got) != 1 {
@@ -286,7 +290,8 @@ func portForwardModel(t *testing.T, content string) *Model {
 	m := loginTestModel(t, content)
 	m.currentContextName = "pf"
 	m.login.tunnelURL = "http://127.0.0.1:31007"
-	m.state.Server = &model.Server{BaseURL: m.login.tunnelURL, Token: "old", Insecure: true}
+	m.login.tunnelKubeContext = "kind-prod"
+	m.state.Server = &model.Server{BaseURL: m.login.tunnelURL, Token: fakeJWT(t, dexIssuer, "x"), Insecure: true}
 	return m
 }
 
@@ -296,15 +301,62 @@ func TestARenewalInPortForwardModeKeepsTheTunnel(t *testing.T) {
 	m, cmd := updated(m, rejections(0)["auth error"])
 	m, cmd = updated(m, messageOfType[loginRenewalCheckedMsg](t, cmd))
 	m, _ = updated(m, messageOfType[loginRenewedMsg](t, cmd))
-	want := model.Server{BaseURL: "http://127.0.0.1:31007", Token: "renewed-token", Insecure: true}
+	want := model.Server{BaseURL: "http://127.0.0.1:31007", Token: renewedToken(t), Insecure: true}
 	if *m.state.Server != want {
 		t.Errorf("server %+v, want %+v", m.state.Server, want)
 	}
-	if got := fake.argsOfCalls(t); len(got) != 1 || !strings.Contains(got[0], "--port-forward --port-forward-namespace argocd") {
+	if got := fake.argsOfCalls(t); len(got) != 1 || !strings.Contains(got[0], "--port-forward --port-forward-namespace argocd --kube-context kind-prod") {
 		t.Errorf("argocd ran with %q, want 1 port-forward call", got)
 	}
-	if !m.loginTarget().tunnelled {
-		t.Error("the new model does not know that it uses the tunnel")
+	if target := m.loginTarget(); !target.tunnelled || target.kubeContext != "kind-prod" {
+		t.Errorf("after the reload: tunnelled %t to %q, want the tunnel to kind-prod", target.tunnelled, target.kubeContext)
+	}
+}
+
+func TestNoRenewalThroughATunnelToAnUnknownCluster(t *testing.T) {
+	m := portForwardModel(t, renewableConfig(t, prodURL))
+	m.login.tunnelKubeContext = ""
+	fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
+	last := settleLogin(t, m, rejections(0)["auth error"])
+	if last != m || last.state.Mode != model.ModeAuthRequired || len(fake.argsOfCalls(t)) != 0 {
+		t.Errorf("mode %s, reload %t, argocd ran with %q, want the login screen and no run", last.state.Mode, last != m, fake.argsOfCalls(t))
+	}
+}
+
+func TestARenewalNeverChangesWhoIsLoggedIn(t *testing.T) {
+	for name, token := range map[string]string{
+		"another user":   fakeJWT(t, dexIssuer, "y"),
+		"another issuer": fakeJWT(t, oidcIssuer, "x"),
+		"no token":       "",
+		"not a JWT":      "opaque",
+	} {
+		m := renewableModel(t, prodURL)
+		saved := filepath.Join(t.TempDir(), "saved")
+		writeLoginConfig(t, saved, loginConfigYAML(prodURL, withRefreshToken(token), withToken("")))
+		putCountingArgocdOnPath(t, "cp '"+saved+"' '"+m.argoConfigPath+"'")
+		requireStillOn(t, m, settleLogin(t, m, rejections(0)["auth error"]), name)
+	}
+}
+
+func TestTheLoginScreenStopsTheTreeWatch(t *testing.T) {
+	putFakeArgocdOnPath(t, "exit 0")
+	for name, msg := range rejections(0) {
+		if name == "userinfo" {
+			continue
+		}
+		m := loginTestModel(t, passwordConfig(t))
+		openedTree(m)
+		stopped, done := 0, m.treeStreamDone
+		m.treeWatchCleanups = []func(){func() { stopped++ }}
+		m = settleLogin(t, m, msg)
+		select {
+		case <-done:
+		default:
+			t.Errorf("%s: the reader of tree events still waits", name)
+		}
+		if stopped != 1 || m.state.Mode != model.ModeAuthRequired {
+			t.Errorf("%s: %d watches stopped in mode %s, want 1 on the login screen", name, stopped, m.state.Mode)
+		}
 	}
 }
 
@@ -341,7 +393,7 @@ func TestUserinfoTellsA401FromA403(t *testing.T) {
 	for status, want := range map[int]bool{401: true, 403: false} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(status)
-			_, _ = w.Write([]byte("unauthorized"))
+			_, _ = w.Write([]byte("unauthorized" + map[int]string{401: ": session timeout"}[status]))
 		}))
 		got := checkServerAuth(&model.Server{BaseURL: srv.URL}, 0).(model.AuthValidationResultMsg)
 		srv.Close()
@@ -469,8 +521,8 @@ func TestASpentRenewalStaysSpentAfterALoginButNotInAnotherContext(t *testing.T) 
 func TestRenewalArguments(t *testing.T) {
 	const renew = "account get-user-info --argocd-context "
 	for contextName, want := range map[string]string{
-		"dev": renew + "dev --config /tmp/argo config --grpc-web --grpc-web-root-path /argo --client-crt /c.pem --client-crt-key /k.pem",
-		"pf":  renew + "pf --port-forward --port-forward-namespace argo-ns --config /tmp/argo config --client-crt /c.pem --client-crt-key /k.pem",
+		"dev": renew + "dev --core=false --port-forward=false --port-forward-namespace= --server dev.example.com:8080 --config /tmp/argo config --grpc-web --grpc-web-root-path /argo --client-crt /c.pem --client-crt-key /k.pem",
+		"pf":  renew + "pf --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --config /tmp/argo config --client-crt /c.pem --client-crt-key /k.pem",
 	} {
 		cfg := loginTestConfig(loginMarker)
 		for i := range cfg.Users {

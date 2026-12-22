@@ -245,9 +245,10 @@ func checkServerAuth(server *model.Server, epoch int) tea.Msg {
 	return model.AuthValidationResultMsg{Mode: model.ModeLoading, Username: username, SwitchEpoch: epoch}
 }
 
-// authFailureMode is the mode to show for a failed auth check.
 func authFailureMode(err error) model.Mode {
-	// Check if this is a connection error rather than authentication error
+	if tokenRejected(err) {
+		return model.ModeAuthRequired
+	}
 	errStr := err.Error()
 	if strings.Contains(errStr, "connection refused") ||
 		strings.Contains(errStr, "no such host") ||
@@ -260,6 +261,5 @@ func authFailureMode(err error) model.Mode {
 		return model.ModeConnectionError
 	}
 
-	// Otherwise, it's likely an authentication issue
 	return model.ModeAuthRequired
 }

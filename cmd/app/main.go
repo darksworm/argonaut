@@ -299,7 +299,8 @@ func (m *Model) startStartupPortForward(pfErr *PortForwardModeError, argonautCon
 	requireStartupKubectl()
 
 	namespace := argonautConfig.GetPortForwardNamespace()
-	pfManager := newStartupPortForwardManager(namespace)
+	m.login.tunnelKubeContext = startupKubeContext()
+	pfManager := newStartupPortForwardManager(namespace, m.login.tunnelKubeContext)
 	localPort := establishStartupPortForward(pfManager, namespace)
 
 	cblog.With("component", "app").Info("Port-forward established", "localPort", localPort, "namespace", namespace)
@@ -324,9 +325,16 @@ func requireStartupKubectl() {
 	cancel()
 }
 
-func newStartupPortForwardManager(namespace string) *portforward.Manager {
+func startupKubeContext() string {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return portforward.CurrentKubeContext(ctx)
+}
+
+func newStartupPortForwardManager(namespace, kubeContext string) *portforward.Manager {
 	return portforward.NewManager(portforward.Options{
-		Namespace: namespace,
+		Namespace:   namespace,
+		KubeContext: kubeContext,
 		OnDisconnect: func(pfDisconnectErr error) {
 			fmt.Fprintf(os.Stderr, "Error: port-forward connection lost: %v\n", pfDisconnectErr)
 			os.Exit(1)

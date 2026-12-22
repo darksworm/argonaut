@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/darksworm/argonaut/pkg/model"
 	"gopkg.in/yaml.v3"
@@ -320,18 +321,11 @@ func (c *ArgoCLIConfig) IsContextCore(contextName string) (bool, error) {
 	return false, fmt.Errorf("server configuration not found for %s", serverURL)
 }
 
-// ensureHTTPS ensures the URL has the correct protocol
 func ensureHTTPS(baseURL string, plainText bool) string {
-	if len(baseURL) == 0 {
+	hasScheme := strings.HasPrefix(baseURL, "http://") || strings.HasPrefix(baseURL, "https://")
+	if baseURL == "" || hasScheme {
 		return baseURL
 	}
-
-	// If already has protocol, return as-is
-	if len(baseURL) >= 7 && (baseURL[:7] == "http://" || baseURL[:8] == "https://") {
-		return baseURL
-	}
-
-	// Add appropriate protocol
 	if plainText {
 		return "http://" + baseURL
 	}
