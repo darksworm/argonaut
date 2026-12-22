@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -54,7 +55,10 @@ func sameNameOnlyRequestQuery(t *testing.T, apiLog *charAPILog, route string) ur
 	return query
 }
 
-const sameNameResourceRoute = "DELETE /api/v1/applications/web/resource"
+const (
+	sameNameResourceRoute = "DELETE /api/v1/applications/web/resource"
+	sameNameRunActionPath = "/api/v1/applications/web/resource/actions/v2"
+)
 
 func TestResourceDelete_SendsTheNamespaceOfTheOpenTree(t *testing.T) {
 	for _, appNamespace := range []string{"team-a", "team-b"} {
@@ -117,6 +121,8 @@ func sameNameTreeOfCheckedApps(t *testing.T, checked ...string) (*Model, *charAP
 	apiLog := h4API(t, m)
 	apiLog.answer("GET /api/v1/applications/web/resource-tree", http.StatusOK,
 		`{"nodes":[{"uid":"svc-uid","version":"v1","kind":"Service","name":"web-svc","namespace":"web"}]}`)
+	apiLog.answer("GET /api/v1/applications/web/resource/actions", http.StatusOK, `{"actions":[{"name":"restart"}]}`)
+	apiLog.answer("POST "+sameNameRunActionPath, http.StatusOK, "{}")
 	next, _ := m.handleOpenResourcesForSelection()
 	m = next.(*Model)
 	web := m.checkedApp(model.App{Name: "web", AppNamespace: charStr(checked[0])}.CheckKey())
@@ -145,10 +151,13 @@ func sameNameDeleteTreeResource(t *testing.T, m *Model) *Model {
 func sameNameRestartTreeResource(t *testing.T, m *Model) *Model {
 	t.Helper()
 	next, loadActions := m.handleResourceAction()
-	m = next.(*Model)
-	charRunWithTimeout(t, loadActions)
-	target := m.state.Modals.ResourceAction.Target
-	return sameNameApplyWithReload(t, m, model.ResourceActionExecutedMsg{AppName: "web", Action: "restart", Target: target, SwitchEpoch: m.switchEpoch})
+	next, _ = next.(*Model).Update(charRunWithTimeout(t, loadActions))
+	next, restart := next.(*Model).handleKeyMsg(charKey("enter"))
+	result := charRunWithTimeout(t, restart)
+	if _, ok := result.(model.ResourceActionExecutedMsg); !ok {
+		t.Fatalf("the restart did not run: %+v", result)
+	}
+	return sameNameApplyWithReload(t, next.(*Model), result)
 }
 
 func TestResourceTree_EveryRequestStaysInTheShownAppAfterAReload(t *testing.T) {
@@ -307,15 +316,27 @@ func sameNameRequestedApps(t *testing.T, apiLog *charAPILog) []string {
 	t.Helper()
 	var apps []string
 	for _, req := range apiLog.Requests() {
-		query, err := url.ParseQuery(req.Query)
-		if err != nil {
-			t.Fatal(err)
-		}
 		name := strings.Split(strings.TrimPrefix(req.Path, "/api/v1/applications/"), "/")[0]
-		apps = append(apps, query.Get("appNamespace")+"/"+name)
+		apps = append(apps, sameNameRequestNamespace(t, req)+"/"+name)
 	}
 	slices.Sort(apps)
 	return apps
+}
+
+func sameNameRequestNamespace(t *testing.T, req charAPIRequest) string {
+	t.Helper()
+	if req.Path == sameNameRunActionPath {
+		var body struct{ AppNamespace string }
+		if err := json.Unmarshal([]byte(req.Body), &body); err != nil {
+			t.Fatal(err)
+		}
+		return body.AppNamespace
+	}
+	query, err := url.ParseQuery(req.Query)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return query.Get("appNamespace")
 }
 
 func TestCheckedApps_EachRequestGoesToACheckedAppInItsNamespace(t *testing.T) {
