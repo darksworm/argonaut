@@ -64,7 +64,6 @@ func (m *Model) appDeleteSuccessRemoveApp(appName string) {
 		if i, ok := idx.NameToIndex[appName]; ok && i < len(m.state.Apps) && m.state.Apps[i].Name == appName {
 			m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
 		} else {
-			// Index stale — fall through to linear scan
 			m.appDeleteSuccessScanRemove(appName)
 		}
 	} else {
@@ -91,8 +90,6 @@ func (m *Model) appDeleteSuccessResetModal() {
 }
 
 func (m *Model) appDeleteSuccessClampCursor() {
-	// Keep selection at the same index position
-	// Only adjust if selection is now beyond the list bounds
 	visibleItems := m.getVisibleItemsForCurrentView()
 	if m.state.Navigation.SelectedIdx >= len(visibleItems) && len(visibleItems) > 0 {
 		m.state.Navigation.SelectedIdx = len(visibleItems) - 1
@@ -103,7 +100,6 @@ func (m *Model) onAppDeleteError(msg model.AppDeleteErrorMsg) (tea.Model, tea.Cm
 	m.statusService.Set(fmt.Sprintf("Failed to delete %s: %s", msg.AppName, msg.Error))
 	m.state.Modals.DeleteError = &msg.Error
 	m.state.Modals.DeleteLoading = false
-	// Keep modal open to show error
 	return m, nil
 }
 
@@ -156,7 +152,6 @@ func (m *Model) onResourceDeleteError(msg model.ResourceDeleteErrorMsg) (tea.Mod
 	m.statusService.Set(fmt.Sprintf("Resource deletion failed: %s", msg.Error))
 	m.state.Modals.ResourceDeleteError = &msg.Error
 	m.state.Modals.ResourceDeleteLoading = false
-	// Keep modal open to show error
 	return m, nil
 }
 
@@ -181,14 +176,11 @@ func (m *Model) resourceSyncSuccessResetModal() {
 }
 
 func (m *Model) onTerminateCompleted(msg model.TerminateCompletedMsg) (tea.Model, tea.Cmd) {
-	// The modal can be dismissed while the request is in flight, so a
-	// completion only touches a modal still waiting on this same app.
 	st := m.state.Modals.Terminate
 	owned := st != nil && st.AppName == msg.AppName && msg.SwitchEpoch == m.switchEpoch
 	if msg.Error != "" {
 		m.statusService.Set(fmt.Sprintf("Failed to terminate %s: %s", msg.AppName, msg.Error))
 		if owned {
-			// Keep the modal open so the reason is readable, and retryable.
 			st.Error = msg.Error
 			st.Loading = false
 		}
@@ -205,7 +197,6 @@ func (m *Model) onResourceSyncError(msg model.ResourceSyncErrorMsg) (tea.Model, 
 	m.statusService.Set(fmt.Sprintf("Resource sync failed: %s", msg.Error))
 	m.state.Modals.ResourceSyncError = &msg.Error
 	m.state.Modals.ResourceSyncLoading = false
-	// Keep modal open to show error
 	return m, nil
 }
 
@@ -226,7 +217,6 @@ func (m *Model) onMultiSyncCompleted(msg model.MultiSyncCompletedMsg) (tea.Model
 
 func (m *Model) multiSyncOpenTree() (tea.Cmd, bool) {
 	if m.state.Modals.ConfirmSyncWatch && len(m.state.Selections.SelectedApps) > 1 {
-		// Snapshot selected names before clearing
 		if names := m.multiSyncSelectedNames(); len(names) > 0 {
 			return m.multiSyncOpenTreeFor(names), true
 		}
@@ -367,8 +357,6 @@ func (m *Model) onMultiDeleteCompleted(msg model.MultiDeleteCompletedMsg) (tea.M
 	if m.state.Mode == model.ModeConfirmAppDelete {
 		m.state.Mode = model.ModeNormal
 	}
-	// Keep selection at the same index position
-	// Only adjust if selection is now beyond the list bounds
 	visibleItems := m.getVisibleItemsForCurrentView()
 	if m.state.Navigation.SelectedIdx >= len(visibleItems) && len(visibleItems) > 0 {
 		m.state.Navigation.SelectedIdx = len(visibleItems) - 1

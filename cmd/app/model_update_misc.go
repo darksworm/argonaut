@@ -23,7 +23,6 @@ func (m *Model) onRollbackHistoryLoaded(msg model.RollbackHistoryLoadedMsg) (tea
 		AutoSyncEnabled: msg.AutoSyncEnabled,
 	}
 
-	// Off-screen rows load as the cursor scrolls them into view.
 	return m, m.fetchVisibleRollbackMetadata()
 }
 
@@ -64,7 +63,6 @@ func (m *Model) rollbackResultCloseSession() {
 
 func (m *Model) rollbackResultWatchTree(msg model.RollbackExecutedMsg) tea.Cmd {
 	cmd := m.switchToAppTreeWatch(msg.AppName, msg.AppNamespace)
-	// esc from this watch reopens the deployment history
 	m.rollbackWatchApp = &model.TreeAppInfo{Name: msg.AppName, AppNamespace: msg.AppNamespace}
 	return cmd
 }
@@ -84,7 +82,6 @@ func (m *Model) onAuthValidationResult(msg model.AuthValidationResultMsg) (tea.M
 func (m *Model) onSetInitialLoading(msg model.SetInitialLoadingMsg) (tea.Model, tea.Cmd) {
 	cblog.With("component", "model").Info("SetInitialLoadingMsg received", "loading", msg.Loading)
 	m.state.Modals.InitialLoading = msg.Loading
-	// Don't trigger load here - let SetModeMsg handle it to avoid duplicates
 
 	return m, nil
 }

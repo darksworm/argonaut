@@ -34,10 +34,16 @@ cmd/app/k9s_test.go	24
 cmd/app/k9s_types.go	5
 cmd/app/main.go	*
 cmd/app/main_test.go	2
-cmd/app/model.go	*
 cmd/app/model_init.go	34
 cmd/app/model_pager.go	20
 cmd/app/model_tree_stream.go	5
+cmd/app/model_update_errors.go	0
+cmd/app/model_update_input.go	0
+cmd/app/model_update_misc.go	0
+cmd/app/model_update_ops.go	0
+cmd/app/model_update_pane.go	0
+cmd/app/model_update_route.go	0
+cmd/app/model_update_watch.go	0
 cmd/app/model_watchers.go	4
 cmd/app/model_watchers_test.go	1
 cmd/app/namespace_disambiguation_test.go	12
