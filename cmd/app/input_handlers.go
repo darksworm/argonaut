@@ -1444,19 +1444,14 @@ func (m *Model) executeResourceSync() (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) handleTerminateOperation() (tea.Model, tea.Cmd) {
+	if checked := m.selectedSyncPolicyApps(); m.state.Navigation.View == model.ViewApps && len(checked) > 0 {
+		return m, m.openTerminateForCheckedApps(checked)
+	}
 	name, appNamespace, phase := m.terminateTarget()
-	if name == "" || phase != "Running" {
+	if name == "" || phase != runningPhase {
 		return m, nil
 	}
-
-	m.state.Mode = model.ModeConfirmTerminate
-	m.state.Modals.Terminate = &model.TerminateState{
-		AppName:      name,
-		AppNamespace: appNamespace,
-	}
-
-	cblog.With("component", "terminate").Debug("Opening terminate confirmation", "app", name)
-
+	m.openTerminateConfirm([]model.AppActionTarget{{AppName: name, AppNamespace: appNamespace}}, 0)
 	return m, nil
 }
 
@@ -1570,8 +1565,10 @@ func (m *Model) executeTerminate() (tea.Model, tea.Cmd) {
 	if st == nil || st.Loading {
 		return m, nil
 	}
+	m.terminateRequestSeq++
+	st.RequestSeq = m.terminateRequestSeq
 	st.Loading = true
-	return m, m.terminateOperation(st.AppName, st.AppNamespace)
+	return m, m.terminateOperations(*st)
 }
 
 func (m *Model) handleResourceAction() (tea.Model, tea.Cmd) {

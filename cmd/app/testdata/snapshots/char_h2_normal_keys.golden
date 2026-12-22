@@ -126,8 +126,9 @@ cmd: nil
 state:
   ~ state.Mode: "normal" -> "confirm-terminate"
   ~ state.Modals.Terminate: nil -> &model.TerminateState
-  + state.Modals.Terminate.AppName = "web"
-  + state.Modals.Terminate.AppNamespace = &"team-a"
+  + state.Modals.Terminate.Targets.len = 1
+  + state.Modals.Terminate.Targets[0].AppName = "web"
+  + state.Modals.Terminate.Targets[0].AppNamespace = &"team-a"
 cmd: nil
 
 ### r with 2 selected apps opens both

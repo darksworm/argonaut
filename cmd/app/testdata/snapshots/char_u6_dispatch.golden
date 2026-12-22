@@ -382,6 +382,26 @@ state:
   + state.Index.NameToIndex["loaded"] = 0
 cmd: set
 
+### runningSyncReadMsg
+== msg main.runningSyncReadMsg
+  msg.listed.Name = "web"
+  msg.listed.Sync = "Synced"
+  msg.listed.Health = "Healthy"
+  msg.listed.Project = &"shop"
+  msg.listed.ClusterID = &"in-cluster"
+  msg.listed.ClusterLabel = &"in-cluster"
+  msg.listed.Namespace = &"web"
+  msg.listed.AppNamespace = &"team-a"
+  msg.syncOp = &model.SyncOpSummary
+  msg.syncOp.Phase = "Running"
+  msg.syncOp.AwaitingPruneConfirmation = true
+  msg.switchEpoch = 2
+state:
+  ~ state.Apps[0].SyncOp: nil -> &model.SyncOpSummary
+  + state.Apps[0].SyncOp.Phase = "Running"
+  + state.Apps[0].SyncOp.AwaitingPruneConfirmation = true
+cmd: nil
+
 ### model.AppsBatchUpdateMsg
 == msg model.AppsBatchUpdateMsg
   msg.Updates.len = 1
@@ -648,8 +668,11 @@ cmd: set
 
 ### model.TerminateCompletedMsg
 == msg model.TerminateCompletedMsg
-  msg.AppName = "web"
-  msg.Error = "fail"
+  msg.Targets.len = 1
+  msg.Targets[0].AppName = "web"
+  msg.Failed.len = 1
+  msg.Failed[0].Target.AppName = "web"
+  msg.Failed[0].Reason = "fail"
   msg.SwitchEpoch = 2
 state:
   ~ state.Modals.Terminate.Loading: true -> false

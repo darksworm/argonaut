@@ -61,7 +61,7 @@ func h2Modals(m *Model) {
 	md.ResourceDeleteTargets = []model.ResourceDeleteTarget{{AppName: "web", Kind: "Service", Namespace: "web", Name: "web-svc", Version: "v1"}}
 	md.ResourceSyncAppName = charStr("web")
 	md.ResourceSyncTargets = []model.ResourceSyncTarget{{AppName: "web", Kind: "Service", Namespace: "web", Name: "web-svc"}}
-	md.Terminate = &model.TerminateState{AppName: "worker", AppNamespace: charStr("argocd")}
+	md.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "worker", AppNamespace: charStr("argocd")}}}
 	md.SyncPolicy = &model.SyncPolicyState{Targets: []model.AppActionTarget{{AppName: "api", AppNamespace: charStr("argocd")}}}
 	md.ResourceAction = &model.ResourceActionState{Target: model.ResourceActionTarget{AppName: "web",
 		AppNamespace: charStr("team-b"), Kind: "Rollout", Namespace: "web", Name: "web-rollout"},

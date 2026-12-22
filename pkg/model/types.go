@@ -50,12 +50,13 @@ const (
 )
 
 type SyncOpSummary struct {
-	Phase       string    `json:"phase"`
-	StartedAt   time.Time `json:"startedAt"`
-	FinishedAt  time.Time `json:"finishedAt"`
-	Revision    string    `json:"revision"`
-	InitiatedBy string    `json:"initiatedBy"`
-	Automated   bool      `json:"automated"`
+	Phase                     string    `json:"phase"`
+	StartedAt                 time.Time `json:"startedAt"`
+	FinishedAt                time.Time `json:"finishedAt"`
+	Revision                  string    `json:"revision"`
+	InitiatedBy               string    `json:"initiatedBy"`
+	Automated                 bool      `json:"automated"`
+	AwaitingPruneConfirmation bool      `json:"awaitingPruneConfirmation,omitempty"`
 }
 
 type SyncResourceResult struct {
@@ -327,11 +328,12 @@ type SyncPolicyState struct {
 }
 
 type TerminateState struct {
-	AppName         string  `json:"appName"`
-	AppNamespace    *string `json:"appNamespace,omitempty"`
-	ConfirmSelected int     `json:"confirmSelected"`
-	Loading         bool    `json:"loading"`
-	Error           string  `json:"error"`
+	Targets         []AppActionTarget `json:"targets"`
+	CheckedCount    int               `json:"checkedCount,omitempty"`
+	RequestSeq      int               `json:"requestSeq,omitempty"`
+	ConfirmSelected int               `json:"confirmSelected"`
+	Loading         bool              `json:"loading"`
+	Error           string            `json:"error"`
 }
 
 type ResourceActionState struct {

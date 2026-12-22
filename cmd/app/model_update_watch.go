@@ -152,14 +152,12 @@ func (m *Model) onAppsLoaded(msg model.AppsLoadedMsg) (tea.Model, tea.Cmd) {
 
 	targetMode := m.modeAfterAppsLoad()
 
+	cmds := []tea.Cmd{func() tea.Msg { return model.SetModeMsg{Mode: targetMode} }}
 	if m.watchChan == nil {
 		cblog.With("component", "model").Info("Starting watch as watchChan is nil")
-		return m, tea.Batch(
-			func() tea.Msg { return model.SetModeMsg{Mode: targetMode} },
-			m.startWatchingApplications(),
-		)
+		cmds = append(cmds, m.startWatchingApplications())
 	}
-	return m, func() tea.Msg { return model.SetModeMsg{Mode: targetMode} }
+	return m, tea.Batch(append(cmds, m.readRunningSyncs()...)...)
 }
 
 func (m *Model) applyAppsLoaded(msg model.AppsLoadedMsg) {

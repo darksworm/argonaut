@@ -108,6 +108,8 @@ func (m *Model) updateWatch(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
 		return routed(m.onWatchReconnect(msg))
 	case model.AppsLoadedMsg:
 		return routed(m.onAppsLoaded(msg))
+	case runningSyncReadMsg:
+		return routed(m.onRunningSyncRead(msg))
 	case model.AppsBatchUpdateMsg:
 		return routed(m.onAppsBatchUpdate(msg))
 	case model.StatusChangeMsg:

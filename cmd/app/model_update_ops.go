@@ -176,21 +176,22 @@ func (m *Model) resourceSyncSuccessResetModal() {
 }
 
 func (m *Model) onTerminateCompleted(msg model.TerminateCompletedMsg) (tea.Model, tea.Cmd) {
-	st := m.state.Modals.Terminate
-	owned := st != nil && st.AppName == msg.AppName && msg.SwitchEpoch == m.switchEpoch
-	if msg.Error != "" {
-		m.statusService.Set(fmt.Sprintf("Failed to terminate %s: %s", msg.AppName, msg.Error))
-		if owned {
-			st.Error = msg.Error
-			st.Loading = false
-		}
+	status := terminateStatus(msg)
+	m.statusService.Set(status)
+	if msg.SwitchEpoch != m.switchEpoch {
 		return m, nil
 	}
-	m.statusService.Set(fmt.Sprintf("Terminating operation for %s", msg.AppName))
-	if owned {
-		m.closeTerminateModal()
+	if m.terminateDialogAwaits(msg) {
+		if len(msg.Failed) > 0 {
+			m.offerRetryOfFailedTerminations(msg)
+			return m, nil
+		}
+		m.closeSucceededTerminateDialog()
 	}
-	return m, nil
+	if !msg.FromChecks && msg.AlreadyFinished == 0 {
+		return m, nil
+	}
+	return m, m.showFooterNotice(status)
 }
 
 func (m *Model) onResourceSyncError(msg model.ResourceSyncErrorMsg) (tea.Model, tea.Cmd) {

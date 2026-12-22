@@ -28,10 +28,11 @@ type ApplicationSource struct {
 }
 
 type ApplicationMetadata struct {
-	Name              string           `json:"name"`
-	DeletionTimestamp string           `json:"deletionTimestamp,omitempty"`
-	Namespace         string           `json:"namespace,omitempty"`
-	OwnerReferences   []OwnerReference `json:"ownerReferences,omitempty"`
+	Name              string            `json:"name"`
+	DeletionTimestamp string            `json:"deletionTimestamp,omitempty"`
+	Annotations       map[string]string `json:"annotations,omitempty"`
+	Namespace         string            `json:"namespace,omitempty"`
+	OwnerReferences   []OwnerReference  `json:"ownerReferences,omitempty"`
 }
 
 type ApplicationDestination struct {
@@ -601,7 +602,7 @@ func (s *ApplicationService) ConvertToApp(argoApp ArgoApplication) model.App {
 	}
 
 	app.ClusterID, app.ClusterLabel = destinationCluster(argoApp.Spec.Destination)
-	app.SyncOp = syncOpSummary(argoApp.Status.OperationState)
+	app.SyncOp = syncOpSummary(argoApp)
 	app.ApplicationSet = applicationSetOwner(argoApp.Metadata.OwnerReferences)
 	normalizeAppStatus(&app)
 
@@ -630,17 +631,19 @@ func destinationClusterID(dest ApplicationDestination) string {
 	return dest.Server
 }
 
-func syncOpSummary(opState OperationState) *model.SyncOpSummary {
+func syncOpSummary(argoApp ArgoApplication) *model.SyncOpSummary {
+	opState := argoApp.Status.OperationState
 	if opState.Phase == "" {
 		return nil
 	}
 	return &model.SyncOpSummary{
-		Phase:       opState.Phase,
-		StartedAt:   opState.StartedAt,
-		FinishedAt:  opState.FinishedAt,
-		Revision:    opState.resolvedRevision(),
-		InitiatedBy: opState.Operation.InitiatedBy.Username,
-		Automated:   opState.Operation.InitiatedBy.Automated,
+		Phase:                     opState.Phase,
+		StartedAt:                 opState.StartedAt,
+		FinishedAt:                opState.FinishedAt,
+		Revision:                  opState.resolvedRevision(),
+		InitiatedBy:               opState.Operation.InitiatedBy.Username,
+		Automated:                 opState.Operation.InitiatedBy.Automated,
+		AwaitingPruneConfirmation: awaitingPruneConfirmation(argoApp),
 	}
 }
 
@@ -707,22 +710,6 @@ func syncResourceStatus(r ResourceResult) string {
 		return r.HookPhase
 	}
 	return r.Status
-}
-
-func awaitingPruneConfirmation(argoApp ArgoApplication) bool {
-	if argoApp.Status.OperationState.Phase != "Running" {
-		return false
-	}
-	sync := argoApp.Status.OperationState.Operation.Sync
-	if sync == nil || !sync.Prune {
-		return false
-	}
-	for _, r := range argoApp.Status.Resources {
-		if r.RequiresPruning && r.RequiresDeletionConfirmation {
-			return true
-		}
-	}
-	return false
 }
 
 func describeOperation(argoApp ArgoApplication) (operation, note string) {
@@ -1112,6 +1099,10 @@ func (s *ApplicationService) TerminateOperation(ctx context.Context, name string
 	}
 
 	return nil
+}
+
+func IsNoOperationInProgress(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "No operation is in progress")
 }
 
 func (s *ApplicationService) GetApplicationManifests(ctx context.Context, name string, revision string, appNamespace *string) ([]string, error) {

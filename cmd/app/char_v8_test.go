@@ -131,7 +131,7 @@ func v8ResourceSync(m *Model) {
 
 func v8Terminate(m *Model) {
 	m.state.Mode = model.ModeConfirmTerminate
-	m.state.Modals.Terminate = &model.TerminateState{AppName: "web", AppNamespace: v8Str("team-a")}
+	m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "web", AppNamespace: v8Str("team-a")}}}
 }
 
 func v8TerminateLoading(m *Model) { m.state.Modals.Terminate.Loading = true }

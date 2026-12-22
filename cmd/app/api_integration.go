@@ -1786,29 +1786,6 @@ func friendlyErrorAfterPrefix(errStr, prefix string) (string, bool) {
 	return strings.TrimSpace(afterPrefix[colonIdx+2:]), true
 }
 
-func (m *Model) terminateOperation(appName string, appNamespace *string) tea.Cmd {
-	if m.state.Server == nil {
-		return func() tea.Msg {
-			return model.TerminateCompletedMsg{AppName: appName, Error: "No server configured", SwitchEpoch: m.switchEpoch}
-		}
-	}
-
-	epoch := m.switchEpoch
-	server := m.state.Server
-	return func() tea.Msg {
-		cblog.With("component", "terminate").Info("Terminating operation", "app", appName)
-
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		defer cancel()
-
-		if err := api.NewApplicationService(server).TerminateOperation(ctx, appName, appNamespace); err != nil {
-			cblog.With("component", "terminate").Error("Terminate failed", "app", appName, "err", err)
-			return model.TerminateCompletedMsg{AppName: appName, Error: err.Error(), SwitchEpoch: epoch}
-		}
-		return model.TerminateCompletedMsg{AppName: appName, SwitchEpoch: epoch}
-	}
-}
-
 func (m *Model) syncSelectedResources(targets []model.ResourceSyncTarget, prune, force bool) tea.Cmd {
 	if m.state.Server == nil {
 		return func() tea.Msg {

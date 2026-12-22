@@ -1,0 +1,9 @@
+╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Application [shop] (Healthy, OutOfSync) · ‖ waiting on prune confirmation                      │
+│ ├── Namespace [legacy] (Healthy)                                                               │
+│ ├── ConfigMap [demo/orphan-config] (Healthy)                                                   │
+│ └── Deployment [demo/web] (Healthy)                                                            │
+│                                                                                                │
+│                                                                                                │
+│                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────╯

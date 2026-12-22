@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"sync/atomic"
 	"time"
@@ -44,6 +45,8 @@ type Model struct {
 	paneLoadSeq int
 
 	syncPolicySaveSeq int
+
+	terminateRequestSeq int
 
 	syncPolicyAppliedSeq map[syncPolicyAppKey]int
 
@@ -123,6 +126,8 @@ type Model struct {
 	currentContextName string
 	switchEpoch        int
 	login              loginState
+
+	cancelRunningSyncReads context.CancelFunc
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
