@@ -2,7 +2,6 @@
 why-budget	2
 char_*_test.go	*
 model_update_*.go	*
-cmd/app/api_integration.go	*
 cmd/app/api_version_test.go	5
 cmd/app/batch_watch_test.go	24
 cmd/app/changelog.go	16
