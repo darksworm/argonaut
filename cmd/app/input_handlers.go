@@ -1445,8 +1445,8 @@ func (m *Model) executeResourceSync() (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) handleTerminateOperation() (tea.Model, tea.Cmd) {
-	if m.state.Navigation.View == model.ViewApps && len(m.state.Selections.SelectedApps) > 0 {
-		return m, m.openTerminateForCheckedApps()
+	if checked := m.selectedSyncPolicyApps(); m.state.Navigation.View == model.ViewApps && len(checked) > 0 {
+		return m, m.openTerminateForCheckedApps(checked)
 	}
 	name, appNamespace, phase := m.terminateTarget()
 	if name == "" || phase != runningPhase {
@@ -1566,6 +1566,8 @@ func (m *Model) executeTerminate() (tea.Model, tea.Cmd) {
 	if st == nil || st.Loading {
 		return m, nil
 	}
+	m.terminateRequestSeq++
+	st.RequestSeq = m.terminateRequestSeq
 	st.Loading = true
 	return m, m.terminateOperations(*st)
 }

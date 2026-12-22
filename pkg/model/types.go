@@ -329,6 +329,7 @@ type SyncPolicyState struct {
 type TerminateState struct {
 	Targets         []AppActionTarget `json:"targets"`
 	CheckedCount    int               `json:"checkedCount,omitempty"`
+	RequestSeq      int               `json:"requestSeq,omitempty"`
 	ConfirmSelected int               `json:"confirmSelected"`
 	Loading         bool              `json:"loading"`
 	Error           string            `json:"error"`

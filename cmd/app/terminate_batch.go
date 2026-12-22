@@ -19,8 +19,7 @@ const (
 	maxFailureReasons       = 3
 )
 
-func (m *Model) openTerminateForCheckedApps() tea.Cmd {
-	checked := m.selectedSyncPolicyApps()
+func (m *Model) openTerminateForCheckedApps(checked []model.App) tea.Cmd {
 	if name := duplicateAppName(checked); name != "" {
 		return m.showFooterNotice("Multiple apps named " + name + " — clear the selection and use that row")
 	}
@@ -67,6 +66,7 @@ type terminateBatch struct {
 	server     *model.Server
 	targets    []model.AppActionTarget
 	fromChecks bool
+	requestSeq int
 	epoch      int
 }
 
@@ -75,6 +75,7 @@ func (m *Model) terminateOperations(st model.TerminateState) tea.Cmd {
 		server:     m.state.Server,
 		targets:    st.Targets,
 		fromChecks: openedFromChecks(st),
+		requestSeq: st.RequestSeq,
 		epoch:      m.switchEpoch,
 	}
 	return batch.run
@@ -85,7 +86,7 @@ func openedFromChecks(st model.TerminateState) bool {
 }
 
 func (b terminateBatch) run() tea.Msg {
-	msg := model.TerminateCompletedMsg{Targets: b.targets, FromChecks: b.fromChecks, SwitchEpoch: b.epoch}
+	msg := model.TerminateCompletedMsg{Targets: b.targets, FromChecks: b.fromChecks, RequestSeq: b.requestSeq, SwitchEpoch: b.epoch}
 	for _, target := range b.targets {
 		err := b.terminate(target)
 		switch {
@@ -124,7 +125,7 @@ func (b terminateBatch) terminate(target model.AppActionTarget) error {
 
 func (m *Model) terminateDialogAwaits(msg model.TerminateCompletedMsg) bool {
 	st := m.state.Modals.Terminate
-	return st != nil && st.Loading && slices.EqualFunc(st.Targets, msg.Targets, sameActionTarget)
+	return st != nil && st.Loading && st.RequestSeq == msg.RequestSeq && slices.EqualFunc(st.Targets, msg.Targets, sameActionTarget)
 }
 
 func (m *Model) closeSucceededTerminateDialog() {

@@ -485,3 +485,114 @@ func TestTerminate_AppUnderTheCursorKeepsTheFullErrorText(t *testing.T) {
 	}
 	expectFooterNotice(t, m, "")
 }
+
+func requestDismissedThenConfirmedAgain(t *testing.T, m *Model, answerSecond func()) (first, second model.TerminateCompletedMsg) {
+	t.Helper()
+	m.handleTerminateOperation()
+	first = confirmTerminate(t, m, "y")
+	m.handleKeyMsg(testKeyMsg("esc"))
+	answerSecond()
+	m.handleTerminateOperation()
+	return first, confirmTerminate(t, m, "y")
+}
+
+func expectTerminateInFlight(t *testing.T, m *Model) {
+	t.Helper()
+	if st := m.state.Modals.Terminate; st == nil || !st.Loading || st.Error != "" {
+		t.Fatalf("got state %+v, want the newer request still in flight", st)
+	}
+}
+
+func TestTerminate_FailureOfADismissedRequestLeavesTheNewerOneInFlight(t *testing.T) {
+	m := buildTerminateTestModel("Running")
+	log := serveTerminations(t, m)
+	log.answer(terminateRoute("test-app"), http.StatusForbidden, `{"error":"permission denied"}`)
+	first, second := requestDismissedThenConfirmedAgain(t, m, func() {
+		log.answer(terminateRoute("test-app"), http.StatusOK, "{}")
+	})
+
+	m.Update(first)
+	expectTerminateInFlight(t, m)
+	m.Update(second)
+
+	if m.state.Mode != model.ModeNormal || m.state.Modals.Terminate != nil {
+		t.Errorf("got mode %q and state %+v, want the newer success to close the dialog", m.state.Mode, m.state.Modals.Terminate)
+	}
+}
+
+func TestTerminate_SuccessOfADismissedRequestLeavesTheRetryOfTheNewerOne(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	log := serveTerminations(t, m)
+	first, second := requestDismissedThenConfirmedAgain(t, m, func() {
+		log.answer(terminateRoute("billing"), http.StatusForbidden, `{"error":"permission denied"}`)
+	})
+
+	m.Update(first)
+	expectTerminateInFlight(t, m)
+	expectChecks(t, m, fiveCheckedNames)
+	m.Update(second)
+
+	st := m.state.Modals.Terminate
+	if st == nil || st.Loading || targetNames(st.Targets) != "team-a/billing" {
+		t.Errorf("got state %+v, want a retry for team-a/billing", st)
+	}
+	expectChecks(t, m, fiveCheckedNames)
+}
+
+func TestTerminate_LateSuccessOfADismissedRequestKeepsTheRetryOpen(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	log := serveTerminations(t, m)
+	first, second := requestDismissedThenConfirmedAgain(t, m, func() {
+		log.answer(terminateRoute("billing"), http.StatusForbidden, `{"error":"permission denied"}`)
+	})
+
+	m.Update(second)
+	m.Update(first)
+
+	if st := m.state.Modals.Terminate; st == nil || targetNames(st.Targets) != "team-a/billing" {
+		t.Errorf("got state %+v, want the retry for team-a/billing still open", st)
+	}
+	expectChecks(t, m, fiveCheckedNames)
+}
+
+func TestTerminate_ResultForTheSameNameInAnotherNamespaceLeavesTheDialogAlone(t *testing.T) {
+	m := buildDeleteTestModel(80, 24)
+	m.openTerminateConfirm([]model.AppActionTarget{{AppName: "web", AppNamespace: charStr("team-b")}}, 0)
+	m.state.Modals.Terminate.Loading = true
+
+	m.Update(model.TerminateCompletedMsg{Targets: []model.AppActionTarget{{AppName: "web", AppNamespace: charStr("team-a")}}})
+
+	expectTerminateInFlight(t, m)
+}
+
+func TestTerminate_PaneOfTheSameNameInAnotherNamespaceSuppliesNoPhase(t *testing.T) {
+	m := modelWithApps(terminateTestApp("web", "team-b", "Succeeded"))
+	checkApps(m, "web")
+	m.state.Events = h1Pane("web", "team-a", "Running")
+
+	expectTerminateRefused(t, m, "No running sync in the checked apps")
+}
+
+func TestTerminate_WithoutAServerEveryCheckedAppFailsWithThatReason(t *testing.T) {
+	m := modelWithFiveCheckedAppsAndThreeRunningSyncs()
+	m.state.Server = nil
+	m.handleTerminateOperation()
+
+	msg := confirmTerminate(t, m, "y")
+
+	if len(msg.Failed) != 3 || msg.Failed[0].Reason != "No server configured" {
+		t.Errorf("failures %+v, want 3 with the reason No server configured", msg.Failed)
+	}
+}
+
+func TestTerminate_CheckOfADeletedAppLeavesTheAppUnderTheCursorAsTheTarget(t *testing.T) {
+	m := modelWithApps(terminateTestApp("api", "argocd", "Running"))
+	checkApps(m, "docs")
+
+	m.handleTerminateOperation()
+
+	st := m.state.Modals.Terminate
+	if st == nil || targetNames(st.Targets) != "argocd/api" {
+		t.Errorf("got state %+v, want the dialog for argocd/api", st)
+	}
+}

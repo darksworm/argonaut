@@ -209,6 +209,7 @@ type TerminateCompletedMsg struct {
 	AlreadyFinished int
 	Failed          []TerminateFailure
 	FromChecks      bool
+	RequestSeq      int
 	SwitchEpoch     int
 }
 
