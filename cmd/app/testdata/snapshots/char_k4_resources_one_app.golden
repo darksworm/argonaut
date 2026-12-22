@@ -1,0 +1,32 @@
+### apps view after a scrolled tree, app at the cursor: reset
+before: tree cursor 42, scroll offset 33; apps view of argocd/api
+press :resources
+after: tree cursor 0, scroll offset 0; tree view of argocd/api, tree loading
+
+### apps view after a scrolled tree, 1 app checked: reset
+before: tree cursor 42, scroll offset 33; apps view of argocd/api
+press :resources
+after: tree cursor 0, scroll offset 0; tree view of team-a/web, tree loading
+
+### tree view, app named: reset
+before: tree cursor 42, scroll offset 33; tree view of argocd/api
+press :resources worker
+after: tree cursor 0, scroll offset 0; tree view of argocd/worker, tree loading
+
+### tree view, no app named: kept
+before: tree cursor 42, scroll offset 33; tree view of argocd/api
+press :resources
+after: tree cursor 42, scroll offset 33; tree view of argocd/api
+status: Navigate to apps view first to select an app for resources
+
+### tree view, unknown app named: kept
+before: tree cursor 42, scroll offset 33; tree view of argocd/api
+press :resources nope
+after: tree cursor 42, scroll offset 33; tree view of argocd/api
+
+### apps view, no apps listed: kept
+before: tree cursor 42, scroll offset 33; apps view of argocd/api
+press :resources
+after: tree cursor 42, scroll offset 33; apps view of argocd/api
+status: No app selected for resources
+
