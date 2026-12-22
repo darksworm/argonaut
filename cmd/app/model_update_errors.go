@@ -49,7 +49,6 @@ func (m *Model) structuredErrorClearLoading() {
 }
 
 func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
-	// Don't override the mode if user is browsing contexts — let them pick a working one.
 	if err == nil || m.state.Navigation.View == model.ViewContexts {
 		return
 	}
@@ -68,8 +67,6 @@ func (m *Model) onApiError(msg model.ApiErrorMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.cleanupAppWatcher()
-	// If we're already in auth-required mode, suppress generic API errors to avoid
-	// overriding the auth-required view with a generic error panel.
 	if m.state.Mode == model.ModeAuthRequired {
 		return m, nil
 	}
@@ -133,7 +130,6 @@ func (m *Model) apiErrorShownInRollback(msg model.ApiErrorMsg) bool {
 		}
 		return true
 	}
-	// else: in active rollback execution, fall through to generic error screen below
 	return false
 }
 
@@ -164,7 +160,6 @@ func (m *Model) onPagerDone(msg pagerDoneMsg) (tea.Model, tea.Cmd) {
 		return m, m.pagerDoneShowError(msg.Err)
 	}
 
-	// SetModeMsg is not used here so we clear Diff.Loading explicitly.
 	m.state.Mode = model.ModeNormal
 	if m.state.Diff != nil {
 		m.state.Diff.Loading = false
@@ -180,7 +175,7 @@ func (m *Model) pagerDoneShowError(err error) tea.Cmd {
 	m.state.CurrentError = &model.ApiError{
 		Message:    "Pager Error: " + err.Error(),
 		StatusCode: 0,
-		ErrorCode:  1001, // Custom error code for pager errors
+		ErrorCode:  1001,
 		Details:    "Failed to open text pager",
 		Timestamp:  time.Now().Unix(),
 	}
@@ -190,7 +185,7 @@ func (m *Model) pagerDoneShowError(err error) tea.Cmd {
 }
 
 func (m *Model) onDeltaHintExpired(msg deltaHintExpiredMsg) (tea.Model, tea.Cmd) {
-	return m, nil // redraw without the expired tip
+	return m, nil
 }
 
 func (m *Model) onK9sDone(msg k9sDoneMsg) (tea.Model, tea.Cmd) {
@@ -264,7 +259,6 @@ func (m *Model) onNavigationUpdate(msg model.NavigationUpdateMsg) (tea.Model, te
 
 func (m *Model) onWatchScopeDebounce(msg watchScopeDebounceMsg) (tea.Model, tea.Cmd) {
 	if msg.version != m.scopeVersion {
-		// Stale debounce tick (scope changed again since this was scheduled)
 		return m, nil
 	}
 	return m, m.restartWatchWithScope()

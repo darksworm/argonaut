@@ -13,8 +13,6 @@ func (m *Model) onPaneFetchDue(msg model.PaneFetchDueMsg) (tea.Model, tea.Cmd) {
 	if msg.SwitchEpoch != m.switchEpoch {
 		return m, nil
 	}
-	// Fetch only if this debounce tick still matches the pane's load —
-	// a newer retarget or a close supersedes it.
 	if st := m.state.Events; st != nil && st.LoadSeq == msg.LoadSeq && (st.Loading || st.DetailsLoading) {
 		return m, m.paneFetchCmds()
 	}
@@ -26,15 +24,12 @@ func (m *Model) onPaneAgeTick(msg paneAgeTickMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if st := m.state.Events; st != nil && st.LoadSeq == msg.loadSeq {
-		// The re-render happens by virtue of this Update cycle
 		return m, m.schedulePaneAgeTick(st.LoadSeq)
 	}
 	return m, nil
 }
 
 func (m *Model) onPaneWatchRefreshDue(msg paneWatchRefreshDueMsg) (tea.Model, tea.Cmd) {
-	// Each arm's tick fires exactly once; disarm only our own arm so a
-	// stale tick cannot release one armed for a newer load.
 	if m.paneWatchRefreshArmedSeq == msg.loadSeq {
 		m.paneWatchRefreshArmedSeq = 0
 	}
@@ -56,8 +51,6 @@ func (m *Model) onPaneRefreshDue(msg model.PaneRefreshDueMsg) (tea.Model, tea.Cm
 	if st == nil || st.LoadSeq != msg.LoadSeq {
 		return m, nil
 	}
-	// An initial or retarget fetch is still in flight: just keep the
-	// interval ticking
 	if st.Loading || st.DetailsLoading {
 		return m, m.schedulePaneRefresh(st.LoadSeq)
 	}
@@ -168,7 +161,6 @@ func (m *Model) onResourceActionFilterDecay(msg model.ResourceActionFilterDecayM
 	if st == nil {
 		return m, nil
 	}
-	// Only clear if no newer keypress has occurred since this tick was scheduled.
 	if msg.Seq == st.FilterSeq {
 		st.Filter = ""
 	}
@@ -190,9 +182,6 @@ func (m *Model) onResourceActionExecuted(msg model.ResourceActionExecutedMsg) (t
 		return m, nil
 	}
 	m.statusService.Set(fmt.Sprintf("Ran %s on %s/%s", msg.Action, msg.Target.Kind, msg.Target.Name))
-	// Only tear down the modal if it still targets the same resource —
-	// the user may have closed the original modal and opened another one
-	// for a different resource before this completion arrived.
 	if st := m.state.Modals.ResourceAction; st != nil && st.Target == msg.Target {
 		m.state.Mode = model.ModeNormal
 		m.state.Modals.ResourceAction = nil

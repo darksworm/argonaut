@@ -16,80 +16,59 @@ import (
 	"github.com/darksworm/argonaut/pkg/theme"
 )
 
-// TreeView wraps a simple interactive tree for displaying ArgoCD resource trees.
-// It intentionally keeps state minimal and integrates with Bubble Tea.
 type TreeView struct {
-	Model       tea.Model // kept to satisfy requested shape; this instance is itself a tea.Model
+	Model       tea.Model
 	SelectedUID string
 
 	width  int
 	height int
 
 	nodesByUID map[string]*treeNode
-	// Per-app bookkeeping so we can upsert multiple apps into a single view
-	nodesByApp map[string][]string // appName -> list of node keys
+	nodesByApp map[string][]string
 	rootByApp  map[string]*treeNode
 	roots      []*treeNode
 	expanded   map[string]bool
-	order      []*treeNode // visible nodes in DFS order based on expanded
+	order      []*treeNode
 	selIdx     int
 
-	// Deprecated single-app fields; kept for compatibility in legacy SetData path
 	appName   string
 	appHealth string
 	appSync   string
-	// Multi-app metadata for synthetic roots
-	appMeta map[string]struct{ health, sync string }
+	appMeta   map[string]struct{ health, sync string }
 
-	// Theme colors
 	palette theme.Palette
 
-	// Filter/search state
-	filterQuery  string // Current search query (empty = no filter)
-	matchIndices []int  // Indices in 'order' that match the query
-	currentMatch int    // Current position in matchIndices (for n/N navigation)
+	filterQuery  string
+	matchIndices []int
+	currentMatch int
 
-	// Multi-selection state for resource deletion
-	selectedUIDs map[string]bool // UIDs of selected resources
+	selectedUIDs map[string]bool
 
-	// Desaturate mode: when true, only highlight selected items (not cursor),
-	// and scope highlights to just the resource text (not tree prefixes or padding)
 	desaturateMode bool
 
-	// Flash mode: when true, all rows are highlighted with success color (refresh feedback)
 	flashAll bool
 
-	// Sort configuration for ordering siblings in the tree
 	sortConfig *model.SortConfig
 
-	// Last-sync-operation summaries rendered under each app root
 	syncSummaries map[string]*model.SyncOpSummary
-	// Argo CD namespace each app root was loaded from. One tree never shows
-	// two apps with the same name, so the name keys stay unique; this lets
-	// callers check a same-name app elsewhere is not the one shown (ADR-0004)
 	appNamespaces map[string]string
-	// Time source for relative timestamps; overridable for deterministic tests
-	now func() time.Time
+	now           func() time.Time
 }
 
-// ResourceSelection represents a selected resource for deletion
 type ResourceSelection struct {
-	AppName   string
-	Group     string
-	Version   string
-	Kind      string
-	Namespace string
-	Name      string
-	UID       string // Kubernetes object UID (without the treeview's appName:: prefix)
-	Status    string // Sync status (e.g., "Synced", "OutOfSync", "Missing")
-	Health    string // Health status (e.g., "Healthy", "Degraded", "Missing")
-	// HealthMessage is the controller's explanation of the health status
+	AppName       string
+	Group         string
+	Version       string
+	Kind          string
+	Namespace     string
+	Name          string
+	UID           string
+	Status        string
+	Health        string
 	HealthMessage string
-	// CreatedAt is the resource's creation time; zero when unknown
-	CreatedAt time.Time
+	CreatedAt     time.Time
 }
 
-// IsMissing returns true if the resource has Missing status or health
 func (r ResourceSelection) IsMissing() bool {
 	status := strings.TrimSpace(strings.ToLower(r.Status))
 	health := strings.TrimSpace(strings.ToLower(r.Health))
@@ -111,13 +90,10 @@ type treeNode struct {
 	children  []*treeNode
 }
 
-// SortKey satisfies pkgsort.Sortable.
 func (n *treeNode) SortKey() model.SortKey {
 	return model.SortKey{Health: n.health, Sync: n.status, Kind: n.kind, Name: n.name}
 }
 
-// sortNodeChildren sorts a sibling list using the current sort config via pkgsort.Sort.
-// A nil sortConfig resolves to the default: name ascending, with kind as tiebreak.
 func (v *TreeView) sortNodeChildren(list []*treeNode) {
 	cfg := model.SortConfig{Field: model.SortFieldName, Direction: model.SortAsc}
 	if v.sortConfig != nil {
@@ -132,8 +108,6 @@ type orderStateSnapshot struct {
 	currentUID  string
 }
 
-// snapshotOrderState captures selection and search state by node UID so it can
-// survive a rebuild that changes row ordering.
 func (v *TreeView) snapshotOrderState() orderStateSnapshot {
 	snapshot := orderStateSnapshot{selectedUID: v.orderStateSelectedUID()}
 	if len(v.matchIndices) > 0 {
@@ -168,8 +142,6 @@ func (v *TreeView) orderStateMatchUIDs() []string {
 	return matchUIDs
 }
 
-// restoreOrderState remaps preserved UIDs back onto the rebuilt row order,
-// restoring the selected row and active search matches if those nodes still exist.
 func (v *TreeView) restoreOrderState(snapshot orderStateSnapshot) {
 	uidToIndex := v.orderStateIndexByUID()
 	v.restoreOrderStateSelection(snapshot.selectedUID, uidToIndex)
@@ -237,18 +209,14 @@ func orderStateMatchIndices(snapshot orderStateSnapshot, uidToIndex map[string]i
 	return matchIndices, currentMatchIndex
 }
 
-// rebuildOrderPreservingState wraps rebuildOrder for callers that reorder nodes
-// but want selection and filter match state to follow the same nodes afterward.
 func (v *TreeView) rebuildOrderPreservingState() {
 	snapshot := v.snapshotOrderState()
 	v.rebuildOrder()
 	v.restoreOrderState(snapshot)
 }
 
-// SetSort applies a sort configuration to the tree view, re-sorting all sibling groups.
 func (v *TreeView) SetSort(config model.SortConfig) {
 	v.sortConfig = &config
-	// Skip sorting if no nodes have been loaded into the tree view
 	if len(v.roots) == 0 {
 		return
 	}
@@ -261,7 +229,6 @@ func (v *TreeView) SetSort(config model.SortConfig) {
 	v.rebuildOrderPreservingState()
 }
 
-// NewTreeView creates a new tree view instance
 func NewTreeView(width, height int) *TreeView {
 	tv := &TreeView{
 		width:        width,
@@ -272,25 +239,21 @@ func NewTreeView(width, height int) *TreeView {
 		expanded:     make(map[string]bool),
 		selIdx:       0,
 		appMeta:      make(map[string]struct{ health, sync string }),
-		palette:      theme.Default(), // Start with default theme
+		palette:      theme.Default(),
 		selectedUIDs: make(map[string]bool),
 		now:          time.Now,
 	}
-	tv.Model = tv // self
+	tv.Model = tv
 	return tv
 }
 
-// Init implements tea.Model; no async startup required
 func (v *TreeView) Init() tea.Cmd { return nil }
 
-// ApplyTheme updates the tree view's color palette
 func (v *TreeView) ApplyTheme(palette theme.Palette) {
 	v.palette = palette
 }
 
-// SetData converts api.ResourceTree to internal nodes and builds adjacency
 func (v *TreeView) SetData(tree *api.ResourceTree) {
-	// Legacy single-app path: reset state and insert once under v.appName
 	v.nodesByUID = make(map[string]*treeNode)
 	v.nodesByApp = make(map[string][]string)
 	v.rootByApp = make(map[string]*treeNode)
@@ -302,7 +265,6 @@ func (v *TreeView) SetData(tree *api.ResourceTree) {
 	v.UpsertAppTree(v.appName, tree)
 }
 
-// UpsertAppTree replaces/adds a single application's tree under a synthetic root
 func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
 	v.removeUpsertApp(appName)
 	up := v.buildUpsertNodes(appName, tree)
@@ -361,7 +323,6 @@ func (v *TreeView) buildUpsertNodes(appName string, tree *api.ResourceTree) *ups
 }
 
 func treeKey(appName, uid string) string {
-	// Key scoping to avoid collisions across apps
 	return appName + "::" + uid
 }
 
@@ -425,9 +386,6 @@ func (up *upsertApp) collectUpsertRoots() []*treeNode {
 }
 
 func (v *TreeView) filterUpsertRoots(appName string, tempRoots []*treeNode) []*treeNode {
-	// Filter out Application nodes that would duplicate the synthetic root.
-	// ArgoCD's resource tree stream sometimes includes the Application CR itself.
-	// Promote any children of the filtered node to roots.
 	filtered := make([]*treeNode, 0, len(tempRoots))
 	for _, node := range tempRoots {
 		if node.kind == "Application" && node.name == appName {
@@ -482,8 +440,6 @@ func (v *TreeView) sortUpsertRootsByAppName() {
 	sort.SliceStable(v.roots, func(i, j int) bool { return v.roots[i].name < v.roots[j].name })
 }
 
-// SetResourceStatuses updates sync and health status for nodes matching the given resources.
-// Resources are matched by (group, kind, namespace, name).
 func (v *TreeView) SetResourceStatuses(appName string, resources []api.ResourceStatus) {
 	v.applyResourceStatuses(appName, newResourceStatusLookup(resources))
 	v.rebuildMatches()
@@ -531,8 +487,6 @@ func (lookup resourceStatusLookup) applyResourceStatus(node *treeNode) {
 
 func (v *TreeView) resortByResourceStatus(appName string) {
 	if v.sortConfig != nil && (v.sortConfig.Field == model.SortFieldSync || v.sortConfig.Field == model.SortFieldHealth) {
-		// Skip if this app has no nodes in the tree view (e.g. SSE event for a
-		// sibling app in an app-of-apps setup that isn't displayed here).
 		if _, ok := v.nodesByApp[appName]; ok {
 			v.SetSort(*v.sortConfig)
 		}
@@ -553,7 +507,6 @@ func (v *TreeView) rebuildOrder() {
 	for _, r := range v.roots {
 		walk(r, 0)
 	}
-	// Clamp selection
 	if v.selIdx >= len(v.order) {
 		v.selIdx = max(0, len(v.order)-1)
 	}
@@ -647,7 +600,6 @@ func (v *TreeView) indexOf(n *treeNode) int {
 	return -1
 }
 
-// Render returns the current string representation of the tree.
 func (v *TreeView) Render() string {
 	if len(v.order) == 0 {
 		return "(no resources)"
@@ -790,19 +742,11 @@ func (v *TreeView) renderTreeRowDesaturated(row treeRow, line string) string {
 	bgStyle := lipgloss.NewStyle().Background(rowBG)
 	// Prefix rendered WITHOUT background (will be dimmed by desaturateANSI)
 	ps := lipgloss.NewStyle().Foreground(v.palette.Text).Render(row.lead)
-	// Only resource text (kind, name, status) gets background.
-	// In desaturate mode the row's status uses the neutral
-	// text color rather than status hues — otherwise the
-	// green/red fg survives our outer per-segment preserve
-	// logic (the bg keeps the segment, but the saturated fg
-	// rides along) and "(Healthy)" / "(OutOfSync)" stay
-	// brightly colored under a popup.
 	ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(n.kind)
 	ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(rowBG).Render("[" + name + "]")
 	st := v.renderStatusPartNeutralBG(n, rowBG)
 	sp := bgStyle.Render(" ")
 	line = v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, rowBG)
-	// NO padRightWithBG - don't extend highlight to full width
 	return line
 }
 
@@ -824,10 +768,6 @@ func (v *TreeView) renderTreeRowCursor(row treeRow) string {
 	ps := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(row.lead)
 	ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(n.kind)
 	ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(rowBG).Render("[" + name + "]")
-	// Use the inverted/neutral fg for status too. The
-	// natural status hue (e.g. yellow for Suspended) can
-	// blend into rowBG and make the text disappear when
-	// the row is hovered/selected.
 	st := v.renderStatusPartNeutralBG(n, rowBG)
 	sp := bgStyle.Render(" ")
 	line := v.appendSyncSummary(ps+ks+sp+ns+sp+st, sp, n, rowBG)
@@ -836,7 +776,6 @@ func (v *TreeView) renderTreeRowCursor(row treeRow) string {
 
 func (v *TreeView) treeRowCursorBG(row treeRow) color.Color {
 	if row.cursor && row.selected {
-		// Cursor on selected: distinct color to show both states
 		return v.palette.CursorSelectedBG
 	}
 	if row.match {
@@ -869,28 +808,23 @@ func (v *TreeView) renderLabel(n *treeNode) string {
 		name = fmt.Sprintf("%s/%s", n.namespace, n.name)
 	}
 	st := v.renderStatusPart(n)
-	// Only the bracketed name should be gray/dim
 	nameStyled := lipgloss.NewStyle().Foreground(v.palette.Dim).Render("[" + name + "]")
 	kindStyled := lipgloss.NewStyle().Foreground(v.palette.Text).Render(n.kind)
 	return fmt.Sprintf("%s %s %s", kindStyled, nameStyled, st)
 }
 
-// renderStatusPart returns styled status string showing health and/or sync status
 func (v *TreeView) renderStatusPart(n *treeNode) string {
 	health := n.health
 	sync := n.status
 
-	// Both present and different: show both
 	if health != "" && sync != "" && !strings.EqualFold(health, sync) {
 		healthStyled := v.statusStyle(health).Render(health)
 		syncStyled := v.statusStyle(sync).Render(sync)
 		return fmt.Sprintf("(%s, %s)", healthStyled, syncStyled)
 	}
-	// Only health present (or both same)
 	if health != "" {
 		return v.statusStyle(health).Render(fmt.Sprintf("(%s)", health))
 	}
-	// Only sync present
 	if sync != "" {
 		return v.statusStyle(sync).Render(fmt.Sprintf("(%s)", sync))
 	}
@@ -901,13 +835,6 @@ func (v *TreeView) statusStyle(status string) lipgloss.Style {
 	return lipgloss.NewStyle().Foreground(v.palette.StatusColor(status))
 }
 
-// renderStatusPartNeutralBG renders the status with a contrasting,
-// non-status-hue foreground over the given background. Used when the
-// row already conveys highlight via bg — keeping the status fg in its
-// natural green/red/yellow either makes the text unreadable against
-// the highlight bg, or (under a desaturating modal overlay) leaves a
-// saturated patch that survives outer dimming. Mirrors the contrast
-// treatment used for the "[name]" portion of selected rows.
 func (v *TreeView) renderStatusPartNeutralBG(n *treeNode, bg color.Color) string {
 	health := n.health
 	sync := n.status
@@ -934,24 +861,16 @@ func (v *TreeView) SetSize(width, height int) {
 	v.width, v.height = width, height
 }
 
-// SetDesaturateMode enables or disables desaturate mode.
-// When enabled, only selected items are highlighted (not the cursor),
-// and highlights are scoped to just the resource text (not tree prefixes or padding).
 func (v *TreeView) SetDesaturateMode(enabled bool) {
 	v.desaturateMode = enabled
 }
 
-// SetFlashAll enables or disables flash mode.
-// When enabled, all rows are highlighted with success color (refresh feedback).
 func (v *TreeView) SetFlashAll(enabled bool) {
 	v.flashAll = enabled
 }
 
-// Expose selected index for integration (optional)
 func (v *TreeView) SelectedIndex() int { return v.selIdx }
 
-// SetSelectedIndex sets the selected index directly with bounds checking.
-// This is useful for external navigation (e.g., PageUp/PageDown from a ListNavigator).
 func (v *TreeView) SetSelectedIndex(idx int) {
 	if idx < 0 {
 		idx = 0
@@ -965,12 +884,8 @@ func (v *TreeView) SetSelectedIndex(idx int) {
 	}
 }
 
-// VisibleCount returns the number of currently visible nodes in DFS order.
 func (v *TreeView) VisibleCount() int { return len(v.order) }
 
-// SelectedLineIndex returns the index of the selected line in the rendered
-// output, accounting for the blank separator lines inserted between app
-// roots in View().
 func (v *TreeView) SelectedLineIndex() int {
 	if v.selIdx <= 0 || v.selIdx >= len(v.order) {
 		if v.selIdx < 0 {
@@ -981,14 +896,12 @@ func (v *TreeView) SelectedLineIndex() int {
 	extras := 0
 	for i := 1; i <= v.selIdx && i < len(v.order); i++ {
 		if v.order[i].parent == nil {
-			extras++ // blank separator before this root
+			extras++
 		}
 	}
 	return v.selIdx + extras
 }
 
-// VisibleLineCount returns the number of lines produced by View(): visible
-// nodes plus blank separators (roots-1).
 func (v *TreeView) VisibleLineCount() int {
 	roots := 0
 	for _, n := range v.order {
@@ -1011,13 +924,10 @@ func padRightWithBG(s string, width int, bg color.Color) string {
 	return s + padding
 }
 
-// SetClock overrides the time source used for relative timestamps (tests).
 func (v *TreeView) SetClock(now func() time.Time) {
 	v.now = now
 }
 
-// SetAppNamespace records the Argo CD namespace the named app root was
-// loaded from.
 func (v *TreeView) SetAppNamespace(appName, appNamespace string) {
 	if v.appNamespaces == nil {
 		v.appNamespaces = make(map[string]string)
@@ -1025,15 +935,11 @@ func (v *TreeView) SetAppNamespace(appName, appNamespace string) {
 	v.appNamespaces[appName] = appNamespace
 }
 
-// AppNamespace returns the Argo CD namespace the named app root was loaded
-// from, and false when the tree has not loaded that app.
 func (v *TreeView) AppNamespace(appName string) (string, bool) {
 	ns, ok := v.appNamespaces[appName]
 	return ns, ok
 }
 
-// SetAppSyncSummary sets (or clears, with nil) the last-sync-operation
-// summary rendered as a one-line annotation under the app's root row.
 func (v *TreeView) SetAppSyncSummary(appName string, summary *model.SyncOpSummary) {
 	if v.syncSummaries == nil {
 		v.syncSummaries = make(map[string]*model.SyncOpSummary)
@@ -1045,19 +951,17 @@ func (v *TreeView) SetAppSyncSummary(appName string, summary *model.SyncOpSummar
 	v.syncSummaries[appName] = summary
 }
 
-// phaseGlyph maps an operation phase to its status glyph and color.
 func (v *TreeView) phaseGlyph(phase string) (string, color.Color) {
 	switch phase {
 	case "Failed", "Error", "Terminating":
 		return "✖", v.palette.Danger
 	case "Running":
 		return "◌", v.palette.Progress
-	default: // Succeeded
+	default:
 		return "✔", v.palette.Success
 	}
 }
 
-// appendSyncSummary adds the last-operation summary to an application root row.
 func (v *TreeView) appendSyncSummary(line, sep string, n *treeNode, bg color.Color) string {
 	if seg := v.compactSyncSummary(n, bg); seg != "" {
 		line += sep + seg
@@ -1065,10 +969,6 @@ func (v *TreeView) appendSyncSummary(line, sep string, n *treeNode, bg color.Col
 	return line
 }
 
-// compactSyncSummary is the root row's inline last-operation segment:
-// "· ✖ sync failed 2m ago". Empty for non-roots and for apps without a
-// summary. A non-nil bg renders it over a highlighted row's background;
-// the details (revision, initiator) live in the events pane.
 func (v *TreeView) compactSyncSummary(n *treeNode, bg color.Color) string {
 	if n.parent != nil {
 		return ""
@@ -1116,19 +1016,16 @@ func syncSummaryPhaseText(phase string) string {
 	}
 }
 
-// SetAppMeta sets the application metadata used for the synthetic top-level node
 func (v *TreeView) SetAppMeta(name, health, sync string) {
 	if v.appMeta == nil {
 		v.appMeta = make(map[string]struct{ health, sync string })
 	}
 	v.appMeta[name] = struct{ health, sync string }{health: health, sync: sync}
-	// Keep legacy fields for single-app compatibility
 	v.appName = name
 	v.appHealth = health
 	v.appSync = sync
 }
 
-// countDescendants returns the number of nodes under n (deep)
 func countDescendants(n *treeNode) int {
 	if n == nil || len(n.children) == 0 {
 		return 0
@@ -1141,30 +1038,25 @@ func countDescendants(n *treeNode) int {
 	return total
 }
 
-// SetFilter sets the filter query and rebuilds match indices
 func (v *TreeView) SetFilter(query string) {
 	v.filterQuery = strings.TrimSpace(query)
 	v.rebuildMatches()
 }
 
-// ClearFilter clears the filter state
 func (v *TreeView) ClearFilter() {
 	v.filterQuery = ""
 	v.matchIndices = nil
 	v.currentMatch = 0
 }
 
-// GetFilter returns the current filter query
 func (v *TreeView) GetFilter() string {
 	return v.filterQuery
 }
 
-// MatchCount returns the number of matching nodes
 func (v *TreeView) MatchCount() int {
 	return len(v.matchIndices)
 }
 
-// CurrentMatchIndex returns the 1-based index of the current match (for display)
 func (v *TreeView) CurrentMatchIndex() int {
 	if len(v.matchIndices) == 0 {
 		return 0
@@ -1172,7 +1064,6 @@ func (v *TreeView) CurrentMatchIndex() int {
 	return v.currentMatch + 1
 }
 
-// NextMatch moves to the next matching node and returns true if moved
 func (v *TreeView) NextMatch() bool {
 	if len(v.matchIndices) == 0 {
 		return false
@@ -1185,7 +1076,6 @@ func (v *TreeView) NextMatch() bool {
 	return true
 }
 
-// PrevMatch moves to the previous matching node and returns true if moved
 func (v *TreeView) PrevMatch() bool {
 	if len(v.matchIndices) == 0 {
 		return false
@@ -1201,7 +1091,6 @@ func (v *TreeView) PrevMatch() bool {
 	return true
 }
 
-// JumpToFirstMatch moves to the first match if any exist
 func (v *TreeView) JumpToFirstMatch() bool {
 	if len(v.matchIndices) == 0 {
 		return false
@@ -1214,7 +1103,6 @@ func (v *TreeView) JumpToFirstMatch() bool {
 	return true
 }
 
-// rebuildMatches scans the order slice and finds indices of matching nodes
 func (v *TreeView) rebuildMatches() {
 	v.matchIndices = nil
 	if v.filterQuery == "" {
@@ -1227,13 +1115,10 @@ func (v *TreeView) rebuildMatches() {
 			v.matchIndices = append(v.matchIndices, i)
 		}
 	}
-	// Reset current match position
 	v.currentMatch = 0
 }
 
-// nodeMatchesQuery checks if a node matches the search query (case-insensitive)
 func (v *TreeView) nodeMatchesQuery(n *treeNode, query string) bool {
-	// Match against kind, name, namespace, status, health
 	if strings.Contains(strings.ToLower(n.kind), query) {
 		return true
 	}
@@ -1252,7 +1137,6 @@ func (v *TreeView) nodeMatchesQuery(n *treeNode, query string) bool {
 	return false
 }
 
-// isMatchIndex checks if the given index is in the matchIndices slice
 func (v *TreeView) isMatchIndex(idx int) bool {
 	for _, mi := range v.matchIndices {
 		if mi == idx {
@@ -1262,8 +1146,6 @@ func (v *TreeView) isMatchIndex(idx int) bool {
 	return false
 }
 
-// SelectedResource returns the group, kind, namespace, and name of the currently selected resource.
-// Returns ok=false if no resource is selected or the selection is invalid.
 func (v *TreeView) SelectedResource() (group, kind, namespace, name string, ok bool) {
 	if v.selIdx < 0 || v.selIdx >= len(v.order) {
 		return "", "", "", "", false
@@ -1275,9 +1157,6 @@ func (v *TreeView) SelectedResource() (group, kind, namespace, name string, ok b
 	return node.group, node.kind, node.namespace, node.name, true
 }
 
-// SelectedResourceDetail returns the full selection details of the cursor
-// row. ok is false when the cursor is not on a real Kubernetes resource
-// (e.g. the synthetic application root).
 func (v *TreeView) SelectedResourceDetail() (ResourceSelection, bool) {
 	if v.selIdx < 0 || v.selIdx >= len(v.order) {
 		return ResourceSelection{}, false
@@ -1307,13 +1186,10 @@ func (v *TreeView) SelectedResourceDetail() (ResourceSelection, bool) {
 	}, true
 }
 
-// GetAppName returns the name of the application being displayed.
 func (v *TreeView) GetAppName() string {
 	return v.appName
 }
 
-// IsSelectedSyntheticRoot returns true if the currently selected node is a synthetic
-// Application root node (i.e., represents the app being viewed, not a child Application CR).
 func (v *TreeView) IsSelectedSyntheticRoot() bool {
 	if v.selIdx < 0 || v.selIdx >= len(v.order) {
 		return false
@@ -1338,19 +1214,14 @@ func (v *TreeView) SelectedNodeApp() string {
 	return v.appName
 }
 
-// ToggleSelection toggles selection for the current resource.
-// Application nodes and Missing resources cannot be selected.
-// Returns true if selection was toggled, false if the resource cannot be selected.
 func (v *TreeView) ToggleSelection() bool {
 	if v.selIdx < 0 || v.selIdx >= len(v.order) {
 		return false
 	}
 	node := v.order[v.selIdx]
-	// Don't allow selecting synthetic Application root nodes
 	if node.kind == "Application" {
 		return false
 	}
-	// Don't allow selecting Missing resources (already deleted)
 	if v.nodeIsMissing(node) {
 		return false
 	}
@@ -1365,7 +1236,6 @@ func (v *TreeView) ToggleSelection() bool {
 	return true
 }
 
-// CurrentResourceIsMissing returns true if the current resource has "Missing" status or health.
 func (v *TreeView) CurrentResourceIsMissing() bool {
 	if v.selIdx < 0 || v.selIdx >= len(v.order) {
 		return false
@@ -1373,7 +1243,6 @@ func (v *TreeView) CurrentResourceIsMissing() bool {
 	return v.nodeIsMissing(v.order[v.selIdx])
 }
 
-// nodeIsMissing checks if a node has Missing status or health (case-insensitive, with whitespace trimming)
 func (v *TreeView) nodeIsMissing(node *treeNode) bool {
 	if node == nil {
 		return false
@@ -1383,8 +1252,6 @@ func (v *TreeView) nodeIsMissing(node *treeNode) bool {
 	return status == "missing" || health == "missing"
 }
 
-// GetSelectedResources returns all selected resources.
-// If no resources are explicitly selected, returns the current resource (if not an Application).
 func (v *TreeView) GetSelectedResources() []ResourceSelection {
 	if len(v.selectedUIDs) > 0 {
 		return v.explicitSelectedResources()
@@ -1432,22 +1299,18 @@ func (v *TreeView) selectedResourceOf(uid string, node *treeNode) ResourceSelect
 	}
 }
 
-// ClearSelection clears all resource selections.
 func (v *TreeView) ClearSelection() {
 	v.selectedUIDs = make(map[string]bool)
 }
 
-// HasSelection returns true if any resources are explicitly selected.
 func (v *TreeView) HasSelection() bool {
 	return len(v.selectedUIDs) > 0
 }
 
-// SelectionCount returns the number of explicitly selected resources.
 func (v *TreeView) SelectionCount() int {
 	return len(v.selectedUIDs)
 }
 
-// IsSelected returns true if the resource at the given index is selected.
 func (v *TreeView) IsSelected(idx int) bool {
 	if idx < 0 || idx >= len(v.order) {
 		return false

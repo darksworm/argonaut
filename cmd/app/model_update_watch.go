@@ -23,7 +23,6 @@ func (m *Model) onWatchStarted(msg watchStartedMsg) (tea.Model, tea.Cmd) {
 	m.watchGeneration = msg.generation
 	m.watchScopeProjects = append([]string(nil), msg.scopeProjects...)
 
-	// Store cleanup function for scoped watch restarts (Phase 4)
 	m.watchCleanup = msg.cleanup
 
 	forwarder := m.newAppWatchForwarder(msg)
@@ -126,8 +125,6 @@ func (f *appWatchForwarder) deliver(ev services.ArgoApiEvent) bool {
 }
 
 func (m *Model) onWatchEnded(msg watchEndedMsg) (tea.Model, tea.Cmd) {
-	// Only the still-current watch's end warrants a reconnect; ends of
-	// superseded or other-context streams are expected and ignored.
 	if msg.switchEpoch != m.switchEpoch || msg.startSequenceNum != m.watchStartSequence {
 		return m, nil
 	}
@@ -155,8 +152,6 @@ func (m *Model) onAppsLoaded(msg model.AppsLoadedMsg) (tea.Model, tea.Cmd) {
 
 	targetMode := m.modeAfterAppsLoad()
 
-	// Only start watching if we haven't already started
-	// (watchChan is set when watch starts)
 	if m.watchChan == nil {
 		cblog.With("component", "model").Info("Starting watch as watchChan is nil")
 		return m, tea.Batch(
@@ -164,8 +159,6 @@ func (m *Model) onAppsLoaded(msg model.AppsLoadedMsg) (tea.Model, tea.Cmd) {
 			m.startWatchingApplications(),
 		)
 	}
-	// Watch is already running — the batch handler maintains the chain.
-	// Do NOT call consumeWatchEvents() here to avoid duplicate consumers.
 	return m, func() tea.Msg { return model.SetModeMsg{Mode: targetMode} }
 }
 
@@ -176,7 +169,6 @@ func (m *Model) applyAppsLoaded(msg model.AppsLoadedMsg) {
 		"resourceVersion", msg.ResourceVersion)
 	m.state.Apps = msg.Apps
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
-	// Store resource version for watch coordination
 	if msg.ResourceVersion != "" {
 		m.lastResourceVersion = msg.ResourceVersion
 	}
@@ -197,11 +189,9 @@ func (m *Model) onAppsBatchUpdate(msg model.AppsBatchUpdateMsg) (tea.Model, tea.
 		return m, nil
 	}
 	var result appsBatchResult
-	// Preferred path: apply ordered operations to preserve stream semantics.
 	if len(msg.Operations) > 0 {
 		result = m.applyAppsBatchOperations(msg.Operations)
 	} else {
-		// Backward-compatible fallback for older/non-ordered producers.
 		result = m.applyAppsBatchFallback(msg)
 	}
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
@@ -261,8 +251,6 @@ func (m *Model) clampAppsBatchSelection() {
 }
 
 func (m *Model) appsBatchCmds(msg model.AppsBatchUpdateMsg, result appsBatchResult) tea.Cmd {
-	// Only continue the watch chain if this batch is from the current generation;
-	// stale batches from a pre-restart watch must not spawn duplicate consumers.
 	var cmds []tea.Cmd
 	if msg.Generation == m.watchGeneration {
 		cmds = append(cmds, m.consumeWatchEvents())
@@ -278,7 +266,6 @@ func (m *Model) appsBatchCmds(msg model.AppsBatchUpdateMsg, result appsBatchResu
 }
 
 func (m *Model) onStatusChange(msg model.StatusChangeMsg) (tea.Model, tea.Cmd) {
-	// Now safe to log since we're using file logging
 	m.statusService.Set(msg.Status)
 
 	if (msg.Status == "No diffs" || msg.Status == "No differences") && m.state.Diff != nil {
@@ -299,8 +286,6 @@ func (m *Model) onResourceTreeLoaded(msg model.ResourceTreeLoadedMsg) (tea.Model
 	if cmd, completed := m.completeTreeLoadedPaneTarget(msg); completed {
 		return m, cmd
 	}
-	// The pane is part of the tree view: open it over the first loaded
-	// tree unless the user configured it away (or it is already open)
 	if m.canAutoOpenPane() && m.eventsAutoOpenEnabled() {
 		_, cmd := m.handleShowEvents()
 		return m, cmd
@@ -318,9 +303,6 @@ func (m *Model) applyTreeLoaded(msg model.ResourceTreeLoadedMsg) {
 }
 
 func (m *Model) updateTreeLoadedView(msg model.ResourceTreeLoadedMsg, tree *api.ResourceTree) {
-	// Use the loaded app's own namespace (ADR-0004). A multi-app
-	// tree has no UI.TreeApp, so the tree-scoped fallback would
-	// pick the first same-named app instead.
 	appNamespace := msg.AppNamespace
 	if appNamespace == "" {
 		appNamespace = m.resolveAppNamespace(msg.AppName)
@@ -346,10 +328,6 @@ func (m *Model) applyTreeLoadedResourceStatuses(msg model.ResourceTreeLoadedMsg)
 }
 
 func (m *Model) completeTreeLoadedPaneTarget(msg model.ResourceTreeLoadedMsg) (tea.Cmd, bool) {
-	// The pane can be opened while the tree is still loading, before its
-	// target has an application name. Only the completion for the current
-	// single-app tree may complete that pending target: concurrent loads can
-	// finish out of order, including same-named apps in other namespaces.
 	if st := m.state.Events; st != nil && st.Target.AppName == "" {
 		treeApp := m.state.UI.TreeApp
 		treeAppNamespace := ""
