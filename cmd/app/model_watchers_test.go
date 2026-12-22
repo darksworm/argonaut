@@ -46,6 +46,7 @@ func TestWatchStartedMsg_ReplacesCleanupAndForwardsEvents(t *testing.T) {
 		cleanup:   func() { newCleanupCalls++ },
 	})
 	m = newModel.(*Model)
+	u2StopOnCleanup(t, m)
 
 	if oldCleanupCalls != 1 {
 		t.Fatalf("expected previous watcher cleanup to be called once, got %d", oldCleanupCalls)
