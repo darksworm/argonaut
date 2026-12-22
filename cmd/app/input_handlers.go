@@ -1081,6 +1081,9 @@ func (m *Model) shownTreeAppNamespace(appName string) *string {
 	if treeApp := m.state.UI.TreeApp; treeApp != nil && treeApp.Name == appName {
 		return treeApp.AppNamespace
 	}
+	if m.treeView == nil {
+		return nil
+	}
 	if ns, ok := m.treeView.AppNamespace(appName); ok && ns != "" {
 		return &ns
 	}
@@ -1632,7 +1635,7 @@ func (m *Model) resourceActionSelection() (treeview.ResourceSelection, tea.Cmd) 
 func (m *Model) resourceActionTarget(sel treeview.ResourceSelection) model.ResourceActionTarget {
 	return model.ResourceActionTarget{
 		AppName:      sel.AppName,
-		AppNamespace: m.resourceActionAppNamespace(sel.AppName),
+		AppNamespace: m.shownOrFirstListedAppNamespace(sel.AppName),
 		Group:        sel.Group,
 		Version:      sel.Version,
 		Kind:         sel.Kind,
@@ -1641,9 +1644,10 @@ func (m *Model) resourceActionTarget(sel treeview.ResourceSelection) model.Resou
 	}
 }
 
-func (m *Model) resourceActionAppNamespace(appName string) *string {
-	if treeApp := m.state.UI.TreeApp; treeApp != nil && treeApp.Name == appName && treeApp.AppNamespace != nil {
-		return treeApp.AppNamespace
+func (m *Model) shownOrFirstListedAppNamespace(appName string) *string {
+	shown := m.shownTreeAppNamespace(appName)
+	if shown != nil || m.watchAppIndex(appName, nil) >= 0 {
+		return shown
 	}
 	for i := range m.state.Apps {
 		if m.state.Apps[i].Name == appName {

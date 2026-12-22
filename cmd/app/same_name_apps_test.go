@@ -110,6 +110,64 @@ func TestResourceDelete_OfAnAppWithoutANamespaceSendsNone(t *testing.T) {
 	}
 }
 
+func sameNameTreeOfCheckedApps(t *testing.T, checked ...string) (*Model, *charAPILog) {
+	t.Helper()
+	m := sameNameCheckedModel(t, checked...)
+	sameNameMoveCursorTo(t, m, checked[0])
+	apiLog := h4API(t, m)
+	apiLog.answer("GET /api/v1/applications/web/resource-tree", http.StatusOK,
+		`{"nodes":[{"uid":"svc-uid","version":"v1","kind":"Service","name":"web-svc","namespace":"web"}]}`)
+	next, _ := m.handleOpenResourcesForSelection()
+	m = next.(*Model)
+	web := m.checkedApp(model.App{Name: "web", AppNamespace: charStr(checked[0])}.CheckKey())
+	next, _ = m.Update(charRunWithTimeout(t, m.startLoadingResourceTree(web)))
+	m = next.(*Model)
+	m.treeView.SetSelectedIndex(1)
+	return m, apiLog
+}
+
+func sameNameApplyWithReload(t *testing.T, m *Model, msg tea.Msg) *Model {
+	t.Helper()
+	next, reload := m.Update(msg)
+	next, _ = next.(*Model).Update(charRunWithTimeout(t, reload))
+	m = next.(*Model)
+	m.treeView.SetSelectedIndex(1)
+	return m
+}
+
+func sameNameDeleteTreeResource(t *testing.T, m *Model) *Model {
+	t.Helper()
+	m = sameNameFeedKeys(t, m, "ctrl+d")
+	next, deletion := m.handleKeyMsg(charKey("y"))
+	return sameNameApplyWithReload(t, next.(*Model), charRunWithTimeout(t, deletion))
+}
+
+func sameNameRestartTreeResource(t *testing.T, m *Model) *Model {
+	t.Helper()
+	next, loadActions := m.handleResourceAction()
+	m = next.(*Model)
+	charRunWithTimeout(t, loadActions)
+	target := m.state.Modals.ResourceAction.Target
+	return sameNameApplyWithReload(t, m, model.ResourceActionExecutedMsg{AppName: "web", Action: "restart", Target: target, SwitchEpoch: m.switchEpoch})
+}
+
+func TestResourceTree_EveryRequestStaysInTheShownAppAfterAReload(t *testing.T) {
+	firstSteps := map[string]func(t *testing.T, m *Model) *Model{"delete": sameNameDeleteTreeResource, "restart": sameNameRestartTreeResource}
+	for step, run := range firstSteps {
+		for _, checked := range [][]string{{"team-b"}, {"team-b", "argocd"}, {""}, {"", "argocd"}} {
+			t.Run(fmt.Sprintf("%s then delete, tree of %q", step, checked), func(t *testing.T) {
+				m, apiLog := sameNameTreeOfCheckedApps(t, checked...)
+
+				sameNameDeleteTreeResource(t, run(t, m))
+
+				if got := slices.Compact(sameNameRequestedApps(t, apiLog)); !slices.Equal(got, []string{checked[0] + "/web"}) {
+					t.Errorf("requests went to %q, want only %s/web:\n%s", got, checked[0], apiLog)
+				}
+			})
+		}
+	}
+}
+
 func sameNameApps() []model.App {
 	return []model.App{
 		{Name: "web", AppNamespace: charStr("team-a")},
@@ -360,8 +418,11 @@ func TestCheckedApps_OfTheSameNameDoNotShareOneTree(t *testing.T) {
 	}
 	for name, open := range openers {
 		t.Run(name, func(t *testing.T) {
-			next, _ := open(sameNameCheckedModel(t, "team-a", "team-b"))
+			next, clearNotice := open(sameNameCheckedModel(t, "team-a", "team-b"))
 			m := next.(*Model)
+			if clearNotice == nil {
+				t.Error("nothing clears the notice again")
+			}
 			if m.state.Navigation.View != model.ViewApps || m.state.UI.FooterNotice != want {
 				t.Errorf("want the app list with notice %q, got view %s and notice %q", want, m.state.Navigation.View, m.state.UI.FooterNotice)
 			}

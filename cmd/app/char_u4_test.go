@@ -296,7 +296,7 @@ func TestChar_U4_Errors(t *testing.T) {
 func u4ResourceCases(mode model.Mode, msg func(names ...string) tea.Msg) []u4Case {
 	base := u4All(u4ResourceModals, u4Mode(mode), u4TreeView)
 	return []u4Case{
-		{name: "tree view, 1 app (web): selection cleared, the first web reloads (batch of 1 is the load)", setup: base, msg: msg("web"), exec: true},
+		{name: "tree view, 1 app (web): selection cleared, web of the open tree reloads (batch of 1 is the load)", setup: base, msg: msg("web"), exec: true},
 		{name: "tree view, 2 apps, one not in the list: api and a bare ghost reload", setup: base, msg: msg("api", "ghost"), exec: true},
 		{name: "tree view, 0 apps: no reload", setup: base, msg: msg()},
 		{name: "tree view without a tree view model: modal reset, reload", setup: u4All(base, u4NoTreeView), msg: msg("worker"), exec: true},

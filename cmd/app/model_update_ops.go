@@ -114,17 +114,8 @@ func (m *Model) resourceResultReloadTrees(appNames []string) tea.Cmd {
 }
 
 func (m *Model) resourceResultApp(appName string) model.App {
-	var appObj *model.App
-	for i := range m.state.Apps {
-		if m.state.Apps[i].Name == appName {
-			appObj = &m.state.Apps[i]
-			break
-		}
-	}
-	if appObj == nil {
-		appObj = &model.App{Name: appName}
-	}
-	return *appObj
+	shown := model.App{Name: appName, AppNamespace: m.shownOrFirstListedAppNamespace(appName)}
+	return m.checkedApp(shown.CheckKey())
 }
 
 func (m *Model) onResourceDeleteError(msg model.ResourceDeleteErrorMsg) (tea.Model, tea.Cmd) {

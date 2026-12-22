@@ -1,4 +1,4 @@
-### tree view, 1 app (web): selection cleared, the first web reloads (batch of 1 is the load)
+### tree view, 1 app (web): selection cleared, web of the open tree reloads (batch of 1 is the load)
 == msg model.ResourceSyncSuccessMsg
   msg.Count = 3
   msg.AppNames.len = 1
@@ -15,11 +15,11 @@ state:
   - treeView.selectedUIDs["web::svc-uid"] = true
   + state.Modals.ResourceSyncTargets = nil
 cmd: ran
-  loaded app="web" namespace="team-a" health="Healthy" sync="Synced" tree={"nodes":[]} resources="" epoch=2
+  loaded app="web" namespace="team-b" health="Missing" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
 app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
 requests, sorted:
-  GET /api/v1/applications/web/resource-tree?appNamespace=team-a
-  GET /api/v1/applications/web?appNamespace=team-a
+  GET /api/v1/applications/web/resource-tree?appNamespace=team-b
+  GET /api/v1/applications/web?appNamespace=team-b
 logs: none
 
 ### tree view, 2 apps, one not in the list: api and a bare ghost reload
