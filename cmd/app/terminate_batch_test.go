@@ -75,38 +75,33 @@ func TestTerminate_CheckedAppsOpenOneDialogForTheRunningOnes(t *testing.T) {
 	}
 }
 
-func TestTerminate_RefusesCheckedAppsWithANotice(t *testing.T) {
-	for name, c := range map[string]struct {
-		apps  []model.App
-		check string
-		want  string
-	}{
-		"no running sync": {
-			apps:  []model.App{terminateTestApp("cart", "argocd", "Succeeded"), terminateTestApp("zebra", "argocd", "Running")},
-			check: "cart",
-			want:  "No running sync in the checked apps",
-		},
-		"name in two namespaces": {
-			apps:  []model.App{terminateTestApp("web", "team-a", "Running"), terminateTestApp("web", "team-b", "Succeeded")},
-			check: "web",
-			want:  "Multiple apps named web — clear the selection and use that row",
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			m := buildDeleteTestModel(80, 24)
-			m.state.Apps = c.apps
-			checkApps(m, c.check)
+func modelWithApps(apps ...model.App) *Model {
+	m := buildDeleteTestModel(80, 24)
+	m.state.Apps = apps
+	return m
+}
 
-			m.handleTerminateOperation()
+func expectTerminateRefused(t *testing.T, m *Model, notice string) {
+	t.Helper()
 
-			if m.state.Mode != model.ModeNormal || m.state.Modals.Terminate != nil {
-				t.Errorf("got mode %q and state %+v, want no dialog", m.state.Mode, m.state.Modals.Terminate)
-			}
-			if got := m.state.UI.FooterNotice; got != c.want {
-				t.Errorf("footer notice %q, want %q", got, c.want)
-			}
-		})
+	m.handleTerminateOperation()
+
+	if m.state.Mode != model.ModeNormal || m.state.Modals.Terminate != nil {
+		t.Errorf("got mode %q and state %+v, want no dialog", m.state.Mode, m.state.Modals.Terminate)
 	}
+	expectFooterNotice(t, m, notice)
+}
+
+func TestTerminate_CheckedAppsWithoutARunningSyncShowANotice(t *testing.T) {
+	m := modelWithApps(terminateTestApp("cart", "argocd", "Succeeded"), terminateTestApp("zebra", "argocd", "Running"))
+	checkApps(m, "cart")
+	expectTerminateRefused(t, m, "No running sync in the checked apps")
+}
+
+func TestTerminate_CheckedNameInTwoNamespacesIsRefused(t *testing.T) {
+	m := modelWithApps(terminateTestApp("web", "team-a", "Running"), terminateTestApp("web", "team-b", "Succeeded"))
+	checkApps(m, "web")
+	expectTerminateRefused(t, m, "Multiple apps named web — clear the selection and use that row")
 }
 
 func TestTerminate_CheckedAppUsesTheNewerPhaseOfTheOpenPane(t *testing.T) {
@@ -474,4 +469,19 @@ func TestTerminate_StatusCountsTerminatedAndFinishedSyncs(t *testing.T) {
 			t.Errorf("%d targets, %d finished: got %q, want %q", c.targets, c.finished, got, c.want)
 		}
 	}
+}
+
+func TestTerminate_AppUnderTheCursorKeepsTheFullErrorText(t *testing.T) {
+	m := buildTerminateTestModel("Running")
+	log := serveTerminations(t, m)
+	log.answer(terminateRoute("test-app"), http.StatusForbidden, `{"error":"permission denied"}`)
+	m.handleTerminateOperation()
+
+	confirmAndApply(t, m, "y")
+
+	want := `failed to terminate operation for test-app: [permission:FORBIDDEN] permission denied: {"error":"permission denied"}`
+	if got := m.state.Modals.Terminate.Error; got != want {
+		t.Errorf("error %q, want %q", got, want)
+	}
+	expectFooterNotice(t, m, "")
 }
