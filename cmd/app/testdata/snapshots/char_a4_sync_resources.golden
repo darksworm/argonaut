@@ -336,7 +336,7 @@ logs:
   INFO Successfully synced resources for app component=resource-sync app=web resourceCount=1
   INFO Resource sync completed successfully component=resource-sync count=1
 
-== build web, first listed without a namespace: team-b
+== build web, first listed without a namespace: no namespace
 state: unchanged
 cmd: set
 run:
@@ -346,7 +346,7 @@ run:
     msg.AppNames[0] = "web"
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+  POST /api/v1/applications/web/sync body={"appNamespace":"","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
 logs:
   INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
   DEBU Syncing resources for app component=resource-sync app=web resourceCount=1
@@ -398,7 +398,7 @@ run:
     msg.AppNames[0] = "web"
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/web/sync?appNamespace=team-b body={"appNamespace":"team-b","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false,"resources":[{"group":"apps","kind":"Deployment","name":"web","namespace":"web-ns"}]}
 logs:
   INFO Starting resource sync component=resource-sync count=1 apps=1 prune=false force=false
   DEBU Syncing resources for app component=resource-sync app=web resourceCount=1

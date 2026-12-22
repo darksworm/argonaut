@@ -359,7 +359,7 @@ func a4ResourceShots() []a4Shot {
 	}
 	return []a4Shot{
 		{name: "web: the first listed web with a namespace, team-a", setup: a4Answers},
-		{name: "web, first listed without a namespace: team-b",
+		{name: "web, first listed without a namespace: no namespace",
 			setup: a3Both(a4Answers, a4WithApps(a4WebWithoutNamespace(), charApps()[1], charApps()[3]))},
 		{name: "an app not in state.Apps: no namespace", setup: a4Answers, build: one("ghost")},
 		{name: "an app without a namespace", setup: a3Both(a4Answers, a4WithApps(append(charApps(), a4LoneApp())...)), build: one("lone")},

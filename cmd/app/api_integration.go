@@ -1780,9 +1780,17 @@ func (m *Model) syncSelectedResources(targets []model.ResourceSyncTarget, prune,
 		appNames = append(appNames, name)
 	}
 
-	call := resourceSyncCall{m: m, targetCount: len(targets), appResources: appResources, appNames: appNames,
-		prune: prune, force: force, epoch: m.switchEpoch, server: m.state.Server}
+	call := resourceSyncCall{targetCount: len(targets), appResources: appResources, appNames: appNames,
+		appNamespaces: m.shownAppNamespaces(appNames), prune: prune, force: force, epoch: m.switchEpoch, server: m.state.Server}
 	return call.run
+}
+
+func (m *Model) shownAppNamespaces(appNames []string) map[string]string {
+	namespaces := make(map[string]string, len(appNames))
+	for _, name := range appNames {
+		namespaces[name] = appNamespaceOrEmpty(m.shownOrFirstListedAppNamespace(name))
+	}
+	return namespaces
 }
 
 func resourceSyncTargetsByApp(targets []model.ResourceSyncTarget) map[string][]api.SyncResourceTarget {
@@ -1799,14 +1807,14 @@ func resourceSyncTargetsByApp(targets []model.ResourceSyncTarget) map[string][]a
 }
 
 type resourceSyncCall struct {
-	m            *Model
-	targetCount  int
-	appResources map[string][]api.SyncResourceTarget
-	appNames     []string
-	prune        bool
-	force        bool
-	epoch        int
-	server       *model.Server
+	targetCount   int
+	appResources  map[string][]api.SyncResourceTarget
+	appNames      []string
+	appNamespaces map[string]string
+	prune         bool
+	force         bool
+	epoch         int
+	server        *model.Server
 }
 
 func (c resourceSyncCall) run() tea.Msg {
@@ -1837,7 +1845,7 @@ func (c resourceSyncCall) syncApp(appService *api.ApplicationService, appName st
 		Prune:        c.prune,
 		Force:        c.force,
 		Resources:    resources,
-		AppNamespace: c.appNamespace(appName),
+		AppNamespace: c.appNamespaces[appName],
 	}
 
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
@@ -1852,17 +1860,6 @@ func (c resourceSyncCall) syncApp(appService *api.ApplicationService, appName st
 	cblog.With("component", "resource-sync").Info("Successfully synced resources for app",
 		"app", appName, "resourceCount", len(resources))
 	return "", false
-}
-
-func (c resourceSyncCall) appNamespace(appName string) string {
-	var appNamespace string
-	for _, app := range c.m.state.Apps {
-		if app.Name == appName && app.AppNamespace != nil {
-			appNamespace = *app.AppNamespace
-			break
-		}
-	}
-	return appNamespace
 }
 
 func (c resourceSyncCall) result(failedApps []string, successCount int) tea.Msg {

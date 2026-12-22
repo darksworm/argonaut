@@ -58,6 +58,7 @@ func sameNameOnlyRequestQuery(t *testing.T, apiLog *charAPILog, route string) ur
 const (
 	sameNameResourceRoute = "DELETE /api/v1/applications/web/resource"
 	sameNameRunActionPath = "/api/v1/applications/web/resource/actions/v2"
+	sameNameSyncRoute     = "POST /api/v1/applications/web/sync"
 )
 
 func TestResourceDelete_SendsTheNamespaceOfTheOpenTree(t *testing.T) {
@@ -123,6 +124,7 @@ func sameNameTreeOfCheckedApps(t *testing.T, checked ...string) (*Model, *charAP
 		`{"nodes":[{"uid":"svc-uid","version":"v1","kind":"Service","name":"web-svc","namespace":"web"}]}`)
 	apiLog.answer("GET /api/v1/applications/web/resource/actions", http.StatusOK, `{"actions":[{"name":"restart"}]}`)
 	apiLog.answer("POST "+sameNameRunActionPath, http.StatusOK, "{}")
+	apiLog.answer(sameNameSyncRoute, http.StatusOK, "{}")
 	next, _ := m.handleOpenResourcesForSelection()
 	m = next.(*Model)
 	web := m.checkedApp(model.App{Name: "web", AppNamespace: charStr(checked[0])}.CheckKey())
@@ -146,6 +148,87 @@ func sameNameDeleteTreeResource(t *testing.T, m *Model) *Model {
 	m = sameNameFeedKeys(t, m, "ctrl+d")
 	next, deletion := m.handleKeyMsg(charKey("y"))
 	return sameNameApplyWithReload(t, next.(*Model), charRunWithTimeout(t, deletion))
+}
+
+func sameNameSyncTreeResource(t *testing.T, m *Model) *Model {
+	t.Helper()
+	m = sameNameFeedKeys(t, m, "s")
+	next, sync := m.handleKeyMsg(charKey("y"))
+	return sameNameApplyWithReload(t, next.(*Model), charRunWithTimeout(t, sync))
+}
+
+func sameNameResourceSyncNamespaces(t *testing.T, apiLog *charAPILog) []string {
+	t.Helper()
+	var namespaces []string
+	for _, req := range apiLog.Requests() {
+		if req.Method+" "+req.Path != sameNameSyncRoute {
+			continue
+		}
+		query, err := url.ParseQuery(req.Query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(req.Body, `"name":"web-svc"`) {
+			t.Fatalf("want a sync of the resource web-svc, got %s", req.Body)
+		}
+		namespaces = append(namespaces, query.Get("appNamespace"))
+	}
+	return namespaces
+}
+
+func TestResourceSync_StaysInTheShownAppAlsoAfterAReload(t *testing.T) {
+	for _, checked := range [][]string{{"team-a"}, {"team-b"}, {""}, {"team-a", "argocd"}, {"team-b", "argocd"}, {"", "argocd"}} {
+		t.Run(fmt.Sprintf("tree of %q", checked), func(t *testing.T) {
+			m, apiLog := sameNameTreeOfCheckedApps(t, checked...)
+
+			sameNameSyncTreeResource(t, sameNameSyncTreeResource(t, m))
+
+			if got := sameNameResourceSyncNamespaces(t, apiLog); !slices.Equal(got, []string{checked[0], checked[0]}) {
+				t.Errorf("web in %q is shown: want 2 resource syncs there, got them in %q", checked[0], got)
+			}
+		})
+	}
+}
+
+func sameNameSelectEveryResource(m *Model) {
+	for row := range m.treeView.VisibleCount() {
+		m.treeView.SetSelectedIndex(row)
+		if !m.treeView.IsSelectedSyntheticRoot() {
+			m.treeView.ToggleSelection()
+		}
+	}
+}
+
+func TestResourceSync_OfTwoAppsAtOnceSendsEachItsOwnNamespace(t *testing.T) {
+	m, apiLog := sameNameTreeOfCheckedApps(t, "team-b", "argocd")
+	apiLog.answer("GET /api/v1/applications/api/resource-tree", http.StatusOK,
+		`{"nodes":[{"uid":"api-uid","version":"v1","kind":"Service","name":"api-svc","namespace":"api"}]}`)
+	next, _ := m.Update(charRunWithTimeout(t, m.startLoadingResourceTree(m.checkedApp("argocd/api"))))
+	m = next.(*Model)
+	sameNameSelectEveryResource(m)
+	syncLog := h4API(t, m)
+	syncLog.answer(sameNameSyncRoute, http.StatusOK, "{}")
+	syncLog.answer("POST /api/v1/applications/api/sync", http.StatusOK, "{}")
+
+	sameNameFeedKeys(t, m, "s", "y")
+
+	if got := sameNameRequestedApps(t, syncLog); !slices.Equal(got, []string{"argocd/api", "team-b/web"}) {
+		t.Errorf("want one sync for argocd/api and one for team-b/web, got %q", got)
+	}
+}
+
+func TestResourceSync_OfAnAppWithoutANamespaceSendsNone(t *testing.T) {
+	m := sameNameTreeModel(&model.TreeAppInfo{Name: "web"})
+	m.state.Apps = []model.App{{Name: "web"}}
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	apiLog := h4API(t, m)
+	apiLog.answer(sameNameSyncRoute, http.StatusOK, "{}")
+
+	sameNameFeedKeys(t, m, "s", "y")
+
+	if query := sameNameOnlyRequestQuery(t, apiLog, sameNameSyncRoute); query.Has("appNamespace") {
+		t.Errorf("want no appNamespace, got %v", query)
+	}
 }
 
 func sameNameRestartTreeResource(t *testing.T, m *Model) *Model {
