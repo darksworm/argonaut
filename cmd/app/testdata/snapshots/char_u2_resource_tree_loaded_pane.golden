@@ -174,13 +174,16 @@ state:
 cmd: nil
 logs: none
 
-### pending pane, multi-app tree: not completed
+### pending pane, multi-app tree: takes the app of the row under the cursor
 == msg model.ResourceTreeLoadedMsg app="web" namespace="team-b" health="Healthy" sync="Synced" epoch=2
   tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
   resources=""
 state:
   ~ state.Navigation.SelectedIdx: 3 -> 0
+  ~ state.Events.Target.AppName: "" -> "web"
+  ~ state.Events.Target.AppNamespace: "" -> "team-b"
   ~ statusService.currentStatus: "" -> "Tree loaded"
+  ~ paneLoadSeq: 0 -> 1
   ~ treeView.SelectedUID: "" -> "web::__app_root__"
   ~ treeView.nodesByUID.len: 0 -> 2
   ~ treeView.nodesByApp.len: 0 -> 1
@@ -230,7 +233,7 @@ state:
   + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
   + treeView.appNamespaces.len = 1
   + treeView.appNamespaces["web"] = "team-b"
-cmd: nil
+cmd: set
 logs: none
 
 ### pending pane, tree app without namespace, tree without namespace: completed

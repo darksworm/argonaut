@@ -2140,7 +2140,7 @@ func (m *Model) nextTreeMatch() (tea.Model, tea.Cmd) {
 		m.treeView.NextMatch()
 		m.treeNav.SetCursor(m.treeView.SelectedIndex())
 	}
-	return m, nil
+	return m, m.retargetOpenPane()
 }
 
 func (m *Model) prevTreeMatch() (tea.Model, tea.Cmd) {
@@ -2148,7 +2148,7 @@ func (m *Model) prevTreeMatch() (tea.Model, tea.Cmd) {
 		m.treeView.PrevMatch()
 		m.treeNav.SetCursor(m.treeView.SelectedIndex())
 	}
-	return m, nil
+	return m, m.retargetOpenPane()
 }
 
 func (m *Model) handleTreeEnter() (tea.Model, tea.Cmd) {
