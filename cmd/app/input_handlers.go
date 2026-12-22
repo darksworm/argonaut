@@ -16,12 +16,9 @@ import (
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
 )
 
-// Navigation handlers matching TypeScript functionality
-
-// handleNavigationUp moves cursor up with bounds checking
 func (m *Model) handleNavigationUp() (tea.Model, tea.Cmd) {
 	if m.state.Navigation.View == model.ViewTree {
-		return m, nil // Tree view handles its own navigation
+		return m, nil
 	}
 
 	m.listNav.SetItemCount(len(m.getVisibleItemsForCurrentView()))
@@ -32,10 +29,9 @@ func (m *Model) handleNavigationUp() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleNavigationDown moves cursor down with bounds checking
 func (m *Model) handleNavigationDown() (tea.Model, tea.Cmd) {
 	if m.state.Navigation.View == model.ViewTree {
-		return m, nil // Tree view handles its own navigation
+		return m, nil
 	}
 
 	m.listNav.SetItemCount(len(m.getVisibleItemsForCurrentView()))
@@ -64,15 +60,11 @@ func (m *Model) viewportRowBudget() int {
 func (m *Model) treeViewportHeight() int {
 	budget := m.viewportRowBudget()
 	if m.paneOpen() {
-		// A bottom pane spends tree rows; derive from the same geometry
-		// the renderer uses so scroll math cannot drift.
 		return m.paneLayout(budget).treeBodyRows
 	}
 	return budget
 }
 
-// listViewportHeight computes the number of visible rows in the list view,
-// matching the calculation in renderListView: availableRows - 2 (for table header and border)
 func (m *Model) listViewportHeight() int {
 	const (
 		BORDER_LINES       = 2
@@ -92,11 +84,9 @@ func (m *Model) listViewportHeight() int {
 	}
 	overhead := BORDER_LINES + headerLines + searchLines + commandLines + TABLE_HEADER_LINES + TAG_LINE + STATUS_LINES
 	availableRows := max(0, m.state.Terminal.Rows-overhead)
-	// Match renderListView: tableHeight = availableRows - 1, visibleRows = tableHeight - 1
 	return max(1, availableRows-2)
 }
 
-// handleToggleSelection toggles selection of current item (space key)
 func (m *Model) handleToggleSelection() (tea.Model, tea.Cmd) {
 	visibleItems := m.getVisibleItemsForCurrentView()
 	if len(visibleItems) == 0 || m.state.Navigation.SelectedIdx >= len(visibleItems) {
@@ -110,7 +100,6 @@ func (m *Model) handleToggleSelection() (tea.Model, tea.Cmd) {
 		if app, ok := selectedItem.(model.App); ok {
 			m.toggleSelectionOfApp(app.Name)
 		}
-		// For clusters/namespaces/projects views, Space has no effect by design.
 	}
 
 	return m, nil
@@ -124,7 +113,6 @@ func (m *Model) toggleSelectionOfApp(name string) {
 	}
 }
 
-// handleDrillDown implements drill-down navigation (enter key)
 func (m *Model) handleDrillDown() (tea.Model, tea.Cmd) {
 	if m.state.Navigation.View == model.ViewContexts {
 		return m, m.drillDownContextSwitch()
@@ -197,11 +185,9 @@ func (m *Model) applyDrillDownScopes(result *services.NavigationUpdate) {
 }
 
 func (m *Model) resetDrillDownNavigation() {
-	// Reset index and clear transient UI filters similar to TS resetNavigation()
 	m.state.Navigation.SelectedIdx = 0
 	m.state.UI.ActiveFilter = ""
 	m.state.UI.SearchQuery = ""
-	// Also reset the list navigator to keep cursor/scroll in sync
 	m.listNav.Reset()
 }
 
@@ -227,30 +213,22 @@ func drillDownClearedSet(cleared map[string]interface{}, key string) (map[string
 	return set, ok
 }
 
-// Mode switching handlers
-
-// handleEnterSearchMode switches to search mode
 func (m *Model) handleEnterSearchMode() (tea.Model, tea.Cmd) {
 	return m.handleEnhancedEnterSearchMode()
 }
 
-// handleEnterCommandMode switches to command mode
 func (m *Model) handleEnterCommandMode() (tea.Model, tea.Cmd) {
 	return m.handleEnhancedEnterCommandMode()
 }
 
-// handleShowHelp shows the help modal
 func (m *Model) handleShowHelp() (tea.Model, tea.Cmd) {
 	m.state.Mode = model.ModeHelp
 	m.state.Modals.HelpScrollOffset = 0
 	m.state.Navigation.LastGPressed = 0
-	m.diffToolLabel = "" // look up the diff tool again for this opening
+	m.diffToolLabel = ""
 	return m, nil
 }
 
-// Action handlers
-
-// handleSyncModal shows sync confirmation modal for selected apps
 func (m *Model) handleSyncModal() (tea.Model, tea.Cmd) {
 	if len(m.state.Selections.SelectedApps) == 0 {
 		if cmd := m.setSyncTargetFromCursor(); cmd != nil {
@@ -346,27 +324,21 @@ func (m *Model) openSyncConfirmOnYes() {
 	m.state.Mode = model.ModeConfirmSync
 }
 
-// handleRollback initiates rollback for selected or current app
 func (m *Model) handleRollback() (tea.Model, tea.Cmd) {
 	switch m.state.Navigation.View {
 	case model.ViewTree:
 		return m.openRollbackFromTree()
 	case model.ViewApps:
-		// Rollback is single-app: several deliberately-selected apps have
-		// no unambiguous target
 		if len(m.state.Selections.SelectedApps) > 1 {
 			return m, m.showFooterNotice("Rollback works on one app at a time — clear the selection first")
 		}
 		return m.openRollbackTarget(m.rollbackCursorApp())
 	default:
-		// Other views have no app under the cursor
 		return m, nil
 	}
 }
 
 func (m *Model) openRollbackFromTree() (tea.Model, tea.Cmd) {
-	// A hovered child Application (app-of-apps) is the target; any
-	// other row means the app the tree itself shows
 	if name, namespace, ok := m.rollbackTreeChildApp(); ok {
 		return m.openRollback(name, &namespace)
 	}
@@ -409,8 +381,6 @@ func (m *Model) openRollbackTarget(appName string, appNamespace *string) (tea.Mo
 	return m.openRollback(appName, appNamespace)
 }
 
-// openRollback switches to the rollback view for the given app and starts
-// loading its deployment history.
 func (m *Model) openRollback(appName string, appNamespace *string) (tea.Model, tea.Cmd) {
 	m.state.Modals.RollbackAppName = &appName
 	m.state.Mode = model.ModeRollback
@@ -426,9 +396,6 @@ func (m *Model) openRollback(appName string, appNamespace *string) (tea.Model, t
 	return m, m.startRollbackSession(appName, appNamespace)
 }
 
-// returnFromTreeToApps leaves the tree for the apps view. If we have a saved
-// navigation entry from when we drilled in, the apps-view filter is restored
-// so the user lands back in the same filtered context.
 func (m *Model) returnFromTreeToApps() {
 	m = m.safeChangeView(model.ViewApps)
 	m.clearTreeApp()
@@ -443,11 +410,8 @@ func (m *Model) returnFromTreeToApps() {
 	}
 }
 
-// handleEscape handles escape key (clear filters, exit modes)
 func (m *Model) handleEscape() (tea.Model, tea.Cmd) {
-	// Note: Global escape debounce is now handled in handleKeyMsg
 
-	// If there's an active text selection, clear it first
 	if !m.selection.IsEmpty() {
 		m.selection.Clear()
 		return m, nil
@@ -462,11 +426,8 @@ func (m *Model) handleEscape() (tea.Model, tea.Cmd) {
 	}
 }
 
-// escapeView drills up one level from the current view, clearing the
-// current and prior scope selections and the transient UI inputs.
 func (m *Model) escapeView() (tea.Model, tea.Cmd) {
 	curr := m.state.Navigation.View
-	// Edge case: in apps view with an applied filter, first Esc only clears the filter
 	if curr == model.ViewApps && (m.state.UI.ActiveFilter != "" || m.state.UI.SearchQuery != "") {
 		m.state.UI.SearchQuery = ""
 		m.state.UI.ActiveFilter = ""
@@ -480,12 +441,9 @@ func (m *Model) escapeView() (tea.Model, tea.Cmd) {
 	if next, cmd, done := m.escapeViewLevel(curr); done {
 		return next, cmd
 	}
-	// Phase 4: Check if project scope changed → restart watch with project filter
 	return m, m.maybeRestartWatchForScope()
 }
 
-// escapeViewLevel leaves the view curr for the one above it. done is true
-// when that step returned at once, without a watch restart for the scope.
 func (m *Model) escapeViewLevel(curr model.View) (tea.Model, tea.Cmd, bool) {
 	switch curr {
 	case model.ViewContexts:
@@ -501,21 +459,16 @@ func (m *Model) escapeViewLevel(curr model.View) (tea.Model, tea.Cmd, bool) {
 	return m, nil, false
 }
 
-// escapeTree leaves the tree view. done is true when it went back to a
-// rollback's deployment history or to a parent tree.
 func (m *Model) escapeTree() (tea.Model, tea.Cmd, bool) {
 	if m.treeView != nil {
 		m.treeView.ClearFilter()
 	}
-	// A rollback-watch tree steps back to the deployment history it
-	// came from, with the apps view beneath for the esc after that.
 	if m.rollbackWatchApp != nil {
 		target := m.rollbackWatchApp
 		m.rollbackWatchApp = nil
 		m.returnFromTreeToApps()
 		return keyHandled(m.openRollback(target.Name, target.AppNamespace))
 	}
-	// If we drilled into this tree from a parent tree (app-of-apps), pop the stack and go back.
 	if next, cmd, done := m.escapeToParentTree(); done {
 		return next, cmd, true
 	}
@@ -523,9 +476,6 @@ func (m *Model) escapeTree() (tea.Model, tea.Cmd, bool) {
 	return m, nil, false
 }
 
-// escapeToParentTree pops an app-of-apps entry off the navigation stack and
-// opens the parent app's tree. It pops the entry even when the parent is no
-// longer listed; done is false then, and when the top entry is no tree.
 func (m *Model) escapeToParentTree() (tea.Model, tea.Cmd, bool) {
 	n := len(m.state.SavedNavigation)
 	if n == 0 {
@@ -548,7 +498,6 @@ func (m *Model) escapeToParentTree() (tea.Model, tea.Cmd, bool) {
 	return keyHandled(m.openParentTree(*parentApp))
 }
 
-// openParentTree shows the tree of parentApp in place of the current one.
 func (m *Model) openParentTree(parentApp model.App) (tea.Model, tea.Cmd) {
 	m = m.cleanupTreeWatchers()
 	m.treeView = m.newTreeView()
@@ -559,10 +508,6 @@ func (m *Model) openParentTree(parentApp model.App) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(m.startLoadingResourceTree(parentApp), m.startWatchingResourceTree(parentApp), m.consumeTreeEvent())
 }
 
-// escapeApps leaves the apps view, clearing the selected apps. done is
-// true when an ApplicationSet scoped it (a separate hierarchy): it goes back
-// to the ApplicationSets. Otherwise it clears the project scope and goes up
-// to the projects.
 func (m *Model) escapeApps() (tea.Model, tea.Cmd, bool) {
 	if len(m.state.Selections.ScopeApplicationSets) > 0 {
 		m.state.Selections.SelectedApps = model.NewStringSet()
@@ -578,12 +523,9 @@ func (m *Model) escapeApps() (tea.Model, tea.Cmd, bool) {
 	return m, nil, false
 }
 
-// escapeScopeView clears the scope of a scope list view and the one above
-// it, and goes up to that level.
 func (m *Model) escapeScopeView(curr model.View) {
 	switch curr {
 	case model.ViewApplicationSets:
-		// At ApplicationSets view, escape just clears the scope (stay in place)
 		m.state.Selections.ScopeApplicationSets = model.NewStringSet()
 		m.state.Navigation.SelectedIdx = 0
 	case model.ViewProjects:
@@ -597,26 +539,19 @@ func (m *Model) escapeScopeView(curr model.View) {
 		m = m.safeChangeView(model.ViewClusters)
 		m.state.Navigation.SelectedIdx = 0
 	case model.ViewClusters:
-		// At top level: clear current scope only; stay on Clusters
 		m.state.Selections.ScopeClusters = model.NewStringSet()
 		m.state.Navigation.SelectedIdx = 0
 	}
 }
 
-// Mode-specific key handlers
-
-// handleSearchModeKeys handles input when in search mode
 func (m *Model) handleSearchModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m.handleEnhancedSearchModeKeys(msg)
 }
 
-// handleCommandModeKeys handles input when in command mode
 func (m *Model) handleCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m.handleEnhancedCommandModeKeys(msg)
 }
 
-// handleThemeModeKeys handles input when in theme selection mode.
-// Navigation keys (up/k, down/j, pgup, pgdown, g, G) are handled by the centralized router.
 func (m *Model) handleThemeModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	m.ensureThemeOptionsLoaded()
 
@@ -657,22 +592,18 @@ func (m *Model) themeModeKeyApply() (tea.Model, tea.Cmd) {
 	return newModel, cmd
 }
 
-// syncThemeNavToState syncs themeNav cursor/scroll to the legacy state fields for rendering
 func (m *Model) syncThemeNavToState() {
 	m.state.UI.ThemeSelectedIndex = m.themeNav.Cursor()
 	m.state.UI.ThemeScrollOffset = m.themeNav.ScrollOffset()
 }
 
-// applyThemePreview applies a theme temporarily for preview without saving to config
 func (m *Model) applyThemePreview(themeName string) {
-	// Create a temporary config with the preview theme
 	tempConfig := &config.ArgonautConfig{
 		Appearance: config.AppearanceConfig{
 			Theme: themeName,
 		},
 	}
 
-	// Apply the theme temporarily
 	palette := theme.FromConfig(tempConfig)
 	applyTheme(palette)
 	m.applyThemeToModel()
@@ -683,7 +614,6 @@ func (m *Model) themePageSize() int {
 	return rows
 }
 
-// handleHelpModeKeys handles input when in help mode
 func (m *Model) handleHelpModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc", "q", "?":
@@ -694,14 +624,11 @@ func (m *Model) handleHelpModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleNoDiffModeKeys handles input when in no-diff modal mode
 func (m *Model) handleNoDiffModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	// Any key press closes the modal
 	m.state.Mode = model.ModeNormal
 	return m, nil
 }
 
-// handleK9sErrorModeKeys handles input when k9s error modal is shown
 func (m *Model) handleK9sErrorModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "enter", "esc", "q":
@@ -712,7 +639,6 @@ func (m *Model) handleK9sErrorModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleDefaultViewWarningModeKeys handles input when default_view warning modal is shown
 func (m *Model) handleDefaultViewWarningModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "enter", "esc", "q":
@@ -724,10 +650,6 @@ func (m *Model) handleDefaultViewWarningModeKeys(msg tea.KeyMsg) (tea.Model, tea
 	return m, nil
 }
 
-// removed: resources list mode
-
-// handleDiffModeKeys handles non-navigation input in diff mode.
-// Navigation keys (up/k, down/j, pgup, pgdown, g, G) are handled by the centralized router.
 func (m *Model) handleDiffModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.state.Diff == nil {
 		return m, nil
@@ -738,7 +660,6 @@ func (m *Model) handleDiffModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.state.Diff = nil
 		return m, nil
 	case "/":
-		// Reuse search input for diff filtering
 		m.inputComponents.ClearSearchInput()
 		m.inputComponents.FocusSearchInput()
 		m.state.Mode = model.ModeSearch
@@ -748,19 +669,12 @@ func (m *Model) handleDiffModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 }
 
-// diffPageSize returns the number of visible rows for page scrolling in diff mode
 func (m *Model) diffPageSize() int {
-	// Diff view uses most of the terminal height minus borders and header
-	overhead := 6 // header, footer, borders
+	overhead := 6
 	return max(1, m.state.Terminal.Rows-overhead)
 }
 
-// handleConfirmSyncKeys handles input when in sync confirmation mode
 func (m *Model) handleConfirmSyncKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	// The force confirmation is its own input state. The options are not on
-	// screen behind it, so keys that would change them must not: toggling
-	// force off there would run a plain sync from a dialog that said "Force
-	// sync".
 	if m.state.Modals.ConfirmSyncForcePending {
 		return m.handleForceSyncConfirmKeys(msg)
 	}
@@ -785,8 +699,6 @@ func (m *Model) handleConfirmSyncKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) escapeSyncConfirmModal() (tea.Model, tea.Cmd) {
-	// Backing out of the force confirmation returns to the options
-	// rather than abandoning the sync the user was setting up.
 	if m.state.Modals.ConfirmSyncForcePending {
 		m.state.Modals.ConfirmSyncForcePending = false
 		return m, nil
@@ -815,8 +727,6 @@ func (m *Model) moveSyncConfirmButton(key string) {
 }
 
 func (m *Model) submitSyncConfirm() (tea.Model, tea.Cmd) {
-	// Force deletes and recreates live resources, so it gets its own
-	// confirmation rather than riding along on this one.
 	if m.state.Modals.ConfirmSyncForce && !m.state.Modals.ConfirmSyncDryRun {
 		m.state.Modals.ConfirmSyncForcePending = true
 		return m, nil
@@ -839,8 +749,6 @@ func (m *Model) toggleSyncConfirmOption(key string) {
 	}
 }
 
-// handleForceSyncConfirmKeys handles the second step of a forced sync. Only
-// the two buttons and the ways out are live here.
 func (m *Model) handleForceSyncConfirmKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc", "q":
@@ -854,7 +762,6 @@ func (m *Model) handleForceSyncConfirmKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 		return m, nil
 	case "enter":
 		if m.state.Modals.ConfirmSyncSelected == 1 {
-			// Back to the options, with everything the user chose intact.
 			m.state.Modals.ConfirmSyncForcePending = false
 			return m, nil
 		}
@@ -866,10 +773,8 @@ func (m *Model) handleForceSyncConfirmKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 	return m, nil
 }
 
-// startConfirmedSync kicks off the sync the modal has been configuring.
 func (m *Model) startConfirmedSync() (tea.Model, tea.Cmd) {
 	{
-		// Confirm sync - keep modal open and show loading overlay
 		target := m.state.Modals.ConfirmTarget
 		targetNamespace := m.state.Modals.ConfirmTargetNamespace
 		prune := m.state.Modals.ConfirmSyncPrune
@@ -893,15 +798,11 @@ func (m *Model) startConfirmedSync() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// rollbackPageSize is how many history entries one page scroll moves —
-// exactly the rows visible in the list frame (flush: one row per entry).
 func (m *Model) rollbackPageSize() int {
 	_, bodyRows := rollbackListGeometry(m.rollbackPaneLayout(m.renderBanner()))
 	return max(1, bodyRows)
 }
 
-// handleRollbackModeKeys handles input when in rollback mode.
-// Navigation keys (up/k, down/j, pgup, pgdown, g, G) are handled by the centralized router.
 func (m *Model) handleRollbackModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc", "q", "ctrl+c":
@@ -916,8 +817,6 @@ func (m *Model) handleRollbackModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) escapeRollbackMode() (tea.Model, tea.Cmd) {
-	// Step back from confirm to the list; close the session from the
-	// list (also allowed while loading)
 	if m.state.Rollback != nil && !m.state.Rollback.Loading && m.state.Rollback.Mode == "confirm" {
 		m.state.Rollback.Mode = "list"
 		return m, nil
@@ -935,12 +834,10 @@ func (m *Model) handleLoadedRollbackKey(key string) (tea.Model, tea.Cmd) {
 			return m.handleEnterCommandMode()
 		}
 	case "u", "shift+down":
-		// Scroll the detail pane, mirroring the events pane keys
 		m.state.Rollback.DetailOffset++
 	case "i", "shift+up":
 		m.state.Rollback.DetailOffset = max(0, m.state.Rollback.DetailOffset-1)
 	case "R":
-		// R opened this view; in the list it selects, like enter
 		m.openRollbackConfirmFromList()
 	case "enter":
 		return m.handleRollbackEnter()
@@ -960,7 +857,6 @@ func (m *Model) openRollbackConfirmFromList() bool {
 	if m.state.Rollback.Mode != "list" || len(m.state.Rollback.Rows) == 0 {
 		return false
 	}
-	// Switch to confirmation mode; Cancel is the safe default
 	m.state.Rollback.Mode = "confirm"
 	m.state.Rollback.ConfirmSelected = 1
 	return true
@@ -971,7 +867,6 @@ func (m *Model) handleRollbackEnter() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if m.state.Rollback.ConfirmSelected == 1 {
-		// Cancel steps back to the list, like esc
 		m.state.Rollback.Mode = "list"
 		return m, nil
 	}
@@ -1020,7 +915,6 @@ func (m *Model) executeSelectedRollback() (tea.Model, tea.Cmd) {
 	return m, m.executeRollback(request, m.state.Rollback.AutoSyncEnabled)
 }
 
-// handleConfirmAppDeleteKeys handles input when in app delete confirmation mode
 func (m *Model) handleConfirmAppDeleteKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
@@ -1047,8 +941,6 @@ func (m *Model) cancelAppDeleteModal() {
 }
 
 func (m *Model) recordAppDeleteKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	// Record the key press, normalizing space handling for Bubble Tea v2
-	// where space may stringify as "space" instead of " ".
 	keyStr := msg.String()
 	if len(keyStr) == 1 {
 		m.state.Modals.DeleteConfirmationKey = keyStr
@@ -1061,7 +953,6 @@ func (m *Model) recordAppDeleteKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleAppDelete initiates the app deletion confirmation
 func (m *Model) handleAppDelete() (tea.Model, tea.Cmd) {
 	if m.state.Navigation.View != model.ViewApps {
 		return m, nil
@@ -1108,7 +999,6 @@ func (m *Model) openAppDeleteModal(appName, appNamespace *string) {
 	m.state.Modals.DeletePropagationPolicy = "foreground"
 }
 
-// executeAppDeletion performs the actual deletion after confirmation
 func (m *Model) executeAppDeletion() (tea.Model, tea.Cmd) {
 	if m.state.Modals.DeleteAppName == nil {
 		return m, nil
@@ -1119,10 +1009,8 @@ func (m *Model) executeAppDeletion() (tea.Model, tea.Cmd) {
 	m.state.Modals.DeleteLoading = true
 
 	if isMulti {
-		// Multi-app deletion
 		return m, m.deleteSelectedApplications(m.state.Modals.DeleteCascade, m.state.Modals.DeletePropagationPolicy)
 	} else {
-		// Single app deletion
 		return m, m.deleteSingleApplication(AppDeleteParams{
 			AppName:   appName,
 			Namespace: m.state.Modals.DeleteAppNamespace,
@@ -1134,7 +1022,6 @@ func (m *Model) executeAppDeletion() (tea.Model, tea.Cmd) {
 	}
 }
 
-// handleResourceDelete initiates the resource deletion confirmation
 func (m *Model) handleResourceDelete() (tea.Model, tea.Cmd) {
 	if m.state.Navigation.View != model.ViewTree {
 		return m, nil
@@ -1197,7 +1084,7 @@ func (m *Model) openResourceDeleteModal(targets []model.ResourceDeleteTarget) {
 
 	m.state.Mode = model.ModeConfirmResourceDelete
 	m.state.Modals.ResourceDeleteAppName = &appName
-	m.state.Modals.ResourceDeleteAppNamespace = nil // TODO: Get from app if needed
+	m.state.Modals.ResourceDeleteAppNamespace = nil
 	m.state.Modals.ResourceDeleteTargets = targets
 	m.state.Modals.ResourceDeleteConfirmationKey = ""
 	m.state.Modals.ResourceDeleteError = nil
@@ -1209,7 +1096,6 @@ func (m *Model) openResourceDeleteModal(targets []model.ResourceDeleteTarget) {
 	cblog.With("component", "resource-delete").Debug("Opening resource delete confirmation", "count", len(targets))
 }
 
-// handleConfirmResourceDeleteKeys handles input when in resource delete confirmation mode
 func (m *Model) handleConfirmResourceDeleteKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
@@ -1268,7 +1154,6 @@ func nextDeletePropagationPolicy(policy string) string {
 	}
 }
 
-// executeResourceDeletion performs the actual resource deletion after confirmation
 func (m *Model) executeResourceDeletion() (tea.Model, tea.Cmd) {
 	if m.state.Modals.ResourceDeleteAppName == nil || len(m.state.Modals.ResourceDeleteTargets) == 0 {
 		return m, nil
@@ -1286,7 +1171,6 @@ func (m *Model) executeResourceDeletion() (tea.Model, tea.Cmd) {
 	)
 }
 
-// handleResourceSync initiates the resource sync confirmation
 func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
 	if m.state.Navigation.View != model.ViewTree {
 		return m, nil
@@ -1298,16 +1182,10 @@ func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
 
 	selections := m.treeView.GetSelectedResources()
 
-	// Without explicit resource selections, an Application row represents an
-	// application sync. A child Application must target that child rather than
-	// falling back to the synthetic root app that owns the resource tree.
 	if len(selections) == 0 {
 		m.openTreeAppSyncConfirm()
 		return m, nil
 	}
-
-	// Note: Unlike delete, we DO allow Missing resources in sync
-	// (syncing Missing resources will recreate them from git)
 
 	m.openResourceSyncConfirm(treeResourceSyncTargets(selections))
 
@@ -1371,7 +1249,6 @@ func (m *Model) openResourceSyncConfirm(targets []model.ResourceSyncTarget) {
 	cblog.With("component", "resource-sync").Debug("Opening resource sync confirmation", "count", len(targets))
 }
 
-// handleRefreshCommand handles the :refresh and :refresh! commands
 func (m *Model) handleRefreshCommand(arg string, hard bool) (tea.Model, tea.Cmd) {
 	req := refreshCommandRequest{arg: arg, hard: hard, refreshType: "refresh"}
 	if hard {
@@ -1498,7 +1375,6 @@ func (m *Model) findRefreshApp(target string) *model.App {
 	return nil
 }
 
-// handleConfirmResourceSyncKeys handles input when in resource sync confirmation mode
 func (m *Model) handleConfirmResourceSyncKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc", "ctrl+c":
@@ -1554,7 +1430,6 @@ func (m *Model) toggleResourceSyncOption(key string) {
 	}
 }
 
-// executeResourceSync performs the actual resource sync after confirmation
 func (m *Model) executeResourceSync() (tea.Model, tea.Cmd) {
 	if m.state.Modals.ResourceSyncAppName == nil || len(m.state.Modals.ResourceSyncTargets) == 0 {
 		return m, nil
@@ -1569,12 +1444,8 @@ func (m *Model) executeResourceSync() (tea.Model, tea.Cmd) {
 	)
 }
 
-// handleTerminateOperation opens the confirmation for cancelling the selected
-// application's in-flight operation.
 func (m *Model) handleTerminateOperation() (tea.Model, tea.Cmd) {
 	name, appNamespace, phase := m.terminateTarget()
-	// Argo CD rejects the call unless an operation is in flight, and a
-	// Terminating one is already on its way out.
 	if name == "" || phase != "Running" {
 		return m, nil
 	}
@@ -1590,14 +1461,6 @@ func (m *Model) handleTerminateOperation() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// terminateTarget resolves which app the terminate hint belongs to, and the
-// freshest phase known for it.
-//
-// The open pane wins on both counts: it fetches the app directly while the list
-// waits on a watch event, so just after a sync starts it knows Running first —
-// and sorting by health/sync can move rows out from under the cursor while the
-// pane keeps showing the app it was opened for. Acting on anything else lets
-// the hint promise a key that then does nothing.
 func (m *Model) terminateTarget() (name string, appNamespace *string, phase string) {
 	if st := m.state.Events; st != nil && st.Target.AppName != "" && st.Details != nil {
 		return terminateTargetFromPane(st)
@@ -1609,7 +1472,6 @@ func (m *Model) terminateTarget() (name string, appNamespace *string, phase stri
 	return m.terminateTargetPhase(name, appNamespace)
 }
 
-// terminateTargetFromPane reads the target and its phase from the open pane.
 func terminateTargetFromPane(st *model.EventsState) (string, *string, string) {
 	ns := st.Target.AppNamespace
 	var nsPtr *string
@@ -1619,8 +1481,6 @@ func terminateTargetFromPane(st *model.EventsState) (string, *string, string) {
 	return st.Target.AppName, nsPtr, st.Details.Phase
 }
 
-// terminateTargetCandidate is the app under the cursor in the apps view, or
-// the tree's app in the tree view; ok is false in every other case.
 func (m *Model) terminateTargetCandidate() (name string, appNamespace *string, ok bool) {
 	switch m.state.Navigation.View {
 	case model.ViewApps:
@@ -1635,7 +1495,6 @@ func (m *Model) terminateTargetCandidate() (name string, appNamespace *string, o
 	}
 }
 
-// terminateTargetFromCursor is the app under the cursor in the apps view.
 func (m *Model) terminateTargetFromCursor() (name string, appNamespace *string, ok bool) {
 	visibleItems := m.getVisibleItemsForCurrentView()
 	if m.state.Navigation.SelectedIdx >= len(visibleItems) {
@@ -1648,11 +1507,6 @@ func (m *Model) terminateTargetFromCursor() (name string, appNamespace *string, 
 	return app.Name, app.AppNamespace, true
 }
 
-// terminateTargetPhase finds the app in the watched list and its phase.
-//
-// The tree carries only a snapshot of the app, so read the phase from the
-// watched list instead. The same name can appear in several application
-// namespaces, so both parts of the identity have to match.
 func (m *Model) terminateTargetPhase(name string, appNamespace *string) (string, *string, string) {
 	for i := range m.state.Apps {
 		app := m.state.Apps[i]
@@ -1667,8 +1521,6 @@ func (m *Model) terminateTargetPhase(name string, appNamespace *string) (string,
 	return "", nil, ""
 }
 
-// sameAppNamespace compares application namespaces, treating unset and empty
-// as the same: the tree and the watched list disagree on which they use.
 func sameAppNamespace(a, b *string) bool {
 	av, bv := "", ""
 	if a != nil {
@@ -1680,14 +1532,11 @@ func sameAppNamespace(a, b *string) bool {
 	return av == bv
 }
 
-// closeTerminateModal drops the modal state wholesale, so no field survives
-// into the next time the modal opens.
 func (m *Model) closeTerminateModal() {
 	m.state.Mode = model.ModeNormal
 	m.state.Modals.Terminate = nil
 }
 
-// handleConfirmTerminateKeys drives the terminate-operation confirmation.
 func (m *Model) handleConfirmTerminateKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	st := m.state.Modals.Terminate
 	if st == nil {
@@ -1717,11 +1566,8 @@ func (m *Model) handleConfirmTerminateKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 	return m, nil
 }
 
-// executeTerminate fires the termination for the confirmed application.
 func (m *Model) executeTerminate() (tea.Model, tea.Cmd) {
 	st := m.state.Modals.Terminate
-	// A second confirmation while the first is in flight would fire a second
-	// DELETE for the same operation.
 	if st == nil || st.Loading {
 		return m, nil
 	}
@@ -1729,7 +1575,6 @@ func (m *Model) executeTerminate() (tea.Model, tea.Cmd) {
 	return m, m.terminateOperation(st.AppName, st.AppNamespace)
 }
 
-// handleResourceAction opens the resource actions modal for the selected resource
 func (m *Model) handleResourceAction() (tea.Model, tea.Cmd) {
 	if m.state.Navigation.View != model.ViewTree || m.treeView == nil {
 		return m, nil
@@ -1753,8 +1598,6 @@ func (m *Model) handleResourceAction() (tea.Model, tea.Cmd) {
 	return m, m.loadResourceActions(target)
 }
 
-// resourceActionSelection returns the one selected resource, or a status
-// command that says why there is none.
 func (m *Model) resourceActionSelection() (treeview.ResourceSelection, tea.Cmd) {
 	selections := m.treeView.GetSelectedResources()
 	if len(selections) == 0 {
@@ -1770,7 +1613,6 @@ func (m *Model) resourceActionSelection() (treeview.ResourceSelection, tea.Cmd) 
 	return selections[0], nil
 }
 
-// resourceActionTarget identifies the selected resource and its app.
 func (m *Model) resourceActionTarget(sel treeview.ResourceSelection) model.ResourceActionTarget {
 	return model.ResourceActionTarget{
 		AppName:      sel.AppName,
@@ -1783,9 +1625,6 @@ func (m *Model) resourceActionTarget(sel treeview.ResourceSelection) model.Resou
 	}
 }
 
-// resourceActionAppNamespace resolves AppNamespace using the tree-scoped app
-// first — Argo CD apps are not unique by name across ArgoCD namespaces, so a
-// first-name-match in m.state.Apps can pick the wrong app.
 func (m *Model) resourceActionAppNamespace(appName string) *string {
 	if treeApp := m.state.UI.TreeApp; treeApp != nil && treeApp.Name == appName && treeApp.AppNamespace != nil {
 		return treeApp.AppNamespace
@@ -1798,7 +1637,6 @@ func (m *Model) resourceActionAppNamespace(appName string) *string {
 	return nil
 }
 
-// handleResourceActionKeys handles input when the resource action modal is open.
 func (m *Model) handleResourceActionKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	st := m.state.Modals.ResourceAction
 	if st == nil {
@@ -1815,10 +1653,6 @@ func (m *Model) handleResourceActionKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	// 'q' closes the modal whenever no action starts with 'q' (the common case
-	// for argo-rollouts and built-in actions). If a custom action does start
-	// with 'q', it stays reachable via type-ahead at the cost of q-close —
-	// that's a deliberate trade-off in favor of muscle memory.
 	if key == "q" && !anyActionStartsWith(st.Actions, 'q') {
 		m.closeResourceActionModal()
 		return m, nil
@@ -1829,7 +1663,6 @@ func (m *Model) handleResourceActionKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, m.typeAheadResourceAction(st, key)
 }
 
-// closeResourceActionOn closes the modal when key is one of keys.
 func (m *Model) closeResourceActionOn(key string, keys ...string) {
 	for _, k := range keys {
 		if k == key {
@@ -1844,8 +1677,6 @@ func (m *Model) closeResourceActionModal() {
 	m.state.Modals.ResourceAction = nil
 }
 
-// handleResourceActionControlKey handles the keys that do not type into the
-// filter; handled is false for every other key.
 func (m *Model) handleResourceActionControlKey(st *model.ResourceActionState, key string) (handled bool, cmd tea.Cmd) {
 	switch key {
 	case "ctrl+c":
@@ -1865,7 +1696,6 @@ func (m *Model) handleResourceActionControlKey(st *model.ResourceActionState, ke
 	case "enter":
 		return true, m.runSelectedResourceAction(st)
 	case "backspace":
-		// Full reset of the type-ahead buffer (Explorer-style).
 		st.Filter = ""
 	default:
 		return false, nil
@@ -1873,9 +1703,6 @@ func (m *Model) handleResourceActionControlKey(st *model.ResourceActionState, ke
 	return true, nil
 }
 
-// escapeResourceActionModal is a two-stage Esc so a fresh buffer can be
-// cleared without losing the modal: first Esc clears any in-flight
-// type-ahead, second Esc closes.
 func (m *Model) escapeResourceActionModal(st *model.ResourceActionState) {
 	if st.Filter != "" {
 		st.Filter = ""
@@ -1892,9 +1719,6 @@ func (m *Model) runSelectedResourceAction(st *model.ResourceActionState) tea.Cmd
 	return m.executeResourceAction(st.Target, action)
 }
 
-// typeAheadResourceAction: any printable single rune extends the buffer and
-// jumps to the first action whose name matches as a case-insensitive prefix.
-// If nothing matches the keypress is dropped silently.
 func (m *Model) typeAheadResourceAction(st *model.ResourceActionState, key string) tea.Cmd {
 	if len(key) != 1 || !isResourceActionFilterRune(rune(key[0])) {
 		return nil
@@ -1910,8 +1734,6 @@ func (m *Model) typeAheadResourceAction(st *model.ResourceActionState, key strin
 	return m.resourceActionFilterDecay(st)
 }
 
-// resourceActionFilterDecay clears the type-ahead buffer after a short idle
-// period. The tick carries the target, epoch and sequence of this key press.
 func (m *Model) resourceActionFilterDecay(st *model.ResourceActionState) tea.Cmd {
 	seq := st.FilterSeq
 	target := st.Target
@@ -1970,7 +1792,6 @@ func firstResourceActionMatch(actions []string, prefix string) int {
 	return -1
 }
 
-// handleAuthRequiredModeKeys handles input when authentication is required
 func (m *Model) handleAuthRequiredModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "ctrl+c":
@@ -2009,7 +1830,6 @@ func authModeKeyHighlightNonBlankLines(text string) string {
 	return strings.Join(highlightedLines, "\n")
 }
 
-// handleErrorModeKeys handles input when in error mode
 func (m *Model) handleErrorModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "esc":
@@ -2022,8 +1842,6 @@ func (m *Model) handleErrorModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) errorModeKeyClose() (tea.Model, tea.Cmd) {
-	// If no apps have been loaded (initial load failed), exit the application
-	// Otherwise, clear error state and return to normal mode
 	if len(m.state.Apps) == 0 {
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	}
@@ -2051,21 +1869,15 @@ func (m *Model) errorModeKeyOpenLogsPager() tea.Cmd {
 	return m.openTextPager("Logs", highlightedContent)
 }
 
-// handleConnectionErrorModeKeys handles input when in connection error mode
 func (m *Model) handleConnectionErrorModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "ctrl+c":
-		// Exit application when there's no connection
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	case "esc":
-		// Return to normal mode from connection error (for retry attempts)
 		m.state.Mode = model.ModeNormal
 		return m, nil
 	case "l":
-		// Open system logs view to help debug connection issues
-		// Open logs in ov pager with syntax highlighting
 		logContent := m.readLogContent()
-		// Apply syntax highlighting
 		lines := strings.Split(logContent, "\n")
 		highlightedLines := make([]string, 0, len(lines))
 		for _, line := range lines {
@@ -2077,26 +1889,19 @@ func (m *Model) handleConnectionErrorModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 	return m, nil
 }
 
-// handleCoreDetectedModeKeys handles input when core mode is detected
 func (m *Model) handleCoreDetectedModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "ctrl+c", "esc":
-		// Exit application
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	}
-	// Ignore other keys including ":" to prevent command mode
 	return m, nil
 }
 
-// Helper function to get visible items for current view
 func (m *Model) getVisibleItemsForCurrentView() []interface{} {
-	// Delegate to shared computation used by the view
 	return m.getVisibleItems()
 }
 
-// handleKeyMsg centralizes keyboard handling and delegates to mode/view handlers
 func (m *Model) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	// Global kill: always quit on Ctrl+C
 	if msg.String() == "ctrl+c" {
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	}
@@ -2109,13 +1914,10 @@ func (m *Model) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return next, cmd
 	}
 
-	// Mode-specific handling (non-navigation keys only for modes that support navigation)
 	if next, cmd, handled := m.routeModeKey(msg); handled {
 		return next, cmd
 	}
 
-	// Tree view keys when in normal mode.
-	// Navigation keys (up/k, down/j, pgup, pgdown, g, G) are handled by the centralized router.
 	if m.state.Navigation.View == model.ViewTree {
 		return m.handleTreeViewKeys(msg)
 	}
@@ -2123,9 +1925,6 @@ func (m *Model) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m.handleNormalModeGlobalKeys(msg)
 }
 
-// escapeDebounced reports whether msg is an esc within 100 ms of the last
-// one, which the global debounce drops to prevent rapid consecutive escape
-// key presses. An esc that passes is stamped.
 func (m *Model) escapeDebounced(msg tea.KeyMsg) bool {
 	if msg.String() != "esc" {
 		return false
@@ -2141,11 +1940,6 @@ func (m *Model) escapeDebounced(msg tea.KeyMsg) bool {
 	return false
 }
 
-// routeNavigationKey is the centralized navigation interception: the
-// navigation keys (up/k, down/j, pgup, pgdown, g, G) are handled here for all
-// modes that support list navigation, so mode-specific handlers only handle
-// non-navigation keys. handled is false when navigation is not supported:
-// the key falls through to the mode-specific handler.
 func (m *Model) routeNavigationKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	if !isNavigationKey(msg) {
 		return m, nil, false
@@ -2157,14 +1951,10 @@ func (m *Model) routeNavigationKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	return keyHandled(m.executeNavigation(ctx, msg))
 }
 
-// keyHandled marks the result of a key handler as handled, for the routers
-// that try the next handler when a key is not theirs.
 func keyHandled(next tea.Model, cmd tea.Cmd) (tea.Model, tea.Cmd, bool) {
 	return next, cmd, true
 }
 
-// routeModeKey sends msg to the handler of the current mode. handled is
-// false in a mode without its own handler, such as normal mode.
 func (m *Model) routeModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	if next, cmd, handled := m.routeInputModeKey(msg); handled {
 		return next, cmd, true
@@ -2172,7 +1962,6 @@ func (m *Model) routeModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	return m.routeModalModeKey(msg)
 }
 
-// routeInputModeKey routes the modes that take text or confirm an action.
 func (m *Model) routeInputModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	switch m.state.Mode {
 	case model.ModeSearch:
@@ -2203,7 +1992,6 @@ func (m *Model) routeInputModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	return m, nil, false
 }
 
-// routeModalModeKey routes the modes of modals, errors and upgrades.
 func (m *Model) routeModalModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	switch m.state.Mode {
 	case model.ModeResourceAction:
@@ -2234,8 +2022,6 @@ func (m *Model) routeModalModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	return m, nil, false
 }
 
-// handleTreeViewKeys handles the tree view's hotkeys — also delegated to by
-// the side pane, which passes through anything it does not own.
 func (m *Model) handleTreeViewKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if next, cmd, handled := m.handleTreeMoveKey(msg); handled {
 		return next, cmd
@@ -2250,19 +2036,15 @@ func (m *Model) handleTreeViewKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleTreeMoveKey handles the tree keys that move: the side pane's scroll,
-// leaving the tree, the tree filter and its matches, enter and expand/collapse.
 func (m *Model) handleTreeMoveKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	switch msg.String() {
 	case "u", "shift+down":
-		// Scroll the side pane; u/i mirror j/k from one row up
 		return keyHandled(m.scrollTreePaneDown())
 	case "i", "shift+up":
 		return keyHandled(m.scrollTreePaneUp())
 	case "q":
 		return keyHandled(m.leaveTreeForApps())
 	case "esc":
-		// Delegate to handleEscape which handles app-of-apps back-navigation
 		return keyHandled(m.handleEscape())
 	case "/":
 		return keyHandled(m.handleEnterSearchMode())
@@ -2280,7 +2062,6 @@ func (m *Model) handleTreeMoveKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	return m, nil, false
 }
 
-// handleTreeActionKey handles the tree keys that open a modal, a mode or k9s.
 func (m *Model) handleTreeActionKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	switch msg.String() {
 	case "K":
@@ -2296,12 +2077,10 @@ func (m *Model) handleTreeActionKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	case "s":
 		return keyHandled(m.handleResourceSync())
 	case "a":
-		// Open resource actions modal (Rollouts promote/abort/restart/etc.)
 		return keyHandled(m.handleResourceAction())
 	case ":":
 		return keyHandled(m.handleEnterCommandMode())
 	case "R":
-		// Roll back the hovered child Application, or the tree's app
 		return keyHandled(m.handleRollback())
 	case "t":
 		return keyHandled(m.handleTerminateOperation())
@@ -2311,7 +2090,6 @@ func (m *Model) handleTreeActionKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	return m, nil, false
 }
 
-// scrollTreePaneDown scrolls the open side pane one row down.
 func (m *Model) scrollTreePaneDown() (tea.Model, tea.Cmd) {
 	if st := m.state.Events; st != nil {
 		st.Offset++
@@ -2319,7 +2097,6 @@ func (m *Model) scrollTreePaneDown() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// scrollTreePaneUp scrolls the open side pane one row up, to row 0 at most.
 func (m *Model) scrollTreePaneUp() (tea.Model, tea.Cmd) {
 	if st := m.state.Events; st != nil {
 		st.Offset = max(0, st.Offset-1)
@@ -2327,8 +2104,6 @@ func (m *Model) scrollTreePaneUp() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// leaveTreeForApps clears the filter, drops any app-of-apps back stack, and
-// returns to the apps list.
 func (m *Model) leaveTreeForApps() (tea.Model, tea.Cmd) {
 	if m.treeView != nil {
 		m.treeView.ClearFilter()
@@ -2344,7 +2119,6 @@ func (m *Model) leaveTreeForApps() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// nextTreeMatch moves to the next match of the tree filter.
 func (m *Model) nextTreeMatch() (tea.Model, tea.Cmd) {
 	if m.treeView != nil && m.treeView.MatchCount() > 0 {
 		m.treeView.NextMatch()
@@ -2353,7 +2127,6 @@ func (m *Model) nextTreeMatch() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// prevTreeMatch moves to the previous match of the tree filter.
 func (m *Model) prevTreeMatch() (tea.Model, tea.Cmd) {
 	if m.treeView != nil && m.treeView.MatchCount() > 0 {
 		m.treeView.PrevMatch()
@@ -2362,8 +2135,6 @@ func (m *Model) prevTreeMatch() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleTreeEnter navigates to the app of a child Application node;
-// everywhere else it opens the events pane (root row → app events).
 func (m *Model) handleTreeEnter() (tea.Model, tea.Cmd) {
 	if m.treeView == nil {
 		return m, nil
@@ -2375,8 +2146,6 @@ func (m *Model) handleTreeEnter() (tea.Model, tea.Cmd) {
 	return m.handleShowEvents()
 }
 
-// toggleTreeExpansion lets the tree view expand or collapse the selected
-// row, then syncs treeNav: the item count may have changed.
 func (m *Model) toggleTreeExpansion(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.treeView == nil {
 		return m, nil
@@ -2393,7 +2162,6 @@ func (m *Model) toggleTreeExpansion(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// toggleTreeEventsPane closes the events pane, or opens it for the selected row.
 func (m *Model) toggleTreeEventsPane() (tea.Model, tea.Cmd) {
 	if m.state.Events != nil {
 		m.closePane()
@@ -2402,8 +2170,6 @@ func (m *Model) toggleTreeEventsPane() (tea.Model, tea.Cmd) {
 	return m.handleShowEvents()
 }
 
-// toggleTreeResourceSelection toggles the selected resource for delete. A
-// Missing resource cannot be selected; the status line says so.
 func (m *Model) toggleTreeResourceSelection() (tea.Model, tea.Cmd) {
 	if m.treeView == nil {
 		return m, nil
@@ -2416,8 +2182,6 @@ func (m *Model) toggleTreeResourceSelection() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleNormalModeGlobalKeys handles the list views' global hotkeys.
-// Navigation keys (up/k, down/j, pgup, pgdown, g, G) are handled by the centralized router.
 func (m *Model) handleNormalModeGlobalKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if next, cmd, handled := m.handleListGlobalKey(msg); handled {
 		return next, cmd
@@ -2428,7 +2192,6 @@ func (m *Model) handleNormalModeGlobalKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 	return m, nil
 }
 
-// handleListGlobalKey handles the hotkeys that work in every list view.
 func (m *Model) handleListGlobalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	switch msg.String() {
 	case "ctrl+c":
@@ -2455,8 +2218,6 @@ func (m *Model) handleListGlobalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	return m, nil, false
 }
 
-// handleAppsViewKey handles the hotkeys for the apps view's selected app;
-// handled is false in the other list views, where they do nothing.
 func (m *Model) handleAppsViewKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	if m.state.Navigation.View != model.ViewApps {
 		return m, nil, false
@@ -2471,19 +2232,15 @@ func (m *Model) handleAppsViewKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	case "d":
 		return keyHandled(m.handleOpenDiffForSelection())
 	case "K":
-		// Open Application CR in k9s (apps view)
 		return keyHandled(m.handleOpenAppK9s())
 	case "ctrl+d":
 		return keyHandled(m.handleAppDelete())
 	case "ctrl+s":
-		// Sync policy dialog for the current app, or every selected app
 		return keyHandled(m.handleSyncPolicy())
 	}
 	return m, nil, false
 }
 
-// handleQuitChordZ quits on ZZ (save and quit, like vim): a second Z within
-// 500 ms. A first Z only stamps its time.
 func (m *Model) handleQuitChordZ() (tea.Model, tea.Cmd) {
 	now := time.Now().UnixMilli()
 	if m.state.Navigation.LastZPressed > 0 && now-m.state.Navigation.LastZPressed < 500 {
@@ -2493,8 +2250,6 @@ func (m *Model) handleQuitChordZ() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleQuitChordQ quits on ZQ (quit without saving, like vim): a Q within
-// 500 ms of a Z. It resets the Z state.
 func (m *Model) handleQuitChordQ() (tea.Model, tea.Cmd) {
 	now := time.Now().UnixMilli()
 	if m.state.Navigation.LastZPressed > 0 && now-m.state.Navigation.LastZPressed < 500 {
@@ -2504,7 +2259,6 @@ func (m *Model) handleQuitChordQ() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleOpenResourcesForSelection opens the resources (tree) view for the selected app
 func (m *Model) handleOpenResourcesForSelection() (tea.Model, tea.Cmd) {
 	selected := openSelectionCheckedNames(m.state.Selections.SelectedApps)
 	if len(selected) > 1 {
@@ -2535,7 +2289,6 @@ func openSelectionCheckedNames(sel map[string]bool) []string {
 
 func (m *Model) openResourcesForCheckedApps(selected []string) tea.Cmd {
 	m.resetOpenResourcesTree()
-	// Clear single-app tracker (multi-app tree has no single owner)
 	m.clearTreeApp()
 	m.treeLoading = true
 	var cmds []tea.Cmd
@@ -2572,8 +2325,6 @@ func (m *Model) resetOpenResourcesTree() {
 	m.state.Navigation.View = model.ViewTree
 }
 
-// handleNavigateToChildApp navigates from the current tree view to a child application's tree view.
-// Used in app-of-apps pattern when Enter is pressed on a child Application node.
 func (m *Model) handleNavigateToChildApp(appName string, appNamespace string) (tea.Model, tea.Cmd) {
 	app := m.findAppByNameAndNamespace(appName, appNamespace)
 	if app == nil {
@@ -2621,7 +2372,6 @@ func (m *Model) currentTreeAppNamespace() *string {
 	return m.state.UI.TreeApp.AppNamespace
 }
 
-// handleResourceDiff shows the diff for the currently selected resource in tree view
 func (m *Model) handleResourceDiff() (*Model, tea.Cmd) {
 	if m.treeView == nil {
 		return m, nil
@@ -2648,8 +2398,6 @@ func (m *Model) resourceDiffOfViewedApp(name string) tea.Cmd {
 }
 
 func (m *Model) resourceDiffOfChildApp(res ResourceIdentifier) tea.Cmd {
-	// Child Application CR (app-of-apps): show diff of the Application CR itself
-	// as a resource within the parent app
 	parentApp := m.treeView.SelectedNodeApp()
 	if parentApp == "" {
 		return func() tea.Msg {
@@ -2696,7 +2444,6 @@ func (m *Model) markDiffStateLoading() {
 	m.state.Diff.Loading = true
 }
 
-// handleOpenK9s opens k9s for the currently selected resource in tree view
 func (m *Model) handleOpenK9s() (tea.Model, tea.Cmd) {
 	if m.treeView == nil {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No resource selected"} }
@@ -2722,9 +2469,6 @@ func (m *Model) k9sOpenResource(kind, namespace, name string) (tea.Model, tea.Cm
 
 	context, contextFound := m.k9sOpenTreeAppContext()
 
-	// If we couldn't auto-detect the context, show the context picker
-	// IMPORTANT: Always prompt user to select - never auto-select to prevent
-	// accidentally operating on the wrong cluster
 	if !contextFound {
 		return m.showK9sContextPicker(kind, namespace, name)
 	}
@@ -2741,7 +2485,6 @@ func (m *Model) k9sOpenTreeAppContext() (string, bool) {
 	if m.state.UI.TreeApp == nil {
 		return "", false
 	}
-	// Use name + AppNamespace to disambiguate when multiple apps share the same name.
 	app := m.findAppByNameAndNamespace(m.state.UI.TreeApp.Name, k9sOpenTreeAppNamespace(m.state.UI.TreeApp))
 	if app == nil || app.ClusterID == nil {
 		return "", false
@@ -2763,12 +2506,7 @@ func k9sOpenTreeAppNamespace(treeApp *model.TreeAppInfo) string {
 	return *treeApp.AppNamespace
 }
 
-// openK9sForApplicationCR opens k9s for an ArgoCD Application CR.
-// We always show the context picker because we don't know which kubeconfig
-// context maps to the ArgoCD management cluster.
 func (m *Model) openK9sForApplicationCR(appName string) (tea.Model, tea.Cmd) {
-	// Default to "argocd" — the standard ArgoCD installation namespace.
-	// Override only when the app is found with an explicit AppNamespace.
 	namespace := "argocd"
 	usingDefault := true
 	for i := range m.state.Apps {
@@ -2788,8 +2526,6 @@ func (m *Model) openK9sForApplicationCR(appName string) (tea.Model, tea.Cmd) {
 	return m.showK9sContextPicker("Application", namespace, appName)
 }
 
-// showK9sContextPicker loads kubeconfig contexts and shows the context picker UI.
-// Falls back to launching k9s without a context if no contexts are available.
 func (m *Model) showK9sContextPicker(kind, namespace, name string) (tea.Model, tea.Cmd) {
 	contexts, err := kubeconfig.ListContextNames()
 	if err != nil || len(contexts) == 0 {
@@ -2802,8 +2538,6 @@ func (m *Model) showK9sContextPicker(kind, namespace, name string) (tea.Model, t
 	}
 
 	m.k9sContextOptions = contexts
-	// Pre-select current context for convenience so users who haven't
-	// switched contexts can just press Enter
 	m.k9sContextSelected = k9sPickerCurrentIndex(contexts)
 	m.k9sPendingKind = kind
 	m.k9sPendingNamespace = namespace
@@ -2829,7 +2563,6 @@ func k9sPickerCurrentIndex(contexts []string) int {
 	return 0
 }
 
-// handleOpenAppK9s opens k9s for the Application CR from the app list view
 func (m *Model) handleOpenAppK9s() (tea.Model, tea.Cmd) {
 	if m.state.Navigation.View != model.ViewApps {
 		return m, nil
@@ -2859,7 +2592,6 @@ func (m *Model) handleOpenAppK9s() (tea.Model, tea.Cmd) {
 	return m.openK9sForApplicationCR(app.Name)
 }
 
-// handleK9sContextSelectKeys handles input when selecting a kubeconfig context for k9s
 func (m *Model) handleK9sContextSelectKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if len(m.k9sContextOptions) == 0 {
 		m.state.Mode = model.ModeNormal
@@ -2919,25 +2651,16 @@ func (m *Model) k9sPickerKeyLaunch() tea.Cmd {
 	})
 }
 
-// findK9sContext tries to find a kubeconfig context for the given cluster ID.
-// It only returns a match for EXACT matches to prevent accidentally opening
-// the wrong cluster. If no exact match is found, the caller should prompt the user.
 func (m *Model) findK9sContext(clusterID string) (string, error) {
 	kc, err := kubeconfig.Load()
 	if err != nil {
 		return "", err
 	}
 
-	// in-cluster uses https://kubernetes.default.svc which doesn't map to any
-	// external kubeconfig URL, so auto-detection is unreliable. The user's
-	// current-context may have been switched to a different cluster.
-	// Force the context picker so the user explicitly confirms.
 	if clusterID == "in-cluster" {
 		return "", fmt.Errorf("in-cluster apps require manual context selection")
 	}
 
-	// Only accept exact name match - no fuzzy or partial matching
-	// This is intentionally strict to prevent opening wrong clusters
 	if ctx, found := kc.FindContextByName(clusterID); found {
 		return ctx, nil
 	}
@@ -2945,7 +2668,6 @@ func (m *Model) findK9sContext(clusterID string) (string, error) {
 	return "", fmt.Errorf("no exact context match found for cluster: %s", clusterID)
 }
 
-// handleOpenDiffForSelection opens the diff for the selected app
 func (m *Model) handleOpenDiffForSelection() (tea.Model, tea.Cmd) {
 	selected := openSelectionCheckedNames(m.state.Selections.SelectedApps)
 

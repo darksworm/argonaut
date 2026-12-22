@@ -23,7 +23,6 @@ cmd/app/events_pane_empty_app_test.go	5
 cmd/app/events_pane_test.go	66
 cmd/app/goroutine_leak_test.go	8
 cmd/app/input_components.go	*
-cmd/app/input_handlers.go	*
 cmd/app/input_handlers_delete_test.go	93
 cmd/app/input_handlers_terminate_test.go	10
 cmd/app/input_mouse.go	16
