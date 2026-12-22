@@ -22,7 +22,7 @@ commands: 26
 20 autocomplete.CommandAlias{Command:"sort", Aliases:[]string{"sort"}, Description:"Sort apps by field and direction (e.g., :sort name asc)", TakesArg:true, ArgType:"sort"}
 21 autocomplete.CommandAlias{Command:"changelog", Aliases:[]string{"changelog", "whatsnew", "news"}, Description:"View release changelog", TakesArg:false, ArgType:""}
 22 autocomplete.CommandAlias{Command:"context", Aliases:[]string{"context", "contexts", "argocd", "ctx"}, Description:"Switch or browse ArgoCD server contexts", TakesArg:true, ArgType:"argocd-context"}
-23 autocomplete.CommandAlias{Command:"terminate", Aliases:[]string{"terminate", "term"}, Description:"Terminate the application's running sync", TakesArg:false, ArgType:""}
+23 autocomplete.CommandAlias{Command:"terminate", Aliases:[]string{"terminate", "term"}, Description:"Terminate the running sync of the current or checked apps", TakesArg:false, ArgType:""}
 24 autocomplete.CommandAlias{Command:"refresh", Aliases:[]string{"refresh", "ref"}, Description:"Refresh application (compare with git)", TakesArg:true, ArgType:"app"}
 25 autocomplete.CommandAlias{Command:"refresh!", Aliases:[]string{"refresh!"}, Description:"Hard refresh application (invalidate cache)", TakesArg:true, ArgType:"app"}
 aliasMap: 69
