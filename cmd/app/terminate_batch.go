@@ -19,12 +19,6 @@ const (
 	maxFailureReasons       = 3
 )
 
-func (m *Model) openTerminateConfirm(targets []model.AppActionTarget, checkedCount int) {
-	m.state.Mode = model.ModeConfirmTerminate
-	m.state.Modals.Terminate = &model.TerminateState{Targets: targets, CheckedCount: checkedCount}
-	cblog.With("component", "terminate").Debug("Opening terminate confirmation", "app", terminateSubject(targets))
-}
-
 func (m *Model) openTerminateForCheckedApps() tea.Cmd {
 	checked := m.selectedSyncPolicyApps()
 	if name := duplicateAppName(checked); name != "" {
@@ -36,6 +30,12 @@ func (m *Model) openTerminateForCheckedApps() tea.Cmd {
 	}
 	m.openTerminateConfirm(running, len(checked))
 	return nil
+}
+
+func (m *Model) openTerminateConfirm(targets []model.AppActionTarget, checkedCount int) {
+	m.state.Mode = model.ModeConfirmTerminate
+	m.state.Modals.Terminate = &model.TerminateState{Targets: targets, CheckedCount: checkedCount}
+	cblog.With("component", "terminate").Debug("Opening terminate confirmation", "app", terminateSubject(targets))
 }
 
 func (m *Model) appsWithRunningSync(apps []model.App) []model.AppActionTarget {
