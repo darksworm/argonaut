@@ -90,15 +90,16 @@ func loginArgsCases(t *testing.T) []loginArgsCase {
 	const direct = " --core=false --port-forward=false --port-forward-namespace="
 	const loginProd = "login prod.example.com" + direct + " --name prod"
 	const loginDev = "login dev.example.com:8080" + direct + " --name dev"
-	const devFlags = " --insecure --plaintext" + prodFlags
+	const prodTLS = " --insecure=true --plaintext=false"
+	const devFlags = " --insecure=true --plaintext=true" + prodFlags
 	const loginPF = "login --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --name pf"
-	const pfFlags = " --plaintext --config /tmp/argo config --grpc-web-root-path="
+	const pfFlags = " --insecure=false --plaintext=true --config /tmp/argo config --grpc-web-root-path="
 	return []loginArgsCase{
 		{"current context, password", "prod", "prod", password, loginMethodPassword, "relogin --argocd-context prod" + prodFlags},
 		{"current context, SSO", "prod", "prod", sso, loginMethodSSO, "relogin --argocd-context prod" + prodFlags},
-		{"current context, no token, password", "prod", "prod", "", loginMethodPassword, loginProd + " --insecure" + prodFlags},
-		{"current context, no token, SSO", "prod", "prod", "", loginMethodSSO, loginProd + " --sso --insecure" + prodFlags},
-		{"current context, token is no JWT", "prod", "prod", "unused", loginMethodPassword, loginProd + " --insecure" + prodFlags},
+		{"current context, no token, password", "prod", "prod", "", loginMethodPassword, loginProd + prodTLS + prodFlags},
+		{"current context, no token, SSO", "prod", "prod", "", loginMethodSSO, loginProd + " --sso" + prodTLS + prodFlags},
+		{"current context, token is no JWT", "prod", "prod", "unused", loginMethodPassword, loginProd + prodTLS + prodFlags},
 		{"other context, password", "prod", "dev", password, loginMethodPassword, loginDev + " --username alice" + devFlags},
 		{"other context, SSO", "prod", "dev", sso, loginMethodSSO, loginDev + " --sso" + devFlags},
 		{"no current context", "", "dev", sso, loginMethodSSO, loginDev + " --sso" + devFlags},
@@ -106,7 +107,7 @@ func loginArgsCases(t *testing.T) []loginArgsCase {
 		{"port-forward, SSO", "pf", "pf", sso, loginMethodSSO, loginPF + " --sso" + pfFlags},
 		{"port-forward, no token", "pf", "pf", "", loginMethodPassword, loginPF + pfFlags},
 		{"relogin would save the token under a name the context does not use", "shared-user", "shared-user", sso, loginMethodSSO,
-			"login prod.example.com" + direct + " --name shared-user --sso --insecure" + prodFlags},
+			"login prod.example.com" + direct + " --name shared-user --sso" + prodTLS + prodFlags},
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/darksworm/argonaut/pkg/config"
@@ -126,14 +127,10 @@ func (target loginTarget) destinationArgs(server config.ArgoServer) []string {
 }
 
 func tlsArgs(server config.ArgoServer) []string {
-	var args []string
-	if server.Insecure {
-		args = append(args, "--insecure")
+	return []string{
+		"--insecure=" + strconv.FormatBool(server.Insecure),
+		"--plaintext=" + strconv.FormatBool(server.PlainText),
 	}
-	if server.PlainText {
-		args = append(args, "--plaintext")
-	}
-	return args
 }
 
 func (target loginTarget) connectionArgs(server config.ArgoServer) []string {

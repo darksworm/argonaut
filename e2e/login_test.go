@@ -320,7 +320,7 @@ func TestEnterNeverLogsInToAnotherContextThanTheOneOnTheScreen(t *testing.T) {
 	}
 	_ = tf.Enter()
 	requireAppsLoaded(t, tf)
-	run.requireOneCall(t, "login "+srv.URL+directPins+" --name prod --username alice")
+	run.requireOneCall(t, "login "+srv.URL+directPins+" --name prod --username alice"+tlsPins)
 }
 
 func TestTheSSOKeyLogsInWithSSOAndTheLatestSettings(t *testing.T) {
@@ -343,7 +343,7 @@ func TestTheSSOKeyLogsInWithSSOAndTheLatestSettings(t *testing.T) {
 	}
 	_ = tf.Send("s")
 	requireAppsLoaded(t, tf)
-	want := []string{"login " + srv.URL + directPins + " --name prod --sso --config " + run.configPath + " --grpc-web --grpc-web-root-path="}
+	want := []string{"login " + srv.URL + directPins + " --name prod --sso" + tlsPins + " --config " + run.configPath + " --grpc-web --grpc-web-root-path="}
 	if got := fake.calls(t); !slices.Equal(got, want) {
 		t.Errorf("argocd ran with %q, want %q", got, want)
 	}
@@ -378,6 +378,7 @@ func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 const (
 	renewalNotice = "Renewing login…"
 	directPins    = " --core=false --port-forward=false --port-forward-namespace="
+	tlsPins       = " --insecure=false --plaintext=false"
 )
 
 func renewedToken(signature string) string {
@@ -385,7 +386,7 @@ func renewedToken(signature string) string {
 }
 
 func renewalOf(srv *loginServer) string {
-	return "account get-user-info --argocd-context prod" + directPins + " --server " + srv.URL
+	return "account get-user-info --argocd-context prod" + directPins + " --server " + srv.URL + tlsPins
 }
 
 func renewableUser() string {

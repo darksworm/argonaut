@@ -130,7 +130,7 @@ func TestA401RenewsTheLoginAndReloads(t *testing.T) {
 			if len(renewed.state.Selections.SelectedApps) != 0 {
 				t.Error("an app is still checked")
 			}
-			want := []string{"account get-user-info --argocd-context prod --core=false --port-forward=false --port-forward-namespace= --server " + srv.URL + " --config " + m.argoConfigPath + " --grpc-web-root-path="}
+			want := []string{"account get-user-info --argocd-context prod --core=false --port-forward=false --port-forward-namespace= --server " + srv.URL + " --insecure=false --plaintext=false --config " + m.argoConfigPath + " --grpc-web-root-path="}
 			if got := fake.argsOfCalls(t); !slices.Equal(got, want) {
 				t.Errorf("argocd ran with %q, want %q", got, want)
 			}
@@ -574,8 +574,8 @@ func TestASpentRenewalStaysSpentAfterALoginButNotInAnotherContext(t *testing.T) 
 func TestRenewalArguments(t *testing.T) {
 	const renew = "account get-user-info --argocd-context "
 	for contextName, want := range map[string]string{
-		"dev": renew + "dev --core=false --port-forward=false --port-forward-namespace= --server dev.example.com:8080 --config /tmp/argo config --grpc-web --grpc-web-root-path=/argo --client-crt /c.pem --client-crt-key /k.pem",
-		"pf":  renew + "pf --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --config /tmp/argo config --grpc-web-root-path= --client-crt /c.pem --client-crt-key /k.pem",
+		"dev": renew + "dev --core=false --port-forward=false --port-forward-namespace= --server dev.example.com:8080 --insecure=true --plaintext=true --config /tmp/argo config --grpc-web --grpc-web-root-path=/argo --client-crt /c.pem --client-crt-key /k.pem",
+		"pf":  renew + "pf --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --insecure=false --plaintext=true --config /tmp/argo config --grpc-web-root-path= --client-crt /c.pem --client-crt-key /k.pem",
 	} {
 		cfg := loginTestConfig(loginMarker)
 		for i := range cfg.Users {

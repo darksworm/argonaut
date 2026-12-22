@@ -87,6 +87,7 @@ func renewalArgs(cfg *config.ArgoCLIConfig, target loginTarget) []string {
 	if !target.tunnelled {
 		args = append(args, "--server", entries.Server.Server)
 	}
+	args = append(args, tlsArgs(entries.Server)...)
 	return append(args, target.connectionArgs(entries.Server)...)
 }
 
