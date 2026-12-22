@@ -6,7 +6,6 @@ cmd/app/api_version_test.go	5
 cmd/app/batch_watch_test.go	24
 cmd/app/changelog.go	16
 cmd/app/changelog_test.go	4
-cmd/app/command_actions.go	*
 cmd/app/command_scope.go	35
 cmd/app/config_update_test.go	3
 cmd/app/context_switch.go	24
@@ -20,7 +19,6 @@ cmd/app/events_command_input_test.go	3
 cmd/app/events_pane_empty_app_test.go	5
 cmd/app/events_pane_test.go	66
 cmd/app/goroutine_leak_test.go	8
-cmd/app/input_components.go	*
 cmd/app/input_handlers_delete_test.go	93
 cmd/app/input_handlers_terminate_test.go	10
 cmd/app/input_mouse.go	16

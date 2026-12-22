@@ -9,8 +9,6 @@ import (
 )
 
 func (m *Model) runLogsCommand() (tea.Model, tea.Cmd) {
-	// Open logs using the configured log file (via ARGONAUT_LOG_FILE) with a sensible fallback.
-	// Reuse the view helper so behavior matches the Logs view.
 	body := m.readLogContent()
 	return m, m.openTextPager("Logs", body)
 }
@@ -33,7 +31,6 @@ func (m *Model) runDeleteCommand(call commandCall) (tea.Model, tea.Cmd) {
 		}
 	}
 
-	// Use the same logic as handleAppDelete() - check for multi-selection first
 	if len(m.state.Selections.SelectedApps) == 0 {
 		return m.openCursorAppDeleteConfirm()
 	}
@@ -82,11 +79,11 @@ func (m *Model) openMultiAppDeleteConfirm() (tea.Model, tea.Cmd) {
 	multiTarget := "__MULTI__"
 	m.state.Mode = model.ModeConfirmAppDelete
 	m.state.Modals.DeleteAppName = &multiTarget
-	m.state.Modals.DeleteAppNamespace = nil // Not applicable for multi-delete
+	m.state.Modals.DeleteAppNamespace = nil
 	m.state.Modals.DeleteConfirmationKey = ""
 	m.state.Modals.DeleteError = nil
 	m.state.Modals.DeleteLoading = false
-	m.state.Modals.DeleteCascade = true // Default to cascade
+	m.state.Modals.DeleteCascade = true
 	m.state.Modals.DeletePropagationPolicy = "foreground"
 	return m, nil
 }
@@ -109,8 +106,6 @@ func (m *Model) runRollbackCommand(call commandCall) (tea.Model, tea.Cmd) {
 func (m *Model) rollbackTargetInView() (string, *string, tea.Cmd) {
 	switch {
 	case len(m.state.Selections.SelectedApps) > 1:
-		// Rollback is single-app; several selected apps have
-		// no unambiguous target
 		return "", nil, m.showFooterNotice("Rollback works on one app at a time — clear the selection first")
 	case m.state.Navigation.View == model.ViewApps:
 		if app, ok := m.cursorAppForCommand(); ok {
@@ -118,7 +113,6 @@ func (m *Model) rollbackTargetInView() (string, *string, tea.Cmd) {
 		}
 		return "", nil, nil
 	case m.state.Navigation.View == model.ViewTree && m.state.UI.TreeApp != nil:
-		// The tree shows exactly one app — roll that one back
 		return m.state.UI.TreeApp.Name, m.state.UI.TreeApp.AppNamespace, nil
 	default:
 		return "", nil, func() tea.Msg {
@@ -128,7 +122,6 @@ func (m *Model) rollbackTargetInView() (string, *string, tea.Cmd) {
 }
 
 func (m *Model) startRollbackCommandSession(target string, targetNamespace *string) (tea.Model, tea.Cmd) {
-	// Use the same rollback logic as the R key
 	cblog.With("component", "rollback").Debug(":rollback command invoked", "app", target)
 	m.state.Modals.RollbackAppName = &target
 	m.state.Mode = model.ModeRollback
@@ -140,7 +133,6 @@ func (m *Model) startRollbackCommandSession(target string, targetNamespace *stri
 		Mode:         "list",
 	}
 
-	// Start loading rollback history using the same function as R key
 	return m, m.startRollbackSession(target, targetNamespace)
 }
 
@@ -148,7 +140,6 @@ func (m *Model) runResourcesCommand(call commandCall) (tea.Model, tea.Cmd) {
 	target := call.arg
 	var selectedApp *model.App
 
-	// If no explicit target provided, check for multiple selections first (like 'r' key does)
 	if target == "" {
 		names := m.checkedAppNamesForResources()
 		if len(names) > 1 {
@@ -178,7 +169,6 @@ func (m *Model) checkedAppNamesForResources() []string {
 }
 
 func (m *Model) openMultiAppResourceTree(names []string) (tea.Model, tea.Cmd) {
-	// Clean up any existing tree watchers before starting new ones
 	m.cleanupTreeWatchers()
 	m.treeView = m.newTreeView()
 	m.treeNav.Reset()
@@ -215,7 +205,7 @@ func (m *Model) resourcesTargetFromSelection(names []string) (string, *model.App
 		}
 	}
 	if app, ok := m.cursorAppForCommand(); ok {
-		return app.Name, &app, nil // preserve full app; avoids name-only re-lookup below
+		return app.Name, &app, nil
 	}
 	return "", nil, nil
 }
@@ -224,12 +214,9 @@ func (m *Model) openSingleAppResourceTree(target string, selectedApp *model.App)
 	m.treeView = m.newTreeView()
 	m.treeNav.Reset()
 	m.state.SaveNavigationState()
-	// selectedApp may already be set by the cursor-position path above.
-	// Fall back to name-only lookup when target came from a text argument or checkbox.
 	if selectedApp == nil {
 		selectedApp = m.appForResourceTree(target)
 	}
-	// Clean up any existing tree watchers before starting new one
 	m.cleanupTreeWatchers()
 	m.state.Navigation.View = model.ViewTree
 	m.setTreeApp(*selectedApp)
@@ -249,7 +236,6 @@ func (m *Model) runDiffCommand(call commandCall) (tea.Model, tea.Cmd) {
 			return m, stop
 		}
 	} else {
-		// User typed an app name — look up namespace best-effort
 		if found := m.findAppByNameAndNamespace(target, ""); found != nil {
 			targetNamespace = found.AppNamespace
 		}

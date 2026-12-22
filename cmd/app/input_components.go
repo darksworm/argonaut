@@ -14,21 +14,17 @@ import (
 	"github.com/darksworm/argonaut/pkg/theme"
 )
 
-// InputComponentState manages interactive input components
 type InputComponentState struct {
 	searchInput  textinput.Model
 	commandInput textinput.Model
 }
 
-// NewInputComponents creates a new input component state
 func NewInputComponents() *InputComponentState {
-	// Create search input
 	searchInput := textinput.New()
 	searchInput.Placeholder = "Search..."
 	searchInput.CharLimit = 200
 	searchInput.SetWidth(50)
 
-	// Create command input
 	commandInput := textinput.New()
 	commandInput.Placeholder = "Enter command..."
 	commandInput.CharLimit = 200
@@ -40,85 +36,68 @@ func NewInputComponents() *InputComponentState {
 	}
 }
 
-// UpdateSearchInput updates the search textinput component
 func (ic *InputComponentState) UpdateSearchInput(msg tea.Msg) tea.Cmd {
 	var cmd tea.Cmd
 	ic.searchInput, cmd = ic.searchInput.Update(msg)
 	return cmd
 }
 
-// UpdateCommandInput updates the command textinput component
 func (ic *InputComponentState) UpdateCommandInput(msg tea.Msg) tea.Cmd {
 	var cmd tea.Cmd
 	ic.commandInput, cmd = ic.commandInput.Update(msg)
 	return cmd
 }
 
-// FocusSearchInput focuses the search input
 func (ic *InputComponentState) FocusSearchInput() {
 	ic.searchInput.Focus()
 }
 
-// FocusCommandInput focuses the command input
 func (ic *InputComponentState) FocusCommandInput() {
 	ic.commandInput.Focus()
 }
 
-// BlurInputs removes focus from all inputs
 func (ic *InputComponentState) BlurInputs() {
 	ic.searchInput.Blur()
 	ic.commandInput.Blur()
 }
 
-// GetSearchValue returns current search input value
 func (ic *InputComponentState) GetSearchValue() string {
 	return ic.searchInput.Value()
 }
 
-// GetCommandValue returns current command input value
 func (ic *InputComponentState) GetCommandValue() string {
 	return ic.commandInput.Value()
 }
 
-// SetSearchValue sets the search input value
 func (ic *InputComponentState) SetSearchValue(value string) {
 	ic.searchInput.SetValue(value)
 }
 
-// SetCommandValue sets the command input value
 func (ic *InputComponentState) SetCommandValue(value string) {
 	ic.commandInput.SetValue(value)
 }
 
-// ClearSearchInput clears the search input
 func (ic *InputComponentState) ClearSearchInput() {
 	ic.searchInput.SetValue("")
 }
 
-// ClearCommandInput clears the command input
 func (ic *InputComponentState) ClearCommandInput() {
 	ic.commandInput.SetValue("")
 }
 
-// Enhanced view functions that use bubbles textinput
-
-// renderEnhancedSearchBar renders an interactive search bar using bubbles textinput
 func (m *Model) renderEnhancedSearchBar() string {
 	if m.state.Mode != model.ModeSearch {
 		return ""
 	}
 
-	// Search bar with border (matches SearchBar Box with borderStyle="round" borderColor="yellow")
 	searchBarStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(yellowBright).
 		PaddingLeft(1).
 		PaddingRight(1)
 
-	// Content matching SearchBar layout
 	searchLabel := lipgloss.NewStyle().Bold(true).Foreground(cyanBright).Render("Search")
 
-	// Make the OUTER width match the main bordered box outer width (cols-2)
 	styleWidth := maxInt(0, m.state.Terminal.Cols-2)
 	m.fitSearchInput(styleWidth, lipgloss.Width(searchLabel))
 
@@ -128,12 +107,9 @@ func (m *Model) renderEnhancedSearchBar() string {
 	return searchBarStyle.Width(styleWidth).Render(content)
 }
 
-// fitSearchInput makes the search input fill the row after the label, so the
-// bar has no trailing help text.
 func (m *Model) fitSearchInput(styleWidth, labelWidth int) {
-	// Inner content width is then outer - borders(2) - padding(2) = cols-6
 	innerWidth := maxInt(0, styleWidth-4)
-	baseUsed := labelWidth + 1 /*space*/
+	baseUsed := labelWidth + 1
 	minInput := 5
 	inputWidth := maxInt(minInput, innerWidth-baseUsed)
 	if inputWidth != m.inputComponents.searchInput.Width() {
@@ -141,22 +117,18 @@ func (m *Model) fitSearchInput(styleWidth, labelWidth int) {
 	}
 }
 
-// renderEnhancedCommandBar renders an interactive command bar using bubbles textinput
 func (m *Model) renderEnhancedCommandBar() string {
 	if m.state.Mode != model.ModeCommand {
 		return ""
 	}
 
-	// Command bar with border (matches CommandBar Box with borderStyle="round" borderColor="yellow")
 	commandBarStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(yellowBright).
 		PaddingLeft(1).
 		PaddingRight(1)
 
-	// Compute widths for full-row input (no label, fill full width)
 	totalWidth := m.state.Terminal.Cols
-	// Match OUTER width of main content border (cols-2); inner width = cols-6
 	styleWidth := maxInt(0, totalWidth-2)
 	innerWidth := maxInt(0, styleWidth-4)
 	minInput := 5
@@ -165,15 +137,13 @@ func (m *Model) renderEnhancedCommandBar() string {
 		m.inputComponents.commandInput.SetWidth(inputWidth)
 	}
 
-	// Render with autocomplete suggestions
 	commandInputView := m.renderCommandInputWithAutocomplete(inputWidth)
 	return commandBarStyle.Width(styleWidth).Render(commandInputView)
 }
 
-// validateCommand checks if a command is valid without executing it
 func (m *Model) validateCommand(input string) bool {
 	if input == "" {
-		return true // Empty is neutral, not invalid
+		return true
 	}
 
 	parts := strings.Fields(input)
@@ -187,7 +157,6 @@ func (m *Model) validateCommand(input string) bool {
 		return false
 	}
 
-	// :events and :delta-hint need their on|off flag
 	if (canonical == "events" || canonical == "delta-hint") && len(parts) == 1 {
 		return false
 	}
@@ -198,8 +167,6 @@ func (m *Model) validateCommand(input string) bool {
 	return true
 }
 
-// validateCommandArgs checks the arguments of a known command. parts holds
-// the command word and at least 1 argument.
 func (m *Model) validateCommandArgs(canonical string, parts []string) bool {
 	arg := parts[1]
 	switch canonical {
@@ -214,8 +181,6 @@ func (m *Model) validateCommandArgs(canonical string, parts []string) bool {
 	case "sort":
 		return isValidSortArgs(parts)
 	case "context":
-		// Context names are validated at execution time (re-reads config from disk)
-		// so any non-empty arg is syntactically valid here
 		return true
 	case "events":
 		return isValidEventsArgs(parts)
@@ -225,8 +190,6 @@ func (m *Model) validateCommandArgs(canonical string, parts []string) bool {
 	return true
 }
 
-// isSuggestedArgument reports whether arg, ignoring case, is one of the
-// autocomplete engine's argument suggestions for the command.
 func (m *Model) isSuggestedArgument(canonical, arg string) bool {
 	all := m.autocompleteEngine.GetArgumentSuggestions(canonical, "", m.state)
 	for _, s := range all {
@@ -238,7 +201,6 @@ func (m *Model) isSuggestedArgument(canonical, arg string) bool {
 	return false
 }
 
-// isAppName reports whether any loaded app has this name, ignoring case.
 func (m *Model) isAppName(arg string) bool {
 	for _, a := range m.state.Apps {
 		if strings.EqualFold(a.Name, arg) {
@@ -248,7 +210,6 @@ func (m *Model) isAppName(arg string) bool {
 	return false
 }
 
-// isThemeName reports whether arg names a built-in theme, ignoring case.
 func isThemeName(arg string) bool {
 	themeNames := theme.GetAvailableThemes()
 	for _, themeName := range themeNames {
@@ -259,8 +220,6 @@ func isThemeName(arg string) bool {
 	return false
 }
 
-// isValidSortArgs checks ":sort field direction": both are required and
-// nothing may follow, e.g. "sort name asc".
 func isValidSortArgs(parts []string) bool {
 	if len(parts) != 3 {
 		return false
@@ -273,7 +232,6 @@ func isValidSortArgs(parts []string) bool {
 	return model.IsValidSortDirection(direction)
 }
 
-// isValidEventsArgs checks ":events on|off [always]".
 func isValidEventsArgs(parts []string) bool {
 	if len(parts) > 3 {
 		return false
@@ -287,7 +245,6 @@ func isValidEventsArgs(parts []string) bool {
 	return true
 }
 
-// renderCommandInputWithAutocomplete renders the command input with dim autocomplete suggestions
 func (m *Model) renderCommandInputWithAutocomplete(maxWidth int) string {
 	line := commandLine{typed: m.inputComponents.GetCommandValue()}
 	line.suggestion = m.firstCommandSuggestion(line.typed)
@@ -302,22 +259,15 @@ func (m *Model) renderCommandInputWithAutocomplete(maxWidth int) string {
 	return content
 }
 
-// commandLine holds the typed command text and the parts of the command bar
-// rendered from it: prompt, styled input (argument colored), dim hint.
 type commandLine struct {
-	typed      string // text input value, without the ':'
-	suggestion string // first autocomplete suggestion, without the ':'
+	typed      string
+	suggestion string
 	prompt     string
 	styled     string
 	hint       string
 }
 
-// firstCommandSuggestion returns the first autocomplete suggestion for the
-// typed text, without its ':', or "" when there is none.
 func (m *Model) firstCommandSuggestion(typed string) string {
-	// Build query for the autocomplete engine. The engine expects a leading ':',
-	// but our command mode does not include ':' in the text input; ':' is only
-	// used to enter the mode. So prepend it for querying suggestions.
 	query := typed
 	if !strings.HasPrefix(query, ":") {
 		query = ":" + query
@@ -329,8 +279,6 @@ func (m *Model) firstCommandSuggestion(typed string) string {
 	return strings.TrimPrefix(suggestions[0], ":")
 }
 
-// styleCommandInput colors the first argument of a command that takes one:
-// cyan when it is a suggested value, red otherwise.
 func (m *Model) styleCommandInput(typed string) string {
 	parts := strings.Fields(typed)
 	if len(parts) < 2 {
@@ -353,20 +301,15 @@ func (m *Model) styleCommandInput(typed string) string {
 		rest = " " + strings.Join(parts[2:], " ")
 	}
 	inputText := parts[0] + " " + argStyle.Render(arg) + rest
-	// Preserve trailing space if original input had one
 	if strings.HasSuffix(typed, " ") && !strings.HasSuffix(inputText, " ") {
 		inputText += " "
 	}
 	return inputText
 }
 
-// completionHint is the dim text after the input: the rest of the first
-// suggestion, or the on|off flags of :events.
 func (l commandLine) completionHint() string {
 	hint := l.suggestionSuffix()
 
-	// :events takes a fixed flag; hint both options instead of the first completion,
-	// already while the command name itself is still being completed
 	parts := strings.Fields(l.typed)
 	if len(parts) != 1 {
 		return hint
@@ -382,8 +325,6 @@ func (l commandLine) completionHint() string {
 	return hint
 }
 
-// suggestionSuffix is the dim rest of the first suggestion when the
-// suggestion continues the typed text.
 func (l commandLine) suggestionSuffix() string {
 	if l.suggestion == "" || len(l.suggestion) <= len(l.typed) {
 		return ""
@@ -394,20 +335,14 @@ func (l commandLine) suggestionSuffix() string {
 	if !strings.HasSuffix(l.typed, " ") {
 		return ""
 	}
-	// If input ends with space, check if suggestion matches input without trailing space
-	// This handles cases like input "sort name " matching suggestion "sort name asc"
 	inputTrimmed := strings.TrimRight(l.typed, " ")
 	if !strings.HasPrefix(strings.ToLower(l.suggestion), strings.ToLower(inputTrimmed)) {
 		return ""
 	}
-	// Get the suffix after the trimmed input, but skip the leading space
-	// since we already added a trailing space to inputText
 	suffix := strings.TrimPrefix(l.suggestion[len(inputTrimmed):], " ")
 	return lipgloss.NewStyle().Foreground(dimColor).Render(suffix)
 }
 
-// commandPrompt is a red warning triangle while the command is marked
-// invalid, and a dim "> " otherwise.
 func (m *Model) commandPrompt() string {
 	if m.state.UI.CommandInvalid {
 		return lipgloss.NewStyle().Foreground(outOfSyncColor).Render("⚠ ")
@@ -415,7 +350,6 @@ func (m *Model) commandPrompt() string {
 	return lipgloss.NewStyle().Foreground(dimColor).Render("> ")
 }
 
-// invalidCommandMessage explains the warning prompt when the bar has room.
 func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
 	if !m.state.UI.CommandInvalid || line.typed == "" {
 		return ""
@@ -427,15 +361,11 @@ func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
 	return lipgloss.NewStyle().Foreground(dimColor).Render(" (unknown command, see :help)")
 }
 
-// Enhanced input handling for bubbles integration
-
-// handleEnhancedSearchModeKeys handles input when in search mode with bubbles textinput
 func (m *Model) handleEnhancedSearchModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "paste":
 		return m.pasteSearchKey(msg)
 	case "ctrl+c":
-		// Treat Ctrl+C as closing the input (do not quit app)
 		m.closeSearchKeyInput()
 		return m, nil
 	case "up":
@@ -537,7 +467,6 @@ func (m *Model) applySearchKeyFilterToApps(searchValue string) (tea.Model, tea.C
 }
 
 func (m *Model) drillDownSearchKey(searchValue string) (tea.Model, tea.Cmd) {
-	// Do NOT exit search mode until after drill-down so filtering remains active
 	m.state.UI.SearchQuery = searchValue
 	newModel, cmd := m.handleDrillDown()
 	if modelPtr, ok := newModel.(*Model); ok {
@@ -558,7 +487,6 @@ func (m *Model) typeIntoSearchKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
-// handleEnhancedCommandModeKeys handles input when in command mode with bubbles textinput
 func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	switch msg.String() {
@@ -581,8 +509,6 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 }
 
 func (m *Model) dispatchCommandCall(call commandCall) (tea.Model, tea.Cmd) {
-	// IMPORTANT: When adding new commands here, also add them to pkg/autocomplete/autocomplete.go
-	// to ensure they appear in autocomplete and validation works correctly.
 	families := []func(commandCall) (tea.Model, tea.Cmd, bool){
 		m.runSessionCommandFamily,
 		m.runAppActionCommandFamily,
@@ -676,14 +602,10 @@ func commandHandled(next tea.Model, cmd tea.Cmd) (tea.Model, tea.Cmd, bool) {
 func (m *Model) typeIntoCommandInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	cmd := m.inputComponents.UpdateCommandInput(msg)
 	m.state.UI.Command = m.inputComponents.GetCommandValue()
-	// Clear invalid flag when user types (any change resets the warning)
 	m.state.UI.CommandInvalid = false
 	return m, cmd
 }
 
-// Enhanced mode entry handlers that activate bubbles inputs
-
-// handleEnhancedEnterSearchMode switches to search mode and activates textinput
 func (m *Model) handleEnhancedEnterSearchMode() (tea.Model, tea.Cmd) {
 	m.state.Mode = model.ModeSearch
 	m.state.UI.SearchQuery = ""
@@ -692,10 +614,6 @@ func (m *Model) handleEnhancedEnterSearchMode() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// commandToRun returns the command Enter runs for the typed input. It takes
-// the first autocomplete suggestion when that continues the input, so Enter
-// finishes a partly typed word. It never adds an argument to a command that
-// is already valid: ":events off" must not run as ":events off always".
 func (m *Model) commandToRun(typed string) string {
 	query := typed
 	if !strings.HasPrefix(query, ":") {
@@ -716,7 +634,6 @@ func (m *Model) commandToRun(typed string) string {
 	return applied
 }
 
-// handleEnhancedEnterCommandMode switches to command mode and activates textinput
 func (m *Model) handleEnhancedEnterCommandMode() (tea.Model, tea.Cmd) {
 	m.state.Mode = model.ModeCommand
 	m.state.UI.Command = ""
@@ -726,9 +643,6 @@ func (m *Model) handleEnhancedEnterCommandMode() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleEventsCommand applies ":events on|off [always]": whether the pane
-// opens by itself in the tree view. The choice lives for this session;
-// "always" also writes it to the config file.
 func (m *Model) handleEventsCommand(args string) (tea.Model, tea.Cmd) {
 	choice, ok := parseEventsCommand(args)
 	if !ok {
@@ -786,9 +700,7 @@ func (m *Model) saveEventsCommand(choice eventsCommandChoice) (tea.Cmd, bool) {
 	return eventsCommandStatus(status + " (saved to config)"), true
 }
 
-// handleThemeCommand handles the :theme command for switching UI themes
 func (m *Model) handleThemeCommand(arg string) (*Model, tea.Cmd) {
-	// Load current config for both selection and application paths
 	argonautConfig := loadThemeCommandConfig()
 	m.themeOptions = buildThemeOptions()
 
@@ -826,7 +738,6 @@ func (m *Model) openThemeCommandPicker(argonautConfig *config.ArgonautConfig) (*
 	m.state.Mode = model.ModeTheme
 
 	currentTheme := m.themeCommandSessionTheme(argonautConfig)
-	// Store original theme so we can restore it if cancelled
 	m.state.UI.ThemeOriginalName = currentTheme
 
 	selectedIndex := m.themeCommandOptionIndex(currentTheme)
@@ -839,8 +750,6 @@ func (m *Model) openThemeCommandPicker(argonautConfig *config.ArgonautConfig) (*
 }
 
 func (m *Model) themeCommandSessionTheme(argonautConfig *config.ArgonautConfig) string {
-	// Set initial selection to the theme this session uses: it can differ
-	// from the file (--theme flag, or an unreadable file that was not saved)
 	currentTheme := argonautConfig.Appearance.Theme
 	if m.config != nil && m.config.Appearance.Theme != "" {
 		currentTheme = m.config.Appearance.Theme
@@ -888,7 +797,6 @@ func (m *Model) applyThemeCommand(argonautConfig *config.ArgonautConfig, arg str
 	m.applyThemeToModel()
 }
 
-// handleSortCommand handles the :sort command for sorting applications
 func (m *Model) handleSortCommand(arg string) (*Model, tea.Cmd) {
 	if arg == "" {
 		return m, m.currentSortCommandStatus()
@@ -955,7 +863,6 @@ func (m *Model) saveSortCommand(field, direction string) tea.Cmd {
 	}
 }
 
-// local helpers
 func maxInt(a, b int) int {
 	if a > b {
 		return a
@@ -963,8 +870,6 @@ func maxInt(a, b int) int {
 	return b
 }
 
-// unreadableConfigNotice tells the user a setting applies to this session
-// only, because the config file could not be read and was left untouched.
 func unreadableConfigNotice(setting string) string {
 	return "Could not read config; " + setting + " for this session only"
 }
