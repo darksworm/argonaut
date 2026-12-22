@@ -236,9 +236,9 @@ func (m *Manager) startPortForward(ctx context.Context, podName string) (*exec.C
 	}
 
 	// Ensure cleanup on any error path - the process is killed unless we succeed
-	started := true
+	killOnReturn := true
 	defer func() {
-		if started && cmd.Process != nil {
+		if killOnReturn && cmd.Process != nil {
 			_ = cmd.Process.Kill()
 			_ = cmd.Wait() // Reap the child process to avoid zombies
 		}
@@ -248,7 +248,7 @@ func (m *Manager) startPortForward(ctx context.Context, podName string) (*exec.C
 	if err != nil {
 		return nil, 0, err
 	}
-	started = false // Success - don't kill the process, let monitor manage it
+	killOnReturn = false // Success - don't kill the process, let monitor manage it
 	return cmd, port, nil
 }
 
