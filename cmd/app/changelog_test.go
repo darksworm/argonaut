@@ -7,10 +7,11 @@ import (
 
 func TestFormatChangelog(t *testing.T) {
 	tests := []struct {
-		name        string
-		input       string
-		contains    []string
-		notContains []string
+		name                 string
+		input                string
+		contains             []string
+		containsOnceUnstyled []string
+		notContains          []string
 	}{
 		{
 			name:     "formats h1 header",
@@ -43,8 +44,9 @@ func TestFormatChangelog(t *testing.T) {
 			name:  "extracts link text and hides URL",
 			input: "* see [the docs](https://example.com) for details",
 			// Note: "the docs" will have ANSI styling applied, so we check for individual parts
-			contains:    []string{"see", "for details"},
-			notContains: []string{"https://example.com"},
+			contains:             []string{"see", "for details"},
+			containsOnceUnstyled: []string{"the docs"},
+			notContains:          []string{"https://example.com"},
 		},
 		{
 			name:     "handles inline code",
@@ -97,6 +99,12 @@ func TestFormatChangelog(t *testing.T) {
 				}
 			}
 
+			for _, expected := range tt.containsOnceUnstyled {
+				if !strings.Contains(stripANSI(result), expected) {
+					t.Errorf("FormatChangelog() result without ANSI styles should contain %q, got:\n%s", expected, result)
+				}
+			}
+
 			for _, unexpected := range tt.notContains {
 				if strings.Contains(result, unexpected) {
 					t.Errorf("FormatChangelog() result should NOT contain %q, got:\n%s", unexpected, result)
@@ -111,34 +119,40 @@ func TestProcessInlineFormatting(t *testing.T) {
 	// ANSI escape codes are inserted by lipgloss, so we check for parts that
 	// don't have character-by-character styling applied.
 	tests := []struct {
-		name     string
-		input    string
-		contains []string
+		name             string
+		input            string
+		contains         []string
+		wantOnceUnstyled string
 	}{
 		{
-			name:     "handles plain text",
-			input:    "plain text",
-			contains: []string{"plain text"},
+			name:             "handles plain text",
+			input:            "plain text",
+			contains:         []string{"plain text"},
+			wantOnceUnstyled: "plain text",
 		},
 		{
-			name:     "handles link - surrounding text preserved",
-			input:    "see [docs](https://example.com) here",
-			contains: []string{"see", "here"},
+			name:             "handles link - surrounding text preserved",
+			input:            "see [docs](https://example.com) here",
+			contains:         []string{"see", "here"},
+			wantOnceUnstyled: "see docs here",
 		},
 		{
-			name:     "handles bold - surrounding text preserved",
-			input:    "this is **important** stuff",
-			contains: []string{"this is", "stuff"},
+			name:             "handles bold - surrounding text preserved",
+			input:            "this is **important** stuff",
+			contains:         []string{"this is", "stuff"},
+			wantOnceUnstyled: "this is important stuff",
 		},
 		{
-			name:     "handles code - surrounding text preserved",
-			input:    "edit `code` file",
-			contains: []string{"edit", "file"},
+			name:             "handles code - surrounding text preserved",
+			input:            "edit `code` file",
+			contains:         []string{"edit", "file"},
+			wantOnceUnstyled: "edit code file",
 		},
 		{
-			name:     "handles multiple formats - surrounding text preserved",
-			input:    "check the docs and config for details",
-			contains: []string{"check the", "and", "for"},
+			name:             "handles multiple formats - surrounding text preserved",
+			input:            "check the docs and config for details",
+			contains:         []string{"check the", "and", "for"},
+			wantOnceUnstyled: "check the docs and config for details",
 		},
 	}
 
@@ -151,6 +165,9 @@ func TestProcessInlineFormatting(t *testing.T) {
 				if !strings.Contains(result, expected) {
 					t.Errorf("processInlineFormatting() result should contain %q, got:\n%s", expected, result)
 				}
+			}
+			if !strings.Contains(stripANSI(result), tt.wantOnceUnstyled) {
+				t.Errorf("processInlineFormatting() result without ANSI styles should contain %q, got:\n%s", tt.wantOnceUnstyled, result)
 			}
 		})
 	}

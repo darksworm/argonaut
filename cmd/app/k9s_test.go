@@ -324,7 +324,7 @@ users:
 	// in-cluster must return error to trigger context picker
 	_, err := m.findK9sContext("in-cluster")
 	if err == nil {
-		t.Fatal("findK9sContext('in-cluster') should return error, got nil")
+		t.Fatal("findK9sContext('in-cluster') should return error and not trust current-context, got nil")
 	}
 	if !strings.Contains(err.Error(), "manual context selection") {
 		t.Errorf("unexpected error message: %v", err)

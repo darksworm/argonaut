@@ -17,7 +17,7 @@ func TestMouseSelectionStart_ForcesFullRepaint(t *testing.T) {
 	_, cmd := m.handleMouseClickMsg(tea.MouseClickMsg{Button: tea.MouseLeft, X: 3, Y: 2})
 
 	if cmd == nil {
-		t.Fatal("expected a command forcing the repaint")
+		t.Fatal("expected a command forcing the full repaint, a partial one keeps stale rows after a resize glitch")
 	}
 	if got, want := reflect.TypeOf(cmd()), reflect.TypeOf(tea.ClearScreen()); got != want {
 		t.Errorf("expected a ClearScreen message, got %v", got)

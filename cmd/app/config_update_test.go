@@ -51,7 +51,7 @@ func TestThemePicker_StartsFromTheSessionThemeWhenConfigIsUnreadable(t *testing.
 	m = runCommand(t, m, "theme")
 
 	if got := m.state.UI.ThemeOriginalName; got != "dracula" {
-		t.Errorf("picker baseline = %q, want the session theme %q", got, "dracula")
+		t.Errorf("picker baseline = %q, want the session theme %q, not the default of an unreadable config", got, "dracula")
 	}
 }
 

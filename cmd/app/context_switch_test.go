@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/services"
 )
 
 // TestStaleAppsLoadedMsgDiscarded verifies that AppsLoadedMsg from a previous
@@ -66,6 +67,7 @@ func TestStaleAppsBatchUpdateMsgDiscarded(t *testing.T) {
 			{App: model.App{Name: "stale-update"}},
 		},
 		Deletes:     []model.AppDeletedMsg{{AppName: "existing"}},
+		Immediate:   model.StatusChangeMsg{Status: "stale-immediate"},
 		SwitchEpoch: 3, // old epoch
 		Generation:  0,
 	}
@@ -121,9 +123,14 @@ func TestStaleResourceTreeLoadedMsgDiscarded(t *testing.T) {
 		SwitchEpoch: 3, // old epoch
 	}
 
+	m.treeLoading = true
+
 	_, cmd := m.Update(msg)
 	if cmd != nil {
 		t.Error("expected nil cmd for discarded tree loaded msg")
+	}
+	if !m.treeLoading {
+		t.Error("expected the current tree load to stay pending")
 	}
 }
 
@@ -227,8 +234,10 @@ func TestContextSwitch_UpstreamCleanupCalledOnce(t *testing.T) {
 	upstreamCleanup := func() { cleanupCount++ }
 
 	// Wire up exactly as the real watchStartedMsg handler does.
-	m.watchCleanup = upstreamCleanup
-	m.appWatchCleanup = func() { upstreamCleanup() }
+	_, _ = m.Update(watchStartedMsg{
+		eventChan: make(chan services.ArgoApiEvent),
+		cleanup:   upstreamCleanup,
+	})
 
 	_, _ = m.handleContextSwitchResult(model.ContextSwitchResultMsg{
 		Server:      &model.Server{BaseURL: "https://new.example.com", Token: "new"},
@@ -275,7 +284,7 @@ func TestContextSwitch_KeepsTheDeltaTipSessionFlag(t *testing.T) {
 	})
 
 	if !result.(*Model).deltaHintOffered {
-		t.Error("deltaHintOffered not carried across the context switch")
+		t.Error("deltaHintOffered not carried across the context switch, the tip would show twice in one session")
 	}
 }
 

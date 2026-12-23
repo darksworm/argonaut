@@ -80,7 +80,7 @@ func TestEventsCommand_Off_DoesNotWriteConfig(t *testing.T) {
 		t.Error("expected :events off to close the pane")
 	}
 	if _, err := os.Stat(cfgPath); !os.IsNotExist(err) {
-		t.Errorf("expected no config file after :events off, stat err = %v", err)
+		t.Errorf("expected no config file after :events off, Enter must not add the suggested always, stat err = %v", err)
 	}
 }
 
@@ -110,6 +110,6 @@ func TestSortCommand_FieldOnly_CompletesDirection(t *testing.T) {
 	m = runCommand(t, m, "sort name")
 
 	if m.state.UI.Sort.Field != model.SortFieldName || m.state.UI.Sort.Direction != model.SortAsc {
-		t.Errorf("sort = %+v, want name asc", m.state.UI.Sort)
+		t.Errorf("sort = %+v, want name asc, :sort name is invalid without a direction", m.state.UI.Sort)
 	}
 }

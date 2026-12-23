@@ -18,7 +18,7 @@ func TestPaneFetch_WithoutAnAppName_FetchesNothing(t *testing.T) {
 	}
 
 	if cmd := m.paneFetchCmds(); cmd != nil {
-		t.Error("expected no request while the app is unknown: it would GET /api/v1/applications/ " +
+		t.Error("expected no request until the tree has named the app: it would GET /api/v1/applications/ " +
 			"and the server's 403 surfaces as a bare \"permission denied\"")
 	}
 }
@@ -104,7 +104,7 @@ func TestResourceTreeLoaded_NamesAndFetchesAnAlreadyOpenPane(t *testing.T) {
 		t.Errorf("expected the loaded tree to name the pane target %+v, got %+v", want, mm.state.Events.Target)
 	}
 	if cmd == nil {
-		t.Error("expected the named pane to start its pending fetches")
+		t.Error("expected the named pane to start its pending fetches, with refresh disabled nothing else does")
 	}
 }
 

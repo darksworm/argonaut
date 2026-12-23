@@ -68,7 +68,7 @@ func TestTerminate_TKeyTargetsTheTreesAppInTreeView(t *testing.T) {
 	m.handleKeyMsg(testKeyMsg("t"))
 
 	if m.state.Mode != model.ModeConfirmTerminate {
-		t.Fatalf("Expected t to open the terminate confirmation, got mode %q", m.state.Mode)
+		t.Fatalf("Expected t to find the running phase in the app list, the tree has none, got mode %q", m.state.Mode)
 	}
 	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "test-app" {
 		t.Errorf("Expected the modal to target the tree's app, got %+v", st)
@@ -88,7 +88,7 @@ func TestTerminate_TrustsThePaneOverAStaleAppList(t *testing.T) {
 	m.handleKeyMsg(testKeyMsg("t"))
 
 	if m.state.Mode != model.ModeConfirmTerminate {
-		t.Fatalf("Expected the pane's Running phase to allow terminating, got mode %q", m.state.Mode)
+		t.Fatalf("Expected the pane's Running phase to allow terminating before the app list shows it, got mode %q", m.state.Mode)
 	}
 	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "test-app" {
 		t.Errorf("Expected the modal to target the pane's app, got %+v", st)
@@ -109,7 +109,7 @@ func TestTerminate_TargetsThePanesAppNotTheCursor(t *testing.T) {
 	m.handleKeyMsg(testKeyMsg("t"))
 
 	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "zzz-other-app" {
-		t.Errorf("Expected the modal to target the pane's app, got %+v", st)
+		t.Errorf("Expected the modal to target the pane's app also when a re-sort moves the cursor off it, got %+v", st)
 	}
 }
 
@@ -132,7 +132,8 @@ func TestTerminate_CancellingClearsTheWholeModal(t *testing.T) {
 			m.handleTerminateOperation()
 			m.state.Modals.Terminate.Error = "a previous attempt failed"
 			if key == "enter" {
-				m.state.Modals.Terminate.ConfirmSelected = 1 // Cancel
+				cancelButton := 1
+				m.state.Modals.Terminate.ConfirmSelected = cancelButton // Cancel
 			}
 
 			m.handleKeyMsg(testKeyMsg(key))
