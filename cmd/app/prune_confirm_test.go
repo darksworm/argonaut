@@ -311,6 +311,37 @@ func TestPruneConfirm_AppsWithTheSameNameAreReadAndApprovedInTheirOwnNamespace(t
 	}
 }
 
+func TestPruneConfirm_OnlyTheSameNameAppThatWaitsOpensTheDialog(t *testing.T) {
+	waits, runs := pruneConfirmWaitingApp("payments", "team-a"), fakeRunningApp("payments", "team-b", "waiting for healthy state of apps/Deployment/web")
+	for name, apps := range map[string][]string{"waiting app first": {waits, runs}, "waiting app last": {runs, waits}} {
+		t.Run(name, func(t *testing.T) {
+			for row, app := range apps {
+				m, _ := pruneConfirmModelWith(t, apps...)
+				m.state.Navigation.SelectedIdx = slices.IndexFunc(m.state.Apps, func(a model.App) bool {
+					return strings.Contains(app, *a.AppNamespace)
+				})
+
+				pruneConfirmPress(m, "c")
+
+				if opened := m.state.Modals.PruneConfirm != nil; opened != (app == waits) {
+					t.Errorf("row %d: dialog open = %t", row, opened)
+				}
+			}
+		})
+	}
+}
+
+func TestPruneConfirm_InTheListTheKeyMeansTheCursorNotALeftoverPane(t *testing.T) {
+	m, _ := pruneConfirmShopUnderTheCursor(t)
+	m.state.Events = &model.EventsState{Target: model.EventsTarget{AppName: "legacy-jobs", AppNamespace: "argocd"}, Details: pruneWaitPaneDetails()}
+
+	pruneConfirmPress(m, "c")
+
+	if st := pruneConfirmRequireStep(t, m, model.PruneDialogLoading); st.Target.AppName != "shop" {
+		t.Errorf("target = %+v, want the app under the cursor", st.Target)
+	}
+}
+
 func pruneConfirmEditShop(server *fakeArgoCDApps, edit func(metadata, opState map[string]any)) {
 	shop := server.find("shop", "argocd")
 	edit(shop["metadata"].(map[string]any), shop["status"].(map[string]any)["operationState"].(map[string]any))

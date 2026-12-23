@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/darksworm/argonaut/pkg/model"
 )
@@ -180,7 +181,9 @@ func TestPruneReview_AnotherSourceAtTheSameRevisionPrunesOtherResources(t *testi
 
 func TestPruneReview_SaysWhetherTheSyncStillWaits(t *testing.T) {
 	waiting := waitingSyncAtRevision("a1b2c3d", toPruneOnceConfirmed("ConfigMap", "demo", "orphan-config"))
-	approved, ended, approvedBefore := waiting, waiting, waiting
+	approved, ended, approvedBefore, withoutStart := waiting, waiting, waiting, waiting
+	withoutStart.Status.OperationState.StartedAt = time.Time{}
+	withoutStart.Metadata.Annotations = map[string]string{deletionApprovedAnnotation: "2026-12-22T08:00:00Z"}
 	approved.Metadata.Annotations = map[string]string{deletionApprovedAnnotation: "2026-12-22T09:00:00Z"}
 	approvedBefore.Metadata.Annotations = map[string]string{deletionApprovedAnnotation: "2026-12-22T08:59:59Z"}
 	ended.Status.OperationState.Phase = "Failed"
@@ -193,6 +196,7 @@ func TestPruneReview_SaysWhetherTheSyncStillWaits(t *testing.T) {
 		{"approval of an earlier sync", approvedBefore, model.PruneWaitOpen},
 		{"approved", approved, model.PruneWaitApproved},
 		{"ended", ended, model.PruneWaitOver},
+		{"approval of an unknown sync, no start time", withoutStart, model.PruneWaitOver},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
