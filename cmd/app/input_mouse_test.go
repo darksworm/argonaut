@@ -7,10 +7,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-// Starting a mouse selection forces a full repaint. If the terminal and the
-// renderer's model of it have drifted apart (e.g. after a resize glitch),
-// partial repaints show stale rows exactly where the user is about to
-// highlight — a full rewrite at selection start makes that impossible.
 func TestMouseSelectionStart_ForcesFullRepaint(t *testing.T) {
 	m := buildEventsPaneTestModel()
 

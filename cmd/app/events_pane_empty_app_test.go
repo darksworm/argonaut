@@ -6,8 +6,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// The pane can be opened before the resource tree has loaded, and until it
-// has, the tree cannot name the app the cursor sits in.
 func TestPaneFetch_WithoutAnAppName_FetchesNothing(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Events = &model.EventsState{
@@ -37,8 +35,6 @@ func TestPaneFetch_WithAnAppName_Fetches(t *testing.T) {
 	}
 }
 
-// The pane stays in its loading state so the already-armed refresh retries
-// once the tree has named the app.
 func TestPaneFetch_WithoutAnAppName_StaysLoadingSoTheRefreshRetries(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Events = &model.EventsState{
@@ -55,8 +51,6 @@ func TestPaneFetch_WithoutAnAppName_StaysLoadingSoTheRefreshRetries(t *testing.T
 	}
 }
 
-// The refresh is the retry the initial skip relies on, so it needs the same
-// guard: until the tree names the app, it would fetch the unnamed application.
 func TestPaneRefresh_WithoutAnAppName_FetchesNothing(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Events = &model.EventsState{
@@ -81,10 +75,6 @@ func TestPaneRefresh_WithAnAppName_Fetches(t *testing.T) {
 	}
 }
 
-// A pane opened before the resource tree arrives starts with an unnamed
-// target. The tree load must name that existing pane and start its pending
-// requests; waiting for a scheduled refresh is not sufficient when refresh is
-// disabled.
 func TestResourceTreeLoaded_NamesAndFetchesAnAlreadyOpenPane(t *testing.T) {
 	m := buildEventsPaneTestModel()
 	m.state.Events = &model.EventsState{
@@ -116,8 +106,6 @@ func TestResourceTreeLoaded_OutOfOrderSameNameOnlyNamesMatchingPane(t *testing.T
 		LoadSeq:        1,
 	}
 
-	// Two same-named applications are loading concurrently. The completion
-	// from the other namespace arrives first and must not claim this pane.
 	teaModel, cmd := m.Update(model.ResourceTreeLoadedMsg{
 		AppName: "test-app", AppNamespace: "other-namespace", SwitchEpoch: m.switchEpoch,
 	})

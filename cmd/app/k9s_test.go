@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-// TestInjectStatusBarAtFrameBoundaries tests the ANSI escape sequence processing
-// that injects the Argonaut status bar at frame boundaries in k9s output.
 func TestInjectStatusBarAtFrameBoundaries(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -21,8 +19,7 @@ func TestInjectStatusBarAtFrameBoundaries(t *testing.T) {
 		kind      string
 		namespace string
 		context   string
-		// check is a function that verifies the output
-		check func(t *testing.T, output []byte)
+		check     func(t *testing.T, output []byte)
 	}{
 		{
 			name:      "clear screen sequence triggers injection",
@@ -33,15 +30,12 @@ func TestInjectStatusBarAtFrameBoundaries(t *testing.T) {
 			namespace: "default",
 			context:   "test-ctx",
 			check: func(t *testing.T, output []byte) {
-				// Should contain clear screen followed by status bar
 				if !bytes.Contains(output, []byte("\x1b[2J")) {
 					t.Error("output should contain clear screen sequence")
 				}
-				// Status bar should contain save cursor
 				if !bytes.Contains(output, []byte("\x1b7")) {
 					t.Error("output should contain save cursor sequence")
 				}
-				// Status bar should contain restore cursor
 				if !bytes.Contains(output, []byte("\x1b8")) {
 					t.Error("output should contain restore cursor sequence")
 				}
@@ -56,7 +50,6 @@ func TestInjectStatusBarAtFrameBoundaries(t *testing.T) {
 			namespace: "kube-system",
 			context:   "prod",
 			check: func(t *testing.T, output []byte) {
-				// Status bar should be injected BEFORE cursor home
 				if !bytes.Contains(output, []byte("\x1b7")) {
 					t.Error("output should contain status bar (save cursor)")
 				}
@@ -102,7 +95,6 @@ func TestInjectStatusBarAtFrameBoundaries(t *testing.T) {
 			namespace: "default",
 			context:   "test",
 			check: func(t *testing.T, output []byte) {
-				// Output should be exactly the input - no injection
 				if !bytes.Equal(output, []byte("Hello World")) {
 					t.Errorf("expected pass-through, got: %q", output)
 				}
@@ -131,8 +123,6 @@ func TestInjectStatusBarAtFrameBoundaries(t *testing.T) {
 			namespace: "default",
 			context:   "test",
 			check: func(t *testing.T, output []byte) {
-				// Should have status bar injected at both boundaries
-				// Count save cursor sequences (one per injection)
 				count := bytes.Count(output, []byte("\x1b7"))
 				if count < 2 {
 					t.Errorf("expected 2 status bar injections, got %d", count)
@@ -154,7 +144,6 @@ func TestInjectStatusBarAtFrameBoundaries(t *testing.T) {
 	}
 }
 
-// TestBuildStatusBarSequence tests the status bar formatting.
 func TestBuildStatusBarSequence(t *testing.T) {
 	tests := []struct {
 		name         string
@@ -173,13 +162,13 @@ func TestBuildStatusBarSequence(t *testing.T) {
 			namespace: "default",
 			context:   "minikube",
 			wantContains: []string{
-				"\x1b7",        // Save cursor
-				"\x1b[24;1H",   // Move to row 24
-				"\x1b[2K",      // Clear line
-				"Argonaut",     // App name
-				"k9s",          // k9s identifier
-				":q to return", // Help text
-				"\x1b8",        // Restore cursor
+				"\x1b7",
+				"\x1b[24;1H",
+				"\x1b[2K",
+				"Argonaut",
+				"k9s",
+				":q to return",
+				"\x1b8",
 			},
 		},
 		{
@@ -228,10 +217,7 @@ func TestBuildStatusBarSequence(t *testing.T) {
 	}
 }
 
-// TestK9sResourceMapCoverage verifies that all common Kubernetes resource kinds
-// have mappings to k9s aliases.
 func TestK9sResourceMapCoverage(t *testing.T) {
-	// Expected mappings based on k9s conventions
 	expectedMappings := map[string]string{
 		"Pod":                     "pod",
 		"Deployment":              "deploy",
@@ -273,7 +259,6 @@ func TestK9sResourceMapCoverage(t *testing.T) {
 		})
 	}
 
-	// Verify no unexpected entries
 	for kind := range k9sResourceMap {
 		if _, expected := expectedMappings[kind]; !expected {
 			t.Logf("Note: k9sResourceMap has additional entry %q (may be intentional)", kind)
@@ -281,10 +266,7 @@ func TestK9sResourceMapCoverage(t *testing.T) {
 	}
 }
 
-// TestFindK9sContext_InCluster verifies that in-cluster always returns an error
-// so the context picker is shown, rather than blindly trusting current-context.
 func TestFindK9sContext_InCluster(t *testing.T) {
-	// Set up a kubeconfig with a current-context so the old code would have returned it
 	tempDir := t.TempDir()
 	kubeconfigPath := filepath.Join(tempDir, "config")
 	content := `apiVersion: v1
@@ -321,7 +303,6 @@ users:
 
 	m := &Model{}
 
-	// in-cluster must return error to trigger context picker
 	_, err := m.findK9sContext("in-cluster")
 	if err == nil {
 		t.Fatal("findK9sContext('in-cluster') should return error and not trust current-context, got nil")
@@ -330,7 +311,6 @@ users:
 		t.Errorf("unexpected error message: %v", err)
 	}
 
-	// Named cluster that matches a context should still work
 	ctx, err := m.findK9sContext("minikube")
 	if err != nil {
 		t.Fatalf("findK9sContext('minikube') unexpected error: %v", err)
@@ -339,7 +319,6 @@ users:
 		t.Errorf("expected context 'minikube', got %q", ctx)
 	}
 
-	// Unknown cluster should return error
 	_, err = m.findK9sContext("unknown-cluster")
 	if err == nil {
 		t.Fatal("findK9sContext('unknown-cluster') should return error, got nil")

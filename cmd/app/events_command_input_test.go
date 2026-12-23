@@ -67,8 +67,6 @@ func TestCommandBar_EventsHintsBothFlagOptions(t *testing.T) {
 	}
 }
 
-// Enter accepts the autocomplete suggestion only to finish what was typed.
-// A plain ":events off" must stay session-only, not run as ":events off always".
 func TestEventsCommand_Off_DoesNotWriteConfig(t *testing.T) {
 	cfgPath := filepath.Join(t.TempDir(), "config.toml")
 	t.Setenv("ARGONAUT_CONFIG", cfgPath)
@@ -84,7 +82,6 @@ func TestEventsCommand_Off_DoesNotWriteConfig(t *testing.T) {
 	}
 }
 
-// A partly typed flag still completes on Enter, without adding "always".
 func TestEventsCommand_PartialFlag_CompletesWithoutPersisting(t *testing.T) {
 	cfgPath := filepath.Join(t.TempDir(), "config.toml")
 	t.Setenv("ARGONAUT_CONFIG", cfgPath)
@@ -100,8 +97,6 @@ func TestEventsCommand_PartialFlag_CompletesWithoutPersisting(t *testing.T) {
 	}
 }
 
-// ":sort name" is invalid without a direction, so Enter still completes it
-// to the suggested ":sort name asc".
 func TestSortCommand_FieldOnly_CompletesDirection(t *testing.T) {
 	t.Setenv("ARGONAUT_CONFIG", filepath.Join(t.TempDir(), "config.toml"))
 	m := buildSyncTestModel(100, 30)
