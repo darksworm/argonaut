@@ -4,7 +4,6 @@ char_*_test.go	*
 model_update_*.go	*
 cmd/app/api_version_test.go	5
 cmd/app/batch_watch_test.go	24
-cmd/app/changelog.go	16
 cmd/app/changelog_test.go	4
 cmd/app/command_scope.go	35
 cmd/app/config_update_test.go	3
@@ -13,7 +12,6 @@ cmd/app/context_switch_test.go	22
 cmd/app/default_view_migration.go	3
 cmd/app/default_view_warning_test.go	21
 cmd/app/delete_integration_test.go	68
-cmd/app/delta_hint.go	34
 cmd/app/delta_hint_test.go	5
 cmd/app/events_command_input_test.go	3
 cmd/app/events_pane_empty_app_test.go	5
@@ -23,9 +21,7 @@ cmd/app/input_handlers_delete_test.go	93
 cmd/app/input_handlers_terminate_test.go	10
 cmd/app/input_mouse.go	16
 cmd/app/input_mouse_test.go	1
-cmd/app/k9s_sandbox_other.go	6
 cmd/app/k9s_test.go	24
-cmd/app/k9s_types.go	5
 cmd/app/main.go	1
 cmd/app/main_test.go	2
 cmd/app/model_init.go	34
@@ -44,7 +40,6 @@ cmd/app/namespace_disambiguation_test.go	12
 cmd/app/nav_router.go	34
 cmd/app/race_conditions_test.go	7
 cmd/app/resource_action_test.go	34
-cmd/app/resource_types.go	19
 cmd/app/resources_json_test.go	44
 cmd/app/rollback_pane_test.go	25
 cmd/app/startup_config.go	10
@@ -54,15 +49,10 @@ cmd/app/sync_policy.go	20
 cmd/app/sync_policy_behavior_test.go	12
 cmd/app/sync_policy_command_test.go	6
 cmd/app/sync_policy_keys_test.go	2
-cmd/app/sync_policy_lock.go	6
 cmd/app/sync_policy_lock_test.go	5
-cmd/app/sync_policy_save.go	21
 cmd/app/sync_policy_save_test.go	1
-cmd/app/sync_policy_watch.go	6
 cmd/app/sync_tree_reset_test.go	39
-cmd/app/theme_apply.go	22
 cmd/app/tree_navigation_namespace_test.go	7
-cmd/app/upgrade.go	28
 cmd/app/upgrade_test.go	2
 cmd/app/view.go	2
 cmd/app/view_desaturate_test.go	40

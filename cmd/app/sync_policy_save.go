@@ -1,8 +1,3 @@
-// File: sync_policy_save.go
-// Description: Runs a confirmed sync-policy save and applies the result
-// Version lookup happens under the target locks so a later save cannot write first
-// Dependencies: Bubble Tea, pkg/api, pkg/model, pkg/services
-
 package main
 
 import (
@@ -19,7 +14,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/services"
 )
 
-// syncPolicyCmd patches the automated sync policy for each confirmed app
 func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 	epoch := m.switchEpoch
 	targets := syncPolicyWriteTargets(writes)
@@ -43,7 +37,6 @@ func (m *Model) syncPolicyCmd(writes []syncPolicyWrite, saveSeq int) tea.Cmd {
 	return save.run
 }
 
-// syncPolicyWriteTargets lists the target of each write, in order
 func syncPolicyWriteTargets(writes []syncPolicyWrite) []model.AppActionTarget {
 	targets := make([]model.AppActionTarget, len(writes))
 	for i, write := range writes {
@@ -52,9 +45,6 @@ func syncPolicyWriteTargets(writes []syncPolicyWrite) []model.AppActionTarget {
 	return targets
 }
 
-// syncPolicySave is one confirmed save, with everything its command reads
-// captured when the command is built. version is filled in by the lookup
-// when startup has not stored it yet
 type syncPolicySave struct {
 	server  *model.Server
 	version string
@@ -65,7 +55,6 @@ type syncPolicySave struct {
 	epoch   int
 }
 
-// run patches every write and reports the result for this save and epoch
 func (s *syncPolicySave) run() tea.Msg {
 	appService := api.NewApplicationService(s.server)
 	applied, failed := applySyncPolicyWrites(s.locks, s.writes, s.prepareLocked, func(write syncPolicyWrite) (model.SyncPolicyApplied, error) {
@@ -80,17 +69,13 @@ func (s *syncPolicySave) run() tea.Msg {
 	return model.SyncPolicyCompletedMsg{Targets: s.targets, Applied: applied, Version: s.version, SaveSeq: s.saveSeq, SwitchEpoch: s.epoch}
 }
 
-// prepareLocked runs once the target locks are held
 func (s *syncPolicySave) prepareLocked() {
-	// Startup stores the server before the version request returns
 	if s.version == "" {
 		s.lookUpVersion()
 	}
 	cblog.With("component", "sync-policy").Info("Updating sync policy", "count", len(s.writes), "version", s.version)
 }
 
-// lookUpVersion asks the server for its Argo CD version. A failure leaves
-// version empty
 func (s *syncPolicySave) lookUpVersion() {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
 	v, err := services.NewArgoApiService(s.server).GetAPIVersion(ctx, s.server)
@@ -102,8 +87,6 @@ func (s *syncPolicySave) lookUpVersion() {
 	}
 }
 
-// writeOne patches one app's automated sync policy and returns what the
-// server now stores
 func (s *syncPolicySave) writeOne(appService *api.ApplicationService, write syncPolicyWrite) (model.SyncPolicyApplied, error) {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
 	storedEnabled, storedPrune, storedSelfHeal, err := appService.SetAutomatedSyncPolicy(ctx, write.target.AppName, write.target.AppNamespace, write.enabled, write.prune, write.selfHeal, s.version)
@@ -121,7 +104,6 @@ func (s *syncPolicySave) writeOne(appService *api.ApplicationService, write sync
 	}, nil
 }
 
-// partialFailureMsg reports a save in which at least one write failed
 func (s *syncPolicySave) partialFailureMsg(applied []model.SyncPolicyApplied, failed []string) tea.Msg {
 	cblog.With("component", "sync-policy").Error("Sync policy update partially failed",
 		"failed", len(failed), "succeeded", len(applied), "total", len(s.writes))
@@ -135,10 +117,6 @@ func (s *syncPolicySave) partialFailureMsg(applied []model.SyncPolicyApplied, fa
 	}
 }
 
-// applySyncPolicyWrites patches every target while holding those apps' locks
-// prepare runs after the locks are taken, so a version lookup cannot let a
-// later save write first. A later save that shares a target waits until this
-// save has finished
 func applySyncPolicyWrites(locks *syncPolicyTargetLocks, writes []syncPolicyWrite, prepare func(), writeOne func(syncPolicyWrite) (model.SyncPolicyApplied, error)) (applied []model.SyncPolicyApplied, failed []string) {
 	if locks == nil {
 		locks = newSyncPolicyTargetLocks()
@@ -164,13 +142,11 @@ func applySyncPolicyWrites(locks *syncPolicyTargetLocks, writes []syncPolicyWrit
 	return applied, failed
 }
 
-// syncPolicyModalMatches reports whether this completion still belongs to the open dialog
 func (m *Model) syncPolicyModalMatches(targets []model.AppActionTarget, saveSeq int) bool {
 	st := m.state.Modals.SyncPolicy
 	return st != nil && m.state.Mode == model.ModeConfirmSyncPolicy && st.SaveSeq == saveSeq && slices.Equal(st.Targets, targets)
 }
 
-// applySyncPolicyCompleted closes the syncPolicy modal and shows the new values
 func (m *Model) applySyncPolicyCompleted(msg model.SyncPolicyCompletedMsg) (tea.Model, tea.Cmd) {
 	if msg.SwitchEpoch != m.switchEpoch {
 		return m, nil
@@ -187,13 +163,11 @@ func (m *Model) applySyncPolicyCompleted(msg model.SyncPolicyCompletedMsg) (tea.
 	return m, m.showFooterNotice(status)
 }
 
-// syncPolicyAppKey is one app in the list, by name and namespace
 type syncPolicyAppKey struct {
 	name      string
 	namespace string
 }
 
-// syncPolicyKey is the list-update identity for a confirmed target
 func syncPolicyKey(target model.AppActionTarget) syncPolicyAppKey {
 	ns := ""
 	if target.AppNamespace != nil {
@@ -202,9 +176,6 @@ func syncPolicyKey(target model.AppActionTarget) syncPolicyAppKey {
 	return syncPolicyAppKey{name: target.AppName, namespace: ns}
 }
 
-// rememberSyncPolicy copies a successful save onto the apps list
-// A completion older than one already written for that app is skipped
-// A watch that observed the policy after this save started keeps those values
 func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied, saveSeq int) {
 	if len(applied) == 0 {
 		return
@@ -223,8 +194,6 @@ func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied, saveSeq in
 	}
 }
 
-// rememberAppSyncPolicy applies every saved item that is this app, in order,
-// and reports whether the app changed
 func (m *Model) rememberAppSyncPolicy(app *model.App, applied []model.SyncPolicyApplied, saveSeq int) bool {
 	changed := false
 	for _, item := range applied {
@@ -235,8 +204,6 @@ func (m *Model) rememberAppSyncPolicy(app *model.App, applied []model.SyncPolicy
 	return changed
 }
 
-// rememberSyncPolicyItem copies one saved item onto app when the item is
-// that app (name and namespace) and no newer save or watch wrote it first
 func (m *Model) rememberSyncPolicyItem(app *model.App, item model.SyncPolicyApplied, saveSeq int) bool {
 	if app.Name != item.Target.AppName || !sameAppNamespace(app.AppNamespace, item.Target.AppNamespace) {
 		return false
@@ -256,9 +223,6 @@ func (m *Model) rememberSyncPolicyItem(app *model.App, item model.SyncPolicyAppl
 	return true
 }
 
-// applySyncPolicyError keeps the modal open when it is still the one
-// that started this request, so the reason stays readable and the save can
-// be retried
 func (m *Model) applySyncPolicyError(msg model.SyncPolicyErrorMsg) (tea.Model, tea.Cmd) {
 	if msg.SwitchEpoch != m.switchEpoch {
 		return m, nil
@@ -279,13 +243,11 @@ func (m *Model) applySyncPolicyError(msg model.SyncPolicyErrorMsg) (tea.Model, t
 	return m, notice
 }
 
-// closeSyncPolicyModal drops the modal so the next Ctrl+S starts clean
 func (m *Model) closeSyncPolicyModal() {
 	m.state.Mode = model.ModeNormal
 	m.state.Modals.SyncPolicy = nil
 }
 
-// syncPolicyStatus is the status-line text after a successful save
 func syncPolicyStatus(targets []model.AppActionTarget) string {
 	if len(targets) == 1 {
 		return "Sync policy updated for " + targets[0].AppName
