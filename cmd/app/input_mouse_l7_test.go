@@ -13,11 +13,12 @@ import (
 
 func l7CopiedTextFile(t *testing.T) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "copied")
+	dir := t.TempDir()
+	t.Chdir(dir)
 	configured := clipboard.GetCopyCommand()
 	t.Cleanup(func() { clipboard.SetCopyCommand(configured) })
-	clipboard.SetCopyCommand("tee " + path)
-	return path
+	clipboard.SetCopyCommand("tee copied")
+	return filepath.Join(dir, "copied")
 }
 
 func TestL7_SelectionIsCopiedInATerminalThatSendsNoReleaseEvent(t *testing.T) {
