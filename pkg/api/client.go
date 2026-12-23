@@ -31,8 +31,23 @@ type Client struct {
 
 var customHTTPClient *http.Client
 
+var extraHeaders http.Header
+
 func SetHTTPClient(client *http.Client) {
 	customHTTPClient = client
+}
+
+func SetExtraHeaders(headers http.Header) {
+	extraHeaders = headers.Clone()
+}
+
+func ParseHeader(raw string) (name, value string, err error) {
+	name, value, found := strings.Cut(raw, ":")
+	name = strings.TrimSpace(name)
+	if !found || name == "" || strings.ContainsAny(name, " \t") {
+		return "", "", fmt.Errorf("header %q must look like 'Name: value'", raw)
+	}
+	return name, strings.TrimSpace(value), nil
 }
 
 func NewClient(server *model.Server) *Client {
@@ -219,10 +234,17 @@ func (c *Client) newStreamRequest(ctx context.Context, url string) (*http.Reques
 			WithUserAction("Check the server URL and try again")
 	}
 
+	addExtraHeaders(req)
 	c.authorize(req)
 	req.Header.Set("Accept", "text/event-stream")
 	req.Header.Set("Cache-Control", "no-cache")
 	return req, nil
+}
+
+func addExtraHeaders(req *http.Request) {
+	for name, values := range extraHeaders {
+		req.Header[name] = append([]string(nil), values...)
+	}
 }
 
 func (c *Client) authorize(req *http.Request) {
@@ -315,6 +337,7 @@ func (c *Client) newJSONRequest(ctx context.Context, target requestTarget, body 
 			WithUserAction("Check the server URL and try again")
 	}
 
+	addExtraHeaders(req)
 	c.authorize(req)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")

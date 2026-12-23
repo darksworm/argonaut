@@ -15,6 +15,7 @@ import (
 
 type loginState struct {
 	clientCert clientCertFiles
+	headers    headerFlags
 	offer      *loginOffer
 	running    bool
 	browser    *browserLogin
@@ -86,6 +87,7 @@ func (m *Model) loginTarget() loginTarget {
 		contextName:          m.currentContextName,
 		portForwardNamespace: m.config.GetPortForwardNamespace(),
 		clientCert:           m.login.clientCert,
+		headers:              m.login.headers,
 		running:              m.state.Server,
 		tunnelled:            m.usesTunnel(),
 		kubeContext:          m.login.tunnelKubeContext,
@@ -247,7 +249,7 @@ func (m *Model) onLoginReload(msg loginReloadMsg) (tea.Model, tea.Cmd) {
 }
 
 func (login loginState) carriedToNewModel(contextStays bool) loginState {
-	carried := loginState{clientCert: login.clientCert, tunnelURL: login.tunnelURL, tunnelKubeContext: login.tunnelKubeContext}
+	carried := loginState{clientCert: login.clientCert, headers: login.headers, tunnelURL: login.tunnelURL, tunnelKubeContext: login.tunnelKubeContext}
 	if contextStays {
 		carried.renewal = login.renewal
 	}

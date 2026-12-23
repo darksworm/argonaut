@@ -273,6 +273,16 @@ argonaut --ca-cert=/path/to/ca.crt
 
 The `argocd` CLI does not get this option. To log in from Argonaut, add the CA to the trust store of your system too.
 
+### Custom request headers
+
+If Argo CD sits behind an authenticating proxy such as Cloudflare Access, pass the headers it needs with `--header`. Repeat it for more than one header:
+
+```bash
+argonaut --header "cf-access-token: $(cloudflared access token --app=https://argocd.example.com)"
+```
+
+Argonaut sends these headers with every Argo CD API request, and passes them to `argocd login` as `--header` too.
+
 ### Port-forward mode
 
 If you cannot reach your Argo CD server directly (for example, it runs in a private cluster), Argonaut can connect through `kubectl port-forward`:
