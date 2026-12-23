@@ -1,9 +1,12 @@
 package main
 
 import (
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
@@ -61,4 +64,73 @@ func TestTreeEventsPane_OpenedBeforeAnyTreeLoadedShowsTheRowUnderTheCursor(t *te
 			treeRowRequirePaneOn(t, m, treeRowPlace{row: "Application api", owner: "argocd/api"})
 		})
 	}
+}
+
+func treeRowReportPaneFetches(cmd tea.Cmd, due chan<- model.PaneFetchDueMsg) {
+	switch msg := cmd().(type) {
+	case model.PaneFetchDueMsg:
+		due <- msg
+	case tea.BatchMsg:
+		for _, each := range msg {
+			go treeRowReportPaneFetches(each, due)
+		}
+	}
+}
+
+func treeRowWaitForPaneFetch(t *testing.T, cmd tea.Cmd) model.PaneFetchDueMsg {
+	t.Helper()
+	if cmd == nil {
+		t.Fatal("the pane moved without a command that loads its data")
+	}
+	due := make(chan model.PaneFetchDueMsg, 1)
+	go treeRowReportPaneFetches(cmd, due)
+	select {
+	case msg := <-due:
+		return msg
+	case <-time.After(charCmdTimeout):
+		t.Fatal("the pane moved but never loads its data")
+		return model.PaneFetchDueMsg{}
+	}
+}
+
+func treeRowRequirePaneLoads(t *testing.T, m *Model, retarget tea.Cmd) {
+	t.Helper()
+	due := treeRowWaitForPaneFetch(t, retarget)
+	apiLog := h4API(t, m)
+	_, fetch := m.Update(due)
+	for _, load := range charRunWithTimeout(t, fetch).(tea.BatchMsg) {
+		charRunWithTimeout(t, load)
+	}
+	if got := sameNameRequestedApps(t, apiLog); !slices.Equal(got, []string{"team-b/web", "team-b/web"}) {
+		t.Errorf("want the events and the details of team-b/web, got requests for %q", got)
+	}
+}
+
+func TestTreeEventsPane_LoadsTheRowThatASearchJumpsTo(t *testing.T) {
+	jumps := map[string]struct{ before, key string }{
+		"enter": {"/ w e b", "enter"},
+		"n":     {treeRowSearchForAppRows, "n"},
+		"N":     {treeRowSearchForAppRows, "N"},
+	}
+	for name, jump := range jumps {
+		t.Run(name, func(t *testing.T) {
+			m, _ := treeRowModel(t, []string{"argocd/api", "team-b/web"})
+			m = treeRowPressKeys(t, m, jump.before)
+
+			next, retarget := m.handleKeyMsg(charKey(jump.key))
+
+			treeRowRequireCursorOn(t, next.(*Model), "Application web")
+			treeRowRequirePaneLoads(t, next.(*Model), retarget)
+		})
+	}
+}
+
+func TestTreeEventsPane_LoadsTheRowThatALiveUpdatePutsUnderTheCursor(t *testing.T) {
+	m, _ := treeRowModel(t, []string{"argocd/api", "team-b/web"})
+	m = treeRowPressKeys(t, m, "down")
+
+	next, retarget := m.Update(model.ResourceTreeStreamMsg{AppName: "api", AppNamespace: "argocd", TreeJSON: []byte(`{"nodes":[]}`)})
+
+	treeRowRequireCursorOn(t, next.(*Model), "Application web")
+	treeRowRequirePaneLoads(t, next.(*Model), retarget)
 }

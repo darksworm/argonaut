@@ -34,3 +34,17 @@ func TestTreeRefresh_RefreshesTheAppThatOwnsTheRow(t *testing.T) {
 		}
 	}
 }
+
+func TestTreeRefresh_OnAChildAppRefreshesTheParentApp(t *testing.T) {
+	for _, loadOrder := range treeRowLoadOrdersWithWeb {
+		t.Run(strings.Join(loadOrder, " then "), func(t *testing.T) {
+			m, apiLog := treeRowModel(t, loadOrder)
+			m = treeRowMoveToChildAppOfWeb(t, m, "team-a/child")
+
+			treeRowPressKeys(t, m, ": r e f r e s h enter")
+
+			parent := treeRowPlace{owner: "team-b/web"}
+			treeRowRequireOnly(t, treeRowRequests(apiLog, treeRowIsRefresh), treeRowRefreshRequest(parent, "true"))
+		})
+	}
+}
