@@ -6,7 +6,7 @@ state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
   ~ state.UI.Command: "app api" -> ""
   ~ inputComponents.commandInput: textinput.Model value="app api" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
-  + state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["argocd/api"] = true
 cmd: nil
 
 ### apps :app web
@@ -16,7 +16,7 @@ state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
   ~ state.UI.Command: "app web" -> ""
   ~ inputComponents.commandInput: textinput.Model value="app web" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
-  + state.Selections.SelectedApps["web"] = true
+  + state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
 
 ### apps :apps worker
@@ -27,7 +27,7 @@ state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
   ~ state.UI.Command: "apps worker" -> ""
   ~ inputComponents.commandInput: textinput.Model value="apps worker" focused=true pos=11 -> textinput.Model value="" focused=false pos=0
-  + state.Selections.SelectedApps["worker"] = true
+  + state.Selections.SelectedApps["argocd/worker"] = true
 cmd: nil
 
 ### apps :application web
@@ -37,7 +37,7 @@ state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
   ~ state.UI.Command: "application web" -> ""
   ~ inputComponents.commandInput: textinput.Model value="application web" focused=true pos=15 -> textinput.Model value="" focused=false pos=0
-  + state.Selections.SelectedApps["web"] = true
+  + state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
 
 ### apps :app WEB x
@@ -68,7 +68,7 @@ state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
   ~ state.UI.Command: "APPS worker x" -> ""
   ~ inputComponents.commandInput: textinput.Model value="APPS worker x" focused=true pos=13 -> textinput.Model value="" focused=false pos=0
-  + state.Selections.SelectedApps["worker"] = true
+  + state.Selections.SelectedApps["argocd/worker"] = true
 cmd: nil
 
 ### apps :app nope
@@ -90,10 +90,10 @@ cmd: nil
 state:
   ~ state.Mode: "command" -> "normal"
   ~ state.Navigation.SelectedIdx: 2 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "app web" -> ""
   ~ inputComponents.commandInput: textinput.Model value="app web" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
-  + state.Selections.SelectedApps["web"] = true
+  + state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
 
 ### scoped :apps
@@ -102,7 +102,7 @@ state:
   ~ state.Mode: "command" -> "normal"
   ~ state.Navigation.SelectedIdx: 2 -> 0
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "apps" -> ""
   ~ inputComponents.commandInput: textinput.Model value="apps" focused=true pos=4 -> textinput.Model value="" focused=false pos=0
 cmd: nil
@@ -116,7 +116,7 @@ state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
   ~ state.UI.Command: "app api" -> ""
   ~ inputComponents.commandInput: textinput.Model value="app api" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
-  + state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["argocd/api"] = true
 cmd: nil
 
 ### tree :app

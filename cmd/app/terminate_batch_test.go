@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -18,8 +19,10 @@ func terminateTestApp(name, namespace, phase string) model.App {
 }
 
 func checkApps(m *Model, names ...string) {
-	for _, name := range names {
-		m.toggleSelectionOfApp(name)
+	for _, app := range m.state.Apps {
+		if slices.Contains(names, app.Name) {
+			m.toggleSelectionOfApp(app.CheckKey())
+		}
 	}
 }
 
@@ -98,10 +101,33 @@ func TestTerminate_CheckedAppsWithoutARunningSyncShowANotice(t *testing.T) {
 	expectTerminateRefused(t, m, "No running sync in the checked apps")
 }
 
-func TestTerminate_CheckedNameInTwoNamespacesIsRefused(t *testing.T) {
-	m := modelWithApps(terminateTestApp("web", "team-a", "Running"), terminateTestApp("web", "team-b", "Succeeded"))
-	checkApps(m, "web")
-	expectTerminateRefused(t, m, "Multiple apps named web — clear the selection and use that row")
+func TestTerminate_SameNameAppsStopOnlyWhereTheyAreChecked(t *testing.T) {
+	teamA, teamB := terminateTestApp("web", "team-a", "Running"), terminateTestApp("web", "team-b", "Running")
+	for _, c := range []struct {
+		name    string
+		checked []model.App
+		want    string
+	}{
+		{"team-a", []model.App{teamA}, "?appNamespace=team-a\n"},
+		{"team-b", []model.App{teamB}, "?appNamespace=team-b\n"},
+		{"both", []model.App{teamA, teamB}, "?appNamespace=team-a\n" + terminateRoute("web") + "?appNamespace=team-b\n"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			m := modelWithApps(teamA, teamB)
+			log := serveTerminations(t, m)
+			for _, app := range c.checked {
+				m.toggleSelectionOfApp(app.CheckKey())
+			}
+			m.handleTerminateOperation()
+
+			confirmAndApply(t, m, "y")
+
+			if got, want := log.String(), terminateRoute("web")+c.want; got != want {
+				t.Errorf("requests:\n%swant:\n%s", got, want)
+			}
+			expectChecks(t, m, "")
+		})
+	}
 }
 
 func TestTerminate_CheckedAppUsesTheNewerPhaseOfTheOpenPane(t *testing.T) {
@@ -232,7 +258,7 @@ func confirmAndApply(t *testing.T, m *Model, key string) {
 func checkedNames(m *Model) string {
 	var names []string
 	for _, app := range m.state.Apps {
-		if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
+		if model.HasInStringSet(m.state.Selections.SelectedApps, app.CheckKey()) {
 			names = append(names, app.Name)
 		}
 	}
@@ -587,7 +613,7 @@ func TestTerminate_WithoutAServerEveryCheckedAppFailsWithThatReason(t *testing.T
 
 func TestTerminate_CheckOfADeletedAppLeavesTheAppUnderTheCursorAsTheTarget(t *testing.T) {
 	m := modelWithApps(terminateTestApp("api", "argocd", "Running"))
-	checkApps(m, "docs")
+	m.toggleSelectionOfApp(terminateTestApp("docs", "argocd", "").CheckKey())
 
 	m.handleTerminateOperation()
 

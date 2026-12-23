@@ -275,8 +275,8 @@ cmd: ran
     msg.AppCount = 2
     msg.Success = true
 api:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":true}
-  POST /api/v1/applications/worker/sync body={"appNamespace":"","dryRun":false,"prune":true}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":true}
+  POST /api/v1/applications/worker/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":true}
 
 ### nil target: y
 == handleConfirmSyncKeys("y")

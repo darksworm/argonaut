@@ -21,8 +21,8 @@ cmd: set
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.Modals.DeleteAppName: &"__MULTI__" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""
   ~ state.Modals.DeleteLoading: true -> false
@@ -63,8 +63,8 @@ cmd: set
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.Modals.DeleteAppName: &"__MULTI__" -> nil
   ~ state.Modals.DeleteConfirmationKey: "Y" -> ""
   ~ state.Modals.DeleteLoading: true -> false
@@ -101,8 +101,8 @@ cmd: set
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.Modals.DeleteAppName: &"__MULTI__" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""
   ~ state.Modals.DeleteLoading: true -> false

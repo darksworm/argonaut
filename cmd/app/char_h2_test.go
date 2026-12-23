@@ -655,7 +655,7 @@ var h2NormalKeyCases = []h2KeyCase{
 	{"t on a running app asks to terminate", func(m *Model) { m.state.Apps[0].SyncOp = h1Phase("Running") },
 		[]string{"t"}, nil, nil},
 	{"r with 2 selected apps opens both", func(m *Model) {
-		m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"api", "worker"})
+		m.state.Selections.SelectedApps = charCheckSet("api", "worker")
 	}, []string{"r"}, nil, nil},
 	{"d opens the diff", nil, []string{"d"}, nil, nil},
 	{"K opens the context picker", nil, []string{"K"}, nil, nil},

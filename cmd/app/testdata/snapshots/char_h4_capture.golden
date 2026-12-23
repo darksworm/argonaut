@@ -41,6 +41,7 @@ old server api:
 new server api: none
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
   msg.SwitchEpoch = 3
 state: unchanged
 cmd: nil
@@ -55,7 +56,7 @@ new server api: none
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
   ~ state.Modals.DeleteAppName: &"api" -> nil
   ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""

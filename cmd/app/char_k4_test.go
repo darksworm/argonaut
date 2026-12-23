@@ -100,7 +100,7 @@ func k4All(setups ...func(t *testing.T, m *Model)) func(t *testing.T, m *Model) 
 }
 
 func k4Checked(names ...string) func(t *testing.T, m *Model) {
-	return func(_ *testing.T, m *Model) { m.state.Selections.SelectedApps = model.StringSetFromSlice(names) }
+	return func(_ *testing.T, m *Model) { m.state.Selections.SelectedApps = charCheckSet(names...) }
 }
 
 func k4Listed(apps []model.App) func(t *testing.T, m *Model) {

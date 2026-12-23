@@ -111,8 +111,9 @@ func TestHandleAppDelete_MultipleAppsSelected_InitiatesMultiDelete(t *testing.T)
 	m.state.Navigation.SelectedIdx = 0
 
 	// Select multiple apps
-	m.state.Selections.SelectedApps["test-app"] = true
-	m.state.Selections.SelectedApps["zzz-other-app"] = true
+	for _, app := range m.state.Apps {
+		m.state.Selections.SelectedApps[app.CheckKey()] = true
+	}
 
 	// Call handleAppDelete
 	teaModel, cmd := m.handleAppDelete()

@@ -9,6 +9,7 @@ state:
 cmd: ran
   msg model.AppDeleteSuccessMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
     msg.SwitchEpoch = 2
 app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
 requests, sorted:

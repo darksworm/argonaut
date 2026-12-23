@@ -153,8 +153,8 @@ cmd: ran
     msg.AppCount = 2
     msg.Success = true
 api:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
-  POST /api/v1/applications/worker/sync body={"appNamespace":"","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
+  POST /api/v1/applications/worker/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
 
 ### tree view without a tree: s goes to resource sync
 == key "s"

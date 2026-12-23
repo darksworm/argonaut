@@ -141,12 +141,12 @@ func (m *Model) runResourcesCommand(call commandCall) (tea.Model, tea.Cmd) {
 	var selectedApp *model.App
 
 	if target == "" {
-		names := m.checkedAppNamesForResources()
-		if len(names) > 1 {
-			return m.openMultiAppResourceTree(names)
+		checked := m.checkedAppsForResources()
+		if len(checked) > 1 {
+			return m.openMultiAppResourceTree(checked)
 		}
 		var stop tea.Cmd
-		if target, selectedApp, stop = m.resourcesTargetFromSelection(names); stop != nil {
+		if target, selectedApp, stop = m.resourcesTargetFromSelection(checked); stop != nil {
 			return m, stop
 		}
 	}
@@ -157,18 +157,22 @@ func (m *Model) runResourcesCommand(call commandCall) (tea.Model, tea.Cmd) {
 	return m.openSingleAppResourceTree(target, selectedApp)
 }
 
-func (m *Model) checkedAppNamesForResources() []string {
+func (m *Model) checkedAppsForResources() []string {
 	sel := m.state.Selections.SelectedApps
-	names := make([]string, 0, len(sel))
-	for name, ok := range sel {
+	checked := make([]string, 0, len(sel))
+	for checkKey, ok := range sel {
 		if ok {
-			names = append(names, name)
+			checked = append(checked, checkKey)
 		}
 	}
-	return names
+	return checked
 }
 
-func (m *Model) openMultiAppResourceTree(names []string) (tea.Model, tea.Cmd) {
+func (m *Model) openMultiAppResourceTree(checked []string) (tea.Model, tea.Cmd) {
+	apps, refusal := m.checkedAppsForOneTree(checked)
+	if refusal != nil {
+		return m, refusal
+	}
 	m.cleanupTreeWatchers()
 	m.treeView = m.newTreeView()
 	m.treeNav.Reset()
@@ -177,10 +181,9 @@ func (m *Model) openMultiAppResourceTree(names []string) (tea.Model, tea.Cmd) {
 	m.clearTreeApp()
 	m.treeLoading = true
 	var cmds []tea.Cmd
-	for _, n := range names {
-		appObj := m.appForResourceTree(n)
-		cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-		cmds = append(cmds, m.startWatchingResourceTree(*appObj))
+	for _, app := range apps {
+		cmds = append(cmds, m.startLoadingResourceTree(app))
+		cmds = append(cmds, m.startWatchingResourceTree(app))
 	}
 	cmds = append(cmds, m.consumeTreeEvent())
 	return m, tea.Batch(cmds...)
@@ -195,9 +198,10 @@ func (m *Model) appForResourceTree(name string) *model.App {
 	return &model.App{Name: name}
 }
 
-func (m *Model) resourcesTargetFromSelection(names []string) (string, *model.App, tea.Cmd) {
-	if len(names) == 1 {
-		return names[0], nil, nil
+func (m *Model) resourcesTargetFromSelection(checked []string) (string, *model.App, tea.Cmd) {
+	if len(checked) == 1 {
+		app := m.checkedApp(checked[0])
+		return app.Name, &app, nil
 	}
 	if m.state.Navigation.View != model.ViewApps {
 		return "", nil, func() tea.Msg {

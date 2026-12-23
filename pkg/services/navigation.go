@@ -131,16 +131,16 @@ func (s *NavigationServiceImpl) ToggleSelection(currentView model.View, selected
 		return nil
 	}
 
-	appName := appNameFromItem(item)
+	checkKey := checkKeyFromItem(item)
 	next := make(map[string]bool)
 	for k, v := range currentSelectedApps {
 		next[k] = v
 	}
 
-	if model.HasInStringSet(next, appName) {
-		next = model.RemoveFromStringSet(next, appName)
+	if model.HasInStringSet(next, checkKey) {
+		next = model.RemoveFromStringSet(next, checkKey)
 	} else {
-		next = model.AddToStringSet(next, appName)
+		next = model.AddToStringSet(next, checkKey)
 	}
 
 	return &SelectionUpdate{
@@ -278,13 +278,12 @@ func stringValue(item interface{}) string {
 	return ""
 }
 
-// appNameFromItem extracts app name from an item (assuming it's an App)
-func appNameFromItem(item interface{}) string {
+func checkKeyFromItem(item interface{}) string {
 	if app, ok := item.(model.App); ok {
-		return app.Name
+		return app.CheckKey()
 	}
 	if app, ok := item.(*model.App); ok && app != nil {
-		return app.Name
+		return app.CheckKey()
 	}
 	return ""
 }

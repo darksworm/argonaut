@@ -252,7 +252,7 @@ func TestChar_A3_DeleteApplication(t *testing.T) {
 }
 
 func a3Select(names ...string) func(s *a1Server, m *Model) {
-	return func(s *a1Server, m *Model) { m.state.Selections.SelectedApps = model.StringSetFromSlice(names) }
+	return func(s *a1Server, m *Model) { m.state.Selections.SelectedApps = charCheckSet(names...) }
 }
 
 func a3DeleteSelected(cascade bool, policy string) func(m *Model) tea.Cmd {
@@ -290,7 +290,9 @@ func TestChar_A3_DeleteSelectedApplications(t *testing.T) {
 			a3Answer(a3WorkerRoute, http.StatusNotFound, a1ArgoError(5, "not found")))},
 		{name: "an app not in state.Apps: no namespace", setup: a3Both(a3DeleteAnswers, a3Select("ghost"))},
 		{name: "a selection entry set to false still counts", setup: a3Both(a3DeleteAnswers,
-			func(s *a1Server, m *Model) { m.state.Selections.SelectedApps = map[string]bool{"api": false} })},
+			func(s *a1Server, m *Model) {
+				m.state.Selections.SelectedApps = map[string]bool{charCheckKey("api"): false}
+			})},
 		{name: "cascade off, orphan", setup: a3Both(a3DeleteAnswers, a3Select("api")), build: a3DeleteSelected(false, "orphan")},
 		{name: "cascade on, no policy", setup: a3Both(a3DeleteAnswers, a3Select("api")), build: a3DeleteSelected(true, "")},
 		{name: "invalid policy: the service fails before a request", setup: a3Both(a3DeleteAnswers, a3Select("api")),
@@ -298,7 +300,7 @@ func TestChar_A3_DeleteSelectedApplications(t *testing.T) {
 		{name: "web selected, state.Apps replaced after the build (team-b listed first)",
 			setup: a3Both(a3DeleteAnswers, a3Select("web")), then: "state.Apps -> a new list with web of team-b first", change: a3TeamBFirst},
 		{name: "web selected, selection changed after the build", setup: a3Both(a3DeleteAnswers, a3Select("web")),
-			then: "selection -> api", change: func(m *Model) { m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"api"}) }},
+			then: "selection -> api", change: func(m *Model) { m.state.Selections.SelectedApps = charCheckSet("api") }},
 		{name: "server dropped after the build", setup: a3Both(a3DeleteAnswers, a3Select("api")), then: a3DropText, change: a3DropServer},
 		{name: "context switched after the build", setup: a3Both(a3DeleteAnswers, a3Select("api")),
 			then: a3SwitchText, change: a3SwitchContext, update: true},

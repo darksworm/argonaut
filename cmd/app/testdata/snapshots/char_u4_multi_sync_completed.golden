@@ -42,8 +42,8 @@ logs: none
 state:
   ~ state.Mode: "confirm-sync" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.Modals.ConfirmTarget: &"web" -> nil
   ~ state.Modals.ConfirmSyncLoading: true -> false
   ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
@@ -60,7 +60,7 @@ logs: none
 state:
   ~ state.Mode: "confirm-sync" -> "normal"
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
   ~ state.Modals.ConfirmTarget: &"web" -> nil
   ~ state.Modals.ConfirmSyncLoading: true -> false
   ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
@@ -78,8 +78,8 @@ state:
   ~ state.Mode: "confirm-sync" -> "normal"
   ~ state.Navigation.View: "apps" -> "tree"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.Modals.ConfirmTarget: &"web" -> nil
   ~ state.Modals.ConfirmSyncLoading: true -> false
   - state.SavedNavigation = nil
@@ -91,8 +91,8 @@ state:
   + state.SavedNavigation.len = 1
   + state.SavedNavigation[0].View = "apps"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["web"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["team-a/web"] = true
   + treeWatchCleanups = nil
 cmd: batch of 5 commands, ran [0 2], results sorted
   loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
@@ -113,8 +113,8 @@ logs: none
 state:
   ~ state.Navigation.View: "apps" -> "tree"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.Modals.ConfirmTarget: &"web" -> nil
   ~ state.Modals.ConfirmSyncLoading: true -> false
   - state.SavedNavigation = nil
@@ -126,8 +126,8 @@ state:
   + state.SavedNavigation.len = 1
   + state.SavedNavigation[0].View = "apps"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["web"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["team-a/web"] = true
   + treeWatchCleanups = nil
 cmd: batch of 5 commands, ran [0 2], results sorted
   loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
@@ -149,8 +149,8 @@ state:
   ~ state.Mode: "confirm-sync" -> "normal"
   ~ state.Navigation.View: "apps" -> "tree"
   ~ state.Selections.SelectedApps.len: 2 -> 0
+  - state.Selections.SelectedApps["argocd/worker"] = true
   - state.Selections.SelectedApps["ghost"] = true
-  - state.Selections.SelectedApps["worker"] = true
   ~ state.Modals.ConfirmTarget: &"web" -> nil
   ~ state.Modals.ConfirmSyncLoading: true -> false
   - state.SavedNavigation = nil
@@ -162,8 +162,8 @@ state:
   + state.SavedNavigation.len = 1
   + state.SavedNavigation[0].View = "apps"
   + state.SavedSelections.SelectedApps.len = 2
+  + state.SavedSelections.SelectedApps["argocd/worker"] = true
   + state.SavedSelections.SelectedApps["ghost"] = true
-  + state.SavedSelections.SelectedApps["worker"] = true
   + treeWatchCleanups = nil
 cmd: batch of 5 commands, ran [0 2], results sorted
   loaded app="ghost" namespace="" health="" sync="" tree={"nodes":[]} resources="" epoch=2
@@ -185,8 +185,8 @@ state:
   ~ state.Mode: "confirm-sync" -> "normal"
   ~ state.Navigation.View: "apps" -> "tree"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["worker"] = false
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = false
   ~ state.Modals.ConfirmTarget: &"web" -> nil
   ~ state.Modals.ConfirmSyncLoading: true -> false
   - state.SavedNavigation = nil
@@ -198,8 +198,8 @@ state:
   + state.SavedNavigation.len = 1
   + state.SavedNavigation[0].View = "apps"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["worker"] = false
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["argocd/worker"] = false
   + treeWatchCleanups = nil
 cmd: batch of 3 commands, ran [0], results sorted
   loaded app="api" namespace="argocd" health="Degraded" sync="OutOfSync" tree={"nodes":[]} resources="" epoch=2
@@ -217,8 +217,8 @@ logs: none
 state:
   ~ state.Mode: "confirm-sync" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = false
-  - state.Selections.SelectedApps["worker"] = false
+  - state.Selections.SelectedApps["argocd/api"] = false
+  - state.Selections.SelectedApps["argocd/worker"] = false
   ~ state.Modals.ConfirmTarget: &"web" -> nil
   ~ state.Modals.ConfirmSyncLoading: true -> false
   ~ statusService.currentStatus: "" -> "Sync initiated for 2 app(s)"
@@ -235,8 +235,8 @@ logs: none
 state:
   ~ state.Mode: "confirm-sync" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.UI.TreeApp: &model.TreeAppInfo -> nil
   ~ state.Modals.ConfirmTarget: &"web" -> nil
   ~ state.Modals.ConfirmSyncLoading: true -> false
@@ -251,8 +251,8 @@ state:
   + state.SavedNavigation[0].TreeApp.Name = "web"
   + state.SavedNavigation[0].TreeApp.AppNamespace = &"team-b"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["web"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["team-a/web"] = true
   + treeView.Model = set tea.Model
   + treeView.width = 94
   + treeView.height = 30

@@ -81,30 +81,6 @@ func TestSyncPolicyCommand_NamespaceQualifiedOpensThatApp(t *testing.T) {
 	}
 }
 
-// TestSyncPolicySelection_DuplicateNameDoesNotOpen verifies a checked name that
-// matches two apps does not open the popup. Both rows look selected
-func TestSyncPolicySelection_DuplicateNameDoesNotOpen(t *testing.T) {
-	m := buildSyncTestModel(100, 30)
-	nsProd := "prod"
-	nsDev := "dev"
-	m.state.Apps = []model.App{
-		{Name: "web", AppNamespace: &nsProd},
-		{Name: "web", AppNamespace: &nsDev},
-	}
-	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
-
-	next, _ := m.handleSyncPolicy()
-	m = next.(*Model)
-
-	if m.state.Mode == model.ModeConfirmSyncPolicy || m.state.Modals.SyncPolicy != nil {
-		t.Fatal("ambiguous selection must not open the sync policy popup")
-	}
-	const want = "Multiple apps named web — clear the selection and edit that row"
-	if m.state.UI.FooterNotice != want {
-		t.Fatalf("footer notice %q, want %q", m.state.UI.FooterNotice, want)
-	}
-}
-
 // Untouched Mixed controls keep each app's value when other controls change.
 func TestSyncPolicySelection_MixedControls(t *testing.T) {
 	m := buildSyncTestModel(100, 30)

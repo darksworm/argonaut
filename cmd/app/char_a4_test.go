@@ -193,7 +193,7 @@ func a4WebWithoutNamespace() model.App {
 }
 
 func a4SelectionToWorker(m *Model) {
-	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"worker"})
+	m.state.Selections.SelectedApps = charCheckSet("worker")
 }
 
 const a4SelectionText = "selection -> worker"
@@ -218,8 +218,8 @@ func TestChar_A4_SyncSelectedApplications(t *testing.T) {
 		{name: "1 selected: api, prune, force and dry run", setup: a4Select("api"),
 			build: a4SyncSelected(a4Flags{prune: true, force: true, dryRun: true})},
 		{name: "3 selected: api, worker, web", setup: a4Select("api", "worker", "web"), unordered: true},
-		{name: "a selection entry set to false is synced", setup: a4SelectMap(map[string]bool{"api": false}), update: true},
-		{name: "web selected (team-a and team-b listed): no app namespace", setup: a4Select("web")},
+		{name: "a selection entry set to false is synced", setup: a4SelectMap(map[string]bool{charCheckKey("api"): false}), update: true},
+		{name: "web of team-a selected (team-b listed too): team-a", setup: a4Select("web")},
 		{name: "1 selected fails: api answers 403", setup: a3Both(a4Forbidden(a4SyncRoute("api")), a3Select("api")), update: true},
 		{name: "1 selected with an empty name: the service fails before a request", setup: a4SelectMap(map[string]bool{"": true}), update: true},
 		{name: "selection changed after the build", setup: a4Select("api"), then: a4SelectionText, change: a4SelectionToWorker},
@@ -307,13 +307,13 @@ func TestChar_A4_RefreshMultipleApplications(t *testing.T) {
 		{name: "no server, epoch 0", setup: a4NoServerEpochZero("api"), update: true},
 		{name: "no selection", setup: a4Answers, update: true},
 		{name: "no selection, epoch 0", setup: a3Both(a4Answers, a3EpochZero), update: true},
-		{name: "only entry set to false: nothing selected", setup: a4SelectMap(map[string]bool{"api": false}), update: true},
-		{name: "api set to false, worker true: api skipped", setup: a4SelectMap(map[string]bool{"api": false, "worker": true}), update: true},
+		{name: "only entry set to false: nothing selected", setup: a4SelectMap(map[string]bool{charCheckKey("api"): false}), update: true},
+		{name: "api set to false, worker true: api skipped", setup: a4SelectMap(map[string]bool{charCheckKey("api"): false, charCheckKey("worker"): true}), update: true},
 		{name: "1 selected: api", setup: a4Select("api"), update: true},
 		{name: "1 selected: api, epoch 0", setup: a3Both(a4Select("api"), a3EpochZero), update: true},
 		{name: "1 selected: api, hard", setup: a4Select("api"), build: a4RefreshSelected(a4Flags{hard: true}), update: true},
 		{name: "3 selected: api, worker, web", setup: a4Select("api", "worker", "web"), unordered: true, update: true},
-		{name: "web selected (team-a and team-b listed): the last listed, team-b", setup: a4Select("web")},
+		{name: "web of team-a selected (team-b listed too): team-a", setup: a4Select("web")},
 		{name: "web selected, state.Apps replaced after the build (team-b listed first)", setup: a4Select("web"),
 			then: a4TeamBFirstText, change: a3TeamBFirst},
 		{name: "an app not in state.Apps: no namespace", setup: a4Select("ghost")},
@@ -359,7 +359,7 @@ func a4ResourceShots() []a4Shot {
 	}
 	return []a4Shot{
 		{name: "web: the first listed web with a namespace, team-a", setup: a4Answers},
-		{name: "web, first listed without a namespace: team-b",
+		{name: "web, first listed without a namespace: no namespace",
 			setup: a3Both(a4Answers, a4WithApps(a4WebWithoutNamespace(), charApps()[1], charApps()[3]))},
 		{name: "an app not in state.Apps: no namespace", setup: a4Answers, build: one("ghost")},
 		{name: "an app without a namespace", setup: a3Both(a4Answers, a4WithApps(append(charApps(), a4LoneApp())...)), build: one("lone")},
@@ -402,7 +402,7 @@ func TestChar_A4_SyncSelectedApplicationsStopsAtFirstFailure(t *testing.T) {
 	a1Logs(t)
 	s := a1API(t)
 	m := a1Model(s)
-	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"api", "worker", "web"})
+	m.state.Selections.SelectedApps = charCheckSet("api", "worker", "web")
 	from := s.mark()
 	msg := charRunWithTimeout(t, m.syncSelectedApplications(false, false, false))
 	failed, ok := msg.(model.StructuredErrorMsg)

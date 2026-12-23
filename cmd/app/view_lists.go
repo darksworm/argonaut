@@ -170,7 +170,7 @@ func (m *Model) renderAppRow(app model.App, isCursor bool) string {
 	desaturating := m.willDesaturateBase()
 	highlight := appRowHighlight{
 		cursor:   isCursor && !desaturating,
-		selected: m.state.Selections.HasSelectedApp(app.Name),
+		selected: m.state.Selections.HasSelectedApp(app.CheckKey()),
 		// Check if this app should flash (refresh feedback). Suppress
 		// flash highlight while a desaturating modal is up — a transient
 		// success-color flash on an unrelated row reads as "this random

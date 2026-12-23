@@ -25,8 +25,8 @@ func TestHandleKeyMsg_CtrlSOpensSyncPolicy(t *testing.T) {
 	m = buildSyncTestModel(100, 30)
 	m.state.Apps = []model.App{web, api}
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
-	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "web")
-	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, "api")
+	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, web.CheckKey())
+	m.state.Selections.SelectedApps = model.AddToStringSet(m.state.Selections.SelectedApps, api.CheckKey())
 	next, _ = m.handleKeyMsg(testKeyMsg("ctrl+s"))
 	m = next.(*Model)
 	st = m.state.Modals.SyncPolicy

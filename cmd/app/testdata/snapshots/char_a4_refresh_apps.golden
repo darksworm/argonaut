@@ -160,7 +160,7 @@ run:
     msg.Success = true
 requests, sorted:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
-  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
 logs without an app, in order: none
 logs that name an app, sorted: none
@@ -176,7 +176,7 @@ state:
   + state.UI.RefreshFlashApps["worker"] = true
 cmd: set
 
-== build web selected (team-a and team-b listed): the last listed, team-b
+== build web of team-a selected (team-b listed too): team-a
 state: unchanged
 cmd: set
 run:
@@ -184,7 +184,7 @@ run:
     msg.AppCount = 1
     msg.Success = true
 requests:
-  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
 logs: none
 
 == build web selected, state.Apps replaced after the build (team-b listed first)
@@ -196,7 +196,7 @@ run:
     msg.AppCount = 1
     msg.Success = true
 requests:
-  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
 logs: none
 
 == build an app not in state.Apps: no namespace
@@ -230,7 +230,7 @@ run:
     msg.Success = true
 requests, sorted:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
-  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
 logs without an app, in order: none
 logs that name an app, sorted:
@@ -256,7 +256,7 @@ run:
     msg.Success = true
 requests, sorted:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
-  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
 logs without an app, in order: none
 logs that name an app, sorted:
@@ -272,7 +272,7 @@ run:
     msg.Success = true
 requests, sorted:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
-  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
 logs without an app, in order: none
 logs that name an app, sorted:
