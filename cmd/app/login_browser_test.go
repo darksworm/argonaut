@@ -137,7 +137,7 @@ func TestTheLinkOfABrowserLoginCanBeCopied(t *testing.T) {
 	}
 	copied := filepath.Join(t.TempDir(), "copied")
 	copyScript := filepath.Join(t.TempDir(), "copy")
-	if err := os.WriteFile(copyScript, []byte("#!/bin/sh\n/bin/cat > '"+copied+"'\n"), 0o700); err != nil {
+	if err := os.WriteFile(copyScript, []byte("#!/bin/sh\nPATH='"+toolsOfTheTestRun+"'\ncat > '"+copied+"'\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	requireScreenLines(t, pressCopy(copyScript), "[c]      link copied")
