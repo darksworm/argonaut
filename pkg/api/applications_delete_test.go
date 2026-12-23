@@ -19,7 +19,6 @@ func TestDeleteApplication_Success(t *testing.T) {
 			t.Errorf("Expected path /api/v1/applications/test-app, got %s", r.URL.Path)
 		}
 
-		// Check query parameters
 		cascade := r.URL.Query().Get("cascade")
 		if cascade != "true" {
 			t.Errorf("Expected cascade=true, got %s", cascade)
@@ -78,7 +77,6 @@ func TestDeleteApplication_NotFound(t *testing.T) {
 		t.Fatal("Expected error for 404 response")
 	}
 
-	// Check that the error contains appropriate context
 	if err.Error() == "" {
 		t.Error("Expected error message to be non-empty")
 	}

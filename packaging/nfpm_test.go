@@ -36,9 +36,6 @@ func loadReleaseConfig(t *testing.T) goreleaserConfig {
 	return cfg
 }
 
-// apk treats a package that provides its own name as conflicting with itself,
-// so "apk add" refuses it. That broke the argonaut 2.20.1 apk on Alpine.
-// dpkg and rpm ignore such entries, so they only ever mattered for apk.
 func TestNFPMPackagesDoNotProvideOrConflictWithThemselves(t *testing.T) {
 	cfg := loadReleaseConfig(t)
 	for _, pkg := range cfg.NFPMs {

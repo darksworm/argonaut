@@ -85,9 +85,6 @@ func TestListEvents_ResourceScoped_SendsAllResourceParams(t *testing.T) {
 	}
 }
 
-// Cluster-scoped resources (Namespace, ClusterRole, …) have no namespace;
-// the server accepts uid+name with an empty resourceNamespace (verified
-// against a live Argo CD).
 func TestListEvents_ClusterScopedResource_SendsEmptyNamespace(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
@@ -126,7 +123,7 @@ func TestListEvents_PartialResourceParams_FailsWithoutRequest(t *testing.T) {
 
 	_, err := svc.ListEvents(context.Background(), ListEventsParams{
 		AppName:     "demo-app",
-		ResourceUID: "abc-123", // name and namespace missing
+		ResourceUID: "abc-123",
 	})
 	if err == nil {
 		t.Fatal("expected an error for partial resource params, got nil")
@@ -239,8 +236,6 @@ func TestListEvents_ReturnsEventsNewestFirst(t *testing.T) {
 	}
 }
 
-// Helm/controller errors embed newlines and tabs; a message must reach the
-// renderer as a single line or it breaks the pane frame row accounting.
 func TestListEvents_MultilineMessage_IsFlattenedToOneLine(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"items":[{
@@ -266,7 +261,6 @@ func TestListEvents_MultilineMessage_IsFlattenedToOneLine(t *testing.T) {
 	}
 }
 
-// Full git SHAs bloat event messages; they read fine at 8 characters.
 func TestListEvents_LongShasInMessages_AreShortened(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"items":[{

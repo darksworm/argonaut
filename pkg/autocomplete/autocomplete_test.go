@@ -54,7 +54,7 @@ func TestResolveAlias(t *testing.T) {
 		{"logs", "logs"},
 		{"log", "logs"},
 		{"l", "logs"},
-		{"unknown", "unknown"}, // Should return input if not found
+		{"unknown", "unknown"},
 	}
 
 	for _, test := range tests {
@@ -68,7 +68,6 @@ func TestResolveAlias(t *testing.T) {
 func TestGetCommandInfo(t *testing.T) {
 	engine := NewAutocompleteEngine()
 
-	// Test valid command
 	info := engine.GetCommandInfo("cluster")
 	if info == nil {
 		t.Fatal("GetCommandInfo(cluster) should not return nil")
@@ -80,21 +79,17 @@ func TestGetCommandInfo(t *testing.T) {
 		t.Error("cluster command should take an argument")
 	}
 
-	// Test alias resolution
 	info = engine.GetCommandInfo("cls")
 	if info == nil || info.Command != "cluster" {
 		t.Error("GetCommandInfo should resolve alias 'cls' to 'cluster'")
 	}
 
-	// Test invalid command
 	info = engine.GetCommandInfo("invalid")
 	if info != nil {
 		t.Error("GetCommandInfo(invalid) should return nil")
 	}
 }
 
-// TestSyncPolicyCommandRegistered verifies :syncpolicy is in the engine and
-// completes application names
 func TestSyncPolicyCommandRegistered(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	info := engine.GetCommandInfo("syncpolicy")
@@ -123,16 +118,13 @@ func TestGetCommandAutocomplete_EmptyInput(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Test just ":"
 	suggestions := engine.GetCommandAutocomplete(":", state)
 	if len(suggestions) == 0 {
 		t.Error("Should return command suggestions for ':'")
 	}
 
-	// Should contain all primary commands
 	primaryCommands := []string{":all", ":app", ":cluster", ":diff", ":logs", ":namespace", ":project", ":resources", ":rollback", ":sync", ":up"}
 
-	// Check that all expected commands are present (subset check since we have aliases)
 	for _, exp := range primaryCommands {
 		found := false
 		for _, sug := range suggestions {
@@ -151,7 +143,6 @@ func TestGetCommandAutocomplete_CommandCompletion(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Test partial command
 	suggestions := engine.GetCommandAutocomplete(":cl", state)
 	expected := []string{":clear", ":cluster", ":clusters", ":cls"}
 
@@ -173,21 +164,17 @@ func TestGetCommandAutocomplete_ArgumentCompletion(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Test GetArgumentSuggestions directly first
 	directSuggestions := engine.GetArgumentSuggestions("cluster", "", state)
 	t.Logf("Direct argument suggestions for 'cluster': %v", directSuggestions)
 
-	// Test cluster argument completion
 	suggestions := engine.GetCommandAutocomplete(":cluster ", state)
 	t.Logf("GetCommandAutocomplete result for ':cluster ': %v", suggestions)
 
-	// Should suggest all clusters
 	expectedClusters := []string{":cluster analytics", ":cluster prod", ":cluster staging"}
 	if !reflect.DeepEqual(suggestions, expectedClusters) {
 		t.Errorf("Expected %v, got %v", expectedClusters, suggestions)
 	}
 
-	// Test partial cluster completion
 	suggestions = engine.GetCommandAutocomplete(":cluster p", state)
 	expected := []string{":cluster prod"}
 	if !reflect.DeepEqual(suggestions, expected) {
@@ -199,29 +186,23 @@ func TestGetCommandAutocomplete_FilteredSuggestions(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Set cluster scope to "prod"
 	state.Selections.ScopeClusters = model.StringSetFromSlice([]string{"prod"})
 
-	// Test namespace completion with cluster filter
 	suggestions := engine.GetCommandAutocomplete(":namespace ", state)
 
-	// Should only suggest namespaces from "prod" cluster
 	expected := []string{":namespace api", ":namespace web"}
 	if !reflect.DeepEqual(suggestions, expected) {
 		t.Errorf("Expected %v, got %v", expected, suggestions)
 	}
 
-	// Add namespace scope
 	state.Selections.ScopeNamespaces = model.StringSetFromSlice([]string{"web"})
 
-	// Test project completion with cluster and namespace filters
 	suggestions = engine.GetCommandAutocomplete(":project ", state)
 	expected = []string{":project ecommerce", ":project platform"}
 	if !reflect.DeepEqual(suggestions, expected) {
 		t.Errorf("Expected %v, got %v", expected, suggestions)
 	}
 
-	// Test app completion with all filters
 	state.Selections.ScopeProjects = model.StringSetFromSlice([]string{"ecommerce"})
 	suggestions = engine.GetCommandAutocomplete(":app ", state)
 	expected = []string{":app frontend"}
@@ -234,7 +215,6 @@ func TestGetCommandAutocomplete_NoArgumentCommands(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Test commands that don't take arguments
 	suggestions := engine.GetCommandAutocomplete(":logs ", state)
 	if suggestions != nil {
 		t.Error("logs command should not provide argument suggestions")
@@ -250,13 +230,11 @@ func TestGetCommandAutocomplete_InvalidInput(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Test input not starting with ":"
 	suggestions := engine.GetCommandAutocomplete("cluster", state)
 	if suggestions != nil {
 		t.Error("Should return nil for input not starting with ':'")
 	}
 
-	// Test empty input
 	suggestions = engine.GetCommandAutocomplete("", state)
 	if suggestions != nil {
 		t.Error("Should return nil for empty input")
@@ -267,7 +245,6 @@ func TestGetCommandAutocomplete_CaseInsensitive(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Test case insensitive command matching
 	suggestions1 := engine.GetCommandAutocomplete(":CL", state)
 	suggestions2 := engine.GetCommandAutocomplete(":cl", state)
 
@@ -275,7 +252,6 @@ func TestGetCommandAutocomplete_CaseInsensitive(t *testing.T) {
 		t.Error("Command matching should be case insensitive")
 	}
 
-	// Test case insensitive argument matching
 	suggestions1 = engine.GetCommandAutocomplete(":cluster P", state)
 	suggestions2 = engine.GetCommandAutocomplete(":cluster p", state)
 
@@ -288,7 +264,6 @@ func TestSortCommandAutocomplete(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Test sort command exists
 	info := engine.GetCommandInfo("sort")
 	if info == nil {
 		t.Fatal("sort command should be registered")
@@ -297,28 +272,24 @@ func TestSortCommandAutocomplete(t *testing.T) {
 		t.Error("sort command should take an argument")
 	}
 
-	// Test sort field suggestions with trailing space
 	suggestions := engine.GetCommandAutocomplete(":sort ", state)
 	expectedFields := []string{":sort health", ":sort name", ":sort sync"}
 	if !reflect.DeepEqual(suggestions, expectedFields) {
 		t.Errorf("Expected %v, got %v", expectedFields, suggestions)
 	}
 
-	// Test partial field completion
 	suggestions = engine.GetCommandAutocomplete(":sort n", state)
 	expected := []string{":sort name"}
 	if !reflect.DeepEqual(suggestions, expected) {
 		t.Errorf("Expected %v, got %v", expected, suggestions)
 	}
 
-	// Test direction suggestions after field with trailing space
 	suggestions = engine.GetCommandAutocomplete(":sort name ", state)
 	expectedDirs := []string{":sort name asc", ":sort name desc"}
 	if !reflect.DeepEqual(suggestions, expectedDirs) {
 		t.Errorf("Expected %v, got %v", expectedDirs, suggestions)
 	}
 
-	// Test partial direction completion
 	suggestions = engine.GetCommandAutocomplete(":sort name d", state)
 	expected = []string{":sort name desc"}
 	if !reflect.DeepEqual(suggestions, expected) {
@@ -326,23 +297,16 @@ func TestSortCommandAutocomplete(t *testing.T) {
 	}
 }
 
-// TestSortCommandRequiresDirection tests that ":sort name" (without direction)
-// shows direction suggestions to guide the user to complete the command.
-// Direction is required - the command is not valid without it.
 func TestSortCommandRequiresDirection(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// When user types ":sort name" (complete field, no trailing space),
-	// autocomplete should suggest directions to help complete the command
 	suggestions := engine.GetCommandAutocomplete(":sort name", state)
 
-	// Should suggest direction options
 	if len(suggestions) != 2 {
 		t.Errorf("Expected 2 direction suggestions for ':sort name', which is not valid without a direction, got %d: %v", len(suggestions), suggestions)
 	}
 
-	// Verify the suggestions are the expected directions
 	expected := map[string]bool{":sort name asc": true, ":sort name desc": true}
 	for _, s := range suggestions {
 		if !expected[s] {
@@ -393,7 +357,6 @@ func TestThemeCommandAutocomplete(t *testing.T) {
 	engine := NewAutocompleteEngine()
 	state := createTestState()
 
-	// Test theme command exists
 	info := engine.GetCommandInfo("theme")
 	if info == nil {
 		t.Fatal("theme command should be registered")
@@ -405,13 +368,11 @@ func TestThemeCommandAutocomplete(t *testing.T) {
 		t.Errorf("Expected ArgType 'theme', got %s", info.ArgType)
 	}
 
-	// Test theme argument suggestions
 	suggestions := engine.GetArgumentSuggestions("theme", "", state)
 	if len(suggestions) == 0 {
 		t.Error("Should return theme suggestions")
 	}
 
-	// Verify expected themes are present (suggestions will have ":theme " prefix)
 	expectedThemes := []string{":theme oxocarbon", ":theme dracula", ":theme nord", ":theme gruvbox", ":theme tokyo-night", ":theme monokai"}
 	suggestionMap := make(map[string]bool)
 	for _, suggestion := range suggestions {
@@ -424,7 +385,6 @@ func TestThemeCommandAutocomplete(t *testing.T) {
 		}
 	}
 
-	// Test prefix matching
 	prefixSuggestions := engine.GetArgumentSuggestions("theme", "d", state)
 	found := false
 	for _, suggestion := range prefixSuggestions {
@@ -437,7 +397,6 @@ func TestThemeCommandAutocomplete(t *testing.T) {
 		t.Error("Should find ':theme dracula' when searching with prefix 'd'")
 	}
 
-	// Test full command autocomplete
 	fullSuggestions := engine.GetCommandAutocomplete(":theme ", state)
 	if len(fullSuggestions) == 0 {
 		t.Error("Should return suggestions for ':theme ' command")
@@ -447,7 +406,6 @@ func TestThemeCommandAutocomplete(t *testing.T) {
 func TestAppSetCommandAutocomplete(t *testing.T) {
 	engine := NewAutocompleteEngine()
 
-	// Create state with apps that have ApplicationSet references
 	appset1 := "nerdy-demo"
 	appset2 := "production-apps"
 
@@ -456,12 +414,11 @@ func TestAppSetCommandAutocomplete(t *testing.T) {
 			{Name: "app-from-appset-1", ApplicationSet: &appset1},
 			{Name: "app-from-appset-2", ApplicationSet: &appset1},
 			{Name: "prod-app-1", ApplicationSet: &appset2},
-			{Name: "standalone-app", ApplicationSet: nil}, // No ApplicationSet
+			{Name: "standalone-app", ApplicationSet: nil},
 		},
 		Selections: *model.NewSelectionState(),
 	}
 
-	// Test appset command exists
 	info := engine.GetCommandInfo("appset")
 	if info == nil {
 		t.Fatal("appset command should be registered")
@@ -473,13 +430,11 @@ func TestAppSetCommandAutocomplete(t *testing.T) {
 		t.Errorf("Expected ArgType 'appset', got %s", info.ArgType)
 	}
 
-	// Test appset argument suggestions
 	suggestions := engine.GetArgumentSuggestions("appset", "", state)
 	if len(suggestions) != 2 {
 		t.Errorf("Expected 2 unique ApplicationSet suggestions, got %d: %v", len(suggestions), suggestions)
 	}
 
-	// Verify expected appsets are present
 	suggestionMap := make(map[string]bool)
 	for _, s := range suggestions {
 		suggestionMap[s] = true
@@ -491,7 +446,6 @@ func TestAppSetCommandAutocomplete(t *testing.T) {
 		t.Error("Should suggest ':appset production-apps'")
 	}
 
-	// Test prefix matching
 	prefixSuggestions := engine.GetArgumentSuggestions("appset", "n", state)
 	if len(prefixSuggestions) != 1 {
 		t.Errorf("Expected 1 suggestion for prefix 'n', got %d: %v", len(prefixSuggestions), prefixSuggestions)
@@ -500,7 +454,6 @@ func TestAppSetCommandAutocomplete(t *testing.T) {
 		t.Errorf("Expected ':appset nerdy-demo', got %s", prefixSuggestions[0])
 	}
 
-	// Test alias resolution
 	if engine.ResolveAlias("appsets") != "appset" {
 		t.Error("'appsets' should resolve to 'appset'")
 	}
@@ -515,7 +468,6 @@ func TestAppSetCommandAutocomplete(t *testing.T) {
 func TestAppSetCommandAutocomplete_NoAppSets(t *testing.T) {
 	engine := NewAutocompleteEngine()
 
-	// Create state with apps that have NO ApplicationSet references
 	state := &model.AppState{
 		Apps: []model.App{
 			{Name: "standalone-app-1"},

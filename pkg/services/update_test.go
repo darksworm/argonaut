@@ -129,7 +129,6 @@ func TestParseChecksumForAsset(t *testing.T) {
 
 func TestVerifySHA256(t *testing.T) {
 	data := []byte("abc")
-	// sha256("abc")
 	const good = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	if err := verifySHA256(data, good); err != nil {
 		t.Fatalf("expected checksum to verify: %v", err)
@@ -154,34 +153,27 @@ func TestDownloadAndReplaceRejectsMissingChecksum(t *testing.T) {
 	}
 }
 
-// --- IsVersionNewer ---------------------------------------------------------
-
 func TestIsVersionNewer(t *testing.T) {
 	tests := []struct {
 		newV, currentV string
 		want           bool
 	}{
-		// dev → always upgrade
 		{"v1.0.0", "dev", true},
 		{"1.0.0", "dev", true},
 
-		// same → no
 		{"v1.0.0", "v1.0.0", false},
 		{"1.0.0", "v1.0.0", false},
 		{"v1.0.0", "1.0.0", false},
 
-		// strict greater
 		{"v1.0.1", "v1.0.0", true},
 		{"v1.1.0", "v1.0.9", true},
 		{"v2.0.0", "v1.99.99", true},
 		{"v1.0.0", "v0.99.99", true},
 
-		// strict less
 		{"v1.0.0", "v1.0.1", false},
 		{"v1.0.9", "v1.1.0", false},
 		{"v1.99.99", "v2.0.0", false},
 
-		// length mismatch (padded with zeros)
 		{"v1.0", "v1.0.0", false},
 		{"v1.0.0.1", "v1.0.0", true},
 		{"v1.0", "v1.0.1", false},
@@ -194,8 +186,6 @@ func TestIsVersionNewer(t *testing.T) {
 		})
 	}
 }
-
-// --- findDownloadURL --------------------------------------------------------
 
 func TestFindDownloadURL_PrefersExactPlatformMatch(t *testing.T) {
 	svc := &UpdateServiceImpl{}
@@ -252,8 +242,6 @@ func TestFindDownloadURL_AmdAlias(t *testing.T) {
 	}
 }
 
-// --- findChecksumAssetURL ---------------------------------------------------
-
 func TestFindChecksumAssetURL(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -282,13 +270,6 @@ func TestFindChecksumAssetURL(t *testing.T) {
 	}
 }
 
-// --- CheckForUpdates (HTTP-mocked) ------------------------------------------
-
-// newUpdateServiceWithGitHubBase returns an UpdateService wired to call the
-// given base URL for both the release-info request and the checksum-asset
-// request. It does this by replacing the default http.Client transport with
-// one that rewrites the request URL on the fly, so the production code path
-// (`https://api.github.com/...`) is exercised unchanged.
 func newUpdateServiceWithGitHubBase(t *testing.T, baseURL string) UpdateService {
 	t.Helper()
 	httpClient := &http.Client{
@@ -307,7 +288,6 @@ type rewriteTransport struct {
 }
 
 func (rt *rewriteTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	// Rewrite api.github.com → mock host; keep path+query intact.
 	if req.URL.Host == "api.github.com" {
 		newURL := rt.base + req.URL.Path
 		if req.URL.RawQuery != "" {

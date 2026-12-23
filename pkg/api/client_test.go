@@ -56,7 +56,6 @@ func TestClient_GrpcWebRootPath_URLConstruction(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Track the actual request path received by the server
 			var receivedPath string
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				receivedPath = r.URL.Path
@@ -65,20 +64,17 @@ func TestClient_GrpcWebRootPath_URLConstruction(t *testing.T) {
 			}))
 			defer server.Close()
 
-			// Create client with the test configuration
 			client := NewClient(&model.Server{
 				BaseURL:         server.URL,
 				Token:           "test-token",
 				GrpcWebRootPath: tt.grpcWebRootPath,
 			})
 
-			// Make a GET request to test URL construction
 			_, err := client.Get(context.Background(), tt.requestPath)
 			if err != nil {
 				t.Fatalf("Unexpected error: %v", err)
 			}
 
-			// Verify the server received the expected path
 			if receivedPath != tt.expectedFullPath {
 				t.Errorf("Expected path %s, got %s", tt.expectedFullPath, receivedPath)
 			}
@@ -87,7 +83,6 @@ func TestClient_GrpcWebRootPath_URLConstruction(t *testing.T) {
 }
 
 func TestClient_GrpcWebRootPath_AllMethods(t *testing.T) {
-	// Test that all HTTP methods (GET, POST, PUT, DELETE) use the root path correctly
 	expectedPath := "/argocd/api/v1/test"
 	grpcWebRootPath := "argocd"
 	requestPath := "/api/v1/test"

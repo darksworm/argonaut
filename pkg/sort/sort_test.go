@@ -7,7 +7,6 @@ import (
 	pkgsort "github.com/darksworm/argonaut/pkg/sort"
 )
 
-// testItem implements pkgsort.Sortable for use in tests.
 type testItem struct {
 	health string
 	sync   string
@@ -35,7 +34,7 @@ func TestSort_HealthAsc(t *testing.T) {
 	}
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortAsc})
 	got := names(items)
-	want := []string{"b", "c", "a"} // Degraded < Progressing < Healthy
+	want := []string{"b", "c", "a"}
 	for i, n := range want {
 		if got[i] != n {
 			t.Errorf("HealthAsc pos %d: got %q want %q (full: %v)", i, got[i], n, got)
@@ -51,7 +50,7 @@ func TestSort_HealthDesc(t *testing.T) {
 	}
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortDesc})
 	got := names(items)
-	want := []string{"a", "c", "b"} // Healthy > Progressing > Degraded
+	want := []string{"a", "c", "b"}
 	for i, n := range want {
 		if got[i] != n {
 			t.Errorf("HealthDesc pos %d: got %q want %q (full: %v)", i, got[i], n, got)
@@ -67,7 +66,7 @@ func TestSort_SyncAsc(t *testing.T) {
 	}
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldSync, Direction: model.SortAsc})
 	got := names(items)
-	want := []string{"b", "c", "a"} // OutOfSync < Unknown < Synced
+	want := []string{"b", "c", "a"}
 	for i, n := range want {
 		if got[i] != n {
 			t.Errorf("SyncAsc pos %d: got %q want %q (full: %v)", i, got[i], n, got)
@@ -83,7 +82,7 @@ func TestSort_SyncDesc(t *testing.T) {
 	}
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldSync, Direction: model.SortDesc})
 	got := names(items)
-	want := []string{"a", "c", "b"} // Synced > Unknown > OutOfSync
+	want := []string{"a", "c", "b"}
 	for i, n := range want {
 		if got[i] != n {
 			t.Errorf("SyncDesc pos %d: got %q want %q (full: %v)", i, got[i], n, got)
@@ -123,7 +122,6 @@ func TestSort_NameDesc(t *testing.T) {
 	}
 }
 
-// TestSort_HealthTiebreakByName verifies that equal health values are broken by name.
 func TestSort_HealthTiebreakByName(t *testing.T) {
 	items := []testItem{
 		{health: "Healthy", name: "zebra"},
@@ -132,7 +130,7 @@ func TestSort_HealthTiebreakByName(t *testing.T) {
 	}
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortAsc})
 	got := names(items)
-	want := []string{"alpha", "apple", "zebra"} // Degraded first, then Healthy sorted by name asc
+	want := []string{"alpha", "apple", "zebra"}
 	for i, n := range want {
 		if got[i] != n {
 			t.Errorf("HealthTiebreakByName pos %d: got %q want %q (full: %v)", i, got[i], n, got)
@@ -140,7 +138,6 @@ func TestSort_HealthTiebreakByName(t *testing.T) {
 	}
 }
 
-// TestSort_SyncTiebreakByName verifies that equal sync values are broken by name.
 func TestSort_SyncTiebreakByName(t *testing.T) {
 	items := []testItem{
 		{sync: "Synced", name: "zebra"},
@@ -149,7 +146,7 @@ func TestSort_SyncTiebreakByName(t *testing.T) {
 	}
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldSync, Direction: model.SortAsc})
 	got := names(items)
-	want := []string{"alpha", "apple", "zebra"} // OutOfSync first, then Synced sorted by name asc
+	want := []string{"alpha", "apple", "zebra"}
 	for i, n := range want {
 		if got[i] != n {
 			t.Errorf("SyncTiebreakByName pos %d: got %q want %q (full: %v)", i, got[i], n, got)
@@ -157,14 +154,7 @@ func TestSort_SyncTiebreakByName(t *testing.T) {
 	}
 }
 
-// TestSort_NameBeatsKindTiebreak verifies that name takes priority over kind when
-// both the primary status field is equal and the two items have different names AND
-// different kinds (in opposing alphabetical orders). Name must win, not kind.
 func TestSort_NameBeatsKindTiebreak(t *testing.T) {
-	// alpha has name "alpha" (early) but kind "Service" (late)
-	// zebra has name "zebra" (late) but kind "Deployment" (early)
-	// Equal health → name tiebreak should fire first: alpha < zebra → alpha wins.
-	// If kind were compared first, Deployment < Service → zebra would win incorrectly.
 	items := []testItem{
 		{health: "Healthy", kind: "Service", name: "alpha"},
 		{health: "Healthy", kind: "Deployment", name: "zebra"},
@@ -175,8 +165,6 @@ func TestSort_NameBeatsKindTiebreak(t *testing.T) {
 	}
 }
 
-// TestSort_KindTiebreakAfterName verifies that when both status and name are equal,
-// kind is used as the final tiebreak.
 func TestSort_KindTiebreakAfterName(t *testing.T) {
 	items := []testItem{
 		{health: "Healthy", kind: "Service", name: "app"},
@@ -199,7 +187,6 @@ func TestSort_KindTiebreakAfterName(t *testing.T) {
 func TestSort_Empty(t *testing.T) {
 	var items []testItem
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortAsc})
-	// no panic, no-op
 }
 
 func TestSort_SingleItem(t *testing.T) {
@@ -210,7 +197,6 @@ func TestSort_SingleItem(t *testing.T) {
 	}
 }
 
-// TestSort_CaseInsensitiveStatus verifies getStatusOrder tolerates casing variations.
 func TestSort_CaseInsensitiveStatus(t *testing.T) {
 	items := []testItem{
 		{health: "healthy", name: "a"},
@@ -222,8 +208,6 @@ func TestSort_CaseInsensitiveStatus(t *testing.T) {
 	}
 }
 
-// TestSort_HealthTiebreakByNameDesc verifies that the name tiebreak respects DESC
-// direction: equal-health items should appear in reverse-name order.
 func TestSort_HealthTiebreakByNameDesc(t *testing.T) {
 	items := []testItem{
 		{health: "Healthy", name: "apple"},
@@ -232,7 +216,7 @@ func TestSort_HealthTiebreakByNameDesc(t *testing.T) {
 	}
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortDesc})
 	got := names(items)
-	want := []string{"zebra", "apple", "mid"} // Healthy first (desc), zebra > apple by name desc, then Degraded
+	want := []string{"zebra", "apple", "mid"}
 	for i, n := range want {
 		if got[i] != n {
 			t.Errorf("HealthTiebreakByNameDesc pos %d: got %q want %q (full: %v)", i, got[i], n, got)
@@ -240,19 +224,15 @@ func TestSort_HealthTiebreakByNameDesc(t *testing.T) {
 	}
 }
 
-// TestSort_EmptyStatusTreatedAsUnknown verifies that an empty status string is ranked
-// the same as Unknown (the defaultVal path in getStatusOrder).
 func TestSort_EmptyStatusTreatedAsUnknown(t *testing.T) {
 	items := []testItem{
 		{health: "Healthy", name: "a"},
-		{health: "", name: "b"},        // empty → ranks as Unknown (4)
-		{health: "Unknown", name: "c"}, // explicit Unknown (4)
+		{health: "", name: "b"},
+		{health: "Unknown", name: "c"},
 		{health: "Degraded", name: "d"},
 	}
 	pkgsort.Sort(items, model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortAsc})
 	got := names(items)
-	// Degraded(0) < empty/Unknown(4) == Unknown(4) < Healthy(5)
-	// empty and Unknown have the same rank; name tiebreak: b < c
 	want := []string{"d", "b", "c", "a"}
 	for i, n := range want {
 		if got[i] != n {
@@ -261,8 +241,6 @@ func TestSort_EmptyStatusTreatedAsUnknown(t *testing.T) {
 	}
 }
 
-// TestSort_AllHealthStatuses verifies the full rank table:
-// Degraded < Missing < Progressing < Suspended < Unknown < Healthy.
 func TestSort_AllHealthStatuses(t *testing.T) {
 	items := []testItem{
 		{health: "Healthy", name: "f"},

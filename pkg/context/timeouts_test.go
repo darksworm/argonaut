@@ -7,7 +7,6 @@ import (
 )
 
 func TestSetRequestTimeout(t *testing.T) {
-	// Store original timeouts to restore after test
 	originalTimeouts := DefaultTimeouts
 
 	tests := []struct {
@@ -17,8 +16,8 @@ func TestSetRequestTimeout(t *testing.T) {
 		expectSync     time.Duration
 		expectResource time.Duration
 		expectAuth     time.Duration
-		expectUI       time.Duration // Should remain unchanged
-		expectStream   time.Duration // Should remain unchanged
+		expectUI       time.Duration
+		expectStream   time.Duration
 	}{
 		{
 			name:           "set 30 second timeout",
@@ -27,8 +26,8 @@ func TestSetRequestTimeout(t *testing.T) {
 			expectSync:     30 * time.Second,
 			expectResource: 30 * time.Second,
 			expectAuth:     30 * time.Second,
-			expectUI:       2 * time.Second, // Should not change
-			expectStream:   0,               // Should not change
+			expectUI:       2 * time.Second,
+			expectStream:   0,
 		},
 		{
 			name:           "set 1 minute timeout",
@@ -37,8 +36,8 @@ func TestSetRequestTimeout(t *testing.T) {
 			expectSync:     1 * time.Minute,
 			expectResource: 1 * time.Minute,
 			expectAuth:     1 * time.Minute,
-			expectUI:       2 * time.Second, // Should not change
-			expectStream:   0,               // Should not change
+			expectUI:       2 * time.Second,
+			expectStream:   0,
 		},
 		{
 			name:           "set 5 second timeout",
@@ -47,17 +46,15 @@ func TestSetRequestTimeout(t *testing.T) {
 			expectSync:     5 * time.Second,
 			expectResource: 5 * time.Second,
 			expectAuth:     5 * time.Second,
-			expectUI:       2 * time.Second, // Should not change
-			expectStream:   0,               // Should not change
+			expectUI:       2 * time.Second,
+			expectStream:   0,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Apply the timeout
 			SetRequestTimeout(tt.timeout)
 
-			// Check all timeout values
 			if DefaultTimeouts.API != tt.expectAPI {
 				t.Errorf("API timeout = %v, want %v", DefaultTimeouts.API, tt.expectAPI)
 			}
@@ -79,18 +76,15 @@ func TestSetRequestTimeout(t *testing.T) {
 		})
 	}
 
-	// Restore original timeouts
 	DefaultTimeouts = originalTimeouts
 }
 
 func TestTimeoutOperations(t *testing.T) {
-	// Store original timeouts to restore after test
 	originalTimeouts := DefaultTimeouts
 	defer func() {
 		DefaultTimeouts = originalTimeouts
 	}()
 
-	// Set a custom timeout
 	SetRequestTimeout(15 * time.Second)
 
 	tests := []struct {
@@ -135,13 +129,11 @@ func TestTimeoutOperations(t *testing.T) {
 			ctx, cancel := WithTimeout(context.Background(), tt.opType)
 			defer cancel()
 
-			// For operations with timeout, check the deadline
 			if tt.expectTimeout > 0 {
 				deadline, ok := ctx.Deadline()
 				if !ok {
 					t.Error("Context should have a deadline")
 				} else {
-					// Check that deadline is approximately correct (within 100ms tolerance)
 					expectedDeadline := time.Now().Add(tt.expectTimeout)
 					diff := deadline.Sub(expectedDeadline)
 					if diff < -100*time.Millisecond || diff > 100*time.Millisecond {
@@ -149,7 +141,6 @@ func TestTimeoutOperations(t *testing.T) {
 					}
 				}
 			} else {
-				// Stream operations should not have a deadline
 				_, ok := ctx.Deadline()
 				if ok {
 					t.Error("Stream context should not have a deadline")
@@ -256,16 +247,13 @@ func TestGetTimeoutDuration(t *testing.T) {
 }
 
 func TestBackwardCompatibility(t *testing.T) {
-	// Store original timeouts to restore after test
 	originalTimeouts := DefaultTimeouts
 	defer func() {
 		DefaultTimeouts = originalTimeouts
 	}()
 
-	// Test that existing timeout functions still work after configuration
 	SetRequestTimeout(20 * time.Second)
 
-	// Test convenience functions
 	t.Run("WithAPITimeout", func(t *testing.T) {
 		ctx, cancel := WithAPITimeout(context.Background())
 		defer cancel()

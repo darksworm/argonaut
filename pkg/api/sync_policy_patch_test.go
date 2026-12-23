@@ -11,9 +11,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestAutomatedSyncPolicyPatch_ModernServerKeepsEnabledFalse verifies Argo CD
-// 3.1 and newer receive an explicit enabled:false, so saving AutoSync off
-// stays off and keeps prune and self heal
 func TestAutomatedSyncPolicyPatch_ModernServerKeepsEnabledFalse(t *testing.T) {
 	for _, version := range []string{"v3.1.0+5e4b3c1", "v4.0.0"} {
 		t.Run(version, func(t *testing.T) {
@@ -33,9 +30,6 @@ func TestAutomatedSyncPolicyPatch_ModernServerKeepsEnabledFalse(t *testing.T) {
 	}
 }
 
-// TestAutomatedSyncPolicyPatch_OldServerDisableNullsAutomated verifies a server
-// before 3.1 does not receive an automated object when auto-sync is off
-// That object would turn automatic synchronization on
 func TestAutomatedSyncPolicyPatch_OldServerDisableNullsAutomated(t *testing.T) {
 	patch, err := automatedSyncPolicyPatch("v2.14.11", false, true, false)
 	if err != nil {
@@ -50,9 +44,6 @@ func TestAutomatedSyncPolicyPatch_OldServerDisableNullsAutomated(t *testing.T) {
 	}
 }
 
-// TestAutomatedSyncPolicyPatch_OldServerEnableOmitsEnabled verifies an enabled
-// policy on a pre-3.1 server uses the historical automated object, without
-// the field those servers do not know
 func TestAutomatedSyncPolicyPatch_OldServerEnableOmitsEnabled(t *testing.T) {
 	patch, err := automatedSyncPolicyPatch("v3.0.9", true, false, true)
 	if err != nil {
@@ -67,17 +58,12 @@ func TestAutomatedSyncPolicyPatch_OldServerEnableOmitsEnabled(t *testing.T) {
 	}
 }
 
-// TestAutomatedSyncPolicyPatch_UnknownVersionRefusesDisable verifies a missing
-// version does not write enabled:false. That write can enable sync on an old server
 func TestAutomatedSyncPolicyPatch_UnknownVersionRefusesDisable(t *testing.T) {
 	if _, err := automatedSyncPolicyPatch("", false, false, false); err == nil {
 		t.Fatal("expected an error for an unknown version when disabling auto-sync: enabled:false can turn it on on an old server")
 	}
 }
 
-// TestAutomatedSyncPolicyPatch_UnknownVersionEnableWritesEnabled verifies an
-// enable with no version still sends enabled:true. A merge patch that omits
-// the field would leave enabled:false in place on Argo CD 3.1 and newer
 func TestAutomatedSyncPolicyPatch_UnknownVersionEnableWritesEnabled(t *testing.T) {
 	patch, err := automatedSyncPolicyPatch("", true, true, false)
 	if err != nil {
@@ -89,8 +75,6 @@ func TestAutomatedSyncPolicyPatch_UnknownVersionEnableWritesEnabled(t *testing.T
 	}
 }
 
-// TestSetAutomatedSyncPolicy_OldServerSendsNullAutomated verifies the HTTP body
-// for a disable on Argo CD 2.x nulls automated instead of sending enabled:false
 func TestSetAutomatedSyncPolicy_OldServerSendsNullAutomated(t *testing.T) {
 	var gotBody map[string]any
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -113,8 +97,6 @@ func TestSetAutomatedSyncPolicy_OldServerSendsNullAutomated(t *testing.T) {
 	}
 }
 
-// TestSetAutomatedSyncPolicy_SendsBoolsAndNamespace verifies a 3.1 server gets
-// the three flags and the application namespace on the merge patch
 func TestSetAutomatedSyncPolicy_SendsBoolsAndNamespace(t *testing.T) {
 	var gotBody map[string]any
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -137,8 +119,6 @@ func TestSetAutomatedSyncPolicy_SendsBoolsAndNamespace(t *testing.T) {
 	}
 }
 
-// TestSetAutomatedSyncPolicy_WrapsServerError verifies a failed patch keeps the
-// operation name in the error
 func TestSetAutomatedSyncPolicy_WrapsServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "nope", http.StatusInternalServerError)
@@ -152,7 +132,6 @@ func TestSetAutomatedSyncPolicy_WrapsServerError(t *testing.T) {
 	}
 }
 
-// syncPolicyObject decodes spec.syncPolicy from a merge patch
 func syncPolicyObject(t *testing.T, patch string) map[string]any {
 	t.Helper()
 	var doc map[string]any
@@ -167,7 +146,6 @@ func syncPolicyObject(t *testing.T, patch string) map[string]any {
 	return syncPolicy
 }
 
-// automatedObject decodes spec.syncPolicy.automated and requires an object
 func automatedObject(t *testing.T, patch string) map[string]any {
 	t.Helper()
 	automated, _ := syncPolicyObject(t, patch)["automated"].(map[string]any)

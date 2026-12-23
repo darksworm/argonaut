@@ -5,8 +5,6 @@ import (
 	"testing"
 )
 
-// ShaColor gives every commit sha a stable palette color derived from its
-// content, so the same sha is recognizable wherever it appears.
 func TestShaColor_DeterministicPerSha(t *testing.T) {
 	p := Default()
 

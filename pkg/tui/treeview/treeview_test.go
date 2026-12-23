@@ -11,21 +11,15 @@ import (
 	"github.com/darksworm/argonaut/pkg/theme"
 )
 
-// TestRenderStatusPart verifies the status display logic:
-// - Health only → "(Healthy)"
-// - Sync only → "(Synced)"
-// - Both different → "(Healthy, OutOfSync)"
-// - Both same → just one "(Healthy)"
-// - Neither → empty string
 func TestRenderStatusPart(t *testing.T) {
 	tests := []struct {
 		name       string
 		health     string
 		sync       string
-		wantHealth bool // expect health value in output
-		wantSync   bool // expect sync value in output
-		wantBoth   bool // expect comma-separated format
-		wantEmpty  bool // expect empty string
+		wantHealth bool
+		wantSync   bool
+		wantBoth   bool
+		wantEmpty  bool
 	}{
 		{
 			name:       "health only",
@@ -52,14 +46,14 @@ func TestRenderStatusPart(t *testing.T) {
 			health:     "Healthy",
 			sync:       "Healthy",
 			wantHealth: true,
-			wantSync:   false, // should not duplicate
+			wantSync:   false,
 		},
 		{
 			name:       "both same case-insensitive",
 			health:     "Synced",
 			sync:       "synced",
 			wantHealth: true,
-			wantSync:   false, // should not duplicate due to EqualFold
+			wantSync:   false,
 		},
 		{
 			name:      "neither present",
@@ -89,7 +83,6 @@ func TestRenderStatusPart(t *testing.T) {
 
 			result := v.renderStatusPart(node)
 
-			// Strip ANSI codes for easier testing
 			plain := stripANSI(result)
 
 			if tt.wantEmpty {
@@ -113,7 +106,6 @@ func TestRenderStatusPart(t *testing.T) {
 				}
 			}
 
-			// Verify parentheses format
 			if !strings.HasPrefix(plain, "(") || !strings.HasSuffix(plain, ")") {
 				t.Errorf("expected parentheses wrapping, got %q", plain)
 			}
@@ -121,10 +113,6 @@ func TestRenderStatusPart(t *testing.T) {
 	}
 }
 
-// TestDiscriminatorArrow verifies the expand/collapse arrow logic:
-// - Expanded with children → no arrow
-// - Collapsed with children → "▸" arrow
-// - No children → no arrow
 func TestDiscriminatorArrow(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -163,7 +151,6 @@ func TestDiscriminatorArrow(t *testing.T) {
 			v := NewTreeView(100, 20)
 			v.ApplyTheme(theme.Default())
 
-			// Create root node
 			root := &treeNode{
 				uid:  "root",
 				kind: "Application",
@@ -200,13 +187,10 @@ func TestDiscriminatorArrow(t *testing.T) {
 	}
 }
 
-// TestCollapsedNodeShowsCount verifies that collapsed nodes show "(+N)" count
 func TestCollapsedNodeShowsCount(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
 
-	// Create two roots - first expanded, second collapsed
-	// This way we can test non-selected collapsed node
 	root1 := &treeNode{uid: "root1", kind: "Application", name: "app-a", health: "Healthy"}
 	root2 := &treeNode{uid: "root2", kind: "Application", name: "app-b"}
 	child1 := &treeNode{uid: "c1", kind: "Deployment", name: "web", parent: root2}
@@ -217,10 +201,9 @@ func TestCollapsedNodeShowsCount(t *testing.T) {
 		"root1": root1, "root2": root2, "c1": child1, "c2": child2,
 	}
 	v.roots = []*treeNode{root1, root2}
-	v.expanded = map[string]bool{"root1": true, "root2": false} // second collapsed
+	v.expanded = map[string]bool{"root1": true, "root2": false}
 	v.rebuildOrder()
 
-	// Selection is on root1 (index 0), root2 is not selected
 	output := v.Render()
 	plain := stripANSI(output)
 
@@ -229,15 +212,10 @@ func TestCollapsedNodeShowsCount(t *testing.T) {
 	}
 }
 
-// TestTreeViewRenderingOrder verifies DFS order and proper tree structure
 func TestTreeViewRenderingOrder(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
 
-	// Build a small tree:
-	// Application [app]
-	// ├── Deployment [web]
-	// └── Service [svc]
 	root := &treeNode{uid: "root", kind: "Application", name: "app", health: "Healthy"}
 	deploy := &treeNode{uid: "d1", kind: "Deployment", name: "web", namespace: "ns", parent: root, health: "Healthy"}
 	svc := &treeNode{uid: "s1", kind: "Service", name: "svc", namespace: "ns", parent: root, health: "Healthy"}
@@ -252,24 +230,19 @@ func TestTreeViewRenderingOrder(t *testing.T) {
 	plain := stripANSI(output)
 	lines := strings.Split(plain, "\n")
 
-	// Verify structure
 	if len(lines) < 3 {
 		t.Fatalf("expected at least 3 lines, got %d:\n%s", len(lines), plain)
 	}
 
-	// First line should be Application
 	if !strings.Contains(lines[0], "Application") {
 		t.Errorf("first line should contain Application:\n%s", lines[0])
 	}
 
-	// Check tree connectors are present
 	if !strings.Contains(plain, "├──") && !strings.Contains(plain, "└──") {
 		t.Errorf("expected tree connectors in output:\n%s", plain)
 	}
 }
 
-// TestSetResourceStatuses verifies that SetResourceStatuses correctly updates
-// node sync and health status by matching on (group, kind, namespace, name)
 func TestSetResourceStatuses(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
@@ -278,14 +251,13 @@ func TestSetResourceStatuses(t *testing.T) {
 	degraded := "Degraded"
 	healthy := "Healthy"
 
-	// Create nodes with specific group/kind/namespace/name
 	deploy := &treeNode{
 		uid:       appName + "::deploy1",
 		group:     "apps",
 		kind:      "Deployment",
 		name:      "web",
 		namespace: "default",
-		status:    "", // Initially empty
+		status:    "",
 		health:    "Healthy",
 	}
 	svc := &treeNode{
@@ -307,7 +279,6 @@ func TestSetResourceStatuses(t *testing.T) {
 		health:    "Running",
 	}
 
-	// Set up tree view state
 	v.nodesByUID = map[string]*treeNode{
 		deploy.uid: deploy,
 		svc.uid:    svc,
@@ -317,17 +288,13 @@ func TestSetResourceStatuses(t *testing.T) {
 		appName: {deploy.uid, svc.uid, pod.uid},
 	}
 
-	// Create resource statuses (simulating Application.status.resources)
 	resources := []api.ResourceStatus{
 		{Group: "apps", Kind: "Deployment", Name: "web", Namespace: "default", Status: "OutOfSync", Health: &api.ResourceHealth{Status: &degraded}},
 		{Group: "", Kind: "Service", Name: "web-svc", Namespace: "default", Status: "Synced", Health: &api.ResourceHealth{Status: &healthy}},
-		// Pod not included - it's not a managed resource
 	}
 
-	// Apply resource statuses
 	v.SetResourceStatuses(appName, resources)
 
-	// Verify deployment got OutOfSync
 	if deploy.status != "OutOfSync" {
 		t.Errorf("expected Deployment status 'OutOfSync', got %q", deploy.status)
 	}
@@ -335,7 +302,6 @@ func TestSetResourceStatuses(t *testing.T) {
 		t.Errorf("expected Deployment health 'Degraded', got %q", deploy.health)
 	}
 
-	// Verify service got Synced
 	if svc.status != "Synced" {
 		t.Errorf("expected Service status 'Synced', got %q", svc.status)
 	}
@@ -343,7 +309,6 @@ func TestSetResourceStatuses(t *testing.T) {
 		t.Errorf("expected Service health 'Healthy', got %q", svc.health)
 	}
 
-	// Verify pod status/health unchanged (not a managed resource)
 	if pod.status != "" {
 		t.Errorf("expected the status of the Pod, which is not a managed resource, to remain empty, got %q", pod.status)
 	}
@@ -352,12 +317,9 @@ func TestSetResourceStatuses(t *testing.T) {
 	}
 }
 
-// TestSetResourceStatuses_DifferentApp verifies that SetResourceStatuses only
-// updates nodes for the specified app
 func TestSetResourceStatuses_DifferentApp(t *testing.T) {
 	v := NewTreeView(100, 20)
 
-	// Create nodes for two different apps
 	node1 := &treeNode{
 		uid:       "app1::deploy1",
 		group:     "apps",
@@ -384,26 +346,20 @@ func TestSetResourceStatuses_DifferentApp(t *testing.T) {
 		"app2": {node2.uid},
 	}
 
-	// Update only app1
 	resources := []api.ResourceStatus{
 		{Group: "apps", Kind: "Deployment", Name: "web", Namespace: "default", Status: "OutOfSync"},
 	}
 	v.SetResourceStatuses("app1", resources)
 
-	// Verify app1's node was updated
 	if node1.status != "OutOfSync" {
 		t.Errorf("expected app1 node status 'OutOfSync', got %q", node1.status)
 	}
 
-	// Verify app2's node was NOT updated
 	if node2.status != "" {
 		t.Errorf("expected app2 node status to remain empty, got %q", node2.status)
 	}
 }
 
-// TestUpsertAppTree_DuplicateApplicationNodeFiltered verifies that when
-// ArgoCD's resource tree includes the Application CR itself as a node,
-// it is filtered out to avoid a doubled "Application" line.
 func TestUpsertAppTree_DuplicateApplicationNodeFiltered(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
@@ -420,20 +376,16 @@ func TestUpsertAppTree_DuplicateApplicationNodeFiltered(t *testing.T) {
 	output := v.Render()
 	plain := stripANSI(output)
 
-	// Count occurrences of "Application" — should be exactly 1 (the synthetic root)
 	count := strings.Count(plain, "Application")
 	if count != 1 {
 		t.Errorf("expected exactly 1 Application line, the synthetic root without the Application CR of the tree, got %d:\n%s", count, plain)
 	}
 
-	// The Deployment child should still be present
 	if !strings.Contains(plain, "Deployment") {
 		t.Errorf("expected Deployment in output:\n%s", plain)
 	}
 }
 
-// TestUpsertAppTree_DifferentApplicationNodePreserved verifies that Application
-// nodes with a different name (e.g. app-of-apps children) are preserved.
 func TestUpsertAppTree_DifferentApplicationNodePreserved(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
@@ -450,7 +402,6 @@ func TestUpsertAppTree_DifferentApplicationNodePreserved(t *testing.T) {
 	output := v.Render()
 	plain := stripANSI(output)
 
-	// Should have 2 Application lines: the synthetic root "parent-app" + the child "child-app"
 	count := strings.Count(plain, "Application")
 	if count != 2 {
 		t.Errorf("expected 2 Application lines (parent + child), got %d:\n%s", count, plain)
@@ -483,7 +434,6 @@ func TestSelectedResourceDetail_ReturnsResourceWithRawUID(t *testing.T) {
 		},
 	})
 
-	// Row 0 is the synthetic root; row 1 is the deployment
 	v.SetSelectedIndex(1)
 
 	detail, ok := v.SelectedResourceDetail()
@@ -518,7 +468,7 @@ func TestSelectedResourceDetail_SyntheticRootIsNotAResource(t *testing.T) {
 		},
 	})
 
-	v.SetSelectedIndex(0) // synthetic app root
+	v.SetSelectedIndex(0)
 
 	if _, ok := v.SelectedResourceDetail(); ok {
 		t.Error("expected ok=false on the synthetic application root")
@@ -544,7 +494,7 @@ func TestRender_RootRow_CarriesCompactSyncSummaryInline(t *testing.T) {
 		InitiatedBy: "alice",
 	})
 
-	v.SetSelectedIndex(1) // cursor off the root: the plain row renders unpadded
+	v.SetSelectedIndex(1)
 
 	lines := strings.Split(stripANSI(v.Render()), "\n")
 
@@ -557,8 +507,6 @@ func TestRender_RootRow_CarriesCompactSyncSummaryInline(t *testing.T) {
 	}
 }
 
-// The cursor usually rests on the root row — the highlight must not swallow
-// the sync summary.
 func TestRender_RootRowUnderCursor_KeepsTheSyncSummary(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
@@ -573,7 +521,7 @@ func TestRender_RootRowUnderCursor_KeepsTheSyncSummary(t *testing.T) {
 		Phase:      "Failed",
 		FinishedAt: time.Date(2026, 8, 4, 12, 0, 0, 0, time.UTC),
 	})
-	v.SetSelectedIndex(0) // cursor on the root row
+	v.SetSelectedIndex(0)
 
 	lines := strings.Split(stripANSI(v.Render()), "\n")
 
@@ -597,7 +545,7 @@ func TestRender_RootRow_SucceededSummaryReadsSynced(t *testing.T) {
 		FinishedAt: time.Date(2026, 8, 4, 12, 0, 0, 0, time.UTC),
 	})
 
-	v.SetSelectedIndex(1) // cursor off the root: the plain row renders unpadded
+	v.SetSelectedIndex(1)
 
 	lines := strings.Split(stripANSI(v.Render()), "\n")
 
@@ -621,7 +569,7 @@ func TestRender_RootRow_RunningSummaryReadsSyncing(t *testing.T) {
 		StartedAt: time.Date(2026, 8, 4, 12, 1, 30, 0, time.UTC),
 	})
 
-	v.SetSelectedIndex(1) // cursor off the root: the plain row renders unpadded
+	v.SetSelectedIndex(1)
 
 	lines := strings.Split(stripANSI(v.Render()), "\n")
 
@@ -653,21 +601,16 @@ func TestLineAccounting_InlineSummariesAddNoLines(t *testing.T) {
 		t.Errorf("VisibleLineCount() = %d, but Render() produced %d lines", got, renderedLines)
 	}
 
-	// Cursor on app-b's deployment (order: rootA, deployA, rootB, deployB).
-	// Rendered: rootA(0), deployA(1), blank(2), rootB(3), deployB(4).
 	v.SetSelectedIndex(3)
 	if got := v.SelectedLineIndex(); got != 4 {
 		t.Errorf("SelectedLineIndex() = %d, want 4: a blank line separates the two apps", got)
 	}
 }
 
-// TestSetSortHealth verifies that SetSort with SortFieldHealth re-orders siblings
-// so that Degraded nodes appear before Healthy ones when ascending.
 func TestSetSortHealth(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
 
-	// Build tree: root → [healthy, degraded, progressing]
 	root := &treeNode{uid: "root", kind: "Application", name: "app", health: "Healthy"}
 	healthy := &treeNode{uid: "h1", kind: "Deployment", name: "healthy-dep", health: "Healthy", parent: root}
 	degraded := &treeNode{uid: "d1", kind: "Deployment", name: "degraded-dep", health: "Degraded", parent: root}
@@ -679,14 +622,12 @@ func TestSetSortHealth(t *testing.T) {
 	v.expanded = map[string]bool{"root": true}
 	v.rebuildOrder()
 
-	// Apply health asc sort: Degraded < Progressing < Healthy
 	v.SetSort(model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortAsc})
 
 	output := v.Render()
 	plain := stripANSI(output)
 	lines := strings.Split(plain, "\n")
 
-	// Find lines for each resource
 	findLine := func(name string) int {
 		for i, l := range lines {
 			if strings.Contains(l, name) {
@@ -711,8 +652,6 @@ func TestSetSortHealth(t *testing.T) {
 	}
 }
 
-// TestSetSortSync verifies that SetSort with SortFieldSync re-orders siblings
-// so that OutOfSync nodes appear before Synced ones when ascending.
 func TestSetSortSync(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
@@ -758,7 +697,6 @@ func TestSetSortSync(t *testing.T) {
 	}
 }
 
-// TestSetSortHealthDesc verifies that SetSort with desc direction reverses the order.
 func TestSetSortHealthDesc(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
@@ -773,7 +711,6 @@ func TestSetSortHealthDesc(t *testing.T) {
 	v.expanded = map[string]bool{"root": true}
 	v.rebuildOrder()
 
-	// Desc: Healthy first, Degraded last
 	v.SetSort(model.SortConfig{Field: model.SortFieldHealth, Direction: model.SortDesc})
 
 	output := v.Render()
@@ -800,23 +737,20 @@ func TestSetSortHealthDesc(t *testing.T) {
 	}
 }
 
-// TestSetSortNameRestoresDefault verifies that setting sort to name restores (kind, name) order.
 func TestSetSortNameRestoresDefault(t *testing.T) {
 	v := NewTreeView(100, 20)
 	v.ApplyTheme(theme.Default())
 
 	root := &treeNode{uid: "root", kind: "Application", name: "app"}
-	// Deliberately create nodes that, by health sort, would differ from name sort
 	a := &treeNode{uid: "a1", kind: "Deployment", name: "aaa", health: "Healthy", parent: root}
 	b := &treeNode{uid: "b1", kind: "Deployment", name: "bbb", health: "Degraded", parent: root}
-	root.children = []*treeNode{b, a} // start reversed
+	root.children = []*treeNode{b, a}
 
 	v.nodesByUID = map[string]*treeNode{"root": root, "a1": a, "b1": b}
 	v.roots = []*treeNode{root}
 	v.expanded = map[string]bool{"root": true}
 	v.rebuildOrder()
 
-	// Sort by name asc: should produce aaa before bbb regardless of health
 	v.SetSort(model.SortConfig{Field: model.SortFieldName, Direction: model.SortAsc})
 
 	output := v.Render()
@@ -843,9 +777,6 @@ func TestSetSortNameRestoresDefault(t *testing.T) {
 	}
 }
 
-// TestStatusStyle_OutOfSyncUsesDangerColor verifies that OutOfSync is rendered
-// with the palette's Danger color in the resource tree, matching the
-// application list/search view and the Degraded status.
 func TestStatusStyle_OutOfSyncUsesDangerColor(t *testing.T) {
 	v := NewTreeView(80, 24)
 	v.ApplyTheme(theme.Default())
@@ -863,7 +794,6 @@ func TestStatusStyle_OutOfSyncUsesDangerColor(t *testing.T) {
 	}
 }
 
-// stripANSI removes ANSI escape codes from a string for easier testing
 func stripANSI(s string) string {
 	var result strings.Builder
 	inEscape := false
@@ -883,8 +813,6 @@ func stripANSI(s string) string {
 	return result.String()
 }
 
-// The tree remembers which Argo CD namespace each app root was loaded from,
-// so watch updates for a same-name app elsewhere can be ignored (ADR-0004).
 func TestAppNamespace_RecordsLoadedNamespace(t *testing.T) {
 	v := NewTreeView(100, 20)
 	if _, ok := v.AppNamespace("payments"); ok {
