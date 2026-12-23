@@ -12,12 +12,6 @@ import (
 	"time"
 )
 
-// ADR-0004: an app is identified by (Name, AppNamespace). These tests drive
-// the apps watch stream with two Applications that share the name "payments"
-// and live in the Argo CD namespaces team-a and team-b. The apps list has no
-// namespace column, so the two rows are told apart by their AUTO-SYNC cell:
-// team-a has automated sync ("Enabled"), every other namespace has it "Off".
-
 const sameNameApp = "payments"
 
 type sameNameAppState struct {
@@ -25,7 +19,7 @@ type sameNameAppState struct {
 	sync     string
 	health   string
 	autoSync bool
-	opPhase  string // "" = no operationState
+	opPhase  string
 }
 
 func (a sameNameAppState) json() string {
@@ -42,15 +36,11 @@ func (a sameNameAppState) json() string {
 		sameNameApp, a.ns, syncPolicy, a.sync, a.health, opState)
 }
 
-// sameNameWatchServer is a mock Argo CD whose list reflects every pushed
-// watch event, and whose watch stream stays open and replays all events on
-// each (re)connect. Replays are idempotent, so a watch restart cannot change
-// the outcome.
 type sameNameWatchServer struct {
 	srv *httptest.Server
 
 	mu     sync.Mutex
-	order  []string // namespaces in list order
+	order  []string
 	apps   map[string]sameNameAppState
 	events []string
 	notify chan struct{}
@@ -112,8 +102,6 @@ func (s *sameNameWatchServer) serveApp(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(a.json()))
 }
 
-// serveStream keeps the watch open and replays every event on each
-// (re)connect, then sends new ones as push adds them.
 func (s *sameNameWatchServer) serveStream(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.WriteHeader(http.StatusOK)
@@ -147,8 +135,6 @@ func writeSSE(w http.ResponseWriter, events []string) {
 	}
 }
 
-// push sends watch events in one flush and applies them to the list state.
-// Each event is "MODIFIED", "ADDED" or "DELETED" with the app's state.
 func (s *sameNameWatchServer) push(events ...sameNameWatchEvent) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -186,7 +172,6 @@ func sameNameInitialApps() []sameNameAppState {
 	}
 }
 
-// sameNameRows returns the apps-list rows of the "payments" apps, top to bottom.
 func sameNameRows(screen string) []string {
 	var rows []string
 	for _, line := range strings.Split(screen, "\n") {
@@ -225,7 +210,6 @@ func startSameNameApps(t *testing.T, s *sameNameWatchServer) *TUITestFramework {
 	return tf
 }
 
-// teamARow returns the single row with automated sync (the team-a app).
 func teamARow(t *testing.T, rows []string) string {
 	t.Helper()
 	var found []string
@@ -240,9 +224,6 @@ func teamARow(t *testing.T, rows []string) string {
 	return found[0]
 }
 
-// NameToIndex keeps the last index per name, so team-b (listed last) is the
-// one a name-only lookup finds. Updating team-a first exposes a name-only
-// match; updating team-b afterwards covers the other position.
 func TestWatchSameName_UpdateChangesOnlyItsNamespace(t *testing.T) {
 	t.Parallel()
 	s := newSameNameWatchServer(t, sameNameInitialApps()...)
@@ -254,7 +235,7 @@ func TestWatchSameName_UpdateChangesOnlyItsNamespace(t *testing.T) {
 		t.Errorf("team-a row did not get its update: %q", a)
 	}
 	if !strings.Contains(b, "Synced") || strings.Contains(b, "OutOfSync") || !strings.Contains(b, "Healthy") {
-		t.Fatalf("team-b row changed by a team-a watch update: %q", b)
+		t.Fatalf("team-b row changed by a team-a watch update (a lookup by name alone finds team-b, the last in the list): %q", b)
 	}
 
 	s.push(sameNameWatchEvent{"MODIFIED", sameNameAppState{ns: "team-b", sync: "Synced", health: "Progressing"}})
@@ -267,14 +248,13 @@ func TestWatchSameName_UpdateChangesOnlyItsNamespace(t *testing.T) {
 	}
 }
 
-// waitForSameNameRows waits until marker is on screen and the watch batch
-// window has passed, then returns the team-a and team-b rows.
 func waitForSameNameRows(t *testing.T, tf *TUITestFramework, marker string) (teamA, teamB string) {
 	t.Helper()
 	if !waitUntil(t, func() bool { return strings.Contains(tf.Screen(), marker) }, 5*time.Second) {
 		t.Fatalf("watch update with %q was not applied\n%s", marker, tf.Screen())
 	}
-	time.Sleep(700 * time.Millisecond) // past the 500ms watch batch window
+	const pastTheWatchBatchWindow = 700 * time.Millisecond
+	time.Sleep(pastTheWatchBatchWindow)
 	rows := sameNameRows(tf.Screen())
 	if len(rows) != 2 {
 		t.Fatalf("expected 2 %q rows, got %d\n%s", sameNameApp, len(rows), tf.Screen())
@@ -309,8 +289,6 @@ func TestWatchSameName_NewNamespaceIsAppended(t *testing.T) {
 	}
 }
 
-// Deleting team-a (listed first) exposes a name-only match, which removes
-// team-b (the last index for the name) instead.
 func TestWatchSameName_DeleteRemovesOnlyItsNamespace(t *testing.T) {
 	t.Parallel()
 	s := newSameNameWatchServer(t, sameNameInitialApps()...)
@@ -324,7 +302,7 @@ func TestWatchSameName_DeleteRemovesOnlyItsNamespace(t *testing.T) {
 	time.Sleep(700 * time.Millisecond)
 	rows := sameNameRows(tf.Screen())
 	if len(rows) != 1 || !strings.Contains(rows[0], "Off") {
-		t.Fatalf("deleting team-a must leave the team-b row (AUTO-SYNC Off), got:\n%s", strings.Join(rows, "\n"))
+		t.Fatalf("deleting team-a must leave the team-b row (AUTO-SYNC Off), but a lookup by name alone removes it, the last in the list; got:\n%s", strings.Join(rows, "\n"))
 	}
 }
 
@@ -342,8 +320,6 @@ func TestWatchSameName_TreeSummaryIgnoresOtherNamespace(t *testing.T) {
 		t.Fatalf("team-a tree should show its own Succeeded operation\n%s", tf.Screen())
 	}
 
-	// One flush: team-a starts a sync, then team-b's sync fails. The team-a
-	// tree must show only its own operation.
 	s.push(
 		sameNameWatchEvent{"MODIFIED", sameNameAppState{ns: "team-a", sync: "Synced", health: "Healthy", autoSync: true, opPhase: "Running"}},
 		sameNameWatchEvent{"MODIFIED", sameNameAppState{ns: "team-b", sync: "OutOfSync", health: "Degraded", opPhase: "Failed"}},
@@ -352,7 +328,8 @@ func TestWatchSameName_TreeSummaryIgnoresOtherNamespace(t *testing.T) {
 	if !tf.WaitForScreen("· ◌ syncing", 5*time.Second) {
 		t.Fatalf("team-a tree did not show its Running operation\n%s", tf.Screen())
 	}
-	time.Sleep(1200 * time.Millisecond) // past the batch window, so a stray team-b write would land
+	const longEnoughForAStrayTeamBWriteToLand = 1200 * time.Millisecond
+	time.Sleep(longEnoughForAStrayTeamBWriteToLand)
 	screen := tf.Screen()
 	if strings.Contains(screen, "sync failed") {
 		t.Fatalf("team-a tree shows team-b's failed sync\n%s", screen)
