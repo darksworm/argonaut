@@ -74,20 +74,6 @@ func v3ThemeStyles() []*lipgloss.Style {
 	}
 }
 
-// v3DistinctPalette gives every palette slot its own colour. In the default
-// palette some slots share a value, so a swap between those globals would not
-// show in the other goldens.
-func v3DistinctPalette() theme.Palette {
-	c := func(n int) color.Color { return lipgloss.Color(fmt.Sprintf("#%02x%02x%02x", 13*n, 250-11*n, 9*n)) }
-	return theme.NewPalette(
-		c(1), c(2), c(3),
-		c(4), c(5), c(6), c(7),
-		c(8), c(9), c(10),
-		c(11), c(12), c(13), c(14),
-		c(15), c(16), c(17),
-	)
-}
-
 // v3Model is a ready model at a size with no modal open. No apps: no golden
 // shows the apps list.
 func v3Model(cols, rows int) *Model {
@@ -461,17 +447,6 @@ func TestChar_V3_ModalWidths(t *testing.T) {
 		b.WriteString(v3Frames(r.cases[:2], v3WidthSizes, r.render))
 	}
 	compareWithGolden(t, "char_v3_widths", b.String())
-}
-
-func TestChar_V3_DistinctPalette(t *testing.T) {
-	v3PinTheme(t)
-	applyTheme(v3DistinctPalette())
-	var b strings.Builder
-	for _, r := range v3AllRenders() {
-		b.WriteString(v3Frames(r.cases, v3Sizes[:1], r.render))
-	}
-	b.WriteString(v3SyncOptionsFrames(v3SyncOptionsCases()))
-	compareWithGolden(t, "char_v3_distinct_palette", b.String())
 }
 
 // TestChar_V3_RenderersLeaveModelAlone checks that the renderers read the

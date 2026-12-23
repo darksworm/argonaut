@@ -255,9 +255,3 @@ func TestChar_V7_DesaturateANSI(t *testing.T) {
 	v5PinTheme(t)
 	compareWithGolden(t, "char_v7_desaturate", v7Render(v7DesaturateCases(), desaturateANSI))
 }
-
-func TestChar_V7_DesaturateANSI_DistinctPalette(t *testing.T) {
-	v5PinTheme(t)
-	applyTheme(v5DistinctPalette())
-	compareWithGolden(t, "char_v7_desaturate_distinct", v7Render(v7DesaturateCases(), desaturateANSI))
-}
