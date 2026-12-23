@@ -288,7 +288,7 @@ save_new_login "$@"`)
 	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
 	run := &loginRun{tf: tf, fake: fake}
 	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(passwordIssuer)))
-	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
 		t.Fatalf("no login offer:\n%s", tf.Screen())
 	}
 	_ = tf.Enter()
@@ -311,7 +311,7 @@ func TestEnterNeverLogsInToAnotherContextThanTheOneOnTheScreen(t *testing.T) {
 	run := &loginRun{tf: tf, fake: fake}
 	config := loginConfig(srv.URL, "auth-token: "+expiredToken(passwordIssuer))
 	run.start(t, config)
-	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
 		t.Fatalf("no login offer:\n%s", tf.Screen())
 	}
 	stagingIsCurrent := strings.Replace(config, "current-context: prod\ncontexts:\n",
@@ -341,7 +341,7 @@ func TestTheSSOKeyLogsInWithSSOAndTheLatestSettings(t *testing.T) {
 	run := &loginRun{tf: tf, fake: fake}
 	loggedOut := loginConfig(srv.URL, "auth-token: ''")
 	run.start(t, loggedOut)
-	if !tf.WaitForScreen("s      log in with SSO", 10*time.Second) {
+	if !tf.WaitForScreen("[s]      log in with SSO", 10*time.Second) {
 		t.Fatalf("no SSO login offer:\n%s", tf.Screen())
 	}
 	server := "{server: '" + srv.URL + "'"
@@ -366,7 +366,7 @@ func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 	fake := newFakeArgocd(t, `echo 'Opening browser'; wait_for_release`)
 	run := &loginRun{tf: tf, fake: fake}
 	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(ssoIssuer)))
-	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
 		t.Fatalf("no login offer:\n%s", tf.Screen())
 	}
 	_ = tf.Enter()
@@ -378,7 +378,7 @@ func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 		t.Fatalf("no message after ctrl+c:\n%s", tf.Screen())
 	}
 	_ = tf.Enter()
-	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
 		t.Fatalf("the login screen did not come back:\n%s", tf.Screen())
 	}
 }
@@ -485,7 +485,7 @@ func TestAnExpiredLoginOfTheShippedDexOpensTheLoginScreenWithoutARefresh(t *test
 	run := &loginRun{tf: tf, fake: fake}
 	shippedDex := srv.URL + "/api/dex"
 	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(shippedDex)+", refresh-token: "+tokenMarker+"-refresh"))
-	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
 		t.Fatalf("no login screen:\n%s", tf.Screen())
 	}
 	if got := fake.calls(t); len(got) != 0 {
@@ -522,7 +522,7 @@ cat "$fake/config-head" "$fake/user" > "$fake/new-config"; save_new_login "$@"`)
 			fake.write(t, "config-head", head)
 			run := &loginRun{tf: tf, fake: fake}
 			run.start(t, loginConfig(srv.URL, renewableUser()))
-			if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+			if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
 				t.Fatalf("no login screen:\n%s", tf.Screen())
 			}
 			time.Sleep(longEnoughForASecondRenewal)

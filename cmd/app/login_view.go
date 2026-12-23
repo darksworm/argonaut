@@ -1,6 +1,12 @@
 package main
 
-import "charm.land/lipgloss/v2"
+import (
+	"strings"
+
+	"charm.land/lipgloss/v2"
+)
+
+const loginKeyColumn = len("[Enter]  ")
 
 func (offer *loginOffer) screenSections(serverText string) []string {
 	if address := addressOf(offer.server); address != "" {
@@ -8,9 +14,7 @@ func (offer *loginOffer) screenSections(serverText string) []string {
 	}
 	title := lipgloss.NewStyle().Foreground(outOfSyncColor).Bold(true).Render("Argo CD needs you to log in.")
 	sections := []string{"", authRequiredBadge(), "", title, ""}
-	for _, line := range offer.keyLines() {
-		sections = append(sections, statusStyle.Render(line))
-	}
+	sections = append(sections, offer.keyLines()...)
 	if offer.becomesCurrent {
 		sections = append(sections, "",
 			statusStyle.Render("Login also makes this the"),
@@ -21,7 +25,13 @@ func (offer *loginOffer) screenSections(serverText string) []string {
 
 func (offer *loginOffer) keyLines() []string {
 	if offer.identity.method == loginMethodUnknown {
-		return []string{"Enter  log in with a password", "s      log in with SSO"}
+		return []string{loginKeyLine("Enter", "log in with a password"), loginKeyLine("s", "log in with SSO")}
 	}
-	return []string{"Enter  log in"}
+	return []string{loginKeyLine("Enter", "log in")}
+}
+
+func loginKeyLine(key, action string) string {
+	label := "[" + key + "]"
+	highlight := lipgloss.NewStyle().Foreground(yellowBright).Bold(true)
+	return highlight.Render(label) + strings.Repeat(" ", loginKeyColumn-len(label)) + statusStyle.Render(action)
 }

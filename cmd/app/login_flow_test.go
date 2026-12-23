@@ -167,7 +167,7 @@ func TestEnterOffersTheLoginAgainOnceTheConfigIsReadable(t *testing.T) {
 	writeLoginConfig(t, m.argoConfigPath, passwordConfig(t))
 	m, cmd := updated(m, tea.KeyPressMsg{Code: tea.KeyEnter})
 	m, _ = updated(m, messageOfType[loginOfferMsg](t, cmd))
-	requireScreenLines(t, m, "Enter  log in")
+	requireScreenLines(t, m, "[Enter]  log in")
 	if _, start := pressEnterToLogIn(t, m); start == nil {
 		t.Error("Enter started no login after the config came back")
 	}
@@ -429,12 +429,12 @@ func TestTheAuthScreenShowsItsKeysUncut(t *testing.T) {
 	for _, cols := range []int{80, 40} {
 		m := v5Model(cols, 24)
 		m.login.offer = known
-		requireScreenLines(t, m, "Enter  log in", footer)
+		requireScreenLines(t, m, "[Enter]  log in", footer)
 		requireNoScreenLine(t, m, "log in with")
 		requireNoScreenLine(t, m, "current argocd context")
 		requireNoScreenLine(t, m, "Re-run argonaut")
 		m.login.offer = unknown
-		requireScreenLines(t, m, "Enter  log in with a password", "s      log in with SSO", "Login also makes this the", "current argocd context.", footer)
+		requireScreenLines(t, m, "[Enter]  log in with a password", "[s]      log in with SSO", "Login also makes this the", "current argocd context.", footer)
 	}
 }
 
