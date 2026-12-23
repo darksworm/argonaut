@@ -16,5 +16,4 @@ e2e/driver_unix_test.go	1
 e2e/filter_persistence_test.go	1
 e2e/real_argocd_test.go	1
 e2e/tls_cert_test.go	2
-pkg/autocomplete/command_consistency_test.go	24
 pkg/config/cli_config.go	25
