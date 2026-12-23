@@ -175,12 +175,13 @@ func (tf *TUITestFramework) SetupWorkspace() (string, error) {
 	// causing intermittent "directory not empty" errors. Register a
 	// just-in-time process kill here so it runs *before* the temp-dir
 	// RemoveAll (LIFO: last registered runs first).
-	tf.t.Cleanup(func() {
+	killAppBeforeTempDirIsRemoved := func() {
 		if tf.cmd != nil && tf.cmd.Process != nil {
 			_ = tf.cmd.Process.Kill()
 			_, _ = tf.cmd.Process.Wait()
 		}
-	})
+	}
+	tf.t.Cleanup(killAppBeforeTempDirIsRemoved)
 	// Ensure ~/.config/argocd exists
 	cfgDir := filepath.Join(dir, ".config", "argocd")
 	if err := os.MkdirAll(cfgDir, 0o755); err != nil {
@@ -439,13 +440,15 @@ func (tf *TUITestFramework) MouseRelease(btn, x, y int) error {
 // MouseMotion sends a mouse motion event at (x, y) with button held. Button: 0=left, 1=middle, 2=right
 func (tf *TUITestFramework) MouseMotion(btn, x, y int) error {
 	// SGR motion encoding: button + 32
-	return tf.Send(fmt.Sprintf("\x1b[<%d;%d;%dM", btn+32, x, y))
+	const sgrMotionFlag = 32
+	return tf.Send(fmt.Sprintf("\x1b[<%d;%d;%dM", btn+sgrMotionFlag, x, y))
 }
 
 // MouseDrag simulates a click-drag-release sequence from (x1,y1) to (x2,y2)
 func (tf *TUITestFramework) MouseDrag(x1, y1, x2, y2 int) error {
 	// Press at start
-	if err := tf.MouseClick(0, x1, y1); err != nil {
+	const leftButton = 0
+	if err := tf.MouseClick(leftButton, x1, y1); err != nil {
 		return err
 	}
 	time.Sleep(10 * time.Millisecond)
@@ -458,7 +461,7 @@ func (tf *TUITestFramework) MouseDrag(x1, y1, x2, y2 int) error {
 	for i := 1; i <= steps; i++ {
 		x := x1 + (x2-x1)*i/steps
 		y := y1 + (y2-y1)*i/steps
-		if err := tf.MouseMotion(0, x, y); err != nil {
+		if err := tf.MouseMotion(leftButton, x, y); err != nil {
 			return err
 		}
 		time.Sleep(5 * time.Millisecond)
@@ -466,7 +469,7 @@ func (tf *TUITestFramework) MouseDrag(x1, y1, x2, y2 int) error {
 
 	// Release at end
 	time.Sleep(10 * time.Millisecond)
-	return tf.MouseRelease(0, x2, y2)
+	return tf.MouseRelease(leftButton, x2, y2)
 }
 
 func abs(x int) int {
@@ -535,7 +538,11 @@ func (tf *TUITestFramework) OpenCommand() error {
 	// Use a generous 10s timeout — CI runners are 2-core boxes with parallel=4
 	// (heavy oversubscription) and the command-bar render can lag several
 	// seconds under that load. The ceiling only bites on real regressions.
-	if !tf.WaitForPlain("│ > ", 10*time.Second) {
+	const (
+		boxedPromptUnlikeTheLogo    = "│ > "
+		renderTimeOnALoadedCIRunner = 10 * time.Second
+	)
+	if !tf.WaitForPlain(boxedPromptUnlikeTheLogo, renderTimeOnALoadedCIRunner) {
 		return fmt.Errorf("command bar not ready")
 	}
 	return nil
@@ -644,7 +651,8 @@ func MockArgoServer() (*httptest.Server, error) {
 	mux.HandleFunc("/api/v1/applications/demo", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodDelete {
 			// Add small delay to ensure loading modal is visible
-			time.Sleep(50 * time.Millisecond)
+			const longEnoughToSeeTheLoadingModal = 50 * time.Millisecond
+			time.Sleep(longEnoughToSeeTheLoadingModal)
 			w.Header().Set("Content-Type", "application/json")
 			// Return proper AppDeleteResponse with Success field
 			_, _ = w.Write([]byte(`{"Success": true}`))

@@ -425,7 +425,8 @@ func TestK9s_OpenServiceResource(t *testing.T) {
 	// └── Service (pos 5)
 	// Navigate down 4 times to reach Service, then open k9s. PTY preserves
 	// keystroke order so all of these are queued in sequence to the app.
-	_ = tf.Send("jjjjK")
+	const downPastDeploymentReplicaSetAndPod = "jjjj"
+	_ = tf.Send(downPastDeploymentReplicaSetAndPod + "K")
 
 	// Wait for mock k9s to be launched
 	if !tf.WaitForPlain("Mock k9s", 5*time.Second) {
@@ -580,7 +581,7 @@ func TestK9s_ContextPicker_SingleContext_StillShowsPicker(t *testing.T) {
 	// Context picker should appear
 	if !tf.WaitForPlain("Select Kubernetes Context", 5*time.Second) {
 		t.Log(tf.SnapshotPlain())
-		t.Fatal("context picker should appear even with single context")
+		t.Fatal("context picker should appear even with single context, so that K cannot open the wrong cluster")
 	}
 
 	// Verify the single context is shown
@@ -679,7 +680,8 @@ func TestK9s_ContextPicker_MultipleContexts(t *testing.T) {
 
 	// Select staging-cluster (second option) - press j then Enter
 	_ = tf.Send("j") // Move to staging-cluster
-	time.Sleep(100 * time.Millisecond)
+	const cursorRendersBeforeEnter = 100 * time.Millisecond
+	time.Sleep(cursorRendersBeforeEnter)
 	_ = tf.Enter()
 
 	// Wait for mock k9s to be launched
@@ -759,12 +761,13 @@ func TestK9s_ContextPicker_NavigateWithJK(t *testing.T) {
 	// Navigate: j, j to ctx-3, then k back to ctx-2. Each keystroke needs
 	// the app to commit a render frame before the next so the final
 	// cursor position is correct.
+	const cursorRendersBeforeNextKey = 50 * time.Millisecond
 	_ = tf.Send("j") // ctx-2
-	time.Sleep(50 * time.Millisecond)
+	time.Sleep(cursorRendersBeforeNextKey)
 	_ = tf.Send("j") // ctx-3
-	time.Sleep(50 * time.Millisecond)
+	time.Sleep(cursorRendersBeforeNextKey)
 	_ = tf.Send("k") // back to ctx-2
-	time.Sleep(50 * time.Millisecond)
+	time.Sleep(cursorRendersBeforeNextKey)
 	_ = tf.Enter()
 
 	// Wait for mock k9s to be launched

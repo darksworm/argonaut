@@ -186,7 +186,7 @@ func (r *realArgo) waitForOperationAfter(t *testing.T, name string, since time.T
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
-	t.Fatalf("no operation on %q started after %s and finished within %s (latest started %q, phase %q)",
+	t.Fatalf("no operation on %q started after %s and finished within %s (latest started %q, phase %q); is the cluster clock behind this host?",
 		name, since.Format(time.RFC3339), realTimeout, lastStart, lastPhase)
 	return nil
 }
@@ -198,7 +198,8 @@ func startAgainstRealArgo(t *testing.T, r *realArgo) *TUITestFramework {
 	t.Helper()
 	tf := NewTUITest(t)
 	t.Cleanup(tf.Cleanup)
-	tf.requestTimeout = "15s"
+	const realServerNeedsMoreThanTheDefault2s = "15s"
+	tf.requestTimeout = realServerNeedsMoreThanTheDefault2s
 
 	cfgPath, err := tf.SetupWorkspace()
 	if err != nil {
@@ -223,7 +224,8 @@ func openCommand(t *testing.T, tf *TUITestFramework) {
 		if err = tf.OpenCommand(); err == nil {
 			return
 		}
-		time.Sleep(time.Second)
+		const initialLoadCanSwallowTheKey = time.Second
+		time.Sleep(initialLoadCanSwallowTheKey)
 	}
 	t.Fatalf("command bar never opened: %v\n%s", err, tf.Screen())
 }
