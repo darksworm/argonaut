@@ -125,8 +125,6 @@ func TestRollbackHistoryLoaded_FetchesOnlySelectedRowMetadata(t *testing.T) {
 		t.Error("AutoSyncEnabled not carried into rollback state")
 	}
 
-	// The list shows commit subjects for every visible row, so the whole
-	// visible window loads up front — not just the row under the cursor.
 	fetched := map[int]bool{}
 	for _, msg := range collectMsgs(t, cmd) {
 		if meta, ok := msg.(model.RollbackMetadataLoadedMsg); ok {
@@ -256,7 +254,6 @@ func TestRollbackEnter_OpensConfirmWithCancelPreselected(t *testing.T) {
 	teaModel, _ := m.handleRollbackModeKeys(testKeyMsg("enter"))
 	m = teaModel.(*Model)
 
-	// Cancel is the safe default — confirming a rollback takes a deliberate move
 	if m.state.Rollback.Mode != "confirm" || m.state.Rollback.ConfirmSelected != 1 {
 		t.Errorf("state = (%s, confirmSelected=%d), want (confirm, 1=Cancel, the safe default)",
 			m.state.Rollback.Mode, m.state.Rollback.ConfirmSelected)
@@ -424,7 +421,7 @@ func TestRollbackDiff_ComparesSelectedAgainstCurrentRevision(t *testing.T) {
 	m := buildRollbackListModel(5)
 	m.state.Server = &model.Server{BaseURL: server.URL, Token: "test-token"}
 	m.state.Rollback.CurrentRevision = "reva"
-	m.state.Rollback.SelectedIdx = 2 // revision "revc"
+	m.state.Rollback.SelectedIdx = 2
 
 	_, cmd := m.handleRollbackModeKeys(testKeyMsg("d"))
 	if cmd == nil {
@@ -444,8 +441,6 @@ func TestRollbackDiff_ComparesSelectedAgainstCurrentRevision(t *testing.T) {
 	}
 }
 
-// A no-changes diff must not leave the rollback view (a NoDiff modal would
-// dismiss back to the apps list) — it surfaces as a notice in the pane.
 func TestRollbackDiffNoChanges_ShowsNoticeAndStaysInRollback(t *testing.T) {
 	m := buildRollbackListModel(5)
 
@@ -489,9 +484,7 @@ func TestRollbackNotice_ClearsOnCursorMove(t *testing.T) {
 }
 
 func TestRollbackPageSize_MatchesVisibleListRows(t *testing.T) {
-	// The list frame is as tall as the history, capped at 10 rows — the
-	// rest of the screen belongs to the detail pane.
-	m := buildRollbackGoldenModel(100, 24) // 4 history entries
+	m := buildRollbackGoldenModel(100, 24)
 	if got := m.rollbackPageSize(); got != 4 {
 		t.Errorf("rollbackPageSize = %d, want 4 (one row per history entry)", got)
 	}
@@ -561,7 +554,7 @@ func TestRollbackDetailScroll_ResetsOnCursorMove(t *testing.T) {
 }
 
 func TestRollbackDetailScroll_ShowsMoreMarkers(t *testing.T) {
-	m := buildRollbackGoldenModel(100, 14) // short terminal so the detail overflows
+	m := buildRollbackGoldenModel(100, 14)
 	long := strings.Repeat("line\n", 30)
 	m.state.Rollback.Rows[1].Message = &long
 
@@ -614,7 +607,7 @@ func TestRollbackList_ShowsCommitSubjectBetweenShaAndAge(t *testing.T) {
 
 func TestRollbackInitiator_ViewingUserShownAsYou(t *testing.T) {
 	m := buildRollbackGoldenModel(100, 24)
-	m.currentUsername = "jane.doe" // row #30 was initiated by jane.doe
+	m.currentUsername = "jane.doe"
 	m.state.Rollback.SelectedIdx = 0
 
 	l := m.rollbackPaneLayout(m.renderBanner())
@@ -634,7 +627,6 @@ func TestRollbackInitiator_ViewingUserShownAsYou(t *testing.T) {
 func TestRollbackNav_FreshSessionStartsFromTop(t *testing.T) {
 	m := buildRollbackListModel(8)
 
-	// Move the cursor deep into the list in a first session…
 	for range 5 {
 		teaModel, _ := m.handleKeyMsg(testKeyMsg("j"))
 		m = teaModel.(*Model)
@@ -643,7 +635,6 @@ func TestRollbackNav_FreshSessionStartsFromTop(t *testing.T) {
 		t.Fatalf("setup: SelectedIdx = %d, want 5", m.state.Rollback.SelectedIdx)
 	}
 
-	// …the session ends (rollback executed / esc), and a new one loads
 	m.state.Rollback = nil
 	m.state.Mode = model.ModeNormal
 	teaModel, _ := m.Update(model.RollbackHistoryLoadedMsg{
@@ -691,8 +682,6 @@ func TestRollbackCommandBarEsc_ReturnsToRollbackView(t *testing.T) {
 	}
 }
 
-// A command is a jump somewhere else — executing one ends the rollback
-// session instead of leaving it dangling under another view.
 func TestRollbackCommandExecution_ClosesSession(t *testing.T) {
 	m := buildRollbackListModel(5)
 	teaModel, _ := m.handleRollbackModeKeys(testKeyMsg(":"))
@@ -715,15 +704,11 @@ func TestRollbackCommandBar_RendersOverRollbackLayout(t *testing.T) {
 	if !strings.Contains(out, "Deployment history") {
 		t.Fatal("rollback layout should still render under the command bar")
 	}
-	// list frame + detail frame + command bar = three rounded boxes
 	if boxes := strings.Count(out, "╭"); boxes != 3 {
 		t.Errorf("rendered %d boxes, want 3 (list, detail, command bar):\n%s", boxes, out)
 	}
 }
 
-// The command executor clears the list filter before dispatching; the
-// selection must keep pointing at the same app or :rollback (and friends)
-// target whatever happens to sit at that index unfiltered.
 func TestRollbackCommand_TargetsSelectedAppUnderActiveFilter(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsB := "team-b"
@@ -733,7 +718,7 @@ func TestRollbackCommand_TargetsSelectedAppUnderActiveFilter(t *testing.T) {
 	}
 	m.state.Navigation.View = model.ViewApps
 	m.state.UI.ActiveFilter = "zebra"
-	m.state.Navigation.SelectedIdx = 0 // first (and only) filtered row = zebra
+	m.state.Navigation.SelectedIdx = 0
 
 	m = runCommand(t, m, "rollback")
 
@@ -845,8 +830,6 @@ func buildMultiSelectedAppsModel() *Model {
 	return m
 }
 
-// Rollback is single-app: with several apps deliberately selected there is
-// no unambiguous target, so the view must refuse to open.
 func TestRollbackKey_RefusesWithMultipleAppsSelected(t *testing.T) {
 	m := buildMultiSelectedAppsModel()
 
@@ -898,8 +881,6 @@ func TestRollbackConfirmModal_WidthHugsContent(t *testing.T) {
 	}
 }
 
-// A refusal the user can't see is a no-op: the multi-select hint must show
-// up in the footer (status messages only go to the log file).
 func TestRollbackMultiSelectRefusal_ShowsFooterHint(t *testing.T) {
 	m := buildMultiSelectedAppsModel()
 
@@ -918,7 +899,7 @@ func TestRollbackKey_OnHoveredChildApplication_TargetsThatApp(t *testing.T) {
 	m.treeView.UpsertAppTree("test-app", &api.ResourceTree{Nodes: []api.ResourceNode{
 		{UID: "child-app-uid", Group: "argoproj.io", Version: "v1alpha1", Kind: "Application", Name: "child-app", Namespace: &childNs},
 	}})
-	m.treeView.SetSelectedIndex(1) // hover the child Application row
+	m.treeView.SetSelectedIndex(1)
 
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("R"))
 	m = teaModel.(*Model)
@@ -933,16 +914,12 @@ func TestRollbackKey_OnHoveredChildApplication_TargetsThatApp(t *testing.T) {
 	}
 }
 
-// Rolling back from inside an app's tree and watching must not push a
-// duplicate navigation entry — esc would "return" to the same tree and the
-// user needs two presses to actually leave.
 func TestRollbackWatch_FromSameAppsTree_DoesNotStackDuplicateNav(t *testing.T) {
-	m := buildEventsPaneTestModel() // tree view of test-app
-	m.state.SaveNavigationState()   // the drill-in from apps already saved one entry
+	m := buildEventsPaneTestModel()
+	m.state.SaveNavigationState()
 	m.state.Navigation.View = model.ViewTree
 	saved := len(m.state.SavedNavigation)
 
-	// The rollback target carries the tree app's identity, namespace included
 	ns := "test-namespace"
 	teaModel, _ := m.Update(model.RollbackExecutedMsg{AppName: "test-app", AppNamespace: &ns, Success: true, Watch: true})
 	m = teaModel.(*Model)
@@ -972,8 +949,6 @@ func TestRollbackWatch_FromAppsView_SavesReturnPoint(t *testing.T) {
 	}
 }
 
-// esc from the post-rollback watch tree reopens the app's deployment
-// history (over the apps view), not the bare apps list.
 func TestRollbackWatchEsc_ReopensDeploymentHistory(t *testing.T) {
 	m := buildEventsPaneTestModel()
 	m.state.Navigation.View = model.ViewApps
@@ -1001,8 +976,6 @@ func TestRollbackWatchEsc_ReopensDeploymentHistory(t *testing.T) {
 	}
 }
 
-// The sync flow uses the same watch machinery but esc there keeps its
-// normal meaning — straight back to where the sync started.
 func TestSyncWatchEsc_DoesNotReopenRollback(t *testing.T) {
 	m := buildEventsPaneTestModel()
 	m.state.Navigation.View = model.ViewApps
@@ -1028,8 +1001,6 @@ func TestSyncWatchEsc_DoesNotReopenRollback(t *testing.T) {
 	}
 }
 
-// Confirm must not open over an empty history — the modal would
-// dereference a selected row that does not exist.
 func TestRollbackConfirm_NotOpenedForEmptyHistory(t *testing.T) {
 	m := buildRollbackListModel(0)
 
@@ -1042,8 +1013,6 @@ func TestRollbackConfirm_NotOpenedForEmptyHistory(t *testing.T) {
 	}
 }
 
-// A metadata reply from a previous session (other app, other epoch, or a
-// reshuffled history) must not be written into the current rows.
 func TestRollbackMetadataLoaded_StaleRepliesIgnored(t *testing.T) {
 	m := buildRollbackListModel(3)
 	meta := model.RevisionMetadata{Author: "stale", Message: "stale"}

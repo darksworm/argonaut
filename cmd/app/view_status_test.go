@@ -8,7 +8,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// With the pane hidden, the tree advertises how to bring it back.
 func TestStatusLine_TreeView_AdvertisesThePaneToggle(t *testing.T) {
 	m := buildEventsPaneTestModel()
 
@@ -22,8 +21,6 @@ func TestStatusLine_TreeView_AdvertisesThePaneToggle(t *testing.T) {
 	}
 }
 
-// The pane is part of the view: the status line keeps the tree segment and
-// position, and only the scroll hint changes.
 func TestStatusLine_OpenPane_KeepsTreeSegmentAndShowsScrollHint(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 

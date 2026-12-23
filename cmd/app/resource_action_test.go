@@ -53,8 +53,6 @@ func TestResourceActionKeys_ArrowNavigation(t *testing.T) {
 	_ = advance(m, tea.KeyPressMsg{Code: tea.KeyLeft}, 0, "left arrow")
 }
 
-// Letters now type into the type-ahead buffer instead of being navigation
-// shortcuts (no '/' prefix needed).
 func TestResourceActionKeys_TypeAheadJumpsToFirstMatch(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	teaModel, _ := m.handleResourceActionKeys(testKeyMsg("p"))
@@ -70,7 +68,6 @@ func TestResourceActionKeys_TypeAheadJumpsToFirstMatch(t *testing.T) {
 	}
 }
 
-// hjkl no longer navigates — they're typeable buffer chars like any letter.
 func TestResourceActionKeys_HJKLAreTypeAheadChars(t *testing.T) {
 	cases := []struct {
 		key  string
@@ -96,7 +93,6 @@ func TestResourceActionKeys_HJKLAreTypeAheadChars(t *testing.T) {
 	}
 }
 
-// A keystroke that doesn't extend any prefix is dropped silently.
 func TestResourceActionKeys_NoMatchKeystrokeDropped(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	teaModel, _ := m.handleResourceActionKeys(testKeyMsg("z"))
@@ -106,7 +102,6 @@ func TestResourceActionKeys_NoMatchKeystrokeDropped(t *testing.T) {
 	}
 }
 
-// Backspace clears the entire buffer (Explorer-style reset, not per-char shrink).
 func TestResourceActionKeys_BackspaceClearsBuffer(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	teaModel, _ := m.handleResourceActionKeys(testKeyMsg("p"))
@@ -123,8 +118,6 @@ func TestResourceActionKeys_BackspaceClearsBuffer(t *testing.T) {
 	}
 }
 
-// Arrow navigation is an explicit override and clears the buffer so the
-// highlight goes away the moment the user takes manual control.
 func TestResourceActionKeys_ArrowClearsBuffer(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	teaModel, _ := m.handleResourceActionKeys(testKeyMsg("p"))
@@ -140,7 +133,6 @@ func TestResourceActionKeys_ArrowClearsBuffer(t *testing.T) {
 	}
 }
 
-// The decay tick clears the buffer only when no newer keypress has happened.
 func TestResourceActionKeys_FilterDecayClearsOnIdle(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	teaModel, _ := m.handleResourceActionKeys(testKeyMsg("p"))
@@ -150,7 +142,6 @@ func TestResourceActionKeys_FilterDecayClearsOnIdle(t *testing.T) {
 		t.Fatalf("setup: filter and seq should be set after typing")
 	}
 
-	// Decay matching the current seq clears the buffer.
 	target := teaModel.(*Model).state.Modals.ResourceAction.Target
 	epoch := teaModel.(*Model).switchEpoch
 	teaModel, _ = teaModel.(*Model).Update(model.ResourceActionFilterDecayMsg{
@@ -162,11 +153,8 @@ func TestResourceActionKeys_FilterDecayClearsOnIdle(t *testing.T) {
 	}
 }
 
-// 'q' closes the modal whenever no enabled action starts with 'q' — the
-// common case for argo-rollouts. The action list is the only authority.
 func TestResourceActionKeys_QClosesModalWhenNoActionStartsWithQ(t *testing.T) {
 	m := buildResourceActionTestModel(t)
-	// Default fixture: actions = abort/promote/retry — none start with 'q'.
 	teaModel, _ := m.handleResourceActionKeys(testKeyMsg("q"))
 	mm := teaModel.(*Model)
 	if mm.state.Mode != model.ModeNormal {
@@ -177,9 +165,6 @@ func TestResourceActionKeys_QClosesModalWhenNoActionStartsWithQ(t *testing.T) {
 	}
 }
 
-// When some action does start with 'q', q is treated as a typeable character
-// and the modal stays open. This trades q-as-close for the ability to reach
-// custom actions like "quarantine" via type-ahead.
 func TestResourceActionKeys_QIsTypeableWhenAnActionStartsWithQ(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	m.state.Modals.ResourceAction.Actions = []string{"abort", "promote", "quarantine"}
@@ -201,7 +186,6 @@ func TestResourceActionKeys_FilterDecayIgnoredWhenStale(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	teaModel, _ := m.handleResourceActionKeys(testKeyMsg("p"))
 	staleSeq := teaModel.(*Model).state.Modals.ResourceAction.FilterSeq
-	// New keypress bumps the seq.
 	teaModel, _ = teaModel.(*Model).handleResourceActionKeys(testKeyMsg("r"))
 
 	target := teaModel.(*Model).state.Modals.ResourceAction.Target
@@ -340,7 +324,7 @@ func TestUpdate_ResourceActionsLoadedMsg_IgnoredOnEpochMismatch(t *testing.T) {
 	msg := model.ResourceActionsLoadedMsg{
 		Target:      target,
 		Actions:     []string{"promote"},
-		SwitchEpoch: m.switchEpoch + 1, // stale
+		SwitchEpoch: m.switchEpoch + 1,
 	}
 	teaModel, _ := m.Update(msg)
 	newModel := teaModel.(*Model)
@@ -487,12 +471,10 @@ func TestExecuteResourceAction_NoServer_ReturnsError(t *testing.T) {
 
 func TestRenderResourceActionModal_Smoke(t *testing.T) {
 	m := buildResourceActionTestModel(t)
-	// Need a spinner for the loading branch to render without panic; cover list path.
 	out := m.renderResourceActionModal()
 	if out == "" {
 		t.Fatalf("modal render returned empty output")
 	}
-	// The selected action should be in the output.
 	for _, name := range []string{"promote", "abort", "retry", "Rollout"} {
 		if !stringContains(out, name) {
 			t.Errorf("modal output missing %q", name)
@@ -512,8 +494,6 @@ func stringContains(s, sub string) bool {
 	return false
 }
 
-// While idle (no type-ahead buffer) the bottom hint nudges the user toward
-// typing. Verifies the hint text is "type to select" not "Esc clear".
 func TestRenderResourceActionModal_IdleHint(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	out := stripANSI(m.renderResourceActionModal())
@@ -525,8 +505,6 @@ func TestRenderResourceActionModal_IdleHint(t *testing.T) {
 	}
 }
 
-// Once the user has typed at least one matching char, the hint flips to
-// "Esc clear" so the user knows how to wipe the buffer fast.
 func TestRenderResourceActionModal_TypingHint(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	m.state.Modals.ResourceAction.Filter = "p"
@@ -539,10 +517,6 @@ func TestRenderResourceActionModal_TypingHint(t *testing.T) {
 	}
 }
 
-// The "no actions available" overlay was bumped from a dim border to the
-// same bright green border the "no differences" modal uses, so it catches
-// the eye. Compare the leading ANSI escape on the top-border row of both
-// modals; they must match.
 func TestRenderResourceActionInfoModal_BorderMatchesNoDiffModal(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	m.state.Modals.ResourceAction.Actions = nil
@@ -558,10 +532,6 @@ func TestRenderResourceActionInfoModal_BorderMatchesNoDiffModal(t *testing.T) {
 	}
 }
 
-// extractTopBorderEscape returns the ANSI escape preceding the rounded-
-// border top-left character ╭, which corresponds to the border style.
-// A late ResourceActionsErrorMsg from a previously-targeted load must not
-// overwrite the modal state of a different (newer) target.
 func TestUpdate_ResourceActionsErrorMsg_IgnoredOnTargetMismatch(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	m.state.Modals.ResourceAction.Loading = true
@@ -589,8 +559,6 @@ func TestUpdate_ResourceActionsErrorMsg_IgnoredOnTargetMismatch(t *testing.T) {
 	}
 }
 
-// A late ResourceActionExecutedMsg from a previously-targeted execute must not
-// close the modal of a different (newer) target.
 func TestUpdate_ResourceActionExecutedMsg_IgnoredOnTargetMismatch(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	current := m.state.Modals.ResourceAction.Target
@@ -618,9 +586,6 @@ func TestUpdate_ResourceActionExecutedMsg_IgnoredOnTargetMismatch(t *testing.T) 
 	}
 }
 
-// The nil-server fast path in loadResourceActions must carry the current
-// switch epoch, otherwise the model.go gate drops the error and the modal
-// stays stuck on Loading forever after a context switch.
 func TestLoadResourceActions_NoServer_PreservesSwitchEpoch(t *testing.T) {
 	m := buildDeleteTestModel(100, 30)
 	m.state.Server = nil
@@ -633,7 +598,6 @@ func TestLoadResourceActions_NoServer_PreservesSwitchEpoch(t *testing.T) {
 	}
 }
 
-// Same as above for executeResourceAction.
 func TestExecuteResourceAction_NoServer_PreservesSwitchEpoch(t *testing.T) {
 	m := buildDeleteTestModel(100, 30)
 	m.state.Server = nil
@@ -646,16 +610,11 @@ func TestExecuteResourceAction_NoServer_PreservesSwitchEpoch(t *testing.T) {
 	}
 }
 
-// handleResourceAction must resolve AppNamespace using the tree's currently
-// scoped app (UI.TreeApp), not the first name-match in m.state.Apps. When two
-// apps share a name across different ArgoCD namespaces, the wrong namespace
-// would otherwise be sent to the API.
 func TestHandleResourceAction_DisambiguatesAppByNamespace(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 
 	nsArgocd := "argocd"
 	nsTeamA := "team-a"
-	// "wrong" app first in slice; tree is scoped to the second one.
 	m.state.Apps = []model.App{
 		{Name: "my-app", AppNamespace: &nsArgocd},
 		{Name: "my-app", AppNamespace: &nsTeamA},
@@ -672,7 +631,7 @@ func TestHandleResourceAction_DisambiguatesAppByNamespace(t *testing.T) {
 	m.treeView.SetAppMeta("my-app", "Healthy", "Synced")
 	m.treeView.UpsertAppTree("my-app", &tree)
 	rowBelowTheApplicationRoot := 1
-	m.treeView.SetSelectedIndex(rowBelowTheApplicationRoot) // Deployment node (0 is synthetic Application root)
+	m.treeView.SetSelectedIndex(rowBelowTheApplicationRoot)
 
 	newModel, _ := m.handleResourceAction()
 	m = newModel.(*Model)
@@ -687,10 +646,6 @@ func TestHandleResourceAction_DisambiguatesAppByNamespace(t *testing.T) {
 	}
 }
 
-// Closures returned by load/executeResourceAction must dereference the server
-// they were created against, not whatever m.state.Server points to at the
-// moment of execution. Otherwise a context switch between cmd creation and
-// execution causes a destructive action to fire on the *new* context's server.
 func TestExecuteResourceAction_CapturesServerAtCmdCreation(t *testing.T) {
 	var serverAHits, serverBHits int32
 	serverA := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -716,7 +671,6 @@ func TestExecuteResourceAction_CapturesServerAtCmdCreation(t *testing.T) {
 		t.Fatalf("expected a cmd")
 	}
 
-	// Simulate a context switch between cmd creation and execution.
 	m.state.Server = &model.Server{BaseURL: serverB.URL, Token: "tok2"}
 
 	_ = cmd()
@@ -729,8 +683,6 @@ func TestExecuteResourceAction_CapturesServerAtCmdCreation(t *testing.T) {
 	}
 }
 
-// Same as above for loadResourceActions — a stale list shouldn't hit the new
-// server (less catastrophic than a mutation, but still wrong).
 func TestLoadResourceActions_CapturesServerAtCmdCreation(t *testing.T) {
 	var serverAHits, serverBHits int32
 	serverA := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -765,17 +717,12 @@ func TestLoadResourceActions_CapturesServerAtCmdCreation(t *testing.T) {
 	}
 }
 
-// After a successful execute, the post-action tree refresh must look the app
-// up by both Name and AppNamespace. Otherwise, in a multi-tenant ArgoCD where
-// two apps share a name across ArgoCD namespaces, the wrong app's tree gets
-// reloaded and the user is left looking at stale data for the actioned app.
 func TestUpdate_ResourceActionExecutedMsg_RefreshUsesAppNamespace(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	m.state.Navigation.View = model.ViewTree
 
 	nsArgocd := "argocd"
 	nsTeamA := "team-a"
-	// "wrong" app first in slice; the actioned app is the team-a one.
 	m.state.Apps = []model.App{
 		{Name: "my-app", AppNamespace: &nsArgocd},
 		{Name: "my-app", AppNamespace: &nsTeamA},
@@ -795,15 +742,6 @@ func TestUpdate_ResourceActionExecutedMsg_RefreshUsesAppNamespace(t *testing.T) 
 	teaModel, _ := m.Update(msg)
 	newModel := teaModel.(*Model)
 
-	// The refresh cmd needs the right app object. We can't easily inspect the
-	// closure, but we can verify the Apps slice still has both entries and
-	// that the refresh logic in the handler picks the team-a app by checking
-	// the loadingApp helper (or a side-effect trace).
-	//
-	// Practical check: the handler must NOT have replaced apps[0] for the
-	// refresh — if it did first-name-match, it would have built model.App from
-	// apps[0] (nsArgocd). We instead verify by retrieving the resolved app via
-	// a small helper exposed for this purpose.
 	got := newModel.resolveActionRefreshApp(msg)
 	if got == nil {
 		t.Fatalf("expected a resolved app for refresh")
@@ -813,10 +751,6 @@ func TestUpdate_ResourceActionExecutedMsg_RefreshUsesAppNamespace(t *testing.T) 
 	}
 }
 
-// FilterDecay ticks must gate by Target — otherwise a stale tick from a
-// previously-open modal can land on a newly-opened modal whose FilterSeq
-// happens to match (both reset to small ints per modal), clearing the
-// active type-ahead buffer unexpectedly.
 func TestUpdate_ResourceActionFilterDecayMsg_IgnoredOnTargetMismatch(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	seqOfBothModals := 2
@@ -829,7 +763,7 @@ func TestUpdate_ResourceActionFilterDecayMsg_IgnoredOnTargetMismatch(t *testing.
 	msg := model.ResourceActionFilterDecayMsg{
 		Target:      stale,
 		SwitchEpoch: m.switchEpoch,
-		Seq:         seqOfBothModals, // matches current FilterSeq — only Target should reject it
+		Seq:         seqOfBothModals,
 	}
 	teaModel, _ := m.Update(msg)
 	st := teaModel.(*Model).state.Modals.ResourceAction
@@ -839,7 +773,6 @@ func TestUpdate_ResourceActionFilterDecayMsg_IgnoredOnTargetMismatch(t *testing.
 	}
 }
 
-// Same gating against epoch.
 func TestUpdate_ResourceActionFilterDecayMsg_IgnoredOnEpochMismatch(t *testing.T) {
 	m := buildResourceActionTestModel(t)
 	m.state.Modals.ResourceAction.Filter = "pr"
@@ -847,7 +780,7 @@ func TestUpdate_ResourceActionFilterDecayMsg_IgnoredOnEpochMismatch(t *testing.T
 
 	msg := model.ResourceActionFilterDecayMsg{
 		Target:      m.state.Modals.ResourceAction.Target,
-		SwitchEpoch: m.switchEpoch + 1, // stale
+		SwitchEpoch: m.switchEpoch + 1,
 		Seq:         2,
 	}
 	teaModel, _ := m.Update(msg)

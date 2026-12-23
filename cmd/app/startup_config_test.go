@@ -12,8 +12,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// startWithConfigFile writes content (unless empty) to a temp config file,
-// then runs the startup config steps that main runs, as version.
 func startWithConfigFile(t *testing.T, content, version string) (*Model, startupConfig, string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "config.toml")
@@ -97,7 +95,6 @@ func TestStartup_DismissedConfigWarningStaysClosed(t *testing.T) {
 	if m.state.Mode != model.ModeNormal {
 		t.Errorf("mode = %s, want %s", m.state.Mode, model.ModeNormal)
 	}
-	// A later apps load (reload, context switch) must not reopen it.
 	if got := m.modeAfterAppsLoad(); got != model.ModeNormal {
 		t.Errorf("mode after the next apps load = %s, want %s", got, model.ModeNormal)
 	}

@@ -56,7 +56,6 @@ func TestWatchStartedMsg_ReplacesCleanupAndForwardsEvents(t *testing.T) {
 		t.Fatal("expected consumeWatchEvents command from watchStartedMsg")
 	}
 	result := cmd()
-	// The batch system wraps non-batchable events in AppsBatchUpdateMsg.Immediate
 	batchMsg, ok := result.(model.AppsBatchUpdateMsg)
 	if !ok {
 		t.Fatalf("expected AppsBatchUpdateMsg, got %T", result)

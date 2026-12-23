@@ -13,9 +13,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
 )
 
-// ADR-0004 rule 4: the apps watch must match apps by (Name, AppNamespace).
-// Every test here seeds two apps named "payments" in team-a and team-b.
-
 const watchSameName = "payments"
 
 func watchNs(s string) *string { return &s }
@@ -36,8 +33,6 @@ func watchFailedUpdate(ns string) model.App {
 		SyncOp: &model.SyncOpSummary{Phase: "Failed", StartedAt: started, FinishedAt: started}}
 }
 
-// indexModes covers both lookup paths in the watch handler: the NameToIndex
-// hit and the linear-scan fallback used when the index is missing or stale.
 var watchIndexModes = []struct {
 	name     string
 	useIndex bool
@@ -128,8 +123,6 @@ func TestWatchUpdate_SameNameFromNewNamespace_IsAppended(t *testing.T) {
 	}
 }
 
-// --- tree view: the watch must only write into the tree of the app it shows ---
-
 const watchTreeJSON = `{"nodes":[{"kind":"Deployment","name":"payments-api","namespace":"payments","version":"v1","group":"apps","uid":"dep-1","status":"Synced","health":{"status":"Healthy"}}]}`
 
 func watchTeamBResources(t *testing.T) []byte {
@@ -143,9 +136,6 @@ func watchTeamBResources(t *testing.T) []byte {
 	return data
 }
 
-// buildWatchTreeModel opens the tree of one "payments" app the way the app
-// does: a fresh TreeView filled by ResourceTreeLoadedMsg. singleApp false
-// builds a multi-app tree, which has no UI.TreeApp.
 func buildWatchTreeModel(t *testing.T, loadNs string, singleApp bool) *Model {
 	t.Helper()
 	m := buildWatchSameNameModel(true)
@@ -225,8 +215,6 @@ func TestWatchUpdate_TreeApp_StillUpdatesTree(t *testing.T) {
 	}
 }
 
-// A multi-app tree has no UI.TreeApp, so the loaded message's namespace is
-// the only thing that says which same-name app the tree shows.
 func TestResourceTreeLoaded_MultiAppTree_UsesLoadedNamespaceForSyncSummary(t *testing.T) {
 	m := buildWatchSameNameModel(true)
 	appInNamespaceIdx := func(ns string) int {
@@ -257,8 +245,6 @@ func TestResourceTreeLoaded_MultiAppTree_UsesLoadedNamespaceForSyncSummary(t *te
 	}
 }
 
-// A tree stream can install a multi-app root before the REST load of that
-// app finishes. The root must still take its own app's watch updates.
 func TestWatchUpdate_MultiAppRootFromStream_UpdatesTree(t *testing.T) {
 	m := buildWatchSameNameModel(true)
 	m.state.Navigation.View = model.ViewTree
@@ -285,8 +271,6 @@ func TestWatchUpdate_MultiAppRootFromStream_UpdatesTree(t *testing.T) {
 	}
 }
 
-// The reverse order: a watch update reaches the list before the stream
-// installs the root. The installed root must still show that summary.
 func TestTreeStream_InstallsRootWithStoredSyncSummary(t *testing.T) {
 	m := buildWatchSameNameModel(true)
 	m.state.Navigation.View = model.ViewTree
@@ -305,8 +289,6 @@ func TestTreeStream_InstallsRootWithStoredSyncSummary(t *testing.T) {
 		t.Errorf("stream-installed team-a root did not show the stored failed sync:\n%s", r)
 	}
 }
-
-// --- watch deletes ---
 
 func watchDeleteOp(ns string) model.AppBatchOperation {
 	return model.AppBatchOperation{Type: model.AppBatchOperationDelete, Delete: &model.AppDeletedMsg{AppName: watchSameName, AppNamespace: watchNs(ns)}}

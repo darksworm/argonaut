@@ -6,8 +6,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestDirectSyncPolicy_SeveralAppsOpenDialog verifies a selection of more
-// than one app opens one dialog on the current values
 func TestDirectSyncPolicy_SeveralAppsOpenDialog(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	m.state.Apps = []model.App{{Name: "web"}, {Name: "api"}}
@@ -22,14 +20,11 @@ func TestDirectSyncPolicy_SeveralAppsOpenDialog(t *testing.T) {
 	}
 }
 
-// openSyncPolicyForTest puts the popup in front of the given controls
 func openSyncPolicyForTest(m *Model, st *model.SyncPolicyState) {
 	m.state.Mode = model.ModeConfirmSyncPolicy
 	m.state.Modals.SyncPolicy = st
 }
 
-// TestConfirmSyncPolicyKeys_ToggleAndClose verifies a mixed control turns on,
-// a settled control flips, and Esc or Cancel leaves the popup
 func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	openSyncPolicyForTest(m, &model.SyncPolicyState{
@@ -82,8 +77,6 @@ func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 		}
 	}
 
-	// Ctrl+C is intercepted by handleKeyMsg's global quit route before the
-	// modal dispatch, so it quits even while the save is in flight.
 	_, cmd = m.handleKeyMsg(testKeyMsg("ctrl+c"))
 	if cmd == nil {
 		t.Fatal("ctrl+c should quit through the global route even while a save is in flight")
@@ -94,13 +87,10 @@ func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 	}
 }
 
-// TestSyncPolicyWrites_MixedKeepsOwnValue verifies a mixed control stays per app
-// and a settled control is written to every target
 func TestSyncPolicyWrites_MixedKeepsOwnValue(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsWeb := "prod"
 	nsAPI := "dev"
-	// Another namespace's web app can appear after the targets were chosen.
 	m.state.Apps = []model.App{
 		{Name: "web", AppNamespace: &nsAPI, AutoSyncEnabled: false},
 		{Name: "web", AppNamespace: &nsWeb, AutoSyncEnabled: true},
@@ -125,8 +115,6 @@ func TestSyncPolicyWrites_MixedKeepsOwnValue(t *testing.T) {
 	}
 }
 
-// TestApplySyncPolicy_EpochAndModal verifies a stale result is ignored, an error
-// keeps the popup open, and success closes it
 func TestApplySyncPolicy_EpochAndModal(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "prod"
@@ -162,8 +150,6 @@ func TestApplySyncPolicy_EpochAndModal(t *testing.T) {
 	}
 }
 
-// TestApplySyncPolicy_StaleSaveLeavesTheNewDialog verifies a finished save from
-// an earlier dialog updates the list without closing the dialog now on screen
 func TestApplySyncPolicy_StaleSaveLeavesTheNewDialog(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "prod"
@@ -197,9 +183,6 @@ func TestApplySyncPolicy_StaleSaveLeavesTheNewDialog(t *testing.T) {
 	}
 }
 
-// TestApplySyncPolicy_OlderCompletionDoesNotOverwriteNewerListValues verifies
-// a later save that finishes first keeps its list values. An older completion
-// for another app still applies, so the sequence is per app, not global
 func TestApplySyncPolicy_OlderCompletionDoesNotOverwriteNewerListValues(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "prod"
@@ -235,9 +218,6 @@ func TestApplySyncPolicy_OlderCompletionDoesNotOverwriteNewerListValues(t *testi
 	}
 }
 
-// TestApplySyncPolicyError_RemembersSuccessfulWrites verifies a partial save
-// still updates the apps that reached the server. The dialog stays open so
-// the failed targets can be retried
 func TestApplySyncPolicyError_RemembersSuccessfulWrites(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "prod"
@@ -276,8 +256,6 @@ func TestApplySyncPolicyError_RemembersSuccessfulWrites(t *testing.T) {
 	}
 }
 
-// A prior watch establishes the baseline. Only a later change can supersede
-// the in-flight save, even when the watch changes just Self heal.
 func TestApplySyncPolicy_WatchTiming(t *testing.T) {
 	ns := "prod"
 	web := model.App{Name: "web", AppNamespace: &ns}
@@ -329,8 +307,6 @@ func TestApplySyncPolicy_WatchTiming(t *testing.T) {
 	}
 }
 
-// TestApplySyncPolicy_RemembersValues checks the list flips before the watch
-// reports the same change back
 func TestApplySyncPolicy_RemembersValues(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "prod"
