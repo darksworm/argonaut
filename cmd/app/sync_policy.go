@@ -16,9 +16,6 @@ func (m *Model) handleSyncPolicy() (tea.Model, tea.Cmd) {
 	return m.openSyncPolicy(apps)
 }
 
-// handleSyncPolicyCommand opens the popup for :syncpolicy [app]
-// An empty argument uses the same target as Ctrl+S. One name match opens that
-// app. Several matches stay closed and ask for namespace/name or a selection
 func (m *Model) handleSyncPolicyCommand(arg string) (tea.Model, tea.Cmd) {
 	if arg == "" {
 		return m.handleSyncPolicy()
@@ -35,8 +32,6 @@ func (m *Model) handleSyncPolicyCommand(arg string) (tea.Model, tea.Cmd) {
 	}
 }
 
-// syncPolicyNotice shows a refusal in the footer and records it as a status
-// Status text alone stays in the log. The footer is what the user can act on
 func (m *Model) syncPolicyNotice(status string) tea.Cmd {
 	return tea.Batch(
 		m.showFooterNotice(status),
@@ -44,8 +39,6 @@ func (m *Model) syncPolicyNotice(status string) tea.Cmd {
 	)
 }
 
-// syncPolicyCommandMatches resolves a :syncpolicy argument against m.state.Apps
-// A bare name matches every app with that name. namespace/name matches that pair
 func (m *Model) syncPolicyCommandMatches(arg string) []model.App {
 	namespace, name, qualified := splitSyncPolicyTarget(arg)
 	var matches []model.App
@@ -62,9 +55,6 @@ func (m *Model) syncPolicyCommandMatches(arg string) []model.App {
 	return matches
 }
 
-// splitSyncPolicyTarget splits a :syncpolicy argument
-// namespace/name is qualified. Any other text is a bare app name
-// Returns the namespace, the app name, and whether a namespace was given
 func splitSyncPolicyTarget(arg string) (namespace, name string, qualified bool) {
 	namespace, name, ok := strings.Cut(arg, "/")
 	if !ok || namespace == "" || name == "" || strings.Contains(name, "/") {
@@ -73,7 +63,6 @@ func splitSyncPolicyTarget(arg string) (namespace, name string, qualified bool) 
 	return namespace, name, true
 }
 
-// openSyncPolicy shows the three controls for the given applications
 func (m *Model) openSyncPolicy(apps []model.App) (tea.Model, tea.Cmd) {
 	if len(apps) == 0 {
 		return m, m.syncPolicyNotice("No application selected")
@@ -142,7 +131,6 @@ func duplicateAppName(apps []model.App) string {
 	return ""
 }
 
-// syncPolicyTargetIdentity is the app under the cursor, or the app the tree shows
 func (m *Model) syncPolicyTargetIdentity() (string, *string) {
 	switch m.state.Navigation.View {
 	case model.ViewApps:
@@ -166,8 +154,6 @@ func (m *Model) syncPolicyTargetIdentity() (string, *string) {
 	}
 }
 
-// syncPolicyFlags is the starting state of the three controls
-// A mixed flag means the selected apps do not share that value
 type syncPolicyFlags struct {
 	enabled       bool
 	prune         bool
@@ -177,8 +163,6 @@ type syncPolicyFlags struct {
 	selfHealMixed bool
 }
 
-// syncPolicyFlagsFrom reads the three controls from every selected app
-// The stored bool is the shared value. It is unused while the matching mixed flag is set
 func syncPolicyFlagsFrom(apps []model.App) syncPolicyFlags {
 	if len(apps) == 0 {
 		return syncPolicyFlags{}
@@ -202,7 +186,6 @@ func syncPolicyFlagsFrom(apps []model.App) syncPolicyFlags {
 	return flags
 }
 
-// toggleSyncPolicyFlag turns a mixed control on. A settled control flips
 func toggleSyncPolicyFlag(value, mixed bool) (bool, bool) {
 	if mixed {
 		return true, false
@@ -210,7 +193,6 @@ func toggleSyncPolicyFlag(value, mixed bool) (bool, bool) {
 	return !value, false
 }
 
-// handleConfirmSyncPolicyKeys drives the sync-policy popup
 func (m *Model) handleConfirmSyncPolicyKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	st := m.state.Modals.SyncPolicy
 	if st == nil {
@@ -239,8 +221,6 @@ func (m *Model) handleConfirmSyncPolicyKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd)
 	return m, nil
 }
 
-// editSyncPolicyControl moves the button focus (h, l and the arrows) or
-// toggles a control (a, p, s). Any other key changes nothing
 func editSyncPolicyControl(st *model.SyncPolicyState, key string) {
 	switch key {
 	case "left", "h":
@@ -256,7 +236,6 @@ func editSyncPolicyControl(st *model.SyncPolicyState, key string) {
 	}
 }
 
-// executeSyncPolicy writes the three controls to every confirmed app
 func (m *Model) executeSyncPolicy() (tea.Model, tea.Cmd) {
 	st := m.state.Modals.SyncPolicy
 	if st == nil || st.Loading || len(st.Targets) == 0 {
@@ -273,8 +252,6 @@ func (m *Model) executeSyncPolicy() (tea.Model, tea.Cmd) {
 	return m, m.syncPolicyCmd(m.syncPolicyWrites(st), st.SaveSeq)
 }
 
-// syncPolicyWrite is one app's resolved controls at the moment of save
-// A control the user left mixed keeps that app's current value
 type syncPolicyWrite struct {
 	target   model.AppActionTarget
 	enabled  bool
@@ -282,8 +259,6 @@ type syncPolicyWrite struct {
 	selfHeal bool
 }
 
-// syncPolicyWrites resolves Mixed controls per app. A control the user set
-// applies to every app. A control left mixed keeps each app's own value
 func (m *Model) syncPolicyWrites(st *model.SyncPolicyState) []syncPolicyWrite {
 	writes := make([]syncPolicyWrite, 0, len(st.Targets))
 	for _, target := range st.Targets {
@@ -296,8 +271,6 @@ func (m *Model) syncPolicyWrites(st *model.SyncPolicyState) []syncPolicyWrite {
 	return writes
 }
 
-// keepMixedControls sets each control the user left mixed to the app's own
-// value. A target that is no longer listed (app nil) gets false
 func (w *syncPolicyWrite) keepMixedControls(st *model.SyncPolicyState, app *model.App) {
 	if st.EnabledMixed {
 		w.enabled = app != nil && app.AutoSyncEnabled
@@ -310,7 +283,6 @@ func (w *syncPolicyWrite) keepMixedControls(st *model.SyncPolicyState, app *mode
 	}
 }
 
-// appByActionTarget finds the watched app for a confirmed target
 func (m *Model) appByActionTarget(target model.AppActionTarget) *model.App {
 	for i := range m.state.Apps {
 		app := &m.state.Apps[i]

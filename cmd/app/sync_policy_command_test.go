@@ -7,8 +7,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestSyncPolicyCommand_OneMatchOpensThatApp verifies a unique typed name
-// still opens the popup for that app, including its namespace
 func TestSyncPolicyCommand_OneMatchOpensThatApp(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	ns := "argocd"
@@ -29,8 +27,6 @@ func TestSyncPolicyCommand_OneMatchOpensThatApp(t *testing.T) {
 	}
 }
 
-// TestSyncPolicyCommand_DuplicateNameAsksForNamespace verifies two apps that
-// share a name do not open the popup. The status asks for namespace/name or a selection
 func TestSyncPolicyCommand_DuplicateNameAsksForNamespace(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsArgocd := "argocd"
@@ -55,8 +51,6 @@ func TestSyncPolicyCommand_DuplicateNameAsksForNamespace(t *testing.T) {
 	}
 }
 
-// TestSyncPolicyCommand_NamespaceQualifiedOpensThatApp verifies namespace/name
-// selects the app in that application namespace when names collide
 func TestSyncPolicyCommand_NamespaceQualifiedOpensThatApp(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	nsArgocd := "argocd"
@@ -81,7 +75,6 @@ func TestSyncPolicyCommand_NamespaceQualifiedOpensThatApp(t *testing.T) {
 	}
 }
 
-// Untouched Mixed controls keep each app's value when other controls change.
 func TestSyncPolicySelection_MixedControls(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 	m.state.Apps = []model.App{
@@ -110,7 +103,6 @@ func TestSyncPolicySelection_MixedControls(t *testing.T) {
 		t.Fatalf("untouched controls: got %+v, want %+v", got, want)
 	}
 
-	// Set Auto-sync and Prune, leaving only Self heal Mixed.
 	m.handleKeyMsg(testKeyMsg("a"))
 	m.handleKeyMsg(testKeyMsg("p"))
 	want[0].enabled = true

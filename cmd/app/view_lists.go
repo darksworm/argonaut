@@ -11,14 +11,12 @@ import (
 
 const syncPolicyWideFrom = 9
 
-// renderListView - custom list/table rendering with fixed inner width
 func (m *Model) renderListView(availableRows int) string {
 	table := m.renderListTable(m.getVisibleItems(), availableRows)
 	if table == "" {
 		return m.renderEmptyListBox(availableRows)
 	}
 
-	// Non-empty content: let height auto-size to content to avoid tmux line-wrapping issues
 	return contentBorderStyle.Render(normalizeLinesToWidth(table, m.contentInnerWidth()))
 }
 
@@ -86,7 +84,6 @@ func joinListTable(header string, rows []string, height int) string {
 	return header + "\n" + strings.Join(rows, "\n") + blankRows
 }
 
-// renderListHeader - matches ListView header row with responsive widths
 func (m *Model) renderListHeader() string {
 	contentWidth := m.contentInnerWidth()
 	if m.state.Navigation.View == model.ViewApps {
@@ -104,12 +101,10 @@ func (m *Model) renderAppListHeader(widths appListWidths) string {
 
 	cells := []string{
 		padRight(clipAnsiToWidth(headerStyle.Render(name), widths.name), widths.name),
-		// Align headers with content: status cells use padLeft (right-aligned)
 		rightAlignListCell(headerStyle.Render(sync.forWidth(widths.sync)), widths.sync),
 		rightAlignListCell(headerStyle.Render(health.forWidth(widths.health)), widths.health),
 		rightAlignListCell(headerStyle.Render(syncPolicy.forWidth(widths.syncPolicy)), widths.syncPolicy),
 	}
-	// Use same width calculation as rows to ensure perfect alignment
 	return fitListLine(strings.Join(cells, " "), widths.fullRow())
 }
 
@@ -161,28 +156,17 @@ func fitListLine(line string, width int) string {
 	return clipAnsiToWidth(line, width)
 }
 
-// renderAppRow - matches ListView app row rendering
 func (m *Model) renderAppRow(app model.App, isCursor bool) string {
-	// While a desaturating modal is up, suppress the cursor-only highlight
-	// so unrelated rows don't appear bright behind the popup. Truly
-	// selected rows still keep their bg so the user can see what's
-	// being acted on.
 	desaturating := m.willDesaturateBase()
 	highlight := appRowHighlight{
 		cursor:   isCursor && !desaturating,
 		selected: m.state.Selections.HasSelectedApp(app.CheckKey()),
-		// Check if this app should flash (refresh feedback). Suppress
-		// flash highlight while a desaturating modal is up — a transient
-		// success-color flash on an unrelated row reads as "this random
-		// app is highlighted" against the dimmed base.
 		flashing: m.state.UI.RefreshFlashApps[app.Name] && !desaturating,
 	}
 
-	// Prepare texts and widths using same responsive logic as header
 	widths := appListWidthsFor(m.contentInnerWidth())
 	cells := m.renderAppRowCells(app, widths, highlight)
 	row := highlight.render(fitListLine(strings.Join(cells, " "), widths.fullRow()))
-	// After styling, clip again defensively (some terminals render bold differently)
 	return clipAnsiToWidth(row, widths.fullRow())
 }
 
@@ -210,7 +194,6 @@ func (m *Model) renderAppRowCells(app model.App, widths appListWidths, highlight
 	cells := []string{padRight(truncateWithEllipsis(app.Name, widths.name), widths.name)}
 	for _, cell := range m.appStatusCells(app, widths) {
 		text := cell.text
-		// Active row: avoid inner color styles so background highlight spans the whole row
 		if !highlight.active() {
 			text = cell.color.Render(text)
 		}
@@ -243,9 +226,7 @@ func (m *Model) appSyncCell(app model.App) (string, lipgloss.Style) {
 	return m.getSyncIcon(app.Sync) + " " + app.Sync, m.getColorForStatus(app.Sync)
 }
 
-// renderSimpleRow - matches ListView non-app row rendering
 func (m *Model) renderSimpleRow(label string, isCursor bool) string {
-	// Check if selected based on view (matches ListView isChecked logic)
 	isSelected := false
 	switch m.state.Navigation.View {
 	case model.ViewClusters:
@@ -261,14 +242,11 @@ func (m *Model) renderSimpleRow(label string, isCursor bool) string {
 	}
 	active := isCursor || isSelected
 
-	// Calculate available width for simple rows (full content width minus padding)
 	contentWidth := m.contentInnerWidth()
 
-	// Truncate and pad label to full width
 	truncatedLabel := truncateWithEllipsis(label, contentWidth)
 	row := padRight(truncatedLabel, contentWidth)
 
-	// Apply selection highlight if active
 	if active {
 		return selectedStyle.Render(row)
 	}
