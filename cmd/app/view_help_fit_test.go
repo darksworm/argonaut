@@ -136,7 +136,8 @@ func startsWithSectionTitle(line string) bool {
 func TestHelpModal_WrappedRowsStayIndented(t *testing.T) {
 	pinDiffTool(t, false)
 	for _, cols := range []int{40, 50, 59, 60, 70, 80, 100} {
-		minIndent := 13 // title column (12) + gap
+		titleColumn, gap := 12, 1
+		minIndent := titleColumn + gap
 		if cols < 60 {
 			minIndent = 2
 		}
@@ -158,8 +159,8 @@ func TestHelpModal_WrappedRowsStayIndented(t *testing.T) {
 func TestHelpModal_WrappedRowHasHangingIndent(t *testing.T) {
 	pinDiffTool(t, false)
 	out := stripANSI(helpModel(80, 200).renderHelpModal())
-	// title column (12) + gap + hanging indent (2)
-	want := strings.Repeat(" ", 15) + ":rollback [app]"
+	titleColumn, gap, hangingIndent := 12, 1, 2
+	want := strings.Repeat(" ", titleColumn+gap+hangingIndent) + ":rollback [app]"
 	for _, line := range helpInnerLines(out) {
 		if strings.HasPrefix(line, want) {
 			return
@@ -215,12 +216,12 @@ func TestHelpModal_GTimerStaysInHelp(t *testing.T) {
 
 	m = pressHelpKeys(t, m, "j", "j", "?", "g", "q", "g")
 	if got := m.state.Navigation.SelectedIdx; got != 2 {
-		t.Fatalf("list g after help g moved the cursor to %d, want 2", got)
+		t.Fatalf("list g after help g moved the cursor to %d, want 2 (they share the gg timer)", got)
 	}
 
 	m = pressHelpKeys(t, m, "?", "j", "j", "g")
 	if got := m.state.Modals.HelpScrollOffset; got != 2 {
-		t.Fatalf("help g after list g scrolled to %d, want 2", got)
+		t.Fatalf("help g after list g scrolled to %d, want 2 (they share the gg timer)", got)
 	}
 }
 

@@ -31,7 +31,7 @@ func TestSelectionHighlight_NeverChangesFrameGeometryOrText(t *testing.T) {
 			}
 			for i, hl := range strings.Split(highlighted, "\n") {
 				if got, want := lipgloss.Width(hl), lipgloss.Width(lines[i]); got != want {
-					t.Fatalf("row %d cols %v: line %d width changed %d → %d", row, cols, i, want, got)
+					t.Fatalf("row %d cols %v: line %d width changed %d → %d (a line past the terminal width wraps and desyncs the screen)", row, cols, i, want, got)
 				}
 			}
 		}

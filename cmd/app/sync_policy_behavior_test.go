@@ -86,7 +86,7 @@ func TestConfirmSyncPolicyKeys_ToggleAndClose(t *testing.T) {
 	// modal dispatch, so it quits even while the save is in flight.
 	_, cmd = m.handleKeyMsg(testKeyMsg("ctrl+c"))
 	if cmd == nil {
-		t.Fatal("ctrl+c should quit through the global route")
+		t.Fatal("ctrl+c should quit through the global route even while a save is in flight")
 	}
 	msg := cmd()
 	if _, ok := msg.(model.QuitMsg); !ok {
@@ -118,7 +118,7 @@ func TestSyncPolicyWrites_MixedKeepsOwnValue(t *testing.T) {
 		t.Fatalf("writes = %d, want 2", len(writes))
 	}
 	if !writes[0].enabled || writes[1].enabled {
-		t.Fatalf("enabled = %v %v, want each app's own value", writes[0].enabled, writes[1].enabled)
+		t.Fatalf("enabled = %v %v, want each app's own value (web in prod, not web in dev)", writes[0].enabled, writes[1].enabled)
 	}
 	if !writes[0].prune || !writes[1].prune {
 		t.Fatal("settled prune should apply to both apps")
@@ -231,7 +231,7 @@ func TestApplySyncPolicy_OlderCompletionDoesNotOverwriteNewerListValues(t *testi
 		t.Fatal("web should keep the newer save")
 	}
 	if m.state.Apps[1].AutoSyncEnabled || !m.state.Apps[1].AutoSyncPrune {
-		t.Fatal("api should still take the older save")
+		t.Fatal("api should still take the older save: the save sequence is per app")
 	}
 }
 
@@ -351,7 +351,7 @@ func TestApplySyncPolicy_RemembersValues(t *testing.T) {
 
 	app := m.state.Apps[0]
 	if app.AutoSyncEnabled || !app.AutoSyncPrune || !app.AutoSyncSelfHeal {
-		t.Fatalf("app flags = %v %v %v", app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal)
+		t.Fatalf("app flags before the watch reports the save = %v %v %v, want off on on", app.AutoSyncEnabled, app.AutoSyncPrune, app.AutoSyncSelfHeal)
 	}
 	if m.state.APIVersion != "v3.6.3" {
 		t.Fatalf("version = %q", m.state.APIVersion)

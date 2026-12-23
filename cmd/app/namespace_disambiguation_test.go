@@ -42,7 +42,7 @@ func TestResCommand_CursorPos_PreservesNamespace(t *testing.T) {
 		t.Fatal("expected TreeApp to be set after :r command")
 	}
 	if m.state.UI.TreeApp.AppNamespace == nil || *m.state.UI.TreeApp.AppNamespace != nsTeamA {
-		t.Errorf("expected TreeApp.AppNamespace %q (the cursor app), got %v",
+		t.Errorf("expected TreeApp.AppNamespace %q (the app under the cursor, not the first my-app in the list), got %v",
 			nsTeamA, m.state.UI.TreeApp.AppNamespace)
 	}
 }
@@ -87,11 +87,11 @@ current-context: cluster-b
 
 	nsArgocd := "argocd"
 	nsTeamA := "team-a"
-	clusterA := "cluster-a" // no context in kubeconfig → findK9sContext fails
-	clusterB := "cluster-b" // has a matching context → findK9sContext succeeds
+	clusterWithoutContext := "cluster-a" // no context in kubeconfig → findK9sContext fails
+	clusterWithContext := "cluster-b"    // has a matching context → findK9sContext succeeds
 	m.state.Apps = []model.App{
-		{Name: "my-app", AppNamespace: &nsArgocd, ClusterID: &clusterA},
-		{Name: "my-app", AppNamespace: &nsTeamA, ClusterID: &clusterB},
+		{Name: "my-app", AppNamespace: &nsArgocd, ClusterID: &clusterWithoutContext},
+		{Name: "my-app", AppNamespace: &nsTeamA, ClusterID: &clusterWithContext},
 	}
 
 	// TreeApp points to the team-a app (cluster-b).
@@ -106,13 +106,15 @@ current-context: cluster-b
 	m.treeView = treeview.NewTreeView(0, 0)
 	ns := "default"
 	healthy := "Healthy"
-	tree := api.ResourceTree{Nodes: []api.ResourceNode{
-		{UID: "d1", Kind: "Deployment", Name: "my-deploy", Namespace: &ns, Health: &api.ResourceHealth{Status: &healthy}},
-	}}
+	resourceOpenedThroughItsCluster := api.ResourceNode{
+		UID: "d1", Kind: "Deployment", Name: "my-deploy", Namespace: &ns, Health: &api.ResourceHealth{Status: &healthy},
+	}
+	tree := api.ResourceTree{Nodes: []api.ResourceNode{resourceOpenedThroughItsCluster}}
 	m.treeView.SetAppMeta("my-app", "Healthy", "Synced")
 	m.treeView.UpsertAppTree("my-app", &tree)
 	// Move selection to the Deployment node (index 1; index 0 is the synthetic Application root).
-	m.treeView.SetSelectedIndex(1)
+	rowBelowTheApplicationRoot := 1
+	m.treeView.SetSelectedIndex(rowBelowTheApplicationRoot)
 
 	newModel, _ := m.handleOpenK9s()
 	m = newModel.(*Model)

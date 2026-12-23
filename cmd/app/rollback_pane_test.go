@@ -258,7 +258,7 @@ func TestRollbackEnter_OpensConfirmWithCancelPreselected(t *testing.T) {
 
 	// Cancel is the safe default — confirming a rollback takes a deliberate move
 	if m.state.Rollback.Mode != "confirm" || m.state.Rollback.ConfirmSelected != 1 {
-		t.Errorf("state = (%s, confirmSelected=%d), want (confirm, 1=Cancel)",
+		t.Errorf("state = (%s, confirmSelected=%d), want (confirm, 1=Cancel, the safe default)",
 			m.state.Rollback.Mode, m.state.Rollback.ConfirmSelected)
 	}
 }
@@ -453,7 +453,7 @@ func TestRollbackDiffNoChanges_ShowsNoticeAndStaysInRollback(t *testing.T) {
 	m = teaModel.(*Model)
 
 	if m.state.Mode != model.ModeRollback {
-		t.Errorf("mode = %s, want still rollback", m.state.Mode)
+		t.Errorf("mode = %s, want still rollback (the no-diff modal closes to the apps list)", m.state.Mode)
 	}
 	if m.state.Rollback.Notice == "" {
 		t.Error("expected a no-differences notice on the rollback state")
@@ -498,7 +498,7 @@ func TestRollbackPageSize_MatchesVisibleListRows(t *testing.T) {
 
 	m.state.Rollback.Rows = rollbackHistoryRows(25)
 	if got := m.rollbackPageSize(); got != 10 {
-		t.Errorf("rollbackPageSize = %d, want the 10-row cap", got)
+		t.Errorf("rollbackPageSize = %d, want the 10-row cap that leaves the rest of the screen to the detail pane", got)
 	}
 }
 
@@ -717,7 +717,7 @@ func TestRollbackCommandBar_RendersOverRollbackLayout(t *testing.T) {
 	}
 	// list frame + detail frame + command bar = three rounded boxes
 	if boxes := strings.Count(out, "╭"); boxes != 3 {
-		t.Errorf("rendered %d boxes, want 3 (command bar missing):\n%s", boxes, out)
+		t.Errorf("rendered %d boxes, want 3 (list, detail, command bar):\n%s", boxes, out)
 	}
 }
 
@@ -741,7 +741,7 @@ func TestRollbackCommand_TargetsSelectedAppUnderActiveFilter(t *testing.T) {
 		t.Fatal("expected :rollback to start a session")
 	}
 	if m.state.Rollback.AppName != "zebra" {
-		t.Errorf("rollback target = %q, want the filtered selection zebra", m.state.Rollback.AppName)
+		t.Errorf("rollback target = %q, want zebra, the row under the cursor before the command cleared the filter", m.state.Rollback.AppName)
 	}
 }
 
@@ -876,7 +876,7 @@ func TestRollbackListR_OpensConfirmLikeEnter(t *testing.T) {
 	m = teaModel.(*Model)
 
 	if m.state.Rollback.Mode != "confirm" || m.state.Rollback.ConfirmSelected != 1 {
-		t.Errorf("state = (%s, confirmSelected=%d), want (confirm, 1=Cancel)",
+		t.Errorf("state = (%s, confirmSelected=%d), want (confirm, 1=Cancel, the safe default)",
 			m.state.Rollback.Mode, m.state.Rollback.ConfirmSelected)
 	}
 }
@@ -908,7 +908,7 @@ func TestRollbackMultiSelectRefusal_ShowsFooterHint(t *testing.T) {
 
 	footer := stripANSI(m.renderStatusLine())
 	if !strings.Contains(footer, "one app at a time") {
-		t.Errorf("footer = %q, want the one-app-at-a-time hint", footer)
+		t.Errorf("footer = %q, want the one-app-at-a-time hint (a status message only reaches the log)", footer)
 	}
 }
 
@@ -951,7 +951,7 @@ func TestRollbackWatch_FromSameAppsTree_DoesNotStackDuplicateNav(t *testing.T) {
 		t.Fatalf("view = %s, want the watch tree", m.state.Navigation.View)
 	}
 	if len(m.state.SavedNavigation) != saved {
-		t.Errorf("saved nav entries = %d, want still %d (no duplicate push)", len(m.state.SavedNavigation), saved)
+		t.Errorf("saved nav entries = %d, want still %d (after a duplicate push the first esc returns to the same tree)", len(m.state.SavedNavigation), saved)
 	}
 }
 
@@ -1037,7 +1037,7 @@ func TestRollbackConfirm_NotOpenedForEmptyHistory(t *testing.T) {
 		teaModel, _ := m.handleRollbackModeKeys(testKeyMsg(key))
 		m = teaModel.(*Model)
 		if m.state.Rollback.Mode != "list" {
-			t.Errorf("%s on empty history switched to %q, want to stay in list", key, m.state.Rollback.Mode)
+			t.Errorf("%s on empty history switched to %q, want to stay in list (the confirm modal needs a selected row)", key, m.state.Rollback.Mode)
 		}
 	}
 }

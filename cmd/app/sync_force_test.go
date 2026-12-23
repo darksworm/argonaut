@@ -156,6 +156,6 @@ func TestSyncModal_ConfirmingTheForceDialogAlwaysForces(t *testing.T) {
 	m = press(t, m, "y")
 
 	if !m.state.Modals.ConfirmSyncForce {
-		t.Error("expected the sync to force after confirming a dialog that said Force sync")
+		t.Error("expected the sync to force after confirming a dialog that said Force sync (a stray f must not disarm it)")
 	}
 }

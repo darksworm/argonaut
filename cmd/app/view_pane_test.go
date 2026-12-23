@@ -20,6 +20,9 @@ func withRealPalette(t *testing.T) {
 	old := currentPalette
 	currentPalette = theme.Default()
 	t.Cleanup(func() { currentPalette = old })
+	if lipgloss.NewStyle().Foreground(currentPalette.Text).Render("x") == "x" {
+		t.Fatal("the palette renders no colour, so every style assertion would pass")
+	}
 }
 
 // Reasons sit flush against the frame padding — warnings are distinguished
@@ -347,7 +350,7 @@ func TestPaneLayout_WideTerminal_SplitsSideBySide(t *testing.T) {
 	// renderTreePanel renders 2 narrower than given: 50 → the 48-wide box
 	// of the design mock, flush against the 50-wide pane
 	if l.treeBoxWidth != 50 {
-		t.Errorf("expected tree box width 50 at 100 cols, got %d", l.treeBoxWidth)
+		t.Errorf("expected tree box width 50 at 100 cols (renderTreePanel draws it 2 narrower), got %d", l.treeBoxWidth)
 	}
 	if l.paneBodyWidth != 46 {
 		t.Errorf("expected pane body width 46, got %d", l.paneBodyWidth)
@@ -457,7 +460,7 @@ func TestRenderPaneFrame_MoreAboveMarker_LeavesRoomForTitleByCells(t *testing.T)
 	top := strings.Split(stripANSI(renderPaneFrame(frame, []string{"x"})), "\n")[0]
 
 	if !strings.Contains(top, title) {
-		t.Errorf("expected the full title to remain visible, got %q", top)
+		t.Errorf("expected the full title to remain visible (29 title cells and a 15-cell marker fit in 50, their bytes do not), got %q", top)
 	}
 	if w := len([]rune(top)); w != 50 {
 		t.Errorf("expected the top border to span exactly 50 cells, got %d", w)
@@ -507,7 +510,11 @@ func TestRenderSidePane_ContentFillingTheBodyExactly_ShowsItAll(t *testing.T) {
 	}
 	m.state.Events.Items = events
 
-	l := m.paneLayout(11) // paneBodyRows 10: padding row + all 9 content lines
+	l := m.paneLayout(11)
+	paddingRow, headingLine, cardLines, separators := 1, 1, 3*2, 2
+	if want := paddingRow + headingLine + cardLines + separators; l.paneBodyRows != want {
+		t.Fatalf("setup: the pane has %d body rows, want exactly the %d that the content fills", l.paneBodyRows, want)
+	}
 	out := stripANSI(m.renderSidePane(l))
 
 	if !strings.Contains(out, "C") {
@@ -530,8 +537,11 @@ func TestRenderSidePane_PaddingRowReducesScrollCapacity(t *testing.T) {
 	}
 	m.state.Events.Items = events
 
-	l := m.paneLayout(8) // paneBodyRows 7: the padding row leaves capacity 6
-	// for 8 content lines → clipped
+	l := m.paneLayout(8)
+	paddingRow, cardLines, separators := 1, 3*2, 2
+	if capacity := l.paneBodyRows - paddingRow; capacity >= cardLines+separators {
+		t.Fatalf("setup: %d rows hold all the cards, so nothing is clipped", capacity)
+	}
 	out := stripANSI(m.renderSidePane(l))
 
 	if !strings.Contains(out, "▼ more below") {
@@ -543,6 +553,13 @@ func TestRenderSidePane_PaddingRowReducesScrollCapacity(t *testing.T) {
 	}
 	if content := strings.Trim(stripANSI(lines[1]), "│ "); content != "" {
 		t.Errorf("expected the padding row directly under the title, got %q", lines[1])
+	}
+
+	m.state.Events.ResourceStatus = nil
+	headingLine := 1
+	bodyRowsForTheContentAlone := m.paneLayout(headingLine + cardLines + separators + 1)
+	if out := stripANSI(m.renderSidePane(bodyRowsForTheContentAlone)); !strings.Contains(out, "▼ more below") {
+		t.Errorf("expected the last line to be clipped: the pane has a row per content line, but the padding row takes one:\n%s", out)
 	}
 }
 

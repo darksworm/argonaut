@@ -629,7 +629,7 @@ func TestLoadResourceActions_NoServer_PreservesSwitchEpoch(t *testing.T) {
 	cmd := m.loadResourceActions(model.ResourceActionTarget{AppName: "x", Kind: "Rollout", Name: "y"})
 	msg := cmd().(model.ResourceActionsErrorMsg)
 	if msg.SwitchEpoch != 7 {
-		t.Fatalf("expected SwitchEpoch=7, got %d", msg.SwitchEpoch)
+		t.Fatalf("expected SwitchEpoch=7, got %d: Update drops the error of another epoch and the modal stays on Loading", msg.SwitchEpoch)
 	}
 }
 
@@ -642,7 +642,7 @@ func TestExecuteResourceAction_NoServer_PreservesSwitchEpoch(t *testing.T) {
 	cmd := m.executeResourceAction(model.ResourceActionTarget{AppName: "x", Kind: "Rollout", Name: "y"}, "promote")
 	msg := cmd().(model.ResourceActionExecuteErrorMsg)
 	if msg.SwitchEpoch != 11 {
-		t.Fatalf("expected SwitchEpoch=11, got %d", msg.SwitchEpoch)
+		t.Fatalf("expected SwitchEpoch=11, got %d: Update drops the error of another epoch and the modal stays on Executing", msg.SwitchEpoch)
 	}
 }
 
@@ -671,7 +671,8 @@ func TestHandleResourceAction_DisambiguatesAppByNamespace(t *testing.T) {
 	}}
 	m.treeView.SetAppMeta("my-app", "Healthy", "Synced")
 	m.treeView.UpsertAppTree("my-app", &tree)
-	m.treeView.SetSelectedIndex(1) // Deployment node (0 is synthetic Application root)
+	rowBelowTheApplicationRoot := 1
+	m.treeView.SetSelectedIndex(rowBelowTheApplicationRoot) // Deployment node (0 is synthetic Application root)
 
 	newModel, _ := m.handleResourceAction()
 	m = newModel.(*Model)
@@ -681,7 +682,7 @@ func TestHandleResourceAction_DisambiguatesAppByNamespace(t *testing.T) {
 		t.Fatalf("ResourceAction modal should be open")
 	}
 	if st.Target.AppNamespace == nil || *st.Target.AppNamespace != nsTeamA {
-		t.Fatalf("expected target AppNamespace %q (the tree-scoped app), got %v",
+		t.Fatalf("expected target AppNamespace %q (the app the tree shows, not the first my-app in the list), got %v",
 			nsTeamA, st.Target.AppNamespace)
 	}
 }
@@ -818,8 +819,9 @@ func TestUpdate_ResourceActionExecutedMsg_RefreshUsesAppNamespace(t *testing.T) 
 // active type-ahead buffer unexpectedly.
 func TestUpdate_ResourceActionFilterDecayMsg_IgnoredOnTargetMismatch(t *testing.T) {
 	m := buildResourceActionTestModel(t)
+	seqOfBothModals := 2
 	m.state.Modals.ResourceAction.Filter = "pr"
-	m.state.Modals.ResourceAction.FilterSeq = 2
+	m.state.Modals.ResourceAction.FilterSeq = seqOfBothModals
 
 	stale := m.state.Modals.ResourceAction.Target
 	stale.Name = "previous-rollout"
@@ -827,7 +829,7 @@ func TestUpdate_ResourceActionFilterDecayMsg_IgnoredOnTargetMismatch(t *testing.
 	msg := model.ResourceActionFilterDecayMsg{
 		Target:      stale,
 		SwitchEpoch: m.switchEpoch,
-		Seq:         2, // matches current FilterSeq — only Target should reject it
+		Seq:         seqOfBothModals, // matches current FilterSeq — only Target should reject it
 	}
 	teaModel, _ := m.Update(msg)
 	st := teaModel.(*Model).state.Modals.ResourceAction

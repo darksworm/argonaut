@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"image/color"
 	"strings"
 	"testing"
@@ -20,8 +21,8 @@ func containsDimFG(s string) bool {
 	// Match the dim-color foreground escape produced by lipgloss for
 	// dimColor (palette index 8). Lipgloss may emit `\x1b[38;5;8m` or
 	// `\x1b[90m` depending on profile; check both.
-	return strings.Contains(s, "\x1b[38;5;8m") ||
-		strings.Contains(s, "\x1b[90m")
+	dimAs256Color, dimAs16Color := "\x1b[38;5;8m", "\x1b[90m"
+	return strings.Contains(s, dimAs256Color) || strings.Contains(s, dimAs16Color)
 }
 
 func TestDesaturateANSI_PlainLineDimmed(t *testing.T) {
@@ -184,9 +185,9 @@ func TestRender_AppsList_SyncModal_DesaturatesNonSelected(t *testing.T) {
 			continue
 		}
 		// 256-color green (10) and ANSI bright green
-		for _, fg := range []string{"\x1b[38;5;10m", "\x1b[92m"} {
-			if strings.Contains(line, fg) {
-				t.Fatalf("cursor row should not retain status fg %q after desaturation: %q", fg, line)
+		for _, healthyGreen := range []string{"\x1b[38;5;10m", "\x1b[92m"} {
+			if strings.Contains(line, healthyGreen) {
+				t.Fatalf("cursor row should not retain status fg %q after desaturation: %q", healthyGreen, line)
 			}
 		}
 	}
@@ -252,9 +253,9 @@ func TestRender_AppsList_SyncModal_NoColorLeaks_RealTheme(t *testing.T) {
 	//   Danger  #bf616a  → 191;97;106  (red)
 	//   Warning #ebcb8b  → 235;203;139 (yellow)
 	saturatedSGRs := []string{
-		"38;2;163;190;140", // green fg
-		"38;2;191;97;106",  // red fg
-		"38;2;235;203;139", // yellow fg
+		truecolorForegroundParams(palette.Success),
+		truecolorForegroundParams(palette.Danger),
+		truecolorForegroundParams(palette.Warning),
 	}
 
 	for i, line := range strings.Split(out, "\n") {
@@ -269,8 +270,8 @@ func TestRender_AppsList_SyncModal_NoColorLeaks_RealTheme(t *testing.T) {
 		if strings.Contains(plain, "Confirm") || strings.Contains(plain, "[Sync]") {
 			continue
 		}
-		// The "Argonaut dev" badge keeps its bg/fg styling on purpose.
-		if strings.Contains(plain, "Argonaut") {
+		badgeKeepsItsColours := strings.Contains(plain, "Argonaut")
+		if badgeKeepsItsColours {
 			continue
 		}
 		for _, sgr := range saturatedSGRs {
@@ -306,7 +307,7 @@ func TestSegmentHasBgColor_TruecolorFgFalsePositives(t *testing.T) {
 	}
 	for _, c := range fgOnly {
 		if segmentHasBgColor(c) {
-			t.Errorf("expected fg-only SGR to NOT be classified as bg: %q", c)
+			t.Errorf("expected fg-only SGR to NOT be classified as bg (an RGB value like 47 or 106 is no background code): %q", c)
 		}
 	}
 	bgPresent := []string{
@@ -427,36 +428,17 @@ func TestRender_TreeUnderModal_AllThemes_NoStatusColorLeak(t *testing.T) {
 
 			out := m.renderMainLayout()
 
-			toSGR := func(c interface {
-				RGBA() (uint32, uint32, uint32, uint32)
-			}) string {
-				r, g, b, _ := c.RGBA()
-				// Match the truecolor fg payload anywhere in an SGR run:
-				// standalone (`\x1b[38;2;R;G;Bm`), preceded by attrs
-				// (`\x1b[1;38;2;R;G;Bm`), or followed by another param
-				// like a bg (`\x1b[38;2;R;G;B;48;2;...m`).
-				return "38;2;" + itoa(int(r>>8)) + ";" + itoa(int(g>>8)) + ";" + itoa(int(b>>8))
-			}
 			banned := []string{}
 			if palette.Success != nil {
-				if c, ok := palette.Success.(interface {
-					RGBA() (uint32, uint32, uint32, uint32)
-				}); ok {
-					banned = append(banned, toSGR(c))
-				}
+				banned = append(banned, truecolorForegroundParams(palette.Success))
 			}
 			if palette.Danger != nil {
-				if c, ok := palette.Danger.(interface {
-					RGBA() (uint32, uint32, uint32, uint32)
-				}); ok {
-					banned = append(banned, toSGR(c))
-				}
+				banned = append(banned, truecolorForegroundParams(palette.Danger))
 			}
 			for _, line := range strings.Split(out, "\n") {
 				plain := stripANSI(line)
-				// Skip the "Argonaut" badge — it intentionally keeps
-				// its bg/fg.
-				if strings.Contains(plain, "Argonaut") {
+				badgeKeepsItsColours := strings.Contains(plain, "Argonaut")
+				if badgeKeepsItsColours {
 					continue
 				}
 				for _, b := range banned {
@@ -469,26 +451,9 @@ func TestRender_TreeUnderModal_AllThemes_NoStatusColorLeak(t *testing.T) {
 	}
 }
 
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	neg := n < 0
-	if neg {
-		n = -n
-	}
-	var buf [12]byte
-	i := len(buf)
-	for n > 0 {
-		i--
-		buf[i] = byte('0' + n%10)
-		n /= 10
-	}
-	if neg {
-		i--
-		buf[i] = '-'
-	}
-	return string(buf[i:])
+func truecolorForegroundParams(c color.Color) string {
+	r, g, b, _ := c.RGBA()
+	return fmt.Sprintf("38;2;%d;%d;%d", r>>8, g>>8, b>>8)
 }
 
 // Original 16-color check, kept for the no-theme/baseline harness path.
@@ -507,11 +472,10 @@ func TestRender_AppsList_SyncModal_NoColorLeaks(t *testing.T) {
 	// than the selected one. (Health/Sync use truecolor in real
 	// themes; in the default test palette they fall back to the
 	// 16-color set — we check both.)
-	saturatedFG := []string{
-		"\x1b[32m", "\x1b[92m", // green
-		"\x1b[31m", "\x1b[91m", // red
-		"\x1b[33m", "\x1b[93m", // yellow
-		"\x1b[38;5;10m", "\x1b[38;5;9m", "\x1b[38;5;11m",
+	saturatedFG := map[string]string{
+		"\x1b[32m": "green", "\x1b[92m": "green", "\x1b[38;5;10m": "green",
+		"\x1b[31m": "red", "\x1b[91m": "red", "\x1b[38;5;9m": "red",
+		"\x1b[33m": "yellow", "\x1b[93m": "yellow", "\x1b[38;5;11m": "yellow",
 	}
 
 	for i, line := range strings.Split(out, "\n") {
@@ -528,9 +492,9 @@ func TestRender_AppsList_SyncModal_NoColorLeaks(t *testing.T) {
 		if isSelectedRow {
 			continue
 		}
-		for _, sgr := range saturatedFG {
+		for sgr, colour := range saturatedFG {
 			if strings.Contains(line, sgr) {
-				t.Errorf("line %d carries saturated fg %q under sync modal: %q", i, sgr, line)
+				t.Errorf("line %d carries saturated %s fg %q under sync modal: %q", i, colour, sgr, line)
 			}
 		}
 	}
