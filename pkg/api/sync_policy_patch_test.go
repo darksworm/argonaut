@@ -42,7 +42,7 @@ func TestAutomatedSyncPolicyPatch_OldServerDisableNullsAutomated(t *testing.T) {
 		t.Fatalf("patch: %v", err)
 	}
 	if automated, present := syncPolicyObject(t, patch)["automated"]; !present || automated != nil {
-		t.Fatalf("automated = %#v (present=%v), want null", automated, present)
+		t.Fatalf("automated = %#v (present=%v), want null: before Argo CD 3.1 any automated object turns auto-sync on", automated, present)
 	}
 	enabled, prune, selfHeal := storedAutomatedPolicy("v2.14.11", false, true, true)
 	if enabled || prune || selfHeal {
@@ -60,7 +60,7 @@ func TestAutomatedSyncPolicyPatch_OldServerEnableOmitsEnabled(t *testing.T) {
 	}
 	automated := automatedObject(t, patch)
 	if _, present := automated["enabled"]; present {
-		t.Fatalf("automated = %#v, want no enabled field", automated)
+		t.Fatalf("automated = %#v, want no enabled field: Argo CD before 3.1 does not know it", automated)
 	}
 	if automated["prune"] != false || automated["selfHeal"] != true {
 		t.Fatalf("automated = %#v, want prune false and selfHeal true", automated)
@@ -71,7 +71,7 @@ func TestAutomatedSyncPolicyPatch_OldServerEnableOmitsEnabled(t *testing.T) {
 // version does not write enabled:false. That write can enable sync on an old server
 func TestAutomatedSyncPolicyPatch_UnknownVersionRefusesDisable(t *testing.T) {
 	if _, err := automatedSyncPolicyPatch("", false, false, false); err == nil {
-		t.Fatal("expected an error for an unknown version when disabling auto-sync")
+		t.Fatal("expected an error for an unknown version when disabling auto-sync: enabled:false can turn it on on an old server")
 	}
 }
 
@@ -85,7 +85,7 @@ func TestAutomatedSyncPolicyPatch_UnknownVersionEnableWritesEnabled(t *testing.T
 	}
 	automated := automatedObject(t, patch)
 	if automated["enabled"] != true || automated["prune"] != true || automated["selfHeal"] != false {
-		t.Fatalf("automated = %#v, want enabled true", automated)
+		t.Fatalf("automated = %#v, want enabled true: a merge patch without it leaves enabled:false in place on Argo CD 3.1 and newer", automated)
 	}
 }
 

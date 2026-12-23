@@ -439,16 +439,16 @@ func TestPortForwardConfigGetters(t *testing.T) {
 
 func TestHTTPTimeoutConfigGetters(t *testing.T) {
 	tests := []struct {
-		name           string
-		config         *ArgonautConfig
-		expectTimeout  string
-		expectDuration string
+		name                 string
+		config               *ArgonautConfig
+		expectRawString      string
+		expectParsedDuration string
 	}{
 		{
-			name:           "empty config returns default 10s",
-			config:         &ArgonautConfig{},
-			expectTimeout:  "10s",
-			expectDuration: "10s",
+			name:                 "empty config returns default 10s",
+			config:               &ArgonautConfig{},
+			expectRawString:      "10s",
+			expectParsedDuration: "10s",
 		},
 		{
 			name: "custom timeout 30s",
@@ -457,8 +457,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "30s",
 				},
 			},
-			expectTimeout:  "30s",
-			expectDuration: "30s",
+			expectRawString:      "30s",
+			expectParsedDuration: "30s",
 		},
 		{
 			name: "custom timeout 1m",
@@ -467,8 +467,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "1m",
 				},
 			},
-			expectTimeout:  "1m",
-			expectDuration: "1m0s",
+			expectRawString:      "1m",
+			expectParsedDuration: "1m0s",
 		},
 		{
 			name: "custom timeout 90s",
@@ -477,8 +477,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "90s",
 				},
 			},
-			expectTimeout:  "90s",
-			expectDuration: "1m30s",
+			expectRawString:      "90s",
+			expectParsedDuration: "1m30s",
 		},
 		{
 			name: "invalid timeout returns default",
@@ -487,8 +487,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "invalid",
 				},
 			},
-			expectTimeout:  "invalid", // Raw value is returned
-			expectDuration: "10s",     // But parsed duration is default
+			expectRawString:      "invalid", // Raw value is returned
+			expectParsedDuration: "10s",     // But parsed duration is default
 		},
 		{
 			name: "zero timeout returns default",
@@ -497,8 +497,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "0s",
 				},
 			},
-			expectTimeout:  "0s",  // Raw value is returned
-			expectDuration: "10s", // But parsed duration is default
+			expectRawString:      "0s",  // Raw value is returned
+			expectParsedDuration: "10s", // But parsed duration is default
 		},
 		{
 			name: "negative timeout returns default",
@@ -507,22 +507,22 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "-5s",
 				},
 			},
-			expectTimeout:  "-5s", // Raw value is returned
-			expectDuration: "10s", // But parsed duration is default
+			expectRawString:      "-5s", // Raw value is returned
+			expectParsedDuration: "10s", // But parsed duration is default
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Test raw string getter
-			if got := tt.config.GetRequestTimeoutString(); got != tt.expectTimeout {
-				t.Errorf("GetRequestTimeoutString() = %q, want %q", got, tt.expectTimeout)
+			if got := tt.config.GetRequestTimeoutString(); got != tt.expectRawString {
+				t.Errorf("GetRequestTimeoutString() = %q, want %q", got, tt.expectRawString)
 			}
 
 			// Test parsed duration getter
 			gotDuration := tt.config.GetRequestTimeout()
-			if gotDuration.String() != tt.expectDuration {
-				t.Errorf("GetRequestTimeout() = %q, want %q", gotDuration.String(), tt.expectDuration)
+			if gotDuration.String() != tt.expectParsedDuration {
+				t.Errorf("GetRequestTimeout() = %q, want %q", gotDuration.String(), tt.expectParsedDuration)
 			}
 		})
 	}
@@ -677,10 +677,10 @@ func TestIsUpdateCheckEnabled(t *testing.T) {
 
 func TestSaveAndLoadUpdatesConfig(t *testing.T) {
 	tests := []struct {
-		name   string
-		toml   string
-		want   bool // expected result of IsUpdateCheckEnabled
-		wantSb bool // expected non-nil pointer (i.e. user explicitly set the field)
+		name              string
+		toml              string
+		wantEnabled       bool // expected result of IsUpdateCheckEnabled
+		wantExplicitlySet bool // expected non-nil pointer (i.e. user explicitly set the field)
 	}{
 		{"absent section → default-true", ``, true, false},
 		{"explicit true", "[updates]\ncheck_enabled = true\n", true, true},
@@ -702,12 +702,12 @@ func TestSaveAndLoadUpdatesConfig(t *testing.T) {
 			if err != nil {
 				t.Fatalf("LoadArgonautConfig: %v", err)
 			}
-			if got := loaded.IsUpdateCheckEnabled(); got != tc.want {
-				t.Errorf("IsUpdateCheckEnabled() = %v, want %v", got, tc.want)
+			if got := loaded.IsUpdateCheckEnabled(); got != tc.wantEnabled {
+				t.Errorf("IsUpdateCheckEnabled() = %v, want %v", got, tc.wantEnabled)
 			}
 			set := loaded.Updates.CheckEnabled != nil
-			if set != tc.wantSb {
-				t.Errorf("CheckEnabled pointer set = %v, want %v", set, tc.wantSb)
+			if set != tc.wantExplicitlySet {
+				t.Errorf("CheckEnabled pointer set = %v, want %v", set, tc.wantExplicitlySet)
 			}
 		})
 	}
@@ -975,7 +975,8 @@ func TestSaveArgonautConfig_LeavesAnUnreadableFileUntouched(t *testing.T) {
 	configPath := filepath.Join(t.TempDir(), "config.toml")
 	t.Setenv("ARGONAUT_CONFIG", configPath)
 	// Write-only: the file can be replaced but not read back first.
-	if err := os.WriteFile(configPath, []byte("[diff]\nviewer = \"meld\"\n"), 0o200); err != nil {
+	const writableButNotReadable = 0o200
+	if err := os.WriteFile(configPath, []byte("[diff]\nviewer = \"meld\"\n"), writableButNotReadable); err != nil {
 		t.Fatal(err)
 	}
 

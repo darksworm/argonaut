@@ -225,7 +225,7 @@ func TestCollapsedNodeShowsCount(t *testing.T) {
 	plain := stripANSI(output)
 
 	if !strings.Contains(plain, "(+2)") {
-		t.Errorf("expected collapsed count (+2) in output:\n%s", plain)
+		t.Errorf("expected the collapsed root, which is not under the cursor, to show (+2):\n%s", plain)
 	}
 }
 
@@ -345,7 +345,7 @@ func TestSetResourceStatuses(t *testing.T) {
 
 	// Verify pod status/health unchanged (not a managed resource)
 	if pod.status != "" {
-		t.Errorf("expected Pod status to remain empty, got %q", pod.status)
+		t.Errorf("expected the status of the Pod, which is not a managed resource, to remain empty, got %q", pod.status)
 	}
 	if pod.health != "Running" {
 		t.Errorf("expected Pod health to remain 'Running', got %q", pod.health)
@@ -423,7 +423,7 @@ func TestUpsertAppTree_DuplicateApplicationNodeFiltered(t *testing.T) {
 	// Count occurrences of "Application" — should be exactly 1 (the synthetic root)
 	count := strings.Count(plain, "Application")
 	if count != 1 {
-		t.Errorf("expected exactly 1 Application line, got %d:\n%s", count, plain)
+		t.Errorf("expected exactly 1 Application line, the synthetic root without the Application CR of the tree, got %d:\n%s", count, plain)
 	}
 
 	// The Deployment child should still be present
@@ -550,7 +550,7 @@ func TestRender_RootRow_CarriesCompactSyncSummaryInline(t *testing.T) {
 
 	want := "Application [my-app] (Degraded, Synced) · ✖ sync failed 2m ago"
 	if lines[0] != want {
-		t.Errorf("expected the root row %q, got %q", want, lines[0])
+		t.Errorf("expected the root row, unpadded without the cursor, to be %q, got %q", want, lines[0])
 	}
 	if !strings.Contains(lines[1], "Deployment") {
 		t.Errorf("expected the resource row directly under the root, got %q", lines[1])
@@ -602,7 +602,7 @@ func TestRender_RootRow_SucceededSummaryReadsSynced(t *testing.T) {
 	lines := strings.Split(stripANSI(v.Render()), "\n")
 
 	if want := "Application [my-app] (Healthy, Synced) · ✔ synced 2m ago"; lines[0] != want {
-		t.Errorf("expected the root row %q, got %q", want, lines[0])
+		t.Errorf("expected the root row, unpadded without the cursor, to be %q, got %q", want, lines[0])
 	}
 }
 
@@ -626,7 +626,7 @@ func TestRender_RootRow_RunningSummaryReadsSyncing(t *testing.T) {
 	lines := strings.Split(stripANSI(v.Render()), "\n")
 
 	if want := "Application [my-app] (Healthy, Synced) · ◌ syncing"; lines[0] != want {
-		t.Errorf("expected the root row %q, got %q", want, lines[0])
+		t.Errorf("expected the root row, unpadded without the cursor, to be %q, got %q", want, lines[0])
 	}
 }
 
@@ -657,7 +657,7 @@ func TestLineAccounting_InlineSummariesAddNoLines(t *testing.T) {
 	// Rendered: rootA(0), deployA(1), blank(2), rootB(3), deployB(4).
 	v.SetSelectedIndex(3)
 	if got := v.SelectedLineIndex(); got != 4 {
-		t.Errorf("SelectedLineIndex() = %d, want 4", got)
+		t.Errorf("SelectedLineIndex() = %d, want 4: a blank line separates the two apps", got)
 	}
 }
 
@@ -894,7 +894,7 @@ func TestAppNamespace_RecordsLoadedNamespace(t *testing.T) {
 	v.SetAppNamespace("payments", "team-a")
 
 	if ns, ok := v.AppNamespace("payments"); !ok || ns != "team-a" {
-		t.Errorf("expected team-a, got %q (known=%v)", ns, ok)
+		t.Errorf("expected team-a, so that updates of a same-name app elsewhere can be ignored (ADR-0004), got %q (known=%v)", ns, ok)
 	}
 	if _, ok := v.AppNamespace("other"); ok {
 		t.Error("an app that was never loaded must stay unknown")

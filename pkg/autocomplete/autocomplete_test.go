@@ -130,10 +130,10 @@ func TestGetCommandAutocomplete_EmptyInput(t *testing.T) {
 	}
 
 	// Should contain all primary commands
-	expected := []string{":all", ":app", ":cluster", ":diff", ":logs", ":namespace", ":project", ":resources", ":rollback", ":sync", ":up"}
+	primaryCommands := []string{":all", ":app", ":cluster", ":diff", ":logs", ":namespace", ":project", ":resources", ":rollback", ":sync", ":up"}
 
 	// Check that all expected commands are present (subset check since we have aliases)
-	for _, exp := range expected {
+	for _, exp := range primaryCommands {
 		found := false
 		for _, sug := range suggestions {
 			if sug == exp {
@@ -339,7 +339,7 @@ func TestSortCommandRequiresDirection(t *testing.T) {
 
 	// Should suggest direction options
 	if len(suggestions) != 2 {
-		t.Errorf("Expected 2 direction suggestions, got %d: %v", len(suggestions), suggestions)
+		t.Errorf("Expected 2 direction suggestions for ':sort name', which is not valid without a direction, got %d: %v", len(suggestions), suggestions)
 	}
 
 	// Verify the suggestions are the expected directions

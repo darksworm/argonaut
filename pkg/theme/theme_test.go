@@ -114,10 +114,10 @@ func TestFromName_InvalidThemes(t *testing.T) {
 			palette := FromName(name)
 
 			// Should return default theme (tokyo-night)
-			expectedAccent := "#bb9af7"
-			expectedColor := lipgloss.Color(expectedAccent)
+			tokyoNightAccent := "#bb9af7"
+			expectedColor := lipgloss.Color(tokyoNightAccent)
 			if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
-				t.Errorf("Expected fallback to default theme with accent %s, got %v", expectedAccent, palette.Accent)
+				t.Errorf("Expected fallback to default theme with accent %s, got %v", tokyoNightAccent, palette.Accent)
 			}
 		})
 	}
@@ -131,14 +131,14 @@ func TestFromName_CaseInsensitive(t *testing.T) {
 		"DrAcUlA",
 	}
 
-	expected := "#bd93f9" // dracula accent
+	draculaAccent := "#bd93f9" // dracula accent
 
 	for _, name := range testCases {
 		t.Run(name, func(t *testing.T) {
 			palette := FromName(name)
-			expectedColor := lipgloss.Color(expected)
+			expectedColor := lipgloss.Color(draculaAccent)
 			if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
-				t.Errorf("Case insensitive lookup failed: expected %s, got %v", expected, palette.Accent)
+				t.Errorf("Case insensitive lookup failed: expected %s, got %v", draculaAccent, palette.Accent)
 			}
 		})
 	}
@@ -167,7 +167,7 @@ func TestApplyOverrides_AllColorTypes(t *testing.T) {
 	base := FromName("dracula")
 
 	// Test without accent override first, so selected_bg can be independently set
-	overrides := map[string]string{
+	overridesWithoutAccentWhichAlsoSetsSelectedBG := map[string]string{
 		"warning":            "#00ff00",
 		"dim":                "#0000ff",
 		"success":            "#ffff00",
@@ -186,7 +186,7 @@ func TestApplyOverrides_AllColorTypes(t *testing.T) {
 		"dark_bg":            "#800000",
 	}
 
-	result := applyOverrides(base, overrides)
+	result := applyOverrides(base, overridesWithoutAccentWhichAlsoSetsSelectedBG)
 
 	// Verify each override was applied
 	testCases := []struct {
@@ -430,10 +430,10 @@ func TestDefault_ReturnsValidPalette(t *testing.T) {
 	}
 
 	// Should match expected default colors
-	expectedAccent := "13" // magentaBright
-	expectedColor := lipgloss.Color(expectedAccent)
+	brightMagenta := "13" // magentaBright
+	expectedColor := lipgloss.Color(brightMagenta)
 	if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
-		t.Errorf("Expected default accent %s, got %v", expectedAccent, palette.Accent)
+		t.Errorf("Expected default accent %s, got %v", brightMagenta, palette.Accent)
 	}
 }
 
@@ -593,18 +593,24 @@ func TestNewPalette_CompilerEnforcedCompleteness(t *testing.T) {
 }
 
 func TestNewPalette_UsageExample(t *testing.T) {
+	accent, warning, dim := lipgloss.Color("#e06c75"), lipgloss.Color("#e5c07b"), lipgloss.Color("#5c6370")
+	success, danger, progress, unknown := lipgloss.Color("#98c379"), lipgloss.Color("#e06c75"), lipgloss.Color("#61afef"), lipgloss.Color("#5c6370")
+	info, text, gray := lipgloss.Color("#56b6c2"), lipgloss.Color("#abb2bf"), lipgloss.Color("#5c6370")
+	selectedBG, cursorSelectedBG, cursorBG, border := lipgloss.Color("#e06c75"), lipgloss.Color("#56b6c2"), lipgloss.Color("#61afef"), lipgloss.Color("#e06c75")
+	mutedBG, shadeBG, darkBG := lipgloss.Color("#2c313c"), lipgloss.Color("#21252b"), lipgloss.Color("#181a1f")
+
 	// Example of how NewPalette should be used for new themes
 	customPalette := NewPalette(
 		// Core colors
-		lipgloss.Color("#e06c75"), lipgloss.Color("#e5c07b"), lipgloss.Color("#5c6370"), // accent, warning, dim
+		accent, warning, dim, // accent, warning, dim
 		// Status colors
-		lipgloss.Color("#98c379"), lipgloss.Color("#e06c75"), lipgloss.Color("#61afef"), lipgloss.Color("#5c6370"), // success, danger, progress, unknown
+		success, danger, progress, unknown, // success, danger, progress, unknown
 		// Text colors
-		lipgloss.Color("#56b6c2"), lipgloss.Color("#abb2bf"), lipgloss.Color("#5c6370"), // info, text, gray
+		info, text, gray, // info, text, gray
 		// Background colors
-		lipgloss.Color("#e06c75"), lipgloss.Color("#56b6c2"), lipgloss.Color("#61afef"), lipgloss.Color("#e06c75"), // selectedBG, cursorSelectedBG, cursorBG, border
+		selectedBG, cursorSelectedBG, cursorBG, border, // selectedBG, cursorSelectedBG, cursorBG, border
 		// Panel backgrounds
-		lipgloss.Color("#2c313c"), lipgloss.Color("#21252b"), lipgloss.Color("#181a1f"), // mutedBG, shadeBG, darkBG
+		mutedBG, shadeBG, darkBG, // mutedBG, shadeBG, darkBG
 	)
 
 	// Verify it creates a valid palette

@@ -87,7 +87,7 @@ func TestLoadPool_EmptyOptions(t *testing.T) {
 	}
 
 	if pool == nil {
-		t.Fatal("LoadPool should return a non-nil pool")
+		t.Fatal("LoadPool should return a non-nil pool, even an empty one, so that the TLS handshake reports the missing CA")
 	}
 
 	// Pool should exist even if empty (system may not have certs available)
@@ -534,7 +534,7 @@ func TestNewHTTP(t *testing.T) {
 
 	// Verify client configuration - timeout should be zero to allow streaming
 	if client.Timeout != 0 {
-		t.Errorf("Expected no client timeout (0), got %v", client.Timeout)
+		t.Errorf("Expected no client timeout (0), which would cut off streams, got %v", client.Timeout)
 	}
 
 	// Verify transport configuration

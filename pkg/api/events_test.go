@@ -98,7 +98,7 @@ func TestListEvents_ClusterScopedResource_SendsEmptyNamespace(t *testing.T) {
 			t.Errorf("expected resourceName=argonaut-demo, got %q", got)
 		}
 		if !q.Has("resourceNamespace") || q.Get("resourceNamespace") != "" {
-			t.Errorf("expected an empty resourceNamespace param, got %q", q.Get("resourceNamespace"))
+			t.Errorf("expected an empty resourceNamespace param, which Argo CD accepts for a cluster-scoped resource, got %q", q.Get("resourceNamespace"))
 		}
 		w.Write([]byte(`{"items":[]}`))
 	}))
@@ -262,7 +262,7 @@ func TestListEvents_MultilineMessage_IsFlattenedToOneLine(t *testing.T) {
 
 	want := "failed: line one Error: bad yaml: 12:30 executing template"
 	if events[0].Message != want {
-		t.Errorf("expected whitespace runs collapsed to single spaces,\nwant %q\ngot  %q", want, events[0].Message)
+		t.Errorf("expected whitespace runs collapsed to single spaces, because the pane counts one row per message,\nwant %q\ngot  %q", want, events[0].Message)
 	}
 }
 
@@ -288,7 +288,7 @@ func TestListEvents_LongShasInMessages_AreShortened(t *testing.T) {
 
 	want := "admin initiated sync to HEAD (4caae2c0)"
 	if events[0].Message != want {
-		t.Errorf("expected the sha shortened to 8 chars, want %q got %q", want, events[0].Message)
+		t.Errorf("expected the sha shortened to 8 chars, so it does not bloat the message, want %q got %q", want, events[0].Message)
 	}
 }
 

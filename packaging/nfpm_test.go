@@ -47,10 +47,10 @@ func TestNFPMPackagesDoNotProvideOrConflictWithThemselves(t *testing.T) {
 			name = cfg.ProjectName
 		}
 		if slices.Contains(pkg.Provides, name) {
-			t.Errorf("nfpms %q: package %q provides its own name", pkg.ID, name)
+			t.Errorf("nfpms %q: package %q provides its own name, so apk add refuses it as conflicting with itself (dpkg and rpm ignore the entry)", pkg.ID, name)
 		}
 		if slices.Contains(pkg.Conflicts, name) {
-			t.Errorf("nfpms %q: package %q conflicts with its own name", pkg.ID, name)
+			t.Errorf("nfpms %q: package %q conflicts with its own name, so apk add refuses it (dpkg and rpm ignore the entry)", pkg.ID, name)
 		}
 	}
 }

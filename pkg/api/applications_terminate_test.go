@@ -78,7 +78,7 @@ func TestTerminateOperation_ReportsServerRejection(t *testing.T) {
 	}
 	// The modal shows this text, so the server's reason has to survive the trip.
 	if !strings.Contains(err.Error(), "No operation is in progress") {
-		t.Errorf("Expected Argo CD's reason to reach the caller, got %v", err)
+		t.Errorf("Expected Argo CD's reason to reach the caller, because the modal shows it, got %v", err)
 	}
 }
 

@@ -23,6 +23,6 @@ func TestHandleWatchEvent_Deleted_CarriesAppNamespace(t *testing.T) {
 		t.Fatalf("expected app-deleted for payments, got %+v", got)
 	}
 	if got.AppNamespace == nil || *got.AppNamespace != "team-b" {
-		t.Errorf("expected AppNamespace team-b, got %v", got.AppNamespace)
+		t.Errorf("expected AppNamespace team-b, which tells two same-name apps apart (ADR-0004), got %v", got.AppNamespace)
 	}
 }
