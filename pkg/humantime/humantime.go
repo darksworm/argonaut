@@ -1,5 +1,3 @@
-// Package humantime formats timestamps and durations the way a human would
-// say them in a status line: "2m ago", "2 minutes ago", "3m42s".
 package humantime
 
 import (
@@ -7,7 +5,6 @@ import (
 	"time"
 )
 
-// AgoLong formats how long before now t happened, spelled out: "2 minutes ago".
 func AgoLong(t, now time.Time) string {
 	elapsed := now.Sub(t)
 	if elapsed < 0 {
@@ -31,7 +28,6 @@ func AgoLong(t, now time.Time) string {
 	return fmt.Sprintf("%d %s ago", n, unit)
 }
 
-// Duration formats an elapsed duration compactly: "6s", "3m42s", "1h2m".
 func Duration(d time.Duration) string {
 	if d < 0 {
 		d = 0
@@ -46,8 +42,6 @@ func Duration(d time.Duration) string {
 	}
 }
 
-// Age formats how long ago t was as a bare compact age: "3d", "2m".
-// Uses the largest whole unit (s/m/h/d); future times clamp to "0s".
 func Age(t, now time.Time) string {
 	elapsed := now.Sub(t)
 	if elapsed < 0 {
@@ -65,7 +59,6 @@ func Age(t, now time.Time) string {
 	}
 }
 
-// Ago formats how long before now t happened, in compact form: "2m ago".
 func Ago(t, now time.Time) string {
 	return Age(t, now) + " ago"
 }

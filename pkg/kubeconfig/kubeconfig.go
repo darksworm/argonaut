@@ -9,7 +9,6 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Kubeconfig is a minimal struct for parsing kubeconfig files
 type Kubeconfig struct {
 	CurrentContext string `yaml:"current-context"`
 	Contexts       []struct {
@@ -26,8 +25,6 @@ type Kubeconfig struct {
 	} `yaml:"clusters"`
 }
 
-// Load loads and parses the kubeconfig file
-// It checks $KUBECONFIG first, then falls back to ~/.kube/config
 func Load() (*Kubeconfig, error) {
 	path := os.Getenv("KUBECONFIG")
 	if path == "" {
@@ -51,13 +48,10 @@ func Load() (*Kubeconfig, error) {
 	return &kc, nil
 }
 
-// normalizeServerURL removes trailing slashes and normalizes the URL for comparison
 func normalizeServerURL(url string) string {
 	return strings.TrimRight(url, "/")
 }
 
-// FindContextByServerURL finds a kubeconfig context whose cluster matches the server URL
-// Returns the context name and nil error if found, or empty string and error if not found
 func FindContextByServerURL(serverURL string) (string, error) {
 	kc, err := Load()
 	if err != nil {
@@ -67,9 +61,7 @@ func FindContextByServerURL(serverURL string) (string, error) {
 	return kc.FindContextByServerURL(serverURL)
 }
 
-// FindContextByServerURL finds a context by server URL within the loaded kubeconfig
 func (kc *Kubeconfig) FindContextByServerURL(serverURL string) (string, error) {
-	// Handle in-cluster special case - use current context
 	if serverURL == "https://kubernetes.default.svc" || serverURL == "https://kubernetes.default.svc/" {
 		if kc.CurrentContext != "" {
 			return kc.CurrentContext, nil
@@ -79,13 +71,11 @@ func (kc *Kubeconfig) FindContextByServerURL(serverURL string) (string, error) {
 
 	normalizedTarget := normalizeServerURL(serverURL)
 
-	// Build a map of cluster name -> server URL
 	clusterServers := make(map[string]string)
 	for _, cluster := range kc.Clusters {
 		clusterServers[cluster.Name] = normalizeServerURL(cluster.Cluster.Server)
 	}
 
-	// Find context whose cluster's server URL matches
 	for _, ctx := range kc.Contexts {
 		clusterServer, ok := clusterServers[ctx.Context.Cluster]
 		if !ok {
@@ -99,7 +89,6 @@ func (kc *Kubeconfig) FindContextByServerURL(serverURL string) (string, error) {
 	return "", fmt.Errorf("no context found for server URL: %s", serverURL)
 }
 
-// FindContextByName tries to find a context by its name (exact match)
 func (kc *Kubeconfig) FindContextByName(name string) (string, bool) {
 	for _, ctx := range kc.Contexts {
 		if ctx.Name == name {
@@ -109,12 +98,10 @@ func (kc *Kubeconfig) FindContextByName(name string) (string, bool) {
 	return "", false
 }
 
-// GetCurrentContext returns the current context name
 func (kc *Kubeconfig) GetCurrentContext() string {
 	return kc.CurrentContext
 }
 
-// ListContexts returns a list of all context names
 func (kc *Kubeconfig) ListContexts() []string {
 	contexts := make([]string, 0, len(kc.Contexts))
 	for _, ctx := range kc.Contexts {
@@ -123,7 +110,6 @@ func (kc *Kubeconfig) ListContexts() []string {
 	return contexts
 }
 
-// ListContextNames loads kubeconfig and returns all context names
 func ListContextNames() ([]string, error) {
 	kc, err := Load()
 	if err != nil {

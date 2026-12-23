@@ -24,7 +24,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// GitHubRelease represents a GitHub release response
 type GitHubRelease struct {
 	TagName     string    `json:"tag_name"`
 	Name        string    `json:"name"`
@@ -36,39 +35,28 @@ type GitHubRelease struct {
 	} `json:"assets"`
 }
 
-// Use the UpdateInfo and InstallMethod types from the model package
-// to avoid duplication
-
-// UpdateService interface for version checking and updates
 type UpdateService interface {
-	// CheckForUpdates checks if a newer version is available
 	CheckForUpdates(currentVersion string) (*model.UpdateInfo, error)
 
-	// DetectInstallMethod attempts to detect how argonaut was installed
 	DetectInstallMethod() model.InstallMethod
 
-	// DownloadAndReplace downloads the latest version and replaces the current binary
 	DownloadAndReplace(updateInfo *model.UpdateInfo) error
 
-	// RestartApplication restarts the application after update
 	RestartApplication() error
 }
 
-// UpdateServiceImpl provides concrete implementation of UpdateService
 type UpdateServiceImpl struct {
 	httpClient       *http.Client
 	githubRepo       string
 	checkIntervalMin int
 }
 
-// UpdateServiceConfig holds configuration for UpdateService
 type UpdateServiceConfig struct {
 	HTTPClient       *http.Client
-	GitHubRepo       string // e.g., "darksworm/argonaut"
-	CheckIntervalMin int    // Minutes between update checks
+	GitHubRepo       string
+	CheckIntervalMin int
 }
 
-// NewUpdateService creates a new UpdateService implementation
 func NewUpdateService(config UpdateServiceConfig) UpdateService {
 	httpClient := config.HTTPClient
 	if httpClient == nil {
@@ -82,7 +70,7 @@ func NewUpdateService(config UpdateServiceConfig) UpdateService {
 
 	checkInterval := config.CheckIntervalMin
 	if checkInterval <= 0 {
-		checkInterval = 60 // Default: check every hour
+		checkInterval = 60
 	}
 
 	return &UpdateServiceImpl{
@@ -92,7 +80,6 @@ func NewUpdateService(config UpdateServiceConfig) UpdateService {
 	}
 }
 
-// CheckForUpdates implements UpdateService.CheckForUpdates
 func (u *UpdateServiceImpl) CheckForUpdates(currentVersion string) (*model.UpdateInfo, error) {
 	logger := cblog.With("component", "update")
 	logger.Debug("Checking for updates", "current_version", currentVersion)
@@ -106,8 +93,6 @@ func (u *UpdateServiceImpl) CheckForUpdates(currentVersion string) (*model.Updat
 
 	updateInfo := u.newUpdateInfo(release, currentVersion)
 
-	// Find appropriate download URL when update is available
-	// (now that we allow package manager users to proceed, they need URLs too)
 	if updateInfo.Available {
 		u.addDownloadInfo(updateInfo, release)
 	}
@@ -121,7 +106,6 @@ func (u *UpdateServiceImpl) CheckForUpdates(currentVersion string) (*model.Updat
 	return updateInfo, nil
 }
 
-// fetchLatestRelease reads the latest release from the GitHub API
 func (u *UpdateServiceImpl) fetchLatestRelease() (*GitHubRelease, error) {
 	url := fmt.Sprintf("https://api.github.com/repos/%s/releases/latest", u.githubRepo)
 	req, err := http.NewRequest("GET", url, nil)
@@ -129,7 +113,6 @@ func (u *UpdateServiceImpl) fetchLatestRelease() (*GitHubRelease, error) {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	// Set User-Agent header as required by GitHub API
 	req.Header.Set("User-Agent", "argonaut-update-checker")
 	resp, err := u.httpClient.Do(req)
 	if err != nil {
@@ -153,9 +136,7 @@ func (u *UpdateServiceImpl) fetchLatestRelease() (*GitHubRelease, error) {
 	return &release, nil
 }
 
-// newUpdateInfo builds the result of an update check, without download details
 func (u *UpdateServiceImpl) newUpdateInfo(release *GitHubRelease, currentVersion string) *model.UpdateInfo {
-	// Compare versions (simple string comparison, assumes semantic versioning)
 	updateAvailable := IsVersionNewer(release.TagName, currentVersion)
 
 	installMethod := u.DetectInstallMethod()
@@ -171,8 +152,6 @@ func (u *UpdateServiceImpl) newUpdateInfo(release *GitHubRelease, currentVersion
 	}
 }
 
-// addDownloadInfo sets the download URL for this platform and, when the
-// release publishes one, the checksum of that asset
 func (u *UpdateServiceImpl) addDownloadInfo(updateInfo *model.UpdateInfo, release *GitHubRelease) {
 	logger := cblog.With("component", "update")
 	downloadURL := u.findDownloadURL(release)
@@ -193,7 +172,6 @@ func (u *UpdateServiceImpl) addDownloadInfo(updateInfo *model.UpdateInfo, releas
 	}
 }
 
-// DetectInstallMethod implements UpdateService.DetectInstallMethod
 func (u *UpdateServiceImpl) DetectInstallMethod() model.InstallMethod {
 	logger := cblog.With("component", "update")
 
@@ -224,14 +202,12 @@ func (u *UpdateServiceImpl) DetectInstallMethod() model.InstallMethod {
 	return model.InstallMethodManual
 }
 
-// isHomebrewPath reports whether execPath lies in a Homebrew prefix (macOS/Linux)
 func isHomebrewPath(execPath string) bool {
 	return strings.Contains(execPath, "/opt/homebrew/") ||
 		strings.Contains(execPath, "/usr/local/Cellar/") ||
 		strings.Contains(execPath, "/home/linuxbrew/")
 }
 
-// isAURInstall reports whether execPath is a binary that pacman installed (Arch Linux)
 func (u *UpdateServiceImpl) isAURInstall(execPath string) bool {
 	if !strings.Contains(execPath, "/usr/bin/") || runtime.GOOS != "linux" {
 		return false
@@ -242,7 +218,6 @@ func (u *UpdateServiceImpl) isAURInstall(execPath string) bool {
 	return u.isInstalledViaPacman()
 }
 
-// DownloadAndReplace implements UpdateService.DownloadAndReplace
 func (u *UpdateServiceImpl) DownloadAndReplace(updateInfo *model.UpdateInfo) error {
 	if err := validateUpdateInfo(updateInfo); err != nil {
 		return err
@@ -263,12 +238,10 @@ func (u *UpdateServiceImpl) DownloadAndReplace(updateInfo *model.UpdateInfo) err
 	if isArchive {
 		return u.downloadAndExtractArchive(bytes.NewReader(downloadData), execPath, updateInfo.DownloadURL)
 	} else {
-		// Handle direct binary download (legacy path)
 		return u.downloadDirectBinary(bytes.NewReader(downloadData), execPath)
 	}
 }
 
-// validateUpdateInfo refuses update info that cannot be downloaded and verified
 func validateUpdateInfo(updateInfo *model.UpdateInfo) error {
 	if updateInfo == nil {
 		return fmt.Errorf("update info is required")
@@ -282,8 +255,6 @@ func validateUpdateInfo(updateInfo *model.UpdateInfo) error {
 	return nil
 }
 
-// downloadVerified downloads the update payload and checks it against the
-// expected SHA-256 checksum, before anything is written to disk
 func (u *UpdateServiceImpl) downloadVerified(updateInfo *model.UpdateInfo) ([]byte, error) {
 	logger := cblog.With("component", "update")
 	logger.Info("Starting binary update",
@@ -311,30 +282,21 @@ func (u *UpdateServiceImpl) downloadVerified(updateInfo *model.UpdateInfo) ([]by
 	return downloadData, nil
 }
 
-// RestartApplication implements UpdateService.RestartApplication
 func (u *UpdateServiceImpl) RestartApplication() error {
 	logger := cblog.With("component", "update")
 	logger.Info("Upgrade completed successfully. Please restart argonaut manually.")
 
-	// Instead of automatically restarting (which can break the terminal),
-	// just exit cleanly and let the user restart manually
-	// This is safer and more predictable
-
-	return nil // Don't actually restart - let the UI handle showing success message
+	return nil
 }
 
-// Helper methods
-
-// IsVersionNewer compares version strings and returns true if newVersion > currentVersion
 func IsVersionNewer(newVersion, currentVersion string) bool {
 	newVersion = strings.TrimPrefix(newVersion, "v")
 	currentVersion = strings.TrimPrefix(currentVersion, "v")
 
 	if currentVersion == "dev" {
-		return true // Always consider any release newer than dev
+		return true
 	}
 
-	// Simple version comparison (assumes semantic versioning)
 	newParts := strings.Split(newVersion, ".")
 	currentParts := strings.Split(currentVersion, ".")
 
@@ -351,10 +313,9 @@ func IsVersionNewer(newVersion, currentVersion string) bool {
 		}
 	}
 
-	return false // Versions are equal
+	return false
 }
 
-// padVersionParts appends "0" parts until there are n of them
 func padVersionParts(parts []string, n int) []string {
 	for len(parts) < n {
 		parts = append(parts, "0")
@@ -362,8 +323,6 @@ func padVersionParts(parts []string, n int) []string {
 	return parts
 }
 
-// compareVersionPart compares one dot-separated part of 2 versions: as numbers
-// when both parse, else as strings. It returns -1, 0 or +1.
 func compareVersionPart(newPart, currentPart string) int {
 	newNum, err1 := strconv.Atoi(newPart)
 	currentNum, err2 := strconv.Atoi(currentPart)
@@ -374,7 +333,6 @@ func compareVersionPart(newPart, currentPart string) int {
 	return cmp.Compare(newNum, currentNum)
 }
 
-// findDownloadURL finds the appropriate download URL for the current platform
 func (u *UpdateServiceImpl) findDownloadURL(release *GitHubRelease) string {
 	osName := runtime.GOOS
 	archName := runtime.GOARCH
@@ -382,16 +340,10 @@ func (u *UpdateServiceImpl) findDownloadURL(release *GitHubRelease) string {
 	logger := cblog.With("component", "update")
 	logger.Debug("Looking for download URL", "os", osName, "arch", archName)
 
-	// For argonaut releases, we need to match the exact naming convention used
-	// The releases use: argonaut-VERSION-OS-ARCH.tar.gz
-	// Where OS is "darwin" or "linux" and ARCH is "amd64" or "arm64"
-
-	// Look for exact platform match first (prefer tar.gz since that's what's available)
 	if downloadURL, found := findExactAssetURL(release, osName, archName); found {
 		return downloadURL
 	}
 
-	// Fallback: try common architecture aliases
 	if downloadURL, found := findAliasAssetURL(release, osName, archName); found {
 		return downloadURL
 	}
@@ -400,8 +352,6 @@ func (u *UpdateServiceImpl) findDownloadURL(release *GitHubRelease) string {
 	return ""
 }
 
-// findExactAssetURL returns the URL of the first asset whose name holds both
-// the OS and the architecture. found is true even when that URL is empty.
 func findExactAssetURL(release *GitHubRelease, osName, archName string) (downloadURL string, found bool) {
 	logger := cblog.With("component", "update")
 	for _, asset := range release.Assets {
@@ -416,8 +366,6 @@ func findExactAssetURL(release *GitHubRelease, osName, archName string) (downloa
 	return "", false
 }
 
-// findAliasAssetURL returns the URL of the first asset for the OS whose name
-// holds a common alias of the architecture. found is true even when that URL is empty.
 func findAliasAssetURL(release *GitHubRelease, osName, archName string) (downloadURL string, found bool) {
 	archAliases := map[string][]string{
 		"amd64": {"amd64", "x86_64", "x64"},
@@ -443,7 +391,6 @@ func findAliasAssetURL(release *GitHubRelease, osName, archName string) (downloa
 	return "", false
 }
 
-// firstContainedAlias returns the first alias that name contains, or ""
 func firstContainedAlias(name string, aliases []string) string {
 	for _, alias := range aliases {
 		if strings.Contains(name, alias) {
@@ -453,21 +400,17 @@ func firstContainedAlias(name string, aliases []string) string {
 	return ""
 }
 
-// isInstalledViaPacman checks if argonaut is installed via pacman
 func (u *UpdateServiceImpl) isInstalledViaPacman() bool {
-	// Check if argonaut is in the pacman database
 	_, err := os.Stat("/var/lib/pacman/local")
 	if err != nil {
 		return false
 	}
 
-	// Look for argonaut package directory
 	pattern := "/var/lib/pacman/local/argonaut-*"
 	matches, err := filepath.Glob(pattern)
 	return err == nil && len(matches) > 0
 }
 
-// copyFile copies a file from src to dst
 func (u *UpdateServiceImpl) copyFile(src, dst string) error {
 	sourceFile, err := os.Open(src)
 	if err != nil {
@@ -486,7 +429,6 @@ func (u *UpdateServiceImpl) copyFile(src, dst string) error {
 		return err
 	}
 
-	// Copy permissions
 	sourceInfo, err := sourceFile.Stat()
 	if err != nil {
 		return err
@@ -495,14 +437,11 @@ func (u *UpdateServiceImpl) copyFile(src, dst string) error {
 	return os.Chmod(dst, sourceInfo.Mode())
 }
 
-// moveFile moves a file from src to dst
 func (u *UpdateServiceImpl) moveFile(src, dst string) error {
-	// Try rename first (faster, atomic on same filesystem)
 	if err := os.Rename(src, dst); err == nil {
 		return nil
 	}
 
-	// Fallback to copy + remove
 	if err := u.copyFile(src, dst); err != nil {
 		return err
 	}
@@ -510,7 +449,6 @@ func (u *UpdateServiceImpl) moveFile(src, dst string) error {
 	return os.Remove(src)
 }
 
-// downloadAndExtractArchive downloads and extracts a tar.gz archive, finding the binary inside
 func (u *UpdateServiceImpl) downloadAndExtractArchive(reader io.Reader, execPath, downloadURL string) error {
 	logger := cblog.With("component", "update")
 	logger.Info("Downloading and extracting archive", "url", downloadURL)
@@ -535,8 +473,6 @@ func (u *UpdateServiceImpl) downloadAndExtractArchive(reader io.Reader, execPath
 	return u.replaceBinary(binaryPath, execPath)
 }
 
-// extractArchive extracts the archive that downloadURL names into destDir.
-// Only tar.gz archives are supported.
 func (u *UpdateServiceImpl) extractArchive(reader io.Reader, destDir, downloadURL string) error {
 	if !strings.Contains(downloadURL, ".tar.gz") {
 		return fmt.Errorf("unsupported archive format: %s", downloadURL)
@@ -547,19 +483,16 @@ func (u *UpdateServiceImpl) extractArchive(reader io.Reader, destDir, downloadUR
 	return nil
 }
 
-// downloadDirectBinary downloads a direct binary file
 func (u *UpdateServiceImpl) downloadDirectBinary(reader io.Reader, execPath string) error {
 	logger := cblog.With("component", "update")
 	logger.Info("Downloading direct binary")
 
-	// Create temporary file for new binary
 	tempFile, err := os.CreateTemp(filepath.Dir(execPath), "argonaut-update-*")
 	if err != nil {
 		return fmt.Errorf("failed to create temp file: %w", err)
 	}
 	defer os.Remove(tempFile.Name())
 
-	// Copy downloaded content to temp file
 	_, err = io.Copy(tempFile, reader)
 	if err != nil {
 		tempFile.Close()
@@ -567,16 +500,13 @@ func (u *UpdateServiceImpl) downloadDirectBinary(reader io.Reader, execPath stri
 	}
 	tempFile.Close()
 
-	// Make temp file executable
 	if err := os.Chmod(tempFile.Name(), 0755); err != nil {
 		return fmt.Errorf("failed to make temp file executable: %w", err)
 	}
 
-	// Replace the current binary
 	return u.replaceBinary(tempFile.Name(), execPath)
 }
 
-// extractTarGz extracts a tar.gz archive to the specified directory
 func (u *UpdateServiceImpl) extractTarGz(reader io.Reader, destDir string) error {
 	gzReader, err := gzip.NewReader(reader)
 	if err != nil {
@@ -602,8 +532,6 @@ func (u *UpdateServiceImpl) extractTarGz(reader io.Reader, destDir string) error
 	return nil
 }
 
-// extractTarEntry writes one archive entry below destDir. It refuses entries
-// whose path leaves destDir, links, and types other than files and directories.
 func extractTarEntry(tarReader *tar.Reader, header *tar.Header, destDir string) error {
 	destPath, err := secureExtractPath(destDir, header.Name)
 	if err != nil {
@@ -629,7 +557,6 @@ func extractTarEntry(tarReader *tar.Reader, header *tar.Header, destDir string) 
 	}
 }
 
-// writeTarFile copies the current archive entry from src into a new file at destPath
 func writeTarFile(src io.Reader, destPath string, mode os.FileMode) error {
 	file, err := os.OpenFile(destPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
 	if err != nil {
@@ -698,7 +625,6 @@ func (u *UpdateServiceImpl) fetchAssetChecksum(release *GitHubRelease, downloadU
 	return checksumURL, sum, nil
 }
 
-// downloadChecksumAsset downloads the checksum file of a release
 func (u *UpdateServiceImpl) downloadChecksumAsset(checksumURL string) ([]byte, error) {
 	req, err := http.NewRequest("GET", checksumURL, nil)
 	if err != nil {
@@ -757,8 +683,6 @@ func parseChecksumForAsset(contents, assetName string) string {
 	return ""
 }
 
-// checksumFromLine returns the lower-case hash for assetName from one line of
-// a checksum file, in sha256sum or OpenSSL format, or "" when the line has none
 func checksumFromLine(line, assetName string) string {
 	parts := strings.Fields(line)
 	if len(parts) >= 2 {
@@ -770,7 +694,6 @@ func checksumFromLine(line, assetName string) string {
 	return checksumFromOpenSSLLine(line, assetName)
 }
 
-// checksumFromOpenSSLLine reads a line in the format: SHA256(filename)= <hash>
 func checksumFromOpenSSLLine(line, assetName string) string {
 	if !strings.HasPrefix(line, "SHA256(") {
 		return ""
@@ -799,7 +722,6 @@ func isHexSHA256(v string) bool {
 	return true
 }
 
-// findBinaryInDir recursively searches for a binary file with the given name
 func (u *UpdateServiceImpl) findBinaryInDir(dir, binaryName string) (string, error) {
 	var binaryPath string
 
@@ -808,12 +730,10 @@ func (u *UpdateServiceImpl) findBinaryInDir(dir, binaryName string) (string, err
 			return err
 		}
 
-		// Check if this is the binary we're looking for
 		if !info.IsDir() && strings.Contains(info.Name(), binaryName) {
-			// Check if it's executable (or has no extension, indicating it might be a binary)
 			if info.Mode()&0111 != 0 || !strings.Contains(info.Name(), ".") {
 				binaryPath = path
-				return filepath.SkipDir // Found it, stop searching
+				return filepath.SkipDir
 			}
 		}
 
@@ -831,7 +751,6 @@ func (u *UpdateServiceImpl) findBinaryInDir(dir, binaryName string) (string, err
 	return binaryPath, nil
 }
 
-// replaceBinary replaces the current binary with a new one, with backup
 func (u *UpdateServiceImpl) replaceBinary(newBinaryPath, execPath string) error {
 	logger := cblog.With("component", "update")
 
@@ -854,7 +773,6 @@ func (u *UpdateServiceImpl) replaceBinary(newBinaryPath, execPath string) error 
 	return nil
 }
 
-// backupBinary copies the current binary to backupPath
 func (u *UpdateServiceImpl) backupBinary(execPath, backupPath string) error {
 	err := u.copyFile(execPath, backupPath)
 	if err == nil {
@@ -866,8 +784,6 @@ func (u *UpdateServiceImpl) backupBinary(execPath, backupPath string) error {
 	return fmt.Errorf("failed to create backup: %w", err)
 }
 
-// installBinary moves the new binary to execPath. When that fails it moves
-// the backup back to execPath.
 func (u *UpdateServiceImpl) installBinary(newBinaryPath, execPath, backupPath string) error {
 	err := u.moveFile(newBinaryPath, execPath)
 	if err == nil {
@@ -882,20 +798,16 @@ func (u *UpdateServiceImpl) installBinary(newBinaryPath, execPath, backupPath st
 	return fmt.Errorf("failed to replace binary: %w", err)
 }
 
-// checkWritePermissions checks if we have write permissions to upgrade the binary
 func (u *UpdateServiceImpl) checkWritePermissions(execPath string) error {
-	// Check if the executable file is writable
 	fileInfo, err := os.Stat(execPath)
 	if err != nil {
 		return fmt.Errorf("cannot access executable: %w", err)
 	}
 
-	// Check file permissions
 	if fileInfo.Mode().Perm()&0200 == 0 {
 		return fmt.Errorf("executable is not writable")
 	}
 
-	// Check if the directory is writable (needed for creating backup and temp files)
 	dir := filepath.Dir(execPath)
 	if err := u.testDirectoryWrite(dir); err != nil {
 		return fmt.Errorf("directory '%s' is not writable: %w", dir, err)
@@ -904,7 +816,6 @@ func (u *UpdateServiceImpl) checkWritePermissions(execPath string) error {
 	return nil
 }
 
-// testDirectoryWrite tests if we can write to a directory
 func (u *UpdateServiceImpl) testDirectoryWrite(dir string) error {
 	tempFile, err := os.CreateTemp(dir, "argonaut-permission-test-*")
 	if err != nil {

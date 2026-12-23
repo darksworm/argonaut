@@ -10,31 +10,26 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// ApplicationAPI interface for dependency injection
 type ApplicationAPI interface {
 	DeleteApplication(ctx context.Context, req api.DeleteRequest) error
 }
 
-// appDeleteServiceImpl provides the implementation of AppDeleteService
 type appDeleteServiceImpl struct {
 	appService ApplicationAPI
 }
 
-// NewAppDeleteService creates a new application delete service with the default API service
 func NewAppDeleteService(server *model.Server) AppDeleteService {
 	return &appDeleteServiceImpl{
 		appService: api.NewApplicationService(server),
 	}
 }
 
-// NewAppDeleteServiceWithAPI creates a new application delete service with a custom API service (for testing)
 func NewAppDeleteServiceWithAPI(appService ApplicationAPI) AppDeleteService {
 	return &appDeleteServiceImpl{
 		appService: appService,
 	}
 }
 
-// DeleteApplication orchestrates the deletion of an application
 func (s *appDeleteServiceImpl) DeleteApplication(ctx context.Context, server *model.Server, req AppDeleteRequest) (*AppDeleteResponse, error) {
 	if err := s.ValidateDeleteRequest(req); err != nil {
 		return nil, err
@@ -48,7 +43,7 @@ func (s *appDeleteServiceImpl) DeleteApplication(ctx context.Context, server *mo
 		return &AppDeleteResponse{
 			Success: false,
 			Error:   deleteErr,
-		}, nil // Return error in response, not as function error
+		}, nil
 	}
 
 	return &AppDeleteResponse{
@@ -57,7 +52,6 @@ func (s *appDeleteServiceImpl) DeleteApplication(ctx context.Context, server *mo
 	}, nil
 }
 
-// toAPIDeleteRequest converts a delete request to the API request. Force is not sent.
 func toAPIDeleteRequest(req AppDeleteRequest) api.DeleteRequest {
 	return api.DeleteRequest{
 		AppName:           req.AppName,
@@ -67,7 +61,6 @@ func toAPIDeleteRequest(req AppDeleteRequest) api.DeleteRequest {
 	}
 }
 
-// ValidateDeleteRequest validates a delete request before execution
 func (s *appDeleteServiceImpl) ValidateDeleteRequest(req AppDeleteRequest) error {
 	if req.AppName == "" {
 		return fmt.Errorf("application name is required")
@@ -80,7 +73,6 @@ func (s *appDeleteServiceImpl) ValidateDeleteRequest(req AppDeleteRequest) error
 	return nil
 }
 
-// isValidPropagationPolicy reports whether propagationPolicy is foreground, background or orphan.
 func isValidPropagationPolicy(propagationPolicy string) bool {
 	validPolicies := []string{"foreground", "background", "orphan"}
 	for _, policy := range validPolicies {
@@ -91,7 +83,6 @@ func isValidPropagationPolicy(propagationPolicy string) bool {
 	return false
 }
 
-// handleAPIError converts API errors to structured DeleteError
 func (s *appDeleteServiceImpl) handleAPIError(err error) *AppDeleteError {
 	errStr := err.Error()
 
@@ -107,8 +98,6 @@ func (s *appDeleteServiceImpl) handleAPIError(err error) *AppDeleteError {
 	}
 }
 
-// knownDeleteErrors maps marker texts in an API error to a delete error.
-// The first entry with a matching marker wins, so the order matters.
 var knownDeleteErrors = []struct {
 	markers   []string
 	deleteErr AppDeleteError
@@ -127,7 +116,6 @@ var knownDeleteErrors = []struct {
 	}},
 }
 
-// knownDeleteError returns a new copy of the first known delete error whose marker errStr contains, or nil.
 func knownDeleteError(errStr string) *AppDeleteError {
 	for _, known := range knownDeleteErrors {
 		if containsAnyMarker(errStr, known.markers) {
@@ -138,7 +126,6 @@ func knownDeleteError(errStr string) *AppDeleteError {
 	return nil
 }
 
-// containsAnyMarker reports whether errStr contains at least one of markers.
 func containsAnyMarker(errStr string, markers []string) bool {
 	for _, marker := range markers {
 		if strings.Contains(errStr, marker) {
@@ -148,7 +135,6 @@ func containsAnyMarker(errStr string, markers []string) bool {
 	return false
 }
 
-// statusCodeFromText returns the first word of errStr that is an HTTP error status (400-599), or 0.
 func statusCodeFromText(errStr string) int {
 	parts := strings.Fields(errStr)
 	for _, part := range parts {
@@ -159,7 +145,6 @@ func statusCodeFromText(errStr string) int {
 	return 0
 }
 
-// removeAppFromList removes an application from the list by name
 func (s *appDeleteServiceImpl) removeAppFromList(apps []model.App, appName string) []model.App {
 	result := make([]model.App, 0, len(apps))
 	for _, app := range apps {
