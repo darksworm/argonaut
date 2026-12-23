@@ -2,7 +2,6 @@
 why-budget	4
 char_*_test.go	*
 model_update_*.go	*
-cmd/app/events_pane_test.go	66
 cmd/app/model_init.go	31
 cmd/app/model_update_errors.go	0
 cmd/app/model_update_input.go	0
