@@ -1207,7 +1207,7 @@ func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) openTreeAppSyncConfirm() {
-	appName, appNamespace := m.treeAppSyncTarget()
+	appName, appNamespace := m.treeAppUnderTheCursor()
 	if appName != "" {
 		m.state.Modals.ConfirmTarget = &appName
 		m.state.Modals.ConfirmTargetNamespace = appNamespace
@@ -1215,7 +1215,7 @@ func (m *Model) openTreeAppSyncConfirm() {
 	}
 }
 
-func (m *Model) treeAppSyncTarget() (string, *string) {
+func (m *Model) treeAppUnderTheCursor() (string, *string) {
 	_, kind, childNamespace, childName, ok := m.treeView.SelectedResource()
 	if !ok || kind != "Application" || m.treeView.IsSelectedSyntheticRoot() {
 		appName := m.treeView.SelectedNodeApp()
@@ -1482,8 +1482,8 @@ func (m *Model) paneHasDetailsOfTheCursorApp() bool {
 	if m.state.Navigation.View != model.ViewTree || m.treeView == nil {
 		return true
 	}
-	appName := m.treeView.SelectedNodeApp()
-	return m.paneShowsApp(model.App{Name: appName, AppNamespace: m.shownTreeAppNamespace(appName)})
+	appName, appNamespace := m.treeAppUnderTheCursor()
+	return m.paneShowsApp(model.App{Name: appName, AppNamespace: appNamespace})
 }
 
 func terminateTargetFromPane(st *model.EventsState) (string, *string, string) {
@@ -1507,14 +1507,13 @@ func (m *Model) terminateTargetCandidate() (name string, appNamespace *string, o
 }
 
 func (m *Model) terminateTargetFromTree() (name string, appNamespace *string, ok bool) {
-	if treeApp := m.state.UI.TreeApp; treeApp != nil {
+	if m.treeView != nil {
+		name, appNamespace = m.treeAppUnderTheCursor()
+	}
+	if treeApp := m.state.UI.TreeApp; name == "" && treeApp != nil {
 		return treeApp.Name, treeApp.AppNamespace, true
 	}
-	if m.treeView == nil {
-		return "", nil, false
-	}
-	name = m.treeView.SelectedNodeApp()
-	return name, m.shownTreeAppNamespace(name), name != ""
+	return name, appNamespace, name != ""
 }
 
 func (m *Model) terminateTargetFromCursor() (name string, appNamespace *string, ok bool) {

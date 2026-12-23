@@ -134,3 +134,14 @@ func treeRowAfterLiveUpdate(t *testing.T, u treeRowLiveUpdate) (*Model, *charAPI
 	treeRowRequireCursorOn(t, m, u.rowAfter)
 	return m, apiLog
 }
+
+func treeRowMoveToChildAppOfWeb(t *testing.T, m *Model, child string) *Model {
+	t.Helper()
+	app := treeRowApp(child)
+	tree := fmt.Sprintf(`{"nodes":[{"uid":"child-uid","group":"argoproj.io","version":"v1alpha1","kind":"Application","name":"%s","namespace":"%s"}]}`,
+		app.Name, *app.AppNamespace)
+	next, _ := m.Update(model.ResourceTreeStreamMsg{AppName: "web", AppNamespace: "team-b", TreeJSON: []byte(tree)})
+	m = treeRowPressKeys(t, next.(*Model), "G")
+	treeRowRequireCursorOn(t, m, "Application "+app.Name)
+	return m
+}

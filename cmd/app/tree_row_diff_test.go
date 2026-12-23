@@ -5,8 +5,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/darksworm/argonaut/pkg/model"
 )
 
 func treeRowIsDiff(req charAPIRequest) bool {
@@ -37,11 +35,7 @@ func TestTreeDiff_OnAChildAppAsksForTheParentApp(t *testing.T) {
 		t.Run(strings.Join(loadOrder, " then "), func(t *testing.T) {
 			m, apiLog := treeRowModel(t, loadOrder)
 			treeRowAnswerDiffs(apiLog)
-			tree := `{"nodes":[{"uid":"child-uid","group":"argoproj.io","version":"v1alpha1","kind":"Application","name":"child","namespace":"team-a"}]}`
-			next, _ := m.Update(model.ResourceTreeStreamMsg{AppName: "web", AppNamespace: "team-b", TreeJSON: []byte(tree)})
-			m = next.(*Model)
-			m.treeView.SetSelectedIndex(m.treeView.VisibleCount() - 1)
-			treeRowRequireCursorOn(t, m, "Application child")
+			m = treeRowMoveToChildAppOfWeb(t, m, "team-a/child")
 
 			sameNameFeedKeys(t, m, "d")
 

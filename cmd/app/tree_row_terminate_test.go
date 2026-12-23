@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -132,6 +133,56 @@ func TestTreeTerminate_WithoutPaneDetailsOfTheRowDoesNothingWhenThatAppIsNotSync
 			m, _ := treeRowModel(t, []string{"argocd/api", "team-b/web"})
 			treeRowListSyncPhase(m, "Succeeded")
 			changePane(m)
+
+			m = sameNameFeedKeys(t, m, "t")
+
+			if m.state.Modals.Terminate != nil {
+				t.Errorf("want no dialog, got one for %+v", m.state.Modals.Terminate.Targets)
+			}
+		})
+	}
+}
+
+func treeRowListApp(m *Model, namespaceAndName, phase string) {
+	app := treeRowApp(namespaceAndName)
+	app.SyncOp = &model.SyncOpSummary{Phase: phase}
+	m.state.Apps = append(m.state.Apps, app)
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+}
+
+var treeRowLoadOrdersWithWeb = [][]string{{"team-b/web"}, {"argocd/api", "team-b/web"}, {"team-b/web", "argocd/api"}}
+
+func TestTreeTerminate_OnAChildAppStopsOnlyTheSyncOfTheChild(t *testing.T) {
+	for _, paneIsOpen := range []bool{true, false} {
+		for _, loadOrder := range treeRowLoadOrdersWithWeb {
+			t.Run(fmt.Sprintf("trees loaded %q, pane open %t", loadOrder, paneIsOpen), func(t *testing.T) {
+				m, apiLog := treeRowModel(t, loadOrder)
+				treeRowListApp(m, "team-a/child", runningPhase)
+				treeRowListApp(m, "team-c/child", runningPhase)
+				apiLog.answer("DELETE /api/v1/applications/child/operation", http.StatusOK, "{}")
+				m = treeRowMoveToChildAppOfWeb(t, m, "team-c/child")
+				m = treeRowLoadRunningPaneDetails(t, m, apiLog)
+				if !paneIsOpen {
+					m.closePane()
+				}
+
+				sameNameFeedKeys(t, m, "t", "y")
+
+				child := treeRowPlace{owner: "team-c/child"}
+				treeRowRequireOnly(t, treeRowRequests(apiLog, treeRowIsDelete), child.request(http.MethodDelete, "/operation"))
+			})
+		}
+	}
+}
+
+func TestTreeTerminate_OnAChildAppThatIsNotSyncingLeavesTheRunningParentAlone(t *testing.T) {
+	for _, loadOrder := range treeRowLoadOrdersWithWeb {
+		t.Run(strings.Join(loadOrder, " then "), func(t *testing.T) {
+			m, apiLog := treeRowModel(t, loadOrder)
+			treeRowListSyncPhase(m, runningPhase)
+			treeRowListApp(m, "team-c/child", "Succeeded")
+			m = treeRowMoveToChildAppOfWeb(t, m, "team-c/child")
+			m = treeRowLoadRunningPaneDetails(t, m, apiLog)
 
 			m = sameNameFeedKeys(t, m, "t")
 
