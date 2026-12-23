@@ -12,8 +12,6 @@ import (
 	"time"
 )
 
-// ---- Stream request recording ----
-
 type StreamRequest struct {
 	Projects        []string
 	ResourceVersion string
@@ -45,8 +43,6 @@ func (sr *StreamRecorder) last() StreamRequest {
 	return sr.Requests[len(sr.Requests)-1]
 }
 
-// MockArgoServerMultiProject creates a server with 4 apps across 2 projects (frontend, backend)
-// and records stream requests via StreamRecorder.
 func MockArgoServerMultiProject() (*httptest.Server, *StreamRecorder, error) {
 	rec := &StreamRecorder{}
 	mux := http.NewServeMux()
@@ -72,7 +68,6 @@ func MockArgoServerMultiProject() (*httptest.Server, *StreamRecorder, error) {
 		_, _ = w.Write([]byte(`{"version":"e2e"}`))
 	})
 
-	// Resource tree for each app (minimal)
 	mux.HandleFunc("/api/v1/applications/", func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/resource-tree") {
 			_, _ = w.Write([]byte(`{"nodes":[]}`))
@@ -93,7 +88,6 @@ func MockArgoServerMultiProject() (*httptest.Server, *StreamRecorder, error) {
 	}
 
 	mux.HandleFunc("/api/v1/stream/applications", func(w http.ResponseWriter, r *http.Request) {
-		// Record request
 		rec.add(StreamRequest{
 			Projects:        r.URL.Query()["projects"],
 			ResourceVersion: r.URL.Query().Get("resourceVersion"),
@@ -117,8 +111,6 @@ func MockArgoServerMultiProject() (*httptest.Server, *StreamRecorder, error) {
 	return srv, rec, nil
 }
 
-// TestScopedStreamingFiltersEvents verifies that drilling down to a specific project
-// triggers a watch restart with the ?projects= filter.
 func TestScopedStreamingFiltersEvents(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
@@ -142,12 +134,10 @@ func TestScopedStreamingFiltersEvents(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for initial clusters view
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatalf("initial view not ready\n%s", tf.SnapshotPlain())
 	}
 
-	// Navigate to apps view to verify all 4 apps are loaded
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
@@ -161,14 +151,12 @@ func TestScopedStreamingFiltersEvents(t *testing.T) {
 		t.Fatalf("all apps not loaded\n%s", tf.SnapshotPlain())
 	}
 
-	// Navigate to projects view
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 	_ = tf.Send("projects")
 	_ = tf.Enter()
 
-	// Wait for projects to appear
 	if !tf.WaitForPlain("backend", 3*time.Second) {
 		t.Fatalf("projects not shown\n%s", tf.SnapshotPlain())
 	}
@@ -176,14 +164,8 @@ func TestScopedStreamingFiltersEvents(t *testing.T) {
 		t.Fatalf("frontend project not shown\n%s", tf.SnapshotPlain())
 	}
 
-	// Record how many stream requests we have before drilling down
 	initialRequests := rec.len()
 
-	// Drill down into the first project by pressing Enter. The cursor's
-	// initial position can take an extra render frame to settle on row 1
-	// under heavy parallel load — give it a brief barrier, and if Enter
-	// didn't drill in (current screen still shows the projects list)
-	// retry once.
 	const cursorSettlesOnTheFirstRow = 100 * time.Millisecond
 	time.Sleep(cursorSettlesOnTheFirstRow)
 	_ = tf.Enter()
@@ -191,7 +173,6 @@ func TestScopedStreamingFiltersEvents(t *testing.T) {
 		s := tf.Screen()
 		return strings.Contains(s, "db-primary") && !strings.Contains(s, "<projects>")
 	}, 3*time.Second) {
-		// Retry once in case the first Enter raced cursor settling.
 		_ = tf.Enter()
 		if !waitUntil(t, func() bool {
 			s := tf.Screen()
@@ -201,26 +182,20 @@ func TestScopedStreamingFiltersEvents(t *testing.T) {
 		}
 	}
 
-	// Wait for watch restart (500ms debounce + some margin)
 	if !waitUntil(t, func() bool { return rec.len() > initialRequests }, 3*time.Second) {
 		t.Fatalf("expected additional stream request after scope change, had %d requests before drill-down, still %d",
 			initialRequests, rec.len())
 	}
 
-	// Verify the latest stream request has projects=["backend"]
 	last := rec.last()
 	if len(last.Projects) != 1 || last.Projects[0] != "backend" {
 		t.Fatalf("expected stream request with projects=[backend], got %v", last.Projects)
 	}
 
-	// Verify resourceVersion is passed (non-empty since we got list response with rv)
 	if last.ResourceVersion == "" {
 		t.Log("Note: resourceVersion was empty in scoped stream request")
 	}
 
-	// Verify that only backend apps are visible on the rendered screen (not frontend apps)
-	// Use Screen() not SnapshotPlain() — SnapshotPlain() contains raw history including
-	// earlier output when all apps were visible.
 	screen := tf.Screen()
 	if strings.Contains(screen, "web-frontend") {
 		t.Fatalf("web-frontend should not be visible when scoped to backend project\nScreen:\n%s", screen)

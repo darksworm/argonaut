@@ -30,23 +30,14 @@ func TestSearchInputAcceptsAllCharacters(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for apps view to load
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatal("clusters not ready")
 	}
 
-	// Enter search mode
 	if err := tf.OpenSearch(); err != nil {
 		t.Fatal(err)
 	}
 
-	// Type "jk" — these characters should appear in the search input,
-	// not be swallowed by vim-style navigation. Use WaitForScreen, not
-	// WaitForPlain: the latter polls the cumulative raw output ring
-	// buffer and may see ANSI cursor-move sequences interleaved between
-	// the "j" and "k" renders even though the rendered screen has them
-	// adjacent ("Search > jk"). WaitForScreen reads the actual terminal
-	// state from the emulator, which is what the user sees.
 	_ = tf.Send("jk")
 	if !tf.WaitForScreen("Search > jk", 3*time.Second) {
 		t.Log(tf.Screen())

@@ -10,9 +10,6 @@ import (
 	"time"
 )
 
-// MockArgoServerSlow creates a mock server where /api/v1/applications
-// responds after the given delay. Used to verify that request_timeout
-// config actually controls the deadline.
 func MockArgoServerSlow(appDelay time.Duration) (*httptest.Server, error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/session/userinfo", func(w http.ResponseWriter, r *http.Request) {
@@ -22,9 +19,7 @@ func MockArgoServerSlow(appDelay time.Duration) (*httptest.Server, error) {
 	mux.HandleFunc("/api/v1/applications", func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-time.After(appDelay):
-			// Respond after delay
 		case <-r.Context().Done():
-			// Client gave up
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -44,17 +39,9 @@ func MockArgoServerSlow(appDelay time.Duration) (*httptest.Server, error) {
 	return srv, nil
 }
 
-// TestConfiguredTimeoutRespected verifies that request_timeout config
-// actually controls the API call deadline. A slow server that responds
-// after 250ms should:
-// - Time out when request_timeout = "50ms"
-// - Succeed when request_timeout = "1s"
 func TestConfiguredTimeoutRespected(t *testing.T) {
 	t.Parallel()
 
-	// Server takes 250ms to respond to /api/v1/applications — long enough
-	// to be cleanly distinguishable from a 50ms timeout, short enough that
-	// the "sufficient timeout" subtest doesn't drag the suite.
 	const betweenTheShortAndTheSufficientTimeout = 250 * time.Millisecond
 	srv, err := MockArgoServerSlow(betweenTheShortAndTheSufficientTimeout)
 	if err != nil {
@@ -80,20 +67,14 @@ func TestConfiguredTimeoutRespected(t *testing.T) {
 			t.Fatalf("start app: %v", err)
 		}
 
-		// With 50ms timeout and 250ms server delay, should see a
-		// timeout/error.
 		if !tf.WaitForPlain("timed out", 3*time.Second) {
 			snap := tf.SnapshotPlain()
-			// Also accept connection-related errors since the timeout might
-			// manifest as different error types depending on timing
 			if !strings.Contains(snap, "Error") && !strings.Contains(snap, "error") {
 				t.Log("Snapshot:", snap)
 				t.Fatal("expected `timed out` or another error with 50ms request_timeout and 250ms server delay")
 			}
 		}
 
-		// Verify the error message shows the actual configured timeout
-		// (50ms), not a hardcoded value.
 		snap := tf.SnapshotPlain()
 		if strings.Contains(snap, "after 10s") || strings.Contains(snap, "after 5s") {
 			t.Log("Snapshot:", snap)
@@ -119,9 +100,6 @@ func TestConfiguredTimeoutRespected(t *testing.T) {
 			t.Fatalf("start app: %v", err)
 		}
 
-		// With 1s timeout and 250ms server delay, app should load
-		// successfully. Default view is clusters, so look for the cluster
-		// name from app data.
 		if !tf.WaitForPlain("cluster-a", 3*time.Second) {
 			snap := tf.SnapshotPlain()
 			t.Log("Snapshot:", snap)
