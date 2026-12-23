@@ -501,7 +501,7 @@ func TestChar_U2_ResourceTreeLoadedPane(t *testing.T) {
 			setup: u2PendingPane, msg: u2Tree("web", "team-b")},
 		{name: "pending pane, same-named tree of team-a: not completed", setup: u2PendingPane, msg: u2Tree("web", "team-a")},
 		{name: "pending pane, other app: not completed", setup: u2PendingPane, msg: u2Tree("api", "team-b")},
-		{name: "pending pane, multi-app tree: not completed", setup: func(m *Model) {
+		{name: "pending pane, multi-app tree: takes the app of the row under the cursor", setup: func(m *Model) {
 			u2PendingPane(m)
 			m.state.UI.TreeApp = nil
 		}, msg: u2Tree("web", "team-b")},

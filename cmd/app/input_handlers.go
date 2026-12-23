@@ -1206,7 +1206,7 @@ func (m *Model) handleResourceSync() (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) openTreeAppSyncConfirm() {
-	appName, appNamespace := m.treeAppSyncTarget()
+	appName, appNamespace := m.treeAppUnderTheCursor()
 	if appName != "" {
 		m.state.Modals.ConfirmTarget = &appName
 		m.state.Modals.ConfirmTargetNamespace = appNamespace
@@ -1214,20 +1214,16 @@ func (m *Model) openTreeAppSyncConfirm() {
 	}
 }
 
-func (m *Model) treeAppSyncTarget() (string, *string) {
-	appName := m.treeView.GetAppName()
-	var appNamespace *string
-
-	_, kind, selectedNamespace, selectedName, ok := m.treeView.SelectedResource()
-	if ok && kind == "Application" && !m.treeView.IsSelectedSyntheticRoot() {
-		appName = selectedName
-		if selectedNamespace != "" {
-			appNamespace = &selectedNamespace
-		}
-	} else if m.state.UI.TreeApp != nil {
-		appNamespace = m.state.UI.TreeApp.AppNamespace
+func (m *Model) treeAppUnderTheCursor() (string, *string) {
+	_, kind, childNamespace, childName, ok := m.treeView.SelectedResource()
+	if !ok || kind != "Application" || m.treeView.IsSelectedSyntheticRoot() {
+		appName := m.treeView.SelectedNodeApp()
+		return appName, m.shownTreeAppNamespace(appName)
 	}
-	return appName, appNamespace
+	if childNamespace == "" {
+		return childName, nil
+	}
+	return childName, &childNamespace
 }
 
 func treeResourceSyncTargets(selections []treeview.ResourceSelection) []model.ResourceSyncTarget {
@@ -1288,7 +1284,7 @@ type refreshCommandRequest struct {
 func (m *Model) refreshTreeViewApp(req refreshCommandRequest) tea.Cmd {
 	appName := ""
 	if m.treeView != nil {
-		appName = m.treeView.GetAppName()
+		appName = m.treeView.SelectedNodeApp()
 	}
 
 	if appName == "" {
@@ -1297,19 +1293,8 @@ func (m *Model) refreshTreeViewApp(req refreshCommandRequest) tea.Cmd {
 		}
 	}
 
-	appNamespace := m.refreshTreeAppNamespace(appName)
-
 	cblog.With("component", req.refreshType).Debug(":refresh command invoked from tree view", "app", appName, "hard", req.hard)
-	return m.refreshSingleApplication(appName, appNamespace, req.hard)
-}
-
-func (m *Model) refreshTreeAppNamespace(appName string) *string {
-	for _, app := range m.state.Apps {
-		if app.Name == appName {
-			return app.AppNamespace
-		}
-	}
-	return nil
+	return m.refreshSingleApplication(appName, m.shownTreeAppNamespace(appName), req.hard)
 }
 
 func (m *Model) refreshCommandTarget(req refreshCommandRequest) (string, tea.Cmd) {
@@ -1478,14 +1463,26 @@ func (m *Model) handleTerminateOperation() (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) terminateTarget() (name string, appNamespace *string, phase string) {
-	if st := m.state.Events; st != nil && st.Target.AppName != "" && st.Details != nil {
-		return terminateTargetFromPane(st)
+	if m.paneHasDetailsOfTheCursorApp() {
+		return terminateTargetFromPane(m.state.Events)
 	}
 	name, appNamespace, ok := m.terminateTargetCandidate()
 	if !ok {
 		return "", nil, ""
 	}
 	return m.terminateTargetPhase(name, appNamespace)
+}
+
+func (m *Model) paneHasDetailsOfTheCursorApp() bool {
+	st := m.state.Events
+	if st == nil || st.Target.AppName == "" || st.Details == nil {
+		return false
+	}
+	if m.state.Navigation.View != model.ViewTree || m.treeView == nil {
+		return true
+	}
+	appName, appNamespace := m.treeAppUnderTheCursor()
+	return m.paneShowsApp(model.App{Name: appName, AppNamespace: appNamespace})
 }
 
 func terminateTargetFromPane(st *model.EventsState) (string, *string, string) {
@@ -1502,13 +1499,20 @@ func (m *Model) terminateTargetCandidate() (name string, appNamespace *string, o
 	case model.ViewApps:
 		return m.terminateTargetFromCursor()
 	case model.ViewTree:
-		if m.state.UI.TreeApp == nil {
-			return "", nil, false
-		}
-		return m.state.UI.TreeApp.Name, m.state.UI.TreeApp.AppNamespace, true
+		return m.terminateTargetFromTree()
 	default:
 		return "", nil, false
 	}
+}
+
+func (m *Model) terminateTargetFromTree() (name string, appNamespace *string, ok bool) {
+	if m.treeView != nil {
+		name, appNamespace = m.treeAppUnderTheCursor()
+	}
+	if treeApp := m.state.UI.TreeApp; name == "" && treeApp != nil {
+		return treeApp.Name, treeApp.AppNamespace, true
+	}
+	return name, appNamespace, name != ""
 }
 
 func (m *Model) terminateTargetFromCursor() (name string, appNamespace *string, ok bool) {
@@ -2146,7 +2150,7 @@ func (m *Model) nextTreeMatch() (tea.Model, tea.Cmd) {
 		m.treeView.NextMatch()
 		m.treeNav.SetCursor(m.treeView.SelectedIndex())
 	}
-	return m, nil
+	return m, m.retargetOpenPane()
 }
 
 func (m *Model) prevTreeMatch() (tea.Model, tea.Cmd) {
@@ -2154,7 +2158,7 @@ func (m *Model) prevTreeMatch() (tea.Model, tea.Cmd) {
 		m.treeView.PrevMatch()
 		m.treeNav.SetCursor(m.treeView.SelectedIndex())
 	}
-	return m, nil
+	return m, m.retargetOpenPane()
 }
 
 func (m *Model) handleTreeEnter() (tea.Model, tea.Cmd) {
@@ -2400,13 +2404,6 @@ func (m *Model) findAppByNameAndNamespace(name string, namespace string) *model.
 	return fallback
 }
 
-func (m *Model) currentTreeAppNamespace() *string {
-	if m.state.UI.TreeApp == nil {
-		return nil
-	}
-	return m.state.UI.TreeApp.AppNamespace
-}
-
 func (m *Model) handleResourceDiff() (*Model, tea.Cmd) {
 	if m.treeView == nil {
 		return m, nil
@@ -2429,7 +2426,7 @@ func (m *Model) handleResourceDiff() (*Model, tea.Cmd) {
 
 func (m *Model) resourceDiffOfViewedApp(name string) tea.Cmd {
 	m.markDiffStateLoading()
-	return m.startDiffSession(name, m.currentTreeAppNamespace())
+	return m.startDiffSession(name, m.shownTreeAppNamespace(name))
 }
 
 func (m *Model) resourceDiffOfChildApp(res ResourceIdentifier) tea.Cmd {
@@ -2441,35 +2438,20 @@ func (m *Model) resourceDiffOfChildApp(res ResourceIdentifier) tea.Cmd {
 	}
 	m.markDiffStateLoading()
 	res.AppName = parentApp
-	res.AppNamespace = m.currentTreeAppNamespace()
+	res.AppNamespace = m.shownTreeAppNamespace(parentApp)
 	return m.startResourceDiffSession(res)
 }
 
 func (m *Model) resourceDiffOfResource(res ResourceIdentifier) tea.Cmd {
-	appName := m.resourceDiffAppName()
+	appName := m.treeView.SelectedNodeApp()
 	if appName == "" {
 		return func() tea.Msg { return model.StatusChangeMsg{Status: "Could not determine application name"} }
 	}
 
 	m.markDiffStateLoading()
-
-	var treeAppNS *string
-	if m.state.UI.TreeApp != nil {
-		treeAppNS = m.state.UI.TreeApp.AppNamespace
-	}
 	res.AppName = appName
-	res.AppNamespace = treeAppNS
+	res.AppNamespace = m.shownTreeAppNamespace(appName)
 	return m.startResourceDiffSession(res)
-}
-
-func (m *Model) resourceDiffAppName() string {
-	if m.state.UI.TreeApp != nil {
-		return m.state.UI.TreeApp.Name
-	}
-	if m.treeView != nil {
-		return m.treeView.GetAppName()
-	}
-	return ""
 }
 
 func (m *Model) markDiffStateLoading() {

@@ -1149,7 +1149,7 @@ func TestResourceTreeLoaded_PaneAlreadyOpen_IsLeftAlone(t *testing.T) {
 	targetBefore := m.state.Events.Target
 	seqBefore := m.state.Events.LoadSeq
 	treeJSON, err := json.Marshal(api.ResourceTree{Nodes: []api.ResourceNode{
-		{UID: "pod-uid", Version: "v1", Kind: "Pod", Name: "web-1"},
+		{UID: "pod-uid", Version: "v1", Kind: "Pod", Name: "web-1", Namespace: charStr("demo")},
 	}})
 	if err != nil {
 		t.Fatal(err)

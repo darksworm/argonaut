@@ -289,7 +289,7 @@ func (m *Model) onResourceTreeLoaded(msg model.ResourceTreeLoadedMsg) (tea.Model
 		_, cmd := m.handleShowEvents()
 		return m, cmd
 	}
-	return m, nil
+	return m, m.retargetPaneAfterTreeChange()
 }
 
 func (m *Model) applyTreeLoaded(msg model.ResourceTreeLoadedMsg) {

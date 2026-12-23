@@ -42,7 +42,7 @@ func (m *Model) canAutoOpenPane() bool {
 
 func (m *Model) eventsTargetForSelection() (model.EventsTarget, string, *model.ResourceStatusSummary) {
 	appName := m.treeView.SelectedNodeApp()
-	target := model.EventsTarget{AppName: appName, AppNamespace: m.resolveAppNamespace(appName)}
+	target := model.EventsTarget{AppName: appName, AppNamespace: appNamespaceOrEmpty(m.shownTreeAppNamespace(appName))}
 	if detail, ok := m.treeView.SelectedResourceDetail(); ok {
 		target.Resource = model.EventsResource{
 			Kind:      detail.Kind,
@@ -150,7 +150,7 @@ func (m *Model) schedulePaneFetch(loadSeq int) tea.Cmd {
 
 func (m *Model) retargetOpenPane() tea.Cmd {
 	prev := m.state.Events
-	if prev == nil {
+	if prev == nil || m.treeView == nil {
 		return nil
 	}
 	target, notice, resourceStatus := m.eventsTargetForSelection()
@@ -172,6 +172,15 @@ func (m *Model) retargetOpenPane() tea.Cmd {
 		return tea.Batch(m.schedulePaneRefresh(m.paneLoadSeq), m.schedulePaneAgeTick(m.paneLoadSeq))
 	}
 	return tea.Batch(m.schedulePaneFetch(m.paneLoadSeq), m.schedulePaneRefresh(m.paneLoadSeq), m.schedulePaneAgeTick(m.paneLoadSeq))
+}
+
+func (m *Model) retargetPaneAfterTreeChange() tea.Cmd {
+	st := m.state.Events
+	waitsForTheTreeApp := st != nil && st.Target.AppName == "" && m.state.UI.TreeApp != nil
+	if waitsForTheTreeApp {
+		return nil
+	}
+	return m.retargetOpenPane()
 }
 
 func carryPaneDetails(prev, st *model.EventsState) {

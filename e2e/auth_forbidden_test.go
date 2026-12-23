@@ -7,7 +7,6 @@ import (
 	"time"
 )
 
-// When server responds 403, app should show auth-required screen
 func TestForbiddenShowsAuthRequired(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)

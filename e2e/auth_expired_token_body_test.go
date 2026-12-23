@@ -7,8 +7,6 @@ import (
 	"time"
 )
 
-// When API returns 401 with structured body containing "token is expired",
-// the UI should show the Authentication Required view (not generic API error)
 func TestExpiredTokenStructuredBodyShowsAuthRequired(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)

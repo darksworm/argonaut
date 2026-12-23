@@ -43,7 +43,7 @@ cmd: ran
     msg.AppName = "web"
     msg.Success = true
 api:
-  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
 
 ### tree of the last-listed web, hard, arg worker ignored
 == handleRefreshCommand("worker", true)
@@ -54,7 +54,7 @@ cmd: ran
     msg.Success = true
     msg.Hard = true
 api:
-  GET /api/v1/applications/web?appNamespace=team-a&refresh=hard
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=hard
 
 ### tree of an app not in the list
 == handleRefreshCommand("", false)
@@ -75,7 +75,7 @@ cmd: ran
     msg.Context["operation"] = (string) "refresh"
     msg.Retry = true
 api:
-  GET /api/v1/applications/ghost?refresh=true
+  GET /api/v1/applications/ghost?appNamespace=argocd&refresh=true
 
 ### tree of a name that differs in case
 == handleRefreshCommand("", false)

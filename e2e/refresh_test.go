@@ -11,11 +11,9 @@ import (
 	"time"
 )
 
-// ---- Refresh capturing mock server ----
-
 type RefreshCall struct {
 	Name string
-	Hard bool // true if refresh=hard, false if refresh=true
+	Hard bool
 }
 
 type RefreshRecorder struct {
@@ -35,7 +33,6 @@ func (rr *RefreshRecorder) len() int {
 	return len(rr.Calls)
 }
 
-// MockArgoServerRefresh returns an auth-checking server and a recorder for refresh calls
 func MockArgoServerRefresh(validToken string) (*httptest.Server, *RefreshRecorder, error) {
 	rec := &RefreshRecorder{}
 	mux := http.NewServeMux()
@@ -84,13 +81,11 @@ func MockArgoServerRefresh(validToken string) (*httptest.Server, *RefreshRecorde
 		_, _ = w.Write([]byte(`{"nodes":[]}`))
 	})
 
-	// Handler for individual application GET with refresh query param
 	mux.HandleFunc("/api/v1/applications/", func(w http.ResponseWriter, r *http.Request) {
 		if !requireAuth(w, r) {
 			return
 		}
 
-		// Extract app name from path: /api/v1/applications/<name>
 		p := r.URL.Path
 		segs := strings.Split(strings.TrimPrefix(p, "/api/v1/applications/"), "/")
 		if len(segs) == 0 || segs[0] == "" {
@@ -99,26 +94,22 @@ func MockArgoServerRefresh(validToken string) (*httptest.Server, *RefreshRecorde
 		}
 		name := segs[0]
 
-		// Check for refresh query param
 		refreshParam := r.URL.Query().Get("refresh")
 		if refreshParam != "" {
 			hard := refreshParam == "hard"
 			rec.add(RefreshCall{Name: name, Hard: hard})
 		}
 
-		// Return app JSON
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"metadata":{"name":"` + name + `","namespace":"argocd"},"spec":{"project":"demo","destination":{"name":"cluster-a","namespace":"default"}},"status":{"sync":{"status":"OutOfSync"},"health":{"status":"Healthy"}}}`))
 	})
 
-	// SSE stream endpoint (required for app to start properly)
 	mux.HandleFunc("/api/v1/stream/applications", func(w http.ResponseWriter, r *http.Request) {
 		if !requireAuth(w, r) {
 			return
 		}
 		fl, _ := w.(http.Flusher)
 		w.Header().Set("Content-Type", "text/event-stream")
-		// Send one event and return (don't block)
 		if shouldSendEvent(r, "demo") {
 			_, _ = w.Write([]byte(sseEvent(`{"result":{"type":"MODIFIED","application":{"metadata":{"name":"demo","namespace":"argocd"},"spec":{"project":"demo","destination":{"name":"cluster-a","namespace":"default"}},"status":{"sync":{"status":"OutOfSync"},"health":{"status":"Healthy"}}}}}`)))
 		}
@@ -131,7 +122,6 @@ func MockArgoServerRefresh(validToken string) (*httptest.Server, *RefreshRecorde
 	return srv, rec, nil
 }
 
-// TestRefreshCommand tests both :refresh and :refresh! commands
 func TestRefreshCommand(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
@@ -155,7 +145,6 @@ func TestRefreshCommand(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Navigate to apps view
 	if !tf.WaitForPlain("cluster-a", 3*time.Second) {
 		t.Fatal("clusters not ready")
 	}
@@ -176,14 +165,12 @@ func TestRefreshCommand(t *testing.T) {
 		t.Fatal("apps not ready")
 	}
 
-	// Test 1: Normal refresh with :refresh command
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 	_ = tf.Send("refresh")
 	_ = tf.Enter()
 
-	// Wait for refresh call
 	if !waitUntil(t, func() bool { return rec.len() >= 1 }, 2*time.Second) {
 		t.Fatalf("expected at least 1 refresh call, got %d\n%s", rec.len(), tf.SnapshotPlain())
 	}
@@ -196,14 +183,12 @@ func TestRefreshCommand(t *testing.T) {
 		t.Fatal("expected normal refresh (hard=false), got hard refresh")
 	}
 
-	// Test 2: Hard refresh with :refresh! command
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 	_ = tf.Send("refresh!")
 	_ = tf.Enter()
 
-	// Wait for second refresh call
 	if !waitUntil(t, func() bool { return rec.len() >= 2 }, 2*time.Second) {
 		t.Fatalf("expected at least 2 refresh calls, got %d\n%s", rec.len(), tf.SnapshotPlain())
 	}

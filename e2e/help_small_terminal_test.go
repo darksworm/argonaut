@@ -8,8 +8,6 @@ import (
 	"time"
 )
 
-// On an 80x20 terminal the help modal is taller than the screen: it must
-// keep its bottom border and close hint on screen and scroll with j/G.
 func TestHelpModalFitsSmallTerminal(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
@@ -55,8 +53,6 @@ func TestHelpModalFitsSmallTerminal(t *testing.T) {
 	_ = tf.CtrlC()
 }
 
-// assertHelpFrame checks the close hint and the box's bottom border are on
-// screen.
 func assertHelpFrame(t *testing.T, snap string) {
 	t.Helper()
 	if !strings.Contains(snap, "Press ?, q or Esc to close") {
