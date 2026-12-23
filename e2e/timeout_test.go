@@ -55,7 +55,8 @@ func TestConfiguredTimeoutRespected(t *testing.T) {
 	// Server takes 250ms to respond to /api/v1/applications — long enough
 	// to be cleanly distinguishable from a 50ms timeout, short enough that
 	// the "sufficient timeout" subtest doesn't drag the suite.
-	srv, err := MockArgoServerSlow(250 * time.Millisecond)
+	const betweenTheShortAndTheSufficientTimeout = 250 * time.Millisecond
+	srv, err := MockArgoServerSlow(betweenTheShortAndTheSufficientTimeout)
 	if err != nil {
 		t.Fatalf("mock server: %v", err)
 	}
@@ -87,7 +88,7 @@ func TestConfiguredTimeoutRespected(t *testing.T) {
 			// manifest as different error types depending on timing
 			if !strings.Contains(snap, "Error") && !strings.Contains(snap, "error") {
 				t.Log("Snapshot:", snap)
-				t.Fatal("expected timeout error with 50ms request_timeout and 250ms server delay")
+				t.Fatal("expected `timed out` or another error with 50ms request_timeout and 250ms server delay")
 			}
 		}
 

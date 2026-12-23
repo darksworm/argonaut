@@ -156,9 +156,10 @@ func TestTreeViewFilter(t *testing.T) {
 	// load these renders can interleave with the next keystroke. Send chars
 	// one at a time with a small pause so each one is processed by the app
 	// before the next arrives, then commit with Enter.
+	const keystrokeRendersBeforeTheNext = 20 * time.Millisecond
 	for _, c := range "pod" {
 		_ = tf.Send(string(c))
-		time.Sleep(20 * time.Millisecond)
+		time.Sleep(keystrokeRendersBeforeTheNext)
 	}
 	_ = tf.Enter()
 
@@ -331,9 +332,10 @@ func MockArgoServerWithResourceSyncStatus() (*httptest.Server, error) {
 		// — that would deadlock the test cleanup. 500ms amortizes
 		// reconnects under the e2e default ARGONAUT_RETRY_INITIAL_DELAY=10ms
 		// without introducing the deadlock risk.
+		const boundedSoThatServerCloseReturns = 500 * time.Millisecond
 		select {
 		case <-r.Context().Done():
-		case <-time.After(500 * time.Millisecond):
+		case <-time.After(boundedSoThatServerCloseReturns):
 		}
 	})
 	srv := httptest.NewServer(mux)
@@ -527,7 +529,8 @@ func TestAppOfApps_ChildAppEnter_NavigatesToChildApp(t *testing.T) {
 	// move on a render frame; Enter applied before that frame would
 	// activate the wrong (root) node.
 	_ = tf.Send("j")
-	time.Sleep(50 * time.Millisecond)
+	const cursorRendersBeforeEnter = 50 * time.Millisecond
+	time.Sleep(cursorRendersBeforeEnter)
 	_ = tf.Enter()
 
 	if !tf.WaitForPlain("Application [child-app]", 5*time.Second) {

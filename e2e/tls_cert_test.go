@@ -91,7 +91,8 @@ func TestTLSInvalidCertFile(t *testing.T) {
 	}
 
 	// Use HTTPS config with any server URL (we won't connect due to cert error)
-	if err := WriteArgoConfigHTTPS(cfgPath, "https://localhost:9999"); err != nil {
+	const neverContactedURL = "https://localhost:9999"
+	if err := WriteArgoConfigHTTPS(cfgPath, neverContactedURL); err != nil {
 		t.Fatalf("write config: %v", err)
 	}
 

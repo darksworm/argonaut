@@ -90,7 +90,7 @@ func TestSyncSingleApp(t *testing.T) {
 		t.Fatalf("invalid body json: %v", err)
 	}
 	if v, ok := body["prune"].(bool); !ok || v {
-		t.Fatalf("expected prune=false in body, got %v", body["prune"])
+		t.Fatalf("expected prune=false by default in body, got %v", body["prune"])
 	}
 }
 
@@ -350,7 +350,7 @@ func TestRollback_WithAppNamespace_PassesNamespaceToAPI(t *testing.T) {
 	_ = tf.Send("\r")
 	if !tf.WaitForPlain("Redeploy my-app?", 3*time.Second) {
 		t.Log(tf.SnapshotPlain())
-		t.Fatal("confirmation modal did not appear")
+		t.Fatal("confirmation modal did not offer to redeploy the newest entry, which is the current deployment")
 	}
 
 	// esc steps back to the list instead of discarding the session
@@ -366,7 +366,8 @@ func TestRollback_WithAppNamespace_PassesNamespaceToAPI(t *testing.T) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("confirmation modal did not reappear")
 	}
-	_ = tf.Send("h")
+	const fromThePreselectedCancelToTheAction = "h"
+	_ = tf.Send(fromThePreselectedCancelToTheAction)
 	_ = tf.Send("\r")
 
 	// Wait for the rollback API call

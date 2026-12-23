@@ -35,7 +35,7 @@ func TestUnparsableConfigIsKeptAndReported(t *testing.T) {
 	}
 	// Comments do not survive a save, so this line proves no rewrite happened.
 	if !strings.Contains(content, "# Use lower timeout for E2E tests") {
-		t.Errorf("the config file was rewritten:\n%s", content)
+		t.Errorf("the config file lost its comment, so a save rewrote it:\n%s", content)
 	}
 	if strings.Contains(content, "last_seen_version") || strings.Contains(content, "default_view") {
 		t.Errorf("startup saved into the unparsable config:\n%s", content)

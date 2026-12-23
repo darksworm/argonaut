@@ -184,7 +184,8 @@ func TestScopedStreamingFiltersEvents(t *testing.T) {
 	// under heavy parallel load — give it a brief barrier, and if Enter
 	// didn't drill in (current screen still shows the projects list)
 	// retry once.
-	time.Sleep(100 * time.Millisecond)
+	const cursorSettlesOnTheFirstRow = 100 * time.Millisecond
+	time.Sleep(cursorSettlesOnTheFirstRow)
 	_ = tf.Enter()
 	if !waitUntil(t, func() bool {
 		s := tf.Screen()
@@ -196,7 +197,7 @@ func TestScopedStreamingFiltersEvents(t *testing.T) {
 			s := tf.Screen()
 			return strings.Contains(s, "db-primary") && !strings.Contains(s, "<projects>")
 		}, 1*time.Second) {
-			t.Fatalf("backend apps not shown after drill-down\n%s", tf.Screen())
+			t.Fatalf("backend apps not shown after drill-down, nor after a second Enter in case the first one raced the cursor\n%s", tf.Screen())
 		}
 	}
 
