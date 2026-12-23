@@ -454,7 +454,7 @@ func (m *Model) applySearchKeyToTree(searchValue string) (tea.Model, tea.Cmd) {
 			m.treeNav.SetCursor(m.treeView.SelectedIndex())
 		}
 	}
-	return m, nil
+	return m, m.retargetOpenPane()
 }
 
 func (m *Model) applySearchKeyFilterToApps(searchValue string) (tea.Model, tea.Cmd) {
