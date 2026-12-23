@@ -8,10 +8,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/tui/selection"
 )
 
-// A selection highlight restyles the frame — it must never change what the
-// frame says or how much room it takes. Any line growing past the terminal
-// width would hard-wrap on a real terminal, scrolling the screen and
-// desyncing every later diff repaint (stale duplicated rows, clipped banner).
 func TestSelectionHighlight_NeverChangesFrameGeometryOrText(t *testing.T) {
 	m := buildPaneGoldenModel(100, 24)
 	openGoldenEventsPane(m)
@@ -31,7 +27,7 @@ func TestSelectionHighlight_NeverChangesFrameGeometryOrText(t *testing.T) {
 			}
 			for i, hl := range strings.Split(highlighted, "\n") {
 				if got, want := lipgloss.Width(hl), lipgloss.Width(lines[i]); got != want {
-					t.Fatalf("row %d cols %v: line %d width changed %d → %d", row, cols, i, want, got)
+					t.Fatalf("row %d cols %v: line %d width changed %d → %d (a line past the terminal width wraps and desyncs the screen)", row, cols, i, want, got)
 				}
 			}
 		}

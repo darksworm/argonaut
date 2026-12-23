@@ -9,10 +9,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/config"
 )
 
-// Commands that save settings must never replace a config file they could
-// not parse: the user's file stays as it was and the status bar says why.
-// :theme uses the same path but is left out: applying a theme changes
-// package-level colours that other tests in this package rely on.
 func TestSavingCommands_KeepAnUnparsableConfigFile(t *testing.T) {
 	for _, command := range []string{"events off always", "sort name desc"} {
 		t.Run(command, func(t *testing.T) {
@@ -35,9 +31,6 @@ func TestSavingCommands_KeepAnUnparsableConfigFile(t *testing.T) {
 	}
 }
 
-// With an unreadable config file, :theme <name> applies only to the session.
-// The picker must start from (and cancel back to) that session theme, not
-// from the defaults it gets when the file cannot be read.
 func TestThemePicker_StartsFromTheSessionThemeWhenConfigIsUnreadable(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
 	t.Setenv("ARGONAUT_CONFIG", path)
@@ -46,12 +39,12 @@ func TestThemePicker_StartsFromTheSessionThemeWhenConfigIsUnreadable(t *testing.
 	}
 	m := buildSyncTestModel(200, 30)
 	m.config = config.GetDefaultConfig()
-	m.config.Appearance.Theme = "dracula" // as after :theme dracula this session
+	m.config.Appearance.Theme = "dracula"
 
 	m = runCommand(t, m, "theme")
 
 	if got := m.state.UI.ThemeOriginalName; got != "dracula" {
-		t.Errorf("picker baseline = %q, want the session theme %q", got, "dracula")
+		t.Errorf("picker baseline = %q, want the session theme %q, not the default of an unreadable config", got, "dracula")
 	}
 }
 

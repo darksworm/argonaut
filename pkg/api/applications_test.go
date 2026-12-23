@@ -189,7 +189,7 @@ func TestConvertOperationState_PendingHookWithoutPhase_FallsBackToStatus(t *test
 						Kind:     "Job",
 						Name:     "db-migrate",
 						HookType: "PreSync",
-						Status:   "Running", // hook recorded, phase not reported yet
+						Status:   "Running",
 					}},
 				},
 			},
@@ -314,7 +314,6 @@ func TestConvertToApp_WithoutApplicationSet(t *testing.T) {
 func TestConvertToApp_WithOtherOwnerReference(t *testing.T) {
 	svc := &ApplicationService{}
 
-	// Test that apps with non-ApplicationSet owner references don't get an ApplicationSet field
 	argoApp := ArgoApplication{
 		Metadata: ApplicationMetadata{
 			Name:      "app-with-other-owner",
@@ -322,7 +321,7 @@ func TestConvertToApp_WithOtherOwnerReference(t *testing.T) {
 			OwnerReferences: []OwnerReference{
 				{
 					APIVersion: "v1",
-					Kind:       "ConfigMap", // Not an ApplicationSet
+					Kind:       "ConfigMap",
 					Name:       "some-configmap",
 					UID:        "67890",
 				},

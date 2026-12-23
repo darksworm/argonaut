@@ -7,7 +7,6 @@ import (
 )
 
 func TestFindContextByServerURL(t *testing.T) {
-	// Create a temporary kubeconfig file
 	tempDir := t.TempDir()
 	kubeconfigPath := filepath.Join(tempDir, "config")
 
@@ -40,7 +39,6 @@ contexts:
 		t.Fatalf("failed to write kubeconfig: %v", err)
 	}
 
-	// Set KUBECONFIG to our temp file
 	oldKubeconfig := os.Getenv("KUBECONFIG")
 	os.Setenv("KUBECONFIG", kubeconfigPath)
 	defer os.Setenv("KUBECONFIG", oldKubeconfig)
@@ -72,7 +70,7 @@ contexts:
 		{
 			name:        "in-cluster returns current context",
 			serverURL:   "https://kubernetes.default.svc",
-			wantContext: "prod-context", // current-context
+			wantContext: "prod-context",
 			wantErr:     false,
 		},
 		{
@@ -115,13 +113,11 @@ func TestKubeconfig_FindContextByName(t *testing.T) {
 		},
 	}
 
-	// Test found
 	ctx, found := kc.FindContextByName("prod")
 	if !found || ctx != "prod" {
 		t.Errorf("FindContextByName('prod') = %v, %v, want prod, true", ctx, found)
 	}
 
-	// Test not found
 	ctx, found = kc.FindContextByName("nonexistent")
 	if found {
 		t.Errorf("FindContextByName('nonexistent') = %v, %v, want '', false", ctx, found)
