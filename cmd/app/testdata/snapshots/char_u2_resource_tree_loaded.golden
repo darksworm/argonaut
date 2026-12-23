@@ -153,7 +153,7 @@ state:
 cmd: nil
 logs: none
 
-### no namespace: the tree app's namespace (team-b)
+### no namespace: the sync summary of the tree app (team-b)
 == msg model.ResourceTreeLoadedMsg app="web" namespace="" health="Healthy" sync="Synced" epoch=2
   tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
   resources=""
@@ -208,11 +208,11 @@ state:
   + treeView.syncSummaries.len = 1
   + treeView.syncSummaries["web"] = &state.Apps[3].SyncOp
   + treeView.appNamespaces.len = 1
-  + treeView.appNamespaces["web"] = "team-b"
+  + treeView.appNamespaces["web"] = ""
 cmd: nil
 logs: none
 
-### no namespace, multi-app tree: the first web in the list (team-a)
+### no namespace, multi-app tree: the sync summary of the first web in the list (team-a)
 == msg model.ResourceTreeLoadedMsg app="web" namespace="" health="Healthy" sync="Synced" epoch=2
   tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
   resources=""
@@ -267,7 +267,7 @@ state:
   + treeView.syncSummaries.len = 1
   + treeView.syncSummaries["web"] = &state.Apps[0].SyncOp
   + treeView.appNamespaces.len = 1
-  + treeView.appNamespaces["web"] = "team-a"
+  + treeView.appNamespaces["web"] = ""
 cmd: nil
 logs: none
 

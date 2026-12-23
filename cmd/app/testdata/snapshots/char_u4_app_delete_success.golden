@@ -11,6 +11,7 @@ logs: none
 ### index fresh, api, cursor in the middle: removed, cursor kept
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -73,6 +74,7 @@ logs: none
 ### index fresh, worker, cursor at the end: removed, cursor clamped
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "worker"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -126,6 +128,7 @@ logs: none
 ### index stale (points at worker): linear scan removes api
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -185,6 +188,7 @@ logs: none
 ### index stale (out of range): linear scan removes api
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -257,6 +261,7 @@ logs: none
 ### index without the name: linear scan removes worker
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "worker"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -300,6 +305,7 @@ logs: none
 ### no index: linear scan removes api
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -372,6 +378,7 @@ logs: none
 ### index fresh, name not in the list: nothing removed, cursor at the end kept
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "ghost"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -388,6 +395,7 @@ logs: none
 ### no index, name not in the list: nothing removed
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "ghost"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -442,6 +450,7 @@ logs: none
 ### same name, index fresh: the last web (team-b) is removed
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -475,6 +484,7 @@ logs: none
 ### same name, no index: the first web (team-a) is removed
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-a"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -555,6 +565,7 @@ logs: none
 ### last app removed: empty list, cursor not moved below 0
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
@@ -598,6 +609,7 @@ logs: none
 ### search mode: mode reset to normal all the same
 == msg model.AppDeleteSuccessMsg
   msg.AppName = "api"
+  msg.AppNamespace = &"argocd"
   msg.SwitchEpoch = 2
 state:
   ~ state.Mode: "search" -> "normal"

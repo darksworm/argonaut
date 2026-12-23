@@ -521,11 +521,13 @@ cmd: nil
 state:
   ~ state.Mode: "normal" -> "confirm-resource-delete"
   ~ state.Modals.ResourceDeleteAppName: nil -> &"api"
+  ~ state.Modals.ResourceDeleteAppNamespace: nil -> &"argocd"
   - state.Modals.ResourceDeleteTargets = nil
   ~ state.Modals.ResourceDeleteCascade: false -> true
   ~ state.Modals.ResourceDeletePropagationPolicy: "" -> "foreground"
   + state.Modals.ResourceDeleteTargets.len = 1
   + state.Modals.ResourceDeleteTargets[0].AppName = "api"
+  + state.Modals.ResourceDeleteTargets[0].AppNamespace = &"argocd"
   + state.Modals.ResourceDeleteTargets[0].Group = "apps"
   + state.Modals.ResourceDeleteTargets[0].Kind = "Deployment"
   + state.Modals.ResourceDeleteTargets[0].Namespace = "api"

@@ -2,7 +2,7 @@
 == key "space"
 state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
-  + state.Selections.SelectedApps["web"] = true
+  + state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
 
 ### enter opens the app
@@ -163,8 +163,8 @@ state:
   + state.SavedSelections.ScopeProjects.len = 1
   + state.SavedSelections.ScopeProjects["shop"] = true
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["worker"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["argocd/worker"] = true
 cmd: set
 
 ### d opens the diff

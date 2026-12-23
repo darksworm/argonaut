@@ -225,12 +225,12 @@ var h5OpenResourcesCases = []h5Case{
 	{"cursor on the last-listed web (team-b)", h5Do(h3Cursor(2))},
 	{"cursor on the last row", h5Do(h3Cursor(3))},
 	{"1 checked (worker), cursor on api", h5Do(h3Selected("worker"))},
-	{"1 true and 1 false entry, cursor on web team-b", h5Do(h5Selected(map[string]bool{"api": true, "worker": false}), h3Cursor(2))},
-	{"only false entries", h5Do(h5Selected(map[string]bool{"api": false, "worker": false}), h3Cursor(3))},
+	{"1 true and 1 false entry, cursor on web team-b", h5Do(h5Selected(map[string]bool{charCheckKey("api"): true, charCheckKey("worker"): false}), h3Cursor(2))},
+	{"only false entries", h5Do(h5Selected(map[string]bool{charCheckKey("api"): false, charCheckKey("worker"): false}), h3Cursor(3))},
 	{"2 checked (api, worker)", h5Do(h3Selected("api", "worker"))},
 	{"2 checked, ghost is not in the list", h5Do(h3Selected("ghost", "worker"))},
 	{"2 checked (web, worker): first-listed web is team-a", h5Do(h3Selected("web", "worker"))},
-	{"2 checked (web, worker): first-listed web is team-b", h5Do(h5TeamBFirst, h3Selected("web", "worker"))},
+	{"2 checked (web of team-a, worker): team-b listed first", h5Do(h5TeamBFirst, h3Selected("web", "worker"))},
 	{"3 checked", h5Do(h3Selected("api", "web", "worker"))},
 	{"2 checked in the clusters view", h5Do(h3InView(model.ViewClusters), h3Selected("api", "worker"))},
 	{"cursor past the end", h5Do(h3Cursor(4))},
@@ -505,15 +505,15 @@ func TestChar_H5_ResourceDiff(t *testing.T) {
 
 var h5OpenDiffCases = []h5Case{
 	{"1 checked web: the first-listed web is team-a", h5Do(h3Selected("web"))},
-	{"1 checked web: the first-listed web is team-b", h5Do(h5TeamBFirst, h3Selected("web"))},
+	{"1 checked web of team-a: team-b listed first", h5Do(h5TeamBFirst, h3Selected("web"))},
 	{"1 checked ghost, not in the list", h5Do(h3Selected("ghost"))},
 	{"1 checked worker, cursor on api", h5Do(h3Selected("worker"))},
 	{"1 checked worker, old diff state", h5Do(h3Selected("worker"), h5OldDiff)},
 	{"1 checked in the clusters view", h5Do(h3InView(model.ViewClusters), h3Selected("api"))},
-	{"1 true and 1 false entry", h5Do(h5Selected(map[string]bool{"api": false, "worker": true}))},
+	{"1 true and 1 false entry", h5Do(h5Selected(map[string]bool{charCheckKey("api"): false, charCheckKey("worker"): true}))},
 	{"2 checked", h5Do(h3Selected("api", "worker"))},
 	{"2 checked, old diff state", h5Do(h3Selected("api", "worker"), h5OldDiff)},
-	{"only false entries, cursor on the last-listed web", h5Do(h5Selected(map[string]bool{"api": false}), h3Cursor(2))},
+	{"only false entries, cursor on the last-listed web", h5Do(h5Selected(map[string]bool{charCheckKey("api"): false}), h3Cursor(2))},
 	{"cursor on row 0 (api)", h5Do()},
 	{"cursor on the first-listed web", h5Do(h3Cursor(1))},
 	{"cursor on the last-listed web", h5Do(h3Cursor(2))},
@@ -626,7 +626,7 @@ func h5Retarget(m *Model) {
 	m.state.Apps = m.state.Apps[1:3]
 	h5ReindexApps(m)
 	m.state.Navigation.SelectedIdx = 0
-	m.state.Selections.SelectedApps = h5Set("worker")
+	m.state.Selections.SelectedApps = charCheckSet("worker")
 	m.state.UI.TreeApp = &model.TreeAppInfo{Name: "worker", AppNamespace: charStr("argocd")}
 	if m.treeView != nil {
 		m.treeView.SetSelectedIndex(2)

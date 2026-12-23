@@ -240,7 +240,7 @@ state:
   + state.SavedNavigation.len = 1
   + state.SavedNavigation[0].View = "apps"
   + state.SavedSelections.SelectedApps.len = 1
-  + state.SavedSelections.SelectedApps["worker"] = true
+  + state.SavedSelections.SelectedApps["argocd/worker"] = true
 cmd: batch of 3, tree loads run
   msg model.ResourceTreeLoadedMsg
     msg.AppName = "worker"
@@ -304,7 +304,7 @@ state:
   + state.SavedNavigation[0].View = "apps"
   + state.SavedNavigation[0].SelectedIdx = 2
   + state.SavedSelections.SelectedApps.len = 1
-  + state.SavedSelections.SelectedApps["web"] = true
+  + state.SavedSelections.SelectedApps["team-a/web"] = true
 cmd: batch of 3, tree loads run
   msg model.ResourceTreeLoadedMsg
     msg.AppName = "web"
@@ -405,8 +405,8 @@ state:
   + state.SavedNavigation.len = 1
   + state.SavedNavigation[0].View = "apps"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["worker"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["argocd/worker"] = true
 cmd: batch of 5, tree loads run
   msg model.ResourceTreeLoadedMsg
     msg.AppName = "api"
@@ -485,7 +485,7 @@ state:
   + state.SavedNavigation.len = 1
   + state.SavedNavigation[0].View = "apps"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
   + state.SavedSelections.SelectedApps["gone"] = true
 cmd: batch of 5, tree loads run
   msg model.ApiErrorMsg
@@ -604,8 +604,8 @@ state:
   + state.SavedNavigation[0].TreeApp.DestNamespace = &"web"
   + state.SavedNavigation[0].TreeApp.Project = &"shop"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["worker"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["argocd/worker"] = true
   + treeView.roots = nil
   + treeView.order = nil
 cmd: batch of 5, tree loads run

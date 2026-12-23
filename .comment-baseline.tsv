@@ -50,9 +50,9 @@ cmd/app/rollback_pane_test.go	25
 cmd/app/startup_config.go	10
 cmd/app/startup_config_test.go	2
 cmd/app/sync_force_test.go	2
-cmd/app/sync_policy.go	20
+cmd/app/sync_policy.go	16
 cmd/app/sync_policy_behavior_test.go	12
-cmd/app/sync_policy_command_test.go	6
+cmd/app/sync_policy_command_test.go	5
 cmd/app/sync_policy_keys_test.go	2
 cmd/app/sync_policy_lock.go	6
 cmd/app/sync_policy_lock_test.go	5
@@ -153,7 +153,7 @@ pkg/retry/retry.go	35
 pkg/services/appdelete/service.go	15
 pkg/services/appdelete/service_test.go	4
 pkg/services/appdelete/types.go	15
-pkg/services/navigation.go	36
+pkg/services/navigation.go	35
 pkg/services/status.go	26
 pkg/services/update.go	77
 pkg/services/update_test.go	12

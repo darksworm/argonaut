@@ -168,7 +168,7 @@ state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
   ~ state.UI.Command: "app api" -> ""
   ~ inputComponents.commandInput: textinput.Model value="app api" focused=true pos=7 -> textinput.Model value="" focused=false pos=0
-  + state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["argocd/api"] = true
 cmd: nil
 
 ### apps :appset
@@ -185,8 +185,8 @@ cmd: nil
 state:
   ~ state.Mode: "command" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "all" -> ""
   ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
 cmd: ran

@@ -98,7 +98,7 @@ func TestS4_DeleteCommand_ManyAppsForgetTheNamespaceOfAnEarlierDialog(t *testing
 	if ns := m.state.Modals.DeleteAppNamespace; ns == nil || *ns != "argocd" {
 		t.Fatalf("the dialog for 1 app has the wrong namespace, want argocd")
 	}
-	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"api", "worker"})
+	m.state.Selections.SelectedApps = charCheckSet("api", "worker")
 	s4Enter(m, "delete")
 	if ns := m.state.Modals.DeleteAppNamespace; ns != nil {
 		t.Errorf("the dialog for 2 apps holds namespace %q, want none", *ns)
@@ -120,7 +120,7 @@ func TestS4_ResourcesCommand_StopsTheOldTreeWatchesFirst(t *testing.T) {
 		"resources":     {"api", "worker"},
 	} {
 		m := s4Model(t)
-		m.state.Selections.SelectedApps = model.StringSetFromSlice(checked)
+		m.state.Selections.SelectedApps = charCheckSet(checked...)
 		stopped := 0
 		m.treeWatchCleanups = []func(){func() { stopped++ }}
 		oldStream := m.treeStreamDone

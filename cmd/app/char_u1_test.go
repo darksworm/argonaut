@@ -273,14 +273,14 @@ func TestChar_U1_Navigation(t *testing.T) {
 func TestChar_U1_Selections(t *testing.T) {
 	scoped := func(m *Model) {
 		m.state.Selections.ScopeProjects = model.StringSetFromSlice([]string{"shop"})
-		m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"web"})
+		m.state.Selections.SelectedApps = charCheckSet("web")
 		m.watchScopeProjects = []string{"shop"}
 	}
 	unscoped := func(m *Model) {
-		m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"web"})
+		m.state.Selections.SelectedApps = charCheckSet("web")
 	}
 	cases := []u1Case{
-		{"set selected apps", nil, model.SetSelectedAppsMsg{Apps: map[string]bool{"api": true, "worker": true}}},
+		{"set selected apps", nil, model.SetSelectedAppsMsg{Apps: charCheckSet("api", "worker")}},
 		{"clear all selections, watch scope changes: restart scheduled", scoped, model.ClearAllSelectionsMsg{}},
 		{"clear all selections, watch scope unchanged", unscoped, model.ClearAllSelectionsMsg{}},
 	}

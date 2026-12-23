@@ -68,7 +68,7 @@ state:
   + state.SavedNavigation.len = 1
   + state.SavedNavigation[0].View = "apps"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["worker"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["argocd/worker"] = true
 cmd: set
 

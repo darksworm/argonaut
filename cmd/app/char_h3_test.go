@@ -133,7 +133,7 @@ func h3Selected(names ...string) func(m *Model) {
 	return func(m *Model) {
 		m.state.Selections.SelectedApps = map[string]bool{}
 		for _, n := range names {
-			m.state.Selections.SelectedApps[n] = true
+			m.state.Selections.SelectedApps[charCheckKey(n)] = true
 		}
 	}
 }
@@ -163,7 +163,7 @@ var h3SyncModalCases = []h3Case{
 	{"filter hides every app", func(m *Model) { m.state.UI.ActiveFilter = "zzz" }},
 	{"2 apps selected", h3Selected("api", "worker")},
 	{"1 app selected, cursor elsewhere", h3Both(h3Selected("worker"), h3Cursor(0))},
-	{"selection holds only a false entry", func(m *Model) { m.state.Selections.SelectedApps = map[string]bool{"api": false} }},
+	{"selection holds only a false entry", func(m *Model) { m.state.Selections.SelectedApps = map[string]bool{charCheckKey("api"): false} }},
 	{"2 apps selected over a stale target", h3Both(h3Selected("api", "worker"), h3StaleSyncTarget)},
 	{"stale target and options stay", func(m *Model) {
 		m.state.Navigation.SelectedIdx = 2
@@ -267,7 +267,7 @@ var h3ConfirmSyncCases = []h3KeyCase{
 	{"multi target: y", func(m *Model) {
 		m.state.Modals.ConfirmTarget = charStr("__MULTI__")
 		m.state.Modals.ConfirmTargetNamespace = nil
-		m.state.Selections.SelectedApps = map[string]bool{"api": true, "worker": true}
+		m.state.Selections.SelectedApps = charCheckSet("api", "worker")
 		m.state.Modals.ConfirmSyncPrune = true
 	}, "y"},
 	{"nil target: y", func(m *Model) {
@@ -596,10 +596,10 @@ var h3RefreshCases = []h3RefreshCase{
 	{"projects view, 2 selected", h3Both(h3InView(model.ViewProjects), h3Selected("api", "worker")), "", true},
 	{"apps view, 1 selected, cursor elsewhere", h3Both(h3Selected("worker"), h3Cursor(0)), "", false},
 	{"apps view, 1 true and 1 false entry", func(m *Model) {
-		m.state.Selections.SelectedApps = map[string]bool{"api": false, "worker": true}
+		m.state.Selections.SelectedApps = map[string]bool{charCheckKey("api"): false, charCheckKey("worker"): true}
 	}, "", true},
 	{"apps view, only false entries, cursor on row 0", func(m *Model) {
-		m.state.Selections.SelectedApps = map[string]bool{"api": false, "worker": false}
+		m.state.Selections.SelectedApps = map[string]bool{charCheckKey("api"): false, charCheckKey("worker"): false}
 	}, "", false},
 	{"projects view, 1 selected", h3Both(h3InView(model.ViewProjects), h3Selected("worker")), "", false},
 	{"apps view, 1 selected app that is gone", h3Selected("ghost"), "", false},
@@ -635,7 +635,7 @@ func TestChar_H3_RefreshWithoutServer(t *testing.T) {
 	b.WriteString(h3Direct(t, m, h3Call{"handleRefreshCommand(\"api\", false)", func() (tea.Model, tea.Cmd) {
 		return m.handleRefreshCommand("api", false)
 	}}))
-	m.state.Selections.SelectedApps = map[string]bool{"api": true, "worker": true}
+	m.state.Selections.SelectedApps = charCheckSet("api", "worker")
 	b.WriteString(h3Direct(t, m, h3Call{"handleRefreshCommand(\"\", true)", func() (tea.Model, tea.Cmd) {
 		return m.handleRefreshCommand("", true)
 	}}))

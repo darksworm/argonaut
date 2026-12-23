@@ -55,17 +55,17 @@ var c3Starts = map[string]func(m *Model){
 		m.state.Index = model.BuildAppIndex(nil)
 	},
 	"out-of-range": func(m *Model) { m.state.Navigation.SelectedIdx = 9 },
-	"one":          func(m *Model) { m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"worker"}) },
+	"one":          func(m *Model) { m.state.Selections.SelectedApps = charCheckSet("worker") },
 	"one-web": func(m *Model) {
-		m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"web"})
+		m.state.Selections.SelectedApps = charCheckSet("web")
 		m.state.Navigation.SelectedIdx = 2
 	},
 	"several": func(m *Model) {
-		m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"api", "worker"})
+		m.state.Selections.SelectedApps = charCheckSet("api", "worker")
 	},
-	"one-unknown": func(m *Model) { m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"gone"}) },
+	"one-unknown": func(m *Model) { m.state.Selections.SelectedApps = charCheckSet("gone") },
 	"several-unknown": func(m *Model) {
-		m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"api", "gone"})
+		m.state.Selections.SelectedApps = charCheckSet("api", "gone")
 	},
 	"tree":       func(m *Model) { c3TreeOf(m, 0) },
 	"tree-child": func(m *Model) { c3TreeOf(m, 1) },
@@ -75,7 +75,7 @@ var c3Starts = map[string]func(m *Model){
 	},
 	"tree-several": func(m *Model) {
 		c3TreeOf(m, 0)
-		m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{"api", "worker"})
+		m.state.Selections.SelectedApps = charCheckSet("api", "worker")
 	},
 	"projects": func(m *Model) { m.state.Navigation.View = model.ViewProjects },
 	"rollback-open": func(m *Model) {

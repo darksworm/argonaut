@@ -254,10 +254,12 @@ func (m *Model) runAppCommand(arg string) (tea.Model, tea.Cmd) {
 		m.state.Selections.SelectedApps = model.NewStringSet()
 		return m, nil
 	}
-	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{arg})
+	checkKey := arg
 	if idx := m.appIndexByName(arg); idx >= 0 {
 		m.state.Navigation.SelectedIdx = idx
+		checkKey = m.state.Apps[idx].CheckKey()
 	}
+	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{checkKey})
 	return m, nil
 }
 
