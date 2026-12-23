@@ -200,12 +200,7 @@ func sameNameSelectEveryResource(m *Model) {
 }
 
 func TestResourceSync_OfTwoAppsAtOnceSendsEachItsOwnNamespace(t *testing.T) {
-	m, apiLog := sameNameTreeOfCheckedApps(t, "team-b", "argocd")
-	apiLog.answer("GET /api/v1/applications/api/resource-tree", http.StatusOK,
-		`{"nodes":[{"uid":"api-uid","version":"v1","kind":"Service","name":"api-svc","namespace":"api"}]}`)
-	next, _ := m.Update(charRunWithTimeout(t, m.startLoadingResourceTree(m.checkedApp("argocd/api"))))
-	m = next.(*Model)
-	sameNameSelectEveryResource(m)
+	m := sameNameTreeOfWebAndAPIResources(t, "team-b")
 	syncLog := h4API(t, m)
 	syncLog.answer(sameNameSyncRoute, http.StatusOK, "{}")
 	syncLog.answer("POST /api/v1/applications/api/sync", http.StatusOK, "{}")
@@ -247,6 +242,11 @@ func sameNameExpectRefusedSync(t *testing.T, m *Model, apiLog *charAPILog) {
 	if got := sameNameResourceSyncNamespaces(t, apiLog); len(got) != 0 {
 		t.Errorf("want no resource sync, got them in %q", got)
 	}
+	sameNameExpectRefusalInDialog(t, m)
+}
+
+func sameNameExpectRefusalInDialog(t *testing.T, m *Model) {
+	t.Helper()
 	modals := m.state.Modals
 	if m.state.Mode != model.ModeConfirmResourceSync || modals.ResourceSyncLoading || modals.ResourceSyncError == nil ||
 		*modals.ResourceSyncError != "Application web is no longer in the list" {
@@ -278,6 +278,61 @@ func TestResourceSync_OfAGoneAppWithoutANamespaceIsRefused(t *testing.T) {
 			})
 		}
 	}
+}
+
+func sameNameGoneWhileRunning(dialogKey string) func(t *testing.T, m *Model) *Model {
+	return func(t *testing.T, m *Model) *Model {
+		next, request := sameNameFeedKeys(t, m, dialogKey).handleKeyMsg(charKey("y"))
+		answer := charRunWithTimeout(t, request)
+		return sameNameApplyWithReload(t, sameNameWatchDeletes(t, next.(*Model), ""), answer)
+	}
+}
+
+func TestResourceTree_OfAGoneAppWithoutANamespaceIsNotSwappedForItsNeighbour(t *testing.T) {
+	firstSteps := map[string]func(t *testing.T, m *Model) *Model{
+		"a sync is running":   sameNameGoneWhileRunning("s"),
+		"a delete is running": sameNameGoneWhileRunning("ctrl+d"),
+		"no request is running, then a restart": func(t *testing.T, m *Model) *Model {
+			return sameNameRestartTreeResource(t, sameNameWatchDeletes(t, m, ""))
+		},
+	}
+	for step, run := range firstSteps {
+		for _, checked := range [][]string{{""}, {"", "argocd"}} {
+			t.Run(fmt.Sprintf("gone while %s, tree of %q", step, checked), func(t *testing.T) {
+				m, apiLog := sameNameTreeOfCheckedApps(t, checked...)
+
+				m = sameNameFeedKeys(t, run(t, m), "s", "y")
+
+				if got := slices.Compact(sameNameRequestedApps(t, apiLog)); !slices.Equal(got, []string{"/web"}) {
+					t.Errorf("requests went to %q, want only /web:\n%s", got, apiLog)
+				}
+				sameNameExpectRefusalInDialog(t, m)
+			})
+		}
+	}
+}
+
+func sameNameTreeOfWebAndAPIResources(t *testing.T, web string) *Model {
+	t.Helper()
+	m, apiLog := sameNameTreeOfCheckedApps(t, web, "argocd")
+	apiLog.answer("GET /api/v1/applications/api/resource-tree", http.StatusOK,
+		`{"nodes":[{"uid":"api-uid","version":"v1","kind":"Service","name":"api-svc","namespace":"api"}]}`)
+	next, _ := m.Update(charRunWithTimeout(t, m.startLoadingResourceTree(m.checkedApp("argocd/api"))))
+	m = next.(*Model)
+	sameNameSelectEveryResource(m)
+	return m
+}
+
+func TestResourceSync_OfTwoAppsIsRefusedWhenOneIsGone(t *testing.T) {
+	m := sameNameWatchDeletes(t, sameNameTreeOfWebAndAPIResources(t, ""), "")
+	syncLog := h4API(t, m)
+
+	m = sameNameFeedKeys(t, m, "s", "y")
+
+	if got := sameNameRequestedApps(t, syncLog); len(got) != 0 {
+		t.Errorf("want no request, got %q", got)
+	}
+	sameNameExpectRefusalInDialog(t, m)
 }
 
 func TestResourceSync_OfAGoneAppIsRefusedAlsoWithoutANeighbour(t *testing.T) {

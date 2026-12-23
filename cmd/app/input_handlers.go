@@ -1646,7 +1646,7 @@ func (m *Model) resourceActionTarget(sel treeview.ResourceSelection) model.Resou
 
 func (m *Model) shownOrFirstListedAppNamespace(appName string) *string {
 	shown := m.shownTreeAppNamespace(appName)
-	if shown != nil || m.watchAppIndex(appName, nil) >= 0 {
+	if shown != nil || m.treeShowsAppWithoutNamespace(appName) || m.watchAppIndex(appName, nil) >= 0 {
 		return shown
 	}
 	for i := range m.state.Apps {

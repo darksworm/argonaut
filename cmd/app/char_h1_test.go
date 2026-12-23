@@ -336,7 +336,7 @@ var h1TreeScenarios = []h1TreeScenario{
 	}},
 	{"tree app web in team-b", nil},
 	{"tree app web in team-a", func(m *Model) { m.state.UI.TreeApp.AppNamespace = charStr("team-a") }},
-	{"tree app web without a namespace: first listed web", func(m *Model) { m.state.UI.TreeApp.AppNamespace = nil }},
+	{"tree app web without a namespace: no namespace", func(m *Model) { m.state.UI.TreeApp.AppNamespace = nil }},
 	{"no tree app: first listed web", func(m *Model) { m.state.UI.TreeApp = nil }},
 	{"resource of another app in the tree", func(m *Model) { m.treeView.SetSelectedIndex(1) }},
 	{"tree app web, no web in the list", func(m *Model) {
