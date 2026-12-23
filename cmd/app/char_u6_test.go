@@ -571,6 +571,15 @@ func u6DispatchRows() []u6DispatchRow {
 			msg:      func(m *Model) tea.Msg { return loginRenewedMsg{switchEpoch: 2} },
 		},
 		{
+			caseType: "tunnelMovedMsg",
+			setup: func(m *Model) {
+				m.state.Server = &model.Server{BaseURL: "http://127.0.0.1:4"}
+				m.login.tunnelURL = m.state.Server.BaseURL
+			},
+			msg:     func(m *Model) tea.Msg { return tunnelMovedMsg{url: "http://127.0.0.1:5"} },
+			cleanup: func(t *testing.T, m *Model) { api.MoveTunnel("", "http://127.0.0.1:4") },
+		},
+		{
 			caseType: "model.QuitMsg",
 			msg:      func(m *Model) tea.Msg { return model.QuitMsg{} },
 		},

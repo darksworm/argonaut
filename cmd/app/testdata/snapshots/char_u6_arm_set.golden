@@ -89,6 +89,7 @@ tea.MouseReleaseMsg
 tea.PasteMsg
 tea.WindowSizeMsg
 treeWatchStartedMsg
+tunnelMovedMsg
 watchEndedMsg
 watchReconnectMsg
 watchScopeDebounceMsg

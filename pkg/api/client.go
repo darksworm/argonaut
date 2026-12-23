@@ -219,16 +219,22 @@ func (c *Client) newStreamRequest(ctx context.Context, url string) (*http.Reques
 			WithUserAction("Check the server URL and try again")
 	}
 
-	c.authorize(req)
+	if err := c.authorize(req); err != nil {
+		return nil, err
+	}
 	req.Header.Set("Accept", "text/event-stream")
 	req.Header.Set("Cache-Control", "no-cache")
 	return req, nil
 }
 
-func (c *Client) authorize(req *http.Request) {
+func (c *Client) authorize(req *http.Request) error {
+	if err := refuseRetiredAddress(c.baseURL); err != nil {
+		return err
+	}
 	if c.token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.token)
 	}
+	return nil
 }
 
 func (c *Client) streamStatusError(resp *http.Response, url, path string) *apperrors.ArgonautError {
@@ -315,7 +321,9 @@ func (c *Client) newJSONRequest(ctx context.Context, target requestTarget, body 
 			WithUserAction("Check the server URL and try again")
 	}
 
-	c.authorize(req)
+	if err := c.authorize(req); err != nil {
+		return nil, err
+	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 	return req, nil

@@ -298,13 +298,14 @@ func (m *Model) startStartupPortForward(pfErr *PortForwardModeError, argonautCon
 
 	namespace := argonautConfig.GetPortForwardNamespace()
 	m.login.tunnelKubeContext = startupKubeContext()
-	pfManager := newStartupPortForwardManager(namespace, m.login.tunnelKubeContext)
+	m.login.tunnelPorts = make(chan int, 1)
+	pfManager := newStartupPortForwardManager(namespace, m.login.tunnelKubeContext, m.login.tunnelPorts)
 	localPort := establishStartupPortForward(pfManager, namespace)
 
 	cblog.With("component", "app").Info("Port-forward established", "localPort", localPort, "namespace", namespace)
 
 	m.state.Server = &model.Server{
-		BaseURL:  fmt.Sprintf("http://127.0.0.1:%d", localPort),
+		BaseURL:  tunnelURLAt(localPort),
 		Token:    pfErr.Token,
 		Insecure: true,
 	}
@@ -329,10 +330,11 @@ func startupKubeContext() string {
 	return portforward.CurrentKubeContext(ctx)
 }
 
-func newStartupPortForwardManager(namespace, kubeContext string) *portforward.Manager {
+func newStartupPortForwardManager(namespace, kubeContext string, movedPorts chan int) *portforward.Manager {
 	return portforward.NewManager(portforward.Options{
 		Namespace:   namespace,
 		KubeContext: kubeContext,
+		OnReconnect: func(port int) { keepNewestPort(movedPorts, port) },
 		OnDisconnect: func(pfDisconnectErr error) {
 			fmt.Fprintf(os.Stderr, "Error: port-forward connection lost: %v\n", pfDisconnectErr)
 			os.Exit(1)
@@ -361,6 +363,9 @@ func runStartupProgram(m *Model) {
 	)
 
 	m.SetProgram(p)
+	if m.login.tunnelPorts != nil {
+		go reportTunnelMoves(m.login.tunnelPorts, p.Send)
+	}
 
 	final, err := p.Run()
 	stopBrowserLoginOf(final)
