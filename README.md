@@ -184,6 +184,8 @@ brew install git-delta   # or: apt install / dnf install / pacman -S git-delta
 
 Argonaut reuses the session from the [Argo CD CLI](https://argo-cd.readthedocs.io/en/stable/cli_installation/), so that needs to be installed. Diffs need `git` and `less`. [Delta](https://dandavison.github.io/delta/installation.html) is optional and makes diffs much easier to read.
 
+An SSO login that has a refresh token is renewed for you, without a prompt. Logins through the Dex that Argo CD ships are not, because Dex 2.46 can [lock up on a refresh](https://github.com/dexidp/dex/issues/5017) and then nobody can log in. When such a session, or any other one, expires, press `Enter` on the login screen. Argonaut runs `argocd` to log you in and then loads your apps again. An SSO login happens in your browser while Argonaut waits; `Esc` cancels it. You type a password into `argocd`; Argonaut never sees or stores it. If your login needs an option that `argocd` does not save, such as `--sso-port`, run `argocd login` yourself.
+
 These keys cover most daily work:
 
 | Key | Action |
@@ -269,6 +271,8 @@ If your Argo CD server uses a self-signed certificate, pass the CA certificate t
 argonaut --ca-cert=/path/to/ca.crt
 ```
 
+The `argocd` CLI does not get this option. To log in from Argonaut, add the CA to the trust store of your system too.
+
 ### Port-forward mode
 
 If you cannot reach your Argo CD server directly (for example, it runs in a private cluster), Argonaut can connect through `kubectl port-forward`:
@@ -292,6 +296,21 @@ argonaut
 # ~/.config/argonaut/config.toml
 [port_forward]
 namespace = "my-argocd-namespace"
+```
+
+### Servers without a login
+
+If your Argo CD server asks for no login, for example `argocd admin dashboard`, write the Argo CD CLI config by hand. The context needs no user and no token:
+
+```yaml
+# ~/.config/argocd/config
+current-context: dashboard
+contexts:
+  - name: dashboard
+    server: localhost:8080
+servers:
+  - server: localhost:8080
+    plain-text: true
 ```
 
 ## ⚙️ Configuration

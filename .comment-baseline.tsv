@@ -5,7 +5,7 @@ model_update_*.go	*
 cmd/app/delete_integration_test.go	68
 cmd/app/events_pane_test.go	66
 cmd/app/input_handlers_delete_test.go	93
-cmd/app/model_init.go	34
+cmd/app/model_init.go	31
 cmd/app/model_update_errors.go	0
 cmd/app/model_update_input.go	0
 cmd/app/model_update_misc.go	0
@@ -22,5 +22,5 @@ e2e/filter_persistence_test.go	1
 e2e/real_argocd_test.go	1
 e2e/tls_cert_test.go	2
 pkg/autocomplete/command_consistency_test.go	24
-pkg/config/cli_config.go	31
+pkg/config/cli_config.go	25
 pkg/services/navigation.go	35

@@ -397,7 +397,7 @@ func TestChar_M1_StartupWithoutTerminal(t *testing.T) {
 		{name: "core mode with token", prep: m1WriteArgo(m1ArgoYAML(server, "    core: true\n", m1Token))},
 		{name: "core mode with unknown user", prep: m1WriteArgo(strings.Replace(m1ArgoYAML(server, "    core: true\n", m1Token), "  - name: main-user\n", "  - name: other-user\n", 1))},
 		{name: "not core without token", prep: m1WriteArgo(m1ArgoYAML(server, m1Plain, ""))},
-		{name: "port-forward without token", prep: m1WriteArgo(m1ArgoYAML("port-forward", m1Plain, ""))},
+		{name: "port-forward without token", env: []string{"PATH=<ws>/bin:" + os.Getenv("PATH")}, prep: m1Prep(m1WriteArgo(m1ArgoYAML("port-forward", m1Plain, "")), m1MockKubectl(""))},
 		{name: "unparsable argocd config", prep: m1WriteArgo("contexts: [\n")},
 		{name: "unparsable argonaut config", prep: m1Prep(m1ArgonautToml("this is [not toml\n"), m1WriteArgo(m1ArgoYAML(server, m1Plain, m1Token)))},
 		{name: "theme flag with unknown theme", args: []string{"--theme=no-such-theme"}, prep: m1WriteArgo(m1ArgoYAML(server, m1Plain, m1Token))},
@@ -458,7 +458,7 @@ func TestChar_M1_PortForwardNamespaceReachesKubectl(t *testing.T) {
 	if res.code != 1 {
 		t.Fatalf("exit %d", res.code)
 	}
-	want := "version --client --output=json\nget pods -n team-argo -l app.kubernetes.io/name=argocd-server --field-selector=status.phase=Running -o jsonpath={.items[?(@.status.containerStatuses[0].ready==true)].metadata.name}\n"
+	want := "version --client --output=json\nconfig current-context\nget pods -n team-argo -l app.kubernetes.io/name=argocd-server --field-selector=status.phase=Running -o jsonpath={.items[?(@.status.containerStatuses[0].ready==true)].metadata.name}\n"
 	if got := m1Read(t, filepath.Join(ws, "kubectl_args.txt")); got != want {
 		t.Fatalf("kubectl args:\n got: %q\nwant: %q", got, want)
 	}

@@ -795,7 +795,6 @@ func (m *Model) startConfirmedSync() (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	}
-	return m, nil
 }
 
 func (m *Model) rollbackPageSize() int {
@@ -1817,13 +1816,16 @@ func firstResourceActionMatch(actions []string, prefix string) int {
 }
 
 func (m *Model) handleAuthRequiredModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	if m.login.browser.takesKey(msg.String()) {
+		return m, m.handleBrowserLoginKey(msg.String())
+	}
 	switch msg.String() {
 	case "q", "ctrl+c":
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	case "l":
 		return m, m.authModeKeyOpenLogsPager()
 	}
-	return m, nil
+	return m, m.startLoginWithKey(msg.String())
 }
 
 func (m *Model) authModeKeyOpenLogsPager() tea.Cmd {
@@ -1926,7 +1928,7 @@ func (m *Model) getVisibleItemsForCurrentView() []interface{} {
 }
 
 func (m *Model) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	if msg.String() == "ctrl+c" {
+	if msg.String() == "ctrl+c" && !m.waitsForBrowserLogin() {
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	}
 

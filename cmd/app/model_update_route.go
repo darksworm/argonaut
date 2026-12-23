@@ -11,6 +11,7 @@ var updateRouters = []func(*Model, tea.Msg) (tea.Model, tea.Cmd, bool){
 	(*Model).updateTerminal,
 	(*Model).updateNavigation,
 	(*Model).updateSession,
+	(*Model).updateLogin,
 	(*Model).updateWatch,
 	(*Model).updateErrors,
 	(*Model).updateOperations,

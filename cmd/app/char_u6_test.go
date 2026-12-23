@@ -528,6 +528,49 @@ func u6DispatchRows() []u6DispatchRow {
 			},
 		},
 		{
+			caseType: "loginOfferMsg",
+			msg: func(m *Model) tea.Msg {
+				return loginOfferMsg{offer: &loginOffer{identity: tokenIdentity{method: loginMethodSSO}}, switchEpoch: 2}
+			},
+		},
+		{
+			caseType: "loginRecheckedMsg",
+			setup:    func(m *Model) { m.login.running = true },
+			msg:      func(m *Model) tea.Msg { return loginRecheckedMsg{method: loginMethodSSO, switchEpoch: 2} },
+		},
+		{
+			caseType: "loginFinishedMsg",
+			setup:    func(m *Model) { m.login.running = true },
+			msg:      func(m *Model) tea.Msg { return loginFinishedMsg{err: errors.New("exit status 1"), switchEpoch: 2} },
+		},
+		{
+			caseType: "loginLinkMsg",
+			setup:    func(m *Model) { m.login.browser = &browserLogin{} },
+			msg:      func(m *Model) tea.Msg { return loginLinkMsg{link: "https://login.example.com/auth", switchEpoch: 2} },
+		},
+		{
+			caseType: "loginLinkCopiedMsg",
+			setup:    func(m *Model) { m.login.browser = &browserLogin{} },
+			msg:      func(m *Model) tea.Msg { return loginLinkCopiedMsg{success: true, switchEpoch: 2} },
+		},
+		{
+			caseType: "loginReloadMsg",
+			msg: func(m *Model) tea.Msg {
+				server := &model.Server{BaseURL: "http://127.0.0.1:3"}
+				return loginReloadMsg{result: model.ContextSwitchResultMsg{ContextName: "prod", Server: server}, switchEpoch: 2}
+			},
+		},
+		{
+			caseType: "loginRenewalCheckedMsg",
+			setup:    func(m *Model) { m.login.renewal = renewalChecking },
+			msg:      func(m *Model) tea.Msg { return loginRenewalCheckedMsg{switchEpoch: 2} },
+		},
+		{
+			caseType: "loginRenewedMsg",
+			setup:    func(m *Model) { m.login.renewal = renewalRunning },
+			msg:      func(m *Model) tea.Msg { return loginRenewedMsg{switchEpoch: 2} },
+		},
+		{
 			caseType: "model.QuitMsg",
 			msg:      func(m *Model) tea.Msg { return model.QuitMsg{} },
 		},

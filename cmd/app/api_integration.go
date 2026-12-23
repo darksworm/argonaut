@@ -695,7 +695,7 @@ func (l resourceTreeLoad) run() tea.Msg {
 	appNamespace := resourceTreeAppNamespace(l.app)
 	tree, err := argo.GetResourceTree(ctx, l.server, l.app.Name, appNamespace)
 	if err != nil {
-		return model.ApiErrorMsg{Message: err.Error(), SwitchEpoch: l.epoch}
+		return l.failed(err)
 	}
 	data, merr := json.Marshal(tree)
 	if merr != nil {
@@ -711,6 +711,13 @@ func (l resourceTreeLoad) run() tea.Msg {
 		ResourcesJSON: l.resourcesJSON(ctx, argo),
 		SwitchEpoch:   l.epoch,
 	}
+}
+
+func (l resourceTreeLoad) failed(err error) tea.Msg {
+	if tokenRejected(err) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: l.epoch}
+	}
+	return model.ApiErrorMsg{Message: err.Error(), SwitchEpoch: l.epoch}
 }
 
 func (l resourceTreeLoad) resourcesJSON(ctx context.Context, argo services.ArgoApiService) []byte {

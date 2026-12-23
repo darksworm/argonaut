@@ -474,7 +474,7 @@ func TestToServerConfigForContext(t *testing.T) {
 				},
 			},
 			contextName: "notoken",
-			wantErr:     true,
+			wantBaseURL: "https://example.com",
 		},
 	}
 

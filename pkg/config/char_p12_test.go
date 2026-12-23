@@ -177,6 +177,10 @@ type p12ServerCase struct {
 	err     string
 }
 
+func p12TokenlessServer() *model.Server {
+	return &model.Server{BaseURL: "https://argo.example.com", Insecure: true, GrpcWebRootPath: "/root"}
+}
+
 func p12ServerCases() []p12ServerCase {
 	return []p12ServerCase{
 		{"ok", &model.Server{BaseURL: "https://argo.example.com", Token: "tok-alice", Insecure: true, GrpcWebRootPath: "/root"}, ""},
@@ -191,10 +195,10 @@ func p12ServerCases() []p12ServerCase {
 		{"dup-server", nil, "no server specified for context \"dup-server\""},
 		{"unknown-server", nil, "server configuration not found for missing.example.com"},
 		{"unknown-server-no-user", nil, "server configuration not found for missing.example.com"},
-		{"no-user", nil, "no user specified for context \"no-user\""},
-		{"unknown-user", nil, "no auth token found for user nobody in context \"unknown-user\""},
-		{"empty-token", nil, "no auth token found for user bob in context \"empty-token\""},
-		{"dup-user", nil, "no auth token found for user carol in context \"dup-user\""},
+		{"no-user", p12TokenlessServer(), ""},
+		{"unknown-user", p12TokenlessServer(), ""},
+		{"empty-token", p12TokenlessServer(), ""},
+		{"dup-user", p12TokenlessServer(), ""},
 	}
 }
 

@@ -932,6 +932,72 @@ model: replaced by *main.Model
 state: unchanged
 cmd: set
 
+### loginOfferMsg
+== msg main.loginOfferMsg
+  msg.offer = &main.loginOffer
+  msg.offer.identity.method = "sso"
+  msg.switchEpoch = 2
+state:
+  ~ login.offer: nil -> &main.loginOffer
+  + login.offer.identity.method = "sso"
+cmd: nil
+
+### loginRecheckedMsg
+== msg main.loginRecheckedMsg
+  msg.method = "sso"
+  msg.switchEpoch = 2
+state:
+  ~ login.running: true -> false
+cmd: nil
+
+### loginFinishedMsg
+== msg main.loginFinishedMsg
+  msg.err = error(*errors.errorString) "exit status 1"
+  msg.switchEpoch = 2
+state:
+  ~ login.running: true -> false
+cmd: nil
+
+### loginLinkMsg
+== msg main.loginLinkMsg
+  msg.link = "https://login.example.com/auth"
+  msg.switchEpoch = 2
+state:
+  ~ login.browser.link: "" -> "https://login.example.com/auth"
+cmd: nil
+
+### loginLinkCopiedMsg
+== msg main.loginLinkCopiedMsg
+  msg.success = true
+  msg.switchEpoch = 2
+state:
+  ~ login.browser.linkCopied: false -> true
+cmd: nil
+
+### loginReloadMsg
+== msg main.loginReloadMsg
+  msg.result.Server = &model.Server
+  msg.result.Server.BaseURL = "http://127.0.0.1:3"
+  msg.result.ContextName = "prod"
+  msg.switchEpoch = 2
+model: replaced by *main.Model
+state: unchanged
+cmd: set
+
+### loginRenewalCheckedMsg
+== msg main.loginRenewalCheckedMsg
+  msg.switchEpoch = 2
+state:
+  ~ login.renewal: 1 -> 3
+cmd: set
+
+### loginRenewedMsg
+== msg main.loginRenewedMsg
+  msg.switchEpoch = 2
+state:
+  ~ login.renewal: 2 -> 3
+cmd: set
+
 ### model.QuitMsg
 == msg model.QuitMsg
   

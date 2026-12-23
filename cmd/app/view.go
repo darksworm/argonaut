@@ -593,7 +593,7 @@ func (m *Model) renderAuthRequiredView() string {
 	}
 
 	header := m.renderBanner()
-	content := strings.Join(authRequiredSections(serverText), "\n")
+	content := strings.Join(m.authRequiredSections(serverText), "\n")
 	status := statusStyle.Render("Press l to view logs, q to quit.")
 
 	return m.renderFullScreenViewWithOptions(header, content, status, FullScreenViewOptions{
@@ -602,7 +602,13 @@ func (m *Model) renderAuthRequiredView() string {
 	})
 }
 
-func authRequiredSections(serverText string) []string {
+func (m *Model) authRequiredSections(serverText string) []string {
+	if m.login.browser != nil {
+		return m.login.browser.screenSections(m.contentInnerWidth())
+	}
+	if m.login.offer != nil {
+		return append(m.login.offer.screenSections(serverText), m.login.problemSections(m.contentInnerWidth())...)
+	}
 	instructions := []string{
 		"1. Run: argocd login <your-argocd-server>",
 		"2. Follow prompts to authenticate",

@@ -63,7 +63,11 @@ func (m *Model) renderChangelogLoadingModal() string {
 }
 
 func (m *Model) renderInitialLoadingModal() string {
-	msg := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render("Loading..."))
+	text := "Loading..."
+	if m.login.renewal == renewalRunning {
+		text = "Renewing login…"
+	}
+	msg := fmt.Sprintf("%s %s", m.spinner.View(), statusStyle.Render(text))
 	content := msg
 	wrapper := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).

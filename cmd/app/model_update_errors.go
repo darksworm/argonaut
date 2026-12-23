@@ -19,8 +19,18 @@ func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.
 		m.structuredErrorReport(msg.Error)
 	}
 	m.structuredErrorClearLoading()
+	if opensAuthScreen(msg.Error) {
+		m.stopTreeWatch()
+		if cmd, renewing := m.renewLogin(tokenRejected(msg.Error)); renewing {
+			return m, cmd
+		}
+	}
 	m.structuredErrorSwitchMode(msg.Error)
-	return m, nil
+	return m, m.offerLoginOnAuthScreen()
+}
+
+func opensAuthScreen(err *apperrors.ArgonautError) bool {
+	return err != nil && (err.Category == apperrors.ErrorAuth || tokenRejected(err))
 }
 
 func (m *Model) structuredErrorReport(err *apperrors.ArgonautError) {
@@ -52,7 +62,7 @@ func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
 	if err == nil || m.state.Navigation.View == model.ViewContexts {
 		return
 	}
-	if err.Category == apperrors.ErrorAuth {
+	if opensAuthScreen(err) {
 		m.state.Mode = model.ModeAuthRequired
 	} else if m.state.Mode == model.ModeLoading {
 		m.state.Mode = model.ModeError
@@ -156,6 +166,10 @@ func (m *Model) onResumeRendering(msg resumeRenderingMsg) (tea.Model, tea.Cmd) {
 func (m *Model) onPagerDone(msg pagerDoneMsg) (tea.Model, tea.Cmd) {
 	m.inPager = false
 
+	if m.state.Mode == model.ModeAuthRequired {
+		m.reportPagerErrorOnAuthScreen(msg.Err)
+		return m, nil
+	}
 	if msg.Err != nil {
 		return m, m.pagerDoneShowError(msg.Err)
 	}
@@ -168,6 +182,13 @@ func (m *Model) onPagerDone(msg pagerDoneMsg) (tea.Model, tea.Cmd) {
 		return m, m.maybeOfferDeltaHint()
 	}
 	return m, nil
+}
+
+func (m *Model) reportPagerErrorOnAuthScreen(err error) {
+	if err != nil {
+		cblog.With("component", "pager").Error("Pager error", "err", err)
+		m.statusService.Error("Could not show the logs")
+	}
 }
 
 func (m *Model) pagerDoneShowError(err error) tea.Cmd {
@@ -217,7 +238,14 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	return m, tea.Batch(func() tea.Msg { return model.SetModeMsg{Mode: model.ModeAuthRequired} })
+	m.stopTreeWatch()
+	return m, m.renewLoginOrAsk(tokenRejected(msg.Error))
+}
+
+func (m *Model) stopTreeWatch() {
+	if m.state.Navigation.View == model.ViewTree {
+		m.cleanupTreeWatchers()
+	}
 }
 
 func (m *Model) authErrorShowInRollback(err error) {

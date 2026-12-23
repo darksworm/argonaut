@@ -219,10 +219,16 @@ func (c *Client) newStreamRequest(ctx context.Context, url string) (*http.Reques
 			WithUserAction("Check the server URL and try again")
 	}
 
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	c.authorize(req)
 	req.Header.Set("Accept", "text/event-stream")
 	req.Header.Set("Cache-Control", "no-cache")
 	return req, nil
+}
+
+func (c *Client) authorize(req *http.Request) {
+	if c.token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.token)
+	}
 }
 
 func (c *Client) streamStatusError(resp *http.Response, url, path string) *apperrors.ArgonautError {
@@ -309,7 +315,7 @@ func (c *Client) newJSONRequest(ctx context.Context, target requestTarget, body 
 			WithUserAction("Check the server URL and try again")
 	}
 
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	c.authorize(req)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 	return req, nil
@@ -405,16 +411,15 @@ func requestFailedError(target requestTarget, err error) *apperrors.ArgonautErro
 
 func (c *Client) readResponse(resp *http.Response, target requestTarget) ([]byte, error) {
 	respBody, err := io.ReadAll(resp.Body)
+	if resp.StatusCode >= 400 {
+		return nil, c.statusError(resp.StatusCode, respBody, target).WithCause(err)
+	}
 	if err != nil {
 		return nil, apperrors.Wrap(err, apperrors.ErrorNetwork, "RESPONSE_READ_FAILED",
 			"Failed to read response body").
 			WithContext("method", target.method).
 			WithContext("url", target.url).
 			WithUserAction("Try the request again")
-	}
-
-	if resp.StatusCode >= 400 {
-		return nil, c.statusError(resp.StatusCode, respBody, target)
 	}
 
 	return respBody, nil

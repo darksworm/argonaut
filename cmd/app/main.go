@@ -152,6 +152,7 @@ func main() {
 	setupTLSTrust(flags.tlsConfig())
 	startup := loadStartupConfig()
 	m := newStartupModel(startup, flags.theme)
+	m.login.clientCert = flags.clientCertFiles()
 
 	cblog.With("component", "app").Info("Loading Argo CD config…")
 	m.storeStartupArgoContexts(flags.cfgPath)
@@ -216,6 +217,10 @@ func (f *startupFlags) tlsConfig() TLSConfig {
 		ClientCertFile: f.clientCert,
 		ClientKeyFile:  f.clientKey,
 	}
+}
+
+func (f *startupFlags) clientCertFiles() clientCertFiles {
+	return clientCertFiles{cert: f.clientCert, key: f.clientKey}
 }
 
 func newStartupModel(startup startupConfig, themeFlag string) *Model {
@@ -292,7 +297,8 @@ func (m *Model) startStartupPortForward(pfErr *PortForwardModeError, argonautCon
 	requireStartupKubectl()
 
 	namespace := argonautConfig.GetPortForwardNamespace()
-	pfManager := newStartupPortForwardManager(namespace)
+	m.login.tunnelKubeContext = startupKubeContext()
+	pfManager := newStartupPortForwardManager(namespace, m.login.tunnelKubeContext)
 	localPort := establishStartupPortForward(pfManager, namespace)
 
 	cblog.With("component", "app").Info("Port-forward established", "localPort", localPort, "namespace", namespace)
@@ -302,6 +308,7 @@ func (m *Model) startStartupPortForward(pfErr *PortForwardModeError, argonautCon
 		Token:    pfErr.Token,
 		Insecure: true,
 	}
+	m.login.tunnelURL = m.state.Server.BaseURL
 	return pfManager
 }
 
@@ -316,9 +323,16 @@ func requireStartupKubectl() {
 	cancel()
 }
 
-func newStartupPortForwardManager(namespace string) *portforward.Manager {
+func startupKubeContext() string {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return portforward.CurrentKubeContext(ctx)
+}
+
+func newStartupPortForwardManager(namespace, kubeContext string) *portforward.Manager {
 	return portforward.NewManager(portforward.Options{
-		Namespace: namespace,
+		Namespace:   namespace,
+		KubeContext: kubeContext,
 		OnDisconnect: func(pfDisconnectErr error) {
 			fmt.Fprintf(os.Stderr, "Error: port-forward connection lost: %v\n", pfDisconnectErr)
 			os.Exit(1)
@@ -348,7 +362,9 @@ func runStartupProgram(m *Model) {
 
 	m.SetProgram(p)
 
-	if _, err := p.Run(); err != nil {
+	final, err := p.Run()
+	stopBrowserLoginOf(final)
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error running program: %v\n", err)
 		os.Exit(1)
 	}
@@ -393,17 +409,17 @@ func loadArgoConfig(overridePath string) (*model.Server, error) {
 		return nil, fmt.Errorf("failed to read CLI config: %w", err)
 	}
 
+	token := cfg.TokenForContext(cfg.CurrentContext)
 	if isPortForward, pfErr := cfg.IsPortForwardMode(); pfErr == nil && isPortForward {
-		token, tokenErr := cfg.GetCurrentToken()
-		if tokenErr != nil {
-			return nil, fmt.Errorf("port-forward mode requires authentication: %w", tokenErr)
-		}
 		return nil, &PortForwardModeError{Token: token}
+	}
+	if isCore, coreErr := cfg.IsCurrentServerCore(); coreErr == nil && isCore && token == "" {
+		return nil, &CoreModeError{}
 	}
 
 	server, err := cfg.ToServerConfig()
 	if err != nil {
-		return nil, argoServerConfigError(cfg, err)
+		return nil, fmt.Errorf("failed to parse server config: %w", err)
 	}
 
 	return server, nil
@@ -414,15 +430,6 @@ func readArgoCLIConfig(overridePath string) (*config.ArgoCLIConfig, error) {
 		return config.ReadCLIConfigFromPath(overridePath)
 	}
 	return config.ReadCLIConfig()
-}
-
-func argoServerConfigError(cfg *config.ArgoCLIConfig, err error) error {
-	if isCore, coreErr := cfg.IsCurrentServerCore(); coreErr == nil && isCore {
-		if strings.Contains(err.Error(), "auth token") || strings.Contains(err.Error(), "no token") {
-			return &CoreModeError{}
-		}
-	}
-	return fmt.Errorf("failed to parse server config: %w", err)
 }
 
 func createFileStatusHandler() services.StatusChangeHandler {

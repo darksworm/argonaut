@@ -3,6 +3,14 @@ clearFooterNoticeMsg
 clipboard.CopyMsg
 deltaHintExpiredMsg
 k9sDoneMsg
+loginFinishedMsg
+loginLinkCopiedMsg
+loginLinkMsg
+loginOfferMsg
+loginRecheckedMsg
+loginReloadMsg
+loginRenewalCheckedMsg
+loginRenewedMsg
 model.ApiErrorMsg
 model.AppDeleteErrorMsg
 model.AppDeleteRequestMsg

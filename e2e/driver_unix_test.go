@@ -85,6 +85,8 @@ type TUITestFramework struct {
 	// deltaHint leaves the "install delta" tip on (it is off by default so
 	// status-bar assertions do not depend on delta being installed)
 	deltaHint bool
+
+	ctrlCSendsASignal bool
 }
 
 func NewTUITest(t *testing.T) *TUITestFramework {
@@ -275,6 +277,9 @@ func (tf *TUITestFramework) StartAppArgs(args []string, extraEnv ...string) erro
 		bin = tf.binOverride
 	}
 	tf.cmd = exec.Command(bin, args...)
+	if tf.ctrlCSendsASignal {
+		tf.cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true}
+	}
 	p, t, err := pty.Open()
 	if err != nil {
 		return err

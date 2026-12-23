@@ -510,6 +510,7 @@ type SyncStatusErrorMsg struct {
 
 type AuthValidationResultMsg struct {
 	Mode        Mode
+	Rejected    bool
 	Username    string
 	SwitchEpoch int
 }

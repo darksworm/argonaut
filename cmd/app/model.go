@@ -125,6 +125,7 @@ type Model struct {
 	argoConfigPath     string
 	currentContextName string
 	switchEpoch        int
+	login              loginState
 
 	cancelRunningSyncReads context.CancelFunc
 }

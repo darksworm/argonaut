@@ -76,6 +76,9 @@ func (m *Model) onAuthValidationResult(msg model.AuthValidationResultMsg) (tea.M
 	if msg.Username != "" {
 		m.currentUsername = msg.Username
 	}
+	if msg.Mode == model.ModeAuthRequired {
+		return m, m.renewLoginOrAsk(msg.Rejected)
+	}
 	return m, func() tea.Msg { return model.SetModeMsg{Mode: msg.Mode} }
 }
 
