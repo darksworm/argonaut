@@ -13,8 +13,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// buildDeltaHintTestModel returns a model for a plain-diff Debian user
-// without delta, with its config file in a temp dir.
 func buildDeltaHintTestModel(t *testing.T, cols int) *Model {
 	t.Helper()
 	t.Setenv("ARGONAUT_CONFIG", filepath.Join(t.TempDir(), "config.toml"))
@@ -205,10 +203,9 @@ func TestDeltaHint_DisappearsAfterTimeout(t *testing.T) {
 }
 
 func TestOpenDiffPager_MarksTheResultAsADiff(t *testing.T) {
-	// A fake less that exits at once: real less would wait for a key when
-	// go test runs in a terminal.
 	binDir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(binDir, "less"), []byte("#!/bin/sh\ncat >/dev/null\n"), 0o755); err != nil {
+	lessThatNeverWaitsForAKey := []byte("#!/bin/sh\ncat >/dev/null\n")
+	if err := os.WriteFile(filepath.Join(binDir, "less"), lessThatNeverWaitsForAKey, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
@@ -552,14 +549,12 @@ func TestHelpModal_LinksDeltaToItsInstallPage(t *testing.T) {
 	}
 }
 
-// Another argonaut instance may have used up the last session since this one
-// loaded its config; the count on disk decides.
 func TestDeltaHint_ChecksTheSavedCountBeforeShowing(t *testing.T) {
 	m := buildDeltaHintTestModel(t, 200)
-	m.config.Diff.DeltaHintShown = 2 // loaded at startup
-	saved := config.GetDefaultConfig()
-	saved.Diff.DeltaHintShown = 3 // written by another instance since
-	if err := config.SaveArgonautConfig(saved); err != nil {
+	m.config.Diff.DeltaHintShown = 2
+	savedByAnotherInstance := config.GetDefaultConfig()
+	savedByAnotherInstance.Diff.DeltaHintShown = 3
+	if err := config.SaveArgonautConfig(savedByAnotherInstance); err != nil {
 		t.Fatal(err)
 	}
 

@@ -44,7 +44,6 @@ func TestSelection_SetStartAndEnd(t *testing.T) {
 func TestSelection_Finalize(t *testing.T) {
 	s := New()
 
-	// Empty selection (start == end) should return false
 	s.SetStart(Position{Row: 1, Col: 5})
 	s.SetEnd(Position{Row: 1, Col: 5})
 	if s.Finalize() {
@@ -54,7 +53,6 @@ func TestSelection_Finalize(t *testing.T) {
 		t.Error("HasContent should be false when start == end")
 	}
 
-	// Non-empty selection should return true
 	s.SetStart(Position{Row: 1, Col: 5})
 	s.SetEnd(Position{Row: 2, Col: 10})
 	if !s.Finalize() {

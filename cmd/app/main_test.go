@@ -10,13 +10,8 @@ import (
 	"github.com/darksworm/argonaut/pkg/config"
 )
 
-// testHome is the throwaway home directory every test in this package runs
-// under.
 var testHome string
 
-// TestMain points HOME and the config directories at a temporary directory,
-// so tests never read or write the developer's real argonaut or Argo CD
-// config. Tests that need a specific config file still set ARGONAUT_CONFIG.
 func TestMain(m *testing.M) {
 	dir, err := os.MkdirTemp("", "argonaut-test-home-")
 	if err != nil {

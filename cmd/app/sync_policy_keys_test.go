@@ -6,8 +6,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestHandleKeyMsg_CtrlSOpensSyncPolicy verifies Ctrl+S opens the dialog in
-// the apps and tree views, with the current targets, and is ignored elsewhere
 func TestHandleKeyMsg_CtrlSOpensSyncPolicy(t *testing.T) {
 	ns := "prod"
 	web := model.App{Name: "web", AppNamespace: &ns}
@@ -54,8 +52,6 @@ func TestHandleKeyMsg_CtrlSOpensSyncPolicy(t *testing.T) {
 	}
 }
 
-// TestHandleKeyMsg_CtrlDStillDeletes verifies Ctrl+D is still delete after
-// Ctrl+S took the sync-policy shortcut
 func TestHandleKeyMsg_CtrlDStillDeletes(t *testing.T) {
 	m := buildDeleteTestModel(100, 30)
 	next, cmd := m.handleKeyMsg(testKeyMsg("ctrl+d"))
