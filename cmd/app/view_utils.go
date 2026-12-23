@@ -5,7 +5,6 @@ import (
 	"strings"
 )
 
-// clipAnsiToWidth trims a styled string to the given display width (ANSI-aware)
 func clipAnsiToWidth(s string, width int) string {
 	if width <= 0 {
 		return ""
@@ -22,27 +21,19 @@ func clipAnsiToWidth(s string, width int) string {
 		b.WriteRune(r)
 	}
 	out := b.String()
-	// If the clipped portion contains an opening SGR with no trailing
-	// reset, append one. Otherwise the active fg/bg bleeds onto the
-	// next visual line — visible as a selected-row highlight or status
-	// color carrying past the clip point.
 	if strings.Contains(out, "\x1b[") && !strings.HasSuffix(out, "\x1b[0m") && !strings.HasSuffix(out, "\x1b[m") {
 		out += "\x1b[m"
 	}
-	// Likewise close a hyperlink (OSC 8) the clip cut through, or the rest
-	// of the screen becomes part of the link.
 	if i := strings.LastIndex(out, "\x1b]8;"); i >= 0 && !isHyperlinkClose(out[i:]) {
 		out += "\x1b]8;;\x1b\\"
 	}
 	return out
 }
 
-// wrapAnsiToWidth wraps a string into visual lines that fit the given width (ANSI-aware)
 func wrapAnsiToWidth(s string, width int) []string {
 	if width <= 0 {
 		return []string{""}
 	}
-	// Fast path if it already fits
 	if lipgloss.Width(s) <= width {
 		return []string{s}
 	}
@@ -68,28 +59,21 @@ func wrapAnsiToWidth(s string, width int) []string {
 	return lines
 }
 
-// calculateColumnWidths returns responsive column widths based on available space
-// syncPolicyWidth is the SyncPolicy column, which shows whether automated sync is enabled
 func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidth, syncPolicyWidth int) {
-	// Account for separators between the 4 columns (3 separators, 1 char each)
 	const sep = 3
 
 	if availableWidth < 45 {
-		// Very narrow: minimal widths (icons only)
-		syncWidth = 2       // Just icon
-		healthWidth = 2     // Just icon
-		syncPolicyWidth = 2 // Just icon
-		// Ensure minimum viable name width
+		syncWidth = 2
+		healthWidth = 2
+		syncPolicyWidth = 2
 		nameWidth = max(1, availableWidth-syncWidth-healthWidth-syncPolicyWidth-sep)
 	} else {
-		// Wide: full widths
-		syncWidth = 12       // SYNC column
-		healthWidth = 15     // HEALTH column
-		syncPolicyWidth = 10 // SyncPolicy column ("V Enabled" / "Off")
+		syncWidth = 12
+		healthWidth = 15
+		syncPolicyWidth = 10
 		nameWidth = max(10, availableWidth-syncWidth-healthWidth-syncPolicyWidth-sep)
 	}
 
-	// Make sure columns exactly fill the available width including separators
 	totalUsed := nameWidth + syncWidth + healthWidth + syncPolicyWidth + sep
 	if totalUsed < availableWidth {
 		nameWidth += (availableWidth - totalUsed)
@@ -101,8 +85,6 @@ func calculateColumnWidths(availableWidth int) (nameWidth, syncWidth, healthWidt
 	return nameWidth, syncWidth, healthWidth, syncPolicyWidth
 }
 
-// isHyperlinkClose reports whether s starts with an OSC 8 sequence that has
-// no URL, which ends a hyperlink.
 func isHyperlinkClose(s string) bool {
 	return strings.HasPrefix(s, "\x1b]8;;\x1b\\") || strings.HasPrefix(s, "\x1b]8;;\x07")
 }

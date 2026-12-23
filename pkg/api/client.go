@@ -154,10 +154,6 @@ func (c *Client) buildURL(path string) string {
 	return c.baseURL + path
 }
 
-// Get performs a GET request with retry logic.
-// Callers are responsible for setting a timeout on ctx (e.g. via appcontext.WithAPITimeout
-// or WithMinAPITimeout). Do not add a timeout here — it would undercut WithMinAPITimeout
-// callers that need a longer deadline for slow operations like diffs and rollbacks.
 func (c *Client) Get(ctx context.Context, path string) ([]byte, error) {
 	var result []byte
 	err := retry.RetryNetworkOperation(ctx, fmt.Sprintf("GET %s", path), func(attempt int) error {
@@ -297,9 +293,6 @@ func (c *Client) request(ctx context.Context, method, path string, body interfac
 	return c.readResponse(resp, target)
 }
 
-// requestTimeoutString retrieves the original timeout duration for accurate error messages.
-// Uses the value stored by WithAPITimeout/WithMinAPITimeout at context
-// creation time, avoiding time.Until(deadline) which drifts on retries.
 func requestTimeoutString(ctx context.Context) string {
 	if d, ok := appcontext.GetTimeoutDuration(ctx); ok {
 		return d.Round(time.Second).String()

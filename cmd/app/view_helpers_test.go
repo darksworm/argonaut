@@ -5,9 +5,6 @@ import (
 	"testing"
 )
 
-// stripANSI is now defined in view_selection.go
-
-// Test helper functions that were removed from main code
 func abbreviateStatus(status string) string {
 	abbr := map[string]string{
 		"Synced":      "Sync",
@@ -46,8 +43,8 @@ func TestAbbreviateStatus(t *testing.T) {
 		"Degraded":    "Bad",
 		"Progressing": "Prog",
 		"Unknown":     "?",
-		"OKX":         "OKX",  // <= 4 stays as is
-		"Longer":      "Long", // truncated
+		"OKX":         "OKX",
+		"Longer":      "Long",
 	}
 	for in, want := range cases {
 		if got := abbreviateStatus(in); got != want {
@@ -57,21 +54,19 @@ func TestAbbreviateStatus(t *testing.T) {
 }
 
 func TestCalculateColumnWidths(t *testing.T) {
-	// Narrow
 	n, s, h, a := calculateColumnWidths(30)
-	if n != 21 || s != 2 || h != 2 || a != 2 { // 30 - 3(sep) - 2 - 2 - 2 = 21
+	if n != 21 || s != 2 || h != 2 || a != 2 {
 		t.Fatalf("narrow widths = (%d,%d,%d,%d), want (21,2,2,2)", n, s, h, a)
 	}
 
-	// Wide
 	n, s, h, a = calculateColumnWidths(80)
-	if n != 40 || s != 12 || h != 15 || a != 10 { // 80 - 3(sep) - 12 - 15 - 10 = 40
+	if n != 40 || s != 12 || h != 15 || a != 10 {
 		t.Fatalf("wide widths = (%d,%d,%d,%d), want (40,12,15,10)", n, s, h, a)
 	}
 }
 
 func TestClipAnsiToWidth_StripsAtRuneBoundary(t *testing.T) {
-	styled := headerStyle.Render("HELLO") // has ANSI codes
+	styled := headerStyle.Render("HELLO")
 	clipped := clipAnsiToWidth(styled, 3)
 	plain := stripANSI(clipped)
 	if plain != "HEL" {

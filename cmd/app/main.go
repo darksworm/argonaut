@@ -39,8 +39,6 @@ func (e *PortForwardModeError) Error() string {
 	return "ArgoCD is configured for port-forward mode"
 }
 
-// appVersion is the Argonaut version shown in the ASCII banner.
-// Override at build time: go build -ldflags "-X main.appVersion=1.16.0"
 var appVersion = "dev"
 
 var (

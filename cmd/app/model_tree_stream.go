@@ -6,7 +6,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// watchTreeDeliver is used by the watcher goroutine to send messages into Bubble Tea
 func (m *Model) watchTreeDeliver(msg model.ResourceTreeStreamMsg) {
 	select {
 	case m.treeStream <- msg:
@@ -16,16 +15,13 @@ func (m *Model) watchTreeDeliver(msg model.ResourceTreeStreamMsg) {
 	}
 }
 
-// consumeTreeEvent reads a single tree stream event and returns it as a tea message
 func (m *Model) consumeTreeEvent() tea.Cmd {
-	ch := m.treeStream       // capture at call time
-	done := m.treeStreamDone // capture at call time
+	ch := m.treeStream
+	done := m.treeStreamDone
 	return func() tea.Msg {
 		if ch == nil {
 			return nil
 		}
-		// Pre-check: when both ch and done are ready Go selects randomly.
-		// Drain done first so cleanup always wins over a pending event.
 		select {
 		case <-done:
 			return nil

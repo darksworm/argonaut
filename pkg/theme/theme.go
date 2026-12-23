@@ -7,40 +7,30 @@ import (
 	"github.com/darksworm/argonaut/pkg/config"
 )
 
-// Palette defines the core colors used by the TUI. It uses
-// lipgloss.TerminalColor so themes can be ANSI indices, truecolor hex values,
-// or AdaptiveColor depending on the terminal.
 type Palette struct {
-	// Accents and roles
-	Accent  color.Color // primary accent (selection/background)
-	Warning color.Color // headings, hints
-	Dim     color.Color // subtle text
+	Accent  color.Color
+	Warning color.Color
+	Dim     color.Color
 
-	// Status colors
-	Success  color.Color // Healthy/Synced
-	Danger   color.Color // OutOfSync/Degraded
-	Progress color.Color // Progressing
-	Unknown  color.Color // Unknown/neutral
+	Success  color.Color
+	Danger   color.Color
+	Progress color.Color
+	Unknown  color.Color
 
-	// Additional accents
-	Info color.Color // cyan accents
-	Text color.Color // bright white text
-	Gray color.Color // gray
+	Info color.Color
+	Text color.Color
+	Gray color.Color
 
-	// Specific backgrounds
-	SelectedBG       color.Color // selected row bg (usually == Accent)
-	CursorSelectedBG color.Color // cursor on selected row bg
-	CursorBG         color.Color // cursor on unselected row bg
-	Border           color.Color // border color
+	SelectedBG       color.Color
+	CursorSelectedBG color.Color
+	CursorBG         color.Color
+	Border           color.Color
 
-	// Neutrals/backgrounds
-	MutedBG color.Color // low-contrast background (e.g., inactive buttons)
-	ShadeBG color.Color // subtle row highlight background
-	DarkBG  color.Color // dark panel background when needed
+	MutedBG color.Color
+	ShadeBG color.Color
+	DarkBG  color.Color
 }
 
-// NewPalette creates a new palette with all required colors.
-// This function enforces that all color fields are provided at compile time.
 func NewPalette(
 	accent, warning, dim color.Color,
 	success, danger, progress, unknown color.Color,
@@ -69,27 +59,21 @@ func NewPalette(
 	}
 }
 
-// Default returns the stock palette matching the previous hardcoded colors.
-// This is kept for backward compatibility and as a fallback.
 func Default() Palette {
 	return NewPalette(
-		lipgloss.Color("13"), lipgloss.Color("11"), lipgloss.Color("8"), // accent, warning, dim
-		lipgloss.Color("10"), lipgloss.Color("9"), lipgloss.Color("11"), lipgloss.Color("8"), // success, danger, progress, unknown
-		lipgloss.Color("14"), lipgloss.Color("15"), lipgloss.Color("8"), // info, text, gray
-		lipgloss.Color("13"), lipgloss.Color("14"), lipgloss.Color("14"), lipgloss.Color("13"), // selectedBG, cursorSelectedBG, cursorBG, border
-		lipgloss.Color("238"), lipgloss.Color("240"), lipgloss.Color("0"), // mutedBG, shadeBG, darkBG
+		lipgloss.Color("13"), lipgloss.Color("11"), lipgloss.Color("8"),
+		lipgloss.Color("10"), lipgloss.Color("9"), lipgloss.Color("11"), lipgloss.Color("8"),
+		lipgloss.Color("14"), lipgloss.Color("15"), lipgloss.Color("8"),
+		lipgloss.Color("13"), lipgloss.Color("14"), lipgloss.Color("14"), lipgloss.Color("13"),
+		lipgloss.Color("238"), lipgloss.Color("240"), lipgloss.Color("0"),
 	)
 }
 
-// FromConfig creates a palette from the Argonaut configuration.
-// It handles built-in presets, custom themes, and overrides.
 func FromConfig(cfg *config.ArgonautConfig) Palette {
 	var base Palette
 
-	// Start with the configured theme
 	base = FromName(cfg.Appearance.Theme)
 
-	// Apply any overrides
 	if cfg.Appearance.Overrides != nil {
 		base = applyOverrides(base, cfg.Appearance.Overrides)
 	}
@@ -97,7 +81,6 @@ func FromConfig(cfg *config.ArgonautConfig) Palette {
 	return base
 }
 
-// applyOverrides applies color overrides to a palette
 func applyOverrides(base Palette, overrides map[string]string) Palette {
 	for key, value := range overrides {
 		c := lipgloss.Color(value)
@@ -108,11 +91,10 @@ func applyOverrides(base Palette, overrides map[string]string) Palette {
 	return base
 }
 
-// overrideSetters maps each override key to the palette fields it sets.
 var overrideSetters = map[string]func(p *Palette, c color.Color){
 	"accent": func(p *Palette, c color.Color) {
 		p.Accent = c
-		p.SelectedBG = c // Keep them in sync by default
+		p.SelectedBG = c
 	},
 	"warning":            func(p *Palette, c color.Color) { p.Warning = c },
 	"dim":                func(p *Palette, c color.Color) { p.Dim = c },
@@ -132,7 +114,6 @@ var overrideSetters = map[string]func(p *Palette, c color.Color){
 	"dark_bg":            func(p *Palette, c color.Color) { p.DarkBG = c },
 }
 
-// GetAvailableThemes returns all available preset theme names
 func GetAvailableThemes() []string {
 	return Names()
 }
