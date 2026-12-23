@@ -11,9 +11,6 @@ import (
 	"time"
 )
 
-// MockArgoServerWithEvents serves an app whose Pod has warning events and
-// whose last sync operation failed, exercising the events and sync-status
-// panes plus the summary line under the tree root.
 func MockArgoServerWithEvents() (*httptest.Server, error) {
 	startedAt := time.Now().Add(-2 * time.Minute).UTC().Format(time.RFC3339)
 	finishedAt := time.Now().Add(-2*time.Minute + 6*time.Second).UTC().Format(time.RFC3339)
@@ -113,18 +110,15 @@ func TestEventsPane_ShowsResourceEvents(t *testing.T) {
 
 	openDemoTree(t, tf)
 
-	// The app root carries the compact last-sync summary inline
 	if !tf.WaitForScreen("· ✖ sync failed", 5*time.Second) {
 		t.Log(tf.Screen())
 		t.Fatal("sync summary not shown on the app root row")
 	}
-	// The pane opens by itself on the application root
 	if !tf.WaitForScreen("─ Application demo ", 5*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("pane did not auto-open with the tree")
 	}
 
-	// Moving to the Pod row retargets the pane — no extra keypress
 	_ = tf.Send("j")
 	time.Sleep(50 * time.Millisecond)
 	_ = tf.Send("j")
@@ -142,7 +136,6 @@ func TestEventsPane_ShowsResourceEvents(t *testing.T) {
 		t.Fatal("scroll hint not shown in status line")
 	}
 
-	// Escape leaves the tree view for the apps list, like it always did
 	_ = tf.Escape()
 	if !waitUntil(t, func() bool {
 		s := tf.Screen()
@@ -153,8 +146,6 @@ func TestEventsPane_ShowsResourceEvents(t *testing.T) {
 	}
 }
 
-// Opening the pane on the application row shows the last operation's status
-// block above the app's events — one lens for both.
 func TestEventsPane_AppRow_ShowsOperationStateAboveEvents(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
@@ -179,7 +170,6 @@ func TestEventsPane_AppRow_ShowsOperationStateAboveEvents(t *testing.T) {
 
 	openDemoTree(t, tf)
 
-	// The pane auto-opens on the application root
 	if !tf.WaitForScreen("─ Application demo ", 5*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("app lens title not shown")
@@ -211,9 +201,6 @@ func TestEventsPane_AppRow_ShowsOperationStateAboveEvents(t *testing.T) {
 	}
 }
 
-// Holding a mouse selection over a row must not corrupt the screen: the
-// highlighted line stays a restyled copy of itself — never a duplicate — and
-// the rows around it keep their place while re-renders (age ticks) land.
 func TestMouseSelection_DoesNotDuplicateTheSelectedRow(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
@@ -255,8 +242,6 @@ func TestMouseSelection_DoesNotDuplicateTheSelectedRow(t *testing.T) {
 	}
 	rowCount := len(rows)
 
-	// Press and drag along the summary row, then HOLD the selection while
-	// the pane's 1s age ticks force re-renders beneath it
 	_ = tf.MouseClick(0, 4, summaryRow+1)
 	for x := 5; x <= 40; x += 5 {
 		_ = tf.MouseMotion(0, x, summaryRow+1)
@@ -275,8 +260,6 @@ func TestMouseSelection_DoesNotDuplicateTheSelectedRow(t *testing.T) {
 	}
 
 	_ = tf.MouseRelease(0, 40, summaryRow+1)
-	// The copy confirmation proves the drag engaged the selection machinery —
-	// without it this test would pass vacuously.
 	if !tf.WaitForScreen("Copied!", 2*time.Second) {
 		t.Log(tf.Screen())
 		t.Fatal("selection never engaged (no Copied! confirmation)")
@@ -288,7 +271,6 @@ func TestMouseSelection_DoesNotDuplicateTheSelectedRow(t *testing.T) {
 	}
 }
 
-// Toggling the pane must not scroll the layout: the banner's top row stays.
 func TestEventsPane_DoesNotClipTheBannerTopRow(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
@@ -308,19 +290,17 @@ func TestEventsPane_DoesNotClipTheBannerTopRow(t *testing.T) {
 		t.Fatalf("write config: %v", err)
 	}
 	const largeDesktopRows, largeDesktopCols = 45, 207
-	tf.SetTerminalSize(largeDesktopRows, largeDesktopCols) // a large desktop terminal, like the bug report
+	tf.SetTerminalSize(largeDesktopRows, largeDesktopCols)
 	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath}); err != nil {
 		t.Fatalf("start app: %v", err)
 	}
 
 	openDemoTree(t, tf)
 
-	// The pane auto-opens with the tree
 	if !tf.WaitForScreen("─ Application demo ", 5*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("pane did not auto-open")
 	}
-	// The banner must include the logo's top row at all
 	if !strings.Contains(tf.Screen(), "_____") {
 		t.Log(tf.Screen())
 		t.Fatal("the logo's top row is missing")
@@ -328,7 +308,6 @@ func TestEventsPane_DoesNotClipTheBannerTopRow(t *testing.T) {
 
 	topBefore := strings.Split(tf.Screen(), "\n")[0]
 
-	// Toggle the pane closed and open again: neither relayout may scroll
 	_ = tf.Send("e")
 	if !waitUntil(t, func() bool {
 		return !strings.Contains(tf.Screen(), "─ Application demo ")

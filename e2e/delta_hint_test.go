@@ -11,8 +11,6 @@ import (
 	"time"
 )
 
-// pathWithoutDelta returns a PATH that holds only the mock less and git, so
-// the app cannot find delta even on a machine that has it installed.
 func pathWithoutDelta(t *testing.T, workspace string) string {
 	t.Helper()
 	mockLess, _ := createMockLess(t, workspace)
@@ -29,7 +27,6 @@ func pathWithoutDelta(t *testing.T, workspace string) string {
 	return "PATH=" + binDir
 }
 
-// screenLacks waits until the screen no longer shows substr.
 func screenLacks(tf *TUITestFramework, substr string, timeout time.Duration) bool {
 	deadline := time.Now().Add(timeout)
 	for time.Now().Before(deadline) {
@@ -41,8 +38,6 @@ func screenLacks(tf *TUITestFramework, substr string, timeout time.Duration) boo
 	return false
 }
 
-// After a diff closes, a user without delta sees the tip; :delta-hint off
-// removes it and confirms in the status bar.
 func TestDeltaHint_ShowsAfterDiffAndTurnsOff(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)

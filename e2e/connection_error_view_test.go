@@ -9,13 +9,11 @@ import (
 	"time"
 )
 
-// When server is down, show connection error screen with helpful tip
 func TestConnectionErrorViewCopy(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
 	t.Cleanup(tf.Cleanup)
 
-	// Point to a port that is definitely unreachable to trigger immediate connection error
 	unreachableURL := "http://127.0.0.1:1"
 	cfgPath, err := tf.SetupWorkspace()
 	if err != nil {
@@ -29,13 +27,11 @@ func TestConnectionErrorViewCopy(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Expect connection error view with all expected content
 	if !tf.WaitForPlain("Connection Error", 6*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected Connection Error header")
 	}
 
-	// Check all expected content in a single snapshot to avoid sequential waits
 	snapshot := tf.SnapshotPlain()
 
 	if !strings.Contains(snapshot, "Tip: Ensure you are using the correct Argo CD context") {
