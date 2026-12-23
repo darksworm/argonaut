@@ -6,11 +6,8 @@ cmd/app/api_version_test.go	5
 cmd/app/batch_watch_test.go	24
 cmd/app/changelog.go	16
 cmd/app/changelog_test.go	4
-cmd/app/command_scope.go	35
 cmd/app/config_update_test.go	3
-cmd/app/context_switch.go	24
 cmd/app/context_switch_test.go	22
-cmd/app/default_view_migration.go	3
 cmd/app/default_view_warning_test.go	21
 cmd/app/delete_integration_test.go	68
 cmd/app/delta_hint.go	34
@@ -21,7 +18,6 @@ cmd/app/events_pane_test.go	66
 cmd/app/goroutine_leak_test.go	8
 cmd/app/input_handlers_delete_test.go	93
 cmd/app/input_handlers_terminate_test.go	10
-cmd/app/input_mouse.go	16
 cmd/app/input_mouse_test.go	1
 cmd/app/k9s_sandbox_other.go	6
 cmd/app/k9s_test.go	24
@@ -29,8 +25,6 @@ cmd/app/k9s_types.go	5
 cmd/app/main.go	1
 cmd/app/main_test.go	2
 cmd/app/model_init.go	34
-cmd/app/model_pager.go	20
-cmd/app/model_tree_stream.go	5
 cmd/app/model_update_errors.go	0
 cmd/app/model_update_input.go	0
 cmd/app/model_update_misc.go	0
@@ -38,16 +32,13 @@ cmd/app/model_update_ops.go	0
 cmd/app/model_update_pane.go	0
 cmd/app/model_update_route.go	0
 cmd/app/model_update_watch.go	0
-cmd/app/model_watchers.go	4
 cmd/app/model_watchers_test.go	1
 cmd/app/namespace_disambiguation_test.go	12
-cmd/app/nav_router.go	34
 cmd/app/race_conditions_test.go	7
 cmd/app/resource_action_test.go	34
 cmd/app/resource_types.go	19
 cmd/app/resources_json_test.go	44
 cmd/app/rollback_pane_test.go	25
-cmd/app/startup_config.go	10
 cmd/app/startup_config_test.go	2
 cmd/app/sync_force_test.go	2
 cmd/app/sync_policy.go	20
