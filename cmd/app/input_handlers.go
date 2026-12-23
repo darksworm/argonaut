@@ -1985,6 +1985,9 @@ func (m *Model) routeModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	if next, cmd, handled := m.routeInputModeKey(msg); handled {
 		return next, cmd, true
 	}
+	if next, cmd, handled := m.routeConfirmModeKey(msg); handled {
+		return next, cmd, true
+	}
 	return m.routeModalModeKey(msg)
 }
 
@@ -2000,10 +2003,16 @@ func (m *Model) routeInputModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 		return keyHandled(m.handleHelpModeKeys(msg))
 	case model.ModeNoDiff:
 		return keyHandled(m.handleNoDiffModeKeys(msg))
-	case model.ModeConfirmSync:
-		return keyHandled(m.handleConfirmSyncKeys(msg))
 	case model.ModeRollback:
 		return keyHandled(m.handleRollbackModeKeys(msg))
+	}
+	return m, nil, false
+}
+
+func (m *Model) routeConfirmModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
+	switch m.state.Mode {
+	case model.ModeConfirmSync:
+		return keyHandled(m.handleConfirmSyncKeys(msg))
 	case model.ModeConfirmAppDelete:
 		return keyHandled(m.handleConfirmAppDeleteKeys(msg))
 	case model.ModeConfirmResourceDelete:
@@ -2014,6 +2023,8 @@ func (m *Model) routeInputModeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 		return keyHandled(m.handleConfirmTerminateKeys(msg))
 	case model.ModeConfirmSyncPolicy:
 		return keyHandled(m.handleConfirmSyncPolicyKeys(msg))
+	case model.ModeConfirmPrune:
+		return keyHandled(m.handleConfirmPruneKeys(msg))
 	}
 	return m, nil, false
 }
@@ -2054,6 +2065,9 @@ func (m *Model) handleTreeViewKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 	if next, cmd, handled := m.handleTreeActionKey(msg); handled {
 		return next, cmd
+	}
+	if msg.String() == "c" {
+		return m.handlePruneConfirm()
 	}
 	if m.treeView != nil {
 		_, cmd := m.treeView.Update(msg)
@@ -2255,6 +2269,8 @@ func (m *Model) handleAppsViewKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 		return keyHandled(m.handleOpenResourcesForSelection())
 	case "t":
 		return keyHandled(m.handleTerminateOperation())
+	case "c":
+		return keyHandled(m.handlePruneConfirm())
 	case "d":
 		return keyHandled(m.handleOpenDiffForSelection())
 	case "K":

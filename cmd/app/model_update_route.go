@@ -15,6 +15,7 @@ var updateRouters = []func(*Model, tea.Msg) (tea.Model, tea.Cmd, bool){
 	(*Model).updateWatch,
 	(*Model).updateErrors,
 	(*Model).updateOperations,
+	(*Model).updatePruneConfirm,
 	(*Model).updateBulkOperations,
 	(*Model).updateEventsPane,
 	(*Model).updateResourceAction,
@@ -170,6 +171,16 @@ func (m *Model) updateOperations(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
 		return routed(m.onTerminateCompleted(msg))
 	case model.ResourceSyncErrorMsg:
 		return routed(m.onResourceSyncError(msg))
+	}
+	return m, nil, false
+}
+
+func (m *Model) updatePruneConfirm(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
+	switch msg := msg.(type) {
+	case model.PruneReviewedMsg:
+		return routed(m.onPruneReviewed(msg))
+	case model.PruneConfirmCompletedMsg:
+		return routed(m.onPruneConfirmCompleted(msg))
 	}
 	return m, nil, false
 }

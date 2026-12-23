@@ -1,0 +1,30 @@
+                                                                    
+ ╭────────────────────────────────────────────────────────────────╮ 
+ │                                                                │ 
+ │   Confirm prune in argocd/shop?                                │ 
+ │   on argo.example.com · sync started 3 minutes ago by you      │ 
+ │                                                                │ 
+ │   Argo CD marks 17 resources for deletion:                     │ 
+ │   ! Namespace  legacy              deletes all inside it       │ 
+ │     ConfigMap  team-payments-production/orphaned-configurati   │ 
+ │     on-of-the-old-service-1                                    │ 
+ │   ! ConfigMap  team-payments-production/orphaned-configurati   │ 
+ │     on-of-the-old-service-2                                    │ 
+ │     ConfigMap  team-payments-production/orphaned-configurati   │ 
+ │     on-of-the-old-service-3                                    │ 
+ │   ! ConfigMap  team-payments-production/orphaned-configurati   │ 
+ │     on-of-the-old-service-4                                    │ 
+ │     ConfigMap  team-payments-production/orphaned-configurati   │ 
+ │     on-of-the-old-service-5                                    │ 
+ │   ! ConfigMap  team-payments-production/orphaned-configurati   │ 
+ │     on-of-the-old-service-6                                    │ 
+ │   ▼ 10 more · j/k scroll                                       │ 
+ │                                                                │ 
+ │   ! asked for this confirmation                                │ 
+ │                                                                │ 
+ │                    Delete 17      ▐ Cancel ▌                   │ 
+ │                                                                │ 
+ │   ←/→ choose · enter select · esc cancel                       │ 
+ │                                                                │ 
+ ╰────────────────────────────────────────────────────────────────╯ 
+                                                                    

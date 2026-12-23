@@ -1,0 +1,18 @@
+                                                                    
+ ╭────────────────────────────────────────────────────────────────╮ 
+ │                                                                │ 
+ │   Confirm prune in argocd/shop?                                │ 
+ │   on argo.example.com · sync started 3 minutes ago by you      │ 
+ │                                                                │ 
+ │   Argo CD marks 3 resources for deletion:                      │ 
+ │   ! Namespace  legacy              deletes all inside it       │ 
+ │   ! ConfigMap  demo/orphan-config                              │ 
+ │     Service    demo/old-api                                    │ 
+ │   ! asked for this confirmation                                │ 
+ │                                                                │ 
+ │                     Delete 3      ▐ Cancel ▌                   │ 
+ │                                                                │ 
+ │   ←/→ choose · enter select · esc cancel                       │ 
+ │                                                                │ 
+ ╰────────────────────────────────────────────────────────────────╯ 
+                                                                    

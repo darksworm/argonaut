@@ -3,7 +3,7 @@
 │                                                                            │
 │ Operation     Sync                                                         │
 │ Phase         Running  [t] terminate                                       │
-│ Waiting on    prune confirmation                                           │
+│ Waiting on    prune confirmation  [c] confirm                              │
 │ Started       3 minutes ago                                                │
 │ Duration      3m30s                                                        │
 │ Revision      a1b2c3d4                                                     │

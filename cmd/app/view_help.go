@@ -267,7 +267,7 @@ func helpAppsViewSection() helpSection {
 	k, c := helpKeycap, helpMono
 	return helpSection{title: "APPS VIEW", rows: [][]string{
 		{k("s") + " sync", k("t") + " terminate", k("R") + " rollback", k("r") + " resources", k("d") + " diff"},
-		{k("K") + " open in k9s", k("Ctrl+S") + " sync policy", k("Ctrl+D") + " delete"},
+		{k("K") + " open in k9s", k("Ctrl+S") + " sync policy", k("Ctrl+D") + " delete", k("c") + " confirm prune"},
 		{c(":diff") + " [app]", c(":sync") + " [app]", c(":syncpolicy") + " [app]", c(":rollback") + " [app]", c(":delete") + " [app]"},
 		{c(":refresh") + " [app]", c(":refresh!") + " [app] (hard)", c(":terminate")},
 		{c(":sort") + " health|sync asc|desc"},
@@ -281,7 +281,7 @@ func helpTreeViewSection() helpSection {
 		{c("/") + " filter", c("n") + "/" + c("N") + " next/prev match", k("d") + " diff", c("K") + " open in k9s"},
 		{k("Space") + " select", k("s") + " sync", k("a") + " actions (Rollouts)", k("Ctrl+D") + " delete"},
 		{k("e") + " toggle events", k("t") + " terminate", k("u") + "/" + k("i") + " or " + k("⇧↓") + "/" + k("⇧↑") + " scroll events"},
-		{k("Ctrl+S") + " sync policy"},
+		{k("Ctrl+S") + " sync policy", k("c") + " confirm prune"},
 		{c(":refresh") + "|" + c(":refresh!"), c(":up")},
 	}}
 }

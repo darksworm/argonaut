@@ -14,7 +14,7 @@
  │ APPS VIEW     s  sync •  t  terminate •  R  rollback   │ 
  │                 r  resources •  d  diff                │ 
  │               K  open in k9s •  Ctrl+S  sync policy    │ 
- │                 Ctrl+D  delete                         │ 
+ │                 Ctrl+D  delete •  c  confirm prune     │ 
  │              :diff [app] • :sync [app]                 │ 
  │                :syncpolicy [app] • :rollback [app]     │ 
  │                :delete [app]                           │ 

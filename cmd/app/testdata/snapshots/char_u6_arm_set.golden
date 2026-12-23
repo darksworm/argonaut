@@ -32,6 +32,8 @@ model.MultiSyncCompletedMsg
 model.NavigationUpdateMsg
 model.PaneFetchDueMsg
 model.PaneRefreshDueMsg
+model.PruneConfirmCompletedMsg
+model.PruneReviewedMsg
 model.QuitMsg
 model.RefreshCompletedMsg
 model.ResetNavigationMsg

@@ -1,0 +1,20 @@
+                                    
+ ╭────────────────────────────────╮ 
+ │                                │ 
+ │   Confirm prune in             │ 
+ │   argocd/shop?                 │ 
+ │   on argo.example.com          │ 
+ │                                │ 
+ │   Marked for deletion: 8       │ 
+ │   ! Namespace legacy           │ 
+ │     deletes all inside it      │ 
+ │     ConfigMap team-payments-   │ 
+ │     production/orphaned-conf   │ 
+ │     iguration-of-the-old-ser   │ 
+ │     vice-1                     │ 
+ │   ▼ 6 more · j/k scroll        │ 
+ │                                │ 
+ │     Delete 8      ▐ Cancel ▌   │ 
+ │                                │ 
+ ╰────────────────────────────────╯ 
+                                    

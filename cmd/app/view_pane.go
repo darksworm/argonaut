@@ -159,7 +159,7 @@ func addSyncOperationFields(fields *paneFields, details *model.SyncStatusDetails
 	}
 	fields.add(paneField{name: "Phase", value: details.Phase, style: lipgloss.NewStyle().Foreground(phaseColor), suffix: terminateHint})
 	if details.AwaitingPruneConfirmation {
-		fields.row("Waiting on", "prune confirmation", lipgloss.NewStyle().Foreground(currentPalette.Warning))
+		fields.add(paneField{name: "Waiting on", value: "prune confirmation", style: lipgloss.NewStyle().Foreground(currentPalette.Warning), suffix: "[c] confirm", suffixMayWrap: true})
 	}
 }
 
@@ -203,10 +203,11 @@ type paneFields struct {
 }
 
 type paneField struct {
-	name   string
-	value  string
-	style  lipgloss.Style
-	suffix string
+	name          string
+	value         string
+	style         lipgloss.Style
+	suffix        string
+	suffixMayWrap bool
 }
 
 func (p *paneFields) row(name, value string, style lipgloss.Style) {
@@ -225,6 +226,9 @@ func (p *paneFields) add(f paneField) {
 	}
 	if trailer != "" && len(p.lines) > 0 {
 		p.lines[len(p.lines)-1] += dim.Render(trailer)
+	}
+	if trailer == "" && f.suffixMayWrap {
+		p.lines = append(p.lines, strings.Repeat(" ", paneLabelWidth)+dim.Render(f.suffix))
 	}
 }
 

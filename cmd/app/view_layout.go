@@ -32,6 +32,7 @@ type overlayRule struct {
 
 func overlayRules() []overlayRule {
 	return []overlayRule{
+		{applies: overlayInMode(model.ModeConfirmPrune), modal: (*Model).renderPruneConfirmModal, desaturate: true},
 		{applies: overlayInMode(model.ModeTheme), modal: (*Model).renderThemeSelectionModal},
 		{applies: overlayInMode(model.ModeK9sContextSelect), modal: (*Model).renderK9sContextSelectionModal},
 		{applies: (*Model).treeLoadingOverlayShown, modal: (*Model).renderTreeLoadingSpinner, desaturate: true},

@@ -50,6 +50,7 @@ const (
 	ModeResourceAction        Mode = "resource-action"
 	ModeConfirmTerminate      Mode = "confirm-terminate"
 	ModeConfirmSyncPolicy     Mode = "confirm-sync-policy"
+	ModeConfirmPrune          Mode = "confirm-prune"
 )
 
 type SyncOpSummary struct {
@@ -395,6 +396,30 @@ const (
 	PruneConfirmed   PruneOutcome = "confirmed"
 	PruneSyncChanged PruneOutcome = "sync-changed"
 )
+
+type PruneDialogStep string
+
+const (
+	PruneDialogLoading    PruneDialogStep = "loading"
+	PruneDialogReady      PruneDialogStep = "ready"
+	PruneDialogConfirming PruneDialogStep = "confirming"
+	PruneDialogStopped    PruneDialogStep = "stopped"
+)
+
+type PruneFailure struct {
+	Reason string `json:"reason"`
+	Advice string `json:"advice,omitempty"`
+}
+
+type PruneConfirmState struct {
+	Target        AppActionTarget `json:"target"`
+	RequestSeq    int             `json:"requestSeq,omitempty"`
+	Step          PruneDialogStep `json:"step"`
+	Review        PruneReview     `json:"review"`
+	DeleteFocused bool            `json:"deleteFocused"`
+	Scroll        int             `json:"scroll"`
+	Failure       PruneFailure    `json:"failure"`
+}
 
 type ResourceActionState struct {
 	Target      ResourceActionTarget `json:"target"`
