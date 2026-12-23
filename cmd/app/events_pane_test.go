@@ -16,11 +16,10 @@ import (
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
 )
 
-// buildEventsPaneTestModel returns a model in tree view showing "test-app"
-// (AppNamespace "test-namespace") with a single Pod row under the root.
 func buildEventsPaneTestModel() *Model {
 	m := buildDeleteTestModel(120, 40)
-	m.config.Events.RefreshInterval = "0" // no auto-refresh ticks in unit tests
+	autoRefreshOff := "0"
+	m.config.Events.RefreshInterval = autoRefreshOff
 	m.state.Navigation.View = model.ViewTree
 	ns := "test-namespace"
 	m.state.UI.TreeApp = &model.TreeAppInfo{Name: "test-app", AppNamespace: &ns}
@@ -38,7 +37,7 @@ func buildEventsPaneTestModel() *Model {
 
 func TestTreeKeyE_OnSyntheticRoot_OpensApplicationEvents(t *testing.T) {
 	m := buildEventsPaneTestModel()
-	m.treeView.SetSelectedIndex(0) // synthetic application root
+	m.treeView.SetSelectedIndex(0)
 
 	teaModel, cmd := m.handleKeyMsg(testKeyMsg("e"))
 	mm := teaModel.(*Model)
@@ -59,11 +58,9 @@ func TestTreeKeyE_OnSyntheticRoot_OpensApplicationEvents(t *testing.T) {
 	}
 }
 
-// An application row is one lens: the pane loads the sync details for the
-// status block on top of the events.
 func TestEventsPane_OnApplicationRow_AlsoLoadsSyncDetails(t *testing.T) {
 	m := buildEventsPaneTestModel()
-	m.treeView.SetSelectedIndex(0) // synthetic root
+	m.treeView.SetSelectedIndex(0)
 
 	teaModel, cmd := m.handleKeyMsg(testKeyMsg("e"))
 	mm := teaModel.(*Model)
@@ -75,7 +72,6 @@ func TestEventsPane_OnApplicationRow_AlsoLoadsSyncDetails(t *testing.T) {
 	if cmd == nil {
 		t.Fatal("expected fetch commands")
 	}
-	// The fixture has no server: both producers report errors, one per fetch
 	msgs := collectMsgs(t, cmd)
 	var gotEvents, gotDetails bool
 	for _, msg := range msgs {
@@ -87,12 +83,10 @@ func TestEventsPane_OnApplicationRow_AlsoLoadsSyncDetails(t *testing.T) {
 		}
 	}
 	if !gotEvents || !gotDetails {
-		t.Errorf("expected an events fetch and a details fetch, got %#v", msgs)
+		t.Errorf("the fixture has no server, so each fetch answers with an error: expected one for the events and one for the details, got %#v", msgs)
 	}
 }
 
-// Resource rows fetch the app details too — their own row of the last sync
-// RESULT belongs in the status block — and snapshot the tree's health/sync.
 func TestEventsPane_OnResourceRow_SnapshotsStatusAndLoadsDetails(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
@@ -108,8 +102,6 @@ func TestEventsPane_OnResourceRow_SnapshotsStatusAndLoadsDetails(t *testing.T) {
 	}
 }
 
-// Moving between rows of the same app must not refetch the app details —
-// they are identical for every row.
 func TestEventsPane_RetargetWithinApp_KeepsLoadedDetails(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	details := &model.SyncStatusDetails{Phase: "Succeeded"}
@@ -121,16 +113,15 @@ func TestEventsPane_RetargetWithinApp_KeepsLoadedDetails(t *testing.T) {
 	})
 	m = teaModel.(*Model)
 
-	teaModel, _ = m.handleKeyMsg(testKeyMsg("k")) // onto the root: same app
+	teaModel, _ = m.handleKeyMsg(testKeyMsg("k"))
 	mm := teaModel.(*Model)
 
 	st := mm.state.Events
 	if st.DetailsLoading || st.Details != details {
-		t.Errorf("expected the loaded details carried over within the app, got loading=%v", st.DetailsLoading)
+		t.Errorf("the app details are the same for every row: expected them carried over within the app, got loading=%v", st.DetailsLoading)
 	}
 }
 
-// S lost its binding when the sync-status pane merged into the events lens.
 func TestTreeKeyS_DoesNothing(t *testing.T) {
 	m := buildEventsPaneTestModel()
 
@@ -144,7 +135,7 @@ func TestTreeKeyS_DoesNothing(t *testing.T) {
 
 func TestTreeKeyEnter_OnResourceRow_OpensResourceEvents(t *testing.T) {
 	m := buildEventsPaneTestModel()
-	m.treeView.SetSelectedIndex(1) // the Pod row
+	m.treeView.SetSelectedIndex(1)
 
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("enter"))
 	mm := teaModel.(*Model)
@@ -179,7 +170,7 @@ func TestTreeKeyEnter_OnChildApplicationRow_KeepsDrillIn(t *testing.T) {
 	m.treeView.UpsertAppTree("test-app", &api.ResourceTree{Nodes: []api.ResourceNode{
 		{UID: "child-app-uid", Group: "argoproj.io", Version: "v1alpha1", Kind: "Application", Name: "child-app", Namespace: &childNs},
 	}})
-	m.treeView.SetSelectedIndex(1) // the child Application row
+	m.treeView.SetSelectedIndex(1)
 
 	teaModel, cmd := m.handleKeyMsg(testKeyMsg("enter"))
 	mm := teaModel.(*Model)
@@ -198,8 +189,6 @@ func TestTreeKeyEnter_OnChildApplicationRow_KeepsDrillIn(t *testing.T) {
 	}
 }
 
-// A Missing resource was never created in the cluster, so it cannot have
-// events — the pane opens as a lens with an inline notice, no fetch.
 func TestTreeKeyE_OnMissingResource_OpensWithNotice(t *testing.T) {
 	m := buildEventsPaneTestModel()
 	ns := "argonaut-demo"
@@ -216,16 +205,13 @@ func TestTreeKeyE_OnMissingResource_OpensWithNotice(t *testing.T) {
 	}
 	st := mm.state.Events
 	if st.Notice == "" || st.Loading || st.Error != "" {
-		t.Errorf("expected an inline notice and no events fetch, got %+v", st)
+		t.Errorf("a resource that was never created has no events: expected an inline notice and no events fetch, got %+v", st)
 	}
-	// The app details still load: a Missing resource often has a RESULT row
-	// explaining why (failed create, prune skipped)
 	if !st.DetailsLoading || cmd == nil {
-		t.Error("expected the details fetch to still run for a Missing resource")
+		t.Error("expected the details fetch to still run: the last sync result often says why a resource is Missing")
 	}
 }
 
-// collectMsgs executes a command, flattening tea.Batch into its messages.
 func collectMsgs(t *testing.T, cmd tea.Cmd) []tea.Msg {
 	t.Helper()
 	if cmd == nil {
@@ -244,7 +230,8 @@ func collectMsgs(t *testing.T, cmd tea.Cmd) []tea.Msg {
 
 func openEventsPane(t *testing.T, m *Model) *Model {
 	t.Helper()
-	m.treeView.SetSelectedIndex(1)
+	podRow := 1
+	m.treeView.SetSelectedIndex(podRow)
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("e"))
 	mm := teaModel.(*Model)
 	if mm.state.Events == nil {
@@ -320,16 +307,13 @@ func TestEventsLoadedMsg_PaneAlreadyClosed_IsIgnored(t *testing.T) {
 	}
 }
 
-// Close + reopen the same target: the first request's late completion (e.g.
-// a timeout error) carries the same epoch and target but must not paint
-// over the fresh load.
 func TestEventsErrorMsg_FromSupersededLoad_IsDropped(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	staleTarget := m.state.Events.Target
 	staleSeq := m.state.Events.LoadSeq
 
-	teaModel, _ := m.handleKeyMsg(testKeyMsg("e")) // toggle closed
-	m = openEventsPane(t, teaModel.(*Model))       // reopen: a fresh load supersedes the stale one
+	teaModel, _ := m.handleKeyMsg(testKeyMsg("e"))
+	m = openEventsPane(t, teaModel.(*Model))
 
 	teaModel, _ = m.Update(model.EventsErrorMsg{
 		Target:      staleTarget,
@@ -354,8 +338,8 @@ func TestSyncStatusLoadedMsg_FromSupersededLoad_IsDropped(t *testing.T) {
 	m = teaModel.(*Model)
 	staleSeq := m.state.Events.LoadSeq
 
-	teaModel, _ = m.handleKeyMsg(testKeyMsg("e"))                 // toggle closed
-	teaModel, _ = teaModel.(*Model).handleKeyMsg(testKeyMsg("e")) // reopen, same target
+	teaModel, _ = m.handleKeyMsg(testKeyMsg("e"))
+	teaModel, _ = teaModel.(*Model).handleKeyMsg(testKeyMsg("e"))
 	m = teaModel.(*Model)
 
 	teaModel, _ = m.Update(model.SyncStatusLoadedMsg{
@@ -431,8 +415,6 @@ func TestSyncStatusErrorMsg_StaleEpoch_IsDropped(t *testing.T) {
 	}
 }
 
-// e toggles the pane: the one escape hatch for hiding an auto-opened pane,
-// and the way back in.
 func TestTreeKeyE_TogglesThePane(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	cursorBefore := m.treeView.SelectedIndex()
@@ -454,8 +436,6 @@ func TestTreeKeyE_TogglesThePane(t *testing.T) {
 	}
 }
 
-// The pane is part of the view, not a layer over it: esc leaves the tree
-// view exactly as it did before the pane existed, taking the pane with it.
 func TestEventsPane_EscLeavesTreeViewLikeAlways(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
@@ -482,12 +462,10 @@ func TestEventsPane_QLeavesTreeViewLikeAlways(t *testing.T) {
 	}
 }
 
-// The pane is a lens, not a modal: action hotkeys act on the selected tree
-// row and the pane stays open through the flow.
 func TestEventsPane_ActionKeysActWithThePaneOpen(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
-	teaModel, cmd := m.handleKeyMsg(testKeyMsg("d")) // diff the selected resource
+	teaModel, cmd := m.handleKeyMsg(testKeyMsg("d"))
 	mm := teaModel.(*Model)
 
 	if mm.state.Events == nil {
@@ -524,7 +502,6 @@ func TestEventsPane_SyncConfirmationOverThePane(t *testing.T) {
 	if mm.state.Mode != model.ModeConfirmResourceSync {
 		t.Fatalf("expected the sync confirmation, got mode %s", mm.state.Mode)
 	}
-	// Cancelling the modal lands back on the tree with the pane intact
 	teaModel, _ = mm.handleKeyMsg(testKeyMsg("esc"))
 	mm = teaModel.(*Model)
 	if mm.state.Mode != model.ModeNormal || mm.state.Events == nil {
@@ -533,7 +510,7 @@ func TestEventsPane_SyncConfirmationOverThePane(t *testing.T) {
 }
 
 func TestEventsPane_JKNavigateTheTreeAndRetargetThePane(t *testing.T) {
-	m := openEventsPane(t, buildEventsPaneTestModel()) // opened on the Pod row (index 1)
+	m := openEventsPane(t, buildEventsPaneTestModel())
 	if m.state.Events.Target.Resource.UID != "pod-uid" {
 		t.Fatalf("setup: expected the pod target, got %+v", m.state.Events.Target)
 	}
@@ -561,8 +538,6 @@ func TestEventsPane_JKNavigateTheTreeAndRetargetThePane(t *testing.T) {
 	}
 }
 
-// u/i sit right above j/k: scroll the pane without leaving the tree's home
-// row. Shift arrows do the same for non-vimmers.
 func TestEventsPane_UIAndShiftArrowsScrollTheViewport(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
@@ -571,8 +546,8 @@ func TestEventsPane_UIAndShiftArrowsScrollTheViewport(t *testing.T) {
 		want  int
 		label string
 	}{
-		{testKeyMsg("u"), 1, "u scrolls down"},
-		{testKeyMsg("i"), 0, "i scrolls up"},
+		{testKeyMsg("u"), 1, "u, right above j, scrolls down"},
+		{testKeyMsg("i"), 0, "i, right above k, scrolls up"},
 		{tea.KeyPressMsg{Code: tea.KeyDown, Mod: tea.ModShift}, 1, "shift+down scrolls down"},
 		{tea.KeyPressMsg{Code: tea.KeyUp, Mod: tea.ModShift}, 0, "shift+up scrolls up"},
 		{tea.KeyPressMsg{Code: 'e', Mod: tea.ModCtrl}, 0, "ctrl+e is retired"},
@@ -588,22 +563,19 @@ func TestEventsPane_UIAndShiftArrowsScrollTheViewport(t *testing.T) {
 
 func TestEventsPane_PaneFetchDue_DispatchesOnlyForCurrentSeq(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
-	teaModel, _ := m.handleKeyMsg(testKeyMsg("k")) // retarget to the root
+	teaModel, _ := m.handleKeyMsg(testKeyMsg("k"))
 	m = teaModel.(*Model)
 	seq := m.state.Events.LoadSeq
 
-	// A stale tick (an earlier, superseded retarget) must not fetch
 	_, cmd := m.Update(model.PaneFetchDueMsg{SwitchEpoch: m.switchEpoch, LoadSeq: seq - 1})
 	if cmd != nil {
 		t.Error("expected a stale fetch tick to be dropped")
 	}
 
-	// The current tick dispatches the fetch for the pane's target
 	_, cmd = m.Update(model.PaneFetchDueMsg{SwitchEpoch: m.switchEpoch, LoadSeq: seq})
 	if cmd == nil {
 		t.Fatal("expected the due fetch to dispatch")
 	}
-	// The fixture has no server, so the producers error — with gating intact
 	var found bool
 	for _, msg := range collectMsgs(t, cmd) {
 		if errMsg, ok := msg.(model.EventsErrorMsg); ok {
@@ -614,12 +586,12 @@ func TestEventsPane_PaneFetchDue_DispatchesOnlyForCurrentSeq(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Error("expected an events fetch to dispatch")
+		t.Error("the fixture has no server, so a dispatched events fetch answers with an error: got none")
 	}
 }
 
 func TestEventsPane_RetargetSkipsWhenTargetUnchanged(t *testing.T) {
-	m := openEventsPane(t, buildEventsPaneTestModel()) // pod is the last row
+	m := openEventsPane(t, buildEventsPaneTestModel())
 	teaModel, _ := m.Update(model.EventsLoadedMsg{
 		Target:      m.state.Events.Target,
 		Items:       []model.ResourceEvent{{Reason: "BackOff"}},
@@ -628,11 +600,11 @@ func TestEventsPane_RetargetSkipsWhenTargetUnchanged(t *testing.T) {
 	})
 	m = teaModel.(*Model)
 
-	teaModel, cmd := m.handleKeyMsg(testKeyMsg("j")) // cursor cannot move further
+	teaModel, cmd := m.handleKeyMsg(testKeyMsg("j"))
 	mm := teaModel.(*Model)
 
 	if mm.state.Events.Loading || len(mm.state.Events.Items) != 1 {
-		t.Errorf("expected no refetch when the selection did not change, got %+v", mm.state.Events)
+		t.Errorf("expected no refetch when j cannot move past the last row, got %+v", mm.state.Events)
 	}
 	if cmd != nil {
 		t.Error("expected no fetch command when the target is unchanged")
@@ -646,13 +618,12 @@ func TestEventsPane_CursorOntoMissingResource_ShowsNotice(t *testing.T) {
 		{UID: "pod-uid", Version: "v1", Kind: "Pod", Name: "web-1", Namespace: &ns},
 		{Group: "argoproj.io", Version: "v1alpha1", Kind: "Rollout", Name: "bluegreen-demo", Namespace: &ns},
 	}})
-	// Siblings sort by name: index 1 = Rollout (no UID), index 2 = Pod.
-	// Open on the Pod, then move up onto the UID-less Rollout row.
-	m.treeView.SetSelectedIndex(2)
+	podRowBelowTheRollout := 2
+	m.treeView.SetSelectedIndex(podRowBelowTheRollout)
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("e"))
 	m = teaModel.(*Model)
 	if m.state.Events.Target.Resource.UID != "pod-uid" {
-		t.Fatalf("setup: expected to open on the pod, got %+v", m.state.Events.Target)
+		t.Fatalf("setup: siblings sort by name, so expected to open on the pod below the rollout, got %+v", m.state.Events.Target)
 	}
 
 	teaModel, cmd := m.handleKeyMsg(testKeyMsg("k"))
@@ -667,8 +638,6 @@ func TestEventsPane_CursorOntoMissingResource_ShowsNotice(t *testing.T) {
 	}
 }
 
-// While the pane is open it refetches on the configured interval — silently,
-// without flipping into the loading placeholder.
 func TestPaneRefreshDue_RefetchesInBackground(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.config.Events.RefreshInterval = "10s"
@@ -710,8 +679,6 @@ func TestPaneRefreshDue_StaleSeq_IsDropped(t *testing.T) {
 	}
 }
 
-// A landed refresh stamps the pane so the border can show when the data was
-// last updated — a blink is not a signal.
 func TestEventsLoadedMsg_StampsLastRefreshed(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	stamp := time.Date(2026, 8, 4, 18, 35, 12, 0, time.UTC)
@@ -726,7 +693,7 @@ func TestEventsLoadedMsg_StampsLastRefreshed(t *testing.T) {
 	mm := teaModel.(*Model)
 
 	if !mm.state.Events.LastRefreshed.Equal(stamp) {
-		t.Errorf("expected the pane stamped with the refresh time, got %v", mm.state.Events.LastRefreshed)
+		t.Errorf("expected the pane stamped with the refresh time that its border shows, got %v", mm.state.Events.LastRefreshed)
 	}
 }
 
@@ -761,8 +728,6 @@ func runCommand(t *testing.T, m *Model, command string) *Model {
 	return teaModel.(*Model)
 }
 
-// :events off hides the pane for this session: it closes now and stays away
-// on the next tree load.
 func TestEventsCommand_Off_ClosesPaneAndStopsAutoOpen(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
@@ -787,7 +752,6 @@ func TestEventsCommand_Off_ClosesPaneAndStopsAutoOpen(t *testing.T) {
 	}
 }
 
-// :events on undoes a session off — reopening immediately in the tree view.
 func TestEventsCommand_On_ReopensThePane(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	teaModel, _ := m.handleKeyMsg(testKeyMsg(":"))
@@ -801,7 +765,6 @@ func TestEventsCommand_On_ReopensThePane(t *testing.T) {
 	}
 }
 
-// A bare :events is not a command; it is rejected before it reaches the handler.
 func TestEventsCommand_Bare_IsMarkedInvalid(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
@@ -822,7 +785,6 @@ func TestEventsCommand_Bare_IsMarkedInvalid(t *testing.T) {
 	}
 }
 
-// A junk argument is rejected at submit, same as a bare :events.
 func TestEventsCommand_JunkArgument_IsMarkedInvalid(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
@@ -843,7 +805,6 @@ func TestEventsCommand_JunkArgument_IsMarkedInvalid(t *testing.T) {
 	}
 }
 
-// "always" makes the choice outlive the session: it lands in the config file.
 func TestEventsCommand_OffAlways_PersistsToConfig(t *testing.T) {
 	cfgPath := filepath.Join(t.TempDir(), "config.toml")
 	t.Setenv("ARGONAUT_CONFIG", cfgPath)
@@ -864,7 +825,6 @@ func TestEventsCommand_OffAlways_PersistsToConfig(t *testing.T) {
 	}
 }
 
-// :sync stays in the tree view, so — like the s key — it must not eat the pane.
 func TestSyncCommand_InTreeView_KeepsThePaneOpen(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
@@ -882,7 +842,6 @@ func TestSyncCommand_InTreeView_KeepsThePaneOpen(t *testing.T) {
 func TestViewJumpingCommand_ClosesTheOpenPane(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 
-	// ':' from the pane, then a command that navigates elsewhere
 	teaModel, _ := m.handleKeyMsg(testKeyMsg(":"))
 	m = runCommand(t, teaModel.(*Model), "cluster")
 
@@ -893,7 +852,7 @@ func TestViewJumpingCommand_ClosesTheOpenPane(t *testing.T) {
 
 func TestAppsBatchUpdate_RefreshesTreeSyncSummaryLive(t *testing.T) {
 	m := buildEventsPaneTestModel()
-	updated := m.state.Apps[0] // test-app
+	updated := m.state.Apps[0]
 	updated.SyncOp = &model.SyncOpSummary{
 		Phase:      "Failed",
 		StartedAt:  time.Now().Add(-2 * time.Minute),
@@ -912,12 +871,10 @@ func TestAppsBatchUpdate_RefreshesTreeSyncSummaryLive(t *testing.T) {
 	}
 }
 
-// The watch stream is the pane's freshness signal: an update for the app the
-// pane is showing arms a debounced refresh, so a sync or health change shows
-// up without waiting for the polling interval.
 func TestAppsBatchUpdate_ForPaneApp_ArmsWatchRefresh(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
-	m.watchGeneration = 7 // a foreign generation keeps the consume chain out of cmd
+	generationThatReadsNoWatch := 7
+	m.watchGeneration = generationThatReadsNoWatch
 	updated := m.state.Apps[0]
 	updated.SyncOp = &model.SyncOpSummary{Phase: "Succeeded", FinishedAt: time.Now()}
 
@@ -931,8 +888,6 @@ func TestAppsBatchUpdate_ForPaneApp_ArmsWatchRefresh(t *testing.T) {
 	}
 }
 
-// A sync emits a burst of watch updates; one armed tick absorbs the burst
-// instead of refetching per update.
 func TestAppsBatchUpdate_WhileRefreshArmed_Coalesces(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.watchGeneration = 7
@@ -953,12 +908,10 @@ func TestAppsBatchUpdate_WhileRefreshArmed_Coalesces(t *testing.T) {
 	}
 }
 
-// Only the app the pane is showing is a freshness signal; churn on other
-// apps must not refetch it.
 func TestAppsBatchUpdate_ForOtherApp_DoesNotArmWatchRefresh(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.watchGeneration = 7
-	other := m.state.Apps[1] // zzz-other-app
+	other := m.state.Apps[1]
 
 	_, cmd := m.Update(model.AppsBatchUpdateMsg{
 		Updates:     []model.AppUpdatedMsg{{App: other}},
@@ -970,8 +923,6 @@ func TestAppsBatchUpdate_ForOtherApp_DoesNotArmWatchRefresh(t *testing.T) {
 	}
 }
 
-// When the coalescing window closes, the pane refetches in the background —
-// no loading placeholder — and the next watch update can arm again.
 func TestPaneWatchRefreshDue_RefetchesAndDisarms(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.watchGeneration = 7
@@ -1020,11 +971,8 @@ func TestPaneWatchRefreshDue_RefetchesAndDisarms(t *testing.T) {
 	}
 }
 
-// A pending tick belongs to the load it was armed for: after a retarget,
-// updates must arm for the new load instead of being absorbed by a stale
-// tick that will die on its seq check.
 func TestAppsBatchUpdate_AfterRetarget_ArmsForTheNewLoad(t *testing.T) {
-	m := openEventsPane(t, buildEventsPaneTestModel()) // opened on the Pod row
+	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.watchGeneration = 7
 	batch := model.AppsBatchUpdateMsg{
 		Updates:     []model.AppUpdatedMsg{{App: m.state.Apps[0]}},
@@ -1034,7 +982,7 @@ func TestAppsBatchUpdate_AfterRetarget_ArmsForTheNewLoad(t *testing.T) {
 	if cmd == nil {
 		t.Fatal("setup: the first update must arm")
 	}
-	teaModel, _ = teaModel.(*Model).handleKeyMsg(testKeyMsg("k")) // retarget to the root
+	teaModel, _ = teaModel.(*Model).handleKeyMsg(testKeyMsg("k"))
 	m = teaModel.(*Model)
 
 	_, cmd = m.Update(batch)
@@ -1044,8 +992,6 @@ func TestAppsBatchUpdate_AfterRetarget_ArmsForTheNewLoad(t *testing.T) {
 	}
 }
 
-// A retarget between the arm and the tick supersedes the refresh: the new
-// target's own load is already running.
 func TestPaneWatchRefreshDue_FromSupersededLoad_IsDropped(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	teaModel, _ := m.Update(model.EventsLoadedMsg{
@@ -1066,12 +1012,10 @@ func TestPaneWatchRefreshDue_FromSupersededLoad_IsDropped(t *testing.T) {
 	_, cmd := m.Update(paneWatchRefreshDueMsg{switchEpoch: m.switchEpoch, loadSeq: m.state.Events.LoadSeq - 1})
 
 	if cmd != nil {
-		t.Error("expected a superseded watch-refresh tick to be dropped")
+		t.Error("expected a superseded watch-refresh tick to be dropped: the newer load fetches for itself")
 	}
 }
 
-// Two apps sharing a name in different ArgoCD namespaces: only the pane's
-// own app is a freshness signal (ADR-0004).
 func TestAppsBatchUpdate_SameNameOtherNamespace_DoesNotArmWatchRefresh(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.watchGeneration = 7
@@ -1089,8 +1033,6 @@ func TestAppsBatchUpdate_SameNameOtherNamespace_DoesNotArmWatchRefresh(t *testin
 	}
 }
 
-// The pane is part of the tree view: it opens by itself once the tree loads,
-// targeting the selected row, and starts its fetches.
 func TestResourceTreeLoaded_AutoOpensThePane(t *testing.T) {
 	m := buildEventsPaneTestModel()
 	m.state.Events = nil
@@ -1142,10 +1084,8 @@ func TestResourceTreeLoaded_AutoOpenDisabled_KeepsPaneClosed(t *testing.T) {
 	}
 }
 
-// A later tree load (multi-app streams, watch reloads) must not reset a pane
-// that is already open and possibly retargeted.
 func TestResourceTreeLoaded_PaneAlreadyOpen_IsLeftAlone(t *testing.T) {
-	m := openEventsPane(t, buildEventsPaneTestModel()) // opened on the Pod row
+	m := openEventsPane(t, buildEventsPaneTestModel())
 	targetBefore := m.state.Events.Target
 	seqBefore := m.state.Events.LoadSeq
 	treeJSON, err := json.Marshal(api.ResourceTree{Nodes: []api.ResourceNode{
@@ -1166,8 +1106,6 @@ func TestResourceTreeLoaded_PaneAlreadyOpen_IsLeftAlone(t *testing.T) {
 	}
 }
 
-// Drilling into a child app replaces the tree session; the pane must not
-// keep pointing at the old app's resources while the child tree loads.
 func TestDrillIntoChildApp_ClosesTheStalePane(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	childNs := "argocd"
@@ -1175,7 +1113,7 @@ func TestDrillIntoChildApp_ClosesTheStalePane(t *testing.T) {
 	m.treeView.UpsertAppTree("test-app", &api.ResourceTree{Nodes: []api.ResourceNode{
 		{UID: "child-app-uid", Group: "argoproj.io", Version: "v1alpha1", Kind: "Application", Name: "child-app", Namespace: &childNs},
 	}})
-	m.treeView.SetSelectedIndex(1) // the child Application row
+	m.treeView.SetSelectedIndex(1)
 
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("enter"))
 	mm := teaModel.(*Model)
@@ -1185,8 +1123,6 @@ func TestDrillIntoChildApp_ClosesTheStalePane(t *testing.T) {
 	}
 }
 
-// Two apps share a name; the summary under the tree root must come from the
-// tree-scoped app, not the first name-match in the list.
 func TestResourceTreeLoaded_SyncSummary_DisambiguatesAppByNamespace(t *testing.T) {
 	m := buildEventsPaneTestModel()
 	nsArgocd := "argocd"
@@ -1253,16 +1189,12 @@ func TestResourceTreeLoaded_SetsSyncSummaryFromAppList(t *testing.T) {
 	}
 }
 
-// Two apps share a name in different ArgoCD namespaces; the pane target must
-// use the tree-scoped app's namespace, not the first name-match in the list.
-// Two apps share a name in different ArgoCD namespaces; the pane target must
-// use the tree-scoped app's namespace, not the first name-match in the list.
 func TestPaneTargets_DisambiguateAppByNamespace(t *testing.T) {
 	m := buildEventsPaneTestModel()
 	nsArgocd := "argocd"
 	nsTeamA := "team-a"
 	m.state.Apps = []model.App{
-		{Name: "my-app", AppNamespace: &nsArgocd}, // wrong app first in the slice
+		{Name: "my-app", AppNamespace: &nsArgocd},
 		{Name: "my-app", AppNamespace: &nsTeamA},
 	}
 	m.state.UI.TreeApp = &model.TreeAppInfo{Name: "my-app", AppNamespace: &nsTeamA}
@@ -1275,7 +1207,7 @@ func TestPaneTargets_DisambiguateAppByNamespace(t *testing.T) {
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("e"))
 	mm := teaModel.(*Model)
 	if got := mm.state.Events.Target.AppNamespace; got != nsTeamA {
-		t.Errorf("events target should use the tree app's namespace %q, got %q", nsTeamA, got)
+		t.Errorf("events target should use the tree app's namespace %q, not that of the first app with the name, got %q", nsTeamA, got)
 	}
 }
 
@@ -1289,7 +1221,8 @@ func TestLoadEvents_ProducesGatedMessageWithData(t *testing.T) {
 	defer server.Close()
 
 	m := buildEventsPaneTestModel()
-	m.switchEpoch = 42 // nonzero so an omitted SwitchEpoch cannot pass vacuously
+	nonzeroEpoch := 42
+	m.switchEpoch = nonzeroEpoch
 	m.state.Server = &model.Server{BaseURL: server.URL, Token: "test-token"}
 	target := model.EventsTarget{AppName: "test-app", AppNamespace: "test-namespace"}
 
@@ -1300,7 +1233,7 @@ func TestLoadEvents_ProducesGatedMessageWithData(t *testing.T) {
 		t.Fatalf("expected EventsLoadedMsg, got %T: %+v", msg, msg)
 	}
 	if loaded.Target != target || loaded.SwitchEpoch != m.switchEpoch || loaded.LoadSeq != 1 {
-		t.Errorf("expected gating fields carried through, got %+v", loaded)
+		t.Errorf("expected gating fields carried through, an omitted SwitchEpoch is 0, got %+v", loaded)
 	}
 	if len(loaded.Items) != 1 || loaded.Items[0].Reason != "BackOff" {
 		t.Errorf("expected the fetched events, got %+v", loaded.Items)
@@ -1326,7 +1259,8 @@ func TestLoadSyncStatus_FetchesFullOperationState(t *testing.T) {
 	defer server.Close()
 
 	m := buildEventsPaneTestModel()
-	m.switchEpoch = 42 // nonzero so an omitted SwitchEpoch cannot pass vacuously
+	nonzeroEpoch := 42
+	m.switchEpoch = nonzeroEpoch
 	m.state.Server = &model.Server{BaseURL: server.URL, Token: "test-token"}
 	target := model.SyncStatusTarget{AppName: "test-app", AppNamespace: "test-namespace"}
 
@@ -1337,7 +1271,7 @@ func TestLoadSyncStatus_FetchesFullOperationState(t *testing.T) {
 		t.Fatalf("expected SyncStatusLoadedMsg, got %T: %+v", msg, msg)
 	}
 	if loaded.Target != target || loaded.SwitchEpoch != m.switchEpoch || loaded.LoadSeq != 1 {
-		t.Errorf("expected gating fields carried through, got %+v", loaded)
+		t.Errorf("expected gating fields carried through, an omitted SwitchEpoch is 0, got %+v", loaded)
 	}
 	if loaded.Details == nil || loaded.Details.Phase != "Failed" ||
 		loaded.Details.Revision != "a1b2c3d" || len(loaded.Details.Resources) != 1 {
@@ -1347,7 +1281,8 @@ func TestLoadSyncStatus_FetchesFullOperationState(t *testing.T) {
 
 func TestTreeKeyE_OnResourceRow_OpensResourceEvents(t *testing.T) {
 	m := buildEventsPaneTestModel()
-	m.treeView.SetSelectedIndex(1) // row 0 is the synthetic root, row 1 the Pod
+	podRowBelowTheRoot := 1
+	m.treeView.SetSelectedIndex(podRowBelowTheRoot)
 
 	teaModel, cmd := m.handleKeyMsg(testKeyMsg("e"))
 	mm := teaModel.(*Model)

@@ -3,19 +3,18 @@ package main
 import (
 	"errors"
 	"fmt"
-	"go/ast"
-	"go/parser"
-	"go/token"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/darksworm/argonaut/pkg/api"
+	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/model"
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
 )
@@ -451,52 +450,20 @@ func TestChar_C3_CommandsCaptureTargetAtBuild(t *testing.T) {
 	compareWithGolden(t, "char_c3_capture_at_build", b.String())
 }
 
-func c3CanonicalCaseLabels(t *testing.T, path string) []string {
+func c3HandledCommands(t *testing.T) []string {
 	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ParseComments)
-	if err != nil {
-		t.Fatalf("parse %s: %v", path, err)
-	}
-	seen := map[string]bool{}
-	ast.Inspect(file, func(n ast.Node) bool {
-		sw, ok := n.(*ast.SwitchStmt)
-		if !ok {
-			return true
-		}
-		if tag, ok := sw.Tag.(*ast.Ident); ok && tag.Name == "canonical" {
-			c3CollectStringCases(sw, seen)
-		}
-		return true
-	})
-	labels := make([]string, 0, len(seen))
-	for label := range seen {
-		labels = append(labels, label)
-	}
-	sort.Strings(labels)
-	return labels
-}
-
-func c3CollectStringCases(sw *ast.SwitchStmt, seen map[string]bool) {
-	for _, stmt := range sw.Body.List {
-		clause, ok := stmt.(*ast.CaseClause)
-		if !ok {
-			continue
-		}
-		c3AddStringLabels(clause.List, seen)
-	}
-}
-
-func c3AddStringLabels(exprs []ast.Expr, seen map[string]bool) {
-	for _, expr := range exprs {
-		if lit, ok := expr.(*ast.BasicLit); ok && lit.Kind == token.STRING {
-			s, _ := strconv.Unquote(lit.Value)
-			seen[s] = true
+	engine := autocomplete.NewAutocompleteEngine()
+	handled := map[string]bool{}
+	for _, list := range tandemCommandSwitchesAndTables(t, tandemOfferedCommands()) {
+		for _, name := range list.names {
+			handled[engine.ResolveAlias(name)] = true
 		}
 	}
+	return slices.Sorted(maps.Keys(handled))
 }
 
 func TestChar_C3_ConsistencyGuardSeesEveryCommand(t *testing.T) {
-	labels := c3CanonicalCaseLabels(t, "input_components.go")
-	got := fmt.Sprintf("%d case strings in switch canonical\n%s\n", len(labels), strings.Join(labels, "\n"))
+	commands := c3HandledCommands(t)
+	got := fmt.Sprintf("%d commands in the command switches and tables\n%s\n", len(commands), strings.Join(commands, "\n"))
 	compareWithGolden(t, "char_c3_command_set", got)
 }

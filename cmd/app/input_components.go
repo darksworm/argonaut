@@ -509,94 +509,11 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 }
 
 func (m *Model) dispatchCommandCall(call commandCall) (tea.Model, tea.Cmd) {
-	families := []func(commandCall) (tea.Model, tea.Cmd, bool){
-		m.runSessionCommandFamily,
-		m.runAppActionCommandFamily,
-		m.runNavigationCommandFamily,
+	run, ok := commandHandlers[call.name]
+	if !ok {
+		return m.runUnknownCommand(call)
 	}
-	for _, family := range families {
-		if next, cmd, ok := family(call); ok {
-			return next, cmd
-		}
-	}
-	return m.runUnknownCommand(call)
-}
-
-func (m *Model) runSessionCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
-	canonical := call.name
-	switch canonical {
-	case "events":
-		return commandHandled(m.handleEventsCommand(call.allArgs))
-	case "delta-hint":
-		return commandHandled(m.handleDeltaHintCommand(call.allArgs))
-	case "logs":
-		return commandHandled(m.runLogsCommand())
-	case "help":
-		return commandHandled(m.handleShowHelp())
-	case "theme":
-		return commandHandled(m.handleThemeCommand(call.arg))
-	case "sort":
-		return commandHandled(m.handleSortCommand(call.allArgs))
-	case "quit", "q", "q!", "wq", "wq!", "exit":
-		return commandHandled(m.runQuitCommand())
-	case "upgrade", "update":
-		return commandHandled(m.runUpgradeCommand())
-	case "changelog", "whatsnew", "news":
-		return commandHandled(m.runChangelogCommand())
-	}
-	return m, nil, false
-}
-
-func (m *Model) runAppActionCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
-	canonical := call.name
-	switch canonical {
-	case "sync":
-		return commandHandled(m.runSyncCommand())
-	case "syncpolicy":
-		return commandHandled(m.handleSyncPolicyCommand(call.arg))
-	case "terminate":
-		return commandHandled(m.handleTerminateOperation())
-	case "refresh":
-		return commandHandled(m.handleRefreshCommand(call.arg, false))
-	case "refresh!":
-		return commandHandled(m.handleRefreshCommand(call.arg, true))
-	case "delete", "del":
-		return commandHandled(m.runDeleteCommand(call))
-	case "rollback":
-		return commandHandled(m.runRollbackCommand(call))
-	case "resources", "res", "r":
-		return commandHandled(m.runResourcesCommand(call))
-	case "diff":
-		return commandHandled(m.runDiffCommand(call))
-	}
-	return m, nil, false
-}
-
-func (m *Model) runNavigationCommandFamily(call commandCall) (tea.Model, tea.Cmd, bool) {
-	canonical := call.name
-	switch canonical {
-	case "all":
-		return commandHandled(m.runAllCommand())
-	case "up":
-		return commandHandled(m.handleEscape())
-	case "cluster", "clusters", "cls":
-		return commandHandled(m.runClusterCommand(call.arg))
-	case "namespace", "namespaces", "ns":
-		return commandHandled(m.runNamespaceCommand(call.arg))
-	case "project", "projects", "proj":
-		return commandHandled(m.runProjectCommand(call.arg))
-	case "app", "apps":
-		return commandHandled(m.runAppCommand(call.arg))
-	case "appset", "appsets", "applicationset", "applicationsets", "as":
-		return commandHandled(m.runAppSetCommand(call.arg))
-	case "context", "contexts", "argocd", "ctx":
-		return commandHandled(m.runContextCommand(call))
-	}
-	return m, nil, false
-}
-
-func commandHandled(next tea.Model, cmd tea.Cmd) (tea.Model, tea.Cmd, bool) {
-	return next, cmd, true
+	return run(m, call)
 }
 
 func (m *Model) typeIntoCommandInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
