@@ -175,10 +175,13 @@ func (m *Model) onPruneConfirmCompleted(msg model.PruneConfirmCompletedMsg) (tea
 		return m, nil
 	}
 	awaited := m.pruneDialogAwaits(msg.Target, msg.RequestSeq)
-	if msg.Outcome != model.PruneConfirmed {
-		return m, m.showPruneFailure(msg, awaited)
-	}
-	if awaited {
+	switch {
+	case msg.Outcome != model.PruneConfirmed && awaited:
+		m.showPruneFailure(msg)
+		return m, nil
+	case msg.Outcome != model.PruneConfirmed:
+		return m, m.reportPrune(pruneFailureStatus(msg))
+	case awaited:
 		m.closePruneConfirm()
 	}
 	report := m.reportPrune("Prune confirmed for " + qualifiedAppName(msg.Target))
@@ -188,18 +191,17 @@ func (m *Model) onPruneConfirmCompleted(msg model.PruneConfirmCompletedMsg) (tea
 	return m, tea.Batch(report, m.paneRefreshCmds())
 }
 
-func (m *Model) showPruneFailure(msg model.PruneConfirmCompletedMsg, awaited bool) tea.Cmd {
-	status := strings.TrimSpace(qualifiedAppName(msg.Target) + ": " + msg.Failure.Reason + " " + msg.Failure.Advice)
-	if !awaited {
-		return m.reportPrune(status)
-	}
-	m.statusService.Set(status)
+func pruneFailureStatus(msg model.PruneConfirmCompletedMsg) string {
+	return strings.TrimSpace(qualifiedAppName(msg.Target) + ": " + msg.Failure.Reason + " " + msg.Failure.Advice)
+}
+
+func (m *Model) showPruneFailure(msg model.PruneConfirmCompletedMsg) {
+	m.statusService.Set(pruneFailureStatus(msg))
 	st := m.state.Modals.PruneConfirm
 	st.Failure, st.DeleteFocused, st.Step = msg.Failure, false, model.PruneDialogReady
 	if msg.Outcome == model.PruneSyncChanged {
 		st.Step = model.PruneDialogStopped
 	}
-	return nil
 }
 
 func (m *Model) handleConfirmPruneKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {

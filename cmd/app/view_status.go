@@ -91,14 +91,6 @@ func (m *Model) statusReadyText(position string) string {
 	return statusText
 }
 
-func (m *Model) offersPruneConfirm() bool {
-	if m.state.Mode != model.ModeNormal || m.state.UI.FooterNotice != "" {
-		return false
-	}
-	_, waits := m.pruneWaitTarget()
-	return waits
-}
-
 func (m *Model) statusTextWithHints(leftText, statusText string) string {
 	if m.offersPruneConfirm() {
 		withPruneKey := "c: confirm prune • " + statusText
@@ -111,6 +103,14 @@ func (m *Model) statusTextWithHints(leftText, statusText string) string {
 		return m.fitStatusHints(leftText, hints, statusText)
 	}
 	return statusText
+}
+
+func (m *Model) offersPruneConfirm() bool {
+	if m.state.Mode != model.ModeNormal || m.state.UI.FooterNotice != "" {
+		return false
+	}
+	_, waits := m.pruneWaitTarget()
+	return waits
 }
 
 func (m *Model) statusHints() string {

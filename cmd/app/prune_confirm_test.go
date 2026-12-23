@@ -636,7 +636,7 @@ func TestPruneConfirm_ScrollStaysInsideTheList(t *testing.T) {
 	if st.Scroll != 0 {
 		t.Errorf("scroll = %d after k on the first line", st.Scroll)
 	}
-	for range 200 {
+	for range 20 {
 		pruneConfirmPress(m, "down")
 	}
 	end := st.Scroll

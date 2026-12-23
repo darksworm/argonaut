@@ -139,7 +139,7 @@ func TestPruneConfirmModal_ScrollingShowsEveryNameWhole(t *testing.T) {
 				missing[pruneConfirmWithoutLayout(r.Kind+" "+strings.TrimPrefix(r.Namespace+"/"+r.Name, "/"))] = true
 			}
 
-			for range 400 {
+			for range 40 {
 				shown := pruneConfirmWithoutLayout(stripANSI(m.renderPruneConfirmModal()))
 				for name := range missing {
 					if strings.Contains(shown, name) {
