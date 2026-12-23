@@ -106,8 +106,8 @@ state:
   + state.SavedNavigation[0].TreeApp.Name = "stale"
   + state.SavedNavigation[0].TreeApp.AppNamespace = &"stale-ns"
   + state.SavedSelections.SelectedApps.len = 2
-  + state.SavedSelections.SelectedApps["api"] = true
-  + state.SavedSelections.SelectedApps["worker"] = true
+  + state.SavedSelections.SelectedApps["argocd/api"] = true
+  + state.SavedSelections.SelectedApps["argocd/worker"] = true
   + treeWatchCleanups = nil
 cmd: set
 probe:

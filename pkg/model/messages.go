@@ -162,8 +162,9 @@ type AppDeleteRequestMsg struct {
 }
 
 type AppDeleteSuccessMsg struct {
-	AppName     string
-	SwitchEpoch int
+	AppName      string
+	AppNamespace *string
+	SwitchEpoch  int
 }
 
 type AppDeleteErrorMsg struct {

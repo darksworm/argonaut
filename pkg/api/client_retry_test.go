@@ -10,9 +10,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// newConnectionDroppingServer returns a server that abruptly closes the
-// connection on every request, producing a retryable network error, plus a
-// counter of how many requests actually arrived.
 func newConnectionDroppingServer(t *testing.T) (*httptest.Server, *atomic.Int32) {
 	t.Helper()
 	var hits atomic.Int32

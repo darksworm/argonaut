@@ -3,34 +3,34 @@ cursor row: app web/team-a
 == direct handleToggleSelection()
 state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
-  + state.Selections.SelectedApps["web"] = true
+  + state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
-checked rows: [web/team-a web/team-b]
+checked rows: [web/team-a]
 
 ### step 2: cursor 0
 cursor row: app api/argocd
 == direct handleToggleSelection()
 state:
   ~ state.Selections.SelectedApps.len: 1 -> 2
-  + state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["argocd/api"] = true
 cmd: nil
-checked rows: [web/team-a api/argocd web/team-b]
+checked rows: [web/team-a api/argocd]
 
 ### step 3: cursor 2
 cursor row: app web/team-b
 == direct handleToggleSelection()
 state:
-  ~ state.Selections.SelectedApps.len: 2 -> 1
-  - state.Selections.SelectedApps["web"] = true
+  ~ state.Selections.SelectedApps.len: 2 -> 3
+  + state.Selections.SelectedApps["team-b/web"] = true
 cmd: nil
-checked rows: [api/argocd]
+checked rows: [web/team-a api/argocd web/team-b]
 
 ### step 4: cursor 1
 cursor row: app web/team-a
 == direct handleToggleSelection()
 state:
-  ~ state.Selections.SelectedApps.len: 1 -> 2
-  + state.Selections.SelectedApps["web"] = true
+  ~ state.Selections.SelectedApps.len: 3 -> 2
+  - state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
-checked rows: [web/team-a api/argocd web/team-b]
+checked rows: [api/argocd web/team-b]
 

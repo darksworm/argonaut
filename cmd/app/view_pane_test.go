@@ -12,18 +12,16 @@ import (
 
 var paneNow = time.Date(2026, 8, 4, 12, 2, 0, 0, time.UTC)
 
-// withRealPalette gives the package palette real colors for tests that
-// assert styling — the zero palette renders everything unstyled, which made
-// style assertions pass vacuously.
 func withRealPalette(t *testing.T) {
 	t.Helper()
 	old := currentPalette
 	currentPalette = theme.Default()
 	t.Cleanup(func() { currentPalette = old })
+	if lipgloss.NewStyle().Foreground(currentPalette.Text).Render("x") == "x" {
+		t.Fatal("the palette renders no colour, so every style assertion would pass")
+	}
 }
 
-// Reasons sit flush against the frame padding — warnings are distinguished
-// by color alone, not a marker column.
 func TestRenderEventCards_ReasonsAreFlushLeft(t *testing.T) {
 	events := []model.ResourceEvent{
 		{
@@ -62,7 +60,6 @@ func TestRenderEventCards_ReasonsAreFlushLeft(t *testing.T) {
 	}
 }
 
-// The session's own username reads as "you" in event messages.
 func TestRenderEventCards_CurrentUserBecomesYou(t *testing.T) {
 	events := []model.ResourceEvent{{
 		Reason:   "OperationStarted",
@@ -81,7 +78,6 @@ func TestRenderEventCards_CurrentUserBecomesYou(t *testing.T) {
 	}
 }
 
-// Shas get their identity color so the same sha is spottable across cards.
 func TestRenderEventCards_ShasGetIdentityColors(t *testing.T) {
 	events := []model.ResourceEvent{{
 		Reason:   "OperationStarted",
@@ -99,8 +95,6 @@ func TestRenderEventCards_ShasGetIdentityColors(t *testing.T) {
 	}
 }
 
-// Pod-template hashes (8-10 hex) deserve identity colors too, not only
-// shortened git shas.
 func TestRenderEventCards_TemplateHashesGetIdentityColors(t *testing.T) {
 	events := []model.ResourceEvent{{
 		Reason:   "SwitchService",
@@ -118,7 +112,6 @@ func TestRenderEventCards_TemplateHashesGetIdentityColors(t *testing.T) {
 	}
 }
 
-// The substituted "you" stands out from the dim message text.
 func TestRenderEventCards_YouIsHighlighted(t *testing.T) {
 	events := []model.ResourceEvent{{
 		Reason:   "OperationStarted",
@@ -197,7 +190,7 @@ func TestRenderResourceStatusBody_FieldsAndLastSyncResult(t *testing.T) {
 }
 
 func TestRenderResourceStatusBody_SkipsAbsentFields(t *testing.T) {
-	status := &model.ResourceStatusSummary{Sync: "Synced"} // no health, no age, no message
+	status := &model.ResourceStatusSummary{Sync: "Synced"}
 
 	lines := renderResourceStatusBody(status, nil, model.EventsResource{Kind: "ConfigMap", Name: "cfg"}, 46, paneNow)
 	joined := stripANSI(strings.Join(lines, "\n"))
@@ -293,8 +286,6 @@ func TestRenderSyncStatusBody_LongKind_TruncatesKindNotStatus(t *testing.T) {
 		Phase:     "Failed",
 		StartedAt: paneNow,
 		Resources: []model.SyncResourceResult{
-			// A CRD-length kind: longer than the row can absorb by
-			// truncating the name alone
 			{Kind: "SomeVeryLongCustomResourceDefinitionKind", Namespace: "default", Name: "web", Status: "SyncFailed"},
 		},
 	}
@@ -333,7 +324,7 @@ func TestRenderSyncStatusBody_RunningOperationDurationTicksFromNow(t *testing.T)
 }
 
 func TestPaneLayout_WideTerminal_SplitsSideBySide(t *testing.T) {
-	m := buildEventsPaneTestModel() // 120 cols
+	m := buildEventsPaneTestModel()
 	m.state.Terminal.Cols = 100
 
 	l := m.paneLayout(16)
@@ -344,18 +335,14 @@ func TestPaneLayout_WideTerminal_SplitsSideBySide(t *testing.T) {
 	if l.paneBoxWidth != 50 {
 		t.Errorf("expected pane box width 50, got %d", l.paneBoxWidth)
 	}
-	// renderTreePanel renders 2 narrower than given: 50 → the 48-wide box
-	// of the design mock, flush against the 50-wide pane
 	if l.treeBoxWidth != 50 {
-		t.Errorf("expected tree box width 50 at 100 cols, got %d", l.treeBoxWidth)
+		t.Errorf("expected tree box width 50 at 100 cols (renderTreePanel draws it 2 narrower), got %d", l.treeBoxWidth)
 	}
 	if l.paneBodyWidth != 46 {
 		t.Errorf("expected pane body width 46, got %d", l.paneBodyWidth)
 	}
 }
 
-// Tree width has diminishing returns: once it has ~80 rendered columns,
-// additional terminal width goes to the pane (up to its own cap).
 func TestPaneLayout_WideTerminal_GivesGrowthToThePane(t *testing.T) {
 	m := buildEventsPaneTestModel()
 
@@ -368,7 +355,6 @@ func TestPaneLayout_WideTerminal_GivesGrowthToThePane(t *testing.T) {
 		t.Errorf("at 180 cols expected tree box 82, got %d", l.treeBoxWidth)
 	}
 
-	// Beyond the pane's cap the tree resumes growing
 	m.state.Terminal.Cols = 240
 	l = m.paneLayout(16)
 	if l.paneBoxWidth != 100 {
@@ -391,7 +377,6 @@ func TestPaneLayout_NarrowTerminal_FallsBackToBottomPane(t *testing.T) {
 	if l.paneBodyRows != 12 {
 		t.Errorf("expected pane body rows clamp(18-6,3,12)=12, got %d", l.paneBodyRows)
 	}
-	// Total height must not change: tree body + pane body + pane borders = budget
 	if got := l.treeBodyRows + l.paneBodyRows + 2; got != 18 {
 		t.Errorf("expected the stacked layout to spend exactly the 18-row budget, got %d", got)
 	}
@@ -422,14 +407,12 @@ func TestPaneLayout_TinyBudgets_NeverGoNegative(t *testing.T) {
 	}
 }
 
-// The side-by-side row must end flush with the other full-width elements
-// (status line, command bar, the pane-closed tree box) — no right-edge gap.
 func TestSideBySideLayout_FillsTheFullContentWidth(t *testing.T) {
-	m := openEventsPane(t, buildEventsPaneTestModel()) // 120 cols → side layout
+	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.state.Events.Loading = false
 	m.state.Events.Items = []model.ResourceEvent{{Reason: "BackOff", Message: "x", Count: 1, LastSeen: paneNow}}
 
-	fullWidth := lipgloss.Width(m.renderTreePanel(10, m.state.Terminal.Cols)) // pane-closed box width
+	fullWidth := lipgloss.Width(m.renderTreePanel(10, m.state.Terminal.Cols))
 
 	l := m.paneLayout(10)
 	row := lipgloss.JoinHorizontal(lipgloss.Top,
@@ -441,7 +424,7 @@ func TestSideBySideLayout_FillsTheFullContentWidth(t *testing.T) {
 }
 
 func TestRenderSidePane_ZeroRowBudget_DoesNotPanic(t *testing.T) {
-	m := openEventsPane(t, buildEventsPaneTestModel()) // 120 cols → side layout
+	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.state.Events.Loading = false
 	m.state.Events.Items = []model.ResourceEvent{{Reason: "BackOff", Message: "x", Count: 1, LastSeen: paneNow}}
 
@@ -449,15 +432,13 @@ func TestRenderSidePane_ZeroRowBudget_DoesNotPanic(t *testing.T) {
 }
 
 func TestRenderPaneFrame_MoreAboveMarker_LeavesRoomForTitleByCells(t *testing.T) {
-	// 29-cell title in a 50-cell frame: with the 15-cell marker it fits
-	// exactly; measuring the marker in bytes truncated it wrongly.
 	title := "Events · Pod web-6f7d9b-x4k2m"
 	frame := paneFrame{Title: title, Width: 50, BodyRows: 1, MoreAbove: true}
 
 	top := strings.Split(stripANSI(renderPaneFrame(frame, []string{"x"})), "\n")[0]
 
 	if !strings.Contains(top, title) {
-		t.Errorf("expected the full title to remain visible, got %q", top)
+		t.Errorf("expected the full title to remain visible (29 title cells and a 15-cell marker fit in 50, their bytes do not), got %q", top)
 	}
 	if w := len([]rune(top)); w != 50 {
 		t.Errorf("expected the top border to span exactly 50 cells, got %d", w)
@@ -476,7 +457,6 @@ func TestRenderPaneFrame_TitleAndBody(t *testing.T) {
 	if !strings.HasPrefix(lines[0], "╭─ Events · Pod web-1 ") || !strings.HasSuffix(lines[0], "╮") {
 		t.Errorf("expected the title embedded in the top border, got %q", lines[0])
 	}
-	// The first body row is always blank: breathing room under the title
 	if lines[1] != "│"+strings.Repeat(" ", 28)+"│" {
 		t.Errorf("expected the padding row under the title, got %q", lines[1])
 	}
@@ -493,21 +473,22 @@ func TestRenderPaneFrame_TitleAndBody(t *testing.T) {
 	}
 }
 
-// Content may use every row below the title padding — a pane that fits its
-// content exactly shows all of it, with no phantom scroll marker.
 func TestRenderSidePane_ContentFillingTheBodyExactly_ShowsItAll(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.state.Events.Loading = false
 	m.state.Events.DetailsLoading = false
-	m.state.Events.ResourceStatus = nil // no status block: the body is EVENTS + cards
-	// heading + 3 two-line cards + 2 separators = exactly 9 content lines
+	m.state.Events.ResourceStatus = nil
 	var events []model.ResourceEvent
 	for _, r := range []string{"A", "B", "C"} {
 		events = append(events, model.ResourceEvent{Reason: r, Message: "m", Count: 1, LastSeen: paneNow})
 	}
 	m.state.Events.Items = events
 
-	l := m.paneLayout(11) // paneBodyRows 10: padding row + all 9 content lines
+	l := m.paneLayout(11)
+	paddingRow, headingLine, cardLines, separators := 1, 1, 3*2, 2
+	if want := paddingRow + headingLine + cardLines + separators; l.paneBodyRows != want {
+		t.Fatalf("setup: the pane has %d body rows, want exactly the %d that the content fills", l.paneBodyRows, want)
+	}
 	out := stripANSI(m.renderSidePane(l))
 
 	if !strings.Contains(out, "C") {
@@ -518,20 +499,20 @@ func TestRenderSidePane_ContentFillingTheBodyExactly_ShowsItAll(t *testing.T) {
 	}
 }
 
-// The padding row consumes one physical row, so the scrollable capacity is
-// BodyRows-1 — the viewport math and markers must account for it.
 func TestRenderSidePane_PaddingRowReducesScrollCapacity(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
 	m.state.Events.Loading = false
-	// 3 two-line cards + 2 separators = exactly 8 content lines
 	var events []model.ResourceEvent
 	for _, r := range []string{"A", "B", "C"} {
 		events = append(events, model.ResourceEvent{Reason: r, Message: "m", Count: 1, LastSeen: paneNow})
 	}
 	m.state.Events.Items = events
 
-	l := m.paneLayout(8) // paneBodyRows 7: the padding row leaves capacity 6
-	// for 8 content lines → clipped
+	l := m.paneLayout(8)
+	paddingRow, cardLines, separators := 1, 3*2, 2
+	if capacity := l.paneBodyRows - paddingRow; capacity >= cardLines+separators {
+		t.Fatalf("setup: %d rows hold all the cards, so nothing is clipped", capacity)
+	}
 	out := stripANSI(m.renderSidePane(l))
 
 	if !strings.Contains(out, "▼ more below") {
@@ -543,6 +524,13 @@ func TestRenderSidePane_PaddingRowReducesScrollCapacity(t *testing.T) {
 	}
 	if content := strings.Trim(stripANSI(lines[1]), "│ "); content != "" {
 		t.Errorf("expected the padding row directly under the title, got %q", lines[1])
+	}
+
+	m.state.Events.ResourceStatus = nil
+	headingLine := 1
+	bodyRowsForTheContentAlone := m.paneLayout(headingLine + cardLines + separators + 1)
+	if out := stripANSI(m.renderSidePane(bodyRowsForTheContentAlone)); !strings.Contains(out, "▼ more below") {
+		t.Errorf("expected the last line to be clipped: the pane has a row per content line, but the padding row takes one:\n%s", out)
 	}
 }
 
@@ -559,7 +547,6 @@ func TestRenderPaneFrame_StatusAnchorsInTopBorderRight(t *testing.T) {
 		t.Errorf("expected no status in the bottom border, got %q", bottom)
 	}
 
-	// With the ▲ marker up too, the marker keeps the corner
 	frame.MoreAbove = true
 	top := strings.Split(stripANSI(renderPaneFrame(frame, []string{"x"})), "\n")[0]
 	if !strings.HasSuffix(top, " ⟳ 10s ─ ▲ more above ─╮") {
@@ -583,21 +570,17 @@ func TestRenderPaneFrame_ScrollMarkersAnchorInBorders(t *testing.T) {
 		t.Errorf("expected the bottom border to carry the ▼ marker at its right edge, got %q", lines[len(lines)-1])
 	}
 
-	// Markers only when clipped in that direction
 	plain := stripANSI(renderPaneFrame(paneFrame{Title: "Events", Width: 40, BodyRows: 1}, []string{"x"}))
 	if strings.Contains(plain, "▲") || strings.Contains(plain, "▼") {
 		t.Errorf("expected no markers when nothing is clipped:\n%s", plain)
 	}
 }
 
-// The layout must never exceed the terminal height — an extra line scrolls
-// the banner's top row off the screen.
 func TestMainLayout_WithPaneOpen_FitsTheTerminalHeight(t *testing.T) {
 	for _, size := range []struct{ cols, rows int }{
 		{100, 24}, {120, 30}, {140, 40}, {80, 24}, {101, 24}, {200, 50}, {170, 45},
 	} {
 		m := buildEventsPaneTestModel()
-		// The full-size banner (ASCII logo) renders with a server configured
 		m.state.Server = &model.Server{BaseURL: "https://argo.example.com"}
 		m.state.APIVersion = "v2.10.3"
 		m.state.Terminal.Cols, m.state.Terminal.Rows = size.cols, size.rows

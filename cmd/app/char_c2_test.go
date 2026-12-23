@@ -42,7 +42,7 @@ var c2Starts = map[string]func(m *Model){
 		s.ScopeNamespaces = model.StringSetFromSlice([]string{"web"})
 		s.ScopeProjects = model.StringSetFromSlice([]string{"shop"})
 		s.ScopeApplicationSets = model.StringSetFromSlice([]string{"shop-set"})
-		s.SelectedApps = model.StringSetFromSlice([]string{"worker"})
+		s.SelectedApps = charCheckSet("worker")
 		m.state.Navigation.SelectedIdx = 2
 	},
 	"tree": func(m *Model) {

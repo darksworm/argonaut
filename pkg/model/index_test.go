@@ -83,26 +83,21 @@ func TestBuildAppIndex_MultipleApps_SortedUnique(t *testing.T) {
 	if idx.Total != 3 {
 		t.Fatalf("expected Total 3, got %d", idx.Total)
 	}
-	// Clusters sorted
 	if !reflect.DeepEqual(idx.Clusters, []string{"prod", "staging"}) {
 		t.Errorf("Clusters = %v, want [prod staging]", idx.Clusters)
 	}
-	// Namespaces sorted (deduplicated)
 	if !reflect.DeepEqual(idx.Namespaces, []string{"ns-a", "ns-b"}) {
 		t.Errorf("Namespaces = %v, want [ns-a ns-b]", idx.Namespaces)
 	}
-	// Projects sorted (deduplicated)
 	if !reflect.DeepEqual(idx.Projects, []string{"proj-1", "proj-2"}) {
 		t.Errorf("Projects = %v, want [proj-1 proj-2]", idx.Projects)
 	}
-	// ByCluster
 	if !reflect.DeepEqual(idx.ByCluster["prod"], []int{0, 2}) {
 		t.Errorf("ByCluster[prod] = %v, want [0 2]", idx.ByCluster["prod"])
 	}
 	if !reflect.DeepEqual(idx.ByCluster["staging"], []int{1}) {
 		t.Errorf("ByCluster[staging] = %v, want [1]", idx.ByCluster["staging"])
 	}
-	// NameToIndex
 	for i, app := range apps {
 		if idx.NameToIndex[app.Name] != i {
 			t.Errorf("NameToIndex[%s] = %d, want %d", app.Name, idx.NameToIndex[app.Name], i)
@@ -111,7 +106,6 @@ func TestBuildAppIndex_MultipleApps_SortedUnique(t *testing.T) {
 }
 
 func TestBuildAppIndex_EmptyStringFields(t *testing.T) {
-	// Empty strings for optional fields should not be indexed
 	empty := ""
 	apps := []App{
 		{Name: "test", ClusterLabel: &empty, Namespace: &empty, Project: &empty, ApplicationSet: &empty},
@@ -175,13 +169,11 @@ func TestScopedProjects_WithScope(t *testing.T) {
 	}
 	idx := BuildAppIndex(apps)
 
-	// Scope to cluster c1 only
 	result := idx.ScopedProjects(apps, map[string]bool{"c1": true}, nil)
 	if !reflect.DeepEqual(result, []string{"p1", "p2"}) {
 		t.Errorf("ScopedProjects(c1, nil) = %v, want [p1 p2]", result)
 	}
 
-	// Scope to cluster c1 + namespace ns1
 	result = idx.ScopedProjects(apps, map[string]bool{"c1": true}, map[string]bool{"ns1": true})
 	if !reflect.DeepEqual(result, []string{"p1"}) {
 		t.Errorf("ScopedProjects(c1, ns1) = %v, want [p1]", result)
@@ -221,7 +213,6 @@ func TestScopedApps_WithScopes(t *testing.T) {
 		t.Errorf("ScopedApps(c1) = %v, want [a b]", names)
 	}
 
-	// Add namespace scope
 	sel.ScopeNamespaces = map[string]bool{"ns1": true}
 	result = idx.ScopedApps(apps, sel)
 	if len(result) != 1 || result[0].Name != "a" {
@@ -233,7 +224,7 @@ func TestScopedApps_ApplicationSetScope(t *testing.T) {
 	apps := []App{
 		{Name: "a", ApplicationSet: strPtr("set1")},
 		{Name: "b", ApplicationSet: strPtr("set2")},
-		{Name: "c"}, // no appset
+		{Name: "c"},
 	}
 	idx := BuildAppIndex(apps)
 

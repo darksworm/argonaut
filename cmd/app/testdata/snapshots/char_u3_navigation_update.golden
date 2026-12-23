@@ -82,7 +82,7 @@ logs: none
   msg.SelectedApps.len = 1
   msg.SelectedApps["web"] = true
 state:
-  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
   + state.Selections.SelectedApps["web"] = true
 cmd: nil
 logs: none
@@ -124,7 +124,7 @@ state:
   - state.Selections.ScopeClusters["old"] = true
   ~ state.Selections.ScopeNamespaces.len: 0 -> 1
   ~ state.Selections.ScopeProjects.len: 0 -> 3
-  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
   ~ scopeVersion: 5 -> 6
   ~ listNav.cursor: 6 -> 0
   ~ listNav.scrollOffset: 4 -> 0

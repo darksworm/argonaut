@@ -32,7 +32,7 @@ func tandemAppsChangingMessages() []tea.Msg {
 			Updates: []model.AppUpdatedMsg{{App: tandemApp("queue", "edge", "ops")}},
 			Deletes: []model.AppDeletedMsg{{AppName: "worker", AppNamespace: charStr("argocd")}},
 		},
-		model.AppDeleteSuccessMsg{AppName: "cache"},
+		model.AppDeleteSuccessMsg{AppName: "cache", AppNamespace: charStr("argocd")},
 		model.SyncPolicyCompletedMsg{Applied: []model.SyncPolicyApplied{
 			{Target: model.AppActionTarget{AppName: "queue", AppNamespace: charStr("argocd")}, Enabled: true, Prune: true},
 		}, SaveSeq: 1},

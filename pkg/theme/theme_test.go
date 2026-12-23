@@ -9,7 +9,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/config"
 )
 
-// Helper function to compare colors by creating them with lipgloss.Color
 func TestAllPresetsHaveRequiredColors(t *testing.T) {
 	themeNames := Names()
 	if len(themeNames) == 0 {
@@ -20,7 +19,6 @@ func TestAllPresetsHaveRequiredColors(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			palette := FromName(name)
 
-			// Test that all required colors are non-nil
 			if palette.Accent == nil {
 				t.Error("Accent color is nil")
 			}
@@ -79,7 +77,7 @@ func TestAllPresetsHaveRequiredColors(t *testing.T) {
 func TestFromName_ValidThemes(t *testing.T) {
 	testCases := []struct {
 		name     string
-		expected string // Expected accent color for verification
+		expected string
 	}{
 		{"dracula", "#bd93f9"},
 		{"nord", "#88c0d0"},
@@ -92,7 +90,6 @@ func TestFromName_ValidThemes(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			palette := FromName(tc.name)
 
-			// Compare colors by creating expected color and comparing string representation
 			expectedColor := lipgloss.Color(tc.expected)
 			if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
 				t.Errorf("Expected accent color %s, got %v", tc.expected, palette.Accent)
@@ -113,11 +110,10 @@ func TestFromName_InvalidThemes(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			palette := FromName(name)
 
-			// Should return default theme (tokyo-night)
-			expectedAccent := "#bb9af7"
-			expectedColor := lipgloss.Color(expectedAccent)
+			tokyoNightAccent := "#bb9af7"
+			expectedColor := lipgloss.Color(tokyoNightAccent)
 			if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
-				t.Errorf("Expected fallback to default theme with accent %s, got %v", expectedAccent, palette.Accent)
+				t.Errorf("Expected fallback to default theme with accent %s, got %v", tokyoNightAccent, palette.Accent)
 			}
 		})
 	}
@@ -131,21 +127,20 @@ func TestFromName_CaseInsensitive(t *testing.T) {
 		"DrAcUlA",
 	}
 
-	expected := "#bd93f9" // dracula accent
+	draculaAccent := "#bd93f9"
 
 	for _, name := range testCases {
 		t.Run(name, func(t *testing.T) {
 			palette := FromName(name)
-			expectedColor := lipgloss.Color(expected)
+			expectedColor := lipgloss.Color(draculaAccent)
 			if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
-				t.Errorf("Case insensitive lookup failed: expected %s, got %v", expected, palette.Accent)
+				t.Errorf("Case insensitive lookup failed: expected %s, got %v", draculaAccent, palette.Accent)
 			}
 		})
 	}
 }
 
 func TestGet_ExistingAndNonExisting(t *testing.T) {
-	// Test existing theme
 	palette, exists := Get("dracula")
 	if !exists {
 		t.Error("Expected dracula theme to exist")
@@ -156,7 +151,6 @@ func TestGet_ExistingAndNonExisting(t *testing.T) {
 		t.Errorf("Expected accent %s, got %v", expectedAccent, palette.Accent)
 	}
 
-	// Test non-existing theme
 	_, exists = Get("nonexistent")
 	if exists {
 		t.Error("Expected nonexistent theme to not exist")
@@ -166,8 +160,7 @@ func TestGet_ExistingAndNonExisting(t *testing.T) {
 func TestApplyOverrides_AllColorTypes(t *testing.T) {
 	base := FromName("dracula")
 
-	// Test without accent override first, so selected_bg can be independently set
-	overrides := map[string]string{
+	overridesWithoutAccentWhichAlsoSetsSelectedBG := map[string]string{
 		"warning":            "#00ff00",
 		"dim":                "#0000ff",
 		"success":            "#ffff00",
@@ -186,9 +179,8 @@ func TestApplyOverrides_AllColorTypes(t *testing.T) {
 		"dark_bg":            "#800000",
 	}
 
-	result := applyOverrides(base, overrides)
+	result := applyOverrides(base, overridesWithoutAccentWhichAlsoSetsSelectedBG)
 
-	// Verify each override was applied
 	testCases := []struct {
 		field    string
 		color    interface{}
@@ -203,7 +195,7 @@ func TestApplyOverrides_AllColorTypes(t *testing.T) {
 		{"info", result.Info, "#808080"},
 		{"text", result.Text, "#c0c0c0"},
 		{"gray", result.Gray, "#404040"},
-		{"selected_bg", result.SelectedBG, "#ff8080"}, // Should get its own value since no accent override
+		{"selected_bg", result.SelectedBG, "#ff8080"},
 		{"cursor_selected_bg", result.CursorSelectedBG, "#80ff80"},
 		{"cursor_bg", result.CursorBG, "#8080ff"},
 		{"border", result.Border, "#ffff80"},
@@ -221,7 +213,6 @@ func TestApplyOverrides_AllColorTypes(t *testing.T) {
 		})
 	}
 
-	// Test accent override separately to demonstrate sync behavior
 	accentOverrides := map[string]string{"accent": "#ff0000"}
 	accentResult := applyOverrides(base, accentOverrides)
 
@@ -229,7 +220,6 @@ func TestApplyOverrides_AllColorTypes(t *testing.T) {
 	if fmt.Sprintf("%v", accentResult.Accent) != fmt.Sprintf("%v", expectedAccentColor) {
 		t.Error("Accent override failed")
 	}
-	// Accent should sync with SelectedBG
 	if fmt.Sprintf("%v", accentResult.SelectedBG) != fmt.Sprintf("%v", expectedAccentColor) {
 		t.Error("Accent should sync with SelectedBG")
 	}
@@ -244,7 +234,6 @@ func TestApplyOverrides_AccentSyncsSelectedBG(t *testing.T) {
 
 	result := applyOverrides(base, overrides)
 
-	// Both accent and selected_bg should be updated when accent is overridden
 	expectedColor := lipgloss.Color("#ff0000")
 
 	if fmt.Sprintf("%v", result.Accent) != fmt.Sprintf("%v", expectedColor) {
@@ -264,14 +253,12 @@ func TestApplyOverrides_SelectedBGIndependent(t *testing.T) {
 
 	result := applyOverrides(base, overrides)
 
-	// selected_bg should be updated when overridden independently
 	expectedColor := lipgloss.Color("#ff8080")
 
 	if fmt.Sprintf("%v", result.SelectedBG) != fmt.Sprintf("%v", expectedColor) {
 		t.Errorf("Expected selected_bg to be #ff8080, got %v", result.SelectedBG)
 	}
 
-	// Accent should remain from base theme
 	originalAccent := base.Accent
 	if fmt.Sprintf("%v", result.Accent) != fmt.Sprintf("%v", originalAccent) {
 		t.Errorf("Expected accent to remain unchanged, got %v", result.Accent)
@@ -290,7 +277,6 @@ func TestApplyOverrides_UnknownKeysIgnored(t *testing.T) {
 
 	result := applyOverrides(base, overrides)
 
-	// Accent should remain unchanged
 	if fmt.Sprintf("%v", result.Accent) != fmt.Sprintf("%v", originalAccent) {
 		t.Errorf("Expected accent to remain %v, got %v", originalAccent, result.Accent)
 	}
@@ -305,7 +291,6 @@ func TestFromConfig_WithoutOverrides(t *testing.T) {
 
 	palette := FromConfig(cfg)
 
-	// Should match nord theme
 	expectedAccent := "#88c0d0"
 	expectedColor := lipgloss.Color(expectedAccent)
 	if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
@@ -326,7 +311,6 @@ func TestFromConfig_WithOverrides(t *testing.T) {
 
 	palette := FromConfig(cfg)
 
-	// Overrides should be applied
 	expectedAccentColor := lipgloss.Color("#ff0000")
 	if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedAccentColor) {
 		t.Errorf("Expected overridden accent #ff0000, got %v", palette.Accent)
@@ -337,8 +321,7 @@ func TestFromConfig_WithOverrides(t *testing.T) {
 		t.Errorf("Expected overridden warning #00ff00, got %v", palette.Warning)
 	}
 
-	// Non-overridden colors should remain from base theme (nord)
-	expectedSuccess := "#a3be8c" // nord success color
+	expectedSuccess := "#a3be8c"
 	expectedSuccessColor := lipgloss.Color(expectedSuccess)
 	if fmt.Sprintf("%v", palette.Success) != fmt.Sprintf("%v", expectedSuccessColor) {
 		t.Errorf("Expected nord success color %s, got %v", expectedSuccess, palette.Success)
@@ -357,7 +340,6 @@ func TestFromConfig_InvalidThemeWithOverrides(t *testing.T) {
 
 	palette := FromConfig(cfg)
 
-	// Should fallback to default theme but apply overrides
 	expectedColor := lipgloss.Color("#ff0000")
 	if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
 		t.Errorf("Expected overridden accent #ff0000 even with invalid theme, got %v", palette.Accent)
@@ -367,12 +349,10 @@ func TestFromConfig_InvalidThemeWithOverrides(t *testing.T) {
 func TestNames_ReturnsAllThemes(t *testing.T) {
 	names := Names()
 
-	// Should return a reasonable number of themes
 	if len(names) < 10 {
 		t.Errorf("Expected at least 10 themes, got %d", len(names))
 	}
 
-	// Should include known themes
 	expectedThemes := []string{"dracula", "nord", "gruvbox", "oxocarbon", "monokai"}
 	nameSet := make(map[string]bool)
 	for _, name := range names {
@@ -385,7 +365,6 @@ func TestNames_ReturnsAllThemes(t *testing.T) {
 		}
 	}
 
-	// Should be sorted
 	for i := 1; i < len(names); i++ {
 		if strings.Compare(names[i-1], names[i]) >= 0 {
 			t.Errorf("Names() result not sorted: %s >= %s", names[i-1], names[i])
@@ -409,7 +388,6 @@ func TestColors_ReturnsAllPaletteColors(t *testing.T) {
 		}
 	}
 
-	// Check that colors match palette
 	if colors["accent"] != palette.Accent {
 		t.Error("accent color mismatch in Colors() result")
 	}
@@ -421,7 +399,6 @@ func TestColors_ReturnsAllPaletteColors(t *testing.T) {
 func TestDefault_ReturnsValidPalette(t *testing.T) {
 	palette := Default()
 
-	// Should have all required colors
 	if palette.Accent == nil {
 		t.Error("Default palette missing Accent color")
 	}
@@ -429,11 +406,10 @@ func TestDefault_ReturnsValidPalette(t *testing.T) {
 		t.Error("Default palette missing Warning color")
 	}
 
-	// Should match expected default colors
-	expectedAccent := "13" // magentaBright
-	expectedColor := lipgloss.Color(expectedAccent)
+	brightMagenta := "13"
+	expectedColor := lipgloss.Color(brightMagenta)
 	if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", expectedColor) {
-		t.Errorf("Expected default accent %s, got %v", expectedAccent, palette.Accent)
+		t.Errorf("Expected default accent %s, got %v", brightMagenta, palette.Accent)
 	}
 }
 
@@ -457,20 +433,16 @@ func TestGetAvailableThemes_MatchesNames(t *testing.T) {
 	}
 }
 
-// Test edge cases and robustness
 func TestFromConfig_NilConfig(t *testing.T) {
-	// This shouldn't crash even with nil config
 	defer func() {
 		if r := recover(); r != nil {
 			t.Errorf("FromConfig panicked with nil config: %v", r)
 		}
 	}()
 
-	// This would panic, so we test with minimal config instead
 	cfg := &config.ArgonautConfig{}
 	palette := FromConfig(cfg)
 
-	// Should get default theme
 	if palette.Accent == nil {
 		t.Error("Got nil accent from empty config")
 	}
@@ -486,7 +458,6 @@ func TestFromConfig_EmptyOverrides(t *testing.T) {
 
 	palette := FromConfig(cfg)
 
-	// Should match nord theme exactly
 	nordPalette := FromName("nord")
 	if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", nordPalette.Accent) {
 		t.Error("Empty overrides shouldn't change base theme")
@@ -503,7 +474,6 @@ func TestFromConfig_NilOverrides(t *testing.T) {
 
 	palette := FromConfig(cfg)
 
-	// Should match nord theme exactly
 	nordPalette := FromName("nord")
 	if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", nordPalette.Accent) {
 		t.Error("Nil overrides shouldn't change base theme")
@@ -511,7 +481,6 @@ func TestFromConfig_NilOverrides(t *testing.T) {
 }
 
 func TestNewPalette_CompilerEnforcedCompleteness(t *testing.T) {
-	// This test demonstrates that NewPalette enforces all colors at compile time
 	accent := lipgloss.Color("#ff0000")
 	warning := lipgloss.Color("#ffaa00")
 	dim := lipgloss.Color("#666666")
@@ -538,7 +507,6 @@ func TestNewPalette_CompilerEnforcedCompleteness(t *testing.T) {
 		mutedBG, shadeBG, darkBG,
 	)
 
-	// Verify all colors were set correctly
 	if fmt.Sprintf("%v", palette.Accent) != fmt.Sprintf("%v", accent) {
 		t.Error("Accent color not set correctly")
 	}
@@ -593,26 +561,24 @@ func TestNewPalette_CompilerEnforcedCompleteness(t *testing.T) {
 }
 
 func TestNewPalette_UsageExample(t *testing.T) {
-	// Example of how NewPalette should be used for new themes
+	accent, warning, dim := lipgloss.Color("#e06c75"), lipgloss.Color("#e5c07b"), lipgloss.Color("#5c6370")
+	success, danger, progress, unknown := lipgloss.Color("#98c379"), lipgloss.Color("#e06c75"), lipgloss.Color("#61afef"), lipgloss.Color("#5c6370")
+	info, text, gray := lipgloss.Color("#56b6c2"), lipgloss.Color("#abb2bf"), lipgloss.Color("#5c6370")
+	selectedBG, cursorSelectedBG, cursorBG, border := lipgloss.Color("#e06c75"), lipgloss.Color("#56b6c2"), lipgloss.Color("#61afef"), lipgloss.Color("#e06c75")
+	mutedBG, shadeBG, darkBG := lipgloss.Color("#2c313c"), lipgloss.Color("#21252b"), lipgloss.Color("#181a1f")
+
 	customPalette := NewPalette(
-		// Core colors
-		lipgloss.Color("#e06c75"), lipgloss.Color("#e5c07b"), lipgloss.Color("#5c6370"), // accent, warning, dim
-		// Status colors
-		lipgloss.Color("#98c379"), lipgloss.Color("#e06c75"), lipgloss.Color("#61afef"), lipgloss.Color("#5c6370"), // success, danger, progress, unknown
-		// Text colors
-		lipgloss.Color("#56b6c2"), lipgloss.Color("#abb2bf"), lipgloss.Color("#5c6370"), // info, text, gray
-		// Background colors
-		lipgloss.Color("#e06c75"), lipgloss.Color("#56b6c2"), lipgloss.Color("#61afef"), lipgloss.Color("#e06c75"), // selectedBG, cursorSelectedBG, cursorBG, border
-		// Panel backgrounds
-		lipgloss.Color("#2c313c"), lipgloss.Color("#21252b"), lipgloss.Color("#181a1f"), // mutedBG, shadeBG, darkBG
+		accent, warning, dim,
+		success, danger, progress, unknown,
+		info, text, gray,
+		selectedBG, cursorSelectedBG, cursorBG, border,
+		mutedBG, shadeBG, darkBG,
 	)
 
-	// Verify it creates a valid palette
 	if customPalette.Accent == nil {
 		t.Error("NewPalette should create valid palette with all colors")
 	}
 
-	// Verify no color is nil
 	if customPalette.Warning == nil || customPalette.Success == nil || customPalette.DarkBG == nil {
 		t.Error("All colors in NewPalette result should be non-nil")
 	}

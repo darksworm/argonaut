@@ -61,7 +61,7 @@ state:
   ~ state.Selections.ScopeApplicationSets.len: 1 -> 0
   - state.Selections.ScopeApplicationSets["shop-set"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "all" -> ""
   ~ inputComponents.commandInput: textinput.Model value="all" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
 cmd: ran

@@ -235,7 +235,7 @@ cmd: nil
 == key "space"
 state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
-  + state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["argocd/api"] = true
 cmd: nil
 
 ### mode normal, view tree
@@ -258,7 +258,7 @@ cmd: nil
 == key "space"
 state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
-  + state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["argocd/api"] = true
 cmd: nil
 
 ### mode loading, view tree
@@ -271,7 +271,7 @@ cmd: nil
 == key "space"
 state:
   ~ state.Selections.SelectedApps.len: 0 -> 1
-  + state.Selections.SelectedApps["api"] = true
+  + state.Selections.SelectedApps["argocd/api"] = true
 cmd: nil
 
 ### mode external, view tree

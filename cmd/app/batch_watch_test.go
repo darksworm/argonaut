@@ -80,7 +80,6 @@ func TestConsumeWatchEvents_BatchesMultipleUpdates(t *testing.T) {
 		watchChan: make(chan services.ArgoApiEvent, 10),
 	}
 
-	// Send multiple events quickly
 	apps := []string{"app-1", "app-2", "app-3"}
 	for _, name := range apps {
 		m.watchChan <- services.ArgoApiEvent{
@@ -165,7 +164,6 @@ func TestConsumeWatchEvents_ImmediateEventStopsBatching(t *testing.T) {
 		Type:  "auth-error",
 		Error: fmt.Errorf("token expired"),
 	}
-	// This event should NOT be in the batch (comes after immediate)
 	m.watchChan <- services.ArgoApiEvent{
 		Type: "app-updated",
 		App:  &model.App{Name: "app-2"},
@@ -202,11 +200,9 @@ func TestConsumeWatchEvents_NonBatchableFirstEvent(t *testing.T) {
 	cmd := m.consumeWatchEvents()
 	msg := cmd()
 
-	// Non-batchable first event should be wrapped in AppsBatchUpdateMsg
-	// so the batch handler continues the watch consumer chain.
 	batch, ok := msg.(model.AppsBatchUpdateMsg)
 	if !ok {
-		t.Fatalf("expected AppsBatchUpdateMsg wrapping non-batchable event, got %T", msg)
+		t.Fatalf("expected AppsBatchUpdateMsg wrapping non-batchable event, so that the watch chain continues, got %T", msg)
 	}
 	if _, ok := batch.Immediate.(model.AuthErrorMsg); !ok {
 		t.Fatalf("expected AuthErrorMsg in Immediate, got %T", batch.Immediate)
@@ -218,7 +214,6 @@ func TestConsumeWatchEvents_TimerFlushes(t *testing.T) {
 		watchChan: make(chan services.ArgoApiEvent, 10),
 	}
 
-	// Send one event, then nothing — the 500ms timer should flush it
 	m.watchChan <- services.ArgoApiEvent{
 		Type: "app-updated",
 		App:  &model.App{Name: "lonely-app"},
@@ -236,7 +231,6 @@ func TestConsumeWatchEvents_TimerFlushes(t *testing.T) {
 	if len(batch.Updates) != 1 {
 		t.Errorf("expected 1 update, got %d", len(batch.Updates))
 	}
-	// Should have waited roughly 500ms for the timer
 	if elapsed < 400*time.Millisecond {
 		t.Errorf("expected ~500ms wait for timer flush, but only waited %v", elapsed)
 	}
@@ -245,19 +239,13 @@ func TestConsumeWatchEvents_TimerFlushes(t *testing.T) {
 	}
 }
 
-// A stream that delivers an event and then ends (EOF) leaves the event
-// buffered in watchChan while watchDone is already closed. The consumer
-// must drain the buffered event instead of racing the done signal —
-// otherwise the last update of a stream is silently lost.
 func TestConsumeWatchEvents_DeliversBufferedEventWhenWatchAlreadyEnded(t *testing.T) {
 	oldDrain := watchBatchDrain
 	watchBatchDrain = time.Millisecond
 	t.Cleanup(func() { watchBatchDrain = oldDrain })
 
-	// The select between watchChan and watchDone picks randomly when both
-	// are ready, so a single run can pass by luck; require every run to
-	// deliver.
-	for i := 0; i < 50; i++ {
+	const enoughRunsToExposeARandomSelect = 50
+	for i := 0; i < enoughRunsToExposeARandomSelect; i++ {
 		ch := make(chan services.ArgoApiEvent, 1)
 		done := make(chan struct{})
 		ch <- services.ArgoApiEvent{
@@ -271,7 +259,7 @@ func TestConsumeWatchEvents_DeliversBufferedEventWhenWatchAlreadyEnded(t *testin
 
 		batch, ok := msg.(model.AppsBatchUpdateMsg)
 		if !ok {
-			t.Fatalf("iteration %d: buffered event dropped, got %T", i, msg)
+			t.Fatalf("iteration %d: buffered event dropped, the last update of the ended stream is lost, got %T", i, msg)
 		}
 		if len(batch.Updates) != 1 || batch.Updates[0].App.Sync != "OutOfSync" {
 			t.Fatalf("iteration %d: unexpected batch %+v", i, batch)
@@ -279,9 +267,6 @@ func TestConsumeWatchEvents_DeliversBufferedEventWhenWatchAlreadyEnded(t *testin
 	}
 }
 
-// When the stream ends and nothing is left buffered, the consumer must
-// report the end of the watch instead of letting the chain die silently —
-// the model needs that signal to reconnect.
 func TestConsumeWatchEvents_ReportsWatchEndWhenStreamEnds(t *testing.T) {
 	ch := make(chan services.ArgoApiEvent, 1)
 	done := make(chan struct{})
@@ -300,7 +285,7 @@ func TestConsumeWatchEvents_ReportsWatchEndWhenStreamEnds(t *testing.T) {
 
 	ended, ok := msg.(watchEndedMsg)
 	if !ok {
-		t.Fatalf("expected watchEndedMsg, got %T", msg)
+		t.Fatalf("expected watchEndedMsg, the model needs it to reconnect, got %T", msg)
 	}
 	if ended.startSequenceNum != 3 {
 		t.Errorf("expected start sequence 3, got %d", ended.startSequenceNum)
@@ -310,17 +295,16 @@ func TestConsumeWatchEvents_ReportsWatchEndWhenStreamEnds(t *testing.T) {
 	}
 }
 
-// An intentional stop (cleanup during restart or context switch) is not a
-// stream end and must not be reported as one.
 func TestConsumeWatchEvents_StaysSilentWhenWatchStoppedIntentionally(t *testing.T) {
 	ch := make(chan services.ArgoApiEvent, 1)
 	done := make(chan struct{})
 	close(done)
+	streamNotEnded := new(atomic.Bool)
 
 	m := &Model{
 		watchChan:        ch,
 		watchDone:        done,
-		watchStreamEnded: new(atomic.Bool), // never set: forwarder was stopped, stream did not end
+		watchStreamEnded: streamNotEnded,
 	}
 	msg := m.consumeWatchEvents()()
 
@@ -329,8 +313,6 @@ func TestConsumeWatchEvents_StaysSilentWhenWatchStoppedIntentionally(t *testing.
 	}
 }
 
-// The end of the current watch must lead to a fresh watch start (after the
-// reconnect delay) so live updates survive a dropped stream.
 func TestWatchEndedMsg_ReconnectsCurrentWatch(t *testing.T) {
 	oldDelay := watchReconnectDelay
 	watchReconnectDelay = time.Millisecond
@@ -347,7 +329,6 @@ func TestWatchEndedMsg_ReconnectsCurrentWatch(t *testing.T) {
 		t.Fatal("expected a reconnect command for the current watch's end")
 	}
 
-	// Let the delayed reconnect fire and feed it back into Update.
 	_, cmd = m.Update(cmd())
 	if cmd == nil {
 		t.Fatal("expected a watch start command after the reconnect delay")
@@ -357,8 +338,6 @@ func TestWatchEndedMsg_ReconnectsCurrentWatch(t *testing.T) {
 	}
 }
 
-// Ends of superseded watches are routine (every restart ends the old
-// stream) and must not trigger reconnects.
 func TestWatchEndedMsg_IgnoresSupersededWatch(t *testing.T) {
 	m := &Model{
 		state:              model.NewAppState(),
@@ -368,12 +347,10 @@ func TestWatchEndedMsg_IgnoresSupersededWatch(t *testing.T) {
 
 	_, cmd := m.Update(watchEndedMsg{startSequenceNum: 4, switchEpoch: 0})
 	if cmd != nil {
-		t.Fatal("expected no reconnect for a superseded watch's end")
+		t.Fatal("expected no reconnect for a superseded watch's end, every restart ends the old stream")
 	}
 }
 
-// After a context switch the old context's watch end is irrelevant — the
-// new context manages its own watch.
 func TestWatchEndedMsg_IgnoresPreviousContext(t *testing.T) {
 	m := &Model{
 		state:              model.NewAppState(),
@@ -384,12 +361,10 @@ func TestWatchEndedMsg_IgnoresPreviousContext(t *testing.T) {
 
 	_, cmd := m.Update(watchEndedMsg{startSequenceNum: 5, switchEpoch: 1})
 	if cmd != nil {
-		t.Fatal("expected no reconnect for a previous context's watch end")
+		t.Fatal("expected no reconnect for a previous context's watch end, the new context runs its own watch")
 	}
 }
 
-// The reconnect tick itself re-checks currency: if the watch was replaced
-// during the delay, the tick must not start another stream.
 func TestWatchReconnectMsg_IgnoresStaleReconnect(t *testing.T) {
 	m := &Model{
 		state:              model.NewAppState(),
@@ -399,7 +374,7 @@ func TestWatchReconnectMsg_IgnoresStaleReconnect(t *testing.T) {
 
 	_, cmd := m.Update(watchReconnectMsg{startSequenceNum: 5, switchEpoch: 0})
 	if cmd != nil {
-		t.Fatal("expected no watch start for a stale reconnect tick")
+		t.Fatal("expected no watch start for a stale reconnect tick, the watch was replaced during the delay")
 	}
 	if m.watchStartSequence != 6 {
 		t.Fatalf("expected sequence unchanged, got %d", m.watchStartSequence)
@@ -454,32 +429,26 @@ func TestConsumeWatchEvents_GenerationTagged(t *testing.T) {
 }
 
 func TestConsumeWatchEvents_CapturesChannelAtCallTime(t *testing.T) {
-	// Verify that consumeWatchEvents captures the channel at call time,
-	// not at execution time. This prevents races when the watch is restarted.
 	oldCh := make(chan services.ArgoApiEvent, 10)
 	m := &Model{watchChan: oldCh}
 
-	// Create the command (captures oldCh)
 	cmd := m.consumeWatchEvents()
 
-	// Replace the channel (simulating a watch restart)
-	newCh := make(chan services.ArgoApiEvent, 10)
-	m.watchChan = newCh
+	chAfterRestart := make(chan services.ArgoApiEvent, 10)
+	m.watchChan = chAfterRestart
 
-	// Send event to OLD channel
 	oldCh <- services.ArgoApiEvent{
 		Type: "app-updated",
 		App:  &model.App{Name: "from-old"},
 	}
 
-	// The command should read from the OLD channel
 	msg := cmd()
 	batch, ok := msg.(model.AppsBatchUpdateMsg)
 	if !ok {
 		t.Fatalf("expected AppsBatchUpdateMsg, got %T", msg)
 	}
 	if len(batch.Updates) != 1 || batch.Updates[0].App.Name != "from-old" {
-		t.Errorf("expected update from old channel, got %v", batch.Updates)
+		t.Errorf("expected update from old channel, a watch restart must not redirect a waiting command, got %v", batch.Updates)
 	}
 }
 
@@ -514,7 +483,7 @@ func TestStringSlicesEqual(t *testing.T) {
 	}{
 		{"both nil", nil, nil, true},
 		{"both empty", []string{}, []string{}, true},
-		{"nil vs empty", nil, []string{}, true}, // both length 0
+		{"nil vs empty", nil, []string{}, true},
 		{"equal", []string{"a", "b"}, []string{"a", "b"}, true},
 		{"different length", []string{"a"}, []string{"a", "b"}, false},
 		{"different content", []string{"a", "b"}, []string{"a", "c"}, false},
@@ -535,7 +504,6 @@ func TestMaybeRestartWatchForScope_NoChange(t *testing.T) {
 		state:              model.NewAppState(),
 		watchScopeProjects: nil,
 	}
-	// No scope set, no change → should return nil
 	cmd := m.maybeRestartWatchForScope()
 	if cmd != nil {
 		t.Error("expected nil cmd when scope hasn't changed")
@@ -548,7 +516,6 @@ func TestMaybeRestartWatchForScope_ScopeChanged(t *testing.T) {
 		watchScopeProjects: nil,
 		scopeVersion:       0,
 	}
-	// Set a project scope
 	m.state.Selections.ScopeProjects = map[string]bool{"proj-a": true}
 
 	cmd := m.maybeRestartWatchForScope()
@@ -604,7 +571,7 @@ func TestWatchStartedMsg_IgnoresStaleStartAndCleansItUp(t *testing.T) {
 		cleanup:          func() { staleCleanupCalled = true },
 		generation:       3,
 		scopeProjects:    []string{"proj-a"},
-		startSequenceNum: 4, // stale
+		startSequenceNum: 4,
 	}
 
 	_, cmd := m.Update(msg)

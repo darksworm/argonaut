@@ -60,24 +60,19 @@ func TestTerminate_TKeyOpensConfirmationInAppsView(t *testing.T) {
 func TestTerminate_TKeyTargetsTheTreesAppInTreeView(t *testing.T) {
 	m := buildTerminateTestModel("Running")
 	m.state.Navigation.View = model.ViewTree
-	// The tree carries a snapshot of the app; the running phase is only
-	// current in the watched app list.
 	appNamespace := "test-namespace"
 	m.state.UI.TreeApp = &model.TreeAppInfo{Name: "test-app", AppNamespace: &appNamespace}
 
 	m.handleKeyMsg(testKeyMsg("t"))
 
 	if m.state.Mode != model.ModeConfirmTerminate {
-		t.Fatalf("Expected t to open the terminate confirmation, got mode %q", m.state.Mode)
+		t.Fatalf("Expected t to find the running phase in the app list, the tree has none, got mode %q", m.state.Mode)
 	}
 	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "test-app" {
 		t.Errorf("Expected the modal to target the tree's app, got %+v", st)
 	}
 }
 
-// The pane fetches the app directly while the list waits on a watch event, so
-// just after a sync starts the pane can show Running before the list does.
-// Whatever the pane advertises the hint for is what t must act on.
 func TestTerminate_TrustsThePaneOverAStaleAppList(t *testing.T) {
 	m := buildTerminateTestModel("Succeeded")
 	m.state.Events = &model.EventsState{
@@ -88,19 +83,17 @@ func TestTerminate_TrustsThePaneOverAStaleAppList(t *testing.T) {
 	m.handleKeyMsg(testKeyMsg("t"))
 
 	if m.state.Mode != model.ModeConfirmTerminate {
-		t.Fatalf("Expected the pane's Running phase to allow terminating, got mode %q", m.state.Mode)
+		t.Fatalf("Expected the pane's Running phase to allow terminating before the app list shows it, got mode %q", m.state.Mode)
 	}
 	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "test-app" {
 		t.Errorf("Expected the modal to target the pane's app, got %+v", st)
 	}
 }
 
-// Sorting is by health and sync status, so a starting sync can move rows out
-// from under the cursor while the pane keeps showing the app it was opened for.
 func TestTerminate_TargetsThePanesAppNotTheCursor(t *testing.T) {
 	m := buildTerminateTestModel("")
 	m.state.Apps[1].SyncOp = &model.SyncOpSummary{Phase: "Running"}
-	m.state.Navigation.SelectedIdx = 0 // cursor sits on the app that is not syncing
+	m.state.Navigation.SelectedIdx = 0
 	m.state.Events = &model.EventsState{
 		Target:  model.EventsTarget{AppName: "zzz-other-app"},
 		Details: &model.SyncStatusDetails{Phase: "Running"},
@@ -109,7 +102,7 @@ func TestTerminate_TargetsThePanesAppNotTheCursor(t *testing.T) {
 	m.handleKeyMsg(testKeyMsg("t"))
 
 	if st := m.state.Modals.Terminate; st == nil || st.Targets[0].AppName != "zzz-other-app" {
-		t.Errorf("Expected the modal to target the pane's app, got %+v", st)
+		t.Errorf("Expected the modal to target the pane's app also when a re-sort moves the cursor off it, got %+v", st)
 	}
 }
 
@@ -132,7 +125,8 @@ func TestTerminate_CancellingClearsTheWholeModal(t *testing.T) {
 			m.handleTerminateOperation()
 			m.state.Modals.Terminate.Error = "a previous attempt failed"
 			if key == "enter" {
-				m.state.Modals.Terminate.ConfirmSelected = 1 // Cancel
+				cancelButton := 1
+				m.state.Modals.Terminate.ConfirmSelected = cancelButton
 			}
 
 			m.handleKeyMsg(testKeyMsg(key))
@@ -219,15 +213,12 @@ func TestTerminate_IgnoresRepeatedConfirmationWhileInFlight(t *testing.T) {
 	}
 }
 
-// esc closes the modal while the request is still in flight, so its completion
-// can land after the user has moved on.
 func TestTerminate_LateCompletionLeavesANewerModalAlone(t *testing.T) {
 	m := buildTerminateTestModel("Running")
 	m.handleTerminateOperation()
 	m.handleConfirmTerminateKeys(testKeyMsg("y"))
 	m.handleConfirmTerminateKeys(testKeyMsg("esc"))
 
-	// The user has moved on to a different confirmation
 	m.state.Mode = model.ModeConfirmSync
 
 	m.Update(model.TerminateCompletedMsg{Targets: []model.AppActionTarget{testAppTarget()}})
@@ -253,8 +244,6 @@ func TestTerminate_LateFailureDoesNotLandOnAnotherApp(t *testing.T) {
 	}
 }
 
-// Switching Argo CD context reuses the modal state, so a completion from the
-// previous context must not close a modal belonging to the new one.
 func TestTerminate_CompletionFromAPreviousContextIsIgnored(t *testing.T) {
 	m := buildTerminateTestModel("Running")
 	m.handleTerminateOperation()
@@ -271,8 +260,6 @@ func TestTerminate_CompletionFromAPreviousContextIsIgnored(t *testing.T) {
 	}
 }
 
-// Argo CD allows the same application name in several namespaces, so the name
-// alone does not identify the app whose phase decides the guard.
 func TestTerminate_DistinguishesSameNameAppsInDifferentNamespaces(t *testing.T) {
 	m := buildDeleteTestModel(80, 24)
 	nsA, nsB := "team-a", "team-b"
@@ -280,7 +267,7 @@ func TestTerminate_DistinguishesSameNameAppsInDifferentNamespaces(t *testing.T) 
 		{Name: "shared", AppNamespace: &nsA, SyncOp: &model.SyncOpSummary{Phase: "Succeeded"}},
 		{Name: "shared", AppNamespace: &nsB, SyncOp: &model.SyncOpSummary{Phase: "Running"}},
 	}
-	m.state.Navigation.SelectedIdx = 1 // the one that is actually syncing
+	m.state.Navigation.SelectedIdx = 1
 
 	m.handleTerminateOperation()
 

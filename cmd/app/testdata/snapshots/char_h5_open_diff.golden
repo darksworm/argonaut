@@ -7,13 +7,13 @@ cmd: ran
   msg model.SetModeMsg
     msg.Mode = "no-diff"
 logs:
-  DEBU handleOpenDiffForSelection component=diff selected_apps=[web] selected_count=1 cursor_idx=0
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[team-a/web] selected_count=1 cursor_idx=0
   DEBU Using single selected app component=diff app=web
   DEBU Starting diff session component=diff app=web
 api:
   GET /api/v1/applications/web/managed-resources?appNamespace=team-a
 
-### 1 checked web: the first-listed web is team-b
+### 1 checked web of team-a: team-b listed first
 == handleOpenDiffForSelection()
 state:
   ~ state.Diff: nil -> &model.DiffState
@@ -22,11 +22,11 @@ cmd: ran
   msg model.SetModeMsg
     msg.Mode = "no-diff"
 logs:
-  DEBU handleOpenDiffForSelection component=diff selected_apps=[web] selected_count=1 cursor_idx=0
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[team-a/web] selected_count=1 cursor_idx=0
   DEBU Using single selected app component=diff app=web
   DEBU Starting diff session component=diff app=web
 api:
-  GET /api/v1/applications/web/managed-resources?appNamespace=team-b
+  GET /api/v1/applications/web/managed-resources?appNamespace=team-a
 
 ### 1 checked ghost, not in the list
 == handleOpenDiffForSelection()
@@ -52,7 +52,7 @@ cmd: ran
   msg model.SetModeMsg
     msg.Mode = "no-diff"
 logs:
-  DEBU handleOpenDiffForSelection component=diff selected_apps=[worker] selected_count=1 cursor_idx=0
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[argocd/worker] selected_count=1 cursor_idx=0
   DEBU Using single selected app component=diff app=worker
   DEBU Starting diff session component=diff app=worker
 api:
@@ -66,7 +66,7 @@ cmd: ran
   msg model.SetModeMsg
     msg.Mode = "no-diff"
 logs:
-  DEBU handleOpenDiffForSelection component=diff selected_apps=[worker] selected_count=1 cursor_idx=0
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[argocd/worker] selected_count=1 cursor_idx=0
   DEBU Using single selected app component=diff app=worker
   DEBU Starting diff session component=diff app=worker
 api:
@@ -81,7 +81,7 @@ cmd: ran
   msg model.SetModeMsg
     msg.Mode = "no-diff"
 logs:
-  DEBU handleOpenDiffForSelection component=diff selected_apps=[api] selected_count=1 cursor_idx=0
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[argocd/api] selected_count=1 cursor_idx=0
   DEBU Using single selected app component=diff app=api
   DEBU Starting diff session component=diff app=api
 api:
@@ -96,7 +96,7 @@ cmd: ran
   msg model.SetModeMsg
     msg.Mode = "no-diff"
 logs:
-  DEBU handleOpenDiffForSelection component=diff selected_apps=[worker] selected_count=1 cursor_idx=0
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[argocd/worker] selected_count=1 cursor_idx=0
   DEBU Using single selected app component=diff app=worker
   DEBU Starting diff session component=diff app=worker
 api:
@@ -109,7 +109,7 @@ cmd: ran
   msg model.StatusChangeMsg
     msg.Status = "Cannot show diff for multiple apps"
 logs:
-  DEBU handleOpenDiffForSelection component=diff selected_apps=[api worker] selected_count=2 cursor_idx=0
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[argocd/api argocd/worker] selected_count=2 cursor_idx=0
 api: none
 
 ### 2 checked, old diff state
@@ -119,7 +119,7 @@ cmd: ran
   msg model.StatusChangeMsg
     msg.Status = "Cannot show diff for multiple apps"
 logs:
-  DEBU handleOpenDiffForSelection component=diff selected_apps=[api worker] selected_count=2 cursor_idx=0
+  DEBU handleOpenDiffForSelection component=diff selected_apps=[argocd/api argocd/worker] selected_count=2 cursor_idx=0
 api: none
 
 ### only false entries, cursor on the last-listed web

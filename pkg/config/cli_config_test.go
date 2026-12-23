@@ -7,7 +7,6 @@ import (
 )
 
 func TestGetConfigPath(t *testing.T) {
-	// Save original environment variables
 	origArgoConfig := os.Getenv("ARGOCD_CONFIG")
 	origArgoConfigDir := os.Getenv("ARGOCD_CONFIG_DIR")
 	origXDGConfigHome := os.Getenv("XDG_CONFIG_HOME")
@@ -50,7 +49,7 @@ func TestGetConfigPath(t *testing.T) {
 		},
 		{
 			name:               "XDG_CONFIG_HOME is used",
-			envXDG_CONFIG_HOME: "custom-xdg", // Will be made absolute in test
+			envXDG_CONFIG_HOME: "custom-xdg",
 			expectedPath: func(tmpDir string) string {
 				return filepath.Join(tmpDir, "custom-xdg", "argocd", "config")
 			},
@@ -65,18 +64,14 @@ func TestGetConfigPath(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Create a separate temp directory for each test
 			tmpDir := t.TempDir()
 
-			// Set HOME to our test-specific temp directory
 			os.Setenv("HOME", tmpDir)
 
-			// Clear environment variables
 			os.Unsetenv("ARGOCD_CONFIG")
 			os.Unsetenv("ARGOCD_CONFIG_DIR")
 			os.Unsetenv("XDG_CONFIG_HOME")
 
-			// Set test environment variables
 			if tt.envARGOCD_CONFIG != "" {
 				os.Setenv("ARGOCD_CONFIG", tt.envARGOCD_CONFIG)
 			}
@@ -84,7 +79,6 @@ func TestGetConfigPath(t *testing.T) {
 				os.Setenv("ARGOCD_CONFIG_DIR", tt.envARGOCD_CONFIG_DIR)
 			}
 			if tt.envXDG_CONFIG_HOME != "" {
-				// Make XDG_CONFIG_HOME absolute if it's relative
 				if !filepath.IsAbs(tt.envXDG_CONFIG_HOME) {
 					os.Setenv("XDG_CONFIG_HOME", filepath.Join(tmpDir, tt.envXDG_CONFIG_HOME))
 				} else {
@@ -92,7 +86,6 @@ func TestGetConfigPath(t *testing.T) {
 				}
 			}
 
-			// Create legacy path in temp directory if needed for testing
 			if tt.createLegacyPath {
 				legacyDir := filepath.Join(tmpDir, ".argocd")
 				os.MkdirAll(legacyDir, 0755)

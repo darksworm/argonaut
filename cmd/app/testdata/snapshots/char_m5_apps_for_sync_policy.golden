@@ -1,13 +1,13 @@
-apps view, selection of two names: apps=2 [api/argocd worker/argocd] nil=false ambiguous=""
-apps view, selection of a shared name: apps=0 [] nil=true ambiguous="web"
-apps view, selection of an unknown name: apps=0 [] nil=true ambiguous=""
-apps view, cursor on row 0: apps=1 [api/argocd] nil=false ambiguous=""
-apps view, cursor on row 3: apps=1 [worker/argocd] nil=false ambiguous=""
-apps view, cursor past the list: apps=0 [] nil=true ambiguous=""
-apps view, cursor before the list: apps=0 [] nil=true ambiguous=""
-tree view of web in team-b: apps=1 [web/team-b] nil=false ambiguous=""
-tree view ignores the selection: apps=1 [web/team-a] nil=false ambiguous=""
-tree view of an app no longer listed: apps=0 [] nil=true ambiguous=""
-tree view without an app: apps=0 [] nil=true ambiguous=""
-projects view: apps=0 [] nil=true ambiguous=""
-projects view with a selection: apps=0 [] nil=true ambiguous=""
+apps view, selection of two names: apps=2 [api/argocd worker/argocd] nil=false
+apps view, selection of a shared name: apps=2 [web/team-a api/argocd] nil=false
+apps view, selection of an unknown name: apps=0 [] nil=true
+apps view, cursor on row 0: apps=1 [api/argocd] nil=false
+apps view, cursor on row 3: apps=1 [worker/argocd] nil=false
+apps view, cursor past the list: apps=0 [] nil=true
+apps view, cursor before the list: apps=0 [] nil=true
+tree view of web in team-b: apps=1 [web/team-b] nil=false
+tree view ignores the selection: apps=1 [web/team-a] nil=false
+tree view of an app no longer listed: apps=0 [] nil=true
+tree view without an app: apps=0 [] nil=true
+projects view: apps=0 [] nil=true
+projects view with a selection: apps=0 [] nil=true

@@ -77,7 +77,7 @@ state:
   ~ state.Selections.ScopeProjects.len: 1 -> 0
   - state.Selections.ScopeProjects["shop"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "ns web" -> ""
   ~ inputComponents.commandInput: textinput.Model value="ns web" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
 cmd: nil
@@ -99,7 +99,7 @@ state:
   ~ state.Selections.ScopeProjects.len: 1 -> 0
   - state.Selections.ScopeProjects["shop"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "namespace" -> ""
   ~ inputComponents.commandInput: textinput.Model value="namespace" focused=true pos=9 -> textinput.Model value="" focused=false pos=0
 cmd: nil

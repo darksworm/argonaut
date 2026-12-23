@@ -52,32 +52,11 @@ func (m *Model) onAppDeleteSuccess(msg model.AppDeleteSuccessMsg) (tea.Model, te
 		return m, nil
 	}
 	m.statusService.Set(fmt.Sprintf("Application %s deleted successfully", msg.AppName))
-	m.appDeleteSuccessRemoveApp(msg.AppName)
+	m.applyBatchAppDelete(model.AppDeletedMsg{AppName: msg.AppName, AppNamespace: msg.AppNamespace})
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
 	m.appDeleteSuccessResetModal()
 	m.appDeleteSuccessClampCursor()
 	return m, nil
-}
-
-func (m *Model) appDeleteSuccessRemoveApp(appName string) {
-	if idx := m.state.Index; idx != nil {
-		if i, ok := idx.NameToIndex[appName]; ok && i < len(m.state.Apps) && m.state.Apps[i].Name == appName {
-			m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-		} else {
-			m.appDeleteSuccessScanRemove(appName)
-		}
-	} else {
-		m.appDeleteSuccessScanRemove(appName)
-	}
-}
-
-func (m *Model) appDeleteSuccessScanRemove(appName string) {
-	for i, app := range m.state.Apps {
-		if app.Name == appName {
-			m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
-			break
-		}
-	}
 }
 
 func (m *Model) appDeleteSuccessResetModal() {
@@ -135,17 +114,8 @@ func (m *Model) resourceResultReloadTrees(appNames []string) tea.Cmd {
 }
 
 func (m *Model) resourceResultApp(appName string) model.App {
-	var appObj *model.App
-	for i := range m.state.Apps {
-		if m.state.Apps[i].Name == appName {
-			appObj = &m.state.Apps[i]
-			break
-		}
-	}
-	if appObj == nil {
-		appObj = &model.App{Name: appName}
-	}
-	return *appObj
+	shown := model.App{Name: appName, AppNamespace: m.shownOrFirstListedAppNamespace(appName)}
+	return m.checkedApp(shown.CheckKey())
 }
 
 func (m *Model) onResourceDeleteError(msg model.ResourceDeleteErrorMsg) (tea.Model, tea.Cmd) {
@@ -207,36 +177,45 @@ func (m *Model) onMultiSyncCompleted(msg model.MultiSyncCompletedMsg) (tea.Model
 	}
 	if msg.Success {
 		m.statusService.Set(fmt.Sprintf("Sync initiated for %d app(s)", msg.AppCount))
-		if cmd, opened := m.multiSyncOpenTree(); opened {
+		cmd, opened := m.multiSyncOpenTree()
+		if opened {
 			return m, cmd
 		}
 		m.state.Selections.SelectedApps = model.NewStringSet()
+		m.multiSyncCloseModal()
+		return m, cmd
 	}
 	m.multiSyncCloseModal()
 	return m, nil
 }
 
 func (m *Model) multiSyncOpenTree() (tea.Cmd, bool) {
-	if m.state.Modals.ConfirmSyncWatch && len(m.state.Selections.SelectedApps) > 1 {
-		if names := m.multiSyncSelectedNames(); len(names) > 0 {
-			return m.multiSyncOpenTreeFor(names), true
-		}
+	if !m.state.Modals.ConfirmSyncWatch || len(m.state.Selections.SelectedApps) <= 1 {
+		return nil, false
 	}
-	return nil, false
+	checked := m.multiSyncCheckedApps()
+	if len(checked) == 0 {
+		return nil, false
+	}
+	apps, refusal := m.checkedAppsForOneTree(checked)
+	if refusal != nil {
+		return refusal, false
+	}
+	return m.multiSyncOpenTreeFor(apps), true
 }
 
-func (m *Model) multiSyncSelectedNames() []string {
+func (m *Model) multiSyncCheckedApps() []string {
 	sel := m.state.Selections.SelectedApps
-	names := make([]string, 0, len(sel))
-	for name, ok := range sel {
+	checked := make([]string, 0, len(sel))
+	for checkKey, ok := range sel {
 		if ok {
-			names = append(names, name)
+			checked = append(checked, checkKey)
 		}
 	}
-	return names
+	return checked
 }
 
-func (m *Model) multiSyncOpenTreeFor(names []string) tea.Cmd {
+func (m *Model) multiSyncOpenTreeFor(apps []model.App) tea.Cmd {
 	var cmds []tea.Cmd
 	m.cleanupTreeWatchers()
 	m.treeView = m.newTreeView()
@@ -245,30 +224,14 @@ func (m *Model) multiSyncOpenTreeFor(names []string) tea.Cmd {
 	m.state.Navigation.View = model.ViewTree
 	m.clearTreeApp()
 	m.treeLoading = true
-	for _, n := range names {
-		appObj := m.multiSyncApp(n)
-		cmds = append(cmds, m.startLoadingResourceTree(*appObj))
-		cmds = append(cmds, m.startWatchingResourceTree(*appObj))
+	for _, app := range apps {
+		cmds = append(cmds, m.startLoadingResourceTree(app))
+		cmds = append(cmds, m.startWatchingResourceTree(app))
 	}
 	m.multiSyncCloseModal()
 	m.state.Selections.SelectedApps = model.NewStringSet()
 	cmds = append(cmds, m.consumeTreeEvent())
 	return tea.Batch(cmds...)
-}
-
-func (m *Model) multiSyncApp(n string) *model.App {
-	var appObj *model.App
-	for i := range m.state.Apps {
-		if m.state.Apps[i].Name == n {
-			appObj = &m.state.Apps[i]
-			break
-		}
-	}
-	if appObj == nil {
-		tmp := model.App{Name: n}
-		appObj = &tmp
-	}
-	return appObj
 }
 
 func (m *Model) multiSyncCloseModal() {
@@ -329,9 +292,9 @@ func (m *Model) multiRefreshFlashSelected() {
 	if m.state.UI.RefreshFlashApps == nil {
 		m.state.UI.RefreshFlashApps = make(map[string]bool)
 	}
-	for appName, selected := range m.state.Selections.SelectedApps {
+	for checkKey, selected := range m.state.Selections.SelectedApps {
 		if selected {
-			m.state.UI.RefreshFlashApps[appName] = true
+			m.state.UI.RefreshFlashApps[model.CheckedAppTarget(checkKey).AppName] = true
 		}
 	}
 }

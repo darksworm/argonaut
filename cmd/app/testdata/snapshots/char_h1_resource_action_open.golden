@@ -102,13 +102,12 @@ cmd: ran
 logs:
   DEBU Opening actions modal component=resource-action app=web kind=Rollout name=web-rollout
 
-### tree app web without a namespace: first listed web
+### tree app web without a namespace: no namespace
 == handleResourceAction
 state:
   ~ state.Mode: "normal" -> "resource-action"
   ~ state.Modals.ResourceAction: nil -> &model.ResourceActionState
   + state.Modals.ResourceAction.Target.AppName = "web"
-  + state.Modals.ResourceAction.Target.AppNamespace = &"team-a"
   + state.Modals.ResourceAction.Target.Group = "argoproj.io"
   + state.Modals.ResourceAction.Target.Version = "v1alpha1"
   + state.Modals.ResourceAction.Target.Kind = "Rollout"
@@ -118,7 +117,6 @@ state:
 cmd: ran
   msg model.ResourceActionsErrorMsg
     msg.Target.AppName = "web"
-    msg.Target.AppNamespace = &"team-a"
     msg.Target.Group = "argoproj.io"
     msg.Target.Version = "v1alpha1"
     msg.Target.Kind = "Rollout"
