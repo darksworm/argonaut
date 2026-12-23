@@ -128,16 +128,24 @@ type fakeArgocd struct {
 func newFakeArgocd(t *testing.T, script string) fakeArgocd {
 	t.Helper()
 	fake := fakeArgocd{dir: t.TempDir()}
-	const saveNewLogin = `
+	const helpers = `
 save_new_login() {
   while [ $# -gt 0 ]; do
     if [ "$1" = "--config" ]; then cp "$fake/new-config" "$2"; fi
     shift
   done
 }
+wait_for_release() {
+  checks=0
+  until [ -e "$fake/release" ]; do
+    [ -d "$fake" ] && [ "$checks" -lt 1000 ] || exit 1
+    checks=$((checks + 1))
+    sleep 0.02
+  done
+}
 `
 	content := "#!/bin/sh\nPATH='" + os.Getenv("PATH") + "'\nfake='" + fake.dir + "'\n" +
-		"echo \"$*\" >> \"$fake/calls\"\nenv >> \"$fake/env\"\n" + saveNewLogin + script + "\n"
+		"echo \"$*\" >> \"$fake/calls\"\nenv >> \"$fake/env\"\n" + helpers + script + "\n"
 	fake.write(t, "bin/argocd", content)
 	return fake
 }
@@ -355,7 +363,7 @@ func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 	tf.ctrlCSendsASignal = true
 	t.Cleanup(tf.Cleanup)
 	srv := newLoginServer(t, acceptOnly(newSessionToken))
-	fake := newFakeArgocd(t, `echo 'Opening browser'; exec sleep 60`)
+	fake := newFakeArgocd(t, `echo 'Opening browser'; wait_for_release`)
 	run := &loginRun{tf: tf, fake: fake}
 	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(ssoIssuer)))
 	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
@@ -399,7 +407,7 @@ func TestAnExpiredSSOLoginIsRenewedWithoutAKeyPress(t *testing.T) {
 	t.Cleanup(tf.Cleanup)
 	srv := newLoginServer(t, acceptOnly(renewedToken(tokenMarker+"-new")))
 	fake := newFakeArgocd(t, `echo "`+tokenMarker+`-output"
-until [ -e "$fake/release" ]; do sleep 0.02; done
+wait_for_release
 save_new_login "$@"`)
 	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+renewedToken(tokenMarker+"-new")))
 	run := &loginRun{tf: tf, fake: fake}
@@ -422,7 +430,7 @@ func TestALoginThatExpiresMidSessionIsRenewedWhenAnAppIsOpened(t *testing.T) {
 	t.Cleanup(tf.Cleanup)
 	srv := newLoginServer(t, acceptEveryone)
 	srv.statusForTree = acceptOnly(renewedToken(tokenMarker + "-new"))
-	fake := newFakeArgocd(t, `until [ -e "$fake/release" ]; do sleep 0.02; done
+	fake := newFakeArgocd(t, `wait_for_release
 save_new_login "$@"`)
 	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+renewedToken(tokenMarker+"-new")))
 	run := &loginRun{tf: tf, fake: fake}
