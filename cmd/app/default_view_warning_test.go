@@ -33,7 +33,6 @@ func TestDefaultViewWarning_MalformedConfig(t *testing.T) {
 	m := NewModel(cfg)
 	m.state.Mode = model.ModeLoading
 
-	// Warning should already be set from parsing
 	if m.state.Modals.DefaultViewWarning == nil {
 		t.Fatal("expected DefaultViewWarning to be set for malformed config")
 	}
@@ -41,12 +40,10 @@ func TestDefaultViewWarning_MalformedConfig(t *testing.T) {
 		t.Errorf("warning should mention the invalid value, got: %s", *m.state.Modals.DefaultViewWarning)
 	}
 
-	// View should remain at the default (apps) since the parse failed
 	if m.state.Navigation.View != model.ViewApps {
 		t.Errorf("expected default view apps, got %s", m.state.Navigation.View)
 	}
 
-	// No pending scope to validate
 	if m.pendingDefaultViewScope != nil {
 		t.Error("expected no pending scope for malformed config")
 	}
@@ -58,17 +55,14 @@ func TestDefaultViewWarning_ValidConfigNoPending(t *testing.T) {
 
 	m := NewModel(cfg)
 
-	// No warning for valid config
 	if m.state.Modals.DefaultViewWarning != nil {
 		t.Errorf("unexpected warning for valid config: %s", *m.state.Modals.DefaultViewWarning)
 	}
 
-	// View should be set to apps
 	if m.state.Navigation.View != model.ViewApps {
 		t.Errorf("expected apps view, got %s", m.state.Navigation.View)
 	}
 
-	// No scope → no pending validation
 	if m.pendingDefaultViewScope != nil {
 		t.Error("expected no pending scope for view-only config")
 	}
@@ -80,7 +74,6 @@ func TestDefaultViewWarning_ScopeEntityExists(t *testing.T) {
 
 	m := NewModel(cfg)
 
-	// Should have pending scope
 	if m.pendingDefaultViewScope == nil {
 		t.Fatal("expected pending scope for scoped config")
 	}
@@ -91,22 +84,18 @@ func TestDefaultViewWarning_ScopeEntityExists(t *testing.T) {
 		t.Errorf("expected scope value 'production', got %s", m.pendingDefaultViewScope.scopeValue)
 	}
 
-	// Simulate apps loaded — entity exists
 	m.state.Apps = buildTestApps()
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
 	m.validateDefaultViewScope()
 
-	// No warning — entity found
 	if m.state.Modals.DefaultViewWarning != nil {
 		t.Errorf("unexpected warning when entity exists: %s", *m.state.Modals.DefaultViewWarning)
 	}
 
-	// Pending scope should be consumed
 	if m.pendingDefaultViewScope != nil {
 		t.Error("pending scope should be nil after validation")
 	}
 
-	// Navigation should remain as set (namespaces scoped to cluster)
 	if m.state.Navigation.View != model.ViewNamespaces {
 		t.Errorf("expected namespaces view, got %s", m.state.Navigation.View)
 	}
@@ -118,12 +107,10 @@ func TestDefaultViewWarning_ScopeClusterNotFound(t *testing.T) {
 
 	m := NewModel(cfg)
 
-	// Simulate apps loaded — entity does NOT exist
 	m.state.Apps = buildTestApps()
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
 	m.validateDefaultViewScope()
 
-	// Warning should be set
 	if m.state.Modals.DefaultViewWarning == nil {
 		t.Fatal("expected warning when cluster not found")
 	}
@@ -134,12 +121,10 @@ func TestDefaultViewWarning_ScopeClusterNotFound(t *testing.T) {
 		t.Errorf("warning should mention the entity type, got: %s", *m.state.Modals.DefaultViewWarning)
 	}
 
-	// Should fall back to default view
 	if m.state.Navigation.View != model.ViewApps {
 		t.Errorf("expected fallback to apps view, got %s", m.state.Navigation.View)
 	}
 
-	// Scope selections should be cleared
 	if len(m.state.Selections.ScopeClusters) != 0 {
 		t.Errorf("expected scope clusters to be cleared, got %v", m.state.Selections.ScopeClusters)
 	}
@@ -214,19 +199,16 @@ func TestDefaultViewWarning_NilIndexPreservesPendingScope(t *testing.T) {
 
 	m := NewModel(cfg)
 
-	// Pending scope should be set
 	if m.pendingDefaultViewScope == nil {
 		t.Fatal("expected pending scope")
 	}
 
-	// Call validate WITHOUT building the index — scope must be preserved
 	m.validateDefaultViewScope()
 
 	if m.pendingDefaultViewScope == nil {
 		t.Fatal("pendingDefaultViewScope was consumed despite nil index")
 	}
 
-	// Now build index and validate — scope should be consumed successfully
 	m.state.Apps = buildTestApps()
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
 	m.validateDefaultViewScope()
@@ -245,12 +227,10 @@ func TestDefaultViewWarning_NoValidationWithoutPendingScope(t *testing.T) {
 
 	m := NewModel(cfg)
 
-	// No pending scope
 	m.state.Apps = buildTestApps()
 	m.state.Index = model.BuildAppIndex(m.state.Apps)
 	m.validateDefaultViewScope()
 
-	// Should stay clean
 	if m.state.Modals.DefaultViewWarning != nil {
 		t.Errorf("unexpected warning when no scope is pending: %s", *m.state.Modals.DefaultViewWarning)
 	}
@@ -271,7 +251,6 @@ func TestDefaultViewWarning_EmptyConfig(t *testing.T) {
 	if m.pendingDefaultViewScope != nil {
 		t.Error("unexpected pending scope for empty config")
 	}
-	// Default view is apps when default_view is unset
 	if m.state.Navigation.View != model.ViewApps {
 		t.Errorf("expected apps view for empty config, got %s", m.state.Navigation.View)
 	}
