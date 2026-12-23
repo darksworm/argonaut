@@ -129,6 +129,7 @@ var p14ToggleCases = []p14ToggleCase{
 	{"stored false", model.ViewApps, []interface{}{model.App{Name: "web"}}, 0, map[string]bool{"web": false}, p14Sel("web")},
 	{"nil current", model.ViewApps, []interface{}{model.App{Name: "web"}}, 0, nil, p14Sel("web")},
 	{"pointer", model.ViewApps, []interface{}{&model.App{Name: "api"}}, 0, nil, p14Sel("api")},
+	{"pointer to an app with a namespace", model.ViewApps, []interface{}{&model.App{Name: "api", AppNamespace: p14Ptr("team-a")}}, 0, nil, p14Sel("team-a/api")},
 	{"nil pointer", model.ViewApps, []interface{}{(*model.App)(nil)}, 0, nil, p14Sel("")},
 	{"string item", model.ViewApps, []interface{}{"web"}, 0, p14Set(""), p14Sel()},
 	{"second item", model.ViewApps, []interface{}{model.App{Name: "a"}, model.App{Name: "b"}}, 1, nil, p14Sel("b")},

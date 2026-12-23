@@ -347,9 +347,12 @@ func TestResourceSync_OfAGoneAppWithANamespaceKeepsThatNamespace(t *testing.T) {
 	for _, checked := range [][]string{{"team-b"}, {"team-b", "argocd"}} {
 		m, apiLog := sameNameTreeOfCheckedApps(t, checked...)
 		m = sameNameWatchDeletes(t, sameNameWatchDeletes(t, m, ""), "team-b")
-		sameNameFeedKeys(t, m, "s", "y")
+		sameNameSyncTreeResource(t, m)
 		if got := sameNameResourceSyncNamespaces(t, apiLog); !slices.Equal(got, []string{"team-b"}) {
 			t.Errorf("tree of %q: want 1 sync in team-b, got them in %q", checked, got)
+		}
+		if got := slices.Compact(sameNameRequestedApps(t, apiLog)); !slices.Equal(got, []string{"team-b/web"}) {
+			t.Errorf("tree of %q: want the reload in team-b too, got requests for %q", checked, got)
 		}
 	}
 }
