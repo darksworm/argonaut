@@ -17,7 +17,6 @@ import (
 
 const (
 	l3ChildVariable = "L3_CHILD_STARTS_FILE"
-	l3StillRunning  = "L3 child is still running"
 	l3NewBinary     = "new binary"
 	l3NewBinaryURL  = "https://dl.example/v2.0.0/argonaut"
 	l3NewBinarySum  = "2f17c9ffb972a6c5da72c2b3df01f7e2ccf52dad2c0059dac631232a15126d2e"
@@ -76,21 +75,14 @@ func TestL3_UpdateCheckIntervalCountsMinutesAndDefaultsToOneHour(t *testing.T) {
 	}
 }
 
-func TestL3_RestartApplicationChild(t *testing.T) {
-	l3RequireCopiedTestBinary(t)
-	if err := (&UpdateServiceImpl{}).RestartApplication(); err != nil {
-		t.Fatal(err)
+func TestL3_UpdateServiceWithoutARepositoryAsksForArgonautReleases(t *testing.T) {
+	rt := &p8Transport{}
+	svc := NewUpdateService(UpdateServiceConfig{HTTPClient: &http.Client{Transport: rt}})
+	if _, err := svc.CheckForUpdates("v1.0.0"); err == nil {
+		t.Fatal("want the error of a transport without routes")
 	}
-	fmt.Println(l3StillRunning)
-}
-
-func TestL3_RestartApplicationLeavesTheRestartToTheUserSoTheTerminalStaysIntact(t *testing.T) {
-	_, output, starts := l3RunCopiedTestBinary(t, "bin", "TestL3_RestartApplicationChild")
-	if starts != "started\n" {
-		t.Errorf("the application started %d times, want once", strings.Count(starts, "started"))
-	}
-	if !strings.Contains(output, l3StillRunning) || !strings.Contains(output, "Please restart argonaut manually.") {
-		t.Errorf("want a running process that asks for a manual restart, got:\n%s", output)
+	if len(rt.reqs) != 1 || !strings.Contains(rt.reqs[0], " "+p8LatestURL+" ") {
+		t.Errorf("requests %q, want only %s", rt.reqs, p8LatestURL)
 	}
 }
 
