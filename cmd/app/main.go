@@ -41,6 +41,8 @@ func (e *PortForwardModeError) Error() string {
 
 var appVersion = "dev"
 
+const logFileEnvVar = "ARGONAUT_LOG_FILE"
+
 var (
 	helpTitleColor     = lipgloss.Color("14")
 	helpSectionColor   = lipgloss.Color("11")
@@ -374,7 +376,7 @@ func setupLogging() {
 		fmt.Fprintf(os.Stderr, "Failed to create temp log file: %v\n", err)
 		return
 	}
-	_ = os.Setenv("ARGONAUT_LOG_FILE", f.Name())
+	_ = os.Setenv(logFileEnvVar, f.Name())
 
 	log.SetOutput(f)
 	log.SetFlags(log.LstdFlags | log.Lshortfile)

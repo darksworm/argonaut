@@ -1829,7 +1829,7 @@ func (m *Model) handleAuthRequiredModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 }
 
 func (m *Model) authModeKeyOpenLogsPager() tea.Cmd {
-	logFile := os.Getenv("ARGONAUT_LOG_FILE")
+	logFile := os.Getenv(logFileEnvVar)
 	if strings.TrimSpace(logFile) == "" {
 		return func() tea.Msg { return model.ApiErrorMsg{Message: "No logs available"} }
 	}

@@ -806,7 +806,7 @@ func truncateWithEllipsis(text string, maxWidth int) string {
 }
 
 func (m *Model) readLogContent() string {
-	logFile := os.Getenv("ARGONAUT_LOG_FILE")
+	logFile := os.Getenv(logFileEnvVar)
 	if strings.TrimSpace(logFile) == "" {
 		return "ArgoCD Application Logs\n\nNo log file available.\n\nPress q to return to main view."
 	}
