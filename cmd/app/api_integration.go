@@ -273,11 +273,21 @@ func classifyWatchEvent(ev services.ArgoApiEvent, epoch int) eventResult {
 }
 
 func appUpdatedResult(ev services.ArgoApiEvent) eventResult {
-	var resourcesData []byte
-	if len(ev.Resources) > 0 {
-		resourcesData, _ = json.Marshal(ev.Resources)
+	return eventResult{update: &model.AppUpdatedMsg{App: *ev.App, ResourcesJSON: encodeResourcesJSON(ev.Resources)}}
+}
+
+func encodeResourcesJSON(resources []api.ResourceStatus) []byte {
+	if len(resources) == 0 {
+		return nil
 	}
-	return eventResult{update: &model.AppUpdatedMsg{App: *ev.App, ResourcesJSON: resourcesData}}
+	data, _ := json.Marshal(resources)
+	return data
+}
+
+func decodeResourcesJSON(data []byte) ([]api.ResourceStatus, bool) {
+	var resources []api.ResourceStatus
+	err := json.Unmarshal(data, &resources)
+	return resources, err == nil
 }
 
 func (m *Model) consumeWatchEvents() tea.Cmd {
@@ -722,11 +732,10 @@ func (l resourceTreeLoad) failed(err error) tea.Msg {
 
 func (l resourceTreeLoad) resourcesJSON(ctx context.Context, argo services.ArgoApiService) []byte {
 	argoApp, appErr := argo.GetApplication(ctx, l.server, l.app.Name, l.app.AppNamespace)
-	var resourcesData []byte
-	if appErr == nil && argoApp != nil && len(argoApp.Status.Resources) > 0 {
-		resourcesData, _ = json.Marshal(argoApp.Status.Resources)
+	if appErr != nil || argoApp == nil {
+		return nil
 	}
-	return resourcesData
+	return encodeResourcesJSON(argoApp.Status.Resources)
 }
 
 func resourceTreeAppNamespace(app model.App) string {

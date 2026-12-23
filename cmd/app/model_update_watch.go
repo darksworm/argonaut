@@ -316,11 +316,7 @@ func (m *Model) updateTreeLoadedView(msg model.ResourceTreeLoadedMsg, tree *api.
 }
 
 func (m *Model) applyTreeLoadedResourceStatuses(msg model.ResourceTreeLoadedMsg) {
-	if len(msg.ResourcesJSON) == 0 {
-		return
-	}
-	var resources []api.ResourceStatus
-	if json.Unmarshal(msg.ResourcesJSON, &resources) == nil {
+	if resources, ok := decodeResourcesJSON(msg.ResourcesJSON); ok {
 		m.treeView.SetResourceStatuses(msg.AppName, resources)
 	}
 }

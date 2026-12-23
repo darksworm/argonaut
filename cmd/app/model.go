@@ -2,14 +2,12 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"sync/atomic"
 	"time"
 
 	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
-	"github.com/darksworm/argonaut/pkg/api"
 	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/config"
 	"github.com/darksworm/argonaut/pkg/model"
@@ -170,11 +168,8 @@ func (m *Model) applyBatchTreeStatus(upd model.AppUpdatedMsg) {
 	if m.treeView == nil || m.state.Navigation.View != model.ViewTree || !m.treeShowsApp(upd.App) {
 		return
 	}
-	if len(upd.ResourcesJSON) > 0 {
-		var resources []api.ResourceStatus
-		if json.Unmarshal(upd.ResourcesJSON, &resources) == nil {
-			m.treeView.SetResourceStatuses(upd.App.Name, resources)
-		}
+	if resources, ok := decodeResourcesJSON(upd.ResourcesJSON); ok {
+		m.treeView.SetResourceStatuses(upd.App.Name, resources)
 	}
 	m.treeView.SetAppSyncSummary(upd.App.Name, upd.App.SyncOp)
 }
