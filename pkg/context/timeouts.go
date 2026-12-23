@@ -39,8 +39,6 @@ const (
 	OpUI       OperationType = "ui"
 )
 
-// timeoutDurationKey is used to store the original timeout duration in the context
-// so error handlers can report the configured value (not the remaining time).
 type timeoutDurationKey struct{}
 
 func withTimeoutTagged(parent context.Context, timeout time.Duration) (context.Context, context.CancelFunc) {

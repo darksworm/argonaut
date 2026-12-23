@@ -6,10 +6,6 @@ import (
 	"strings"
 )
 
-// ShaColor returns a stable palette color for a commit sha so the same sha
-// is recognizable wherever it appears. Hashing only the 8-char prefix keeps
-// a sha and its shortened form on the same color. The buckets deliberately
-// exclude Danger (alarm) and the dim/neutral tones (unreadable).
 func (p Palette) ShaColor(sha string) color.Color {
 	buckets := []color.Color{p.Info, p.Accent, p.Success, p.Warning}
 	key := strings.ToLower(sha)

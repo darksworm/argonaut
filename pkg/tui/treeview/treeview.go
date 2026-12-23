@@ -740,7 +740,6 @@ func (v *TreeView) renderTreeRowDesaturated(row treeRow, line string) string {
 	name := treeRowDisplayName(n)
 	rowBG := v.palette.SelectedBG
 	bgStyle := lipgloss.NewStyle().Background(rowBG)
-	// Prefix rendered WITHOUT background (will be dimmed by desaturateANSI)
 	ps := lipgloss.NewStyle().Foreground(v.palette.Text).Render(row.lead)
 	ks := lipgloss.NewStyle().Foreground(v.palette.Text).Background(rowBG).Render(n.kind)
 	ns := lipgloss.NewStyle().Foreground(v.palette.DarkBG).Background(rowBG).Render("[" + name + "]")
@@ -1210,8 +1209,6 @@ func (v *TreeView) IsSelectedSyntheticRoot() bool {
 	return node != nil && strings.HasSuffix(node.uid, "::__app_root__")
 }
 
-// SelectedNodeApp returns the app name that owns the currently selected node.
-// The app name is encoded as the prefix before "::" in the node UID.
 func (v *TreeView) SelectedNodeApp() string {
 	if v.selIdx < 0 || v.selIdx >= len(v.order) {
 		return v.appName
@@ -1294,7 +1291,6 @@ func (v *TreeView) cursorSelectedResource() []ResourceSelection {
 }
 
 func (v *TreeView) selectedResourceOf(uid string, node *treeNode) ResourceSelection {
-	// Extract app name from uid (format: "appName::uid")
 	appName := v.appName
 	if idx := strings.Index(uid, "::"); idx > 0 {
 		appName = uid[:idx]

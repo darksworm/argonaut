@@ -2,7 +2,6 @@ package main
 
 import "github.com/darksworm/argonaut/pkg/model"
 
-// cleanupAppWatcher stops the active applications watcher if present.
 func (m *Model) cleanupAppWatcher() *Model {
 	if m.appWatchCleanup != nil {
 		m.appWatchCleanup()
@@ -11,10 +10,6 @@ func (m *Model) cleanupAppWatcher() *Model {
 	return m
 }
 
-// cleanupTreeWatchers stops all active tree watchers and clears the list.
-// It marks the end of a tree session (leaving the view, or rebuilding for
-// another app), so the side pane — a lens over that session — closes with it;
-// auto-open reopens it against whatever tree loads next.
 func (m *Model) cleanupTreeWatchers() *Model {
 	for _, c := range m.treeWatchCleanups {
 		if c != nil {
@@ -30,13 +25,11 @@ func (m *Model) cleanupTreeWatchers() *Model {
 	return m
 }
 
-// safeChangeView changes navigation view and cleans up tree watchers if leaving tree view.
 func (m *Model) safeChangeView(newView model.View) *Model {
 	if m.state.Navigation.View == model.ViewTree && newView != model.ViewTree {
 		m = m.cleanupTreeWatchers()
 	}
 	m.state.Navigation.View = newView
-	// Reset list navigator when changing views
 	m.listNav.Reset()
 	return m
 }
