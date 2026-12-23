@@ -18,6 +18,11 @@ var pruneSyncChanged = model.PruneFailure{
 	Advice: "Nothing was confirmed. Check the app and press c again.",
 }
 
+var pruneWindowTooSmall = model.PruneFailure{
+	Reason: "The window is too small to show what gets deleted.",
+	Advice: "Make it larger, then confirm.",
+}
+
 func (m *Model) handlePruneConfirm() (tea.Model, tea.Cmd) {
 	target, waits := m.pruneWaitTarget()
 	if !waits {
@@ -231,12 +236,21 @@ func (m *Model) handlePruneReviewKey(st *model.PruneConfirmState, key string) (t
 	case "up", "k":
 		st.Scroll = m.pruneDialogLayout(st).scrollUp(st.Scroll)
 	case "enter":
-		if st.DeleteFocused {
-			return m, m.confirmReviewedPrune(st)
-		}
-		m.closePruneConfirm()
+		return m, m.pressPruneButton(st)
 	}
 	return m, nil
+}
+
+func (m *Model) pressPruneButton(st *model.PruneConfirmState) tea.Cmd {
+	switch {
+	case !st.DeleteFocused:
+		m.closePruneConfirm()
+		return nil
+	case !m.pruneDialogLayout(st).fits():
+		st.DeleteFocused, st.Failure = false, pruneWindowTooSmall
+		return nil
+	}
+	return m.confirmReviewedPrune(st)
 }
 
 func (m *Model) confirmReviewedPrune(st *model.PruneConfirmState) tea.Cmd {

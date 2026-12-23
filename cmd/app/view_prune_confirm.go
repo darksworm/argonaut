@@ -83,7 +83,7 @@ func (l pruneDialogLayout) shownListLines() int {
 	if len(l.list) <= l.listRoom() {
 		return len(l.list)
 	}
-	return max(1, l.listRoom()-1)
+	return min(len(l.list), max(1, l.listRoom()-1))
 }
 
 func (l pruneDialogLayout) startsItem(line int) bool {

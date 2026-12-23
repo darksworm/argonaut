@@ -283,6 +283,39 @@ func TestPruneConfirmModal_IsNeverHiddenBehindAnotherOverlay(t *testing.T) {
 	}
 }
 
+func TestPruneConfirmModal_TinyTerminalsDoNotPanic(t *testing.T) {
+	steps := []model.PruneDialogStep{model.PruneDialogLoading, model.PruneDialogReady, model.PruneDialogConfirming, model.PruneDialogStopped}
+	for _, size := range [][2]int{{40, 8}, {16, 24}, {16, 12}, {8, 6}, {4, 3}, {1, 1}, {0, 0}} {
+		for _, step := range steps {
+			for _, count := range []int{0, 1, 8} {
+				t.Run(fmt.Sprintf("%dx%d %s %d", size[0], size[1], step, count), func(t *testing.T) {
+					m, st := pruneConfirmDialog(size[0], size[1], step)
+					st.Failure = pruneConfirmForbidden()
+					st.Review.Resources = pruneConfirmLongNames(8)[:count]
+					_ = m.View()
+					pruneConfirmPress(m, "j", "j", "k")
+					_ = m.View()
+				})
+			}
+		}
+	}
+}
+
+func TestPruneConfirmModal_ConfirmsNothingThatDoesNotFitOnTheScreen(t *testing.T) {
+	for size, wantRequest := range map[[2]int]bool{{40, 8}: false, {16, 24}: false, {40, 20}: true} {
+		m, st := pruneConfirmDialog(size[0], size[1], model.PruneDialogReady)
+
+		cmd := pruneConfirmPress(m, "h", "enter")
+
+		if (cmd != nil) != wantRequest {
+			t.Errorf("%v: request sent = %t, want %t", size, cmd != nil, wantRequest)
+		}
+		if !wantRequest && (st.Step != model.PruneDialogReady || st.Failure != pruneWindowTooSmall) {
+			t.Errorf("%v: dialog = %+v, want it to ask for a larger window", size, st)
+		}
+	}
+}
+
 func TestPruneConfirmModal_WithoutStateShowsNothing(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	if out := m.renderPruneConfirmModal(); out != "" {

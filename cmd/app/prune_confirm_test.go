@@ -607,7 +607,7 @@ func TestPruneConfirm_SuccessReloadsThePaneOnlyWhenItShowsThisApp(t *testing.T) 
 				time.Sleep(time.Millisecond)
 			}
 			if !wantReload {
-				if batch, isBatch := charRunWithTimeoutOrNil(cmd).(tea.BatchMsg); isBatch {
+				if batch, isBatch := pruneConfirmRunBriefly(cmd).(tea.BatchMsg); isBatch {
 					t.Errorf("%d commands, want only the timer of the status line", len(batch))
 				}
 			}
@@ -615,7 +615,7 @@ func TestPruneConfirm_SuccessReloadsThePaneOnlyWhenItShowsThisApp(t *testing.T) 
 	}
 }
 
-func charRunWithTimeoutOrNil(cmd tea.Cmd) tea.Msg {
+func pruneConfirmRunBriefly(cmd tea.Cmd) tea.Msg {
 	done := make(chan tea.Msg, 1)
 	go func() { done <- cmd() }()
 	select {
