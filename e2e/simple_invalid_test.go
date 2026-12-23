@@ -8,7 +8,6 @@ import (
 )
 
 func TestSimpleInvalidCommand(t *testing.T) {
-	// Remove t.Parallel() to avoid race conditions with other tests
 	tf := NewTUITest(t)
 	t.Cleanup(tf.Cleanup)
 
@@ -30,22 +29,18 @@ func TestSimpleInvalidCommand(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for initial view to be ready
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatal("clusters not ready")
 	}
 
-	// Enter command mode
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 
-	// Send an invalid command
 	t.Logf("Sending invalid command 'invalidcmd'")
 	_ = tf.Send("invalidcmd")
 	_ = tf.Enter()
 
-	// Should show helpful message for invalid command
 	if !tf.WaitForPlain("unknown command", 5*time.Second) {
 		t.Errorf("Expected 'unknown command' message for invalid command")
 		t.Logf("Final screen state:\n%s", tf.SnapshotPlain())
@@ -58,7 +53,6 @@ func TestSimpleInvalidCommand(t *testing.T) {
 		}
 	}
 
-	// The invalid command should still be visible in the input
 	if !tf.WaitForPlain("invalidcmd", 3*time.Second) {
 		t.Errorf("Expected invalid command to remain visible")
 		if !t.Failed() {

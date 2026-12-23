@@ -10,13 +10,8 @@ import (
 	"time"
 )
 
-// unparsableConfigLines has an unclosed table header, so the whole config
-// file fails to parse. With no last_seen_version, a released build used to
-// save defaults over the file at startup.
 const unparsableConfigLines = "[appearance\ntheme = \"dracula\""
 
-// A released build must not replace a config file it cannot parse with
-// defaults at startup (last_seen_version, default_view pin), and must say so.
 func TestUnparsableConfigIsKeptAndReported(t *testing.T) {
 	t.Parallel()
 	tf := startReleasedBuildWithUnparsableConfig(t)
@@ -33,9 +28,8 @@ func TestUnparsableConfigIsKeptAndReported(t *testing.T) {
 	if !strings.HasPrefix(content, unparsableConfigLines) {
 		t.Errorf("the broken lines were replaced:\n%s", content)
 	}
-	// Comments do not survive a save, so this line proves no rewrite happened.
 	if !strings.Contains(content, "# Use lower timeout for E2E tests") {
-		t.Errorf("the config file was rewritten:\n%s", content)
+		t.Errorf("the config file lost its comment, so a save rewrote it:\n%s", content)
 	}
 	if strings.Contains(content, "last_seen_version") || strings.Contains(content, "default_view") {
 		t.Errorf("startup saved into the unparsable config:\n%s", content)

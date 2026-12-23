@@ -8,8 +8,6 @@ import (
 	"time"
 )
 
-// startAppsView boots the TUI against a sync-recording mock and navigates to
-// the applications list, which is where the sync modal is opened from.
 func startAppsView(t *testing.T) (*TUITestFramework, *SyncRecorder) {
 	t.Helper()
 	tf := NewTUITest(t)
@@ -54,7 +52,6 @@ func startAppsView(t *testing.T) (*TUITestFramework, *SyncRecorder) {
 	return tf, rec
 }
 
-// syncBody is the request body argonaut posted to /sync, decoded.
 func syncBody(t *testing.T, rec *SyncRecorder, want int) []map[string]any {
 	t.Helper()
 	if !waitUntil(t, func() bool { return rec.len() == want }, 3*time.Second) {
@@ -71,8 +68,6 @@ func syncBody(t *testing.T, rec *SyncRecorder, want int) []map[string]any {
 	return bodies
 }
 
-// hookForce reports the force flag Argo CD will read, and whether the request
-// used the apply strategy — which would silently skip the app's sync hooks.
 func hookForce(t *testing.T, body map[string]any) (force, applyOnly bool) {
 	t.Helper()
 	strategy, ok := body["strategy"].(map[string]any)
@@ -91,7 +86,7 @@ func TestSyncSingleApp_WithForce_SendsHookForce(t *testing.T) {
 	t.Parallel()
 	tf, rec := startAppsView(t)
 
-	_ = tf.Send("s") // sync modal for the app under the cursor
+	_ = tf.Send("s")
 	if !tf.WaitForScreen("Force", 3*time.Second) {
 		t.Fatalf("sync modal never showed the force option:\n%s", tf.Screen())
 	}
@@ -115,7 +110,6 @@ func TestSyncMultipleApps_WithForce_SendsHookForceForEach(t *testing.T) {
 	t.Parallel()
 	tf, rec := startAppsView(t)
 
-	// Select both apps: space, down, space
 	_ = tf.Send(" ")
 	_ = tf.Send("j")
 	_ = tf.Send(" ")
@@ -183,7 +177,7 @@ func TestSyncApp_DryRunWithForce_SkipsTheForceConfirmation(t *testing.T) {
 	}
 	_ = tf.Send("f")
 	_ = tf.Send("d")
-	_ = tf.Send("y") // nothing is applied, so this must sync rather than ask again
+	_ = tf.Send("y")
 
 	body := syncBody(t, rec, 1)[0]
 	if body["dryRun"] != true {
