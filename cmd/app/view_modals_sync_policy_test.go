@@ -7,8 +7,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestSyncPolicyModal_ShowsMixedWithoutClause verifies a mixed control renders
-// as Mixed and does not pick up the sync modal's option clauses
 func TestSyncPolicyModal_ShowsMixedWithoutClause(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmSyncPolicy

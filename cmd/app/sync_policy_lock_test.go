@@ -1,8 +1,3 @@
-// File: sync_policy_lock_test.go
-// Description: Checks that overlapping sync-policy saves wait on a shared app
-// and that disjoint apps still write at the same time
-// Dependencies: pkg/model
-
 package main
 
 import (
@@ -14,8 +9,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestApplySyncPolicyWrites_OverlappingTargetWaits verifies save 2 cannot patch
-// A while save 1 still owns A after a slow write to B
 func TestApplySyncPolicyWrites_OverlappingTargetWaits(t *testing.T) {
 	locks := newSyncPolicyTargetLocks()
 	ns := "prod"
@@ -87,8 +80,6 @@ func TestApplySyncPolicyWrites_OverlappingTargetWaits(t *testing.T) {
 	}
 }
 
-// TestApplySyncPolicyWrites_IndependentTargetsStayConcurrent verifies a save
-// for C does not wait on an in-flight save that only owns B
 func TestApplySyncPolicyWrites_IndependentTargetsStayConcurrent(t *testing.T) {
 	locks := newSyncPolicyTargetLocks()
 	ns := "prod"
@@ -123,8 +114,6 @@ func TestApplySyncPolicyWrites_IndependentTargetsStayConcurrent(t *testing.T) {
 	close(bRelease)
 }
 
-// TestApplySyncPolicyWrites_PartialFailureKeepsApplied verifies a failed
-// target still leaves the successful writes in Applied
 func TestApplySyncPolicyWrites_PartialFailureKeepsApplied(t *testing.T) {
 	ns := "prod"
 	web := syncPolicyWrite{target: model.AppActionTarget{AppName: "web", AppNamespace: &ns}, enabled: true}
@@ -144,8 +133,6 @@ func TestApplySyncPolicyWrites_PartialFailureKeepsApplied(t *testing.T) {
 	}
 }
 
-// TestApplySyncPolicyWrites_PrepareRunsUnderLock verifies a version lookup
-// cannot let a later save write first. prepare stands in for that lookup
 func TestApplySyncPolicyWrites_PrepareRunsUnderLock(t *testing.T) {
 	locks := newSyncPolicyTargetLocks()
 	ns := "prod"

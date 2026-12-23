@@ -54,8 +54,6 @@ func TestGolden_TerminateModal_Confirm(t *testing.T) {
 	compareWithGolden(t, "modal_terminate_confirm", stripANSI(m.renderTerminateConfirmModal()))
 }
 
-// stripANSI would erase the highlight that is the entire difference, so this
-// compares the styled output instead.
 func TestTerminateModal_HighlightsTheSelectedButton(t *testing.T) {
 	m := buildBaseModel(100, 30)
 	m.state.Mode = model.ModeConfirmTerminate

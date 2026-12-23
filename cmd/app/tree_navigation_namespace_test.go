@@ -37,8 +37,6 @@ func TestHandleNavigateToChildApp_UsesNamespaceDisambiguation(t *testing.T) {
 	}
 }
 
-// TestHandleNavigateToChildApp_ThreeLevels_SupportsDeepNesting verifies that navigating
-// A→B→C and then pressing Escape twice returns through B then A (not directly to apps list).
 func TestHandleNavigateToChildApp_ThreeLevels_SupportsDeepNesting(t *testing.T) {
 	m := buildSyncTestModel(100, 30)
 
@@ -52,20 +50,16 @@ func TestHandleNavigateToChildApp_ThreeLevels_SupportsDeepNesting(t *testing.T) 
 		{Name: "app-c", AppNamespace: &nsC},
 	}
 
-	// Start in app-a's tree
 	m.state.Navigation.View = model.ViewTree
 	m.setTreeApp(m.state.Apps[0])
 	m.treeView = treeview.NewTreeView(0, 0)
 
-	// Navigate from app-a to app-b
 	newModel, _ := m.handleNavigateToChildApp("app-b", nsB)
 	m = newModel.(*Model)
 
-	// Navigate from app-b to app-c
 	newModel, _ = m.handleNavigateToChildApp("app-c", nsC)
 	m = newModel.(*Model)
 
-	// First Escape: C → B
 	newModel, _ = m.handleEscape()
 	m = newModel.(*Model)
 
@@ -79,7 +73,6 @@ func TestHandleNavigateToChildApp_ThreeLevels_SupportsDeepNesting(t *testing.T) 
 		t.Fatalf("first escape: expected namespace %q, got %v", nsB, m.state.UI.TreeApp.AppNamespace)
 	}
 
-	// Second Escape: B → A
 	newModel, _ = m.handleEscape()
 	m = newModel.(*Model)
 
@@ -93,7 +86,6 @@ func TestHandleNavigateToChildApp_ThreeLevels_SupportsDeepNesting(t *testing.T) 
 		t.Fatalf("second escape: expected namespace %q, got %v", nsA, m.state.UI.TreeApp.AppNamespace)
 	}
 
-	// Third Escape: A → apps list
 	newModel, _ = m.handleEscape()
 	m = newModel.(*Model)
 

@@ -8,9 +8,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// buildRollbackGoldenModel returns a model in the rollback view at the given
-// size with a deterministic clock and a four-entry history: the current
-// deployment, the selected row (full metadata), one still loading, one failed.
 func buildRollbackGoldenModel(cols, rows int) *Model {
 	m := buildBaseModel(cols, rows)
 	fixedNow := time.Date(2026, 8, 8, 12, 0, 0, 0, time.UTC)
@@ -57,8 +54,6 @@ func TestGolden_RollbackPane_80x24(t *testing.T) {
 	compareWithGolden(t, "rollback_pane_80x24", stripANSI(m.renderRollbackLayout()))
 }
 
-// One golden pins every non-browse pane state: history loading, load error,
-// empty history, metadata loading, metadata error.
 func TestGolden_RollbackPane_States(t *testing.T) {
 	var out []string
 	render := func(mutate func(m *Model)) {
@@ -70,8 +65,8 @@ func TestGolden_RollbackPane_States(t *testing.T) {
 	render(func(m *Model) { m.state.Rollback.Loading = true })
 	render(func(m *Model) { m.state.Rollback.Error = "connection refused" })
 	render(func(m *Model) { m.state.Rollback.Rows = nil })
-	render(func(m *Model) { m.state.Rollback.SelectedIdx = 2 }) // metadata still loading
-	render(func(m *Model) { m.state.Rollback.SelectedIdx = 3 }) // metadata failed
+	render(func(m *Model) { m.state.Rollback.SelectedIdx = 2 })
+	render(func(m *Model) { m.state.Rollback.SelectedIdx = 3 })
 
 	compareWithGolden(t, "rollback_pane_states", strings.Join(out, "\n\n"))
 }
@@ -82,8 +77,6 @@ func TestGolden_RollbackPane_Confirm(t *testing.T) {
 	compareWithGolden(t, "rollback_pane_confirm", stripANSI(m.renderRollbackLayout()))
 }
 
-// The newest entry is the current deployment: confirming it is a redeploy,
-// and with auto-sync off there is no warning.
 func TestGolden_RollbackPane_ConfirmRedeploy(t *testing.T) {
 	m := buildRollbackGoldenModel(100, 24)
 	m.state.Rollback.Mode = "confirm"
