@@ -31,27 +31,22 @@ func TestThemeCommand_ShowsThemeModal(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for app to be ready
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatal("app not ready")
 	}
 
-	// Enter command mode
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 
-	// Type theme command
 	_ = tf.Send("theme")
 	_ = tf.Enter()
 
-	// Check that theme selection modal appears
 	if !tf.WaitForPlain("Select Theme", 3*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("Expected 'Select Theme' modal in output")
 	}
 
-	// Verify at least one theme name is visible in the modal
 	screen := tf.SnapshotPlain()
 	hasTheme := strings.Contains(screen, "oxocarbon") ||
 		strings.Contains(screen, "dracula") ||
@@ -60,8 +55,6 @@ func TestThemeCommand_ShowsThemeModal(t *testing.T) {
 	if !hasTheme {
 		t.Fatalf("Expected at least one theme name in modal, got: %s", screen)
 	}
-
-	// No longer checking for navigation instructions since status messages are disabled
 }
 
 func TestThemeCommand_NavigateAndSelect(t *testing.T) {
@@ -87,42 +80,32 @@ func TestThemeCommand_NavigateAndSelect(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for app to be ready
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatal("app not ready")
 	}
 
-	// Enter command mode
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 
-	// Type theme command to open modal
 	_ = tf.Send("theme")
 	_ = tf.Enter()
 
-	// Check that theme selection modal appears
 	if !tf.WaitForPlain("Select Theme", 3*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("Expected 'Select Theme' modal in output")
 	}
 
-	// Verify the default theme (tokyo-night) is initially selected
 	screen := tf.SnapshotPlain()
 	if !strings.Contains(screen, "► tokyo-night") {
 		t.Logf("Expected tokyo-night to be initially selected, screen: %s", screen)
-		// Don't fail - different themes might be default in different setups
 	}
 
-	// Navigate down and verify selection moved before committing it.
-	_ = tf.Send("j") // Move down to second theme
+	_ = tf.Send("j")
 	if !tf.WaitForPlain("► tokyo-storm", 2*time.Second) {
 		t.Fatalf("Expected theme selection to move to tokyo-storm after pressing j, but got: %s", tf.SnapshotPlain())
 	}
-	_ = tf.Enter() // Press Enter to commit (closes modal)
-
-	// Note: Modal closing functionality works in real app but cannot be reliably tested in PTY environment
-	// The user confirmed that 'q' and escape work correctly to close the modal in actual usage
+	_ = tf.Enter()
 }
 
 func TestThemeCommand_CancelRestoresOriginal(t *testing.T) {
@@ -148,36 +131,27 @@ func TestThemeCommand_CancelRestoresOriginal(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for app to be ready
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatal("app not ready")
 	}
 
-	// Enter command mode
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 
-	// Type theme command to open modal
 	_ = tf.Send("theme")
 	_ = tf.Enter()
 
-	// Check that theme selection modal appears
 	if !tf.WaitForPlain("Select Theme", 3*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("Expected 'Select Theme' modal in output")
 	}
 
-	// Navigate down to change selection
-	_ = tf.Send("j") // Move down to second theme
+	_ = tf.Send("j")
 
-	// Verify navigation worked (selection moved to tokyo-storm)
 	if !tf.WaitForPlain("► tokyo-storm", 2*time.Second) {
 		t.Fatalf("Expected theme selection to move to tokyo-storm after pressing j, but got: %s", tf.SnapshotPlain())
 	}
-
-	// Note: Modal closing functionality works in real app but cannot be reliably tested in PTY environment
-	// The user confirmed that 'q' and escape work correctly to close the modal in actual usage
 }
 
 func TestThemeCommand_DoesNotCrashWithANSICodes(t *testing.T) {
@@ -203,26 +177,19 @@ func TestThemeCommand_DoesNotCrashWithANSICodes(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for app to be ready
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatal("app not ready")
 	}
 
-	// Capture screen to verify ANSI codes are present (colors being applied)
 	screen := tf.Snapshot()
 	ansiCount := strings.Count(screen, "\x1b[")
 
-	// This test verifies that:
-	// 1. The app runs without crashing
-	// 2. ANSI color codes are present in output (indicating themes work)
-	// 3. Theme functionality is accessible
 	if ansiCount > 0 {
 		t.Logf("Found %d ANSI color sequences - themes are working", ansiCount)
 	} else {
 		t.Log("No ANSI codes found - may be a limited color terminal")
 	}
 
-	// Test that we can access theme modal without crashes
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
@@ -230,12 +197,10 @@ func TestThemeCommand_DoesNotCrashWithANSICodes(t *testing.T) {
 	_ = tf.Send("theme")
 	_ = tf.Enter()
 
-	// Verify theme modal opens successfully
 	if !tf.WaitForPlain("Select Theme", 3*time.Second) {
 		t.Fatal("Theme modal should open without crashing")
 	}
 
-	// Verify app remains responsive
 	if !tf.WaitForPlain("tokyo-night", 2*time.Second) {
 		t.Error("App should remain responsive with themes loaded")
 	}

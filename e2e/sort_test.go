@@ -10,7 +10,6 @@ import (
 	"time"
 )
 
-// MockArgoServerMultipleApps creates a server with multiple apps for sorting tests
 func MockArgoServerMultipleApps() (*httptest.Server, error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/session/userinfo", func(w http.ResponseWriter, r *http.Request) {
@@ -18,10 +17,6 @@ func MockArgoServerMultipleApps() (*httptest.Server, error) {
 		_, _ = w.Write([]byte(`{}`))
 	})
 	mux.HandleFunc("/api/v1/applications", func(w http.ResponseWriter, r *http.Request) {
-		// Return multiple apps with different sync/health statuses for sorting tests
-		// Names: app-charlie, app-alpha, app-bravo (out of alphabetical order)
-		// Sync: OutOfSync, Synced, Unknown
-		// Health: Degraded, Healthy, Progressing
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(wrapListResponse(`[
 			{"metadata":{"name":"app-charlie","namespace":"argocd"},"spec":{"project":"demo","destination":{"name":"cluster-a","namespace":"default"}},"status":{"sync":{"status":"OutOfSync"},"health":{"status":"Degraded"}}},
@@ -42,11 +37,6 @@ func MockArgoServerMultipleApps() (*httptest.Server, error) {
 			fl.Flush()
 		}
 	})
-	// Resource tree for app-charlie:
-	//   broken-deploy  Deployment  Degraded/OutOfSync
-	//   mid-cfg        ConfigMap   Progressing/Unknown
-	//   alpha-svc      Service     Healthy/Synced   (same health+sync as stable-svc; name "alpha" < "stable" for tiebreak)
-	//   stable-svc     Service     Healthy/Synced
 	mux.HandleFunc("/api/v1/applications/app-charlie/resource-tree", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"nodes":[
@@ -60,13 +50,10 @@ func MockArgoServerMultipleApps() (*httptest.Server, error) {
 	return srv, nil
 }
 
-// getFirstAppInList returns the name of the first app found in the snapshot
 func getFirstAppInList(snapshot string) string {
 	lines := strings.Split(snapshot, "\n")
 	for _, line := range lines {
-		// Look for app names in the output
 		if strings.Contains(line, "app-alpha") {
-			// Check position relative to other apps
 			alphaPos := strings.Index(line, "app-alpha")
 			bravoPos := strings.Index(line, "app-bravo")
 			charliePos := strings.Index(line, "app-charlie")
@@ -120,81 +107,60 @@ func TestSortCommand(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for app to load
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatal("clusters not ready")
 	}
 
-	// Navigate to apps view
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 	_ = tf.Send("apps")
 	_ = tf.Enter()
 
-	// Wait for apps to load
 	if !tf.WaitForPlain("app-alpha", 5*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("apps not loaded")
 	}
 
-	// Default sort is by name ascending - verify ascending indicator exists
 	if !tf.WaitForPlain("▲", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected ascending sort indicator (▲)")
 	}
 
-	// Sort by name descending
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 	_ = tf.Send("sort name desc")
 	_ = tf.Enter()
 
-	// Wait and verify sort indicator changes to descending
 	if !tf.WaitForPlain("▼", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected descending sort indicator (▼)")
 	}
 
-	// Sort by sync status
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 	_ = tf.Send("sort sync asc")
 	_ = tf.Enter()
 
-	// Wait for sort to apply - should show ascending indicator
 	if !tf.WaitForPlain("▲", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected ascending sort indicator after sorting by sync")
 	}
 
-	// Sort by health status descending
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
 	_ = tf.Send("sort health desc")
 	_ = tf.Enter()
 
-	// Wait for sort to apply - should show descending indicator
 	if !tf.WaitForPlain("▼", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected descending sort indicator after sorting by health")
 	}
 }
 
-// TestSortRequiresValidDirection verifies that submitting `:sort <field> <bogus>`
-// is rejected with an error status, and does not change the active sort.
-//
-// Earlier this test was named `TestSortRequiresDirection` and typed
-// `:sort name` *without* committing (Enter), then asserted the sort
-// indicator was unchanged after Escape — but Escape cancels any command,
-// so the assertion was equivalent to "Escape works". And submitting
-// `:sort name` + Enter doesn't fail either: the command-bar autocomplete
-// silently extends the input to `:sort name asc` before dispatching. So
-// we instead submit an invalid direction and assert the validation rejects
-// it with the expected status message and the sort indicator is unchanged.
 func TestSortRequiresValidDirection(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
@@ -238,9 +204,6 @@ func TestSortRequiresValidDirection(t *testing.T) {
 		t.Fatal("expected ascending indicator initially")
 	}
 
-	// Submit a sort command with an invalid direction. Production behaviour:
-	// the command-bar validation rejects it with the "unknown command"
-	// indicator and leaves the active sort unchanged.
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
@@ -257,8 +220,6 @@ func TestSortRequiresValidDirection(t *testing.T) {
 	}
 }
 
-// linePosition returns the line index of the first line containing the substring,
-// or -1 if not found.
 func linePosition(snapshot, substr string) int {
 	for i, line := range strings.Split(snapshot, "\n") {
 		if strings.Contains(line, substr) {
@@ -268,8 +229,6 @@ func linePosition(snapshot, substr string) int {
 	return -1
 }
 
-// TestSortInTreeView verifies that :sort health/sync commands have visual effect
-// on resources inside the resource tree view (ViewTree).
 func TestSortInTreeView(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
@@ -293,13 +252,10 @@ func TestSortInTreeView(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// Wait for initial load
 	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
 		t.Fatal("clusters not ready")
 	}
 
-	// Open the resource tree for app-charlie directly (the apps-view detour
-	// only matters if the test asserts something there).
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
@@ -319,19 +275,11 @@ func TestSortInTreeView(t *testing.T) {
 		t.Fatal("alpha-svc not visible in tree")
 	}
 
-	// screenSnapshot captures the current rendered screen and returns a helper
-	// that finds the first line containing a given substring.
-	// Using Screen() here is essential: SnapshotPlain() returns accumulated
-	// ring-buffer output, so linePosition would find nodes from earlier renders
-	// rather than the current (sorted) frame.
 	screenSnapshot := func() (string, func(string) int) {
 		snap := tf.Screen()
 		return snap, func(substr string) int { return linePosition(snap, substr) }
 	}
 
-	// --- sort health asc ---
-	// Expected order: broken-deploy (Degraded) < mid-cfg (Progressing) <
-	//                 alpha-svc (Healthy, name tiebreak asc) < stable-svc (Healthy)
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
@@ -342,8 +290,6 @@ func TestSortInTreeView(t *testing.T) {
 	var pos func(string) int
 	if !waitUntil(t, func() bool {
 		snap, pos = screenSnapshot()
-		// Healthy/Degraded labels render with the sort applied — wait until the
-		// expected health-asc ordering holds (Degraded < Progressing < Healthy).
 		d, p, a, s := pos("broken-deploy"), pos("mid-cfg"), pos("alpha-svc"), pos("stable-svc")
 		return d >= 0 && p >= 0 && a >= 0 && s >= 0 && d < p && p < a && a < s
 	}, 2*time.Second) {
@@ -367,15 +313,11 @@ func TestSortInTreeView(t *testing.T) {
 		t.Logf("screen:\n%s", snap)
 		t.Errorf("sort health asc: expected Progressing/mid-cfg (line %d) before Healthy/alpha-svc (line %d)", progressingPos, alphaAscPos)
 	}
-	// Name tiebreak (asc): alpha-svc < stable-svc because "alpha" < "stable"
 	if alphaAscPos >= stableAscPos {
 		t.Logf("screen:\n%s", snap)
 		t.Errorf("sort health asc name tiebreak: expected alpha-svc (line %d) before stable-svc (line %d)", alphaAscPos, stableAscPos)
 	}
 
-	// --- sort sync asc ---
-	// Expected order: broken-deploy (OutOfSync) < mid-cfg (Unknown) <
-	//                 alpha-svc (Synced, name tiebreak asc) < stable-svc (Synced)
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
@@ -390,10 +332,10 @@ func TestSortInTreeView(t *testing.T) {
 		t.Fatalf("sort sync asc: expected ordering not reached\nscreen:\n%s", snap)
 	}
 
-	outOfSyncPos := pos("broken-deploy") // OutOfSync
-	unknownPos := pos("mid-cfg")         // Unknown
-	alphaSyncPos := pos("alpha-svc")     // Synced (name tiebreak asc: alpha < stable)
-	stableSyncPos := pos("stable-svc")   // Synced
+	outOfSyncPos := pos("broken-deploy")
+	unknownPos := pos("mid-cfg")
+	alphaSyncPos := pos("alpha-svc")
+	stableSyncPos := pos("stable-svc")
 
 	if outOfSyncPos < 0 || unknownPos < 0 || alphaSyncPos < 0 || stableSyncPos < 0 {
 		t.Logf("screen:\n%s", snap)
@@ -407,16 +349,11 @@ func TestSortInTreeView(t *testing.T) {
 		t.Logf("screen:\n%s", snap)
 		t.Errorf("sort sync asc: expected Unknown/mid-cfg (line %d) before Synced/alpha-svc (line %d)", unknownPos, alphaSyncPos)
 	}
-	// Name tiebreak (asc): alpha-svc < stable-svc because "alpha" < "stable"
 	if alphaSyncPos >= stableSyncPos {
 		t.Logf("screen:\n%s", snap)
 		t.Errorf("sort sync asc name tiebreak: expected alpha-svc (line %d) before stable-svc (line %d)", alphaSyncPos, stableSyncPos)
 	}
 
-	// --- sort health desc ---
-	// Expected order: stable-svc (Healthy, desc name tiebreak: "stable" > "alpha") <
-	//                 alpha-svc (Healthy) < mid-cfg (Progressing) < broken-deploy (Degraded)
-	// The name tiebreak follows the sort direction: desc ⇒ larger name first.
 	if err := tf.OpenCommand(); err != nil {
 		t.Fatal(err)
 	}
@@ -431,16 +368,15 @@ func TestSortInTreeView(t *testing.T) {
 		t.Fatalf("sort health desc: expected ordering not reached\nscreen:\n%s", snap)
 	}
 
-	stableDescPos := pos("stable-svc") // Healthy (desc name tiebreak: "stable" > "alpha" → first)
-	alphaDescPos := pos("alpha-svc")   // Healthy (second)
-	progressingPos = pos("mid-cfg")    // Progressing
-	degradedPos = pos("broken-deploy") // Degraded (last)
+	stableDescPos := pos("stable-svc")
+	alphaDescPos := pos("alpha-svc")
+	progressingPos = pos("mid-cfg")
+	degradedPos = pos("broken-deploy")
 
 	if stableDescPos < 0 || alphaDescPos < 0 || progressingPos < 0 || degradedPos < 0 {
 		t.Logf("screen:\n%s", snap)
 		t.Fatal("sort health desc: expected all four resources on screen")
 	}
-	// Name tiebreak (desc): stable-svc before alpha-svc because "stable" > "alpha"
 	if stableDescPos >= alphaDescPos {
 		t.Logf("screen:\n%s", snap)
 		t.Errorf("sort health desc name tiebreak: expected stable-svc (line %d) before alpha-svc (line %d)", stableDescPos, alphaDescPos)
@@ -454,7 +390,6 @@ func TestSortInTreeView(t *testing.T) {
 		t.Errorf("sort health desc: expected Progressing/mid-cfg (line %d) before Degraded/broken-deploy (line %d)", progressingPos, degradedPos)
 	}
 
-	// Exit tree view — confirm apps list is still functional
 	_ = tf.Send("q")
 	if !tf.WaitForScreen("app-alpha", 5*time.Second) {
 		t.Log(tf.Screen())
