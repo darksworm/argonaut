@@ -24,11 +24,11 @@ func withRefreshToken(token string) string {
 }
 
 func renewedToken(t *testing.T) string {
-	return strings.Replace(fakeJWT(t, dexIssuer, "x"), ".c2ln", ".bmV3", 1)
+	return strings.Replace(fakeJWT(t, oidcIssuer, "x"), ".c2ln", ".bmV3", 1)
 }
 
 func renewableConfig(t *testing.T, serverURL string) string {
-	expired := withRefreshToken(fakeJWT(t, dexIssuer, "x"))
+	expired := withRefreshToken(fakeJWT(t, oidcIssuer, "x"))
 	return loginConfigYAML(serverURL, expired, expired)
 }
 
@@ -96,7 +96,7 @@ func newStatusServer(t *testing.T, statusOfApps int) *httptest.Server {
 func renewableModel(t *testing.T, serverURL string) *Model {
 	t.Helper()
 	m := loginTestModel(t, renewableConfig(t, serverURL))
-	m.state.Server = &model.Server{BaseURL: serverURL, Token: fakeJWT(t, dexIssuer, "x")}
+	m.state.Server = &model.Server{BaseURL: serverURL, Token: fakeJWT(t, oidcIssuer, "x")}
 	return m
 }
 
@@ -237,7 +237,10 @@ func TestOtherErrorsOnTheResourceTreeShowTheErrorScreen(t *testing.T) {
 	}
 }
 
-const movedURL = "https://moved.example.com"
+const (
+	movedURL    = "https://moved.example.com"
+	otherIssuer = "https://other-login.example.com"
+)
 
 func redefinedContexts(t *testing.T) map[string]string {
 	t.Helper()
@@ -292,7 +295,7 @@ func portForwardModel(t *testing.T, content string) *Model {
 	m.currentContextName = "pf"
 	m.login.tunnelURL = "http://127.0.0.1:31007"
 	m.login.tunnelKubeContext = "kind-prod"
-	m.state.Server = &model.Server{BaseURL: m.login.tunnelURL, Token: fakeJWT(t, dexIssuer, "x"), Insecure: true}
+	m.state.Server = &model.Server{BaseURL: m.login.tunnelURL, Token: fakeJWT(t, oidcIssuer, "x"), Insecure: true}
 	return m
 }
 
@@ -330,8 +333,8 @@ func TestNoLoginThroughATunnelToAnUnknownCluster(t *testing.T) {
 
 func TestARenewalNeverChangesWhoIsLoggedIn(t *testing.T) {
 	for name, token := range map[string]string{
-		"another user":   fakeJWT(t, dexIssuer, "y"),
-		"another issuer": fakeJWT(t, oidcIssuer, "x"),
+		"another user":   fakeJWT(t, oidcIssuer, "y"),
+		"another issuer": fakeJWT(t, otherIssuer, "x"),
 		"no token":       "",
 		"not a JWT":      "opaque",
 	} {
@@ -344,15 +347,15 @@ func TestARenewalNeverChangesWhoIsLoggedIn(t *testing.T) {
 }
 
 func TestSameUser(t *testing.T) {
-	alice := fakeJWT(t, dexIssuer, "alice")
+	alice := fakeJWT(t, oidcIssuer, "alice")
 	for name, tc := range map[string]struct {
 		renewed, expired string
 		want             bool
 	}{
 		"same issuer and subject": {alice, alice, true},
-		"another subject":         {fakeJWT(t, dexIssuer, "bob"), alice, false},
-		"another issuer":          {fakeJWT(t, oidcIssuer, "alice"), alice, false},
-		"no subject in both":      {fakeJWT(t, dexIssuer, ""), fakeJWT(t, dexIssuer, ""), false},
+		"another subject":         {fakeJWT(t, oidcIssuer, "bob"), alice, false},
+		"another issuer":          {fakeJWT(t, otherIssuer, "alice"), alice, false},
+		"no subject in both":      {fakeJWT(t, oidcIssuer, ""), fakeJWT(t, oidcIssuer, ""), false},
 		"no issuer in both":       {fakeJWT(t, "", "alice"), fakeJWT(t, "", "alice"), false},
 		"no token in both":        {"", "", false},
 	} {
@@ -457,7 +460,7 @@ func TestUserinfoTellsA401FromA403(t *testing.T) {
 }
 
 func TestNoRenewalWhereArgocdCannotRenew(t *testing.T) {
-	expired := fakeJWT(t, dexIssuer, "x")
+	expired := fakeJWT(t, oidcIssuer, "x")
 	renewable := renewableConfig(t, prodURL)
 	for name, content := range map[string]string{
 		"no refresh token":           loginConfigYAML(prodURL, withToken(expired), withToken("")),
@@ -471,6 +474,52 @@ func TestNoRenewalWhereArgocdCannotRenew(t *testing.T) {
 		m = settleLogin(t, m, model.AuthErrorMsg{Error: rejectedWithStatus(401)})
 		if m.state.Mode != model.ModeAuthRequired || len(fake.argsOfCalls(t)) != 0 {
 			t.Errorf("%s: mode %s and %d renewals, want the login screen and none", name, m.state.Mode, len(fake.argsOfCalls(t)))
+		}
+	}
+}
+
+func TestNoRenewalThroughTheShippedDexBecauseDex246LocksUpOnARefresh(t *testing.T) {
+	for name, token := range map[string]string{
+		"shipped Dex":                          fakeJWT(t, dexIssuer, "x"),
+		"shipped Dex behind a root path":       fakeJWT(t, "https://example.com/argo/api/dex", "x"),
+		"shipped Dex with a slash":             fakeJWT(t, dexIssuer+"/", "x"),
+		"issuer that cannot be read":           "opaque",
+		"token without an issuer":              fakeJWT(t, "", "x"),
+		"no saved token, only a refresh token": "",
+	} {
+		for path, rejection := range rejections(0) {
+			m := renewableModel(t, prodURL)
+			m.state.Server.Token = token
+			writeLoginConfig(t, m.argoConfigPath, loginConfigYAML(prodURL, withRefreshToken(token), withToken("")))
+			fake := putCountingArgocdOnPath(t, "exit 0")
+			last := settleLogin(t, m, rejection)
+			requireStillOn(t, m, last, name+", "+path)
+			if got := fake.argsOfCalls(t); len(got) != 0 {
+				t.Errorf("%s, %s: argocd ran with %q", name, path, got)
+			}
+			if last.login.offer == nil {
+				t.Errorf("%s, %s: the login screen offers no login", name, path)
+			}
+		}
+	}
+}
+
+func TestTheSavedSessionDecidesWhetherARenewalIsSafe(t *testing.T) {
+	m := renewableModel(t, prodURL)
+	savedByDex := withRefreshToken(fakeJWT(t, dexIssuer, "x"))
+	writeLoginConfig(t, m.argoConfigPath, loginConfigYAML(prodURL, savedByDex, withToken("")))
+	fake := putCountingArgocdOnPath(t, "exit 0")
+	requireStillOn(t, m, settleLogin(t, m, rejections(0)["auth error"]), "Dex session saved in the config")
+	if got := fake.argsOfCalls(t); len(got) != 0 {
+		t.Errorf("argocd would refresh the saved Dex session: %q", got)
+	}
+}
+
+func TestARenewalWorksWithADirectProviderWhoseAddressSpeaksOfDex(t *testing.T) {
+	for _, issuer := range []string{"https://dex.example.com", "https://login.example.com/api/dex-realm"} {
+		token := fakeJWT(t, issuer, "x")
+		if !refreshIsSafe(token) {
+			t.Errorf("%s counts as the shipped Dex", issuer)
 		}
 	}
 }
@@ -577,7 +626,7 @@ func TestRenewalArguments(t *testing.T) {
 		"dev": renew + "dev --core=false --port-forward=false --port-forward-namespace= --server dev.example.com:8080 --insecure=true --plaintext=true --config /tmp/argo config --grpc-web --grpc-web-root-path=/argo --client-crt /c.pem --client-crt-key /k.pem",
 		"pf":  renew + "pf --core=false --port-forward --port-forward-namespace argo-ns --kube-context kind-prod --insecure=false --plaintext=true --config /tmp/argo config --grpc-web-root-path= --client-crt /c.pem --client-crt-key /k.pem",
 	} {
-		cfg := loginTestConfig(loginMarker)
+		cfg := loginTestConfig(fakeJWT(t, oidcIssuer, "x"))
 		for i := range cfg.Users {
 			cfg.Users[i].RefreshToken = loginMarker
 		}

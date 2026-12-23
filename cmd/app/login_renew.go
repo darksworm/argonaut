@@ -3,12 +3,15 @@ package main
 import (
 	"context"
 	"os"
+	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/darksworm/argonaut/pkg/config"
 	"github.com/darksworm/argonaut/pkg/model"
 )
+
+const pathOfShippedDex = "/api/dex"
 
 type renewalStage int
 
@@ -92,7 +95,14 @@ func renewalArgs(cfg *config.ArgoCLIConfig, target loginTarget) []string {
 }
 
 func argocdCanRenew(entries config.ContextEntries) bool {
-	return !entries.Server.Core && entries.User.RefreshToken != "" && argocdSavesTokenWhereContextReadsIt(entries)
+	return !entries.Server.Core && entries.User.RefreshToken != "" &&
+		argocdSavesTokenWhereContextReadsIt(entries) && refreshIsSafe(entries.User.AuthToken)
+}
+
+func refreshIsSafe(token string) bool {
+	claims, ok := unverifiedClaims(token)
+	comesFromShippedDex := strings.HasSuffix(strings.TrimRight(claims.Issuer, "/"), pathOfShippedDex)
+	return ok && !comesFromShippedDex
 }
 
 func (target loginTarget) stillPointsToRunningServer(cfg *config.ArgoCLIConfig) bool {

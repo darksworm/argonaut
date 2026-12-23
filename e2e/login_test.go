@@ -467,6 +467,30 @@ func TestASilentRenewalNeverMovesToAnotherServer(t *testing.T) {
 	}
 }
 
+func TestAnExpiredLoginOfTheShippedDexOpensTheLoginScreenWithoutARefresh(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	srv := newLoginServer(t, acceptOnly(newSessionToken))
+	fake := newFakeArgocd(t, `save_new_login "$@"`)
+	fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	run := &loginRun{tf: tf, fake: fake}
+	shippedDex := srv.URL + "/api/dex"
+	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(shippedDex)+", refresh-token: "+tokenMarker+"-refresh"))
+	if !tf.WaitForScreen("Enter  log in", 10*time.Second) {
+		t.Fatalf("no login screen:\n%s", tf.Screen())
+	}
+	if got := fake.calls(t); len(got) != 0 {
+		t.Fatalf("argocd ran with %q before a key press", got)
+	}
+	_ = tf.Enter()
+	requireAppsLoaded(t, tf)
+	run.requireOneCall(t, "relogin --argocd-context prod")
+	if strings.Contains(tf.SnapshotPlain(), renewalNotice) {
+		t.Errorf("the screen showed %q", renewalNotice)
+	}
+}
+
 func openResourceTreeOfTheDemoApp(t *testing.T, tf *TUITestFramework) {
 	t.Helper()
 	if err := tf.OpenCommand(); err != nil {
