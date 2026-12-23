@@ -165,8 +165,7 @@ func (m *Model) applyAppsLoaded(msg model.AppsLoadedMsg) {
 		"apps_count", len(msg.Apps),
 		"watchChan_nil", m.watchChan == nil,
 		"resourceVersion", msg.ResourceVersion)
-	m.state.Apps = msg.Apps
-	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	m.setApps(msg.Apps)
 	if msg.ResourceVersion != "" {
 		m.lastResourceVersion = msg.ResourceVersion
 	}
@@ -193,7 +192,7 @@ func (m *Model) onAppsBatchUpdate(msg model.AppsBatchUpdateMsg) (tea.Model, tea.
 	} else {
 		result = m.applyAppsBatchFallback(msg)
 	}
-	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	m.setApps(m.state.Apps)
 	if result.deletesApplied > 0 {
 		m.clampAppsBatchSelection()
 	}

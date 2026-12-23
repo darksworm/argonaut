@@ -162,8 +162,6 @@ func main() {
 		defer pfManager.Stop()
 	}
 
-	m.state.Apps = []model.App{}
-
 	runStartupProgram(m)
 }
 

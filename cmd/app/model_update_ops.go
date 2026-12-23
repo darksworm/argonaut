@@ -53,7 +53,7 @@ func (m *Model) onAppDeleteSuccess(msg model.AppDeleteSuccessMsg) (tea.Model, te
 	}
 	m.statusService.Set(fmt.Sprintf("Application %s deleted successfully", msg.AppName))
 	m.applyBatchAppDelete(model.AppDeletedMsg{AppName: msg.AppName, AppNamespace: msg.AppNamespace})
-	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	m.setApps(m.state.Apps)
 	m.appDeleteSuccessResetModal()
 	m.appDeleteSuccessClampCursor()
 	return m, nil
