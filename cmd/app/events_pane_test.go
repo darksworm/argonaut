@@ -20,7 +20,8 @@ import (
 // (AppNamespace "test-namespace") with a single Pod row under the root.
 func buildEventsPaneTestModel() *Model {
 	m := buildDeleteTestModel(120, 40)
-	m.config.Events.RefreshInterval = "0" // no auto-refresh ticks in unit tests
+	autoRefreshOff := "0"
+	m.config.Events.RefreshInterval = autoRefreshOff // no auto-refresh ticks in unit tests
 	m.state.Navigation.View = model.ViewTree
 	ns := "test-namespace"
 	m.state.UI.TreeApp = &model.TreeAppInfo{Name: "test-app", AppNamespace: &ns}
@@ -87,7 +88,7 @@ func TestEventsPane_OnApplicationRow_AlsoLoadsSyncDetails(t *testing.T) {
 		}
 	}
 	if !gotEvents || !gotDetails {
-		t.Errorf("expected an events fetch and a details fetch, got %#v", msgs)
+		t.Errorf("the fixture has no server, so each fetch answers with an error: expected one for the events and one for the details, got %#v", msgs)
 	}
 }
 
@@ -126,7 +127,7 @@ func TestEventsPane_RetargetWithinApp_KeepsLoadedDetails(t *testing.T) {
 
 	st := mm.state.Events
 	if st.DetailsLoading || st.Details != details {
-		t.Errorf("expected the loaded details carried over within the app, got loading=%v", st.DetailsLoading)
+		t.Errorf("the app details are the same for every row: expected them carried over within the app, got loading=%v", st.DetailsLoading)
 	}
 }
 
@@ -216,12 +217,12 @@ func TestTreeKeyE_OnMissingResource_OpensWithNotice(t *testing.T) {
 	}
 	st := mm.state.Events
 	if st.Notice == "" || st.Loading || st.Error != "" {
-		t.Errorf("expected an inline notice and no events fetch, got %+v", st)
+		t.Errorf("a resource that was never created has no events: expected an inline notice and no events fetch, got %+v", st)
 	}
 	// The app details still load: a Missing resource often has a RESULT row
 	// explaining why (failed create, prune skipped)
 	if !st.DetailsLoading || cmd == nil {
-		t.Error("expected the details fetch to still run for a Missing resource")
+		t.Error("expected the details fetch to still run: the last sync result often says why a resource is Missing")
 	}
 }
 
@@ -244,7 +245,8 @@ func collectMsgs(t *testing.T, cmd tea.Cmd) []tea.Msg {
 
 func openEventsPane(t *testing.T, m *Model) *Model {
 	t.Helper()
-	m.treeView.SetSelectedIndex(1)
+	podRow := 1
+	m.treeView.SetSelectedIndex(podRow)
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("e"))
 	mm := teaModel.(*Model)
 	if mm.state.Events == nil {
@@ -571,8 +573,8 @@ func TestEventsPane_UIAndShiftArrowsScrollTheViewport(t *testing.T) {
 		want  int
 		label string
 	}{
-		{testKeyMsg("u"), 1, "u scrolls down"},
-		{testKeyMsg("i"), 0, "i scrolls up"},
+		{testKeyMsg("u"), 1, "u, right above j, scrolls down"},
+		{testKeyMsg("i"), 0, "i, right above k, scrolls up"},
 		{tea.KeyPressMsg{Code: tea.KeyDown, Mod: tea.ModShift}, 1, "shift+down scrolls down"},
 		{tea.KeyPressMsg{Code: tea.KeyUp, Mod: tea.ModShift}, 0, "shift+up scrolls up"},
 		{tea.KeyPressMsg{Code: 'e', Mod: tea.ModCtrl}, 0, "ctrl+e is retired"},
@@ -614,7 +616,7 @@ func TestEventsPane_PaneFetchDue_DispatchesOnlyForCurrentSeq(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Error("expected an events fetch to dispatch")
+		t.Error("the fixture has no server, so a dispatched events fetch answers with an error: got none")
 	}
 }
 
@@ -632,7 +634,7 @@ func TestEventsPane_RetargetSkipsWhenTargetUnchanged(t *testing.T) {
 	mm := teaModel.(*Model)
 
 	if mm.state.Events.Loading || len(mm.state.Events.Items) != 1 {
-		t.Errorf("expected no refetch when the selection did not change, got %+v", mm.state.Events)
+		t.Errorf("expected no refetch when j cannot move past the last row, got %+v", mm.state.Events)
 	}
 	if cmd != nil {
 		t.Error("expected no fetch command when the target is unchanged")
@@ -648,11 +650,12 @@ func TestEventsPane_CursorOntoMissingResource_ShowsNotice(t *testing.T) {
 	}})
 	// Siblings sort by name: index 1 = Rollout (no UID), index 2 = Pod.
 	// Open on the Pod, then move up onto the UID-less Rollout row.
-	m.treeView.SetSelectedIndex(2)
+	podRowBelowTheRollout := 2
+	m.treeView.SetSelectedIndex(podRowBelowTheRollout)
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("e"))
 	m = teaModel.(*Model)
 	if m.state.Events.Target.Resource.UID != "pod-uid" {
-		t.Fatalf("setup: expected to open on the pod, got %+v", m.state.Events.Target)
+		t.Fatalf("setup: siblings sort by name, so expected to open on the pod below the rollout, got %+v", m.state.Events.Target)
 	}
 
 	teaModel, cmd := m.handleKeyMsg(testKeyMsg("k"))
@@ -726,7 +729,7 @@ func TestEventsLoadedMsg_StampsLastRefreshed(t *testing.T) {
 	mm := teaModel.(*Model)
 
 	if !mm.state.Events.LastRefreshed.Equal(stamp) {
-		t.Errorf("expected the pane stamped with the refresh time, got %v", mm.state.Events.LastRefreshed)
+		t.Errorf("expected the pane stamped with the refresh time that its border shows, got %v", mm.state.Events.LastRefreshed)
 	}
 }
 
@@ -917,7 +920,8 @@ func TestAppsBatchUpdate_RefreshesTreeSyncSummaryLive(t *testing.T) {
 // up without waiting for the polling interval.
 func TestAppsBatchUpdate_ForPaneApp_ArmsWatchRefresh(t *testing.T) {
 	m := openEventsPane(t, buildEventsPaneTestModel())
-	m.watchGeneration = 7 // a foreign generation keeps the consume chain out of cmd
+	generationThatReadsNoWatch := 7
+	m.watchGeneration = generationThatReadsNoWatch // a foreign generation keeps the consume chain out of cmd
 	updated := m.state.Apps[0]
 	updated.SyncOp = &model.SyncOpSummary{Phase: "Succeeded", FinishedAt: time.Now()}
 
@@ -1066,7 +1070,7 @@ func TestPaneWatchRefreshDue_FromSupersededLoad_IsDropped(t *testing.T) {
 	_, cmd := m.Update(paneWatchRefreshDueMsg{switchEpoch: m.switchEpoch, loadSeq: m.state.Events.LoadSeq - 1})
 
 	if cmd != nil {
-		t.Error("expected a superseded watch-refresh tick to be dropped")
+		t.Error("expected a superseded watch-refresh tick to be dropped: the newer load fetches for itself")
 	}
 }
 
@@ -1275,7 +1279,7 @@ func TestPaneTargets_DisambiguateAppByNamespace(t *testing.T) {
 	teaModel, _ := m.handleKeyMsg(testKeyMsg("e"))
 	mm := teaModel.(*Model)
 	if got := mm.state.Events.Target.AppNamespace; got != nsTeamA {
-		t.Errorf("events target should use the tree app's namespace %q, got %q", nsTeamA, got)
+		t.Errorf("events target should use the tree app's namespace %q, not that of the first app with the name, got %q", nsTeamA, got)
 	}
 }
 
@@ -1289,7 +1293,8 @@ func TestLoadEvents_ProducesGatedMessageWithData(t *testing.T) {
 	defer server.Close()
 
 	m := buildEventsPaneTestModel()
-	m.switchEpoch = 42 // nonzero so an omitted SwitchEpoch cannot pass vacuously
+	nonzeroEpoch := 42
+	m.switchEpoch = nonzeroEpoch // nonzero so an omitted SwitchEpoch cannot pass vacuously
 	m.state.Server = &model.Server{BaseURL: server.URL, Token: "test-token"}
 	target := model.EventsTarget{AppName: "test-app", AppNamespace: "test-namespace"}
 
@@ -1300,7 +1305,7 @@ func TestLoadEvents_ProducesGatedMessageWithData(t *testing.T) {
 		t.Fatalf("expected EventsLoadedMsg, got %T: %+v", msg, msg)
 	}
 	if loaded.Target != target || loaded.SwitchEpoch != m.switchEpoch || loaded.LoadSeq != 1 {
-		t.Errorf("expected gating fields carried through, got %+v", loaded)
+		t.Errorf("expected gating fields carried through, an omitted SwitchEpoch is 0, got %+v", loaded)
 	}
 	if len(loaded.Items) != 1 || loaded.Items[0].Reason != "BackOff" {
 		t.Errorf("expected the fetched events, got %+v", loaded.Items)
@@ -1326,7 +1331,8 @@ func TestLoadSyncStatus_FetchesFullOperationState(t *testing.T) {
 	defer server.Close()
 
 	m := buildEventsPaneTestModel()
-	m.switchEpoch = 42 // nonzero so an omitted SwitchEpoch cannot pass vacuously
+	nonzeroEpoch := 42
+	m.switchEpoch = nonzeroEpoch // nonzero so an omitted SwitchEpoch cannot pass vacuously
 	m.state.Server = &model.Server{BaseURL: server.URL, Token: "test-token"}
 	target := model.SyncStatusTarget{AppName: "test-app", AppNamespace: "test-namespace"}
 
@@ -1337,7 +1343,7 @@ func TestLoadSyncStatus_FetchesFullOperationState(t *testing.T) {
 		t.Fatalf("expected SyncStatusLoadedMsg, got %T: %+v", msg, msg)
 	}
 	if loaded.Target != target || loaded.SwitchEpoch != m.switchEpoch || loaded.LoadSeq != 1 {
-		t.Errorf("expected gating fields carried through, got %+v", loaded)
+		t.Errorf("expected gating fields carried through, an omitted SwitchEpoch is 0, got %+v", loaded)
 	}
 	if loaded.Details == nil || loaded.Details.Phase != "Failed" ||
 		loaded.Details.Revision != "a1b2c3d" || len(loaded.Details.Resources) != 1 {
@@ -1347,7 +1353,8 @@ func TestLoadSyncStatus_FetchesFullOperationState(t *testing.T) {
 
 func TestTreeKeyE_OnResourceRow_OpensResourceEvents(t *testing.T) {
 	m := buildEventsPaneTestModel()
-	m.treeView.SetSelectedIndex(1) // row 0 is the synthetic root, row 1 the Pod
+	podRowBelowTheRoot := 1
+	m.treeView.SetSelectedIndex(podRowBelowTheRoot) // row 0 is the synthetic root, row 1 the Pod
 
 	teaModel, cmd := m.handleKeyMsg(testKeyMsg("e"))
 	mm := teaModel.(*Model)
