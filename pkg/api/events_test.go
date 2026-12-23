@@ -85,9 +85,6 @@ func TestListEvents_ResourceScoped_SendsAllResourceParams(t *testing.T) {
 	}
 }
 
-// Cluster-scoped resources (Namespace, ClusterRole, …) have no namespace;
-// the server accepts uid+name with an empty resourceNamespace (verified
-// against a live Argo CD).
 func TestListEvents_ClusterScopedResource_SendsEmptyNamespace(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
@@ -98,7 +95,7 @@ func TestListEvents_ClusterScopedResource_SendsEmptyNamespace(t *testing.T) {
 			t.Errorf("expected resourceName=argonaut-demo, got %q", got)
 		}
 		if !q.Has("resourceNamespace") || q.Get("resourceNamespace") != "" {
-			t.Errorf("expected an empty resourceNamespace param, got %q", q.Get("resourceNamespace"))
+			t.Errorf("expected an empty resourceNamespace param, which Argo CD accepts for a cluster-scoped resource, got %q", q.Get("resourceNamespace"))
 		}
 		w.Write([]byte(`{"items":[]}`))
 	}))
@@ -126,7 +123,7 @@ func TestListEvents_PartialResourceParams_FailsWithoutRequest(t *testing.T) {
 
 	_, err := svc.ListEvents(context.Background(), ListEventsParams{
 		AppName:     "demo-app",
-		ResourceUID: "abc-123", // name and namespace missing
+		ResourceUID: "abc-123",
 	})
 	if err == nil {
 		t.Fatal("expected an error for partial resource params, got nil")
@@ -239,8 +236,6 @@ func TestListEvents_ReturnsEventsNewestFirst(t *testing.T) {
 	}
 }
 
-// Helm/controller errors embed newlines and tabs; a message must reach the
-// renderer as a single line or it breaks the pane frame row accounting.
 func TestListEvents_MultilineMessage_IsFlattenedToOneLine(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"items":[{
@@ -262,11 +257,10 @@ func TestListEvents_MultilineMessage_IsFlattenedToOneLine(t *testing.T) {
 
 	want := "failed: line one Error: bad yaml: 12:30 executing template"
 	if events[0].Message != want {
-		t.Errorf("expected whitespace runs collapsed to single spaces,\nwant %q\ngot  %q", want, events[0].Message)
+		t.Errorf("expected whitespace runs collapsed to single spaces, because the pane counts one row per message,\nwant %q\ngot  %q", want, events[0].Message)
 	}
 }
 
-// Full git SHAs bloat event messages; they read fine at 8 characters.
 func TestListEvents_LongShasInMessages_AreShortened(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"items":[{
@@ -288,7 +282,7 @@ func TestListEvents_LongShasInMessages_AreShortened(t *testing.T) {
 
 	want := "admin initiated sync to HEAD (4caae2c0)"
 	if events[0].Message != want {
-		t.Errorf("expected the sha shortened to 8 chars, want %q got %q", want, events[0].Message)
+		t.Errorf("expected the sha shortened to 8 chars, so it does not bloat the message, want %q got %q", want, events[0].Message)
 	}
 }
 

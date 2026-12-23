@@ -10,7 +10,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// MockApplicationService implements a mock for testing
 type MockApplicationService struct {
 	DeleteFunc func(ctx context.Context, req api.DeleteRequest) error
 	Apps       []model.App
@@ -209,7 +208,7 @@ func TestAppDeleteService_DeleteApplication(t *testing.T) {
 					StatusCode: 404,
 				},
 			},
-			wantErr: false, // We return error in response, not as error
+			wantErr: false,
 		},
 		{
 			name: "Invalid request",
@@ -219,7 +218,7 @@ func TestAppDeleteService_DeleteApplication(t *testing.T) {
 			},
 			mockFunc: nil,
 			wantResp: nil,
-			wantErr:  true, // Validation error
+			wantErr:  true,
 		},
 	}
 
@@ -299,7 +298,6 @@ func TestAppDeleteService_UpdateLocalState(t *testing.T) {
 	}
 }
 
-// Helper function to create string pointer
 func stringPtr(s string) *string {
 	return &s
 }

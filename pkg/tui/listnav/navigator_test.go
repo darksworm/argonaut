@@ -19,7 +19,6 @@ func TestMoveDown(t *testing.T) {
 	n.SetItemCount(10)
 	n.SetViewportHeight(5)
 
-	// Move down once
 	changed := n.MoveDown()
 	if !changed {
 		t.Error("expected state change")
@@ -31,7 +30,6 @@ func TestMoveDown(t *testing.T) {
 		t.Errorf("expected scroll offset 0, got %d", n.ScrollOffset())
 	}
 
-	// Move to position 4 (still visible)
 	for i := 0; i < 3; i++ {
 		n.MoveDown()
 	}
@@ -42,7 +40,6 @@ func TestMoveDown(t *testing.T) {
 		t.Errorf("expected scroll offset 0, got %d", n.ScrollOffset())
 	}
 
-	// Move to position 5 (should scroll)
 	n.MoveDown()
 	if n.Cursor() != 5 {
 		t.Errorf("expected cursor 5, got %d", n.Cursor())
@@ -57,13 +54,11 @@ func TestMoveUp(t *testing.T) {
 	n.SetItemCount(10)
 	n.SetViewportHeight(5)
 
-	// Start at position 5
 	n.SetCursor(5)
 	if n.Cursor() != 5 {
 		t.Errorf("expected cursor 5, got %d", n.Cursor())
 	}
 
-	// Move up
 	changed := n.MoveUp()
 	if !changed {
 		t.Error("expected state change")
@@ -72,7 +67,6 @@ func TestMoveUp(t *testing.T) {
 		t.Errorf("expected cursor 4, got %d", n.Cursor())
 	}
 
-	// Move up to scroll boundary
 	for i := 0; i < 4; i++ {
 		n.MoveUp()
 	}
@@ -80,7 +74,6 @@ func TestMoveUp(t *testing.T) {
 		t.Errorf("expected cursor 0, got %d", n.Cursor())
 	}
 
-	// Can't move up past 0
 	changed = n.MoveUp()
 	if changed {
 		t.Error("expected no state change at boundary")
@@ -110,7 +103,6 @@ func TestPageDown(t *testing.T) {
 	n.SetItemCount(20)
 	n.SetViewportHeight(5)
 
-	// Page down from start
 	changed := n.PageDown()
 	if !changed {
 		t.Error("expected state change")
@@ -122,7 +114,6 @@ func TestPageDown(t *testing.T) {
 		t.Errorf("expected scroll offset 5, got %d", n.ScrollOffset())
 	}
 
-	// Page down again
 	n.PageDown()
 	if n.Cursor() != 10 {
 		t.Errorf("expected cursor 10, got %d", n.Cursor())
@@ -131,13 +122,11 @@ func TestPageDown(t *testing.T) {
 		t.Errorf("expected scroll offset 10, got %d", n.ScrollOffset())
 	}
 
-	// Page down near end (should clamp)
 	n.PageDown()
 	n.PageDown()
 	if n.Cursor() != 19 {
 		t.Errorf("expected cursor 19, got %d", n.Cursor())
 	}
-	// Max scroll is 20-5=15
 	if n.ScrollOffset() != 15 {
 		t.Errorf("expected scroll offset 15, got %d", n.ScrollOffset())
 	}
@@ -148,7 +137,6 @@ func TestPageUp(t *testing.T) {
 	n.SetItemCount(20)
 	n.SetViewportHeight(5)
 
-	// Start at bottom
 	n.GoToBottom()
 	if n.Cursor() != 19 {
 		t.Errorf("expected cursor 19, got %d", n.Cursor())
@@ -157,7 +145,6 @@ func TestPageUp(t *testing.T) {
 		t.Errorf("expected scroll offset 15, got %d", n.ScrollOffset())
 	}
 
-	// Page up
 	changed := n.PageUp()
 	if !changed {
 		t.Error("expected state change")
@@ -169,7 +156,6 @@ func TestPageUp(t *testing.T) {
 		t.Errorf("expected scroll offset 10, got %d", n.ScrollOffset())
 	}
 
-	// Page up again
 	n.PageUp()
 	if n.Cursor() != 5 {
 		t.Errorf("expected cursor 5, got %d", n.Cursor())
@@ -178,7 +164,6 @@ func TestPageUp(t *testing.T) {
 		t.Errorf("expected scroll offset 5, got %d", n.ScrollOffset())
 	}
 
-	// Page up to start
 	n.PageUp()
 	if n.Cursor() != 0 {
 		t.Errorf("expected cursor 0, got %d", n.Cursor())
@@ -205,7 +190,6 @@ func TestGoToTop(t *testing.T) {
 		t.Errorf("expected scroll offset 0, got %d", n.ScrollOffset())
 	}
 
-	// Already at top
 	changed = n.GoToTop()
 	if changed {
 		t.Error("expected no state change when already at top")
@@ -234,23 +218,19 @@ func TestSetCursor(t *testing.T) {
 	n.SetItemCount(20)
 	n.SetViewportHeight(5)
 
-	// Set cursor in middle
 	n.SetCursor(10)
 	if n.Cursor() != 10 {
 		t.Errorf("expected cursor 10, got %d", n.Cursor())
 	}
-	// Should scroll to show cursor
 	if n.ScrollOffset() > 10 || n.ScrollOffset()+n.viewportHeight <= 10 {
 		t.Errorf("cursor should be visible, scroll=%d viewport=%d", n.ScrollOffset(), n.viewportHeight)
 	}
 
-	// Set cursor out of bounds (negative)
 	n.SetCursor(-5)
 	if n.Cursor() != 0 {
 		t.Errorf("expected cursor 0 after negative set, got %d", n.Cursor())
 	}
 
-	// Set cursor out of bounds (too high)
 	n.SetCursor(100)
 	if n.Cursor() != 19 {
 		t.Errorf("expected cursor 19 after overflow set, got %d", n.Cursor())
@@ -306,9 +286,8 @@ func TestEmptyList(t *testing.T) {
 func TestSmallList(t *testing.T) {
 	n := New()
 	n.SetItemCount(3)
-	n.SetViewportHeight(10) // Viewport larger than list
+	n.SetViewportHeight(10)
 
-	// PageDown should go to last item
 	n.PageDown()
 	if n.Cursor() != 2 {
 		t.Errorf("expected cursor 2, got %d", n.Cursor())
@@ -323,14 +302,11 @@ func TestScrollAdjustment(t *testing.T) {
 	n.SetItemCount(20)
 	n.SetViewportHeight(5)
 
-	// Move cursor to position 10
 	n.SetCursor(10)
-	// Scroll should adjust to show cursor
 	if n.Cursor() < n.ScrollOffset() || n.Cursor() >= n.ScrollOffset()+n.viewportHeight {
 		t.Error("cursor should be visible in viewport")
 	}
 
-	// Now if we change item count to shrink list
 	n.SetItemCount(8)
 	if n.Cursor() != 7 {
 		t.Errorf("expected cursor clamped to 7, got %d", n.Cursor())
@@ -341,18 +317,14 @@ func TestViewportResizing(t *testing.T) {
 	n := New()
 	n.SetItemCount(20)
 	n.SetViewportHeight(5)
-	n.GoToBottom() // cursor=19, scroll=15
+	n.GoToBottom()
 
-	// Shrink viewport
 	n.SetViewportHeight(3)
-	// Max scroll is now 20-3=17
 	if n.ScrollOffset() > 17 {
 		t.Errorf("scroll should be clamped to max, got %d", n.ScrollOffset())
 	}
 
-	// Expand viewport
 	n.SetViewportHeight(10)
-	// Max scroll is now 20-10=10
 	if n.ScrollOffset() > 10 {
 		t.Errorf("scroll should be clamped to max, got %d", n.ScrollOffset())
 	}
