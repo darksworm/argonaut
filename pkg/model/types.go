@@ -355,6 +355,47 @@ type TerminateState struct {
 	Error           string            `json:"error"`
 }
 
+type PruneWait string
+
+const (
+	PruneWaitOpen     PruneWait = "open"
+	PruneWaitApproved PruneWait = "approved"
+	PruneWaitOver     PruneWait = "over"
+)
+
+type PrunedResource struct {
+	Group                string `json:"group"`
+	Kind                 string `json:"kind"`
+	Namespace            string `json:"namespace"`
+	Name                 string `json:"name"`
+	AskedForConfirmation bool   `json:"askedForConfirmation"`
+}
+
+func (r PrunedResource) IsNamespace() bool {
+	return r.Group == "" && r.Kind == "Namespace"
+}
+
+type PruneReview struct {
+	Wait          PruneWait        `json:"wait"`
+	SyncStartedAt time.Time        `json:"syncStartedAt"`
+	InitiatedBy   string           `json:"initiatedBy"`
+	Automated     bool             `json:"automated"`
+	Message       string           `json:"message"`
+	Resources     []PrunedResource `json:"resources,omitempty"`
+}
+
+type PruneApproval struct {
+	Target AppActionTarget `json:"target"`
+	Review PruneReview     `json:"review"`
+}
+
+type PruneOutcome string
+
+const (
+	PruneConfirmed   PruneOutcome = "confirmed"
+	PruneSyncChanged PruneOutcome = "sync-changed"
+)
+
 type ResourceActionState struct {
 	Target      ResourceActionTarget `json:"target"`
 	Actions     []string             `json:"actions"`
