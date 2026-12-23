@@ -17,6 +17,8 @@ type loginState struct {
 	clientCert clientCertFiles
 	offer      *loginOffer
 	running    bool
+	browser    *browserLogin
+	problem    string
 	renewal    renewalStage
 	tunnelURL  string
 
@@ -53,6 +55,10 @@ func (m *Model) updateLogin(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
 		return routed(m.onLoginRechecked(msg))
 	case loginFinishedMsg:
 		return routed(m.onLoginFinished(msg))
+	case loginLinkMsg:
+		return routed(m.onLoginLink(msg))
+	case loginLinkCopiedMsg:
+		return routed(m.onLoginLinkCopied(msg))
 	case loginReloadMsg:
 		return routed(m.onLoginReload(msg))
 	case loginRenewalCheckedMsg:
@@ -129,6 +135,7 @@ func (m *Model) startLoginWithKey(key string) tea.Cmd {
 		return nil
 	}
 	m.login.running = true
+	m.login.problem = ""
 	epoch := m.switchEpoch
 	target := m.loginTarget()
 	return func() tea.Msg {
@@ -173,6 +180,13 @@ func (offer *loginOffer) looksLike(shown *loginOffer) bool {
 }
 
 func (m *Model) runLogin(offer *loginOffer, method loginMethod) tea.Cmd {
+	if method == loginMethodSSO {
+		return m.runLoginInBrowser(offer)
+	}
+	return m.runLoginInTerminal(offer, method)
+}
+
+func (m *Model) runLoginInTerminal(offer *loginOffer, method loginMethod) tea.Cmd {
 	epoch := m.switchEpoch
 	process := &loginProcess{command: newArgocdCommand(context.Background(), offer.args(method))}
 	return tea.Exec(process, func(err error) tea.Msg {
@@ -186,6 +200,9 @@ func (m *Model) onLoginFinished(msg loginFinishedMsg) (tea.Model, tea.Cmd) {
 	}
 	if msg.err != nil {
 		m.login.running = false
+		if m.login.browser != nil {
+			return m.onBrowserLoginFailed()
+		}
 		m.statusService.Error("Login did not finish")
 		return m, m.offerLoginOnAuthScreen()
 	}
@@ -222,6 +239,7 @@ func (m *Model) onLoginReload(msg loginReloadMsg) (tea.Model, tea.Cmd) {
 	}
 	if msg.result.Error != nil {
 		m.login.running = false
+		m.login.browser = nil
 		m.statusService.Error("Could not use the new login: " + msg.result.Error.Error())
 		return m, m.offerLoginOnAuthScreen()
 	}

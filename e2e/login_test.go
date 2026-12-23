@@ -10,8 +10,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -363,14 +365,14 @@ func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 	tf.ctrlCSendsASignal = true
 	t.Cleanup(tf.Cleanup)
 	srv := newLoginServer(t, acceptOnly(newSessionToken))
-	fake := newFakeArgocd(t, `echo 'Opening browser'; wait_for_release`)
+	fake := newFakeArgocd(t, `echo 'Password: '; wait_for_release`)
 	run := &loginRun{tf: tf, fake: fake}
-	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(ssoIssuer)))
+	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(passwordIssuer)))
 	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
 		t.Fatalf("no login offer:\n%s", tf.Screen())
 	}
 	_ = tf.Enter()
-	if !tf.WaitForPlain("Opening browser", 10*time.Second) {
+	if !tf.WaitForPlain("Password: ", 10*time.Second) {
 		t.Fatalf("argocd did not start:\n%s", tf.Screen())
 	}
 	_ = tf.CtrlC()
@@ -380,6 +382,79 @@ func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 	_ = tf.Enter()
 	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
 		t.Fatalf("the login screen did not come back:\n%s", tf.Screen())
+	}
+}
+
+const (
+	waitingForBrowser = "Waiting for your login in the browser…"
+	printsBrowserLink = "echo 'Performing authorization_code flow login: https://login.example.com/auth?state=abc'\n"
+)
+
+func startBrowserLogin(t *testing.T, tf *TUITestFramework, srv *loginServer, script string) *loginRun {
+	t.Helper()
+	run := &loginRun{tf: tf, fake: newFakeArgocd(t, printsBrowserLink+script)}
+	run.fake.write(t, "new-config", loginConfig(srv.URL, "auth-token: "+newSessionToken))
+	run.start(t, loginConfig(srv.URL, "auth-token: "+expiredToken(ssoIssuer)))
+	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
+		t.Fatalf("no login offer:\n%s", tf.Screen())
+	}
+	_ = tf.Enter()
+	if !tf.WaitForScreen("copy the link", 10*time.Second) || !strings.Contains(tf.Screen(), waitingForBrowser) {
+		t.Fatalf("Argonaut does not wait for the browser:\n%s", tf.Screen())
+	}
+	return run
+}
+
+func TestABrowserLoginStaysInsideArgonaut(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	run := startBrowserLogin(t, tf, newLoginServer(t, acceptOnly(newSessionToken)), `wait_for_release; save_new_login "$@"`)
+	if strings.Contains(tf.SnapshotPlain(), "Performing authorization_code") {
+		t.Error("the output of argocd is on the screen")
+	}
+	run.fake.write(t, "release", "")
+	requireAppsLoaded(t, tf)
+	run.requireOneCall(t, "relogin --argocd-context prod")
+	run.requireNoTokenLeft(t)
+}
+
+func TestACancelledBrowserLoginEndsArgocdAndCanBeTriedAgain(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	run := startBrowserLogin(t, tf, newLoginServer(t, acceptOnly(newSessionToken)), `echo $$ > "$fake/pid"; wait_for_release; save_new_login "$@"`)
+	run.requireArgocdEndsAfter(t, tf.Escape)
+	if !tf.WaitForScreen("[Enter]  log in", 10*time.Second) {
+		t.Fatalf("the login screen did not come back:\n%s", tf.Screen())
+	}
+	run.fake.write(t, "release", "")
+	_ = tf.Enter()
+	requireAppsLoaded(t, tf)
+}
+
+func TestQuittingDuringABrowserLoginEndsArgocd(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	t.Cleanup(tf.Cleanup)
+	run := startBrowserLogin(t, tf, newLoginServer(t, acceptOnly(newSessionToken)), `echo $$ > "$fake/pid"; wait_for_release`)
+	run.requireArgocdEndsAfter(t, func() error { return tf.Send("q") })
+}
+
+func (run *loginRun) requireArgocdEndsAfter(t *testing.T, stop func() error) {
+	t.Helper()
+	argocdRuns := func() bool {
+		pid, err := strconv.Atoi(strings.TrimSpace(run.fake.read(t, "pid")))
+		return err == nil && syscall.Kill(pid, 0) == nil
+	}
+	if !waitUntil(t, argocdRuns, 5*time.Second) {
+		t.Fatal("argocd does not run")
+	}
+	if err := stop(); err != nil {
+		t.Fatal(err)
+	}
+	if !waitUntil(t, func() bool { return !argocdRuns() }, 5*time.Second) {
+		t.Error("argocd still runs")
 	}
 }
 

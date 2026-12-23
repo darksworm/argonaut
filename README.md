@@ -184,7 +184,7 @@ brew install git-delta   # or: apt install / dnf install / pacman -S git-delta
 
 Argonaut reuses the session from the [Argo CD CLI](https://argo-cd.readthedocs.io/en/stable/cli_installation/), so that needs to be installed. Diffs need `git` and `less`. [Delta](https://dandavison.github.io/delta/installation.html) is optional and makes diffs much easier to read.
 
-An SSO login that has a refresh token is renewed for you, without a prompt. Logins through the Dex that Argo CD ships are not, because Dex 2.46 can [lock up on a refresh](https://github.com/dexidp/dex/issues/5017) and then nobody can log in. When such a session, or any other one, expires, press `Enter` on the login screen. Argonaut runs `argocd` to log you in and then loads your apps again. You type your password into `argocd`; Argonaut never sees or stores it. If your login needs an option that `argocd` does not save, such as `--sso-port`, run `argocd login` yourself.
+An SSO login that has a refresh token is renewed for you, without a prompt. Logins through the Dex that Argo CD ships are not, because Dex 2.46 can [lock up on a refresh](https://github.com/dexidp/dex/issues/5017) and then nobody can log in. When such a session, or any other one, expires, press `Enter` on the login screen. Argonaut runs `argocd` to log you in and then loads your apps again. An SSO login happens in your browser while Argonaut waits; `Esc` cancels it. You type a password into `argocd`; Argonaut never sees or stores it. If your login needs an option that `argocd` does not save, such as `--sso-port`, run `argocd login` yourself.
 
 These keys cover most daily work:
 

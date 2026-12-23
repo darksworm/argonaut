@@ -1,0 +1,121 @@
+=== failed @ 80x24
+| Context: prod                                                   Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                            │ |
+| │  AUTHENTICATION REQUIRED                                                   │ |
+| │                                                                            │ |
+| │ Argo CD needs you to log in.                                               │ |
+| │                                                                            │ |
+| │ [Enter]  log in                                                            │ |
+| │                                                                            │ |
+| │ Server: https://argocd.example.com                                         │ |
+| │                                                                            │ |
+| │ Login did not finish: Temporary HTTP server failed: listen tcp             │ |
+| │ 127.0.0.1:8085: bind: address already in use                               │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| │                                                                            │ |
+| ╰────────────────────────────────────────────────────────────────────────────╯ |
+| Press l to view logs, q to quit.                                               |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                  \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m                                                  \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mArgo CD needs you to log in.\x1b[m                                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;93m[Enter]\x1b[m  \x1b[90mlog in\x1b[m                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mServer: https://argocd.example.com\x1b[m                                         \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[91mLogin did not finish: Temporary HTTP server failed: listen tcp\x1b[m             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[91m127.0.0.1:8085: bind: address already in use\x1b[m                               \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                            \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m                                               "
+=== failed @ 100x30
+| Context: prod                                                                       Argonaut dev   |
+| ╭────────────────────────────────────────────────────────────────────────────────────────────────╮ |
+| │                                                                                                │ |
+| │  AUTHENTICATION REQUIRED                                                                       │ |
+| │                                                                                                │ |
+| │ Argo CD needs you to log in.                                                                   │ |
+| │                                                                                                │ |
+| │ [Enter]  log in                                                                                │ |
+| │                                                                                                │ |
+| │ Server: https://argocd.example.com                                                             │ |
+| │                                                                                                │ |
+| │ Login did not finish: Temporary HTTP server failed: listen tcp 127.0.0.1:8085: bind: address   │ |
+| │ already in use                                                                                 │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| │                                                                                                │ |
+| ╰────────────────────────────────────────────────────────────────────────────────────────────────╯ |
+| Press l to view logs, q to quit.                                                                   |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m                                                                      \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut dev\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m                                                                      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mArgo CD needs you to log in.\x1b[m                                                                   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;93m[Enter]\x1b[m  \x1b[90mlog in\x1b[m                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mServer: https://argocd.example.com\x1b[m                                                             \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[91mLogin did not finish: Temporary HTTP server failed: listen tcp 127.0.0.1:8085: bind: address\x1b[m   \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[91malready in use\x1b[m                                                                                 \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                                                                                \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────────────────────────────────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m                                                                   "
+=== failed @ 40x24
+| Context: prod               Argonaut   |
+| ╭────────────────────────────────────╮ |
+| │                                    │ |
+| │  AUTHENTICATION REQUIRED           │ |
+| │                                    │ |
+| │ Argo CD needs you to log in.       │ |
+| │                                    │ |
+| │ [Enter]  log in                    │ |
+| │                                    │ |
+| │ Server: https://argocd.example.com │ |
+| │                                    │ |
+| │ Login did not finish: Temporary    │ |
+| │ HTTP server failed: listen tcp     │ |
+| │ 127.0.0.1:8085: bind: address      │ |
+| │ already in use                     │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| │                                    │ |
+| ╰────────────────────────────────────╯ |
+| Press l to view logs, q to quit.       |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m              \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m  \n \x1b[91m╭────────────────────────────────────╮\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICATION REQUIRED \x1b[m          \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;91mArgo CD needs you to log in.\x1b[m       \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[1;93m[Enter]\x1b[m  \x1b[90mlog in\x1b[m                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[90mServer: https://argocd.example.com\x1b[m \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[91mLogin did not finish: Temporary\x1b[m    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[91mHTTP server failed: listen tcp\x1b[m     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[91m127.0.0.1:8085: bind: address\x1b[m      \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m \x1b[91malready in use\x1b[m                     \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m│\x1b[m                                    \x1b[91m│\x1b[m \n \x1b[91m╰────────────────────────────────────╯\x1b[m \n \x1b[90mPress l to view logs, q to quit.\x1b[m       "
+=== failed @ 16x24
+| Context: prod    Argonaut        |
+| ╭─────────────╮                  |
+| │             │                  |
+| │  AUTHENTICA │                  |
+| │ TION        │                  |
+| │ REQUIRED    │                  |
+| │             │                  |
+| │ Argo CD     │                  |
+| │ needs you   │                  |
+| │ to log in.  │                  |
+| │             │                  |
+| │ [Enter]     │                  |
+| │ log in      │                  |
+| │             │                  |
+| │ Server:     │                  |
+| │ https://ar  │                  |
+| │ gocd.examp  │                  |
+| │ le.com      │                  |
+| │             │                  |
+| │ Login did   │                  |
+| │ not         │                  |
+| │ finish:     │                  |
+| │ Temporary   │                  |
+| │ HTTP        │                  |
+| │ server      │                  |
+| │ failed:     │                  |
+| │ listen tcp  │                  |
+| │ 127.0.0.1:  │                  |
+| │ 8085:       │                  |
+| │ bind:       │                  |
+| │ address     │                  |
+| │ already in  │                  |
+| │ use         │                  |
+| ╰─────────────╯                  |
+| Press l to view logs, q to quit. |
+raw: " \x1b[1;97mContext:\x1b[m \x1b[96mprod\x1b[m   \x1b[106m \x1b[m\x1b[1;38;2;0;0;0;106mArgonaut\x1b[m\x1b[106m \x1b[m       \n \x1b[91m╭─────────────╮\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101m AUTHENTICA\x1b[m \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101mTION\x1b[m        \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;38;2;0;0;0;101mREQUIRED \x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mArgo CD\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mneeds you\x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;91mto log in.\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[1;93m[Enter]\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mlog in\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mServer:\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mhttps://ar\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mgocd.examp\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[90mle.com\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m             \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mLogin did\x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mnot\x1b[m         \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mfinish:\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mTemporary\x1b[m   \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mHTTP\x1b[m        \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mserver\x1b[m      \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mfailed:\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mlisten tcp\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91m127.0.0.1:\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91m8085:\x1b[m       \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91mbind:\x1b[m       \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91maddress\x1b[m     \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91malready in\x1b[m  \x1b[91m│\x1b[m                  \n \x1b[91m│\x1b[m \x1b[91muse\x1b[m         \x1b[91m│\x1b[m                  \n \x1b[91m╰─────────────╯\x1b[m                  \n \x1b[90mPress l to view logs, q to quit.\x1b[m "

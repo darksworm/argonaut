@@ -87,6 +87,7 @@ func (m *Model) carryAcrossContextSwitch(newM *Model, msg model.ContextSwitchRes
 	newM.switchEpoch = m.switchEpoch + 1
 	newM.deltaHintOffered = m.deltaHintOffered
 	newM.state.Modals.ConfigLoadWarning = m.state.Modals.ConfigLoadWarning
+	m.login.browser.stop()
 	newM.login = m.login.carriedToNewModel(msg.ContextName == m.currentContextName)
 }
 

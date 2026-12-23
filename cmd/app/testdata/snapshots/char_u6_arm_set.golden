@@ -4,6 +4,8 @@ clipboard.CopyMsg
 deltaHintExpiredMsg
 k9sDoneMsg
 loginFinishedMsg
+loginLinkCopiedMsg
+loginLinkMsg
 loginOfferMsg
 loginRecheckedMsg
 loginReloadMsg

@@ -603,8 +603,11 @@ func (m *Model) renderAuthRequiredView() string {
 }
 
 func (m *Model) authRequiredSections(serverText string) []string {
+	if m.login.browser != nil {
+		return m.login.browser.screenSections(m.contentInnerWidth())
+	}
 	if m.login.offer != nil {
-		return m.login.offer.screenSections(serverText)
+		return append(m.login.offer.screenSections(serverText), m.login.problemSections(m.contentInnerWidth())...)
 	}
 	instructions := []string{
 		"1. Run: argocd login <your-argocd-server>",

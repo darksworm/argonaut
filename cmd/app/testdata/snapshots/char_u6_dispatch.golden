@@ -958,6 +958,22 @@ state:
   ~ login.running: true -> false
 cmd: nil
 
+### loginLinkMsg
+== msg main.loginLinkMsg
+  msg.link = "https://login.example.com/auth"
+  msg.switchEpoch = 2
+state:
+  ~ login.browser.link: "" -> "https://login.example.com/auth"
+cmd: nil
+
+### loginLinkCopiedMsg
+== msg main.loginLinkCopiedMsg
+  msg.success = true
+  msg.switchEpoch = 2
+state:
+  ~ login.browser.linkCopied: false -> true
+cmd: nil
+
 ### loginReloadMsg
 == msg main.loginReloadMsg
   msg.result.Server = &model.Server

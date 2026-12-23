@@ -544,6 +544,16 @@ func u6DispatchRows() []u6DispatchRow {
 			msg:      func(m *Model) tea.Msg { return loginFinishedMsg{err: errors.New("exit status 1"), switchEpoch: 2} },
 		},
 		{
+			caseType: "loginLinkMsg",
+			setup:    func(m *Model) { m.login.browser = &browserLogin{} },
+			msg:      func(m *Model) tea.Msg { return loginLinkMsg{link: "https://login.example.com/auth", switchEpoch: 2} },
+		},
+		{
+			caseType: "loginLinkCopiedMsg",
+			setup:    func(m *Model) { m.login.browser = &browserLogin{} },
+			msg:      func(m *Model) tea.Msg { return loginLinkCopiedMsg{success: true, switchEpoch: 2} },
+		},
+		{
 			caseType: "loginReloadMsg",
 			msg: func(m *Model) tea.Msg {
 				server := &model.Server{BaseURL: "http://127.0.0.1:3"}
