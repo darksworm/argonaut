@@ -1,12 +1,12 @@
 ### set selected apps
 == msg model.SetSelectedAppsMsg
   msg.Apps.len = 2
-  msg.Apps["api"] = true
-  msg.Apps["worker"] = true
+  msg.Apps["argocd/api"] = true
+  msg.Apps["argocd/worker"] = true
 state:
   ~ state.Selections.SelectedApps.len: 0 -> 2
-  + state.Selections.SelectedApps["api"] = true
-  + state.Selections.SelectedApps["worker"] = true
+  + state.Selections.SelectedApps["argocd/api"] = true
+  + state.Selections.SelectedApps["argocd/worker"] = true
 cmd: nil
 
 ### clear all selections, watch scope changes: restart scheduled
@@ -16,7 +16,7 @@ state:
   ~ state.Selections.ScopeProjects.len: 1 -> 0
   - state.Selections.ScopeProjects["shop"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ scopeVersion: 0 -> 1
 cmd: set
 
@@ -25,6 +25,6 @@ cmd: set
   
 state:
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
 cmd: nil
 

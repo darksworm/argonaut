@@ -8,8 +8,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// buildPaneGoldenModel returns a model in tree view at the given size with a
-// deterministic clock and a small demo tree.
 func buildPaneGoldenModel(cols, rows int) *Model {
 	m := buildBaseModel(cols, rows)
 	m.state.Navigation.View = model.ViewTree
@@ -77,7 +75,7 @@ func openGoldenEventsPane(m *Model) {
 			AppName:  "demo-app",
 			Resource: model.EventsResource{Kind: "Pod", Namespace: "demo", Name: "web-6f7d9b-x4k2m", UID: "pod-1"},
 		},
-		LastRefreshed: time.Date(2026, 8, 4, 12, 1, 48, 0, time.UTC), // 12s before fixedNow
+		LastRefreshed: time.Date(2026, 8, 4, 12, 1, 48, 0, time.UTC),
 		ResourceStatus: &model.ResourceStatusSummary{
 			Health:        "Degraded",
 			Sync:          "OutOfSync",
@@ -107,7 +105,6 @@ func TestGolden_EventsPane_BottomAt80x24(t *testing.T) {
 }
 
 func TestGolden_EventsPane_ScrolledShowsBothMarkers(t *testing.T) {
-	// Short terminal so the events overflow the pane in both directions
 	m := buildPaneGoldenModel(100, 14)
 	openGoldenEventsPane(m)
 	m.state.Events.Offset = 4
@@ -179,14 +176,13 @@ func TestGolden_EventsPane_AppRow_NeverSynced(t *testing.T) {
 	m := buildPaneGoldenModel(100, 24)
 	m.state.Events = &model.EventsState{
 		Target: model.EventsTarget{AppName: "demo-app"},
-		Items:  samplePodEvents()[3:], // just the Scheduled event
+		Items:  samplePodEvents()[3:],
 	}
 	compareWithGolden(t, "pane_approw_never_synced", stripANSI(m.renderSidePane(m.paneLayout(12))))
 }
 
 func TestGolden_TreeView_SyncSummaryVariants(t *testing.T) {
 	m := buildPaneGoldenModel(100, 24)
-	// A second app whose sync is running under an automation policy
 	m.treeView.SetAppMeta("other-app", "Healthy", "Synced")
 	m.treeView.UpsertAppTree("other-app", &api.ResourceTree{Nodes: []api.ResourceNode{
 		{UID: "svc-2", Kind: "Service", Name: "api"},

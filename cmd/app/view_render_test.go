@@ -7,12 +7,10 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// Test helper function
 func stringPtr(s string) *string {
 	return &s
 }
 
-// buildTestModelWithApps creates a minimal model configured for a deterministic list view.
 func buildTestModelWithApps(cols, rows int) *Model {
 	m := NewModel(nil)
 	m.ready = true
@@ -20,8 +18,7 @@ func buildTestModelWithApps(cols, rows int) *Model {
 	m.state.Terminal.Rows = rows
 	m.state.Mode = model.ModeNormal
 	m.state.Navigation.View = model.ViewApps
-	m.state.Navigation.SelectedIdx = 1 // highlight middle row
-	// Ensure no overlays
+	m.state.Navigation.SelectedIdx = 1
 	m.state.Modals = model.ModalState{}
 	m.state.Diff = nil
 
@@ -38,15 +35,12 @@ func buildTestModelWithApps(cols, rows int) *Model {
 
 func TestRender_ListHeaderAndRowsContainExpectedFields(t *testing.T) {
 	m := buildTestModelWithApps(100, 30)
-	// Render only the inner list area for stable checks
 	content := m.renderListView(10)
 	plain := stripANSI(content)
 
-	// Header contains the expected labels
 	if !strings.Contains(plain, "NAME") {
 		t.Fatalf("header missing NAME label. content=\n%s", plain)
 	}
-	// Accept compact headers (S/H) or full (SYNC/HEALTH)
 	if !(strings.Contains(plain, " S ") || strings.Contains(plain, "SYNC")) {
 		t.Fatalf("header missing Sync label (S or SYNC). content=\n%s", plain)
 	}
@@ -54,7 +48,6 @@ func TestRender_ListHeaderAndRowsContainExpectedFields(t *testing.T) {
 		t.Fatalf("header missing Health label (H or HEALTH). content=\n%s", plain)
 	}
 
-	// Rows include app names in order and abbreviated statuses present
 	idxNameA := strings.Index(plain, "app-a")
 	idxNameB := strings.Index(plain, "app-b")
 	idxNameC := strings.Index(plain, "app-c")
@@ -62,8 +55,6 @@ func TestRender_ListHeaderAndRowsContainExpectedFields(t *testing.T) {
 		t.Fatalf("apps not rendered in expected order: a=%d b=%d c=%d\ncontent=\n%s", idxNameA, idxNameB, idxNameC, plain)
 	}
 
-	// Icons or words should appear for statuses; since we stripped ANSI, check for text fallback
-	// We expect at least the long status words somewhere in the rendered rows.
 	for _, want := range []string{"Synced", "OutOfSync", "Healthy", "Degraded", "Unknown", "Progressing"} {
 		if !strings.Contains(plain, want) {
 			t.Fatalf("expected %q in list rows. content=\n%s", want, plain)
@@ -77,7 +68,7 @@ func TestRender_StatusLineFormatting(t *testing.T) {
 	if !strings.Contains(line, "<apps>") {
 		t.Fatalf("status line should include view tag: %q", line)
 	}
-	if !strings.Contains(line, "/3") { // 3 items total
+	if !strings.Contains(line, "/3") {
 		t.Fatalf("status line should include total count: %q", line)
 	}
 }

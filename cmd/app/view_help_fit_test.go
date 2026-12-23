@@ -13,8 +13,6 @@ import (
 
 const helpCloseHintText = "Press ?, q or Esc to close"
 
-// pinDiffTool fixes the help screen's diff tool row, which otherwise
-// depends on whether delta is installed on the machine running the tests.
 func pinDiffTool(t *testing.T, onPath bool) {
 	t.Helper()
 	orig := deltaOnPath
@@ -47,9 +45,6 @@ func pressHelpKeys(t *testing.T, m *Model, keys ...string) *Model {
 	return m
 }
 
-// assertHelpFits checks the frame contract: exactly Rows lines, none wider
-// than Cols, the box's bottom border above the status line, and the close
-// hint inside the box.
 func assertHelpFits(t *testing.T, out string, cols, rows int) {
 	t.Helper()
 	lines := strings.Split(out, "\n")
@@ -69,8 +64,6 @@ func assertHelpFits(t *testing.T, out string, cols, rows int) {
 	}
 }
 
-// The help modal fits every terminal from 40x8 up: on main it ran past
-// the bottom edge below ~31 rows and lost its border and close hint.
 func TestHelpModal_FitsTerminal(t *testing.T) {
 	for _, onPath := range []bool{false, true} {
 		pinDiffTool(t, onPath)
@@ -85,8 +78,6 @@ func TestHelpModal_FitsTerminal(t *testing.T) {
 	}
 }
 
-// Below 40 columns the full close hint no longer fits; the frame must
-// still keep its height and width.
 func TestHelpModal_TinyTerminalKeepsFrame(t *testing.T) {
 	pinDiffTool(t, false)
 	for _, sz := range [][2]int{{20, 6}, {30, 8}, {39, 12}} {
@@ -106,8 +97,6 @@ func TestHelpModal_TinyTerminalKeepsFrame(t *testing.T) {
 
 var helpSectionTitles = []string{"GENERAL", "NAVIGATION", "VIEWS", "APPS VIEW", "TREE VIEW", "COMMANDS"}
 
-// helpInnerLines returns the text between the box's side borders, with the
-// one-cell inner padding removed.
 func helpInnerLines(out string) []string {
 	var inner []string
 	for _, l := range strings.Split(out, "\n") {
@@ -131,16 +120,15 @@ func startsWithSectionTitle(line string) bool {
 	return false
 }
 
-// Rows that wrap keep to their column: no help text may wrap back to the
-// box's left edge (on main the APPS VIEW row wrapped unindented).
 func TestHelpModal_WrappedRowsStayIndented(t *testing.T) {
 	pinDiffTool(t, false)
 	for _, cols := range []int{40, 50, 59, 60, 70, 80, 100} {
-		minIndent := 13 // title column (12) + gap
+		titleColumn, gap := 12, 1
+		minIndent := titleColumn + gap
 		if cols < 60 {
 			minIndent = 2
 		}
-		m := helpModel(cols, 200) // tall enough that nothing scrolls
+		m := helpModel(cols, 200)
 		for _, line := range helpInnerLines(stripANSI(m.renderHelpModal())) {
 			trimmed := strings.TrimLeft(line, " ")
 			if trimmed == "" || startsWithSectionTitle(line) || strings.HasPrefix(trimmed, "Press ?") {
@@ -153,13 +141,11 @@ func TestHelpModal_WrappedRowsStayIndented(t *testing.T) {
 	}
 }
 
-// A row that wraps gets a hanging indent, so its continuation reads as
-// part of the row above and not as a new row.
 func TestHelpModal_WrappedRowHasHangingIndent(t *testing.T) {
 	pinDiffTool(t, false)
 	out := stripANSI(helpModel(80, 200).renderHelpModal())
-	// title column (12) + gap + hanging indent (2)
-	want := strings.Repeat(" ", 15) + ":rollback [app]"
+	titleColumn, gap, hangingIndent := 12, 1, 2
+	want := strings.Repeat(" ", titleColumn+gap+hangingIndent) + ":rollback [app]"
 	for _, line := range helpInnerLines(out) {
 		if strings.HasPrefix(line, want) {
 			return
@@ -204,8 +190,6 @@ func TestHelpModal_ScrollsWithKeys(t *testing.T) {
 	}
 }
 
-// A g pressed in help must not pair with a g in the list after help
-// closes (or the other way round): they share the gg timer.
 func TestHelpModal_GTimerStaysInHelp(t *testing.T) {
 	pinDiffTool(t, false)
 	m := buildBaseModel(80, 20)
@@ -215,17 +199,15 @@ func TestHelpModal_GTimerStaysInHelp(t *testing.T) {
 
 	m = pressHelpKeys(t, m, "j", "j", "?", "g", "q", "g")
 	if got := m.state.Navigation.SelectedIdx; got != 2 {
-		t.Fatalf("list g after help g moved the cursor to %d, want 2", got)
+		t.Fatalf("list g after help g moved the cursor to %d, want 2 (they share the gg timer)", got)
 	}
 
 	m = pressHelpKeys(t, m, "?", "j", "j", "g")
 	if got := m.state.Modals.HelpScrollOffset; got != 2 {
-		t.Fatalf("help g after list g scrolled to %d, want 2", got)
+		t.Fatalf("help g after list g scrolled to %d, want 2 (they share the gg timer)", got)
 	}
 }
 
-// A diff formatter command with a newline in it still counts as the lines
-// it takes on screen, so the frame keeps its height.
 func TestHelpModal_MultilineFormatterKeepsFrame(t *testing.T) {
 	pinDiffTool(t, false)
 	for _, formatter := range []string{"cat\n", "sed 1d\ncat"} {
@@ -267,7 +249,6 @@ func TestHelpModal_NoScrollWhenContentFits(t *testing.T) {
 	}
 }
 
-// A shrinking terminal must not leave the view scrolled past the end.
 func TestHelpModal_ResizeClampsOffset(t *testing.T) {
 	pinDiffTool(t, false)
 	m := pressHelpKeys(t, helpModel(60, 10), "G")
@@ -281,7 +262,6 @@ func TestHelpModal_ResizeClampsOffset(t *testing.T) {
 	}
 }
 
-// A window that already shows the whole body has nothing to scroll.
 func TestHelpWindowFooter_NoScrollHintWhenAllShown(t *testing.T) {
 	got := stripANSI(helpWindow{offset: 0, end: 25, total: 25}.footer(94))
 	if got != helpCloseHintText {

@@ -10,7 +10,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// captureSyncStrategy runs a sync and returns the strategy the server received.
 func captureSyncStrategy(t *testing.T, opts *SyncOptions) map[string]interface{} {
 	t.Helper()
 

@@ -7,8 +7,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// syncModal renders the confirm-sync modal for a single app, with the
-// toggles set as given.
 func syncModal(t *testing.T, prune, watch bool) string {
 	t.Helper()
 	m := buildBaseModel(100, 30)
@@ -31,7 +29,6 @@ func forceSyncConfirmModal(t *testing.T) string {
 	return stripANSI(m.renderConfirmSyncModal())
 }
 
-// optionLine returns the single rendered line carrying the named option.
 func optionLine(t *testing.T, out, label string) string {
 	t.Helper()
 	var found []string

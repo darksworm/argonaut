@@ -1,7 +1,3 @@
-// File: api_version_test.go
-// Description: Checks that a version fetch is ignored after the server or epoch changes
-// Dependencies: pkg/model
-
 package main
 
 import (
@@ -12,8 +8,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-// TestSetAPIVersionMsg_StaleEpochIgnored verifies a late fetch from a previous
-// context does not overwrite the current server's version
 func TestSetAPIVersionMsg_StaleEpochIgnored(t *testing.T) {
 	m := NewModel(nil)
 	server := &model.Server{BaseURL: "https://argo.example.com"}
@@ -35,8 +29,6 @@ func TestSetAPIVersionMsg_StaleEpochIgnored(t *testing.T) {
 	}
 }
 
-// TestSetAPIVersionMsg_CurrentEpochApplied verifies a fetch for the current
-// server and epoch is stored
 func TestSetAPIVersionMsg_CurrentEpochApplied(t *testing.T) {
 	m := NewModel(nil)
 	server := &model.Server{BaseURL: "https://argo.example.com"}
@@ -54,8 +46,6 @@ func TestSetAPIVersionMsg_CurrentEpochApplied(t *testing.T) {
 	}
 }
 
-// TestSetAPIVersionMsg_DifferentServerIgnored verifies a fetch that started
-// against another server pointer is dropped even when the epoch matches
 func TestSetAPIVersionMsg_DifferentServerIgnored(t *testing.T) {
 	m := NewModel(nil)
 	oldServer := &model.Server{BaseURL: "https://old.example.com"}
@@ -74,8 +64,6 @@ func TestSetAPIVersionMsg_DifferentServerIgnored(t *testing.T) {
 	}
 }
 
-// TestSetServerMsg_ClearsAPIVersion verifies a server change drops the previous
-// version before the new fetch returns
 func TestSetServerMsg_ClearsAPIVersion(t *testing.T) {
 	m := NewModel(nil)
 	m.state.APIVersion = "v3.6.3"

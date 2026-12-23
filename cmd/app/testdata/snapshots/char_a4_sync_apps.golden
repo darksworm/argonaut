@@ -65,7 +65,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
 logs: none
 == msg model.MultiSyncCompletedMsg
   msg.AppCount = 1
@@ -73,7 +73,7 @@ logs: none
   msg.SwitchEpoch = 2
 state:
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["api"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
   ~ statusService.currentStatus: "" -> "Sync initiated for 1 app(s)"
 cmd: nil
 
@@ -86,7 +86,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":true}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":true}
 logs: none
 
 == build 1 selected: api, force
@@ -98,7 +98,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false,"strategy":{"hook":{"force":true}}}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false,"strategy":{"hook":{"force":true}}}
 logs: none
 
 == build 1 selected: api, dry run
@@ -110,7 +110,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":true,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":true,"prune":false}
 logs: none
 
 == build 1 selected: api, prune, force and dry run
@@ -122,7 +122,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":true,"prune":true,"strategy":{"hook":{"force":true}}}
 logs: none
 
 == build 3 selected: api, worker, web
@@ -134,9 +134,9 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests, sorted:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
-  POST /api/v1/applications/web/sync body={"appNamespace":"","dryRun":false,"prune":false}
-  POST /api/v1/applications/worker/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false}
+  POST /api/v1/applications/worker/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
 logs without an app, in order: none
 logs that name an app, sorted: none
 
@@ -149,7 +149,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
 logs: none
 == msg model.MultiSyncCompletedMsg
   msg.AppCount = 1
@@ -157,11 +157,11 @@ logs: none
   msg.SwitchEpoch = 2
 state:
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["api"] = false
+  - state.Selections.SelectedApps["argocd/api"] = false
   ~ statusService.currentStatus: "" -> "Sync initiated for 1 app(s)"
 cmd: nil
 
-== build web selected (team-a and team-b listed): no app namespace
+== build web of team-a selected (team-b listed too): team-a
 state: unchanged
 cmd: set
 run:
@@ -170,7 +170,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/web/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/web/sync?appNamespace=team-a body={"appNamespace":"team-a","dryRun":false,"prune":false}
 logs: none
 
 == build 1 selected fails: api answers 403
@@ -198,7 +198,7 @@ run:
     msg.Retry = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
 logs: none
 == msg model.StructuredErrorMsg
   msg.Error = &errors.ArgonautError
@@ -310,7 +310,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
 logs: none
 
 == build server dropped after the build
@@ -323,7 +323,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
 logs: none
 
 == build context switched after the build
@@ -336,7 +336,7 @@ run:
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
 logs: none
 == msg model.MultiSyncCompletedMsg
   msg.AppCount = 1
@@ -371,7 +371,7 @@ run:
     msg.Retry = true
     msg.SwitchEpoch = 2
 requests:
-  POST /api/v1/applications/api/sync body={"appNamespace":"","dryRun":false,"prune":false}
+  POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":false}
 logs: none
 == msg model.StructuredErrorMsg
   msg.Error = &errors.ArgonautError

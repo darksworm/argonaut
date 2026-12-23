@@ -22,8 +22,6 @@ func TestSyncPolicyCmd_NoServer(t *testing.T) {
 	}
 }
 
-// Disabling automatic sync needs the server version even if startup's
-// version request has not returned yet.
 func TestSyncPolicyCmd_FetchesUnknownVersionBeforeDisable(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/version", func(w http.ResponseWriter, r *http.Request) {

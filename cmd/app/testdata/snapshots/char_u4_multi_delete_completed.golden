@@ -5,8 +5,8 @@
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.Modals.DeleteAppName: &"api" -> nil
   ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""
@@ -39,8 +39,8 @@ logs: none
   msg.Success = true
 state:
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.Modals.DeleteAppName: &"api" -> nil
   ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""
@@ -60,8 +60,8 @@ state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Navigation.SelectedIdx: 6 -> 3
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.Modals.DeleteAppName: &"api" -> nil
   ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""
@@ -80,8 +80,8 @@ logs: none
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.Modals.DeleteAppName: &"api" -> nil
   ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""
@@ -115,8 +115,8 @@ logs: none
 state:
   ~ state.Mode: "confirm-app-delete" -> "normal"
   ~ state.Selections.SelectedApps.len: 2 -> 0
-  - state.Selections.SelectedApps["api"] = true
-  - state.Selections.SelectedApps["web"] = true
+  - state.Selections.SelectedApps["argocd/api"] = true
+  - state.Selections.SelectedApps["team-a/web"] = true
   ~ state.Modals.DeleteAppName: &"api" -> nil
   ~ state.Modals.DeleteAppNamespace: &"argocd" -> nil
   ~ state.Modals.DeleteConfirmationKey: "y" -> ""

@@ -166,7 +166,7 @@ func h6Checked(names ...string) func(m *Model) {
 	return func(m *Model) {
 		m.state.Selections.SelectedApps = map[string]bool{}
 		for _, n := range names {
-			m.state.Selections.SelectedApps[n] = true
+			m.state.Selections.SelectedApps[charCheckKey(n)] = true
 		}
 	}
 }
@@ -188,7 +188,7 @@ func h6TeamBFirst(m *Model) {
 func h6CheckedRows(m *Model) string {
 	var rows []string
 	for _, app := range m.state.Apps {
-		if model.HasInStringSet(m.state.Selections.SelectedApps, app.Name) {
+		if model.HasInStringSet(m.state.Selections.SelectedApps, app.CheckKey()) {
 			rows = append(rows, app.Name+"/"+h6NS(app.AppNamespace))
 		}
 	}

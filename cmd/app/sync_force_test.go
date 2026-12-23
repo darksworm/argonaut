@@ -109,7 +109,7 @@ func TestSyncModal_CancelButtonOnTheForceConfirmationKeepsTheOptions(t *testing.
 	m := syncModalModel(t)
 	m.state.Modals.ConfirmSyncForce = true
 	m.state.Modals.ConfirmSyncForcePending = true
-	m.state.Modals.ConfirmSyncSelected = 1 // Cancel
+	m.state.Modals.ConfirmSyncSelected = 1
 
 	updated, _ := m.handleConfirmSyncKeys(tea.KeyPressMsg{Code: tea.KeyEnter})
 	m = updated.(*Model)
@@ -151,11 +151,10 @@ func TestSyncModal_ConfirmingTheForceDialogAlwaysForces(t *testing.T) {
 	m.state.Modals.ConfirmSyncForce = true
 	m.state.Modals.ConfirmSyncForcePending = true
 
-	// A stray f must not disarm the force the dialog is asking about.
 	m = press(t, m, "f")
 	m = press(t, m, "y")
 
 	if !m.state.Modals.ConfirmSyncForce {
-		t.Error("expected the sync to force after confirming a dialog that said Force sync")
+		t.Error("expected the sync to force after confirming a dialog that said Force sync (a stray f must not disarm it)")
 	}
 }

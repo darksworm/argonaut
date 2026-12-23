@@ -79,7 +79,7 @@ state:
   ~ state.Selections.ScopeProjects.len: 1 -> 0
   - state.Selections.ScopeProjects["shop"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "cluster prod" -> ""
   ~ inputComponents.commandInput: textinput.Model value="cluster prod" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
 cmd: nil
@@ -97,7 +97,7 @@ state:
   ~ state.Selections.ScopeProjects.len: 1 -> 0
   - state.Selections.ScopeProjects["shop"] = true
   ~ state.Selections.SelectedApps.len: 1 -> 0
-  - state.Selections.SelectedApps["worker"] = true
+  - state.Selections.SelectedApps["argocd/worker"] = true
   ~ state.UI.Command: "cls" -> ""
   ~ inputComponents.commandInput: textinput.Model value="cls" focused=true pos=3 -> textinput.Model value="" focused=false pos=0
 cmd: nil

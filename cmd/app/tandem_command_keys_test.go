@@ -21,7 +21,7 @@ func tandemSelect(names ...string) func() *Model {
 	return func() *Model {
 		m := tandemModel()
 		for _, n := range names {
-			m.state.Selections.SelectedApps[n] = true
+			m.state.Selections.SelectedApps[charCheckKey(n)] = true
 		}
 		return m
 	}

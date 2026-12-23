@@ -6,10 +6,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/config"
 )
 
-// TestScheduleInitialUpdateCheck_RespectsDisableConfig verifies that the
-// initial update-check scheduler short-circuits to nil when the
-// `[updates] check_enabled = false` config is set, and returns a real
-// command otherwise.
 func TestScheduleInitialUpdateCheck_RespectsDisableConfig(t *testing.T) {
 	tt := false
 	tr := true
@@ -27,7 +23,7 @@ func TestScheduleInitialUpdateCheck_RespectsDisableConfig(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			m := &Model{config: tc.cfg}
-			m.initializeUpdateService() // sets m.updateService
+			m.initializeUpdateService()
 
 			gotInitial := m.scheduleInitialUpdateCheck()
 			if tc.wantNoCmd {

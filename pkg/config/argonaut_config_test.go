@@ -11,13 +11,11 @@ import (
 )
 
 func TestGetArgonautConfigPath(t *testing.T) {
-	// Save original env vars
 	originalConfig := os.Getenv("ARGONAUT_CONFIG")
 	originalXDG := os.Getenv("XDG_CONFIG_HOME")
 	originalAppData := os.Getenv("APPDATA")
 
 	defer func() {
-		// Restore original env vars
 		os.Setenv("ARGONAUT_CONFIG", originalConfig)
 		os.Setenv("XDG_CONFIG_HOME", originalXDG)
 		os.Setenv("APPDATA", originalAppData)
@@ -68,7 +66,6 @@ func TestGetArgonautConfigPath(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Set environment variables
 			for key, value := range tt.envVars {
 				if value == "" {
 					os.Unsetenv(key)
@@ -98,10 +95,8 @@ func TestGetDefaultConfig(t *testing.T) {
 }
 
 func TestLoadArgonautConfig_NoFile(t *testing.T) {
-	// Create a temporary directory
 	tempDir := t.TempDir()
 
-	// Override config path to non-existent location
 	originalConfig := os.Getenv("ARGONAUT_CONFIG")
 	defer os.Setenv("ARGONAUT_CONFIG", originalConfig)
 
@@ -123,17 +118,14 @@ func TestLoadArgonautConfig_NoFile(t *testing.T) {
 }
 
 func TestSaveAndLoadArgonautConfig(t *testing.T) {
-	// Create a temporary directory
 	tempDir := t.TempDir()
 
-	// Override config path
 	originalConfig := os.Getenv("ARGONAUT_CONFIG")
 	defer os.Setenv("ARGONAUT_CONFIG", originalConfig)
 
 	configPath := filepath.Join(tempDir, "test_config.toml")
 	os.Setenv("ARGONAUT_CONFIG", configPath)
 
-	// Create test config
 	testConfig := &ArgonautConfig{
 		Appearance: AppearanceConfig{
 			Theme: "dracula",
@@ -143,24 +135,20 @@ func TestSaveAndLoadArgonautConfig(t *testing.T) {
 		},
 	}
 
-	// Save config
 	err := SaveArgonautConfig(testConfig)
 	if err != nil {
 		t.Fatalf("SaveArgonautConfig() failed: %v", err)
 	}
 
-	// Check file was created
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 		t.Fatal("Config file was not created")
 	}
 
-	// Load config back
 	loadedConfig, err := LoadArgonautConfig()
 	if err != nil {
 		t.Fatalf("LoadArgonautConfig() failed: %v", err)
 	}
 
-	// Verify loaded config matches saved config
 	if loadedConfig.Appearance.Theme != testConfig.Appearance.Theme {
 		t.Errorf("Theme mismatch: expected %q, got %q", testConfig.Appearance.Theme, loadedConfig.Appearance.Theme)
 	}
@@ -173,23 +161,19 @@ func TestSaveAndLoadArgonautConfig(t *testing.T) {
 }
 
 func TestLoadArgonautConfig_InvalidTOML(t *testing.T) {
-	// Create a temporary directory
 	tempDir := t.TempDir()
 
-	// Override config path
 	originalConfig := os.Getenv("ARGONAUT_CONFIG")
 	defer os.Setenv("ARGONAUT_CONFIG", originalConfig)
 
 	configPath := filepath.Join(tempDir, "invalid_config.toml")
 	os.Setenv("ARGONAUT_CONFIG", configPath)
 
-	// Write invalid TOML
 	err := os.WriteFile(configPath, []byte("invalid toml content [[["), 0644)
 	if err != nil {
 		t.Fatalf("Failed to write test file: %v", err)
 	}
 
-	// Load config should fail with invalid TOML
 	_, err = LoadArgonautConfig()
 	if err == nil {
 		t.Error("LoadArgonautConfig() should fail with invalid TOML")
@@ -197,34 +181,28 @@ func TestLoadArgonautConfig_InvalidTOML(t *testing.T) {
 }
 
 func TestEnsureArgonautConfigDir(t *testing.T) {
-	// Create a temporary directory
 	tempDir := t.TempDir()
 
-	// Override config path
 	originalConfig := os.Getenv("ARGONAUT_CONFIG")
 	defer os.Setenv("ARGONAUT_CONFIG", originalConfig)
 
 	configPath := filepath.Join(tempDir, "nested", "dirs", "config.toml")
 	os.Setenv("ARGONAUT_CONFIG", configPath)
 
-	// Ensure directory doesn't exist yet
 	configDir := filepath.Dir(configPath)
 	if _, err := os.Stat(configDir); !os.IsNotExist(err) {
 		t.Fatal("Config directory should not exist initially")
 	}
 
-	// Create directory
 	err := EnsureArgonautConfigDir()
 	if err != nil {
 		t.Fatalf("EnsureArgonautConfigDir() failed: %v", err)
 	}
 
-	// Check directory was created
 	if _, err := os.Stat(configDir); os.IsNotExist(err) {
 		t.Fatal("Config directory was not created")
 	}
 
-	// Second call should not error
 	err = EnsureArgonautConfigDir()
 	if err != nil {
 		t.Errorf("EnsureArgonautConfigDir() should not error when directory exists: %v", err)
@@ -348,17 +326,14 @@ func TestDiffConfigGetters(t *testing.T) {
 }
 
 func TestSaveAndLoadK9sAndDiffConfig(t *testing.T) {
-	// Create a temporary directory
 	tempDir := t.TempDir()
 
-	// Override config path
 	originalConfig := os.Getenv("ARGONAUT_CONFIG")
 	defer os.Setenv("ARGONAUT_CONFIG", originalConfig)
 
 	configPath := filepath.Join(tempDir, "test_k9s_diff_config.toml")
 	os.Setenv("ARGONAUT_CONFIG", configPath)
 
-	// Create test config with K9s and Diff sections
 	testConfig := &ArgonautConfig{
 		Appearance: AppearanceConfig{
 			Theme: "dracula",
@@ -373,19 +348,16 @@ func TestSaveAndLoadK9sAndDiffConfig(t *testing.T) {
 		},
 	}
 
-	// Save config
 	err := SaveArgonautConfig(testConfig)
 	if err != nil {
 		t.Fatalf("SaveArgonautConfig() failed: %v", err)
 	}
 
-	// Load config back
 	loadedConfig, err := LoadArgonautConfig()
 	if err != nil {
 		t.Fatalf("LoadArgonautConfig() failed: %v", err)
 	}
 
-	// Verify K9s config
 	if loadedConfig.GetK9sCommand() != testConfig.K9s.Command {
 		t.Errorf("K9s Command mismatch: expected %q, got %q",
 			testConfig.K9s.Command, loadedConfig.GetK9sCommand())
@@ -395,7 +367,6 @@ func TestSaveAndLoadK9sAndDiffConfig(t *testing.T) {
 			testConfig.K9s.Context, loadedConfig.GetK9sContext())
 	}
 
-	// Verify Diff config
 	if loadedConfig.GetDiffViewer() != testConfig.Diff.Viewer {
 		t.Errorf("Diff Viewer mismatch: expected %q, got %q",
 			testConfig.Diff.Viewer, loadedConfig.GetDiffViewer())
@@ -439,16 +410,16 @@ func TestPortForwardConfigGetters(t *testing.T) {
 
 func TestHTTPTimeoutConfigGetters(t *testing.T) {
 	tests := []struct {
-		name           string
-		config         *ArgonautConfig
-		expectTimeout  string
-		expectDuration string
+		name                 string
+		config               *ArgonautConfig
+		expectRawString      string
+		expectParsedDuration string
 	}{
 		{
-			name:           "empty config returns default 10s",
-			config:         &ArgonautConfig{},
-			expectTimeout:  "10s",
-			expectDuration: "10s",
+			name:                 "empty config returns default 10s",
+			config:               &ArgonautConfig{},
+			expectRawString:      "10s",
+			expectParsedDuration: "10s",
 		},
 		{
 			name: "custom timeout 30s",
@@ -457,8 +428,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "30s",
 				},
 			},
-			expectTimeout:  "30s",
-			expectDuration: "30s",
+			expectRawString:      "30s",
+			expectParsedDuration: "30s",
 		},
 		{
 			name: "custom timeout 1m",
@@ -467,8 +438,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "1m",
 				},
 			},
-			expectTimeout:  "1m",
-			expectDuration: "1m0s",
+			expectRawString:      "1m",
+			expectParsedDuration: "1m0s",
 		},
 		{
 			name: "custom timeout 90s",
@@ -477,8 +448,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "90s",
 				},
 			},
-			expectTimeout:  "90s",
-			expectDuration: "1m30s",
+			expectRawString:      "90s",
+			expectParsedDuration: "1m30s",
 		},
 		{
 			name: "invalid timeout returns default",
@@ -487,8 +458,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "invalid",
 				},
 			},
-			expectTimeout:  "invalid", // Raw value is returned
-			expectDuration: "10s",     // But parsed duration is default
+			expectRawString:      "invalid",
+			expectParsedDuration: "10s",
 		},
 		{
 			name: "zero timeout returns default",
@@ -497,8 +468,8 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "0s",
 				},
 			},
-			expectTimeout:  "0s",  // Raw value is returned
-			expectDuration: "10s", // But parsed duration is default
+			expectRawString:      "0s",
+			expectParsedDuration: "10s",
 		},
 		{
 			name: "negative timeout returns default",
@@ -507,22 +478,20 @@ func TestHTTPTimeoutConfigGetters(t *testing.T) {
 					RequestTimeout: "-5s",
 				},
 			},
-			expectTimeout:  "-5s", // Raw value is returned
-			expectDuration: "10s", // But parsed duration is default
+			expectRawString:      "-5s",
+			expectParsedDuration: "10s",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Test raw string getter
-			if got := tt.config.GetRequestTimeoutString(); got != tt.expectTimeout {
-				t.Errorf("GetRequestTimeoutString() = %q, want %q", got, tt.expectTimeout)
+			if got := tt.config.GetRequestTimeoutString(); got != tt.expectRawString {
+				t.Errorf("GetRequestTimeoutString() = %q, want %q", got, tt.expectRawString)
 			}
 
-			// Test parsed duration getter
 			gotDuration := tt.config.GetRequestTimeout()
-			if gotDuration.String() != tt.expectDuration {
-				t.Errorf("GetRequestTimeout() = %q, want %q", gotDuration.String(), tt.expectDuration)
+			if gotDuration.String() != tt.expectParsedDuration {
+				t.Errorf("GetRequestTimeout() = %q, want %q", gotDuration.String(), tt.expectParsedDuration)
 			}
 		})
 	}
@@ -537,10 +506,8 @@ func TestParseDefaultView(t *testing.T) {
 		wantValue string
 		wantErr   bool
 	}{
-		// Empty / zero
 		{name: "empty string", input: "", wantView: "", wantScope: "", wantValue: ""},
 
-		// All view aliases without arguments
 		{name: "apps", input: "apps", wantView: "apps", wantScope: "", wantValue: ""},
 		{name: "app", input: "app", wantView: "apps", wantScope: "", wantValue: ""},
 		{name: "application", input: "application", wantView: "apps", wantScope: "", wantValue: ""},
@@ -560,7 +527,6 @@ func TestParseDefaultView(t *testing.T) {
 		{name: "applicationset", input: "applicationset", wantView: "applicationsets", wantScope: "", wantValue: ""},
 		{name: "as", input: "as", wantView: "applicationsets", wantScope: "", wantValue: ""},
 
-		// View + scope argument drill-down
 		{name: "cluster with arg", input: "cluster production", wantView: "namespaces", wantScope: "cluster", wantValue: "production"},
 		{name: "cls with arg", input: "cls production", wantView: "namespaces", wantScope: "cluster", wantValue: "production"},
 		{name: "ns with arg", input: "ns my-namespace", wantView: "projects", wantScope: "namespace", wantValue: "my-namespace"},
@@ -571,12 +537,10 @@ func TestParseDefaultView(t *testing.T) {
 		{name: "as with arg", input: "as myset", wantView: "apps", wantScope: "appset", wantValue: "myset"},
 		{name: "apps with arg (no scope)", input: "apps myapp", wantView: "apps", wantScope: "", wantValue: ""},
 
-		// Invalid inputs — should return error
 		{name: "invalid tree", input: "tree", wantView: "", wantScope: "", wantValue: "", wantErr: true},
 		{name: "invalid unknown", input: "unknown", wantView: "", wantScope: "", wantValue: "", wantErr: true},
 		{name: "invalid sync", input: "sync", wantView: "", wantScope: "", wantValue: "", wantErr: true},
 
-		// Whitespace handling
 		{name: "leading/trailing whitespace", input: "  apps  ", wantView: "apps", wantScope: "", wantValue: ""},
 		{name: "extra whitespace between", input: "ns   my-namespace", wantView: "projects", wantScope: "namespace", wantValue: "my-namespace"},
 		{name: "only whitespace", input: "   ", wantView: "", wantScope: "", wantValue: ""},
@@ -606,17 +570,14 @@ func TestParseDefaultView(t *testing.T) {
 }
 
 func TestSaveAndLoadHTTPTimeoutConfig(t *testing.T) {
-	// Create a temporary directory
 	tempDir := t.TempDir()
 
-	// Override config path
 	originalConfig := os.Getenv("ARGONAUT_CONFIG")
 	defer os.Setenv("ARGONAUT_CONFIG", originalConfig)
 
 	configPath := filepath.Join(tempDir, "test_timeout_config.toml")
 	os.Setenv("ARGONAUT_CONFIG", configPath)
 
-	// Create test config with HTTPTimeouts
 	testConfig := &ArgonautConfig{
 		Appearance: AppearanceConfig{
 			Theme: "dracula",
@@ -626,25 +587,21 @@ func TestSaveAndLoadHTTPTimeoutConfig(t *testing.T) {
 		},
 	}
 
-	// Save config
 	err := SaveArgonautConfig(testConfig)
 	if err != nil {
 		t.Fatalf("SaveArgonautConfig() failed: %v", err)
 	}
 
-	// Load config back
 	loadedConfig, err := LoadArgonautConfig()
 	if err != nil {
 		t.Fatalf("LoadArgonautConfig() failed: %v", err)
 	}
 
-	// Verify HTTPTimeouts config
 	if loadedConfig.GetRequestTimeoutString() != "45s" {
 		t.Errorf("RequestTimeout mismatch: expected %q, got %q",
 			"45s", loadedConfig.GetRequestTimeoutString())
 	}
 
-	// Verify parsed duration
 	expectedDuration := "45s"
 	if loadedConfig.GetRequestTimeout().String() != expectedDuration {
 		t.Errorf("Parsed timeout mismatch: expected %q, got %q",
@@ -677,10 +634,10 @@ func TestIsUpdateCheckEnabled(t *testing.T) {
 
 func TestSaveAndLoadUpdatesConfig(t *testing.T) {
 	tests := []struct {
-		name   string
-		toml   string
-		want   bool // expected result of IsUpdateCheckEnabled
-		wantSb bool // expected non-nil pointer (i.e. user explicitly set the field)
+		name              string
+		toml              string
+		wantEnabled       bool
+		wantExplicitlySet bool
 	}{
 		{"absent section → default-true", ``, true, false},
 		{"explicit true", "[updates]\ncheck_enabled = true\n", true, true},
@@ -702,12 +659,12 @@ func TestSaveAndLoadUpdatesConfig(t *testing.T) {
 			if err != nil {
 				t.Fatalf("LoadArgonautConfig: %v", err)
 			}
-			if got := loaded.IsUpdateCheckEnabled(); got != tc.want {
-				t.Errorf("IsUpdateCheckEnabled() = %v, want %v", got, tc.want)
+			if got := loaded.IsUpdateCheckEnabled(); got != tc.wantEnabled {
+				t.Errorf("IsUpdateCheckEnabled() = %v, want %v", got, tc.wantEnabled)
 			}
 			set := loaded.Updates.CheckEnabled != nil
-			if set != tc.wantSb {
-				t.Errorf("CheckEnabled pointer set = %v, want %v", set, tc.wantSb)
+			if set != tc.wantExplicitlySet {
+				t.Errorf("CheckEnabled pointer set = %v, want %v", set, tc.wantExplicitlySet)
 			}
 		})
 	}
@@ -807,7 +764,6 @@ func TestSaveArgonautConfigWithDefaultViewComment(t *testing.T) {
 	}
 	content := string(data)
 
-	// The explanatory comment sits directly above the default_view key
 	idx := strings.Index(content, "default_view =")
 	if idx == -1 {
 		t.Fatalf("saved config is missing default_view:\n%s", content)
@@ -820,7 +776,6 @@ func TestSaveArgonautConfigWithDefaultViewComment(t *testing.T) {
 		t.Errorf("comment should explain the new apps default, got:\n%s", content)
 	}
 
-	// The commented file still parses and round-trips the pinned value
 	loaded, err := LoadArgonautConfig()
 	if err != nil {
 		t.Fatalf("LoadArgonautConfig() failed on commented file: %v", err)
@@ -927,8 +882,6 @@ func TestUpdateArgonautConfig_CreatesAMissingFileFromDefaults(t *testing.T) {
 	}
 }
 
-// writeBrokenConfig puts a config file with a TOML syntax error at a temp
-// path, points ARGONAUT_CONFIG at it and returns the path and its content.
 func writeBrokenConfig(t *testing.T) (string, string) {
 	t.Helper()
 	configPath := filepath.Join(t.TempDir(), "config.toml")
@@ -974,8 +927,8 @@ func TestSaveArgonautConfig_LeavesAnUnreadableFileUntouched(t *testing.T) {
 	}
 	configPath := filepath.Join(t.TempDir(), "config.toml")
 	t.Setenv("ARGONAUT_CONFIG", configPath)
-	// Write-only: the file can be replaced but not read back first.
-	if err := os.WriteFile(configPath, []byte("[diff]\nviewer = \"meld\"\n"), 0o200); err != nil {
+	const writableButNotReadable = 0o200
+	if err := os.WriteFile(configPath, []byte("[diff]\nviewer = \"meld\"\n"), writableButNotReadable); err != nil {
 		t.Fatal(err)
 	}
 
