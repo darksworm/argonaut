@@ -16,8 +16,8 @@ import (
 )
 
 var (
-	magentaBright = lipgloss.Color("13") // Selection highlight
-	yellowBright  = lipgloss.Color("11") // Headers
+	magentaBright = lipgloss.Color("13")
+	yellowBright  = lipgloss.Color("11")
 	dimColor      = lipgloss.Color("8")
 
 	syncedColor    = lipgloss.Color("10")

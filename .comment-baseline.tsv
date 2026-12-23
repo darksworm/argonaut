@@ -18,7 +18,6 @@ cmd/app/input_handlers_delete_test.go	93
 cmd/app/input_handlers_terminate_test.go	10
 cmd/app/input_mouse_test.go	1
 cmd/app/k9s_test.go	24
-cmd/app/main.go	1
 cmd/app/main_test.go	2
 cmd/app/model_init.go	34
 cmd/app/model_update_errors.go	0
@@ -45,7 +44,6 @@ cmd/app/sync_policy_save_test.go	1
 cmd/app/sync_tree_reset_test.go	39
 cmd/app/tree_navigation_namespace_test.go	7
 cmd/app/upgrade_test.go	2
-cmd/app/view.go	2
 cmd/app/view_desaturate_test.go	40
 cmd/app/view_help_fit_test.go	14
 cmd/app/view_lists.go	*
@@ -104,7 +102,6 @@ pkg/api/applications_delete_test.go	2
 pkg/api/applications_sync_test.go	1
 pkg/api/applications_terminate_test.go	1
 pkg/api/applications_test.go	3
-pkg/api/client.go	2
 pkg/api/client_retry_test.go	1
 pkg/api/client_test.go	5
 pkg/api/events_test.go	4
@@ -115,7 +112,6 @@ pkg/autocomplete/command_consistency_test.go	24
 pkg/config/argonaut_config_test.go	55
 pkg/config/cli_config.go	31
 pkg/config/cli_config_test.go	8
-pkg/context/timeouts.go	1
 pkg/context/timeouts_test.go	20
 pkg/kubeconfig/kubeconfig_test.go	5
 pkg/model/index_test.go	10
@@ -131,5 +127,4 @@ pkg/trust/integration_test.go	36
 pkg/trust/trust_test.go	65
 pkg/tui/listnav/navigator_test.go	30
 pkg/tui/selection/selection_test.go	2
-pkg/tui/treeview/treeview.go	3
 pkg/tui/treeview/treeview_test.go	62
