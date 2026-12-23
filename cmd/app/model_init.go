@@ -25,7 +25,6 @@ import (
 )
 
 func NewModel(cfg *config.ArgonautConfig) *Model {
-	// Use default config if none provided
 	if cfg == nil {
 		cfg = config.GetDefaultConfig()
 	}
@@ -47,7 +46,6 @@ func NewModel(cfg *config.ArgonautConfig) *Model {
 	return m
 }
 
-// newModelSpinner is the loading spinner of a new model.
 func newModelSpinner() spinner.Model {
 	s := spinner.New()
 	s.Spinner = spinner.Dot
@@ -55,7 +53,6 @@ func newModelSpinner() spinner.Model {
 	return s
 }
 
-// initModelTables gives a new model its list tables.
 func (m *Model) initModelTables() {
 	m.appsTable = newAppsTable()
 	m.clustersTable = newSimpleTable()
@@ -63,12 +60,11 @@ func (m *Model) initModelTables() {
 	m.projectsTable = newSimpleTable()
 }
 
-// initModelServices gives a new model its services and input helpers.
 func (m *Model) initModelServices() {
 	m.updateService = services.NewUpdateService(services.UpdateServiceConfig{
-		HTTPClient:       nil, // Use default HTTP client
+		HTTPClient:       nil,
 		GitHubRepo:       "darksworm/argonaut",
-		CheckIntervalMin: 60, // Check every hour
+		CheckIntervalMin: 60,
 	})
 	m.argoService = services.NewArgoApiService(nil)
 	m.navigationService = services.NewNavigationService()
@@ -77,12 +73,9 @@ func (m *Model) initModelServices() {
 	m.autocompleteEngine = autocomplete.NewAutocompleteEngine()
 }
 
-// applyConfigDefaultView applies the configured default_view to a new state.
-// It returns the scope to check once apps are loaded, or nil.
 func applyConfigDefaultView(cfg *config.ArgonautConfig, state *model.AppState) *defaultViewScope {
 	view, scopeType, scopeValue, errMsg := cfg.ParseDefaultView()
 	if errMsg != "" {
-		// Malformed default_view — store warning to show after app loads
 		state.Modals.DefaultViewWarning = &errMsg
 		return nil
 	}
@@ -97,7 +90,6 @@ func applyConfigDefaultView(cfg *config.ArgonautConfig, state *model.AppState) *
 	return &defaultViewScope{scopeType: scopeType, scopeValue: scopeValue}
 }
 
-// scopeDefaultViewSelection scopes the selection to the default_view's entity.
 func scopeDefaultViewSelection(selections *model.SelectionState, scopeType, scopeValue string) {
 	switch scopeType {
 	case "cluster":
@@ -111,7 +103,6 @@ func scopeDefaultViewSelection(selections *model.SelectionState, scopeType, scop
 	}
 }
 
-// initModelNavigation gives a new model its tree view, tree stream and navigators.
 func (m *Model) initModelNavigation() {
 	m.treeView = treeview.NewTreeView(0, 0)
 	m.treeStream = make(chan model.ResourceTreeStreamMsg, 64)
@@ -123,22 +114,18 @@ func (m *Model) initModelNavigation() {
 	m.selection = selection.New()
 }
 
-// defaultViewScope holds pending scope validation info from default_view config.
-// Validated after apps are loaded to check if the scoped entity actually exists.
 type defaultViewScope struct {
-	scopeType  string // "cluster", "namespace", "project", or "appset"
+	scopeType  string
 	scopeValue string
 }
 
-// validateDefaultViewScope checks if the scoped entity from default_view exists
-// in the loaded app data. If not, sets a warning and resets navigation to defaults.
 func (m *Model) validateDefaultViewScope() {
 	if m.pendingDefaultViewScope == nil {
 		return
 	}
 
 	if m.state.Index == nil {
-		return // Index not yet built; keep pendingDefaultViewScope for next call
+		return
 	}
 
 	scope := m.pendingDefaultViewScope
@@ -148,15 +135,12 @@ func (m *Model) validateDefaultViewScope() {
 	if !exists {
 		warning := fmt.Sprintf("%s %q from default_view not found.\nFalling back to default view.", label, scope.scopeValue)
 		m.state.Modals.DefaultViewWarning = &warning
-		// Reset to default navigation
 		m.state.Navigation.View = model.ViewApps
 		m.state.Navigation.SelectedIdx = 0
 		m.state.Selections = *model.NewSelectionState()
 	}
 }
 
-// defaultViewScopeLabel returns the label of the scope's entity type and
-// whether the index holds the scoped entity.
 func defaultViewScopeLabel(index *model.AppIndex, scope *defaultViewScope) (string, bool) {
 	switch scope.scopeType {
 	case "cluster":
@@ -171,46 +155,38 @@ func defaultViewScopeLabel(index *model.AppIndex, scope *defaultViewScope) (stri
 	return "", false
 }
 
-// preserve imports used by other files in this package
 var _ table.Model
 var _ tea.Msg
 
-// Init implements tea.Model.Init
 func (m *Model) Init() tea.Cmd {
-	// Initialize with terminal size request and startup commands
 	var cmds []tea.Cmd
 	cmds = append(cmds, m.spinner.Tick)
 
-	// Configure clipboard from config
 	if copyCmd := m.config.GetClipboardCopyCommand(); copyCmd != "" {
 		clipboard.SetCopyCommand(copyCmd)
 	}
 
-	// Apply theme to model components
 	m.applyThemeToModel()
 
-	// Show initial loading modal immediately if server is configured
 	if m.state.Server != nil {
 		cmds = append(cmds, func() tea.Msg { return model.SetInitialLoadingMsg{Loading: true} })
 		cmds = append(cmds, m.fetchAPIVersion())
 	}
 
 	cmds = append(cmds,
-		// Validate authentication if server is configured
 		m.validateAuthentication(),
-		// Start periodic update check (delayed)
 		m.scheduleInitialUpdateCheck(),
 	)
 
-	_ = context.TODO() // keep import stable if unused on some builds
+	_ = context.TODO()
 	_ = time.Second
 	return tea.Batch(cmds...)
 }
 
 func (m *Model) validateAuthentication() tea.Cmd {
-	epoch := m.switchEpoch      // capture at call time
-	server := m.state.Server    // capture at call time
-	currentMode := m.state.Mode // capture at call time
+	epoch := m.switchEpoch
+	server := m.state.Server
+	currentMode := m.state.Mode
 	return func() tea.Msg {
 		if server == nil {
 			return noServerAuthResult(currentMode, epoch)
@@ -219,9 +195,7 @@ func (m *Model) validateAuthentication() tea.Cmd {
 	}
 }
 
-// noServerAuthResult is the auth result when no server is configured.
 func noServerAuthResult(currentMode model.Mode, epoch int) tea.Msg {
-	// Check if we're already in core detected mode (set during config loading)
 	if currentMode == model.ModeCoreDetected {
 		return model.AuthValidationResultMsg{Mode: model.ModeCoreDetected, SwitchEpoch: epoch}
 	}
@@ -229,7 +203,6 @@ func noServerAuthResult(currentMode model.Mode, epoch int) tea.Msg {
 	return model.AuthValidationResultMsg{Mode: model.ModeAuthRequired, SwitchEpoch: epoch}
 }
 
-// checkServerAuth asks the server who the user is and returns the auth result.
 func checkServerAuth(server *model.Server, epoch int) tea.Msg {
 	appService := api.NewApplicationService(server)
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
