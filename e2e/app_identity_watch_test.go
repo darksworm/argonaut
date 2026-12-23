@@ -254,7 +254,7 @@ func TestWatchSameName_UpdateChangesOnlyItsNamespace(t *testing.T) {
 		t.Errorf("team-a row did not get its update: %q", a)
 	}
 	if !strings.Contains(b, "Synced") || strings.Contains(b, "OutOfSync") || !strings.Contains(b, "Healthy") {
-		t.Fatalf("team-b row changed by a team-a watch update: %q", b)
+		t.Fatalf("team-b row changed by a team-a watch update (a lookup by name alone finds team-b, the last in the list): %q", b)
 	}
 
 	s.push(sameNameWatchEvent{"MODIFIED", sameNameAppState{ns: "team-b", sync: "Synced", health: "Progressing"}})
@@ -274,7 +274,8 @@ func waitForSameNameRows(t *testing.T, tf *TUITestFramework, marker string) (tea
 	if !waitUntil(t, func() bool { return strings.Contains(tf.Screen(), marker) }, 5*time.Second) {
 		t.Fatalf("watch update with %q was not applied\n%s", marker, tf.Screen())
 	}
-	time.Sleep(700 * time.Millisecond) // past the 500ms watch batch window
+	const pastTheWatchBatchWindow = 700 * time.Millisecond
+	time.Sleep(pastTheWatchBatchWindow) // past the 500ms watch batch window
 	rows := sameNameRows(tf.Screen())
 	if len(rows) != 2 {
 		t.Fatalf("expected 2 %q rows, got %d\n%s", sameNameApp, len(rows), tf.Screen())
@@ -324,7 +325,7 @@ func TestWatchSameName_DeleteRemovesOnlyItsNamespace(t *testing.T) {
 	time.Sleep(700 * time.Millisecond)
 	rows := sameNameRows(tf.Screen())
 	if len(rows) != 1 || !strings.Contains(rows[0], "Off") {
-		t.Fatalf("deleting team-a must leave the team-b row (AUTO-SYNC Off), got:\n%s", strings.Join(rows, "\n"))
+		t.Fatalf("deleting team-a must leave the team-b row (AUTO-SYNC Off), but a lookup by name alone removes it, the last in the list; got:\n%s", strings.Join(rows, "\n"))
 	}
 }
 
@@ -352,7 +353,8 @@ func TestWatchSameName_TreeSummaryIgnoresOtherNamespace(t *testing.T) {
 	if !tf.WaitForScreen("· ◌ syncing", 5*time.Second) {
 		t.Fatalf("team-a tree did not show its Running operation\n%s", tf.Screen())
 	}
-	time.Sleep(1200 * time.Millisecond) // past the batch window, so a stray team-b write would land
+	const longEnoughForAStrayTeamBWriteToLand = 1200 * time.Millisecond
+	time.Sleep(longEnoughForAStrayTeamBWriteToLand) // past the batch window, so a stray team-b write would land
 	screen := tf.Screen()
 	if strings.Contains(screen, "sync failed") {
 		t.Fatalf("team-a tree shows team-b's failed sync\n%s", screen)

@@ -16,12 +16,12 @@ func TestConnectionErrorViewCopy(t *testing.T) {
 	t.Cleanup(tf.Cleanup)
 
 	// Point to a port that is definitely unreachable to trigger immediate connection error
-	baseURL := "http://127.0.0.1:1"
+	unreachableURL := "http://127.0.0.1:1"
 	cfgPath, err := tf.SetupWorkspace()
 	if err != nil {
 		t.Fatalf("setup workspace: %v", err)
 	}
-	if err := WriteArgoConfig(cfgPath, baseURL); err != nil {
+	if err := WriteArgoConfig(cfgPath, unreachableURL); err != nil {
 		t.Fatalf("write config: %v", err)
 	}
 
@@ -48,7 +48,7 @@ func TestConnectionErrorViewCopy(t *testing.T) {
 		t.Fatal("expected argocd login hint")
 	}
 
-	notExpected := fmt.Sprintf("ArgoCD Server: %s", baseURL)
+	notExpected := fmt.Sprintf("ArgoCD Server: %s", unreachableURL)
 	if strings.Contains(snapshot, notExpected) {
 		t.Log("Snapshot:", snapshot)
 		t.Fatal("did not expect explicit server line in connection error view")

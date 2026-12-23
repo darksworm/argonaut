@@ -333,7 +333,8 @@ func TestResourceSync_Cancel(t *testing.T) {
 	// modal title (the resource kind appearing right after "Sync ") rather
 	// than just "Sync", which matches "OutOfSync"/"Synced" status badges
 	// already on screen and would pass even if `s` were a no-op.
-	if !tf.WaitForScreen("Sync Deployment", 2*time.Second) {
+	const modalTitleUnlikeTheOutOfSyncBadge = "Sync Deployment"
+	if !tf.WaitForScreen(modalTitleUnlikeTheOutOfSyncBadge, 2*time.Second) {
 		t.Fatalf("sync modal not shown\n%s", tf.Screen())
 	}
 

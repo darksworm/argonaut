@@ -83,7 +83,8 @@ func MockArgoServerContextA() (*httptest.Server, *StreamRecorder, error) {
 
 		// Send multiple rounds of events to simulate a busy server.
 		// Per memory notes: send events and return, never block on r.Context().Done().
-		for round := 0; round < 3; round++ {
+		const roundsOfABusyServer = 3
+		for round := 0; round < roundsOfABusyServer; round++ {
 			for _, app := range apps {
 				if shouldSendEvent(r, app.project) {
 					event := fmt.Sprintf(`{"result":{"type":"MODIFIED","application":{"metadata":{"name":"%s","namespace":"argocd"},"spec":{"project":"%s","destination":{"name":"cluster-a","namespace":"ns-a"}},"status":{"sync":{"status":"Synced"},"health":{"status":"Healthy"}}}}}`, app.name, app.project)
@@ -259,7 +260,8 @@ func TestContextSwitchDiscardsOldSSEEvents(t *testing.T) {
 
 	// 11. Let Server A's SSE keep emitting (3 rounds at 20ms cadence ≈ 60ms
 	// total) so the leak window is fully covered.
-	time.Sleep(80 * time.Millisecond)
+	const longerThanServerAKeepsSending = 80 * time.Millisecond
+	time.Sleep(longerThanServerAKeepsSending)
 
 	// 12. Final assertion: screen still shows ONLY Server B's apps
 	screen = tf.Screen()
@@ -315,10 +317,11 @@ func TestViewContextsDismissesLoadingState(t *testing.T) {
 	// is visible while a context attempt is in flight; restore production-ish
 	// retry timings so the spinner stays on screen long enough to observe
 	// (the global e2e default collapses retries for speed).
-	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath},
+	retriesKeepTheSpinnerOnScreen := []string{
 		"ARGONAUT_RETRY_MAX_ATTEMPTS=5",
 		"ARGONAUT_RETRY_INITIAL_DELAY=200ms",
-	); err != nil {
+	}
+	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath}, retriesKeepTheSpinnerOnScreen...); err != nil {
 		t.Fatalf("start app: %v", err)
 	}
 
@@ -363,7 +366,8 @@ func TestViewContextsDismissesLoadingState(t *testing.T) {
 	}
 
 	// 11. Wait a moment and re-check — the loading state should not reappear.
-	time.Sleep(100 * time.Millisecond)
+	const longEnoughForTheLoadingStateToReappear = 100 * time.Millisecond
+	time.Sleep(longEnoughForTheLoadingStateToReappear)
 	screen = tf.Screen()
 	if strings.Contains(screen, "Connecting to Argo CD") {
 		t.Fatalf("'Connecting to Argo CD' reappeared after waiting — loading state leaked into contexts view\nScreen:\n%s", screen)

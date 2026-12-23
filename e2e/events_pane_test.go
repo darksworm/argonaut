@@ -262,7 +262,8 @@ func TestMouseSelection_DoesNotDuplicateTheSelectedRow(t *testing.T) {
 		_ = tf.MouseMotion(0, x, summaryRow+1)
 		time.Sleep(10 * time.Millisecond)
 	}
-	time.Sleep(2500 * time.Millisecond)
+	const holdOverTwoAgeTicks = 2500 * time.Millisecond
+	time.Sleep(holdOverTwoAgeTicks)
 
 	held := tf.Screen()
 	if got := strings.Count(held, "· ✖ sync failed"); got != 1 {
@@ -306,7 +307,8 @@ func TestEventsPane_DoesNotClipTheBannerTopRow(t *testing.T) {
 	if err := WriteArgoConfig(cfgPath, srv.URL); err != nil {
 		t.Fatalf("write config: %v", err)
 	}
-	tf.SetTerminalSize(45, 207) // a large desktop terminal, like the bug report
+	const largeDesktopRows, largeDesktopCols = 45, 207
+	tf.SetTerminalSize(largeDesktopRows, largeDesktopCols) // a large desktop terminal, like the bug report
 	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath}); err != nil {
 		t.Fatalf("start app: %v", err)
 	}

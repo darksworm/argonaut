@@ -49,10 +49,11 @@ func TestMouseSelection(t *testing.T) {
 	// Find the line containing "cluster-a"
 	var targetLine int
 	var targetCol int
+	const firstTerminalRow, firstTerminalColumn = 1, 1
 	for i, line := range lines {
 		if idx := strings.Index(line, "cluster-a"); idx >= 0 {
-			targetLine = i + 1 // 1-based for terminal
-			targetCol = idx + 1
+			targetLine = i + firstTerminalRow // 1-based for terminal
+			targetCol = idx + firstTerminalColumn
 			break
 		}
 	}
@@ -64,7 +65,7 @@ func TestMouseSelection(t *testing.T) {
 	// Drag to select "cluster-a" (9 characters)
 	startX := targetCol
 	startY := targetLine
-	endX := targetCol + 9
+	endX := targetCol + len("cluster-a")
 	endY := targetLine
 
 	t.Logf("Selecting from (%d,%d) to (%d,%d)", startX, startY, endX, endY)
@@ -89,12 +90,13 @@ func TestMouseSelection(t *testing.T) {
 	// Check that we captured part of "cluster-a" - coordinate alignment may be off by 1-2 chars
 	// due to terminal rendering differences, so accept "uster-a" or "cluster-a"
 	if !strings.Contains(clipboardContent, "uster-a") {
-		t.Errorf("expected clipboard to contain 'cluster-a' or partial 'uster-a', got: %q", clipboardContent)
+		t.Errorf("expected clipboard to contain 'cluster-a', or 'uster-a' when the terminal is off by 1 or 2 columns, got: %q", clipboardContent)
 	}
 
 	// Verify selection is reasonably precise - should be short, not the entire screen
 	// A proper selection of "cluster-a" should be under 50 chars (with some margin for trailing spaces)
-	if len(clipboardContent) > 50 {
+	const clusterNameWithTrailingSpaces = 50
+	if len(clipboardContent) > clusterNameWithTrailingSpaces {
 		t.Errorf("selection too large (%d chars) - expected precise selection of 'cluster-a', got: %q",
 			len(clipboardContent), clipboardContent)
 	}
@@ -223,9 +225,10 @@ func TestMouseSelectionMultiLine(t *testing.T) {
 	lines := strings.Split(screen, "\n")
 
 	var startLine int
+	const firstTerminalRow = 1
 	for i, line := range lines {
 		if strings.Contains(line, "app-01") {
-			startLine = i + 1 // 1-based for terminal
+			startLine = i + firstTerminalRow // 1-based for terminal
 			break
 		}
 	}

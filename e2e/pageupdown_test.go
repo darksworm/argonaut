@@ -181,7 +181,8 @@ func TestPageDownFromStart(t *testing.T) {
 	// After PageDown, cursor should move significantly (at least 10 positions)
 	// The exact amount depends on viewport height, but should be substantial
 	// Using a lower threshold (10) to be more robust across different environments
-	if !waitForCursorPosition(tf, 10, 5*time.Second) {
+	const lessThanOnePageInAnyViewport = 10
+	if !waitForCursorPosition(tf, lessThanOnePageInAnyViewport, 5*time.Second) {
 		screen := tf.Screen()
 		t.Fatalf("expected cursor position >= 10 after PageDown, got %d\nScreen:\n%s", extractCursorPosition(screen), screen)
 	}
@@ -214,7 +215,8 @@ func TestPageDownAtEnd(t *testing.T) {
 	navigateToApps(t, tf)
 
 	// PageDown four times — last keystroke is past the end, must not crash.
-	_ = tf.Send("\x1b[6~\x1b[6~\x1b[6~\x1b[6~")
+	const pageDownsWithTheLastPastTheEnd = "\x1b[6~\x1b[6~\x1b[6~\x1b[6~"
+	_ = tf.Send(pageDownsWithTheLastPastTheEnd)
 	if !tf.WaitForPlain("app-35", 2*time.Second) {
 		snap := tf.SnapshotPlain()
 		t.Fatalf("expected app-35 to be visible after PageDown to end\nSnapshot:\n%s", snap)

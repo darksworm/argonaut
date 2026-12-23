@@ -314,7 +314,8 @@ func TestResourceDiff_OutOfSyncResource_OpensDiffViewer(t *testing.T) {
 	// 2. ConfigMap [default/demo-config] (Synced)
 	// 3. Deployment [default/demo-deploy] (OutOfSync)
 	// Navigate to Deployment (j j) and request diff (d) — PTY preserves order.
-	_ = tf.Send("jjd")
+	const downPastTheConfigMapToTheDeployment = "jj"
+	_ = tf.Send(downPastTheConfigMapToTheDeployment + "d")
 
 	// Wait for mock less to display something
 	if !tf.WaitForPlain("Mock less", 5*time.Second) {
@@ -364,7 +365,8 @@ func TestResourceDiff_LoadingSpinner_Appears(t *testing.T) {
 		// poll for it below rather than sleeping a fixed amount.
 		// httptest.Server.Close blocks on in-flight handlers, so this
 		// also caps the test's worst-case duration.
-		time.Sleep(150 * time.Millisecond)
+		const longerThanOneSpinnerFrame = 150 * time.Millisecond
+		time.Sleep(longerThanOneSpinnerFrame)
 		w.Header().Set("Content-Type", "application/json")
 		deployState := `{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"name":"demo-deploy","namespace":"default"},"spec":{"replicas":1}}`
 		_, _ = w.Write([]byte(`{"items":[{"kind":"Deployment","namespace":"default","name":"demo-deploy","group":"apps","normalizedLiveState":` + jsonEscape(deployState) + `,"predictedLiveState":` + jsonEscape(deployState) + `}]}`))

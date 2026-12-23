@@ -113,7 +113,8 @@ func TestDefaultViewMigrationPinsClustersForExistingUser(t *testing.T) {
 	}
 
 	// An existing user: their config predates the apps default and has no default_view
-	tf.extraConfig = `last_seen_version = "2.17.0"`
+	const fromBeforeTheAppsDefault = `last_seen_version = "2.17.0"`
+	tf.extraConfig = fromBeforeTheAppsDefault
 
 	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath}); err != nil {
 		t.Fatalf("start app: %v", err)
@@ -162,7 +163,8 @@ func TestDefaultViewMigrationSurvivesRealVersionedUpgrade(t *testing.T) {
 	// Unlike dev builds, this also triggers the what's-new full config rewrite,
 	// which the pin and its explanatory comment must survive.
 	tf.binOverride = versionedBinPath
-	tf.extraConfig = `last_seen_version = "2.17.0"`
+	const fromBeforeTheAppsDefault = `last_seen_version = "2.17.0"`
+	tf.extraConfig = fromBeforeTheAppsDefault
 
 	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath}); err != nil {
 		t.Fatalf("start app: %v", err)

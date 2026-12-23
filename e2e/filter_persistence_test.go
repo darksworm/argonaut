@@ -37,7 +37,8 @@ func TestFilterPersistsAfterResourcesAndK9s(t *testing.T) {
 	}
 
 	mockK9s, _ := createMockK9s(t, tf.workspace, 0)
-	kubeconfigPath := setupSingleContextKubeconfig(t, tf.workspace, "cluster-a")
+	const contextNamedLikeTheClusterSkipsThePicker = "cluster-a"
+	kubeconfigPath := setupSingleContextKubeconfig(t, tf.workspace, contextNamedLikeTheClusterSkipsThePicker)
 
 	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath},
 		"ARGONAUT_K9S_COMMAND="+mockK9s,
@@ -100,7 +101,8 @@ func TestFilterPersistsAfterResourcesAndK9s(t *testing.T) {
 	}
 	_ = tf.Send("\x1b") // close command bar
 	// Global 100ms esc debounce — wait it out before the next esc.
-	time.Sleep(150 * time.Millisecond)
+	const pastTheEscapeDebounce = 150 * time.Millisecond
+	time.Sleep(pastTheEscapeDebounce)
 
 	// Esc back to apps view.
 	_ = tf.Send("\x1b")
