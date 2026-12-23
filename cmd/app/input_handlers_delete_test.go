@@ -94,12 +94,12 @@ func TestHandleAppDelete_InAppsView_InitiatesDelete(t *testing.T) {
 
 	// Check that propagation policy is set to foreground (default safe option)
 	if newModel.state.Modals.DeletePropagationPolicy != "foreground" {
-		t.Fatalf("Expected DeletePropagationPolicy to be 'foreground', got %s", newModel.state.Modals.DeletePropagationPolicy)
+		t.Fatalf("Expected DeletePropagationPolicy to be 'foreground' by default for safety, got %s", newModel.state.Modals.DeletePropagationPolicy)
 	}
 
 	// Should not return a command yet (only on confirmation)
 	if cmd != nil {
-		t.Fatalf("Expected no command, but got %v", cmd)
+		t.Fatalf("Expected no command until confirmation, but got %v", cmd)
 	}
 }
 
@@ -141,12 +141,12 @@ func TestHandleAppDelete_MultipleAppsSelected_InitiatesMultiDelete(t *testing.T)
 
 	// Check that propagation policy is set to foreground (default safe option)
 	if newModel.state.Modals.DeletePropagationPolicy != "foreground" {
-		t.Fatalf("Expected DeletePropagationPolicy to be 'foreground', got %s", newModel.state.Modals.DeletePropagationPolicy)
+		t.Fatalf("Expected DeletePropagationPolicy to be 'foreground' by default for safety, got %s", newModel.state.Modals.DeletePropagationPolicy)
 	}
 
 	// Should not return a command yet (only on confirmation)
 	if cmd != nil {
-		t.Fatalf("Expected no command, but got %v", cmd)
+		t.Fatalf("Expected no command until confirmation, but got %v", cmd)
 	}
 }
 
