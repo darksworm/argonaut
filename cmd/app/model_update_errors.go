@@ -166,6 +166,10 @@ func (m *Model) onResumeRendering(msg resumeRenderingMsg) (tea.Model, tea.Cmd) {
 func (m *Model) onPagerDone(msg pagerDoneMsg) (tea.Model, tea.Cmd) {
 	m.inPager = false
 
+	if m.state.Mode == model.ModeAuthRequired {
+		m.reportPagerErrorOnAuthScreen(msg.Err)
+		return m, nil
+	}
 	if msg.Err != nil {
 		return m, m.pagerDoneShowError(msg.Err)
 	}
@@ -178,6 +182,13 @@ func (m *Model) onPagerDone(msg pagerDoneMsg) (tea.Model, tea.Cmd) {
 		return m, m.maybeOfferDeltaHint()
 	}
 	return m, nil
+}
+
+func (m *Model) reportPagerErrorOnAuthScreen(err error) {
+	if err != nil {
+		cblog.With("component", "pager").Error("Pager error", "err", err)
+		m.statusService.Error("Could not show the logs")
+	}
 }
 
 func (m *Model) pagerDoneShowError(err error) tea.Cmd {

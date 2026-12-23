@@ -6,12 +6,13 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"unicode"
 )
 
 const longestArgocdLine = 64 * 1024
 
 var (
-	loginLinkLine  = regexp.MustCompile(`^Performing \S+ flow login: (https?://\S+)`)
+	loginLinkLine  = regexp.MustCompile(`^Performing \S+ flow login: (https?://[!-~]+)$`)
 	fatalTextLines = []*regexp.Regexp{
 		regexp.MustCompile(`level=fatal msg="(.*)"`),
 		regexp.MustCompile(`^FATA\[\d+\]\s*(.+)`),
@@ -56,9 +57,19 @@ func (out *argocdOutput) readLine(line string) {
 		out.linkFound = true
 		out.link <- match[1]
 	}
-	if reason := fatalReasonIn(line); reason != "" {
+	if reason := printableText(fatalReasonIn(line)); reason != "" {
 		out.reason = reason
 	}
+}
+
+func printableText(text string) string {
+	printable := strings.Map(func(r rune) rune {
+		if unicode.IsPrint(r) {
+			return r
+		}
+		return ' '
+	}, text)
+	return strings.Join(strings.Fields(printable), " ")
 }
 
 func fatalReasonIn(line string) string {

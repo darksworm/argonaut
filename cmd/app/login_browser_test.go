@@ -3,6 +3,8 @@
 package main
 
 import (
+	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -145,6 +147,51 @@ func TestTheLinkOfABrowserLoginCanBeCopied(t *testing.T) {
 		t.Errorf("copied %q (%v), want %q", got, err, browserLink)
 	}
 	requireScreenLines(t, pressCopy("no-such-copy-command"), "Open this link in a browser:", "login.example.com/auth")
+}
+
+func TestALoginCanStillBeCancelledAfterALookAtTheLogs(t *testing.T) {
+	for name, done := range map[string]pagerDoneMsg{"logs shown": {}, "no pager": {Err: errors.New("less: not found")}} {
+		t.Run(name, func(t *testing.T) {
+			m := modelWithBrowserLink(t)
+			m, _ = updated(m, done)
+			requireScreenLines(t, m, waitingText)
+			m, _ = updated(m, tea.KeyPressMsg{Code: tea.KeyEscape})
+			if m.state.Mode != model.ModeAuthRequired || !m.login.browser.stopped {
+				t.Errorf("mode %s, login stopped %t, want the login screen and a stopped login", m.state.Mode, m.login.browser.stopped)
+			}
+		})
+	}
+}
+
+func TestTheLoginScreenComesBackAfterALookAtTheLogs(t *testing.T) {
+	m := ssoModel(t, "exit 0")
+	m, _ = updated(m, pagerDoneMsg{})
+	if m.state.Mode != model.ModeAuthRequired {
+		t.Errorf("mode %s, want %s", m.state.Mode, model.ModeAuthRequired)
+	}
+}
+
+func TestTheReasonOfArgocdReachesTheTerminalWithoutControlCharacters(t *testing.T) {
+	const reversesTheText = "\xe2\x80\xae"
+	message := "bad\x1b]8;;https://evil.example\x07 link\r\nnext" + reversesTheText + "line"
+	line, err := json.Marshal(map[string]string{"level": "fatal", "msg": message})
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, _ := finishedBrowserLogin(t, "printf '%s\\n' '"+string(line)+"'; exit 20")
+	want := "Login did not finish: bad ]8;;https://evil.example link next line"
+	if m.login.problem != want {
+		t.Errorf("got %q, want %q", m.login.problem, want)
+	}
+}
+
+func TestALinkWithControlCharactersIsRefused(t *testing.T) {
+	output := newArgocdOutput()
+	_, _ = output.Write([]byte("Performing authorization_code flow login: https://login.example.com/\x1b]52;c;eA==\x07\n"))
+	output.close()
+	if link, found := <-output.link; found {
+		t.Errorf("got the link %q", link)
+	}
 }
 
 func TestLinksOfAnOldEpochAreDropped(t *testing.T) {
