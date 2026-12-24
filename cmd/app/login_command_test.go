@@ -156,6 +156,17 @@ func TestLoginArgumentsPassTheClientCertificate(t *testing.T) {
 	}
 }
 
+func TestLoginArgumentsPassTheHeaders(t *testing.T) {
+	target := loginTestTarget("prod")
+	target.headers = headerFlags{"cf-access-token:abc"}
+	for _, token := range []string{"", fakeJWT(t, dexIssuer, "x")} {
+		args := strings.Join(offerLogin(loginTestConfig(token), target).args(loginMethodSSO), " ")
+		if !strings.Contains(args, "--header cf-access-token:abc") {
+			t.Errorf("no header in %s", args)
+		}
+	}
+}
+
 func TestLoginArgumentsNeverHoldTheToken(t *testing.T) {
 	for _, tc := range loginArgsCases(t) {
 		cfg := loginTestConfig(tc.token)

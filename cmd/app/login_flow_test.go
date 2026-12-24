@@ -462,3 +462,45 @@ func screenHasLine(m *Model, text string) bool {
 	}
 	return false
 }
+
+func TestTheHeaderFlagsReachTheApiAndTheLogin(t *testing.T) {
+	flags := &startupFlags{}
+	err := newStartupFlagSet(flags).Parse([]string{"--header", "cf-access-token: abc", "-header", "X-Team:a"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	header := flags.headers.httpHeader()
+	if header.Get("Cf-Access-Token") != "abc" || header.Get("X-Team") != "a" {
+		t.Errorf("http headers %v", header)
+	}
+	want := "--header cf-access-token:abc --header X-Team:a"
+	if got := strings.Join(flags.headers.argocdArgs(), " "); got != want {
+		t.Errorf("argocd args %q, want %q", got, want)
+	}
+}
+
+func TestAMalformedHeaderFlagIsRejected(t *testing.T) {
+	flags := &startupFlags{}
+	if err := newStartupFlagSet(flags).Parse([]string{"--header", "no-colon"}); err == nil {
+		t.Error("a header without a colon was accepted")
+	}
+}
+
+func TestNoHeaderFlagsMeanNoExtraHeaders(t *testing.T) {
+	flags := &startupFlags{}
+	if err := newStartupFlagSet(flags).Parse(nil); err != nil {
+		t.Fatal(err)
+	}
+	if flags.headers.httpHeader() != nil || len(flags.headers.argocdArgs()) != 0 {
+		t.Errorf("headers %v without a flag", flags.headers)
+	}
+}
+
+func TestTheHeadersSurviveAContextSwitch(t *testing.T) {
+	m := loginTestModel(t, passwordConfig(t))
+	m.login.headers = headerFlags{"cf-access-token:abc"}
+	m, _ = updated(m, m.performContextSwitch("dev")())
+	if got := m.loginTarget().headers; strings.Join(got, ",") != "cf-access-token:abc" {
+		t.Errorf("headers %v after a context switch", got)
+	}
+}

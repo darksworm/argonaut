@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -152,9 +153,11 @@ func main() {
 	}
 
 	setupTLSTrust(flags.tlsConfig())
+	api.SetExtraHeaders(flags.headers.httpHeader())
 	startup := loadStartupConfig()
 	m := newStartupModel(startup, flags.theme)
 	m.login.clientCert = flags.clientCertFiles()
+	m.login.headers = flags.headers
 
 	cblog.With("component", "app").Info("Loading Argo CD config…")
 	m.storeStartupArgoContexts(flags.cfgPath)
@@ -175,6 +178,7 @@ type startupFlags struct {
 	clientCert  string
 	clientKey   string
 	theme       string
+	headers     headerFlags
 	showVersion bool
 	showHelp    bool
 }
@@ -207,7 +211,43 @@ func newStartupFlagSet(flags *startupFlags) *flag.FlagSet {
 	fs.StringVar(&flags.clientCert, "client-cert", "", "Path to client certificate file (PEM format)")
 	fs.StringVar(&flags.clientKey, "client-cert-key", "", "Path to client certificate private key file (PEM format)")
 	fs.StringVar(&flags.theme, "theme", "", fmt.Sprintf("UI theme preset (%s)", strings.Join(theme.Names(), ", ")))
+	fs.Var(&flags.headers, "header", "Extra HTTP header for every Argo CD request, as 'Name: value' (repeatable)")
 	return fs
+}
+
+type headerFlags []string
+
+func (h *headerFlags) String() string {
+	return strings.Join(*h, ", ")
+}
+
+func (h *headerFlags) Set(raw string) error {
+	name, value, err := api.ParseHeader(raw)
+	if err != nil {
+		return err
+	}
+	*h = append(*h, name+":"+value)
+	return nil
+}
+
+func (h headerFlags) httpHeader() http.Header {
+	if len(h) == 0 {
+		return nil
+	}
+	header := http.Header{}
+	for _, raw := range h {
+		name, value, _ := api.ParseHeader(raw)
+		header.Add(name, value)
+	}
+	return header
+}
+
+func (h headerFlags) argocdArgs() []string {
+	args := make([]string, 0, 2*len(h))
+	for _, raw := range h {
+		args = append(args, "--header", raw)
+	}
+	return args
 }
 
 func (f *startupFlags) tlsConfig() TLSConfig {

@@ -39,6 +39,7 @@ type loginTarget struct {
 	contextName          string
 	portForwardNamespace string
 	clientCert           clientCertFiles
+	headers              headerFlags
 	running              *model.Server
 	tunnelled            bool
 	kubeContext          string
@@ -139,7 +140,8 @@ func (target loginTarget) connectionArgs(server config.ArgoServer) []string {
 		args = append(args, "--grpc-web")
 	}
 	args = append(args, "--grpc-web-root-path="+server.GrpcWebRootPath)
-	return append(args, target.clientCert.args()...)
+	args = append(args, target.clientCert.args()...)
+	return append(args, target.headers.argocdArgs()...)
 }
 
 func (files clientCertFiles) args() []string {
