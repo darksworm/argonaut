@@ -22,6 +22,8 @@ type loginState struct {
 	renewal    renewalStage
 	tunnelURL  string
 
+	heldAuthError *model.AuthErrorMsg
+
 	tunnelKubeContext string
 	tunnel            *localTunnel
 }

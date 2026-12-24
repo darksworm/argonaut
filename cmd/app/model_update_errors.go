@@ -239,18 +239,29 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.cleanupAppWatcher()
-	m.statusService.Error(msg.Error.Error())
-	m.err = msg.Error
-
 	m.state.Modals.InitialLoading = false
 
-	if m.state.Mode == model.ModeRollback {
+	if m.answersOpenRollback(msg) {
+		m.reportAuthError(msg.Error)
 		m.authErrorShowInRollback(msg.Error)
 		return m, m.reloadPaneAfterRollback()
 	}
+	if m.renewalWouldInterrupt() {
+		return m, m.holdAuthError(msg)
+	}
 
+	m.reportAuthError(msg.Error)
 	m.stopTreeWatch()
 	return m, m.renewLoginOrAsk(tokenRejected(msg.Error))
+}
+
+func (m *Model) answersOpenRollback(msg model.AuthErrorMsg) bool {
+	return m.state.Mode == model.ModeRollback && msg.AskedRollback != nil && msg.AskedRollback == m.state.Rollback
+}
+
+func (m *Model) reportAuthError(err error) {
+	m.statusService.Error(err.Error())
+	m.err = err
 }
 
 func (m *Model) stopTreeWatch() {
@@ -260,17 +271,8 @@ func (m *Model) stopTreeWatch() {
 }
 
 func (m *Model) authErrorShowInRollback(err error) {
-	if m.state.Rollback == nil && m.state.Modals.RollbackAppName != nil {
-		m.state.Rollback = &model.RollbackState{
-			AppName: *m.state.Modals.RollbackAppName,
-			Loading: false,
-			Error:   "Authentication required: " + err.Error(),
-			Mode:    "list",
-		}
-	} else if m.state.Rollback != nil {
-		m.state.Rollback.Loading = false
-		m.state.Rollback.Error = "Authentication required: " + err.Error()
-	}
+	m.state.Rollback.Loading = false
+	m.state.Rollback.Error = "Authentication required: " + err.Error()
 }
 
 func (m *Model) onNavigationUpdate(msg model.NavigationUpdateMsg) (tea.Model, tea.Cmd) {

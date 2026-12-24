@@ -251,16 +251,18 @@ func TestChar_U3_K9sDone(t *testing.T) {
 
 func u3AuthCases() []u3Case {
 	msg := model.AuthErrorMsg{Error: errors.New("token expired"), SwitchEpoch: 2}
+	asked := &model.RollbackState{AppName: "web", Loading: true, Mode: "confirm", Error: "old"}
+	ofTheRollback := model.AuthErrorMsg{Error: msg.Error, SwitchEpoch: 2, AskedRollback: asked}
+	askedRollbackOpen := func(m *Model) {
+		u3Rollback(true)(m)
+		m.state.Rollback = asked
+	}
 	return []u3Case{
 		{"stale epoch: dropped, the watch keeps running", u3All(u3InitialLoading, u3Rollback(true)),
 			model.AuthErrorMsg{Error: errors.New("token expired"), SwitchEpoch: 1}, false},
-		{"rollback mode with a state: auth error inline", u3All(u3InitialLoading, u3Rollback(true)), msg, false},
-		{"rollback mode, no state but an app name: state created", u3RollbackNoState, msg, false},
-		{"rollback mode, no state and no app name", u3Mode(model.ModeRollback), msg, false},
-		{"rollback mode, a state but no app name", func(m *Model) {
-			u3Rollback(false)(m)
-			m.state.Modals.RollbackAppName = nil
-		}, msg, false},
+		{"rollback mode, the rollback's own request: auth error inline", u3All(u3InitialLoading, askedRollbackOpen), ofTheRollback, false},
+		{"rollback mode, another request: held", u3All(u3InitialLoading, u3Rollback(true)), msg, false},
+		{"rollback mode, no state: held", u3RollbackNoState, msg, false},
 		{"another mode: auth-required batch", u3All(u3InitialLoading, u3DiffLoading), msg, true},
 		{"another mode in the tree view: view kept", u3TreeView, msg, false},
 	}
