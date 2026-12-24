@@ -159,6 +159,50 @@ func TestPruneConfirmModal_ScrollingShowsEveryNameWhole(t *testing.T) {
 	}
 }
 
+func pruneConfirmScrolledToTheEnd(size [2]int, resources int) (*Model, *model.PruneConfirmState) {
+	m, st := pruneConfirmDialog(size[0], size[1], model.PruneDialogReady)
+	st.Review.Resources = pruneConfirmLongNames(resources)
+	st.Scroll = m.pruneDialogLayout(st).maxScroll()
+	return m, st
+}
+
+func TestPruneConfirmModal_EveryKeyWorksWhenTheScrolledListGotShorter(t *testing.T) {
+	small := [2]int{40, 20}
+	cases := []struct {
+		name          string
+		before, after [2]int
+		resourcesLeft int
+	}{
+		{"wider window", small, [2]int{80, 24}, 30},
+		{"much wider window", small, [2]int{120, 40}, 30},
+		{"wider window of the same height", small, [2]int{100, 20}, 30},
+		{"wider window, position still inside the list", [2]int{80, 24}, [2]int{120, 30}, 30},
+		{"window that shows the whole list", small, [2]int{120, 90}, 30},
+		{"fewer resources", small, small, 8},
+		{"1 resource", small, small, 1},
+	}
+	for _, tc := range cases {
+		for _, key := range []string{"k", "up", "j", "down", "h", "l", "tab", "enter", "y", "esc", "q"} {
+			t.Run(tc.name+" "+key, func(t *testing.T) {
+				m, st := pruneConfirmScrolledToTheEnd(tc.before, 30)
+				st.Review.Resources = pruneConfirmLongNames(tc.resourcesLeft)
+				m.state.Terminal.Cols, m.state.Terminal.Rows = tc.after[0], tc.after[1]
+				want, _ := pruneConfirmScrolledToTheEnd(tc.after, tc.resourcesLeft)
+				if got := m.renderPruneConfirmModal(); got != want.renderPruneConfirmModal() {
+					t.Fatalf("want the end of the list, got\n%s", stripANSI(got))
+				}
+
+				pruneConfirmPress(m, key)
+				pruneConfirmPress(want, key)
+
+				if got := m.renderPruneConfirmModal(); got != want.renderPruneConfirmModal() {
+					t.Errorf("want the same as from the end of the list, got\n%s", stripANSI(got))
+				}
+			})
+		}
+	}
+}
+
 func TestPruneConfirmModal_ShowsNoNameInPart(t *testing.T) {
 	for _, size := range [][2]int{{100, 30}, {80, 24}, {40, 20}} {
 		for name, failure := range map[string]model.PruneFailure{"no error": {}, "forbidden": pruneConfirmForbidden()} {

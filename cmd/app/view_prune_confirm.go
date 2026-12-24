@@ -112,6 +112,7 @@ func (l pruneDialogLayout) scrollDown(from int) int {
 }
 
 func (l pruneDialogLayout) scrollUp(from int) int {
+	from = min(from, l.maxScroll())
 	previous := max(0, from-1)
 	for !l.startsItem(previous) {
 		previous--
