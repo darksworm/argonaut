@@ -340,7 +340,8 @@ func TestThePaneAsksNoMoreWhileA401Waits(t *testing.T) {
 	sentBefore := requests.Load()
 	for name, due := range paneTimers(m) {
 		m.state.Events.Loading = name == "first fetch"
-		if _, cmd = updated(m, due); requests.Load() != sentBefore || len(messagesOf(cmd)) != 1 {
+		_, cmd = updated(m, due)
+		if next := messagesOf(cmd); requests.Load() != sentBefore || len(next) != 1 {
 			t.Errorf("%s: %d more requests, want only the next try", name, requests.Load()-sentBefore)
 		}
 	}
