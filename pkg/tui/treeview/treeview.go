@@ -313,7 +313,7 @@ func (v *TreeView) removeUpsertRoot(oldRoot *treeNode) {
 func (v *TreeView) buildUpsertNodes(appName string, tree *api.ResourceTree) *upsertApp {
 	up := &upsertApp{appName: appName, nodesLocal: make(map[string]*treeNode), appKeys: make([]string, 0, len(tree.Nodes)+1)}
 	for _, n := range tree.Nodes {
-		key := treeKey(appName, n.UID)
+		key := treeKey{appName, n.UID}.String()
 		tn := upsertTreeNode(key, n)
 		v.nodesByUID[key] = tn
 		up.nodesLocal[key] = tn
@@ -322,8 +322,24 @@ func (v *TreeView) buildUpsertNodes(appName string, tree *api.ResourceTree) *ups
 	return up
 }
 
-func treeKey(appName, uid string) string {
-	return appName + "::" + uid
+const (
+	treeKeySeparator = "::"
+	appRootUID       = "__app_root__"
+)
+
+type treeKey struct{ appName, uid string }
+
+func (k treeKey) String() string {
+	return k.appName + treeKeySeparator + k.uid
+}
+
+func parseTreeKey(key string) (treeKey, bool) {
+	appName, uid, found := strings.Cut(key, treeKeySeparator)
+	return treeKey{appName, uid}, found
+}
+
+func isAppRootKey(key string) bool {
+	return strings.HasSuffix(key, treeKey{uid: appRootUID}.String())
 }
 
 func upsertTreeNode(key string, n api.ResourceNode) *treeNode {
@@ -356,7 +372,7 @@ func upsertNodeHealth(h *api.ResourceHealth) (string, string) {
 
 func (up *upsertApp) linkUpsertParents(tree *api.ResourceTree) {
 	for _, n := range tree.Nodes {
-		ckey := treeKey(up.appName, n.UID)
+		ckey := treeKey{up.appName, n.UID}.String()
 		child := up.nodesLocal[ckey]
 		if child == nil {
 			continue
@@ -367,7 +383,7 @@ func (up *upsertApp) linkUpsertParents(tree *api.ResourceTree) {
 
 func (up *upsertApp) linkUpsertChild(child *treeNode, parentRefs []api.ResourceRef) {
 	for _, pref := range parentRefs {
-		pkey := treeKey(up.appName, pref.UID)
+		pkey := treeKey{up.appName, pref.UID}.String()
 		if p, ok := up.nodesLocal[pkey]; ok {
 			child.parent = p
 			p.children = append(p.children, child)
@@ -417,7 +433,7 @@ func (v *TreeView) sortUpsertNodes(up *upsertApp, roots []*treeNode) {
 
 func (v *TreeView) addUpsertRoot(up *upsertApp, roots []*treeNode) {
 	meta := v.appMeta[up.appName]
-	rootKey := treeKey(up.appName, "__app_root__")
+	rootKey := treeKey{up.appName, appRootUID}.String()
 	root := &treeNode{uid: rootKey, kind: "Application", name: up.appName, status: meta.sync, health: meta.health}
 	for _, r := range roots {
 		r.parent = root
@@ -1173,14 +1189,13 @@ func (v *TreeView) SelectedResourceDetail() (ResourceSelection, bool) {
 		return ResourceSelection{}, false
 	}
 	node := v.order[v.selIdx]
-	if node == nil || strings.HasSuffix(node.uid, "::__app_root__") {
+	if node == nil || isAppRootKey(node.uid) {
 		return ResourceSelection{}, false
 	}
 	appName := v.appName
 	uid := node.uid
-	if idx := strings.Index(node.uid, "::"); idx > 0 {
-		appName = node.uid[:idx]
-		uid = node.uid[idx+2:]
+	if key, ok := parseTreeKey(node.uid); ok && key.appName != "" {
+		appName, uid = key.appName, key.uid
 	}
 	return ResourceSelection{
 		AppName:       appName,
@@ -1206,7 +1221,7 @@ func (v *TreeView) IsSelectedSyntheticRoot() bool {
 		return false
 	}
 	node := v.order[v.selIdx]
-	return node != nil && strings.HasSuffix(node.uid, "::__app_root__")
+	return node != nil && isAppRootKey(node.uid)
 }
 
 func (v *TreeView) SelectedNodeApp() string {
@@ -1217,8 +1232,8 @@ func (v *TreeView) SelectedNodeApp() string {
 	if node == nil {
 		return v.appName
 	}
-	if idx := strings.Index(node.uid, "::"); idx >= 0 {
-		return node.uid[:idx]
+	if key, ok := parseTreeKey(node.uid); ok {
+		return key.appName
 	}
 	return v.appName
 }
@@ -1292,8 +1307,8 @@ func (v *TreeView) cursorSelectedResource() []ResourceSelection {
 
 func (v *TreeView) selectedResourceOf(uid string, node *treeNode) ResourceSelection {
 	appName := v.appName
-	if idx := strings.Index(uid, "::"); idx > 0 {
-		appName = uid[:idx]
+	if key, ok := parseTreeKey(uid); ok && key.appName != "" {
+		appName = key.appName
 	}
 	return ResourceSelection{
 		AppName:   appName,

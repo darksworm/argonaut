@@ -69,29 +69,53 @@ func tandemCaseStrings(sw *ast.SwitchStmt) []string {
 	return out
 }
 
-type tandemCommandSwitch struct {
-	pos   string
-	cases []string
+func tandemMapKeys(lit *ast.CompositeLit) []string {
+	var out []string
+	for _, elt := range lit.Elts {
+		pair, ok := elt.(*ast.KeyValueExpr)
+		if !ok {
+			continue
+		}
+		if key, ok := pair.Key.(*ast.BasicLit); ok && key.Kind == token.STRING {
+			s, _ := strconv.Unquote(key.Value)
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
-func tandemIsCommandSwitch(cases []string, offered map[string]bool) bool {
+func tandemSwitchOrTableStrings(n ast.Node) []string {
+	switch n := n.(type) {
+	case *ast.SwitchStmt:
+		return tandemCaseStrings(n)
+	case *ast.CompositeLit:
+		return tandemMapKeys(n)
+	}
+	return nil
+}
+
+type tandemCommandList struct {
+	pos   string
+	names []string
+}
+
+func tandemAreCommands(names []string, offered map[string]bool) bool {
 	known := 0
-	for _, c := range cases {
-		if offered[c] {
+	for _, name := range names {
+		if offered[name] {
 			known++
 		}
 	}
-	return known >= 3 && known*2 > len(cases)
+	return known >= 3 && known*2 > len(names)
 }
 
-func tandemCommandSwitches(t *testing.T, offered map[string]bool) []tandemCommandSwitch {
+func tandemCommandSwitchesAndTables(t *testing.T, offered map[string]bool) []tandemCommandList {
 	t.Helper()
 	fset, files := tandemParseAppFiles(t)
-	var found []tandemCommandSwitch
+	var found []tandemCommandList
 	visit := func(n ast.Node) bool {
-		sw, ok := n.(*ast.SwitchStmt)
-		if ok && tandemIsCommandSwitch(tandemCaseStrings(sw), offered) {
-			found = append(found, tandemCommandSwitch{pos: fset.Position(sw.Pos()).String(), cases: tandemCaseStrings(sw)})
+		if names := tandemSwitchOrTableStrings(n); tandemAreCommands(names, offered) {
+			found = append(found, tandemCommandList{pos: fset.Position(n.Pos()).String(), names: names})
 		}
 		return true
 	}
@@ -101,11 +125,11 @@ func tandemCommandSwitches(t *testing.T, offered map[string]bool) []tandemComman
 	return found
 }
 
-func tandemCheckOffered(t *testing.T, sw tandemCommandSwitch, offered map[string]bool) {
+func tandemCheckOffered(t *testing.T, list tandemCommandList, offered map[string]bool) {
 	t.Helper()
-	for _, c := range sw.cases {
-		if !offered[c] {
-			t.Errorf("%s handles command %q, which the autocomplete engine does not offer", sw.pos, c)
+	for _, name := range list.names {
+		if !offered[name] {
+			t.Errorf("%s handles command %q, which the autocomplete engine does not offer", list.pos, name)
 		}
 	}
 }
@@ -113,12 +137,12 @@ func tandemCheckOffered(t *testing.T, sw tandemCommandSwitch, offered map[string
 func TestTandem_EveryHandledCommandIsOffered(t *testing.T) {
 	offered := tandemOfferedCommands()
 	seen := 0
-	for _, sw := range tandemCommandSwitches(t, offered) {
-		seen += len(sw.cases)
-		tandemCheckOffered(t, sw, offered)
+	for _, list := range tandemCommandSwitchesAndTables(t, offered) {
+		seen += len(list.names)
+		tandemCheckOffered(t, list, offered)
 	}
 	if seen < 40 {
-		t.Fatalf("found %d case strings in command switches, want at least 40", seen)
+		t.Fatalf("found %d names in command switches and tables, want at least 40", seen)
 	}
 }
 

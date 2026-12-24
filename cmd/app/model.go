@@ -2,14 +2,12 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"sync/atomic"
 	"time"
 
 	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
-	"github.com/darksworm/argonaut/pkg/api"
 	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/config"
 	"github.com/darksworm/argonaut/pkg/model"
@@ -141,16 +139,27 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m *Model) setApps(apps []model.App) {
+	m.setAppsWithIndex(apps, model.BuildAppIndex(apps))
+}
+
+func (m *Model) setAppsWithIndex(apps []model.App, index *model.AppIndex) {
+	m.state.Apps = apps
+	m.state.Index = index
+}
+
 func (m *Model) applyBatchAppUpdate(upd model.AppUpdatedMsg) {
 	var previous model.App
+	apps := m.state.Apps
 	i := m.watchAppIndex(upd.App.Name, upd.App.AppNamespace)
 	found := i >= 0
 	if found {
-		previous = m.state.Apps[i]
-		m.state.Apps[i] = upd.App
+		previous = apps[i]
+		apps[i] = upd.App
 	} else {
-		m.state.Apps = append(m.state.Apps, upd.App)
+		apps = append(apps, upd.App)
 	}
+	m.setAppsWithIndex(apps, m.state.Index)
 	if !found || autoSyncFieldsDiffer(previous, upd.App) {
 		m.noteSyncPolicyWatch(upd.App)
 	}
@@ -161,11 +170,8 @@ func (m *Model) applyBatchTreeStatus(upd model.AppUpdatedMsg) {
 	if m.treeView == nil || m.state.Navigation.View != model.ViewTree || !m.treeShowsApp(upd.App) {
 		return
 	}
-	if len(upd.ResourcesJSON) > 0 {
-		var resources []api.ResourceStatus
-		if json.Unmarshal(upd.ResourcesJSON, &resources) == nil {
-			m.treeView.SetResourceStatuses(upd.App.Name, resources)
-		}
+	if resources, ok := decodeResourcesJSON(upd.ResourcesJSON); ok {
+		m.treeView.SetResourceStatuses(upd.App.Name, resources)
 	}
 	m.treeView.SetAppSyncSummary(upd.App.Name, upd.App.SyncOp)
 }
@@ -276,6 +282,6 @@ func (m *Model) applyBatchAppDelete(del model.AppDeletedMsg) bool {
 	if i < 0 {
 		return false
 	}
-	m.state.Apps = append(m.state.Apps[:i], m.state.Apps[i+1:]...)
+	m.setAppsWithIndex(append(m.state.Apps[:i], m.state.Apps[i+1:]...), m.state.Index)
 	return true
 }

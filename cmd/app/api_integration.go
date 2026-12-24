@@ -273,11 +273,21 @@ func classifyWatchEvent(ev services.ArgoApiEvent, epoch int) eventResult {
 }
 
 func appUpdatedResult(ev services.ArgoApiEvent) eventResult {
-	var resourcesData []byte
-	if len(ev.Resources) > 0 {
-		resourcesData, _ = json.Marshal(ev.Resources)
+	return eventResult{update: &model.AppUpdatedMsg{App: *ev.App, ResourcesJSON: encodeResourcesJSON(ev.Resources)}}
+}
+
+func encodeResourcesJSON(resources []api.ResourceStatus) []byte {
+	if len(resources) == 0 {
+		return nil
 	}
-	return eventResult{update: &model.AppUpdatedMsg{App: *ev.App, ResourcesJSON: resourcesData}}
+	data, _ := json.Marshal(resources)
+	return data
+}
+
+func decodeResourcesJSON(data []byte) ([]api.ResourceStatus, bool) {
+	var resources []api.ResourceStatus
+	err := json.Unmarshal(data, &resources)
+	return resources, err == nil
 }
 
 func (m *Model) consumeWatchEvents() tea.Cmd {
@@ -722,11 +732,10 @@ func (l resourceTreeLoad) failed(err error) tea.Msg {
 
 func (l resourceTreeLoad) resourcesJSON(ctx context.Context, argo services.ArgoApiService) []byte {
 	argoApp, appErr := argo.GetApplication(ctx, l.server, l.app.Name, l.app.AppNamespace)
-	var resourcesData []byte
-	if appErr == nil && argoApp != nil && len(argoApp.Status.Resources) > 0 {
-		resourcesData, _ = json.Marshal(argoApp.Status.Resources)
+	if appErr != nil || argoApp == nil {
+		return nil
 	}
-	return resourcesData
+	return encodeResourcesJSON(argoApp.Status.Resources)
 }
 
 func resourceTreeAppNamespace(app model.App) string {
@@ -1049,6 +1058,9 @@ func (c appRefreshCall) run() tea.Msg {
 }
 
 func (c appRefreshCall) failed(err error) tea.Msg {
+	if tokenRejected(err) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: c.epoch}
+	}
 	if argErr, ok := err.(*apperrors.ArgonautError); ok {
 		return model.StructuredErrorMsg{
 			Error:       argErr,
@@ -1089,13 +1101,14 @@ func (m *Model) refreshMultipleApplications(hard bool) tea.Cmd {
 		}
 	}
 
-	refresh := multiAppRefresh{apps: selectedApps, hard: hard, server: m.state.Server}
+	refresh := multiAppRefresh{apps: selectedApps, hard: hard, epoch: m.switchEpoch, server: m.state.Server}
 	return refresh.run
 }
 
 type multiAppRefresh struct {
 	apps   []string
 	hard   bool
+	epoch  int
 	server *model.Server
 }
 
@@ -1103,24 +1116,27 @@ func (r multiAppRefresh) run() tea.Msg {
 	appService := api.NewApplicationService(r.server)
 
 	for _, checkKey := range r.apps {
-		r.refreshApp(appService, model.CheckedAppTarget(checkKey))
+		if err := r.refreshApp(appService, model.CheckedAppTarget(checkKey)); tokenRejected(err) {
+			return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch}
+		}
 	}
 
 	return model.MultiRefreshCompletedMsg{AppCount: len(r.apps), Success: true, Hard: r.hard}
 }
 
-func (r multiAppRefresh) refreshApp(appService *api.ApplicationService, app model.AppActionTarget) {
+func (r multiAppRefresh) refreshApp(appService *api.ApplicationService, app model.AppActionTarget) error {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
 	opts := &api.RefreshOptions{
 		Hard:         r.hard,
 		AppNamespace: app.AppNamespace,
 	}
 
 	err := appService.RefreshApplication(ctx, app.AppName, opts)
-	cancel()
 	if err != nil {
 		cblog.With("component", "api").Error("Refresh failed for app", "app", app.AppName, "err", err)
 	}
+	return err
 }
 
 func isAuthenticationError(errMsg string) bool {
@@ -1948,6 +1964,9 @@ func (l eventsLoad) params() api.ListEventsParams {
 }
 
 func (l eventsLoad) failed(err error) tea.Msg {
+	if tokenRejected(err) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: l.epoch}
+	}
 	errMsg := extractUserFriendlyError(err)
 	cblog.With("component", "events").Error("Failed to list events",
 		"app", l.target.AppName, "kind", l.target.Resource.Kind, "name", l.target.Resource.Name, "err", err)
@@ -1963,25 +1982,42 @@ func (m *Model) loadSyncStatus(target model.SyncStatusTarget, loadSeq int) tea.C
 		}
 	}
 
-	return func() tea.Msg {
-		appService := api.NewApplicationService(server)
+	load := syncStatusLoad{target: target, loadSeq: loadSeq, epoch: epoch, server: server}
+	return load.run
+}
 
-		ctx, cancel := appcontext.WithAPITimeout(context.Background())
-		defer cancel()
+type syncStatusLoad struct {
+	target  model.SyncStatusTarget
+	loadSeq int
+	epoch   int
+	server  *model.Server
+}
 
-		var appNamespace *string
-		if target.AppNamespace != "" {
-			appNamespace = &target.AppNamespace
-		}
-		argoApp, err := appService.GetApplication(ctx, target.AppName, appNamespace)
-		if err != nil {
-			errMsg := extractUserFriendlyError(err)
-			cblog.With("component", "sync-status").Error("Failed to get application",
-				"app", target.AppName, "err", err)
-			return model.SyncStatusErrorMsg{Target: target, Error: errMsg, SwitchEpoch: epoch, LoadSeq: loadSeq}
-		}
-		return model.SyncStatusLoadedMsg{Target: target, Details: api.ConvertOperationState(*argoApp), SwitchEpoch: epoch, LoadSeq: loadSeq}
+func (l syncStatusLoad) run() tea.Msg {
+	appService := api.NewApplicationService(l.server)
+
+	ctx, cancel := appcontext.WithAPITimeout(context.Background())
+	defer cancel()
+
+	var appNamespace *string
+	if l.target.AppNamespace != "" {
+		appNamespace = &l.target.AppNamespace
 	}
+	argoApp, err := appService.GetApplication(ctx, l.target.AppName, appNamespace)
+	if err != nil {
+		return l.failed(err)
+	}
+	return model.SyncStatusLoadedMsg{Target: l.target, Details: api.ConvertOperationState(*argoApp), SwitchEpoch: l.epoch, LoadSeq: l.loadSeq}
+}
+
+func (l syncStatusLoad) failed(err error) tea.Msg {
+	if tokenRejected(err) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: l.epoch}
+	}
+	errMsg := extractUserFriendlyError(err)
+	cblog.With("component", "sync-status").Error("Failed to get application",
+		"app", l.target.AppName, "err", err)
+	return model.SyncStatusErrorMsg{Target: l.target, Error: errMsg, SwitchEpoch: l.epoch, LoadSeq: l.loadSeq}
 }
 
 func (m *Model) loadResourceActions(target model.ResourceActionTarget) tea.Cmd {

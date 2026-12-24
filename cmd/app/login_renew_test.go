@@ -54,10 +54,9 @@ func scriptThatSavesAFreshToken(configPath, before string) string {
 	return "sed 's/" + before + "/" + before + "x/' '" + configPath + "' > '" + configPath + ".new' && mv '" + configPath + ".new' '" + configPath + "'"
 }
 
-func settleLogin(t *testing.T, m *Model, msg tea.Msg) *Model {
+func settleLogin(t *testing.T, m *Model, queue ...tea.Msg) *Model {
 	t.Helper()
 	const moreThanAnyLoginNeeds = 50
-	queue := []tea.Msg{msg}
 	for handled := 0; len(queue) > 0; handled++ {
 		if handled == moreThanAnyLoginNeeds {
 			t.Fatal("the login does not come to an end")

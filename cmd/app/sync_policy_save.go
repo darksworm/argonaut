@@ -190,7 +190,7 @@ func (m *Model) rememberSyncPolicy(applied []model.SyncPolicyApplied, saveSeq in
 		}
 	}
 	if changed {
-		m.state.Index = model.BuildAppIndex(m.state.Apps)
+		m.setApps(m.state.Apps)
 	}
 }
 
