@@ -5,6 +5,7 @@ package main
 import (
 	"net/http"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -90,7 +91,7 @@ func TestARefreshWithAnExpiredLoginRenewsIt(t *testing.T) {
 	}
 }
 
-func (run *openAppRun) openRollbackWhileThePaneLoads(t *testing.T) {
+func (run *openAppRun) waitForAHeldPaneRequest(t *testing.T) {
 	t.Helper()
 	_ = run.tf.Send("j")
 	select {
@@ -98,6 +99,11 @@ func (run *openAppRun) openRollbackWhileThePaneLoads(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatalf("the pane did not ask for the second row:\n%s", run.tf.Screen())
 	}
+}
+
+func (run *openAppRun) openRollbackWhileThePaneLoads(t *testing.T) {
+	t.Helper()
+	run.waitForAHeldPaneRequest(t)
 	run.expired.Store(true)
 	_ = run.tf.Send("R")
 	if !run.tf.WaitForScreen("Authentication required", 10*time.Second) {
@@ -129,6 +135,52 @@ func TestA401ForALoadingPaneBehindTheRollbackScreenRenewsAfterIt(t *testing.T) {
 	run.openRollbackWhileThePaneLoads(t)
 	time.Sleep(longEnoughForRequestsInFlightToEnd)
 	_ = tf.Escape()
+	run.requireRenewalAndApps(t)
+}
+
+func (run *openAppRun) sentRollbacks() int {
+	return len(run.srv.recorded("/api/v1/applications/demo/rollback"))
+}
+
+func (run *openAppRun) sendARollbackThatWaitsForItsAnswer(t *testing.T) (answer func()) {
+	t.Helper()
+	answered := make(chan struct{})
+	answer = sync.OnceFunc(func() { close(answered) })
+	t.Cleanup(answer)
+	run.srv.statusForRollback = func(*http.Request) int {
+		<-answered
+		return http.StatusOK
+	}
+	for _, step := range []struct{ key, shows string }{{"R", "still active"}, {"\r", "Redeploy demo?"}} {
+		_ = run.tf.Send(step.key)
+		if !run.tf.WaitForScreen(step.shows, 10*time.Second) {
+			t.Fatalf("the screen never showed %q:\n%s", step.shows, run.tf.Screen())
+		}
+	}
+	_ = run.tf.Send("y")
+	if !waitUntil(t, func() bool { return run.sentRollbacks() == 1 }, 10*time.Second) {
+		t.Fatalf("no rollback was sent:\n%s", run.tf.Screen())
+	}
+	return answer
+}
+
+func TestALate401OfThePaneDoesNotLetARollbackBeSentTwice(t *testing.T) {
+	t.Parallel()
+	tf := NewTUITest(t)
+	tf.extraConfig = paneAsksOnce
+	t.Cleanup(tf.Cleanup)
+	run := openAppWithALogin(t, tf, func(string) string { return renewableUser() })
+	run.waitForAHeldPaneRequest(t)
+	answerRollback := run.sendARollbackThatWaitsForItsAnswer(t)
+	run.expired.Store(true)
+	close(run.answerPane)
+	time.Sleep(longEnoughForRequestsInFlightToEnd)
+	_ = tf.Send("y")
+	time.Sleep(longEnoughForRequestsInFlightToEnd)
+	if sent := run.sentRollbacks(); sent != 1 {
+		t.Errorf("the rollback was sent %d times, want 1", sent)
+	}
+	answerRollback()
 	run.requireRenewalAndApps(t)
 }
 

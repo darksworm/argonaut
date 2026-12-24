@@ -7,10 +7,15 @@ cmd: nil
 logs: none
 app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
 
-### rollback mode with a state: auth error inline
+### rollback mode, the rollback's own request: auth error inline
 == msg model.AuthErrorMsg
   msg.Error = error(*errors.errorString) "token expired"
   msg.SwitchEpoch = 2
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "web"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Error = "old"
+  msg.AskedRollback.Mode = "confirm"
 state:
   ~ state.Modals.InitialLoading: true -> false
   ~ state.Rollback.Loading: true -> false
@@ -23,48 +28,31 @@ logs:
   ERRO token expired component=status
 app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
 
-### rollback mode, no state but an app name: state created
+### rollback mode, another request: held
 == msg model.AuthErrorMsg
   msg.Error = error(*errors.errorString) "token expired"
   msg.SwitchEpoch = 2
 state:
-  ~ state.Rollback: nil -> &model.RollbackState
-  ~ err: nil -> error(*errors.errorString) "token expired"
+  ~ state.Modals.InitialLoading: true -> false
   ~ appWatchCleanup: set -> nil
-  + state.Rollback.AppName = "web"
-  + state.Rollback.Error = "Authentication required: token expired"
-  + state.Rollback.Mode = "list"
+  ~ login.heldAuthError: nil -> &model.AuthErrorMsg
+  + login.heldAuthError.Error = error(*errors.errorString) "token expired"
+  + login.heldAuthError.SwitchEpoch = 2
 cmd: nil
-logs:
-  ERRO token expired component=status
-  ERRO token expired component=status
+logs: none
 app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
 
-### rollback mode, no state and no app name
+### rollback mode, no state: held
 == msg model.AuthErrorMsg
   msg.Error = error(*errors.errorString) "token expired"
   msg.SwitchEpoch = 2
 state:
-  ~ err: nil -> error(*errors.errorString) "token expired"
   ~ appWatchCleanup: set -> nil
+  ~ login.heldAuthError: nil -> &model.AuthErrorMsg
+  + login.heldAuthError.Error = error(*errors.errorString) "token expired"
+  + login.heldAuthError.SwitchEpoch = 2
 cmd: nil
-logs:
-  ERRO token expired component=status
-  ERRO token expired component=status
-app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
-
-### rollback mode, a state but no app name
-== msg model.AuthErrorMsg
-  msg.Error = error(*errors.errorString) "token expired"
-  msg.SwitchEpoch = 2
-state:
-  ~ state.Rollback.Error: "old" -> "Authentication required: token expired"
-  ~ err: nil -> error(*errors.errorString) "token expired"
-  ~ appWatchCleanup: set -> nil
-cmd: nil
-logs:
-  ERRO token expired component=status
-  ERRO token expired component=status
+logs: none
 app watch cleanups: 1, tree watch cleanups: 0, old tree stream done closed: false
 
 ### another mode: auth-required batch

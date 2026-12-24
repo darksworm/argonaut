@@ -270,8 +270,9 @@ type ResourceActionExecuteErrorMsg struct {
 }
 
 type AuthErrorMsg struct {
-	Error       error
-	SwitchEpoch int
+	Error         error
+	SwitchEpoch   int
+	AskedRollback *RollbackState
 }
 
 type ApiErrorMsg struct {

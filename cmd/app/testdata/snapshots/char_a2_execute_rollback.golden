@@ -133,6 +133,19 @@ run:
   msg model.AuthErrorMsg
     msg.Error = error(*fmt.wrapError) "failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
     msg.SwitchEpoch = 2
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "web"
+    msg.AskedRollback.AppNamespace = &"team-b"
+    msg.AskedRollback.Rows.len = 3
+    msg.AskedRollback.Rows[0].ID = 3
+    msg.AskedRollback.Rows[0].Revision = "ccc3333"
+    msg.AskedRollback.Rows[1].ID = 2
+    msg.AskedRollback.Rows[1].Revision = "bbb2222"
+    msg.AskedRollback.Rows[2].ID = 1
+    msg.AskedRollback.Rows[2].Revision = "aaa1111"
+    msg.AskedRollback.CurrentRevision = "ccc3333"
+    msg.AskedRollback.Mode = "list"
+    msg.AskedRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
 tools: none ran
@@ -141,6 +154,19 @@ logs: none
 == msg model.AuthErrorMsg
   msg.Error = error(*fmt.wrapError) "failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
   msg.SwitchEpoch = 2
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "web"
+  msg.AskedRollback.AppNamespace = &"team-b"
+  msg.AskedRollback.Rows.len = 3
+  msg.AskedRollback.Rows[0].ID = 3
+  msg.AskedRollback.Rows[0].Revision = "ccc3333"
+  msg.AskedRollback.Rows[1].ID = 2
+  msg.AskedRollback.Rows[1].Revision = "bbb2222"
+  msg.AskedRollback.Rows[2].ID = 1
+  msg.AskedRollback.Rows[2].Revision = "aaa1111"
+  msg.AskedRollback.CurrentRevision = "ccc3333"
+  msg.AskedRollback.Mode = "list"
+  msg.AskedRollback.Watch = true
 state:
   ~ state.Rollback.Error: "" -> "Authentication required: failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
   ~ err: nil -> error(*fmt.wrapError) "failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
@@ -172,6 +198,19 @@ run:
   msg model.AuthErrorMsg
     msg.Error = error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
     msg.SwitchEpoch = 2
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "web"
+    msg.AskedRollback.AppNamespace = &"team-b"
+    msg.AskedRollback.Rows.len = 3
+    msg.AskedRollback.Rows[0].ID = 3
+    msg.AskedRollback.Rows[0].Revision = "ccc3333"
+    msg.AskedRollback.Rows[1].ID = 2
+    msg.AskedRollback.Rows[1].Revision = "bbb2222"
+    msg.AskedRollback.Rows[2].ID = 1
+    msg.AskedRollback.Rows[2].Revision = "aaa1111"
+    msg.AskedRollback.CurrentRevision = "ccc3333"
+    msg.AskedRollback.Mode = "list"
+    msg.AskedRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -181,6 +220,19 @@ logs: none
 == msg model.AuthErrorMsg
   msg.Error = error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
   msg.SwitchEpoch = 2
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "web"
+  msg.AskedRollback.AppNamespace = &"team-b"
+  msg.AskedRollback.Rows.len = 3
+  msg.AskedRollback.Rows[0].ID = 3
+  msg.AskedRollback.Rows[0].Revision = "ccc3333"
+  msg.AskedRollback.Rows[1].ID = 2
+  msg.AskedRollback.Rows[1].Revision = "bbb2222"
+  msg.AskedRollback.Rows[2].ID = 1
+  msg.AskedRollback.Rows[2].Revision = "aaa1111"
+  msg.AskedRollback.CurrentRevision = "ccc3333"
+  msg.AskedRollback.Mode = "list"
+  msg.AskedRollback.Watch = true
 state:
   ~ state.Rollback.Error: "" -> "Authentication required: failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
   ~ err: nil -> error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
@@ -213,6 +265,19 @@ run:
   msg model.AuthErrorMsg
     msg.Error = error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
     msg.SwitchEpoch = 2
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "web"
+    msg.AskedRollback.AppNamespace = &"team-b"
+    msg.AskedRollback.Rows.len = 3
+    msg.AskedRollback.Rows[0].ID = 3
+    msg.AskedRollback.Rows[0].Revision = "ccc3333"
+    msg.AskedRollback.Rows[1].ID = 2
+    msg.AskedRollback.Rows[1].Revision = "bbb2222"
+    msg.AskedRollback.Rows[2].ID = 1
+    msg.AskedRollback.Rows[2].Revision = "aaa1111"
+    msg.AskedRollback.CurrentRevision = "ccc3333"
+    msg.AskedRollback.Mode = "list"
+    msg.AskedRollback.Watch = true
 requests:
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
 tools: none ran

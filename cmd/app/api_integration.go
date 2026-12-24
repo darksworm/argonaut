@@ -1193,7 +1193,13 @@ func (m *Model) startRollbackSession(appName string, appNamespace *string) tea.C
 			return model.ApiErrorMsg{Message: "No server configured", SwitchEpoch: epoch}
 		}
 	}
-	load := rollbackHistoryLoad{epoch: m.switchEpoch, server: m.state.Server, appName: appName, appNamespace: appNamespace}
+	load := rollbackHistoryLoad{
+		epoch:        m.switchEpoch,
+		server:       m.state.Server,
+		appName:      appName,
+		appNamespace: appNamespace,
+		screen:       m.state.Rollback,
+	}
 	return load.run
 }
 
@@ -1202,6 +1208,7 @@ type rollbackHistoryLoad struct {
 	server       *model.Server
 	appName      string
 	appNamespace *string
+	screen       *model.RollbackState
 }
 
 func (l rollbackHistoryLoad) run() tea.Msg {
@@ -1236,7 +1243,7 @@ func (l rollbackHistoryLoad) loadFailed(err error) tea.Msg {
 	errMsg := err.Error()
 	cblog.With("component", "rollback").Error("Rollback session failed", "app", l.appName, "err", err)
 	if isAuthenticationError(errMsg) {
-		return model.AuthErrorMsg{Error: err, SwitchEpoch: l.epoch}
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: l.epoch, AskedRollback: l.screen}
 	}
 	return model.ApiErrorMsg{Message: "Failed to load application: " + err.Error(), SwitchEpoch: l.epoch}
 }
@@ -1317,6 +1324,7 @@ func (m *Model) executeRollback(request model.RollbackRequest, disableAutoSync b
 		request:         request,
 		disableAutoSync: disableAutoSync,
 		watchAfter:      m.state.Rollback != nil && m.state.Rollback.Watch,
+		screen:          m.state.Rollback,
 	}
 	return rollback.run
 }
@@ -1327,6 +1335,7 @@ type rollbackExecution struct {
 	request         model.RollbackRequest
 	disableAutoSync bool
 	watchAfter      bool
+	screen          *model.RollbackState
 }
 
 func (r rollbackExecution) run() tea.Msg {
@@ -1356,7 +1365,7 @@ func (r rollbackExecution) run() tea.Msg {
 
 func (r rollbackExecution) rollbackFailed(prefix string, err error) tea.Msg {
 	if isAuthenticationError(err.Error()) {
-		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch}
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch, AskedRollback: r.screen}
 	}
 	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch}
 }
