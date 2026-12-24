@@ -254,8 +254,7 @@ func TestSortInTreeView(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	// The loading overlay can be present in a frame that already contains apps.
-	if !waitUntil(t, func() bool {
+	appsShownWithoutLoadingOverlay := func() bool {
 		screen := tf.Screen()
 		return strings.Contains(screen, "<apps>") &&
 			strings.Contains(screen, "app-alpha") &&
@@ -263,7 +262,8 @@ func TestSortInTreeView(t *testing.T) {
 			strings.Contains(screen, "app-charlie") &&
 			!strings.Contains(screen, "Loading...") &&
 			!strings.Contains(screen, "Connecting to Argo CD...")
-	}, 10*time.Second) {
+	}
+	if !waitUntil(t, appsShownWithoutLoadingOverlay, 10*time.Second) {
 		t.Fatalf("apps not ready:\n%s", tf.Screen())
 	}
 
