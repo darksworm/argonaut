@@ -309,7 +309,7 @@ func TestA401WhileTypingWaitsForTheEndOfTheInput(t *testing.T) {
 func TestA401BehindADialogWaitsForItsAnswer(t *testing.T) {
 	for _, dialog := range []model.Mode{
 		model.ModeConfirmSync, model.ModeConfirmSyncPolicy, model.ModeConfirmTerminate, model.ModeConfirmAppDelete,
-		model.ModeConfirmResourceDelete, model.ModeConfirmResourceSync, model.ModeResourceAction,
+		model.ModeConfirmResourceDelete, model.ModeConfirmResourceSync, model.ModeConfirmPrune, model.ModeResourceAction,
 	} {
 		t.Run(string(dialog), func(t *testing.T) {
 			m := renewableModel(t, newStatusServer(t, http.StatusOK).URL)

@@ -4,12 +4,12 @@
 [95m│[m [90mOperation     [m[97mSync[m                 [95m│[m
 [95m│[m [90mPhase         [m[93mRunning[m              [95m│[m
 [95m│[m [90mWaiting on    [m[93mprune confirmation[m   [95m│[m
+[95m│[m               [90m[c] confirm[m          [95m│[m
 [95m│[m [90mStarted       [m[97m3 minutes ago[m        [95m│[m
 [95m│[m [90mDuration      [m[97m3m30s[m                [95m│[m
 [95m│[m [90mRevision      [m[95ma1b2c3d4[m             [95m│[m
 [95m│[m [90mInitiated by  [m[1;97myou[m                  [95m│[m
 [95m│[m [90mMessage       [m[90mwaiting for healthy [m [95m│[m
-[95m│[m               [90mstate of apps/Deploy[m [95m│[m
 [95m╰[m[95m─────────────────────[m[96m ▼ more below [m[95m─[m[95m╯[m
 === app dry run by another user, second same-name app, notice (offset 0 -> 0)
 [95m╭─ [m[97mApplication shop[m[95m ─────────[m[95m [m[90m⟳ 10s[m[95m ─[m[95m╮[m

@@ -214,6 +214,22 @@ type TerminateCompletedMsg struct {
 	SwitchEpoch     int
 }
 
+type PruneReviewedMsg struct {
+	Target      AppActionTarget
+	Review      PruneReview
+	Failure     PruneFailure
+	RequestSeq  int
+	SwitchEpoch int
+}
+
+type PruneConfirmCompletedMsg struct {
+	Target      AppActionTarget
+	Outcome     PruneOutcome
+	Failure     PruneFailure
+	RequestSeq  int
+	SwitchEpoch int
+}
+
 type SyncPolicyApplied struct {
 	Target   AppActionTarget
 	Enabled  bool

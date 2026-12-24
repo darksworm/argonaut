@@ -15,8 +15,8 @@ func (m *Model) renderStatusLine() string {
 	position := m.statusPosition()
 	rightText := m.statusRightText(leftText, position)
 	statusText := m.statusReadyText(position)
-	if hints := m.statusHints(); hints != "" && rightText == "" {
-		statusText = m.fitStatusHints(leftText, hints, statusText)
+	if rightText == "" {
+		statusText = m.statusTextWithHints(leftText, statusText)
 	}
 	return m.renderStatusBarLine(leftText, rightText+statusText)
 }
@@ -89,6 +89,28 @@ func (m *Model) statusReadyText(position string) string {
 		statusText += fmt.Sprintf(" • %s", position)
 	}
 	return statusText
+}
+
+func (m *Model) statusTextWithHints(leftText, statusText string) string {
+	if m.offersPruneConfirm() {
+		withPruneKey := "c: confirm prune • " + statusText
+		if lipgloss.Width(leftText)+lipgloss.Width(withPruneKey)+4 <= m.state.Terminal.Cols {
+			return withPruneKey
+		}
+		return statusText
+	}
+	if hints := m.statusHints(); hints != "" {
+		return m.fitStatusHints(leftText, hints, statusText)
+	}
+	return statusText
+}
+
+func (m *Model) offersPruneConfirm() bool {
+	if m.state.Mode != model.ModeNormal || m.state.UI.FooterNotice != "" {
+		return false
+	}
+	_, waits := m.pruneWaitTarget()
+	return waits
 }
 
 func (m *Model) statusHints() string {

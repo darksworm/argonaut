@@ -170,7 +170,7 @@ func v6DefaultArms() []v6Arm {
 		model.ModeUpgrade, model.ModeUpgradeError, model.ModeUpgradeSuccess, model.ModeNoDiff,
 		model.ModeK9sContextSelect, model.ModeK9sError, model.ModeConfirmResourceSync,
 		model.ModeDefaultViewWarning, model.ModeResourceAction, model.ModeConfirmTerminate,
-		model.ModeConfirmSyncPolicy, model.Mode("no-such-mode"),
+		model.ModeConfirmSyncPolicy, model.ModeConfirmPrune, model.Mode("no-such-mode"),
 	} {
 		arms = append(arms, v6Arm{"default_" + string(mode), v6Mode(mode), v6Main})
 	}

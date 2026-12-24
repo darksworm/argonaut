@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -20,13 +21,15 @@ var argoCDListAllowlist = []string{
 }
 
 type fakeArgoCDApps struct {
-	apps       []map[string]any
-	failReads  bool
-	slowReads  time.Duration
-	mu         sync.Mutex
-	requests   []string
-	reading    int
-	maxReading int
+	apps        []map[string]any
+	failReads   bool
+	patchFails  int
+	patchBodies []string
+	slowReads   time.Duration
+	mu          sync.Mutex
+	requests    []string
+	reading     int
+	maxReading  int
 }
 
 func startFakeArgoCDApps(t *testing.T, apps ...string) (*fakeArgoCDApps, string) {
@@ -52,6 +55,10 @@ func (f *fakeArgoCDApps) serve(w http.ResponseWriter, r *http.Request) {
 		f.serveList(w, r)
 		return
 	}
+	if r.Method == http.MethodPatch {
+		f.servePatch(w, r)
+		return
+	}
 	f.countReader(1)
 	defer f.countReader(-1)
 	time.Sleep(f.slowReads)
@@ -61,6 +68,24 @@ func (f *fakeArgoCDApps) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = json.NewEncoder(w).Encode(app)
+}
+
+func (f *fakeArgoCDApps) servePatch(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.patchBodies = append(f.patchBodies, string(body))
+	if f.patchFails != 0 {
+		http.Error(w, `{"error":"permission denied","code":7}`, f.patchFails)
+		return
+	}
+	_, _ = io.WriteString(w, "{}")
+}
+
+func (f *fakeArgoCDApps) patches() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.patchBodies...)
 }
 
 func (f *fakeArgoCDApps) serveList(w http.ResponseWriter, r *http.Request) {

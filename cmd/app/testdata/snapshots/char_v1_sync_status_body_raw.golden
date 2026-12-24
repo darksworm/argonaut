@@ -1,7 +1,7 @@
 === running, initiated by self, width 46 (19 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunning[m[90m  [t] terminate[m
-[90mWaiting on    [m[93mprune confirmation[m
+[90mWaiting on    [m[93mprune confirmation[m[90m  [c] confirm[m
 [90mStarted       [m[97m3 minutes ago[m
 [90mDuration      [m[97m3m30s[m
 [90mRevision      [m[95ma1b2c3d4[m
@@ -23,7 +23,7 @@
 === running, self unknown, width 46 (19 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunning[m[90m  [t] terminate[m
-[90mWaiting on    [m[93mprune confirmation[m
+[90mWaiting on    [m[93mprune confirmation[m[90m  [c] confirm[m
 [90mStarted       [m[97m3 minutes ago[m
 [90mDuration      [m[97m3m30s[m
 [90mRevision      [m[95ma1b2c3d4[m
@@ -67,10 +67,11 @@
 [90mPhase         [m[91mError[m
 [90mStarted       [m[97m1 minute ago[m
 [90mDuration      [m[97m1s[m
-=== running, initiated by self, width 36 (21 lines)
+=== running, initiated by self, width 36 (22 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunning[m[90m  [t] terminate[m
 [90mWaiting on    [m[93mprune confirmation[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3 minutes ago[m
 [90mDuration      [m[97m3m30s[m
 [90mRevision      [m[95ma1b2c3d4[m
@@ -91,10 +92,11 @@
   [90mfirst line[m
 [90m[m          
 [90mthird line[m
-=== running, self unknown, width 36 (21 lines)
+=== running, self unknown, width 36 (22 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunning[m[90m  [t] terminate[m
 [90mWaiting on    [m[93mprune confirmation[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3 minutes ago[m
 [90mDuration      [m[97m3m30s[m
 [90mRevision      [m[95ma1b2c3d4[m
@@ -140,10 +142,11 @@
 [90mPhase         [m[91mError[m
 [90mStarted       [m[97m1 minute ago[m
 [90mDuration      [m[97m1s[m
-=== running, initiated by self, width 35 (21 lines)
+=== running, initiated by self, width 35 (22 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunning[m
 [90mWaiting on    [m[93mprune confirmation[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3 minutes ago[m
 [90mDuration      [m[97m3m30s[m
 [90mRevision      [m[95ma1b2c3d4[m
@@ -164,10 +167,11 @@
   [90mfirst line[m
 [90m[m          
 [90mthird line[m
-=== running, self unknown, width 35 (21 lines)
+=== running, self unknown, width 35 (22 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunning[m
 [90mWaiting on    [m[93mprune confirmation[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3 minutes ago[m
 [90mDuration      [m[97m3m30s[m
 [90mRevision      [m[95ma1b2c3d4[m
@@ -213,11 +217,12 @@
 [90mPhase         [m[91mError[m
 [90mStarted       [m[97m1 minute ago[m
 [90mDuration      [m[97m1s[m
-=== running, initiated by self, width 28 (26 lines)
+=== running, initiated by self, width 28 (27 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunning[m
 [90mWaiting on    [m[93mprune confirma[m
               [93mtion[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3 minutes ago[m
 [90mDuration      [m[97m3m30s[m
 [90mRevision      [m[95ma1b2c3d4[m
@@ -242,11 +247,12 @@
   [90mfirst line[m
 [90m[m          
 [90mthird line[m
-=== running, self unknown, width 28 (26 lines)
+=== running, self unknown, width 28 (27 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunning[m
 [90mWaiting on    [m[93mprune confirma[m
               [93mtion[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3 minutes ago[m
 [90mDuration      [m[97m3m30s[m
 [90mRevision      [m[95ma1b2c3d4[m
@@ -298,13 +304,14 @@
 [90mPhase         [m[91mError[m
 [90mStarted       [m[97m1 minute ago[m
 [90mDuration      [m[97m1s[m
-=== running, initiated by self, width 20 (39 lines)
+=== running, initiated by self, width 20 (40 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunnin[m
               [93mg[m
 [90mWaiting on    [m[93mprune [m
               [93mconfir[m
               [93mmation[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3 minu[m
               [97mtes ag[m
               [97mo[m
@@ -340,13 +347,14 @@
   [90mfirst line[m
 [90m[m          
 [90mthird line[m
-=== running, self unknown, width 20 (39 lines)
+=== running, self unknown, width 20 (40 lines)
 [90mOperation     [m[97mSync[m
 [90mPhase         [m[93mRunnin[m
               [93mg[m
 [90mWaiting on    [m[93mprune [m
               [93mconfir[m
               [93mmation[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3 minu[m
               [97mtes ag[m
               [97mo[m
@@ -423,7 +431,7 @@
 [90mStarted       [m[97m1 minu[m
               [97mte ago[m
 [90mDuration      [m[97m1s[m
-=== running, initiated by self, width 14 (161 lines)
+=== running, initiated by self, width 14 (162 lines)
 [90mOperation     [m[97mS[m
               [97my[m
               [97mn[m
@@ -453,6 +461,7 @@
               [93mi[m
               [93mo[m
               [93mn[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3[m
               [97m [m
               [97mm[m
@@ -587,7 +596,7 @@
   [90mfirst line[m
 [90m[m          
 [90mthird line[m
-=== running, self unknown, width 14 (163 lines)
+=== running, self unknown, width 14 (164 lines)
 [90mOperation     [m[97mS[m
               [97my[m
               [97mn[m
@@ -617,6 +626,7 @@
               [93mi[m
               [93mo[m
               [93mn[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3[m
               [97m [m
               [97mm[m
@@ -933,7 +943,7 @@
               [97mo[m
 [90mDuration      [m[97m1[m
               [97ms[m
-=== running, initiated by self, width 1 (233 lines)
+=== running, initiated by self, width 1 (234 lines)
 [90mOperation     [m[97mS[m
               [97my[m
               [97mn[m
@@ -963,6 +973,7 @@
               [93mi[m
               [93mo[m
               [93mn[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3[m
               [97m [m
               [97mm[m
@@ -1169,7 +1180,7 @@
   [90mi[m
   [90mn[m
   [90me[m
-=== running, self unknown, width 1 (235 lines)
+=== running, self unknown, width 1 (236 lines)
 [90mOperation     [m[97mS[m
               [97my[m
               [97mn[m
@@ -1199,6 +1210,7 @@
               [93mi[m
               [93mo[m
               [93mn[m
+              [90m[c] confirm[m
 [90mStarted       [m[97m3[m
               [97m [m
               [97mm[m

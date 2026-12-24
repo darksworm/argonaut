@@ -4,12 +4,12 @@
 │ Operation     Sync                 │
 │ Phase         Running              │
 │ Waiting on    prune confirmation   │
+│               [c] confirm          │
 │ Started       3 minutes ago        │
 │ Duration      3m30s                │
 │ Revision      a1b2c3d4             │
 │ Initiated by  you                  │
 │ Message       waiting for healthy  │
-│               state of apps/Deploy │
 ╰───────────────────── ▼ more below ─╯
 === app dry run by another user, second same-name app, notice (offset 0 -> 0)
 ╭─ Application shop ───────── ⟳ 10s ─╮

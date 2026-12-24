@@ -321,6 +321,26 @@ func u6DispatchRows() []u6DispatchRow {
 			msg:      func(m *Model) tea.Msg { return model.SyncPolicyErrorMsg{Error: "failed", SwitchEpoch: 2} },
 		},
 		{
+			caseType: "model.PruneReviewedMsg",
+			setup: func(m *Model) {
+				m.state.Mode = model.ModeConfirmPrune
+				m.state.Modals.PruneConfirm = &model.PruneConfirmState{Target: model.AppActionTarget{AppName: "web"}, Step: model.PruneDialogLoading}
+			},
+			msg: func(m *Model) tea.Msg {
+				return model.PruneReviewedMsg{Target: model.AppActionTarget{AppName: "web"}, SwitchEpoch: 2, Review: model.PruneReview{Wait: model.PruneWaitOpen}}
+			},
+		},
+		{
+			caseType: "model.PruneConfirmCompletedMsg",
+			setup: func(m *Model) {
+				m.state.Mode = model.ModeConfirmPrune
+				m.state.Modals.PruneConfirm = &model.PruneConfirmState{Target: model.AppActionTarget{AppName: "web"}, Step: model.PruneDialogConfirming}
+			},
+			msg: func(m *Model) tea.Msg {
+				return model.PruneConfirmCompletedMsg{Target: model.AppActionTarget{AppName: "web"}, SwitchEpoch: 2, Failure: model.PruneFailure{Reason: "fail"}}
+			},
+		},
+		{
 			caseType: "model.TerminateCompletedMsg",
 			setup: func(m *Model) {
 				m.state.Modals.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "web"}}, Loading: true}

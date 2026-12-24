@@ -667,6 +667,27 @@ state:
   ~ statusService.currentStatus: "" -> "Sync policy failed: failed"
 cmd: set
 
+### model.PruneReviewedMsg
+== msg model.PruneReviewedMsg
+  msg.Target.AppName = "web"
+  msg.Review.Wait = "open"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.PruneConfirm.Step: "loading" -> "ready"
+  ~ state.Modals.PruneConfirm.Review.Wait: "" -> "open"
+cmd: nil
+
+### model.PruneConfirmCompletedMsg
+== msg model.PruneConfirmCompletedMsg
+  msg.Target.AppName = "web"
+  msg.Failure.Reason = "fail"
+  msg.SwitchEpoch = 2
+state:
+  ~ state.Modals.PruneConfirm.Step: "confirming" -> "ready"
+  ~ state.Modals.PruneConfirm.Failure.Reason: "" -> "fail"
+  ~ statusService.currentStatus: "" -> "web: fail"
+cmd: nil
+
 ### model.TerminateCompletedMsg
 == msg model.TerminateCompletedMsg
   msg.Targets.len = 1

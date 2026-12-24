@@ -63,6 +63,7 @@ func h2Modals(m *Model) {
 	md.ResourceSyncTargets = []model.ResourceSyncTarget{{AppName: "web", Kind: "Service", Namespace: "web", Name: "web-svc"}}
 	md.Terminate = &model.TerminateState{Targets: []model.AppActionTarget{{AppName: "worker", AppNamespace: charStr("argocd")}}}
 	md.SyncPolicy = &model.SyncPolicyState{Targets: []model.AppActionTarget{{AppName: "api", AppNamespace: charStr("argocd")}}}
+	md.PruneConfirm = &model.PruneConfirmState{Target: model.AppActionTarget{AppName: "api", AppNamespace: charStr("argocd")}, Step: model.PruneDialogReady}
 	md.ResourceAction = &model.ResourceActionState{Target: model.ResourceActionTarget{AppName: "web",
 		AppNamespace: charStr("team-b"), Kind: "Rollout", Namespace: "web", Name: "web-rollout"},
 		Actions: []string{"abort", "restart"}}
@@ -99,6 +100,7 @@ var h2Routes = []h2Route{
 	{model.ModeConfirmResourceSync, model.ViewTree, "right"},
 	{model.ModeConfirmTerminate, model.ViewApps, "right"},
 	{model.ModeConfirmSyncPolicy, model.ViewApps, "right"},
+	{model.ModeConfirmPrune, model.ViewApps, "left"},
 	{model.ModeResourceAction, model.ViewTree, "q"},
 	{model.ModeDiff, model.ViewApps, "q"},
 	{model.ModeDiff, model.ViewApps, "down"},

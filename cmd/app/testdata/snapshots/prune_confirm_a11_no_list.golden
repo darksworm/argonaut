@@ -1,0 +1,17 @@
+                                                                    
+ ╭────────────────────────────────────────────────────────────────╮ 
+ │                                                                │ 
+ │   Confirm prune in argocd/shop?                                │ 
+ │   on argo.example.com · sync started 3 minutes ago by you      │ 
+ │                                                                │ 
+ │   Argonaut cannot list what this sync will delete.             │ 
+ │   Its message:                                                 │ 
+ │   waiting for pruning confirmation of /ConfigMap/orphan-       │ 
+ │   config and 2 more resources                                  │ 
+ │                                                                │ 
+ │                  Confirm prune      ▐ Cancel ▌                 │ 
+ │                                                                │ 
+ │   ←/→ choose · enter select · esc cancel                       │ 
+ │                                                                │ 
+ ╰────────────────────────────────────────────────────────────────╯ 
+                                                                    

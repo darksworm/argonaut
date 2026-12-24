@@ -84,8 +84,8 @@ func automatedSelfHeal(spec ApplicationSpec) bool {
 type SyncStatus struct {
 	Status     string `json:"status,omitempty"`
 	ComparedTo struct {
-		Source  *ApplicationSource  `json:"source,omitempty"`
-		Sources []ApplicationSource `json:"sources,omitempty"`
+		Source  any   `json:"source,omitempty"`
+		Sources []any `json:"sources,omitempty"`
 	} `json:"comparedTo"`
 	Revision  string   `json:"revision,omitempty"`
 	Revisions []string `json:"revisions,omitempty"`
@@ -98,6 +98,8 @@ type HealthStatus struct {
 
 type SyncOperation struct {
 	Revision  string               `json:"revision,omitempty"`
+	Revisions []string             `json:"revisions,omitempty"`
+	Manifests []string             `json:"manifests,omitempty"`
 	DryRun    bool                 `json:"dryRun,omitempty"`
 	Prune     bool                 `json:"prune,omitempty"`
 	Resources []SyncResourceTarget `json:"resources,omitempty"`
@@ -126,6 +128,9 @@ type ResourceResult struct {
 
 type SyncOperationResult struct {
 	Revision  string           `json:"revision,omitempty"`
+	Revisions []string         `json:"revisions,omitempty"`
+	Source    any              `json:"source,omitempty"`
+	Sources   []any            `json:"sources,omitempty"`
 	Resources []ResourceResult `json:"resources,omitempty"`
 }
 

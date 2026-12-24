@@ -155,6 +155,7 @@ type ModalState struct {
 	ResourceAction                  *ResourceActionState   `json:"resourceAction,omitempty"`
 	Terminate                       *TerminateState        `json:"terminate,omitempty"`
 	SyncPolicy                      *SyncPolicyState       `json:"syncPolicy,omitempty"`
+	PruneConfirm                    *PruneConfirmState     `json:"pruneConfirm,omitempty"`
 	ChangelogLoading                bool                   `json:"changelogLoading"`
 	K9sError                        *string                `json:"k9sError,omitempty"`
 	DefaultViewWarning              *string                `json:"defaultViewWarning,omitempty"`

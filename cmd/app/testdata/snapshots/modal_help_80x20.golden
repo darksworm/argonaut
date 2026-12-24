@@ -12,9 +12,9 @@
  │ APPS VIEW     s  sync •  t  terminate •  R  rollback •  r  resources       │ 
  │                 d  diff                                                    │ 
  │               K  open in k9s •  Ctrl+S  sync policy •  Ctrl+D  delete      │ 
+ │                 c  confirm prune                                           │ 
  │              :diff [app] • :sync [app] • :syncpolicy [app]                 │ 
  │                :rollback [app] • :delete [app]                             │ 
- │              :refresh [app] • :refresh! [app] (hard) • :terminate          │ 
- │ Press ?, q or Esc to close • j/k scroll • lines 1-16 of 31                 │ 
+ │ Press ?, q or Esc to close • j/k scroll • lines 1-16 of 32                 │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  <apps>                                                             Ready • 0/0 

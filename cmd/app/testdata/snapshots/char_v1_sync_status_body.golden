@@ -1,7 +1,7 @@
 === running, initiated by self, width 46 (19 lines)
 Operation     Sync
 Phase         Running  [t] terminate
-Waiting on    prune confirmation
+Waiting on    prune confirmation  [c] confirm
 Started       3 minutes ago
 Duration      3m30s
 Revision      a1b2c3d4
@@ -23,7 +23,7 @@ third line
 === running, self unknown, width 46 (19 lines)
 Operation     Sync
 Phase         Running  [t] terminate
-Waiting on    prune confirmation
+Waiting on    prune confirmation  [c] confirm
 Started       3 minutes ago
 Duration      3m30s
 Revision      a1b2c3d4
@@ -67,10 +67,11 @@ Operation     Sync
 Phase         Error
 Started       1 minute ago
 Duration      1s
-=== running, initiated by self, width 36 (21 lines)
+=== running, initiated by self, width 36 (22 lines)
 Operation     Sync
 Phase         Running  [t] terminate
 Waiting on    prune confirmation
+              [c] confirm
 Started       3 minutes ago
 Duration      3m30s
 Revision      a1b2c3d4
@@ -91,10 +92,11 @@ RESULT
   first line
           
 third line
-=== running, self unknown, width 36 (21 lines)
+=== running, self unknown, width 36 (22 lines)
 Operation     Sync
 Phase         Running  [t] terminate
 Waiting on    prune confirmation
+              [c] confirm
 Started       3 minutes ago
 Duration      3m30s
 Revision      a1b2c3d4
@@ -140,10 +142,11 @@ Operation     Sync
 Phase         Error
 Started       1 minute ago
 Duration      1s
-=== running, initiated by self, width 35 (21 lines)
+=== running, initiated by self, width 35 (22 lines)
 Operation     Sync
 Phase         Running
 Waiting on    prune confirmation
+              [c] confirm
 Started       3 minutes ago
 Duration      3m30s
 Revision      a1b2c3d4
@@ -164,10 +167,11 @@ RESULT
   first line
           
 third line
-=== running, self unknown, width 35 (21 lines)
+=== running, self unknown, width 35 (22 lines)
 Operation     Sync
 Phase         Running
 Waiting on    prune confirmation
+              [c] confirm
 Started       3 minutes ago
 Duration      3m30s
 Revision      a1b2c3d4
@@ -213,11 +217,12 @@ Operation     Sync
 Phase         Error
 Started       1 minute ago
 Duration      1s
-=== running, initiated by self, width 28 (26 lines)
+=== running, initiated by self, width 28 (27 lines)
 Operation     Sync
 Phase         Running
 Waiting on    prune confirma
               tion
+              [c] confirm
 Started       3 minutes ago
 Duration      3m30s
 Revision      a1b2c3d4
@@ -242,11 +247,12 @@ RESULT
   first line
           
 third line
-=== running, self unknown, width 28 (26 lines)
+=== running, self unknown, width 28 (27 lines)
 Operation     Sync
 Phase         Running
 Waiting on    prune confirma
               tion
+              [c] confirm
 Started       3 minutes ago
 Duration      3m30s
 Revision      a1b2c3d4
@@ -298,13 +304,14 @@ Operation     Sync
 Phase         Error
 Started       1 minute ago
 Duration      1s
-=== running, initiated by self, width 20 (39 lines)
+=== running, initiated by self, width 20 (40 lines)
 Operation     Sync
 Phase         Runnin
               g
 Waiting on    prune 
               confir
               mation
+              [c] confirm
 Started       3 minu
               tes ag
               o
@@ -340,13 +347,14 @@ RESULT
   first line
           
 third line
-=== running, self unknown, width 20 (39 lines)
+=== running, self unknown, width 20 (40 lines)
 Operation     Sync
 Phase         Runnin
               g
 Waiting on    prune 
               confir
               mation
+              [c] confirm
 Started       3 minu
               tes ag
               o
@@ -423,7 +431,7 @@ Phase         Error
 Started       1 minu
               te ago
 Duration      1s
-=== running, initiated by self, width 14 (161 lines)
+=== running, initiated by self, width 14 (162 lines)
 Operation     S
               y
               n
@@ -453,6 +461,7 @@ Waiting on    p
               i
               o
               n
+              [c] confirm
 Started       3
                
               m
@@ -587,7 +596,7 @@ RESULT
   first line
           
 third line
-=== running, self unknown, width 14 (163 lines)
+=== running, self unknown, width 14 (164 lines)
 Operation     S
               y
               n
@@ -617,6 +626,7 @@ Waiting on    p
               i
               o
               n
+              [c] confirm
 Started       3
                
               m
@@ -933,7 +943,7 @@ Started       1
               o
 Duration      1
               s
-=== running, initiated by self, width 1 (233 lines)
+=== running, initiated by self, width 1 (234 lines)
 Operation     S
               y
               n
@@ -963,6 +973,7 @@ Waiting on    p
               i
               o
               n
+              [c] confirm
 Started       3
                
               m
@@ -1169,7 +1180,7 @@ t
   i
   n
   e
-=== running, self unknown, width 1 (235 lines)
+=== running, self unknown, width 1 (236 lines)
 Operation     S
               y
               n
@@ -1199,6 +1210,7 @@ Waiting on    p
               i
               o
               n
+              [c] confirm
 Started       3
                
               m

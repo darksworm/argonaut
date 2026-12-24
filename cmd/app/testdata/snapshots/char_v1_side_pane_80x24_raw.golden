@@ -3,7 +3,7 @@
 [95m│[m                                                                            [95m│[m
 [95m│[m [90mOperation     [m[97mSync[m                                                         [95m│[m
 [95m│[m [90mPhase         [m[93mRunning[m[90m  [t] terminate[m                                       [95m│[m
-[95m│[m [90mWaiting on    [m[93mprune confirmation[m                                           [95m│[m
+[95m│[m [90mWaiting on    [m[93mprune confirmation[m[90m  [c] confirm[m                              [95m│[m
 [95m│[m [90mStarted       [m[97m3 minutes ago[m                                                [95m│[m
 [95m│[m [90mDuration      [m[97m3m30s[m                                                        [95m│[m
 [95m│[m [90mRevision      [m[95ma1b2c3d4[m                                                     [95m│[m

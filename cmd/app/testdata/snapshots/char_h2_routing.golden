@@ -129,6 +129,12 @@ state:
   ~ state.Modals.SyncPolicy.ConfirmSelected: 0 -> 1
 cmd: nil
 
+### mode confirm-prune, view apps
+== key "left"
+state:
+  ~ state.Modals.PruneConfirm.DeleteFocused: false -> true
+cmd: nil
+
 ### mode resource-action, view tree
 == key "q"
 state:

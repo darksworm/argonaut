@@ -50,6 +50,7 @@ const (
 	ModeResourceAction        Mode = "resource-action"
 	ModeConfirmTerminate      Mode = "confirm-terminate"
 	ModeConfirmSyncPolicy     Mode = "confirm-sync-policy"
+	ModeConfirmPrune          Mode = "confirm-prune"
 )
 
 type SyncOpSummary struct {
@@ -353,6 +354,72 @@ type TerminateState struct {
 	ConfirmSelected int               `json:"confirmSelected"`
 	Loading         bool              `json:"loading"`
 	Error           string            `json:"error"`
+}
+
+type PruneWait string
+
+const (
+	PruneWaitOpen     PruneWait = "open"
+	PruneWaitApproved PruneWait = "approved"
+	PruneWaitOver     PruneWait = "over"
+)
+
+type PrunedResource struct {
+	Group                string `json:"group"`
+	Kind                 string `json:"kind"`
+	Namespace            string `json:"namespace"`
+	Name                 string `json:"name"`
+	AskedForConfirmation bool   `json:"askedForConfirmation"`
+}
+
+func (r PrunedResource) IsNamespace() bool {
+	return r.Group == "" && r.Kind == "Namespace"
+}
+
+type PruneReview struct {
+	Wait            PruneWait        `json:"wait"`
+	SyncStartedAt   time.Time        `json:"syncStartedAt"`
+	InitiatedBy     string           `json:"initiatedBy"`
+	Automated       bool             `json:"automated"`
+	Message         string           `json:"message"`
+	SyncedRevisions []string         `json:"syncedRevisions,omitempty"`
+	Resources       []PrunedResource `json:"resources,omitempty"`
+}
+
+type PruneApproval struct {
+	Target AppActionTarget `json:"target"`
+	Review PruneReview     `json:"review"`
+}
+
+type PruneOutcome string
+
+const (
+	PruneConfirmed   PruneOutcome = "confirmed"
+	PruneSyncChanged PruneOutcome = "sync-changed"
+)
+
+type PruneDialogStep string
+
+const (
+	PruneDialogLoading    PruneDialogStep = "loading"
+	PruneDialogReady      PruneDialogStep = "ready"
+	PruneDialogConfirming PruneDialogStep = "confirming"
+	PruneDialogStopped    PruneDialogStep = "stopped"
+)
+
+type PruneFailure struct {
+	Reason string `json:"reason"`
+	Advice string `json:"advice,omitempty"`
+}
+
+type PruneConfirmState struct {
+	Target        AppActionTarget `json:"target"`
+	RequestSeq    int             `json:"requestSeq,omitempty"`
+	Step          PruneDialogStep `json:"step"`
+	Review        PruneReview     `json:"review"`
+	DeleteFocused bool            `json:"deleteFocused"`
+	Scroll        int             `json:"scroll"`
+	Failure       PruneFailure    `json:"failure"`
 }
 
 type ResourceActionState struct {

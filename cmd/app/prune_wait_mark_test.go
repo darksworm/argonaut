@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -232,28 +233,90 @@ func TestPruneWait_PaneNamesTheWaitFromTheOperationMessageAlone(t *testing.T) {
 	}
 }
 
-func TestPruneWait_NoScreenOffersAConfirmKeyThatDoesNotExistYet(t *testing.T) {
-	for _, cols := range []int{100, 80, 40} {
-		m, _ := pruneWaitModel(t, cols, 24)
-		m.state.Navigation.SelectedIdx = pruneWaitShopRow
-		screens := stripANSI(m.renderMainLayout())
-		pruneWaitOpenShopTree(m)
-		m.state.Events = &model.EventsState{Target: model.EventsTarget{AppName: "shop", AppNamespace: "argocd"}, Details: pruneWaitPaneDetails()}
-		screens += stripANSI(m.renderMainLayout())
+func TestPruneWait_PaneOffersTheKeyAtEveryWidth(t *testing.T) {
+	for cols, width := range map[int]int{100: 46, 80: 74, 40: 34} {
+		t.Run(fmt.Sprintf("%d columns", cols), func(t *testing.T) {
+			lines := strings.Split(stripANSI(strings.Join(renderSyncStatusBody(pruneWaitPaneDetails(), width, time.Date(2026, 12, 22, 9, 3, 0, 0, time.UTC), ""), "\n")), "\n")
+			row := slices.Index(lines, pruneWaitLineWith(t, strings.Join(lines, "\n"), "Waiting on"))
 
-		if !strings.Contains(screens, "Waiting on") {
-			t.Fatalf("%d columns: the pane does not show the wait:\n%s", cols, screens)
-		}
-		pruneWaitRequireNoConfirmHint(t, screens)
+			want := []string{"Waiting on    prune confirmation  [c] confirm"}
+			if cols == 40 {
+				want = []string{"Waiting on    prune confirmation", "              [c] confirm"}
+			}
+			if got := lines[row : row+len(want)]; !slices.Equal(got, want) {
+				t.Errorf("rows\n got %q\nwant %q", got, want)
+			}
+		})
 	}
 }
 
-func pruneWaitRequireNoConfirmHint(t *testing.T, screens string) {
-	t.Helper()
-	for _, hint := range []string{"[c]", "c: confirm", "confirm prune"} {
-		if strings.Contains(screens, hint) {
-			t.Errorf("the screen offers %q:\n%s", hint, screens)
+func TestPruneWait_PaneOffersNoKeyForASyncThatDoesNotWait(t *testing.T) {
+	details := pruneWaitPaneDetails()
+	details.AwaitingPruneConfirmation = false
+	if body := stripANSI(strings.Join(renderSyncStatusBody(details, 46, time.Now(), ""), "\n")); strings.Contains(body, "[c]") {
+		t.Errorf("the pane offers a key that does nothing:\n%s", body)
+	}
+}
+
+func pruneWaitStatusLine(m *Model) string {
+	return strings.TrimSpace(stripANSI(m.renderStatusLine()))
+}
+
+func TestPruneWait_StatusLineNamesTheKeyWhileTheTargetWaits(t *testing.T) {
+	for _, cols := range []int{100, 80, 40} {
+		m, _ := pruneWaitModel(t, cols, 24)
+		m.state.Navigation.SelectedIdx = pruneWaitShopRow
+		if got := pruneWaitStatusLine(m); !strings.HasSuffix(got, " c: confirm prune • Ready • 3/4") {
+			t.Errorf("%d columns, list: status line %q", cols, got)
 		}
+		pruneWaitOpenShopTree(m)
+		if got := pruneWaitStatusLine(m); !strings.HasSuffix(got, " c: confirm prune • Ready • 1/4") {
+			t.Errorf("%d columns, tree: status line %q", cols, got)
+		}
+		m.state.Events = &model.EventsState{Target: model.EventsTarget{AppName: "shop", AppNamespace: "argocd"}, Details: pruneWaitPaneDetails()}
+		if got := pruneWaitStatusLine(m); !strings.HasSuffix(got, " c: confirm prune • Ready • 1/4") {
+			t.Errorf("%d columns, pane: status line %q", cols, got)
+		}
+	}
+}
+
+func TestPruneWait_StatusLineOffersNoKeyThatDoesNothing(t *testing.T) {
+	cases := map[string]func(m *Model){
+		"other app under the cursor": func(m *Model) { m.state.Navigation.SelectedIdx = 0 },
+		"dialog open":                func(m *Model) { m.state.Mode = model.ModeConfirmPrune },
+		"other view":                 func(m *Model) { m.state.Navigation.View = model.ViewClusters },
+		"pane says the wait is over": func(m *Model) {
+			pruneWaitOpenShopTree(m)
+			m.state.Events = &model.EventsState{Target: model.EventsTarget{AppName: "shop", AppNamespace: "argocd"}, Details: &model.SyncStatusDetails{Phase: "Running"}}
+		},
+	}
+	for name, change := range cases {
+		t.Run(name, func(t *testing.T) {
+			m, _ := pruneWaitModel(t, 100, 24)
+			m.state.Navigation.SelectedIdx = pruneWaitShopRow
+			change(m)
+			if got := pruneWaitStatusLine(m); strings.Contains(got, "confirm prune") {
+				t.Errorf("status line %q", got)
+			}
+		})
+	}
+}
+
+func TestPruneWait_ANoticeTakesThePlaceOfTheKey(t *testing.T) {
+	m, _ := pruneWaitModel(t, 100, 24)
+	m.state.Navigation.SelectedIdx = pruneWaitShopRow
+	m.showFooterNotice("Prune confirmed for argocd/shop")
+
+	if got := pruneWaitStatusLine(m); !strings.HasSuffix(got, " Prune confirmed for argocd/shop • Ready • 3/4") || strings.Contains(got, "c: confirm") {
+		t.Errorf("status line %q", got)
+	}
+}
+
+func TestPruneWait_HelpListsTheKeyForTheListAndTheTree(t *testing.T) {
+	m := buildBaseModel(140, 60)
+	help := stripANSI(m.renderHelpModal())
+	if got := strings.Count(help, "confirm prune"); got != 2 {
+		t.Errorf("the help names the key %d times, want once each for the list and the tree:\n%s", got, help)
 	}
 }
 
