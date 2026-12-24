@@ -24,6 +24,7 @@ type loginServer struct {
 	*httptest.Server
 	statusForUserinfo int
 	statusForTree     func(*http.Request) int
+	statusForOpenApp  func(*http.Request) int
 
 	mu       sync.Mutex
 	requests []*http.Request
@@ -31,7 +32,7 @@ type loginServer struct {
 
 func newLoginServer(t *testing.T, statusForApps func(*http.Request) int) *loginServer {
 	t.Helper()
-	srv := &loginServer{statusForUserinfo: http.StatusOK, statusForTree: statusForApps}
+	srv := &loginServer{statusForUserinfo: http.StatusOK, statusForTree: statusForApps, statusForOpenApp: statusForApps}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/session/userinfo", loginGuard(
 		func(*http.Request) int { return srv.statusForUserinfo },
@@ -43,6 +44,9 @@ func newLoginServer(t *testing.T, statusForApps func(*http.Request) int) *loginS
 	mux.HandleFunc("/api/v1/applications/demo/resource-tree", loginGuard(
 		func(r *http.Request) int { return srv.statusForTree(r) },
 		func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{"nodes":[]}`)) }))
+	statusForOpenApp := func(r *http.Request) int { return srv.statusForOpenApp(r) }
+	mux.HandleFunc("/api/v1/applications/demo", loginGuard(statusForOpenApp, func(w http.ResponseWriter) { _, _ = w.Write([]byte(loginDemoApp)) }))
+	mux.HandleFunc("/api/v1/applications/demo/events", loginGuard(statusForOpenApp, func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{"items":[]}`)) }))
 	mux.HandleFunc("/api/v1/stream/applications", loginGuard(statusForApps, func(w http.ResponseWriter) {
 		_, _ = w.Write([]byte(sseEvent(`{"result":{"type":"MODIFIED","application":` + loginDemoApp + `}}`)))
 	}))
