@@ -1236,6 +1236,7 @@ func (l rollbackHistoryLoad) run() tea.Msg {
 		CurrentRevision: currentRevision,
 		AutoSyncEnabled: app.Spec.AutoSyncEnabled(),
 		SwitchEpoch:     l.epoch,
+		AskedRollback:   l.screen,
 	}
 }
 
@@ -1245,7 +1246,7 @@ func (l rollbackHistoryLoad) loadFailed(err error) tea.Msg {
 	if isAuthenticationError(errMsg) {
 		return model.AuthErrorMsg{Error: err, SwitchEpoch: l.epoch, AskedRollback: l.screen}
 	}
-	return model.ApiErrorMsg{Message: "Failed to load application: " + err.Error(), SwitchEpoch: l.epoch}
+	return model.ApiErrorMsg{Message: "Failed to load application: " + err.Error(), SwitchEpoch: l.epoch, RollbackHistoryOf: l.screen}
 }
 
 func newestFirstRollbackRows(history []api.DeploymentHistory) []model.RollbackRow {

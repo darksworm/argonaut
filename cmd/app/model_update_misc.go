@@ -10,7 +10,7 @@ import (
 )
 
 func (m *Model) onRollbackHistoryLoaded(msg model.RollbackHistoryLoadedMsg) (tea.Model, tea.Cmd) {
-	if msg.SwitchEpoch != m.switchEpoch {
+	if msg.SwitchEpoch != m.switchEpoch || msg.AskedRollback != m.state.Rollback {
 		return m, nil
 	}
 	m.state.Rollback = &model.RollbackState{

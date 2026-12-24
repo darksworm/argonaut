@@ -17,6 +17,13 @@ new server api: none
   msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
   msg.CurrentRevision = "ccc333"
   msg.SwitchEpoch = 3
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "api"
+  msg.AskedRollback.AppNamespace = &"team-a"
+  msg.AskedRollback.SelectedIdx = 2
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Mode = "list"
+  msg.AskedRollback.Prune = true
 state: unchanged
 cmd: nil
 

@@ -12,6 +12,64 @@
   msg.Rows[2].Revision = "ccc333"
   msg.CurrentRevision = "aaa111"
   msg.SwitchEpoch = 1
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "api"
+  msg.AskedRollback.AppNamespace = &"argocd"
+  msg.AskedRollback.Rows.len = 2
+  msg.AskedRollback.Rows[0].ID = 9
+  msg.AskedRollback.Rows[0].Revision = "zzz999"
+  msg.AskedRollback.Rows[1].ID = 8
+  msg.AskedRollback.Rows[1].Revision = "yyy888"
+  msg.AskedRollback.SelectedIdx = 1
+  msg.AskedRollback.CurrentRevision = "zzz999"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Error = "old error"
+  msg.AskedRollback.Mode = "confirm"
+  msg.AskedRollback.Prune = true
+  msg.AskedRollback.AutoSyncEnabled = true
+  msg.AskedRollback.LoadSeq = 5
+  msg.AskedRollback.DetailOffset = 3
+  msg.AskedRollback.Notice = "old notice"
+  msg.AskedRollback.ConfirmSelected = 1
+state: unchanged
+cmd: nil
+app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
+requests: none
+logs: none
+
+### another screen asked: dropped
+== msg model.RollbackHistoryLoadedMsg
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
+  msg.Rows.len = 3
+  msg.Rows[0].ID = 3
+  msg.Rows[0].Revision = "aaa111"
+  msg.Rows[1].ID = 2
+  msg.Rows[1].Revision = "bbb222"
+  msg.Rows[1].Author = &"bob"
+  msg.Rows[2].ID = 1
+  msg.Rows[2].Revision = "ccc333"
+  msg.CurrentRevision = "aaa111"
+  msg.SwitchEpoch = 2
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "api"
+  msg.AskedRollback.AppNamespace = &"argocd"
+  msg.AskedRollback.Rows.len = 2
+  msg.AskedRollback.Rows[0].ID = 9
+  msg.AskedRollback.Rows[0].Revision = "zzz999"
+  msg.AskedRollback.Rows[1].ID = 8
+  msg.AskedRollback.Rows[1].Revision = "yyy888"
+  msg.AskedRollback.SelectedIdx = 1
+  msg.AskedRollback.CurrentRevision = "zzz999"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Error = "old error"
+  msg.AskedRollback.Mode = "confirm"
+  msg.AskedRollback.Prune = true
+  msg.AskedRollback.AutoSyncEnabled = true
+  msg.AskedRollback.LoadSeq = 5
+  msg.AskedRollback.DetailOffset = 3
+  msg.AskedRollback.Notice = "old notice"
+  msg.AskedRollback.ConfirmSelected = 1
 state: unchanged
 cmd: nil
 app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
@@ -32,6 +90,25 @@ logs: none
   msg.Rows[2].Revision = "ccc333"
   msg.CurrentRevision = "aaa111"
   msg.SwitchEpoch = 2
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "api"
+  msg.AskedRollback.AppNamespace = &"argocd"
+  msg.AskedRollback.Rows.len = 2
+  msg.AskedRollback.Rows[0].ID = 9
+  msg.AskedRollback.Rows[0].Revision = "zzz999"
+  msg.AskedRollback.Rows[1].ID = 8
+  msg.AskedRollback.Rows[1].Revision = "yyy888"
+  msg.AskedRollback.SelectedIdx = 1
+  msg.AskedRollback.CurrentRevision = "zzz999"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Error = "old error"
+  msg.AskedRollback.Mode = "confirm"
+  msg.AskedRollback.Prune = true
+  msg.AskedRollback.AutoSyncEnabled = true
+  msg.AskedRollback.LoadSeq = 5
+  msg.AskedRollback.DetailOffset = 3
+  msg.AskedRollback.Notice = "old notice"
+  msg.AskedRollback.ConfirmSelected = 1
 state:
   ~ state.Rollback.AppName: "api" -> "web"
   ~ state.Rollback.AppNamespace: &"argocd" -> &"team-b"
@@ -84,6 +161,25 @@ logs: none
   msg.AppNamespace = &"team-b"
   msg.CurrentRevision = "aaa111"
   msg.SwitchEpoch = 2
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "api"
+  msg.AskedRollback.AppNamespace = &"argocd"
+  msg.AskedRollback.Rows.len = 2
+  msg.AskedRollback.Rows[0].ID = 9
+  msg.AskedRollback.Rows[0].Revision = "zzz999"
+  msg.AskedRollback.Rows[1].ID = 8
+  msg.AskedRollback.Rows[1].Revision = "yyy888"
+  msg.AskedRollback.SelectedIdx = 1
+  msg.AskedRollback.CurrentRevision = "zzz999"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Error = "old error"
+  msg.AskedRollback.Mode = "confirm"
+  msg.AskedRollback.Prune = true
+  msg.AskedRollback.AutoSyncEnabled = true
+  msg.AskedRollback.LoadSeq = 5
+  msg.AskedRollback.DetailOffset = 3
+  msg.AskedRollback.Notice = "old notice"
+  msg.AskedRollback.ConfirmSelected = 1
 state:
   ~ state.Rollback.AppName: "api" -> "web"
   ~ state.Rollback.AppNamespace: &"argocd" -> &"team-b"

@@ -73,7 +73,7 @@ func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
 }
 
 func (m *Model) onApiError(msg model.ApiErrorMsg) (tea.Model, tea.Cmd) {
-	if msg.SwitchEpoch != m.switchEpoch {
+	if msg.SwitchEpoch != m.switchEpoch || m.isHistoryErrorOfAnEarlierRollback(msg) {
 		return m, nil
 	}
 	m.cleanupAppWatcher()
@@ -90,6 +90,10 @@ func (m *Model) onApiError(msg model.ApiErrorMsg) (tea.Model, tea.Cmd) {
 	return m, func() tea.Msg {
 		return model.SetModeMsg{Mode: model.ModeError}
 	}
+}
+
+func (m *Model) isHistoryErrorOfAnEarlierRollback(msg model.ApiErrorMsg) bool {
+	return msg.RollbackHistoryOf != nil && msg.RollbackHistoryOf != m.state.Rollback
 }
 
 func (m *Model) apiErrorReport(msg model.ApiErrorMsg) {

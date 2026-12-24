@@ -297,6 +297,8 @@ type ApiErrorMsg struct {
 	ErrorCode   int    `json:"errorCode,omitempty"`
 	Details     string `json:"details,omitempty"`
 	SwitchEpoch int
+
+	RollbackHistoryOf *RollbackState
 }
 
 type StructuredErrorMsg struct {
@@ -413,6 +415,7 @@ type RollbackHistoryLoadedMsg struct {
 	CurrentRevision string
 	AutoSyncEnabled bool
 	SwitchEpoch     int
+	AskedRollback   *RollbackState
 }
 
 type RollbackMetadataLoadedMsg struct {

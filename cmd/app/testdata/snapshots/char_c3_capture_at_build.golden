@@ -12,6 +12,11 @@ cmd: ran
     msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
     msg.CurrentRevision = "bbb222"
     msg.SwitchEpoch = 3
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "web"
+    msg.AskedRollback.AppNamespace = &"team-b"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 requests:
   GET /api/v1/applications/web?appNamespace=team-b
 

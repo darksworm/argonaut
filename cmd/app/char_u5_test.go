@@ -366,10 +366,8 @@ func u5RollbackRows() []model.RollbackRow {
 	}
 }
 
-func u5OldRollback(m *Model) {
-	m.state.Mode = model.ModeRollback
-	m.state.Modals.RollbackAppName = charStr("api")
-	m.state.Rollback = &model.RollbackState{AppName: "api", AppNamespace: charStr("argocd"),
+func u5OldRollback() *model.RollbackState {
+	return &model.RollbackState{AppName: "api", AppNamespace: charStr("argocd"),
 		Rows: []model.RollbackRow{{ID: 9, Revision: "zzz999"}, {ID: 8, Revision: "yyy888"}}, SelectedIdx: 1,
 		CurrentRevision: "zzz999", Loading: true, Error: "old error", Mode: "confirm", Prune: true,
 		AutoSyncEnabled: true, LoadSeq: 5, DetailOffset: 3, Notice: "old notice", ConfirmSelected: 1}
@@ -383,14 +381,21 @@ func u5WebRollback(m *Model) {
 }
 
 func TestChar_U5_RollbackHistoryLoaded(t *testing.T) {
-	history := func(epoch int, rows []model.RollbackRow) tea.Msg {
+	asked := u5OldRollback()
+	open := func(m *Model) {
+		m.state.Mode = model.ModeRollback
+		m.state.Modals.RollbackAppName = charStr("api")
+		m.state.Rollback = asked
+	}
+	history := func(epoch int, rows []model.RollbackRow, asked *model.RollbackState) tea.Msg {
 		return model.RollbackHistoryLoadedMsg{AppName: "web", AppNamespace: charStr("team-b"), Rows: rows,
-			CurrentRevision: "aaa111", SwitchEpoch: epoch}
+			CurrentRevision: "aaa111", SwitchEpoch: epoch, AskedRollback: asked}
 	}
 	cases := []u5Case{
-		{name: "stale epoch: dropped", setup: u5OldRollback, msg: history(1, u5RollbackRows())},
-		{name: "applied: the old session replaced, metadata of the visible rows without it loads", setup: u5OldRollback, msg: history(2, u5RollbackRows()), exec: true},
-		{name: "applied with no rows: no metadata load", setup: u5OldRollback, msg: history(2, nil)},
+		{name: "stale epoch: dropped", setup: open, msg: history(1, u5RollbackRows(), asked)},
+		{name: "another screen asked: dropped", setup: open, msg: history(2, u5RollbackRows(), u5OldRollback())},
+		{name: "applied: the old session replaced, metadata of the visible rows without it loads", setup: open, msg: history(2, u5RollbackRows(), asked), exec: true},
+		{name: "applied with no rows: no metadata load", setup: open, msg: history(2, nil, asked)},
 		{name: "no session before: applied", msg: model.RollbackHistoryLoadedMsg{AppName: "web", Rows: u5RollbackRows()[1:2], AutoSyncEnabled: true, SwitchEpoch: 2}},
 	}
 	compareWithGolden(t, "char_u5_rollback_history_loaded", u5Run(t, cases))
