@@ -19,10 +19,6 @@ var modesWithUnfinishedInput = []model.Mode{
 	model.ModeResourceAction,
 }
 
-func (m *Model) renewalWouldInterrupt() bool {
-	return m.rollbackCoversPane() || slices.Contains(modesWithUnfinishedInput, m.state.Mode)
-}
-
 func (m *Model) holdAuthError(msg model.AuthErrorMsg) tea.Cmd {
 	m.login.heldAuthError = &msg
 	if m.rollbackCoversPane() {
@@ -38,4 +34,8 @@ func (m *Model) releaseHeldAuthError() tea.Cmd {
 	}
 	m.login.heldAuthError = nil
 	return func() tea.Msg { return *held }
+}
+
+func (m *Model) renewalWouldInterrupt() bool {
+	return m.rollbackCoversPane() || slices.Contains(modesWithUnfinishedInput, m.state.Mode)
 }

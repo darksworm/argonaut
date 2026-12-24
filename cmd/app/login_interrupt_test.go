@@ -266,16 +266,14 @@ func TestA401BehindTheRollbackScreenLoadsALoadedPaneAgainWithAllItsTimers(t *tes
 		m.state.Events.Notice = notice
 		loadedRollbackScreen(m)
 		m, cmd := updated(m, model.AuthErrorMsg{Error: rejectedWithStatus(401), SwitchEpoch: m.switchEpoch})
-		next := messagesOf(cmd)
 		loadSeq := m.state.Events.LoadSeq
-		for _, timer := range []tea.Msg{
+		wantTimers := []tea.Msg{
 			model.PaneFetchDueMsg{SwitchEpoch: m.switchEpoch, LoadSeq: loadSeq},
 			model.PaneRefreshDueMsg{SwitchEpoch: m.switchEpoch, LoadSeq: loadSeq},
 			paneAgeTickMsg{switchEpoch: m.switchEpoch, loadSeq: loadSeq},
-		} {
-			if loadSeq == paneLoadUnderTest || !slices.Contains(next, timer) {
-				t.Errorf("notice %q: load %d and messages %#v, want a new load with %#v", notice, loadSeq, next, timer)
-			}
+		}
+		if timers := messagesOf(cmd); loadSeq == paneLoadUnderTest || !slices.Equal(timers, wantTimers) {
+			t.Errorf("notice %q: load %d and messages %#v, want a new load with %#v", notice, loadSeq, timers, wantTimers)
 		}
 		m = afterEsc(m)
 		_, cmd = updated(m, model.PaneFetchDueMsg{SwitchEpoch: m.switchEpoch, LoadSeq: loadSeq})
