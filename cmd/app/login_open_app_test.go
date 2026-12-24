@@ -238,6 +238,24 @@ func TestAnEndedPagerOrK9sDoesNotDropARunningRenewal(t *testing.T) {
 	}
 }
 
+func TestAWatchUpdateBehindTheRollbackScreenRefreshesThePaneAfterIt(t *testing.T) {
+	url, requests := newRejectingServer(t)
+	m := renewableModel(t, url)
+	openedPane(m)
+	m.state.Mode = model.ModeRollback
+	m.state.Rollback = &model.RollbackState{AppName: "web", Mode: "list"}
+	due := paneWatchRefreshDueMsg{switchEpoch: m.switchEpoch, loadSeq: paneLoadUnderTest}
+	m, cmd := updated(m, due)
+	if next := messagesOf(cmd); requests.Load() != 0 || len(next) != 1 || next[0] != tea.Msg(due) {
+		t.Fatalf("%d requests and messages %#v, want only the next try", requests.Load(), next)
+	}
+	m, _ = updated(m, testKeyMsg("esc"))
+	_, cmd = updated(m, due)
+	if messagesOf(cmd); requests.Load() == 0 {
+		t.Error("the update never reaches the pane")
+	}
+}
+
 func TestTheLoginScreenStaysWhenK9sEnds(t *testing.T) {
 	for name, ended := range map[string]k9sDoneMsg{"without an error": {}, "with an error": {Err: errors.New("exit status 1")}} {
 		m := loginTestModel(t, passwordConfig(t))

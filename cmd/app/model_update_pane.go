@@ -40,8 +40,13 @@ func (m *Model) onPaneWatchRefreshDue(msg paneWatchRefreshDueMsg) (tea.Model, te
 	if st == nil || st.LoadSeq != msg.loadSeq || st.Loading || st.DetailsLoading {
 		return m, nil
 	}
+	if m.rollbackCoversPane() {
+		return m, m.armPaneWatchRefresh()
+	}
 	return m, m.paneRefreshCmds()
 }
+
+func (m *Model) rollbackCoversPane() bool { return m.state.Mode == model.ModeRollback }
 
 func (m *Model) onPaneRefreshDue(msg model.PaneRefreshDueMsg) (tea.Model, tea.Cmd) {
 	if msg.SwitchEpoch != m.switchEpoch {
@@ -51,8 +56,7 @@ func (m *Model) onPaneRefreshDue(msg model.PaneRefreshDueMsg) (tea.Model, tea.Cm
 	if st == nil || st.LoadSeq != msg.LoadSeq {
 		return m, nil
 	}
-	rollbackCoversPane := m.state.Mode == model.ModeRollback
-	if st.Loading || st.DetailsLoading || rollbackCoversPane {
+	if st.Loading || st.DetailsLoading || m.rollbackCoversPane() {
 		return m, m.schedulePaneRefresh(st.LoadSeq)
 	}
 	return m, tea.Batch(m.paneRefreshCmds(), m.schedulePaneRefresh(st.LoadSeq))
