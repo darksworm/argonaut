@@ -285,21 +285,23 @@ func TestA401BehindTheRollbackScreenLoadsALoadedPaneAgainWithAllItsTimers(t *tes
 }
 
 func TestA401WhileTypingWaitsForTheEndOfTheInput(t *testing.T) {
-	for open, typed := range map[string]func(*Model) string{
-		":": func(m *Model) string { return m.inputComponents.GetCommandValue() },
-		"/": func(m *Model) string { return m.inputComponents.GetSearchValue() },
-	} {
-		t.Run(open, func(t *testing.T) {
+	typedCommand := func(m *Model) string { return m.inputComponents.GetCommandValue() }
+	typedSearch := func(m *Model) string { return m.inputComponents.GetSearchValue() }
+	for _, input := range []struct {
+		open, end string
+		typed     func(*Model) string
+	}{{":", "esc", typedCommand}, {":", "enter", typedCommand}, {"/", "esc", typedSearch}, {"/", "enter", typedSearch}} {
+		t.Run(input.open+" "+input.end, func(t *testing.T) {
 			m := renewableModel(t, newStatusServer(t, http.StatusOK).URL)
 			fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
 			late := everyRequestOfAnOpenApp().answeredWith(t, m, http.StatusUnauthorized)["app watch"]
-			for _, step := range []tea.Msg{testKeyMsg(open), testKeyMsg("a"), late, late, testKeyMsg("b")} {
+			for _, step := range append(keyPresses(input.open, "a", "l"), late, late, testKeyMsg("l")) {
 				m = settleLogin(t, m, step)
 			}
-			if typed(m) != "ab" || len(fake.argsOfCalls(t)) != 0 {
-				t.Fatalf("typed %q in mode %s, want ab and no renewal", typed(m), m.state.Mode)
+			if input.typed(m) != "all" || len(fake.argsOfCalls(t)) != 0 {
+				t.Fatalf("typed %q in mode %s, want all and no renewal", input.typed(m), m.state.Mode)
 			}
-			fake.requireOneRenewal(t, m, settleLogin(t, m, testKeyMsg("esc")))
+			fake.requireOneRenewal(t, m, settleLogin(t, m, testKeyMsg(input.end)))
 		})
 	}
 }
