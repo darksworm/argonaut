@@ -34,7 +34,7 @@ func (s *ApplicationService) ConfirmPrune(ctx context.Context, approval model.Pr
 		return model.PruneSyncChanged, nil
 	case current.Wait == model.PruneWaitApproved:
 		return model.PruneConfirmed, nil
-	case current.Wait != model.PruneWaitOpen || !sameDeletions(current, reviewed):
+	case current.Wait != model.PruneWaitOpen, !slices.Equal(current.SyncedRevisions, reviewed.SyncedRevisions), !sameDeletions(current, reviewed):
 		return model.PruneSyncChanged, nil
 	}
 	if err := s.approveDeletionsOfSync(ctx, approval.Target, reviewed.SyncStartedAt); err != nil {

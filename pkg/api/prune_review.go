@@ -20,12 +20,13 @@ func (s *ApplicationService) ReviewPrune(ctx context.Context, target model.AppAc
 func pruneReview(argoApp ArgoApplication) model.PruneReview {
 	opState := argoApp.Status.OperationState
 	return model.PruneReview{
-		Wait:          pruneWait(argoApp),
-		SyncStartedAt: opState.StartedAt,
-		InitiatedBy:   opState.Operation.InitiatedBy.Username,
-		Automated:     opState.Operation.InitiatedBy.Automated,
-		Message:       opState.Message,
-		Resources:     resourcesTheSyncPrunes(argoApp.Status),
+		Wait:            pruneWait(argoApp),
+		SyncStartedAt:   opState.StartedAt,
+		InitiatedBy:     opState.Operation.InitiatedBy.Username,
+		Automated:       opState.Operation.InitiatedBy.Automated,
+		Message:         opState.Message,
+		SyncedRevisions: opState.resolvedRevisions(),
+		Resources:       resourcesTheSyncPrunes(argoApp.Status),
 	}
 }
 
@@ -77,6 +78,9 @@ func (o OperationState) resolvedRevisions() []string {
 		if revisions := revisionList(o.SyncResult.Revision, o.SyncResult.Revisions); len(revisions) > 0 {
 			return revisions
 		}
+	}
+	if o.Operation.Sync == nil {
+		return nil
 	}
 	return revisionList(o.Operation.Sync.Revision, o.Operation.Sync.Revisions)
 }

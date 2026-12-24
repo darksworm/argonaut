@@ -377,12 +377,13 @@ func (r PrunedResource) IsNamespace() bool {
 }
 
 type PruneReview struct {
-	Wait          PruneWait        `json:"wait"`
-	SyncStartedAt time.Time        `json:"syncStartedAt"`
-	InitiatedBy   string           `json:"initiatedBy"`
-	Automated     bool             `json:"automated"`
-	Message       string           `json:"message"`
-	Resources     []PrunedResource `json:"resources,omitempty"`
+	Wait            PruneWait        `json:"wait"`
+	SyncStartedAt   time.Time        `json:"syncStartedAt"`
+	InitiatedBy     string           `json:"initiatedBy"`
+	Automated       bool             `json:"automated"`
+	Message         string           `json:"message"`
+	SyncedRevisions []string         `json:"syncedRevisions,omitempty"`
+	Resources       []PrunedResource `json:"resources,omitempty"`
 }
 
 type PruneApproval struct {

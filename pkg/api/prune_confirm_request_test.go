@@ -138,6 +138,7 @@ func TestConfirmPrune_SendsNothingWhenTheReviewNoLongerHolds(t *testing.T) {
 		{"one resource less", replaceAll(`"old-api","requiresPruning":true`, `"old-api"`)},
 		{"same name in another namespace", replaceAll(`"demo","name":"old-api"`, `"prod","name":"old-api"`)},
 		{"same name in another group", replaceAll(`{"kind":"Service"`, `{"group":"serving.knative.dev","kind":"Service"`)},
+		{"retry at a new revision with the same list", func(app string) string { return strings.ReplaceAll(app, "a1b2c3d", "ccccccc") }},
 		{"comparison moved to another revision", replaceAll(`"OutOfSync","revision":"a1b2c3d"`, `"OutOfSync","revision":"fffffff"`)},
 		{"new sync that is already approved", func(app string) string {
 			app = strings.Replace(app, "2026-12-22T09:00:00Z", "2026-12-22T09:00:01Z", 1)
@@ -162,7 +163,7 @@ func TestConfirmPrune_SendsNothingWhenTheReviewNoLongerHolds(t *testing.T) {
 	}
 }
 
-func TestConfirmPrune_WithoutAListAChangedMessageSendsNothing(t *testing.T) {
+func TestConfirmPrune_WithoutAListAChangedMessageOrRevisionSendsNothing(t *testing.T) {
 	unlisted := strings.Replace(waitingShopJSON, `"OutOfSync","revision":"a1b2c3d"`, `"OutOfSync","revision":"fffffff"`, 1)
 	cases := []struct {
 		name, app   string
@@ -172,6 +173,7 @@ func TestConfirmPrune_WithoutAListAChangedMessageSendsNothing(t *testing.T) {
 		{"same message", unlisted, model.PruneConfirmed, 1},
 		{"more resources in the message", strings.Replace(unlisted, "/orphan-config\"", "/orphan-config and 5 more resources\"", 1), model.PruneSyncChanged, 0},
 		{"the list became available", waitingShopJSON, model.PruneSyncChanged, 0},
+		{"retry at a new revision", strings.Replace(unlisted, `"syncResult":{"revision":"a1b2c3d"}`, `"syncResult":{"revision":"ccccccc"}`, 1), model.PruneSyncChanged, 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

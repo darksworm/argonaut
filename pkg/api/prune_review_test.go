@@ -141,6 +141,14 @@ func TestPruneReview_ListsWhenTheRevisionsAgree(t *testing.T) {
 	}
 }
 
+func TestPruneReview_AnAppThatNeverSyncedHasNoWaitAndNoRevisions(t *testing.T) {
+	review := pruneReview(ArgoApplication{})
+
+	if review.Wait != model.PruneWaitOver || len(review.SyncedRevisions) != 0 {
+		t.Errorf("review = %+v, want an ended wait without revisions", review)
+	}
+}
+
 func decodedWaitingApp(t *testing.T, syncedSource, comparedSource string) ArgoApplication {
 	t.Helper()
 	raw := `{"status":{
