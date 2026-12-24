@@ -16,6 +16,7 @@ var modesWithUnfinishedInput = []model.Mode{
 	model.ModeConfirmAppDelete,
 	model.ModeConfirmResourceDelete,
 	model.ModeConfirmResourceSync,
+	model.ModeConfirmPrune,
 	model.ModeResourceAction,
 }
 
