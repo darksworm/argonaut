@@ -40,7 +40,6 @@ func TestRace_StartLoadingApplications_ServerReadInGoroutine(t *testing.T) {
 	<-started
 	m.state.Server = &model.Server{BaseURL: m.state.Server.BaseURL, Token: "tok2"}
 
-	// A command must finish before the next test can reset global log capture.
 	msg := <-done
 	if loaded, ok := msg.(model.AppsLoadedMsg); !ok || loaded.ResourceVersion != "123" {
 		t.Fatalf("load result = %#v; want AppsLoadedMsg from original server", msg)
