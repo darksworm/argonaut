@@ -478,12 +478,10 @@ func (m *Model) getVisibleItems() []interface{} {
 }
 
 func (m *Model) visibleItemsIndex() *model.AppIndex {
-	idx := m.state.Index
-	if idx == nil && len(m.state.Apps) > 0 {
-		idx = model.BuildAppIndex(m.state.Apps)
-		m.state.Index = idx
+	if m.state.Index == nil && len(m.state.Apps) > 0 {
+		m.setApps(m.state.Apps)
 	}
-	return idx
+	return m.state.Index
 }
 
 func (m *Model) visibleBaseItems(idx *model.AppIndex) []interface{} {
@@ -808,7 +806,7 @@ func truncateWithEllipsis(text string, maxWidth int) string {
 }
 
 func (m *Model) readLogContent() string {
-	logFile := os.Getenv("ARGONAUT_LOG_FILE")
+	logFile := os.Getenv(logFileEnvVar)
 	if strings.TrimSpace(logFile) == "" {
 		return "ArgoCD Application Logs\n\nNo log file available.\n\nPress q to return to main view."
 	}

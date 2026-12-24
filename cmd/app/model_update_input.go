@@ -223,8 +223,7 @@ func (m *Model) setModeAndOpenDiff(mode model.Mode) tea.Cmd {
 }
 
 func (m *Model) onSetApps(msg model.SetAppsMsg) (tea.Model, tea.Cmd) {
-	m.state.Apps = msg.Apps
-	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	m.setApps(msg.Apps)
 	return m, nil
 }
 
