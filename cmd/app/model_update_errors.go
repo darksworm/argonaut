@@ -212,6 +212,10 @@ func (m *Model) onDeltaHintExpired(msg deltaHintExpiredMsg) (tea.Model, tea.Cmd)
 func (m *Model) onK9sDone(msg k9sDoneMsg) (tea.Model, tea.Cmd) {
 	m.inPager = false
 
+	if m.state.Mode == model.ModeAuthRequired {
+		m.reportK9sErrorOnAuthScreen(msg.Err)
+		return m, nil
+	}
 	if msg.Err != nil {
 		cblog.With("component", "k9s").Error("k9s error", "err", msg.Err)
 		errStr := msg.Err.Error()
@@ -221,6 +225,13 @@ func (m *Model) onK9sDone(msg k9sDoneMsg) (tea.Model, tea.Cmd) {
 	}
 	m.state.Mode = model.ModeNormal
 	return m, nil
+}
+
+func (m *Model) reportK9sErrorOnAuthScreen(err error) {
+	if err != nil {
+		cblog.With("component", "k9s").Error("k9s error", "err", err)
+		m.statusService.Error("k9s ended with an error")
+	}
 }
 
 func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
@@ -235,7 +246,7 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 
 	if m.state.Mode == model.ModeRollback {
 		m.authErrorShowInRollback(msg.Error)
-		return m, nil
+		return m, m.reloadPaneAfterRollback()
 	}
 
 	m.stopTreeWatch()
