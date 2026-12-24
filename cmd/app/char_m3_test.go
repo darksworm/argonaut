@@ -133,8 +133,8 @@ func TestChar_M3_NewModelLibraryFields(t *testing.T) {
 	if cap(m.treeStream) != 64 || len(m.treeStream) != 0 {
 		t.Errorf("treeStream cap %d len %d, want an empty channel of 64", cap(m.treeStream), len(m.treeStream))
 	}
-	if m.now == nil || time.Since(m.now()) > time.Minute || time.Until(m.now()) > time.Minute {
-		t.Errorf("now is not the wall clock")
+	if now := unpinnedModelClock(); time.Since(now) > time.Minute || time.Until(now) > time.Minute || now.Location() != time.Local {
+		t.Errorf("the app starts models with the clock %v, want the wall clock in local time", now)
 	}
 }
 

@@ -324,6 +324,7 @@ You can override the config path with the `ARGONAUT_CONFIG` environment variable
 ```toml
 [appearance]
 theme = "tokyo-night"
+seasonal_logo = true      # Snow on the logo from 1 December to 6 January
 
 [appearance.overrides]
 # Override individual theme colors (hex format)
@@ -363,6 +364,7 @@ default_view = "clusters"
 | Option | Description | Default |
 |--------|-------------|---------|
 | `theme` | Color theme name (see available themes below) | `tokyo-night` |
+| `seasonal_logo` | Show a few still snowflakes on the logo in the header, or 1 star on the small badge, from 1 December to 6 January. Set to `false` to switch them off. | `true` |
 
 **Available themes:**
 

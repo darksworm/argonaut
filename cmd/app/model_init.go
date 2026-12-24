@@ -24,6 +24,8 @@ import (
 	"github.com/darksworm/argonaut/pkg/tui/treeview"
 )
 
+var newModelClock = time.Now
+
 func NewModel(cfg *config.ArgonautConfig) *Model {
 	if cfg == nil {
 		cfg = config.GetDefaultConfig()
@@ -33,7 +35,7 @@ func NewModel(cfg *config.ArgonautConfig) *Model {
 		config:  cfg,
 		ready:   false,
 		err:     nil,
-		now:     time.Now,
+		now:     newModelClock,
 		spinner: newModelSpinner(),
 		program: nil,
 		inPager: false,

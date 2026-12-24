@@ -340,8 +340,30 @@ func TestThePaneAsksNoMoreWhileA401Waits(t *testing.T) {
 	sentBefore := requests.Load()
 	for name, due := range paneTimers(m) {
 		m.state.Events.Loading = name == "first fetch"
-		if _, cmd = updated(m, due); requests.Load() != sentBefore || len(messagesOf(cmd)) != 1 {
+		_, cmd = updated(m, due)
+		if next := messagesOf(cmd); requests.Load() != sentBefore || len(next) != 1 {
 			t.Errorf("%s: %d more requests, want only the next try", name, requests.Load()-sentBefore)
 		}
+	}
+}
+
+func TestALoginIsRenewedWhenA401AndA403WaitTogether(t *testing.T) {
+	rejected, forbidden := rejectedWithStatus(http.StatusUnauthorized), forbiddenWithAnAuthWordInItsBody()
+	for name, arrivals := range map[string][]error{
+		"403 after 401": {rejected, forbidden},
+		"401 after 403": {forbidden, rejected},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := renewableModel(t, prodURL)
+			m, _ = updated(m, testKeyMsg(":"))
+			for _, err := range arrivals {
+				m, _ = updated(m, model.AuthErrorMsg{Error: err, SwitchEpoch: m.switchEpoch})
+			}
+			m, cmd := updated(m, testKeyMsg("esc"))
+			m, _ = updated(m, messageOfType[model.AuthErrorMsg](t, cmd))
+			if m.login.renewal != renewalChecking {
+				t.Errorf("renewal stage %d, want a renewal", m.login.renewal)
+			}
+		})
 	}
 }

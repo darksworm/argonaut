@@ -33,8 +33,7 @@ func (m *Model) renderNarrowBanner() string {
 		}
 	}
 	total := max(0, m.state.Terminal.Cols-2)
-	withVersion := m.state.Terminal.Cols >= 72
-	top := joinWithRightAlignment(first, m.renderSmallBadge(false, withVersion)+" ", total)
+	top := joinWithRightAlignment(first, m.renderHeaderBadge().thatFitsBeside(first, total), total)
 	if rest != "" {
 		return top + "\n" + rest
 	}
@@ -57,30 +56,29 @@ func (m *Model) renderWideBanner() string {
 }
 
 func (m *Model) renderSmallBadge(grayscale bool, withVersion bool) string {
+	return smallBadgeStyle(grayscale).Render(smallBadgeText(withVersion))
+}
+
+func smallBadgeStyle(grayscale bool) lipgloss.Style {
 	st := lipgloss.NewStyle().
 		Bold(true).
 		PaddingLeft(1).
 		PaddingRight(1)
 	if grayscale {
-		st = st.Background(mutedBG).Foreground(ensureContrastingForeground(mutedBG, whiteBright))
-	} else {
-		st = st.Background(cyanBright).Foreground(textOnInfo)
+		return st.Background(mutedBG).Foreground(ensureContrastingForeground(mutedBG, whiteBright))
 	}
-	text := "Argonaut"
+	return st.Background(cyanBright).Foreground(textOnInfo)
+}
+
+func smallBadgeText(withVersion bool) string {
 	if withVersion {
-		text += " " + appVersion
+		return "Argonaut " + appVersion
 	}
-	return st.Render(text)
+	return "Argonaut"
 }
 
 func (m *Model) renderCompactBanner() string {
-	b := compactBanner{total: max(0, m.state.Terminal.Cols-2), parts: m.compactBreadcrumbParts()}
-
-	withVersion := m.state.Terminal.Cols >= 72
-	b.badge = m.renderSmallBadge(false, withVersion)
-	if b.badge != "" {
-		b.badge += " "
-	}
+	b := compactBanner{total: max(0, m.state.Terminal.Cols-2), parts: m.compactBreadcrumbParts(), badge: m.renderHeaderBadge()}
 
 	if out, ok := b.withBadge(); ok {
 		return out
@@ -119,20 +117,20 @@ func joinBreadcrumb(items []string) string {
 
 type compactBanner struct {
 	parts []string
-	badge string
+	badge headerBadge
 	total int
 }
 
 func (b compactBanner) withBadge() (string, bool) {
 	left1 := " " + joinBreadcrumb(b.parts)
-	if lipgloss.Width(left1)+lipgloss.Width(b.badge) <= b.total {
-		return joinWithRightAlignment(left1, b.badge, b.total), true
+	if lipgloss.Width(left1)+lipgloss.Width(b.badge.plain) <= b.total {
+		return joinWithRightAlignment(left1, b.badge.thatFitsBeside(left1, b.total), b.total), true
 	}
 
 	left1 = " " + joinBreadcrumb(b.parts[:2])
 	left2 := " " + joinBreadcrumb(b.parts[2:])
-	if lipgloss.Width(left1)+lipgloss.Width(b.badge) <= b.total && lipgloss.Width(left2) <= b.total {
-		top := joinWithRightAlignment(left1, b.badge, b.total)
+	if lipgloss.Width(left1)+lipgloss.Width(b.badge.plain) <= b.total && lipgloss.Width(left2) <= b.total {
+		top := joinWithRightAlignment(left1, b.badge.thatFitsBeside(left1, b.total), b.total)
 		bottom := joinWithRightAlignment(left2, "", b.total)
 		return top + "\n" + bottom, true
 	}
@@ -234,7 +232,7 @@ func (m *Model) renderAsciiLogo() string {
 	dim := lipgloss.NewStyle().Foreground(dimColor)
 	version := appVersion
 	versionPadded := fmt.Sprintf("%13s", version)
-	l1 := cyan.Render("   _____") + strings.Repeat(" ", 43) + white.Render(" __   ")
+	l1 := cyan.Render("   _____") + m.renderLogoGap() + white.Render(" __   ")
 	l2 := cyan.Render("  /  _  \\_______  ____   ____") + white.Render("   ____ _____   __ ___/  |_ ")
 	l3 := cyan.Render(" /  /_\\  \\_  __ \\/ ___\\ /  _ \\ ") + white.Render("/    \\\\__  \\ |  |  \\   __\\")
 	l4 := cyan.Render(" /    |    \\  | \\/ /_/  >  <_> )  ") + white.Render(" |  \\/ __ \\|  |  /|  |  ")
