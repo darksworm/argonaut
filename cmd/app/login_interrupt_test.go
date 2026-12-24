@@ -345,3 +345,24 @@ func TestThePaneAsksNoMoreWhileA401Waits(t *testing.T) {
 		}
 	}
 }
+
+func TestALoginIsRenewedWhenA401AndA403WaitTogether(t *testing.T) {
+	rejected, forbidden := rejectedWithStatus(http.StatusUnauthorized), forbiddenWithAnAuthWordInItsBody()
+	for name, arrivals := range map[string][]error{
+		"403 after 401": {rejected, forbidden},
+		"401 after 403": {forbidden, rejected},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := renewableModel(t, prodURL)
+			m, _ = updated(m, testKeyMsg(":"))
+			for _, err := range arrivals {
+				m, _ = updated(m, model.AuthErrorMsg{Error: err, SwitchEpoch: m.switchEpoch})
+			}
+			m, cmd := updated(m, testKeyMsg("esc"))
+			m, _ = updated(m, messageOfType[model.AuthErrorMsg](t, cmd))
+			if m.login.renewal != renewalChecking {
+				t.Errorf("renewal stage %d, want a renewal", m.login.renewal)
+			}
+		})
+	}
+}

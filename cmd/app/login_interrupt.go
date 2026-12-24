@@ -20,7 +20,9 @@ var modesWithUnfinishedInput = []model.Mode{
 }
 
 func (m *Model) holdAuthError(msg model.AuthErrorMsg) tea.Cmd {
-	m.login.heldAuthError = &msg
+	if held := m.login.heldAuthError; held == nil || !tokenRejected(held.Error) {
+		m.login.heldAuthError = &msg
+	}
 	if m.rollbackCoversPane() {
 		return m.reloadPaneAfterRollback()
 	}
