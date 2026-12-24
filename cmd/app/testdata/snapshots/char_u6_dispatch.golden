@@ -998,6 +998,15 @@ state:
   ~ login.renewal: 2 -> 3
 cmd: set
 
+### tunnelMovedMsg
+== msg main.tunnelMovedMsg
+  msg.url = "http://127.0.0.1:5"
+model: replaced by *main.Model
+state:
+  ~ state.Server.BaseURL: "http://127.0.0.1:4" -> "http://127.0.0.1:5"
+  ~ login.tunnelURL: "http://127.0.0.1:4" -> "http://127.0.0.1:5"
+cmd: set
+
 ### model.QuitMsg
 == msg model.QuitMsg
   

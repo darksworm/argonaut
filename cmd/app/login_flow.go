@@ -23,6 +23,7 @@ type loginState struct {
 	tunnelURL  string
 
 	tunnelKubeContext string
+	tunnel            *localTunnel
 }
 
 type loginOfferMsg struct {
@@ -65,6 +66,8 @@ func (m *Model) updateLogin(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
 		return routed(m.onLoginRenewalChecked(msg))
 	case loginRenewedMsg:
 		return routed(m.onLoginRenewed(msg))
+	case tunnelMovedMsg:
+		return routed(m.onTunnelMoved(msg))
 	}
 	return m, nil, false
 }
