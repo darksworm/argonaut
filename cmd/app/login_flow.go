@@ -23,7 +23,7 @@ type loginState struct {
 	tunnelURL  string
 
 	tunnelKubeContext string
-	tunnelPorts       chan int
+	tunnel            *localTunnel
 }
 
 type loginOfferMsg struct {

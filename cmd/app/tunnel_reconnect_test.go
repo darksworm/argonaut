@@ -4,6 +4,7 @@ package main
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -53,8 +54,16 @@ func tunnelModelAt(t *testing.T, url string) *Model {
 	t.Helper()
 	m := portForwardModel(t, renewableConfig(t, prodURL))
 	m.login.tunnelURL, m.state.Server.BaseURL = url, url
-	t.Cleanup(func() { api.MoveTunnel("", url) })
 	return m
+}
+
+func allowAfterTheTest(t *testing.T, urls ...string) {
+	t.Helper()
+	t.Cleanup(func() {
+		for _, url := range urls {
+			api.MoveTunnel("", url)
+		}
+	})
 }
 
 func moved(t *testing.T, m *Model) *Model {
@@ -66,45 +75,81 @@ func moved(t *testing.T, m *Model) *Model {
 	return next
 }
 
-func TestKubectlOnANewPortReportsThePort(t *testing.T) {
+func putKubectlOnPathThatMoves(t *testing.T, firstPort, secondPort int) {
+	t.Helper()
 	bin := t.TempDir()
 	script := fmt.Sprintf(`#!/bin/sh
 case "$1" in
 config) echo kind-prod ;;
 get) echo argocd-server-abc123 ;;
 port-forward)
-	if [ -e '%[1]s/moved' ]; then echo "Forwarding from 127.0.0.1:31008 -> 8080"; exec sleep 60; fi
+	if [ -e '%[1]s/moved' ]; then echo "Forwarding from 127.0.0.1:%[3]d -> 8080"; exec sleep 60; fi
 	touch '%[1]s/moved'
-	echo "Forwarding from 127.0.0.1:31007 -> 8080" ;;
+	echo "Forwarding from 127.0.0.1:%[2]d -> 8080" ;;
 esac
-`, bin)
+`, bin, firstPort, secondPort)
 	if err := os.WriteFile(filepath.Join(bin, "kubectl"), []byte(script), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", bin+string(filepath.ListSeparator)+os.Getenv("PATH"))
-	m := s0Model()
-	manager := m.startStartupPortForward(&PortForwardModeError{Token: "tok-pf"}, &config.ArgonautConfig{})
-	t.Cleanup(manager.Stop)
+}
+
+func waitForTheReconnect(t *testing.T, tunnel *localTunnel) string {
+	t.Helper()
 	select {
-	case port := <-m.login.tunnelPorts:
-		if port != 31008 {
-			t.Errorf("port %d, want 31008", port)
-		}
+	case url := <-tunnel.moves:
+		return url
 	case <-time.After(15 * time.Second):
-		t.Fatal("no port after the reconnect")
+		t.Fatal("no new address after the reconnect")
+		return ""
 	}
 }
 
-func TestOnlyTheNewestPortWaitsForTheApp(t *testing.T) {
-	ports := make(chan int, 1)
-	for port := 1; port <= 3; port++ {
-		keepNewestPort(ports, port)
+func TestAReconnectRefusesTheOldPortBeforeTheAppHandlesTheMove(t *testing.T) {
+	stranger, toOldPort := serverThatAccepts(t, "")
+	oldPort := stranger.Listener.Addr().(*net.TCPAddr).Port
+	allowAfterTheTest(t, stranger.URL, "http://127.0.0.1:31007")
+	putKubectlOnPathThatMoves(t, oldPort, 31008)
+	m := s0Model()
+	manager := m.startStartupPortForward(&PortForwardModeError{Token: "tok-pf"}, &config.ArgonautConfig{})
+	t.Cleanup(manager.Stop)
+	if url := waitForTheReconnect(t, m.login.tunnel); url != movedTunnelURL {
+		t.Errorf("tunnel at %s, want %s", url, movedTunnelURL)
 	}
-	if len(ports) != 1 {
-		t.Fatalf("%d ports wait, want 1", len(ports))
+	sendEverythingOnce(m)
+	if got := toOldPort.seen(); len(got) > 0 {
+		t.Errorf("the old port got %q, want nothing", got)
 	}
-	if port := <-ports; port != 3 {
-		t.Errorf("port %d, want 3", port)
+}
+
+func TestOnlyTheNewestAddressWaitsForTheApp(t *testing.T) {
+	tunnel := newLocalTunnel()
+	tunnel.open(func() int { return 31001 })
+	allowAfterTheTest(t, "http://127.0.0.1:31001", "http://127.0.0.1:31002", "http://127.0.0.1:31003")
+	for port := 31002; port <= 31004; port++ {
+		tunnel.moveTo(port)
+	}
+	if len(tunnel.moves) != 1 {
+		t.Fatalf("%d addresses wait, want 1", len(tunnel.moves))
+	}
+	if url := <-tunnel.moves; url != "http://127.0.0.1:31004" {
+		t.Errorf("address %s, want the newest one", url)
+	}
+}
+
+func TestALateMoveMessageAllowsNoAddressTheTunnelLeft(t *testing.T) {
+	stranger, toOldPort := serverThatAccepts(t, "")
+	oldPort := stranger.Listener.Addr().(*net.TCPAddr).Port
+	allowAfterTheTest(t, stranger.URL, "http://127.0.0.1:31007")
+	m := tunnelModelAt(t, "http://127.0.0.1:31007")
+	tunnel := newLocalTunnel()
+	tunnel.open(func() int { return 31007 })
+	tunnel.moveTo(oldPort)
+	tunnel.moveTo(31008)
+	m, _ = updated(m, tunnelMovedMsg{url: stranger.URL})
+	sendEverythingOnce(m)
+	if got := toOldPort.seen(); len(got) > 0 {
+		t.Errorf("the port that the tunnel left got %q, want nothing", got)
 	}
 }
 
@@ -142,26 +187,15 @@ func TestAMovedTunnelReloadsAndRenewsOnlyAtItsNewAddress(t *testing.T) {
 	}
 }
 
-func waitForTheWatchToEnd(msg tea.Msg) {
-	if started, isWatch := msg.(watchStartedMsg); isWatch {
-		for range started.eventChan {
-		}
+func sendEverythingOnce(m *Model) {
+	for _, cmd := range []tea.Cmd{m.startLoadingApplications(), m.startWatchingApplications(), m.validateAuthentication()} {
+		waitForTheWatchToEnd(cmd())
 	}
 }
 
-func TestCommandsFromBeforeTheMoveSendNothingToTheOldPort(t *testing.T) {
-	stranger, toOldPort := serverThatAccepts(t, "")
-	m := tunnelModelAt(t, stranger.URL)
-	commands := map[string]tea.Cmd{
-		"app list":  m.startLoadingApplications(),
-		"app watch": m.startWatchingApplications(),
-		"userinfo":  m.validateAuthentication(),
-	}
-	moved(t, m)
-	for name, cmd := range commands {
-		waitForTheWatchToEnd(cmd())
-		if got := toOldPort.seen(); len(got) > 0 {
-			t.Errorf("%s: the old port got %q, want nothing", name, got)
+func waitForTheWatchToEnd(msg tea.Msg) {
+	if started, isWatch := msg.(watchStartedMsg); isWatch {
+		for range started.eventChan {
 		}
 	}
 }

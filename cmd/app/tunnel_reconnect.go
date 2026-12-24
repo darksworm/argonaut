@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"sync"
 
 	tea "charm.land/bubbletea/v2"
 	cblog "github.com/charmbracelet/log"
@@ -11,17 +12,41 @@ import (
 
 type tunnelMovedMsg struct{ url string }
 
-func keepNewestPort(ports chan int, port int) {
-	select {
-	case <-ports:
-	default:
-	}
-	ports <- port
+type localTunnel struct {
+	mu    sync.Mutex
+	url   string
+	moves chan string
 }
 
-func reportTunnelMoves(ports <-chan int, send func(tea.Msg)) {
-	for port := range ports {
-		send(tunnelMovedMsg{url: tunnelURLAt(port)})
+func newLocalTunnel() *localTunnel { return &localTunnel{moves: make(chan string, 1)} }
+
+func (tunnel *localTunnel) open(startOnPort func() int) string {
+	tunnel.mu.Lock()
+	defer tunnel.mu.Unlock()
+	tunnel.url = tunnelURLAt(startOnPort())
+	return tunnel.url
+}
+
+func (tunnel *localTunnel) moveTo(port int) {
+	tunnel.mu.Lock()
+	defer tunnel.mu.Unlock()
+	left := tunnel.url
+	tunnel.url = tunnelURLAt(port)
+	api.MoveTunnel(left, tunnel.url)
+	keepNewest(tunnel.moves, tunnel.url)
+}
+
+func keepNewest(moves chan string, url string) {
+	select {
+	case <-moves:
+	default:
+	}
+	moves <- url
+}
+
+func reportTunnelMoves(moves <-chan string, send func(tea.Msg)) {
+	for url := range moves {
+		send(tunnelMovedMsg{url: url})
 	}
 }
 
@@ -33,7 +58,6 @@ func (m *Model) onTunnelMoved(msg tunnelMovedMsg) (tea.Model, tea.Cmd) {
 	}
 	cblog.With("component", "app").Info("Port-forward moved", "from", m.login.tunnelURL, "to", msg.url)
 	inUse := m.usesTunnel()
-	api.MoveTunnel(m.login.tunnelURL, msg.url)
 	m.login.tunnelURL = msg.url
 	if !inUse {
 		return m, nil
