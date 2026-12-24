@@ -131,6 +131,14 @@ type Model struct {
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	next, cmd := m.updateByRoute(msg)
+	if release := m.releaseHeldAuthError(); release != nil {
+		return next, tea.Batch(cmd, release)
+	}
+	return next, cmd
+}
+
+func (m *Model) updateByRoute(msg tea.Msg) (tea.Model, tea.Cmd) {
 	for _, route := range updateRouters {
 		if next, cmd, ok := route(m, msg); ok {
 			return next, cmd
