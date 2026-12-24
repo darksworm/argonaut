@@ -56,6 +56,29 @@ func TestNoRequestReachesTheAddressTheTunnelLeft(t *testing.T) {
 	}
 }
 
+func TestAReconnectOnTheSameAddressNeverRefusesIt(t *testing.T) {
+	const address = "http://127.0.0.1:1"
+	reconnected := make(chan struct{})
+	go func() {
+		defer close(reconnected)
+		for range 100_000 {
+			MoveTunnel(address, address)
+		}
+	}()
+	for {
+		select {
+		case <-reconnected:
+			return
+		default:
+			if err := refuseRetiredAddress(address); err != nil {
+				t.Error(err)
+				<-reconnected
+				return
+			}
+		}
+	}
+}
+
 func TestATunnelMayComeBackToAnAddressItLeft(t *testing.T) {
 	srv, requests := countingServer(t, func(http.ResponseWriter, *http.Request) {})
 	MoveTunnel(srv.URL, "http://127.0.0.1:1")

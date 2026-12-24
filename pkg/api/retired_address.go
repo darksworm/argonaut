@@ -9,6 +9,9 @@ import (
 var retiredAddresses sync.Map
 
 func MoveTunnel(from, to string) {
+	if from == to {
+		return
+	}
 	retiredAddresses.Store(from, true)
 	retiredAddresses.Delete(to)
 }
