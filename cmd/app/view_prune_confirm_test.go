@@ -159,6 +159,43 @@ func TestPruneConfirmModal_ScrollingShowsEveryNameWhole(t *testing.T) {
 	}
 }
 
+func TestPruneConfirmModal_NamesTheGroupOfResourcesThatWouldLookTheSame(t *testing.T) {
+	core := model.PrunedResource{Kind: "Service", Namespace: "demo", Name: "api"}
+	knative, other := core, core
+	knative.Group, other.Group = "serving.knative.dev", "example.com"
+	other.AskedForConfirmation = true
+	elsewhere := knative
+	elsewhere.Namespace = "prod"
+	cases := []struct {
+		name      string
+		resources []model.PrunedResource
+		want      []string
+	}{
+		{"core and custom", []model.PrunedResource{core, knative}, []string{"Service demo/api", "Service demo/api (serving.knative.dev)"}},
+		{"2 custom", []model.PrunedResource{other, knative}, []string{"! Service demo/api (example.com)", "Service demo/api (serving.knative.dev)"}},
+		{"different namespaces", []model.PrunedResource{core, elsewhere}, []string{"Service demo/api", "Service prod/api"}},
+	}
+	for _, tc := range cases {
+		for _, size := range [][2]int{{100, 30}, {40, 24}} {
+			t.Run(fmt.Sprintf("%s %dx%d", tc.name, size[0], size[1]), func(t *testing.T) {
+				m, st := pruneConfirmDialog(size[0], size[1], model.PruneDialogReady)
+				st.Review.Resources = tc.resources
+
+				rows := make([]string, len(tc.resources))
+				for _, line := range m.pruneDialogLayout(st).list {
+					rows[line.item] += " " + stripANSI(line.text)
+				}
+
+				for i := range rows {
+					if pruneConfirmWithoutLayout(rows[i]) != pruneConfirmWithoutLayout(tc.want[i]) {
+						t.Errorf("row %d = %q, want %q", i, rows[i], tc.want[i])
+					}
+				}
+			})
+		}
+	}
+}
+
 func pruneConfirmScrolledToTheEnd(size [2]int, resources int) (*Model, *model.PruneConfirmState) {
 	m, st := pruneConfirmDialog(size[0], size[1], model.PruneDialogReady)
 	st.Review.Resources = pruneConfirmLongNames(resources)

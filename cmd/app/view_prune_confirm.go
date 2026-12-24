@@ -290,8 +290,8 @@ func pruneListLines(review model.PruneReview, shape pruneDialogShape) []pruneLis
 		return lines
 	}
 	kindColumn := pruneKindColumn(review.Resources, shape)
-	for i, resource := range review.Resources {
-		for _, text := range pruneResourceLines(resource, kindColumn, shape) {
+	for i, row := range pruneRows(review.Resources) {
+		for _, text := range pruneRowLines(row, kindColumn, shape) {
 			lines = append(lines, pruneListLine{text: text, item: i})
 		}
 	}
@@ -309,11 +309,39 @@ func pruneKindColumn(resources []model.PrunedResource, shape pruneDialogShape) i
 	return longest + 1
 }
 
-func pruneResourceLines(resource model.PrunedResource, kindColumn int, shape pruneDialogShape) []string {
-	name := resource.Name
-	if resource.Namespace != "" {
-		name = resource.Namespace + "/" + name
+type pruneRow struct {
+	resource model.PrunedResource
+	name     string
+}
+
+func pruneRows(resources []model.PrunedResource) []pruneRow {
+	sameLook := map[model.PrunedResource]int{}
+	for _, resource := range resources {
+		sameLook[withoutGroup(resource)]++
 	}
+	rows := make([]pruneRow, len(resources))
+	for i, resource := range resources {
+		rows[i] = pruneRow{resource: resource, name: namespacedName(resource)}
+		if resource.Group != "" && sameLook[withoutGroup(resource)] > 1 {
+			rows[i].name += " (" + resource.Group + ")"
+		}
+	}
+	return rows
+}
+
+func withoutGroup(resource model.PrunedResource) model.PrunedResource {
+	return model.PrunedResource{Kind: resource.Kind, Namespace: resource.Namespace, Name: resource.Name}
+}
+
+func namespacedName(resource model.PrunedResource) string {
+	if resource.Namespace == "" {
+		return resource.Name
+	}
+	return resource.Namespace + "/" + resource.Name
+}
+
+func pruneRowLines(row pruneRow, kindColumn int, shape pruneDialogShape) []string {
+	resource, name := row.resource, row.name
 	room := max(1, shape.inner()-pruneMarkWidth)
 	texts := wrapAnsiToWidth(fmt.Sprintf("%-*s %s", kindColumn, resource.Kind, name), room)
 	if resource.IsNamespace() {
