@@ -34,6 +34,7 @@ func v8Model(cols, rows int) *Model {
 	m.state.APIVersion = "v2.10.3"
 	m.currentContextName = "prod"
 	m.now = func() time.Time { return v8TreeNow }
+	m.config.Appearance.SeasonalLogo = new(bool)
 	m.state.Apps = v8Apps()
 	m.state.Navigation.View = model.ViewTree
 	m.state.UI.TreeApp = &model.TreeAppInfo{Name: "web", AppNamespace: v8Str("team-a"), DestNamespace: v8Str("web-a"), Project: v8Str("alpha")}
