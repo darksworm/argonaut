@@ -40,9 +40,9 @@ func MockArgoServerMultipleApps() (*httptest.Server, error) {
 	mux.HandleFunc("/api/v1/applications/app-charlie/resource-tree", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"nodes":[
-			{"kind":"Deployment","name":"broken-deploy","namespace":"default","version":"v1","group":"apps","uid":"dep-c","health":{"status":"Degraded"},"status":"OutOfSync"},
+			{"kind":"Deployment","name":"broken-deploy","namespace":"default","version":"v1","group":"apps","uid":"dep-c","health":{"status":"Degraded"},"status":"Unknown"},
 			{"kind":"Service","name":"stable-svc","namespace":"default","version":"v1","uid":"svc-c","health":{"status":"Healthy"},"status":"Synced"},
-			{"kind":"ConfigMap","name":"mid-cfg","namespace":"default","version":"v1","uid":"cm-c","health":{"status":"Progressing"},"status":"Unknown"},
+			{"kind":"ConfigMap","name":"mid-cfg","namespace":"default","version":"v1","uid":"cm-c","health":{"status":"Progressing"},"status":"OutOfSync"},
 			{"kind":"Service","name":"alpha-svc","namespace":"default","version":"v1","uid":"svc-a","health":{"status":"Healthy"},"status":"Synced"}
 		]}`))
 	})
@@ -248,19 +248,51 @@ func TestSortInTreeView(t *testing.T) {
 		t.Fatalf("write config: %v", err)
 	}
 
+	tf.extraConfig = `default_view = "apps"`
+
 	if err := tf.StartAppArgs([]string{"-argocd-config=" + cfgPath}); err != nil {
 		t.Fatalf("start app: %v", err)
 	}
 
-	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
-		t.Fatal("clusters not ready")
+	appsShownWithoutLoadingOverlay := func() bool {
+		screen := tf.Screen()
+		return strings.Contains(screen, "<apps>") &&
+			strings.Contains(screen, "app-alpha") &&
+			strings.Contains(screen, "app-bravo") &&
+			strings.Contains(screen, "app-charlie") &&
+			!strings.Contains(screen, "Loading...") &&
+			!strings.Contains(screen, "Connecting to Argo CD...")
+	}
+	if !waitUntil(t, appsShownWithoutLoadingOverlay, 10*time.Second) {
+		t.Fatalf("apps not ready:\n%s", tf.Screen())
 	}
 
-	if err := tf.OpenCommand(); err != nil {
-		t.Fatal(err)
+	runCommand := func(command string) {
+		t.Helper()
+		const prompt = "│ > "
+		if err := tf.Send(":"); err != nil {
+			t.Fatal(err)
+		}
+		if !tf.WaitForScreen(prompt, 10*time.Second) {
+			t.Fatalf("command bar not ready for %q:\n%s", command, tf.Screen())
+		}
+		if err := tf.Send(command); err != nil {
+			t.Fatal(err)
+		}
+		if !tf.WaitForScreen(prompt+command, 10*time.Second) {
+			t.Fatalf("command %q not visible:\n%s", command, tf.Screen())
+		}
+		if err := tf.Enter(); err != nil {
+			t.Fatal(err)
+		}
+		if !waitUntil(t, func() bool {
+			return !strings.Contains(tf.Screen(), prompt)
+		}, 10*time.Second) {
+			t.Fatalf("command %q did not close the prompt:\n%s", command, tf.Screen())
+		}
 	}
-	_ = tf.Send("resources app-charlie")
-	_ = tf.Enter()
+
+	runCommand("resources app-charlie")
 
 	if !tf.WaitForScreen("Application [app-charlie]", 5*time.Second) {
 		t.Log(tf.Screen())
@@ -280,11 +312,7 @@ func TestSortInTreeView(t *testing.T) {
 		return snap, func(substr string) int { return linePosition(snap, substr) }
 	}
 
-	if err := tf.OpenCommand(); err != nil {
-		t.Fatal(err)
-	}
-	_ = tf.Send("sort health asc")
-	_ = tf.Enter()
+	runCommand("sort health asc")
 
 	var snap string
 	var pos func(string) int
@@ -318,22 +346,18 @@ func TestSortInTreeView(t *testing.T) {
 		t.Errorf("sort health asc name tiebreak: expected alpha-svc (line %d) before stable-svc (line %d)", alphaAscPos, stableAscPos)
 	}
 
-	if err := tf.OpenCommand(); err != nil {
-		t.Fatal(err)
-	}
-	_ = tf.Send("sort sync asc")
-	_ = tf.Enter()
+	runCommand("sort sync asc")
 
 	if !waitUntil(t, func() bool {
 		snap, pos = screenSnapshot()
-		o, u, a, s := pos("broken-deploy"), pos("mid-cfg"), pos("alpha-svc"), pos("stable-svc")
+		o, u, a, s := pos("mid-cfg"), pos("broken-deploy"), pos("alpha-svc"), pos("stable-svc")
 		return o >= 0 && u >= 0 && a >= 0 && s >= 0 && o < u && u < a && a < s
 	}, 2*time.Second) {
 		t.Fatalf("sort sync asc: expected ordering not reached\nscreen:\n%s", snap)
 	}
 
-	outOfSyncPos := pos("broken-deploy")
-	unknownPos := pos("mid-cfg")
+	outOfSyncPos := pos("mid-cfg")
+	unknownPos := pos("broken-deploy")
 	alphaSyncPos := pos("alpha-svc")
 	stableSyncPos := pos("stable-svc")
 
@@ -343,22 +367,18 @@ func TestSortInTreeView(t *testing.T) {
 	}
 	if outOfSyncPos >= unknownPos {
 		t.Logf("screen:\n%s", snap)
-		t.Errorf("sort sync asc: expected OutOfSync/broken-deploy (line %d) before Unknown/mid-cfg (line %d)", outOfSyncPos, unknownPos)
+		t.Errorf("sort sync asc: expected OutOfSync/mid-cfg (line %d) before Unknown/broken-deploy (line %d)", outOfSyncPos, unknownPos)
 	}
 	if unknownPos >= alphaSyncPos {
 		t.Logf("screen:\n%s", snap)
-		t.Errorf("sort sync asc: expected Unknown/mid-cfg (line %d) before Synced/alpha-svc (line %d)", unknownPos, alphaSyncPos)
+		t.Errorf("sort sync asc: expected Unknown/broken-deploy (line %d) before Synced/alpha-svc (line %d)", unknownPos, alphaSyncPos)
 	}
 	if alphaSyncPos >= stableSyncPos {
 		t.Logf("screen:\n%s", snap)
 		t.Errorf("sort sync asc name tiebreak: expected alpha-svc (line %d) before stable-svc (line %d)", alphaSyncPos, stableSyncPos)
 	}
 
-	if err := tf.OpenCommand(); err != nil {
-		t.Fatal(err)
-	}
-	_ = tf.Send("sort health desc")
-	_ = tf.Enter()
+	runCommand("sort health desc")
 
 	if !waitUntil(t, func() bool {
 		snap, pos = screenSnapshot()
