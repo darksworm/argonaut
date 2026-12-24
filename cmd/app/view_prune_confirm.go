@@ -184,6 +184,11 @@ func (m *Model) renderPruneConfirmModal() string {
 	return lipgloss.NewStyle().Padding(1, 1).Render(wrapper.Render(strings.Join(lines, "\n")))
 }
 
+func (m *Model) wholePruneDialogIsVisible(st *model.PruneConfirmState) bool {
+	width, height := lipgloss.Size(m.renderPruneConfirmModal())
+	return m.pruneDialogLayout(st).fits() && width <= m.state.Terminal.Cols && height <= m.state.Terminal.Rows
+}
+
 func (m *Model) pruneDialogLayout(st *model.PruneConfirmState) pruneDialogLayout {
 	var layout pruneDialogLayout
 	for _, shape := range m.pruneDialogShapes() {

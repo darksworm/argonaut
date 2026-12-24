@@ -246,7 +246,7 @@ func (m *Model) pressPruneButton(st *model.PruneConfirmState) tea.Cmd {
 	case !st.DeleteFocused:
 		m.closePruneConfirm()
 		return nil
-	case !m.pruneDialogLayout(st).fits():
+	case !m.wholePruneDialogIsVisible(st):
 		st.DeleteFocused, st.Failure = false, pruneWindowTooSmall
 		return nil
 	}

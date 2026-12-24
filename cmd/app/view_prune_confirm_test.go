@@ -196,6 +196,75 @@ func TestPruneConfirmModal_NamesTheGroupOfResourcesThatWouldLookTheSame(t *testi
 	}
 }
 
+func pruneConfirmEnterOnDelete(cols, rows int, resources []model.PrunedResource) (confirms, wholeDialogVisible bool) {
+	m, st := pruneConfirmDialog(cols, rows, model.PruneDialogReady)
+	st.Review.Resources = resources
+	pruneConfirmPress(m, "h")
+	wholeDialogVisible = pruneConfirmScreenShows(m, m.renderPruneConfirmModal())
+	pruneConfirmPress(m, "enter")
+	return st.Step == model.PruneDialogConfirming, wholeDialogVisible
+}
+
+func pruneConfirmScreenShows(m *Model, modal string) bool {
+	screen := strings.Split(pruneConfirmScreen(m), "\n")
+	dialog := strings.Split(strings.Trim(stripANSI(modal), " \n"), "\n")
+	for top := 0; top+len(dialog) <= min(len(screen), m.state.Terminal.Rows); top++ {
+		if !slices.ContainsFunc(dialog, func(line string) bool {
+			row := top + slices.Index(dialog, line)
+			return !strings.Contains(screen[row], strings.TrimSpace(line))
+		}) {
+			return true
+		}
+	}
+	return false
+}
+
+func TestPruneConfirmModal_OnlyADialogThatIsVisibleAsAWholeConfirms(t *testing.T) {
+	for name, resources := range map[string][]model.PrunedResource{"list": pruneConfirmReview().Resources, "long list": pruneConfirmLongNames(30), "no list": nil} {
+		t.Run(name, func(t *testing.T) {
+			for _, cols := range []int{16, 18, 20, 22, 24, 26, 36, 40} {
+				for _, rows := range []int{20, 30, 45, 60} {
+					if confirms, visible := pruneConfirmEnterOnDelete(cols, rows, resources); confirms && !visible {
+						t.Errorf("%dx%d confirms, but does not show the whole dialog", cols, rows)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestPruneConfirmModal_AWindowThatClipsTheDialogConfirmsNothing(t *testing.T) {
+	few, many := pruneConfirmReview().Resources, pruneConfirmLongNames(30)
+	cases := []struct {
+		name               string
+		smallest           [2]int
+		resources          []model.PrunedResource
+		oneColumnLessClips bool
+		oneRowLessClips    bool
+	}{
+		{"few resources, low window", [2]int{37, 12}, few, true, true},
+		{"few resources, narrow window", [2]int{35, 14}, few, true, true},
+		{"few resources, very narrow window", [2]int{24, 33}, few, true, true},
+		{"many resources, narrow window", [2]int{36, 45}, many, true, false},
+		{"many resources, narrow and low window", [2]int{36, 14}, many, true, true},
+		{"no list, narrow window", [2]int{35, 16}, nil, true, true},
+		{"no list, very narrow window", [2]int{24, 36}, nil, true, true},
+		{"few resources, 40x20", [2]int{40, 20}, few, false, false},
+		{"many resources, 40x20", [2]int{40, 20}, many, false, false},
+		{"no list, 40x20", [2]int{40, 20}, nil, false, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cols, rows := tc.smallest[0], tc.smallest[1]
+			for size, want := range map[[2]int]bool{{cols, rows}: true, {cols - 1, rows}: !tc.oneColumnLessClips, {cols, rows - 1}: !tc.oneRowLessClips} {
+				if confirms, _ := pruneConfirmEnterOnDelete(size[0], size[1], tc.resources); confirms != want {
+					t.Errorf("%dx%d confirms = %t, want %t", size[0], size[1], confirms, want)
+				}
+			}
+		})
+	}
+}
+
 func pruneConfirmScrolledToTheEnd(size [2]int, resources int) (*Model, *model.PruneConfirmState) {
 	m, st := pruneConfirmDialog(size[0], size[1], model.PruneDialogReady)
 	st.Review.Resources = pruneConfirmLongNames(resources)
