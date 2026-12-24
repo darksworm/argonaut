@@ -1,5 +1,40 @@
 # Changelog
 
+## [2.21.0](https://github.com/darksworm/argonaut/compare/v2.20.1...v2.21.0) (2026-12-24)
+
+
+### Features
+
+* add sync policy (autosync, prune, selfheal) ([#292](https://github.com/darksworm/argonaut/issues/292)) ([806247c](https://github.com/darksworm/argonaut/commit/806247c10e3504e0354b114021583651f25f9163))
+* confirm pending prune deletions from the sync status pane ([#330](https://github.com/darksworm/argonaut/issues/330)) ([b92ba77](https://github.com/darksworm/argonaut/commit/b92ba77d7866265b951b14f615657489fb9d6233))
+* **diff:** suggest delta to plain-diff users and recommend it in packaging ([#297](https://github.com/darksworm/argonaut/issues/297)) ([0d17cd4](https://github.com/darksworm/argonaut/commit/0d17cd422ff52b733dd7f21e5dfbb47a10fc6ee4))
+* log in and renew SSO tokens through the argocd CLI ([#312](https://github.com/darksworm/argonaut/issues/312)) ([781cd4c](https://github.com/darksworm/argonaut/commit/781cd4c5d5ff8574d1c95b6d967a89eba2a2dc0f))
+* show a sync that waits on prune confirmation in the app list and the tree ([#310](https://github.com/darksworm/argonaut/issues/310)) ([e840bbb](https://github.com/darksworm/argonaut/commit/e840bbba87f2308fe2b6da06057de126506309a8))
+* show snow on the logo from 1 December to 6 January ([#327](https://github.com/darksworm/argonaut/issues/327)) ([38a0e33](https://github.com/darksworm/argonaut/commit/38a0e33e7b4e8ae698cb14017d3d481a4053af2f))
+* terminate the running syncs of all checked apps ([#311](https://github.com/darksworm/argonaut/issues/311)) ([1263539](https://github.com/darksworm/argonaut/commit/12635395e0698e6abd1fd59b8206ca53c6f637a8)), closes [#306](https://github.com/darksworm/argonaut/issues/306)
+
+
+### Bug Fixes
+
+* act on the app under the cursor in a tree of several apps ([#316](https://github.com/darksworm/argonaut/issues/316)) ([1c06e4d](https://github.com/darksworm/argonaut/commit/1c06e4dc84f576376f2b1ba189153fd737c3b426))
+* act on the chosen app when two apps share a name ([#313](https://github.com/darksworm/argonaut/issues/313)) ([cb2f0cb](https://github.com/darksworm/argonaut/commit/cb2f0cbec9c3ff1737067dd961de41e4c6b9839c))
+* **command:** keep :events off for the session only ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **config:** refuse to save over a config file that cannot be read ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **delete:** :delete sends the app's Argo CD namespace ([05f11d7](https://github.com/darksworm/argonaut/commit/05f11d7c25ce9fdcc3a7dcf53f46da607a4007d5))
+* fix(treeview): render OutOfSync status with Danger color ([#294](https://github.com/darksworm/argonaut/issues/294)) ([#295](https://github.com/darksworm/argonaut/issues/295)) ([705b409](https://github.com/darksworm/argonaut/commit/705b409bedabb83111610982dc69172cb622b0dc))
+* follow the port-forward to its new local port after a reconnect ([#322](https://github.com/darksworm/argonaut/issues/322)) ([6d40330](https://github.com/darksworm/argonaut/commit/6d403307d9c43e76b03d6d2459800d661c12a63e))
+* **help:** fit the help modal to short and narrow terminals ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* keep a late 401 from letting a rollback be sent twice ([#328](https://github.com/darksworm/argonaut/issues/328)) ([f905528](https://github.com/darksworm/argonaut/commit/f905528371148f11390e8bc7ff538b71145624b5))
+* keep a late history answer from letting a rollback be sent twice ([#329](https://github.com/darksworm/argonaut/issues/329)) ([feb5ac4](https://github.com/darksworm/argonaut/commit/feb5ac4ea184e9d3c21fcc752f6495e5275e9e62))
+* **nix:** give the flake check phase git ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **packaging:** let the apk install on Alpine ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **pane:** show OutOfSync in red in the side pane, like the tree ([05f11d7](https://github.com/darksworm/argonaut/commit/05f11d7c25ce9fdcc3a7dcf53f46da607a4007d5))
+* renew an expired login while an app is open and on :refresh ([#326](https://github.com/darksworm/argonaut/issues/326)) ([649666d](https://github.com/darksworm/argonaut/commit/649666dcb45c2591181e9997c254cd051126fad4))
+* **startup:** keep an unreadable config file and warn about it ([8f885b6](https://github.com/darksworm/argonaut/commit/8f885b68904739e58c1a62fdc108a92400465596))
+* **theme:** page the theme list by the rows it shows ([05f11d7](https://github.com/darksworm/argonaut/commit/05f11d7c25ce9fdcc3a7dcf53f46da607a4007d5))
+* **tree:** scroll by the rows on screen when the search or command bar is open ([05f11d7](https://github.com/darksworm/argonaut/commit/05f11d7c25ce9fdcc3a7dcf53f46da607a4007d5))
+* **watch:** match apps by name and namespace in the watch path ([#300](https://github.com/darksworm/argonaut/issues/300)) ([1b9e770](https://github.com/darksworm/argonaut/commit/1b9e77085f1eac8e056d69ea95033b14bc551873))
+
 ## [2.20.1](https://github.com/darksworm/argonaut/compare/v2.20.0...v2.20.1) (2026-12-11)
 
 
