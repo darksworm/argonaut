@@ -246,7 +246,7 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 
 	if m.state.Mode == model.ModeRollback {
 		m.authErrorShowInRollback(msg.Error)
-		return m, nil
+		return m, m.reloadPaneAfterRollback()
 	}
 
 	m.stopTreeWatch()

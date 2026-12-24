@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -256,12 +257,73 @@ func TestAWatchUpdateBehindTheRollbackScreenRefreshesThePaneAfterIt(t *testing.T
 	}
 }
 
+func waysOutOfTheRollbackScreen() map[string]tea.Msg {
+	return map[string]tea.Msg{
+		"esc":                 testKeyMsg("esc"),
+		"a finished rollback": model.RollbackExecutedMsg{AppName: "web", Success: true},
+	}
+}
+
+func unansweredPaneBehindTheRollbackScreen(t *testing.T, serverURL, refreshInterval string) *Model {
+	t.Helper()
+	m := renewableModel(t, serverURL)
+	openedPane(m)
+	m.config = &config.ArgonautConfig{Events: config.EventsConfig{RefreshInterval: refreshInterval}}
+	m.state.Events.Loading, m.state.Events.DetailsLoading = true, true
+	m.state.Mode = model.ModeRollback
+	m.state.Rollback = &model.RollbackState{AppName: "web", Mode: "list"}
+	return m
+}
+
+func TestAPaneWithA401BehindTheRollbackScreenAsksAgainAfterIt(t *testing.T) {
+	for _, interval := range []string{"50ms", "0"} {
+		for exit, leave := range waysOutOfTheRollbackScreen() {
+			t.Run(exit+", refresh interval "+interval, func(t *testing.T) {
+				url, requests := newRejectingServer(t)
+				m := unansweredPaneBehindTheRollbackScreen(t, url, interval)
+				m, _ = updated(m, m.loadEvents(m.state.Events.Target, paneLoadUnderTest)())
+				m, cmd := updated(m, m.loadSyncStatus(model.SyncStatusTarget{AppName: "web"}, m.state.Events.LoadSeq)())
+				sentBefore := requests.Load()
+				m, cmd = updated(m, messageOfType[model.PaneFetchDueMsg](t, cmd))
+				due := messageOfType[model.PaneFetchDueMsg](t, cmd)
+				if sent := requests.Load() - sentBefore; sent != 0 {
+					t.Fatalf("the pane sent %d requests behind the rollback screen", sent)
+				}
+				m, _ = updated(m, leave)
+				m, cmd = updated(m, due)
+				m, _ = updated(m, messageOfType[model.AuthErrorMsg](t, cmd))
+				if m.login.renewal != renewalChecking {
+					t.Errorf("renewal stage %d, want a renewal", m.login.renewal)
+				}
+			})
+		}
+	}
+}
+
+func TestTwo401sBehindTheRollbackScreenLeaveOneTimerOfThePane(t *testing.T) {
+	url, _ := newRejectingServer(t)
+	m := unansweredPaneBehindTheRollbackScreen(t, url, "0")
+	rejected := model.AuthErrorMsg{Error: rejectedWithStatus(401), SwitchEpoch: m.switchEpoch}
+	m, first := updated(m, rejected)
+	m, second := updated(m, rejected)
+	if _, cmd := updated(m, messageOfType[model.PaneFetchDueMsg](t, first)); cmd != nil {
+		t.Error("the first timer goes on")
+	}
+	if _, cmd := updated(m, messageOfType[model.PaneFetchDueMsg](t, second)); cmd == nil {
+		t.Error("the second timer ended")
+	}
+}
+
 func TestTheLoginScreenStaysWhenK9sEnds(t *testing.T) {
 	for name, ended := range map[string]k9sDoneMsg{"without an error": {}, "with an error": {Err: errors.New("exit status 1")}} {
+		logs := captureDebugLogs(t)
 		m := loginTestModel(t, passwordConfig(t))
 		m.state.Mode = model.ModeAuthRequired
 		if m, _ = updated(m, ended); m.state.Mode != model.ModeAuthRequired {
 			t.Errorf("%s: mode %s, want the login screen", name, m.state.Mode)
+		}
+		if reported := strings.Contains(logs.String(), "k9s ended with an error"); reported != (ended.Err != nil) {
+			t.Errorf("%s: the status reports an error: %t", name, reported)
 		}
 	}
 }
