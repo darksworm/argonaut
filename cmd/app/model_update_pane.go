@@ -51,7 +51,8 @@ func (m *Model) onPaneRefreshDue(msg model.PaneRefreshDueMsg) (tea.Model, tea.Cm
 	if st == nil || st.LoadSeq != msg.LoadSeq {
 		return m, nil
 	}
-	if st.Loading || st.DetailsLoading {
+	rollbackCoversPane := m.state.Mode == model.ModeRollback
+	if st.Loading || st.DetailsLoading || rollbackCoversPane {
 		return m, m.schedulePaneRefresh(st.LoadSeq)
 	}
 	return m, tea.Batch(m.paneRefreshCmds(), m.schedulePaneRefresh(st.LoadSeq))
