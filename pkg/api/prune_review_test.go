@@ -85,6 +85,10 @@ func TestPruneReview_ListsNothingWhenTheSyncRunsAtAnotherRevisionThanTheComparis
 		{"other revision", func(app *ArgoApplication) { app.Status.Sync.Revision = "fffffff" }},
 		{"comparison without a revision", func(app *ArgoApplication) { app.Status.Sync.Revision = "" }},
 		{"sync without a revision", func(app *ArgoApplication) { app.Status.OperationState.SyncResult = nil }},
+		{"neither side has a revision", func(app *ArgoApplication) {
+			app.Status.OperationState.SyncResult = nil
+			app.Status.Sync.Revision = ""
+		}},
 		{"operation without a sync", func(app *ArgoApplication) { app.Status.OperationState.Operation.Sync = nil }},
 		{"local manifests at the same revision", func(app *ArgoApplication) {
 			app.Status.OperationState.Operation.Sync.Manifests = []string{"kind: ConfigMap"}
