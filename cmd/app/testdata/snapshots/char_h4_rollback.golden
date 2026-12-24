@@ -23,6 +23,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "web"
+    msg.AskedRollback.AppNamespace = &"team-b"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/web?appNamespace=team-b
 
@@ -51,6 +56,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "api"
+    msg.AskedRollback.AppNamespace = &"argocd"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/api?appNamespace=argocd
 
@@ -79,6 +89,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "api"
+    msg.AskedRollback.AppNamespace = &"argocd"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/api?appNamespace=argocd
 
@@ -107,6 +122,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "web"
+    msg.AskedRollback.AppNamespace = &"team-b"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/web?appNamespace=team-b
 
@@ -142,6 +162,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "worker"
+    msg.AskedRollback.AppNamespace = &""
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/worker
 
@@ -170,6 +195,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "api"
+    msg.AskedRollback.AppNamespace = &"argocd"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/api?appNamespace=argocd
 
@@ -205,6 +235,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "api"
+    msg.AskedRollback.AppNamespace = &"argocd"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/api?appNamespace=argocd
 
@@ -233,6 +268,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "api"
+    msg.AskedRollback.AppNamespace = &"argocd"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/api?appNamespace=argocd
 
@@ -261,6 +301,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "web"
+    msg.AskedRollback.AppNamespace = &"team-a"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/web?appNamespace=team-a
 
@@ -289,6 +334,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "web"
+    msg.AskedRollback.AppNamespace = &"team-b"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/web?appNamespace=team-b
 
@@ -317,6 +367,11 @@ cmd: ran
     msg.Rows[2].Revision = "aaa111"
     msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
     msg.CurrentRevision = "ccc333"
+    msg.AskedRollback = &model.RollbackState
+    msg.AskedRollback.AppName = "worker"
+    msg.AskedRollback.AppNamespace = &"argocd"
+    msg.AskedRollback.Loading = true
+    msg.AskedRollback.Mode = "list"
 api:
   GET /api/v1/applications/worker?appNamespace=argocd
 

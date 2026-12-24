@@ -23,6 +23,11 @@ cmd: set
   msg.Rows[2].Revision = "aaa111"
   msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
   msg.CurrentRevision = "ccc333"
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "web"
+  msg.AskedRollback.AppNamespace = &"team-a"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Mode = "list"
 state:
   - state.Rollback.Rows = nil
   ~ state.Rollback.CurrentRevision: "" -> "ccc333"
@@ -126,6 +131,11 @@ cmd: set
   msg.Rows[2].Revision = "aaa111"
   msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
   msg.CurrentRevision = "ccc333"
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "web"
+  msg.AskedRollback.AppNamespace = &"team-b"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Mode = "list"
 state:
   - state.Rollback.Rows = nil
   ~ state.Rollback.CurrentRevision: "" -> "ccc333"
@@ -237,6 +247,11 @@ cmd: set
   msg.Rows[2].Revision = "aaa111"
   msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
   msg.CurrentRevision = "ccc333"
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "api"
+  msg.AskedRollback.AppNamespace = &"argocd"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Mode = "list"
 state:
   - state.Rollback.Rows = nil
   ~ state.Rollback.CurrentRevision: "" -> "ccc333"
@@ -298,6 +313,11 @@ cmd: set
   msg.Rows[2].Revision = "aaa111"
   msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
   msg.CurrentRevision = "ccc333"
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "web"
+  msg.AskedRollback.AppNamespace = &"team-b"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Mode = "list"
 state:
   - state.Rollback.Rows = nil
   ~ state.Rollback.CurrentRevision: "" -> "ccc333"
@@ -464,6 +484,11 @@ cmd: set
   msg.Rows[2].Revision = "aaa111"
   msg.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
   msg.CurrentRevision = "ccc333"
+  msg.AskedRollback = &model.RollbackState
+  msg.AskedRollback.AppName = "api"
+  msg.AskedRollback.AppNamespace = &"argocd"
+  msg.AskedRollback.Loading = true
+  msg.AskedRollback.Mode = "list"
 state:
   - state.Rollback.Rows = nil
   ~ state.Rollback.CurrentRevision: "" -> "ccc333"
