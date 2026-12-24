@@ -31,8 +31,16 @@ type ArgonautConfig struct {
 }
 
 type AppearanceConfig struct {
-	Theme     string            `toml:"theme"`
-	Overrides map[string]string `toml:"overrides,omitempty"`
+	Theme        string            `toml:"theme"`
+	SeasonalLogo *bool             `toml:"seasonal_logo,omitempty"`
+	Overrides    map[string]string `toml:"overrides,omitempty"`
+}
+
+func (c *ArgonautConfig) IsSeasonalLogoEnabled() bool {
+	if c == nil || c.Appearance.SeasonalLogo == nil {
+		return true
+	}
+	return *c.Appearance.SeasonalLogo
 }
 
 type SortConfig struct {
