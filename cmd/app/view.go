@@ -3,8 +3,10 @@ package main
 import (
 	"fmt"
 	"image/color"
+	"maps"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -911,8 +913,8 @@ func errorContextText(err *apperrors.ArgonautError) string {
 		return ""
 	}
 	text := "\nContext:\n"
-	for key, value := range err.Context {
-		text += errorContextLine(err.Message, key, value)
+	for _, key := range slices.Sorted(maps.Keys(err.Context)) {
+		text += errorContextLine(err.Message, key, err.Context[key])
 	}
 	return text
 }
