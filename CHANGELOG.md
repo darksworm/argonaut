@@ -1,5 +1,34 @@
 # Changelog
 
+## [2.21.0](https://github.com/darksworm/argonaut/compare/v2.20.1...v2.21.0) (2026-12-24)
+
+
+### Features
+
+* log in without leaving Argonaut: when your login expires, press `Enter` on the login screen. Argonaut runs `argocd` for you, then loads your apps again. SSO opens your browser. A password goes straight to `argocd`, and Argonaut never sees it. The [README](https://github.com/darksworm/argonaut#-quickstart) has the details ([#312](https://github.com/darksworm/argonaut/issues/312))
+* SSO logins that have a refresh token now renew by themselves, also while an app is open. After that you are back in your start view. Logins through the Dex that Argo CD ships still need `Enter`, because [Dex 2.46 can lock up on a renewal](https://github.com/dexidp/dex/issues/5017). If you run your own Dex 2.46 at another address, Argonaut cannot recognise it, and a renewal can lock it up ([#312](https://github.com/darksworm/argonaut/issues/312), [#326](https://github.com/darksworm/argonaut/issues/326))
+* confirm a waiting prune from Argonaut: a sync that waits for you to confirm deletions now shows as `Waiting` in the app list and the tree. Press `c` to review the deletions and confirm them ([#310](https://github.com/darksworm/argonaut/issues/310), [#330](https://github.com/darksworm/argonaut/issues/330))
+* see and change the sync policy: `Ctrl+S` or `:syncpolicy` turns auto-sync, prune and self-heal on or off, for one app or for all checked apps. The app list has a new auto-sync column. If an ApplicationSet or a parent app manages the app, it can undo your change ([#292](https://github.com/darksworm/argonaut/issues/292))
+* stop several syncs at once: check apps with `Space`, then press `t` or run `:terminate` ([#311](https://github.com/darksworm/argonaut/issues/311))
+* servers that need no login, such as `argocd admin dashboard`, now work without a token ([#312](https://github.com/darksworm/argonaut/issues/312))
+* if [delta](https://github.com/dandavison/delta) is not installed, a short tip after a diff now suggests it for coloured side-by-side diffs. You see the tip in at most 3 sessions, and `:delta-hint off` turns it off. The deb and rpm packages now recommend delta, and the Docker image and the Nix flake include it ([#297](https://github.com/darksworm/argonaut/issues/297))
+* the logo has snow on it from 1 December to 6 January. To switch it off, set `seasonal_logo = false` under `[appearance]` ([#327](https://github.com/darksworm/argonaut/issues/327))
+
+
+### Bug Fixes
+
+* when two apps share a name, sync, delete, refresh, diff and resource actions now reach the app you chose, and live updates no longer mix the two up ([#300](https://github.com/darksworm/argonaut/issues/300), [#313](https://github.com/darksworm/argonaut/issues/313))
+* `:delete` now sends the namespace of the app itself, as `Ctrl+D` already did. Before, it sent the namespace that the app deploys to ([#307](https://github.com/darksworm/argonaut/issues/307))
+* in a tree of several apps, `s`, `t`, `d` and `:refresh` now act on the app under the cursor. On the row of a child app, `t` stops the sync of the child, not of its parent ([#316](https://github.com/darksworm/argonaut/issues/316))
+* a late answer from Argo CD can no longer unlock a rollback that is still being sent. Before, a second key press could send it twice ([#328](https://github.com/darksworm/argonaut/issues/328), [#329](https://github.com/darksworm/argonaut/issues/329))
+* in port-forward mode, Argonaut now reconnects when the tunnel comes back on a new port. Before, it stayed offline until you restarted it, and kept sending your token to the old port ([#322](https://github.com/darksworm/argonaut/issues/322))
+* a typo in your config file no longer makes Argonaut replace the file with defaults. It leaves the file alone and shows a warning ([#302](https://github.com/darksworm/argonaut/issues/302))
+* `:events off` now lasts for this session only. Use `:events off always` to save it ([#302](https://github.com/darksworm/argonaut/issues/302))
+* the help screen now fits small terminals, and you can scroll it ([#302](https://github.com/darksworm/argonaut/issues/302))
+* `OutOfSync` is now red in the tree and in the side pane, as in the app list ([#295](https://github.com/darksworm/argonaut/issues/295), [#307](https://github.com/darksworm/argonaut/issues/307))
+* `PgUp` and `PgDn` in the theme list now move by the rows you see. The tree also scrolls correctly while the search or command bar is open ([#307](https://github.com/darksworm/argonaut/issues/307))
+* the Alpine package now installs, and the Nix flake builds again ([#302](https://github.com/darksworm/argonaut/issues/302))
+
 ## [2.20.1](https://github.com/darksworm/argonaut/compare/v2.20.0...v2.20.1) (2026-12-11)
 
 
