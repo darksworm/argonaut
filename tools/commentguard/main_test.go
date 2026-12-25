@@ -3,9 +3,11 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -80,7 +82,7 @@ func writeTree(t *testing.T, files map[string]string, baselineText string) strin
 func check(t *testing.T, root string) (report, int) {
 	t.Helper()
 	rep := scanTree(root)
-	return rep, verdict(rep, mustReadBaseline(t, filepath.Join(root, ".comment-baseline.tsv")))
+	return rep, verdict(io.Discard, rep, mustReadBaseline(t, filepath.Join(root, ".comment-baseline.tsv")))
 }
 
 func mustReadBaseline(t *testing.T, path string) baseline {
@@ -277,7 +279,7 @@ func TestAgainstTheBaseBranch(t *testing.T) {
 			if err := os.WriteFile(beforePath, []byte(tc.before), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			if failed := raised(mustReadBaseline(t, nowPath), mustReadBaseline(t, beforePath)); failed != tc.wantFailed {
+			if failed := raised(io.Discard, mustReadBaseline(t, nowPath), mustReadBaseline(t, beforePath)); failed != tc.wantFailed {
 				t.Errorf("failed = %d, want %d", failed, tc.wantFailed)
 			}
 		})
@@ -308,6 +310,31 @@ func runGuard(t *testing.T, root string, args ...string) (int, string) {
 	}
 	t.Fatalf("run guard: %v\n%s", err, out)
 	return -1, ""
+}
+
+func TestAFindingGoesToStdoutAndFails(t *testing.T) {
+	cmd := exec.Command(os.Args[0], writeTree(t, map[string]string{"pkg/a.go": src("// note\nvar x = 1\n")}, ""))
+	cmd.Env = append(os.Environ(), runMainEnv+"=1")
+	stdout, err := cmd.Output()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+		t.Errorf("exit = %v, want 1", err)
+	}
+	if want := "pkg/a.go:3: comment: // note\n"; !strings.HasPrefix(string(stdout), want) {
+		t.Errorf("stdout = %q, want it to start with %q", stdout, want)
+	}
+}
+
+var setupGoProblemMatcher = regexp.MustCompile(`(?m)^\s*(.+\.go):(?:(\d+):(\d+):)? (.*)`)
+
+func TestATestRunPrintsNothingThatCIShowsAsAnError(t *testing.T) {
+	out, err := exec.Command(os.Args[0], "-test.v", "-test.skip=^"+t.Name()+"$").CombinedOutput()
+	if err != nil {
+		t.Fatalf("the other tests of this package: %v", err)
+	}
+	if falseErrors := setupGoProblemMatcher.FindAllString(string(out), -1); len(falseErrors) > 0 {
+		t.Errorf("%d false errors, the first is %q", len(falseErrors), falseErrors[0])
+	}
 }
 
 type exitCase struct {
