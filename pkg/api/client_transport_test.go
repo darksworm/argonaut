@@ -43,14 +43,6 @@ func TestDefaultRequestTransport_TLSHandshakeAllowsSlowCertificateValidation(t *
 	}
 }
 
-func TestDefaultRequestTransport_ResponseHeaderTimeoutMatchesTLSHandshake(t *testing.T) {
-	transport := newDefaultRequestClient(&model.Server{}).Transport.(*http.Transport)
-
-	if transport.ResponseHeaderTimeout != transport.TLSHandshakeTimeout {
-		t.Errorf("ResponseHeaderTimeout = %v, TLSHandshakeTimeout = %v, want equal", transport.ResponseHeaderTimeout, transport.TLSHandshakeTimeout)
-	}
-}
-
 func TestDefaultRequestClient_HasNoTimeoutSoTheCallerContextDecides(t *testing.T) {
 	if timeout := newDefaultRequestClient(&model.Server{}).Timeout; timeout != 0 {
 		t.Errorf("Timeout = %v, want 0", timeout)

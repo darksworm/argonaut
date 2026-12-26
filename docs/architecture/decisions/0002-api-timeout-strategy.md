@@ -34,6 +34,8 @@ Additionally, error messages referenced `DefaultTimeouts.API` (the configured va
 - **Inherently slow operations** (diffs, rollbacks) → `appcontext.WithMinAPITimeout(context.Background(), minimum)` — uses `max(configured_timeout, minimum)` so slow operations get at least the minimum even if the user configured a shorter timeout
 - **Batch loops** → timeout inside the loop (per-call), not a shared timeout outside — prevents later iterations from being starved
 
+**The HTTP transports** (`pkg/api/client.go`, `pkg/trust/trust.go`) limit only connecting (5 s) and the TLS handshake (10 s). They set no `ResponseHeaderTimeout`: it starts when the request is sent, so a fixed value cuts every answer that takes longer, whatever the caller's timeout is.
+
 **Client methods** (`Client.Get`, `Post`, `Put`, `Delete`) do **not** set timeouts. They trust the caller's context. Adding a timeout here would undercut `WithMinAPITimeout` callers.
 
 ### The three timeout helpers
@@ -41,13 +43,14 @@ Additionally, error messages referenced `DefaultTimeouts.API` (the configured va
 | Helper | When to use | Example |
 |--------|------------|---------|
 | `WithAPITimeout(ctx)` | Standard API calls | List apps, get resource tree, delete app |
-| `WithMinAPITimeout(ctx, min)` | Slow operations that need a guaranteed floor | Diffs (45s), rollbacks (60s) |
+| `WithMinAPITimeout(ctx, min)` | Slow operations that need a guaranteed floor | Diffs (45s), rollbacks (60s), terminate (30s) |
 | `WithSyncTimeout(ctx)` | Sync operations (if distinct timeout needed) | — |
 
 ### What NOT to do
 
 - **Never use `context.WithTimeout(ctx, N*time.Second)` directly** for API calls — this bypasses the configured `request_timeout`
 - **Never add `WithAPITimeout` inside `Client.Get/Post/Put/Delete`** — it undercuts `WithMinAPITimeout` callers
+- **Never set `ResponseHeaderTimeout` on a transport**: until 2.21.0 a fixed 10 s cut every slower answer, also with a longer `request_timeout` and for diffs and rollbacks
 - **Never use a shared timeout across a batch loop** — use per-iteration timeouts instead
 
 ## Consequences

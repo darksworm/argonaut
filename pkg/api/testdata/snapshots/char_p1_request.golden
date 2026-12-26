@@ -18,7 +18,7 @@ wire body: "{\"a\":\"b\"}"
 result: "created"
 err: <nil>
 logs:
-DEBU Making HTTP request component=api op=http method=POST url="http://p1.invalid/api/v1/p1?q=1" timeout=12s
+DEBU Making HTTP request component=api op=http method=POST url="http://p1.invalid/api/v1/p1?q=1" timeout=12.4s
 
 === put with body
 wire: PUT http://p1.invalid/api/v1/p1?q=1
@@ -213,16 +213,16 @@ result: <nil>
 err.Category: timeout
 err.Severity: medium
 err.Code: REQUEST_TIMEOUT
-err.Message: "Request timed out after 0s - server did not respond in time"
+err.Message: "Request timed out after 30ms - server did not respond in time"
 err.Details: ""
 err.Recoverable: true
 err.UserAction: "Check network connection and server status. For slow servers, increase request_timeout in config"
 err.Cause: <nil>
 err.Context[method]: string "GET"
-err.Context[timeout]: string "0s"
+err.Context[timeout]: string "30ms"
 err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
 logs:
-DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=0s
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=30ms
 WARN Request timed out component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout="context deadline exceeded" error="Get \"http://p1.invalid/api/v1/p1?q=1\": p1 deadline"
 
 === canceled wins over a net timeout
@@ -256,16 +256,16 @@ result: <nil>
 err.Category: timeout
 err.Severity: medium
 err.Code: NETWORK_TIMEOUT
-err.Message: "Network connection timed out after 12s"
+err.Message: "Network connection timed out after 0s"
 err.Details: ""
 err.Recoverable: true
 err.UserAction: "Check network/firewall settings and TLS configuration. Increase request_timeout if needed"
 err.Cause: <nil>
 err.Context[method]: string "GET"
-err.Context[timeout]: string "12s"
+err.Context[timeout]: string "0s"
 err.Context[url]: string "http://p1.invalid/api/v1/p1?q=1"
 logs:
-DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=12s
+DEBU Making HTTP request component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout=12.4s
 WARN Network timeout component=api op=http method=GET url="http://p1.invalid/api/v1/p1?q=1" timeout="network/transport layer" error="Get \"http://p1.invalid/api/v1/p1?q=1\": p1 net error (timeout=true)"
 
 === net error without timeout
