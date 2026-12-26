@@ -7,6 +7,13 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
+func (m *Model) appNamedInCommandOrNotice(arg string) (app model.App, refusal tea.Cmd) {
+	if len(m.appsNamed(arg)) == 0 {
+		return model.App{}, m.syncPolicyNotice("App not found: " + arg)
+	}
+	return m.appNamedInCommand(arg)
+}
+
 func (m *Model) appNamedInCommand(arg string) (app model.App, refusal tea.Cmd) {
 	matches := m.appsNamed(arg)
 	switch len(matches) {

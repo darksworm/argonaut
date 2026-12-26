@@ -269,7 +269,7 @@ func helpAppsViewSection() helpSection {
 		{k("s") + " sync", k("t") + " terminate", k("R") + " rollback", k("r") + " resources", k("d") + " diff"},
 		{k("K") + " open in k9s", k("Ctrl+S") + " sync policy", k("Ctrl+D") + " delete", k("c") + " confirm prune"},
 		{c(":diff") + " [app]", c(":sync") + " [app]", c(":syncpolicy") + " [app]", c(":rollback") + " [app]", c(":delete") + " [app]"},
-		{c(":refresh") + " [app]", c(":refresh!") + " [app] (hard)", c(":terminate")},
+		{c(":refresh") + " [app]", c(":refresh!") + " [app] (hard)", c(":terminate") + " [app]"},
 		{c(":sort") + " health|sync asc|desc"},
 		{c(":resources") + " [app]", c(":up"), c(":all")},
 	}}

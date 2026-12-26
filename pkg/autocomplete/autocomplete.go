@@ -114,7 +114,7 @@ func autocompleteServerCommands() []CommandAlias {
 		{Command: "context", Aliases: []string{"context", "contexts", "argocd", "ctx"},
 			Description: "Switch or browse ArgoCD server contexts", TakesArg: true, ArgType: "argocd-context"},
 		{Command: "terminate", Aliases: []string{"terminate", "term"},
-			Description: "Terminate the running sync of the current or checked apps", TakesArg: false, ArgType: ""},
+			Description: "Terminate the running sync of the named, current or checked apps", TakesArg: true, ArgType: "app"},
 		{Command: "refresh", Aliases: []string{"refresh", "ref"},
 			Description: "Refresh application (compare with git)", TakesArg: true, ArgType: "app"},
 		{Command: "refresh!", Aliases: []string{"refresh!"},

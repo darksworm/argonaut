@@ -198,7 +198,7 @@ These keys cover most daily work:
 | `Space` | Select several apps or resources |
 | `s` / `d` / `R` | Sync, diff, roll back |
 | `Ctrl+S` | Sync policy dialog. `:syncpolicy [app]` opens the same popup |
-| `t` | Terminate the running sync of the current app, or of all checked apps |
+| `t` | Terminate the running sync of the current app, or of all checked apps. `:terminate [app]` does the same, or stops only the sync of the app you name |
 | `Ctrl+D` | Delete the selected app, or the selected resource in the tree |
 | `?` | Show every command and key binding |
 
