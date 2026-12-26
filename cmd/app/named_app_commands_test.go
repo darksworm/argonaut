@@ -3,7 +3,9 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/model"
@@ -131,6 +133,32 @@ func TestDeleteCommand_ANamespaceInFrontOfTheNameDeletesThatApp(t *testing.T) {
 		if got := sameNameOnlyRequestQuery(t, apiLog, a3WebRoute).Get("appNamespace"); got != appNamespace {
 			t.Errorf(":delete %s/web deleted web in %q", appNamespace, got)
 		}
+	}
+}
+
+func namedAppTreeAfterAReload(t *testing.T, gone ...string) string {
+	t.Helper()
+	m, _ := sameNameTreeOfCheckedApps(t, "")
+	finished := time.Now().Add(-time.Hour)
+	for i := range m.state.Apps {
+		m.state.Apps[i].SyncOp = &model.SyncOpSummary{Phase: "Failed", FinishedAt: finished}
+	}
+	m.state.Apps[m.watchAppIndex("web", nil)].SyncOp = &model.SyncOpSummary{Phase: "Succeeded", FinishedAt: finished}
+	for _, appNamespace := range gone {
+		m = sameNameWatchDeletes(t, m, appNamespace)
+	}
+	return stripANSI(sameNameDeleteTreeResource(t, m).treeView.Render())
+}
+
+func TestTreeReload_ShowsTheSyncSummaryOfTheShownAppNotOfItsNeighbour(t *testing.T) {
+	if tree := namedAppTreeAfterAReload(t); !strings.Contains(tree, "✔ synced") {
+		t.Errorf("want the summary of the shown web, got:\n%s", tree)
+	}
+}
+
+func TestTreeReload_OfAGoneAppShowsNoSyncSummaryOfItsNeighbour(t *testing.T) {
+	if tree := namedAppTreeAfterAReload(t, ""); strings.Contains(tree, "sync failed") {
+		t.Errorf("the shown web is gone: want no summary of the web in team-a, got:\n%s", tree)
 	}
 }
 

@@ -301,18 +301,22 @@ func (m *Model) applyTreeLoaded(msg model.ResourceTreeLoadedMsg) {
 }
 
 func (m *Model) updateTreeLoadedView(msg model.ResourceTreeLoadedMsg, tree *api.ResourceTree) {
-	appNamespace := msg.AppNamespace
-	if appNamespace == "" && m.watchAppIndex(msg.AppName, nil) < 0 {
-		appNamespace = m.resolveAppNamespace(msg.AppName)
-	}
+	loadedApp := m.loadedTreeAppIndex(msg)
 	m.treeView.SetAppMeta(msg.AppName, msg.Health, msg.Sync)
 	m.treeView.SetAppNamespace(msg.AppName, msg.AppNamespace)
 	m.treeView.UpsertAppTree(msg.AppName, tree)
-	if app := m.findAppByNameAndNamespace(msg.AppName, appNamespace); app != nil {
-		m.treeView.SetAppSyncSummary(msg.AppName, app.SyncOp)
+	if loadedApp >= 0 {
+		m.treeView.SetAppSyncSummary(msg.AppName, m.state.Apps[loadedApp].SyncOp)
 	}
 	m.applyTreeLoadedResourceStatuses(msg)
 	m.treeView.SetSort(m.state.UI.Sort)
+}
+
+func (m *Model) loadedTreeAppIndex(msg model.ResourceTreeLoadedMsg) int {
+	if i := m.watchAppIndex(msg.AppName, &msg.AppNamespace); i >= 0 || msg.AppNamespace != "" {
+		return i
+	}
+	return m.watchAppIndex(msg.AppName, m.shownTreeAppNamespace(msg.AppName))
 }
 
 func (m *Model) applyTreeLoadedResourceStatuses(msg model.ResourceTreeLoadedMsg) {

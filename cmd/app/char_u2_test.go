@@ -468,7 +468,7 @@ func u2TreeCases() []u2Case {
 		{name: "tree of web in team-b (the tree app)", msg: u2Tree("web", "team-b")},
 		{name: "tree of web in team-a (first listed)", msg: u2Tree("web", "team-a")},
 		{name: "no namespace: the sync summary of the tree app (team-b)", msg: u2Tree("web", "")},
-		{name: "no namespace, multi-app tree: the sync summary of the first web in the list (team-a)", setup: multiApp, msg: u2Tree("web", "")},
+		{name: "no namespace, multi-app tree: no sync summary of a web in another namespace", setup: multiApp, msg: u2Tree("web", "")},
 		{name: "an app not in the list: no sync summary", msg: u2Tree("gone", "argocd")},
 		{name: "resource statuses valid: applied", msg: withResources(u2ResourcesJSON)},
 		{name: "resource statuses broken: skipped", msg: withResources("[not json")},

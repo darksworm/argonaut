@@ -212,7 +212,7 @@ state:
 cmd: nil
 logs: none
 
-### no namespace, multi-app tree: the sync summary of the first web in the list (team-a)
+### no namespace, multi-app tree: no sync summary of a web in another namespace
 == msg model.ResourceTreeLoadedMsg app="web" namespace="" health="Healthy" sync="Synced" epoch=2
   tree="{\"nodes\":[{\"kind\":\"Service\",\"name\":\"web-svc\",\"namespace\":\"web\",\"version\":\"v1\",\"uid\":\"svc-uid\"}]}"
   resources=""
@@ -231,7 +231,6 @@ state:
   ~ treeView.appSync: "" -> "Synced"
   ~ treeView.appMeta.len: 0 -> 1
   ~ treeView.sortConfig: nil -> &model.SortConfig
-  - treeView.syncSummaries = nil
   - treeView.appNamespaces = nil
   ~ treeLoading: true -> false
   + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
@@ -264,8 +263,6 @@ state:
   + treeView.appMeta["web"].sync = "Synced"
   + treeView.sortConfig.Field = "health"
   + treeView.sortConfig.Direction = "desc"
-  + treeView.syncSummaries.len = 1
-  + treeView.syncSummaries["web"] = &state.Apps[0].SyncOp
   + treeView.appNamespaces.len = 1
   + treeView.appNamespaces["web"] = ""
 cmd: nil
