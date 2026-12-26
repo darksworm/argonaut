@@ -362,24 +362,43 @@ func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
 	if availableWidth <= 20 {
 		return ""
 	}
-	reason := m.invalidCommandReason(line.typed, availableWidth-lipgloss.Width(" ()"))
+	reason := truncateWithEllipsis(m.invalidCommandReason(line.typed), availableWidth-lipgloss.Width(" ()"))
 	return lipgloss.NewStyle().Foreground(dimColor).Render(" (" + reason + ")")
 }
 
-func (m *Model) invalidCommandReason(typed string, maxWidth int) string {
-	if name, ok := m.typedAppName(typed); ok {
-		return truncateWithEllipsis("App not found: "+name, maxWidth)
-	}
-	return "unknown command, see :help"
-}
-
-func (m *Model) typedAppName(typed string) (name string, ok bool) {
+func (m *Model) invalidCommandReason(typed string) string {
 	parts := strings.Fields(typed)
-	if len(parts) < 2 {
-		return "", false
+	if len(parts) == 0 {
+		return unknownCommandText
 	}
 	command := m.autocompleteEngine.GetCommandInfo(parts[0])
-	return parts[1], command != nil && command.ArgType == "app"
+	if command == nil {
+		return unknownCommandText
+	}
+	if form, ok := allowedCommandForms[command.Command]; ok {
+		return "use " + form
+	}
+	if unknownValue, ok := unknownValueTexts[command.ArgType]; ok && len(parts) > 1 {
+		return unknownValue + parts[1]
+	}
+	return unknownCommandText
+}
+
+const unknownCommandText = "unknown command, see :help"
+
+var unknownValueTexts = map[string]string{
+	"app":       "App not found: ",
+	"cluster":   "Unknown cluster: ",
+	"namespace": "Unknown namespace: ",
+	"project":   "Unknown project: ",
+	"appset":    "Unknown ApplicationSet: ",
+	"theme":     "Unknown theme: ",
+}
+
+var allowedCommandForms = map[string]string{
+	"sort":       ":sort name|sync|health asc|desc",
+	"events":     ":events on|off [always]",
+	"delta-hint": ":delta-hint on|off",
 }
 
 func (m *Model) handleEnhancedSearchModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
@@ -518,9 +537,9 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 	case "tab":
 		return m.completeCommandInput()
 	case "enter":
-		call, stop, ok := m.resolveCommandInput()
+		call, ok := m.resolveCommandInput()
 		if !ok {
-			return m, stop
+			return m, nil
 		}
 		m.closeCommandBarForRun()
 		return m.dispatchCommandCall(call)

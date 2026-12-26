@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -17,33 +19,65 @@ func TestL7_CommandWordRunsInAnyCase(t *testing.T) {
 	}
 }
 
-func TestL7_EachCommandThatChecksItsArgumentHasAnUnknownText(t *testing.T) {
+func TestL7_EachCommandThatRefusesAValueSaysWhatIsWrongWithIt(t *testing.T) {
 	m := s4Model(t)
-	checked := map[string]bool{}
+	refusing := 0
 	for _, c := range m.autocompleteEngine.GetAllCommands() {
-		if m.commandArgExists(commandCall{name: c.Command, arg: "no-such-thing"}) {
+		typed := c.Command + " no-such-thing"
+		if m.validateCommand(typed) {
 			continue
 		}
-		checked[c.Command] = true
-		if text := unknownArgStatus[c.Command]; !strings.HasPrefix(text, "Unknown ") || !strings.HasSuffix(text, ": ") {
-			t.Errorf(":%s checks its argument, but its unknown text is %q", c.Command, text)
+		refusing++
+		if got := m.invalidCommandReason(typed); got == unknownCommandText {
+			t.Errorf(":%s exists, but the command bar says %q", typed, got)
 		}
 	}
-	for name := range unknownArgStatus {
-		if !checked[name] {
-			t.Errorf(":%s has an unknown text, but its argument is not checked", name)
+	if refusing < 16 {
+		t.Fatalf("%d commands refuse an unknown value, want at least 16", refusing)
+	}
+}
+
+func TestL7_EachAllowedFormOffersOnlyCommandsThatRun(t *testing.T) {
+	m := s4Model(t)
+	for name, form := range allowedCommandForms {
+		for _, command := range commandsOfForm(form) {
+			if !m.validateCommand(command) {
+				t.Errorf("the form of :%s offers :%s, which does not run", name, command)
+			}
 		}
 	}
-	if len(checked) < 6 {
-		t.Fatalf("%d commands check their argument, want at least 6", len(checked))
+}
+
+func TestL7_TheSortFormOffersEveryFieldAndDirection(t *testing.T) {
+	offered := commandsOfForm(allowedCommandForms["sort"])
+	for _, field := range model.ValidSortFields() {
+		for _, direction := range model.ValidSortDirections() {
+			if want := fmt.Sprintf("sort %s %s", field, direction); !slices.Contains(offered, want) {
+				t.Errorf("the form of :sort does not offer :%s", want)
+			}
+		}
 	}
+}
+
+func commandsOfForm(form string) []string {
+	commands := []string{""}
+	for _, word := range strings.Fields(strings.TrimPrefix(form, ":")) {
+		var longer []string
+		for _, command := range commands {
+			for _, choice := range strings.Split(strings.Trim(word, "[]"), "|") {
+				longer = append(longer, strings.TrimSpace(command+" "+choice))
+			}
+		}
+		commands = longer
+	}
+	return commands
 }
 
 func TestL7_ScopeArgumentThatMatchesNothingComesBackAsTyped(t *testing.T) {
 	m := s4Model(t)
 	for _, kind := range []string{"cluster", "namespace", "project", "appset"} {
-		if name, ok := m.scopeArgName(kind, "No-Such-Thing"); ok || name != "No-Such-Thing" {
-			t.Errorf("%s: got %q, %v, want the typed name and false", kind, name, ok)
+		if name := m.scopeArgName(kind, "No-Such-Thing"); name != "No-Such-Thing" {
+			t.Errorf("%s: got %q, want the typed name", kind, name)
 		}
 	}
 }
