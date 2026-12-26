@@ -88,11 +88,10 @@ func newDefaultRequestClient(server *model.Server) *http.Client {
 			Timeout:   5 * time.Second,
 			KeepAlive: 30 * time.Second,
 		}).DialContext,
-		TLSHandshakeTimeout:   10 * time.Second,
-		ResponseHeaderTimeout: 10 * time.Second,
-		IdleConnTimeout:       30 * time.Second,
-		MaxIdleConns:          10,
-		MaxIdleConnsPerHost:   2,
+		TLSHandshakeTimeout: 10 * time.Second,
+		IdleConnTimeout:     30 * time.Second,
+		MaxIdleConns:        10,
+		MaxIdleConnsPerHost: 2,
 	}
 
 	if server.Insecure {
@@ -269,6 +268,7 @@ type requestTarget struct {
 	path    string
 	url     string
 	timeout string
+	started time.Time
 }
 
 func (c *Client) request(ctx context.Context, method, path string, body interface{}) ([]byte, error) {
@@ -277,6 +277,7 @@ func (c *Client) request(ctx context.Context, method, path string, body interfac
 		path:    path,
 		timeout: requestTimeoutString(ctx),
 		url:     c.buildURL(path),
+		started: time.Now(),
 	}
 
 	req, err := c.newJSONRequest(ctx, target, body)
@@ -301,7 +302,7 @@ func (c *Client) request(ctx context.Context, method, path string, body interfac
 
 func requestTimeoutString(ctx context.Context) string {
 	if d, ok := appcontext.GetTimeoutDuration(ctx); ok {
-		return d.Round(time.Second).String()
+		return d.String()
 	}
 	return appcontext.DefaultTimeouts.API.String()
 }
@@ -388,6 +389,7 @@ func requestCanceledError(target requestTarget, err error) *apperrors.ArgonautEr
 }
 
 func networkTimeoutError(target requestTarget, err error) *apperrors.ArgonautError {
+	passed := time.Since(target.started).Round(time.Second).String()
 	cblog.With("component", "api", "op", "http").Warn("Network timeout",
 		"method", target.method,
 		"url", sanitizeURL(target.url),
@@ -395,10 +397,10 @@ func networkTimeoutError(target requestTarget, err error) *apperrors.ArgonautErr
 		"error", err.Error(),
 	)
 	return apperrors.TimeoutError("NETWORK_TIMEOUT",
-		fmt.Sprintf("Network connection timed out after %s", target.timeout)).
+		fmt.Sprintf("Network connection timed out after %s", passed)).
 		WithContext("method", target.method).
 		WithContext("url", target.url).
-		WithContext("timeout", target.timeout).
+		WithContext("timeout", passed).
 		WithUserAction("Check network/firewall settings and TLS configuration. Increase request_timeout if needed")
 }
 
