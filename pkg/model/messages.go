@@ -289,6 +289,7 @@ type AuthErrorMsg struct {
 	Error         error
 	SwitchEpoch   int
 	AskedRollback *RollbackState
+	SentRollback  *RollbackState
 }
 
 type ApiErrorMsg struct {
@@ -299,6 +300,7 @@ type ApiErrorMsg struct {
 	SwitchEpoch int
 
 	RollbackHistoryOf *RollbackState
+	SentRollback      *RollbackState
 }
 
 type StructuredErrorMsg struct {
@@ -439,6 +441,7 @@ type RollbackExecutedMsg struct {
 	AppNamespace *string
 	Success      bool
 	Watch        bool
+	SentRollback *RollbackState
 }
 
 type ResourceTreeLoadedMsg struct {
