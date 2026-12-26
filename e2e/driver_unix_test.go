@@ -85,8 +85,6 @@ type TUITestFramework struct {
 	// deltaHint leaves the "install delta" tip on (it is off by default so
 	// status-bar assertions do not depend on delta being installed)
 	deltaHint bool
-
-	ctrlCSendsASignal bool
 }
 
 func NewTUITest(t *testing.T) *TUITestFramework {
@@ -205,7 +203,7 @@ delta_hint = false`
 	return os.WriteFile(configPath, []byte(testConfig), 0600)
 }
 
-func (tf *TUITestFramework) StartApp(extraEnv ...string) error {
+func (tf *TUITestFramework) StartAppArgs(args []string, extraEnv ...string) error {
 	tf.t.Helper()
 	if err := ensureBinary(tf.t); err != nil {
 		return err
@@ -214,13 +212,13 @@ func (tf *TUITestFramework) StartApp(extraEnv ...string) error {
 	if tf.binOverride != "" {
 		bin = tf.binOverride
 	}
-	tf.cmd = exec.Command(bin)
+	tf.cmd = exec.Command(bin, args...)
+	tf.cmd.SysProcAttr = hangUpWithItsTerminal()
 	p, t, err := pty.Open()
 	if err != nil {
 		return err
 	}
 	tf.pty, tf.tty = p, t
-
 	tf.cmd.Stdout, tf.cmd.Stdin, tf.cmd.Stderr = t, t, t
 	if tf.workspace != "" {
 		tf.cmd.Dir = tf.workspace
@@ -267,68 +265,8 @@ func (tf *TUITestFramework) StartApp(extraEnv ...string) error {
 	return nil
 }
 
-func (tf *TUITestFramework) StartAppArgs(args []string, extraEnv ...string) error {
-	tf.t.Helper()
-	if err := ensureBinary(tf.t); err != nil {
-		return err
-	}
-	bin := binPath
-	if tf.binOverride != "" {
-		bin = tf.binOverride
-	}
-	tf.cmd = exec.Command(bin, args...)
-	if tf.ctrlCSendsASignal {
-		tf.cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true}
-	}
-	p, t, err := pty.Open()
-	if err != nil {
-		return err
-	}
-	tf.pty, tf.tty = p, t
-	tf.cmd.Stdout, tf.cmd.Stdin, tf.cmd.Stderr = t, t, t
-	if tf.workspace != "" {
-		tf.cmd.Dir = tf.workspace
-	}
-	configDir := filepath.Join(tf.workspace, ".config", "argonaut")
-	if err := os.MkdirAll(configDir, 0755); err != nil {
-		return err
-	}
-	configPath := filepath.Join(configDir, "config.toml")
-	if err := tf.writeArgonautTestConfig(configPath); err != nil {
-		return err
-	}
-
-	env := append(os.Environ(),
-		"TERM=xterm-256color",
-		"LC_ALL=C",
-		"LANG=C",
-		"HOME="+tf.workspace,
-		"ARGONAUT_E2E=1",
-		"ARGONAUT_CONFIG="+configPath,
-		"XDG_CONFIG_HOME=",
-		"ARGONAUT_RETRY_MAX_ATTEMPTS=2",
-		"ARGONAUT_RETRY_INITIAL_DELAY=10ms",
-		"ARGONAUT_WATCH_SCOPE_DEBOUNCE=10ms",
-		"ARGONAUT_WATCH_BATCH_DRAIN=20ms",
-	)
-	env = mergeEnv(env, extraEnv)
-	tf.cmd.Env = env
-
-	if tf.vtRows == 0 || tf.vtCols == 0 {
-		tf.vtRows, tf.vtCols = 40, 120
-	}
-	ws := struct{ Row, Col, X, Y uint16 }{uint16(tf.vtRows), uint16(tf.vtCols), 0, 0}
-	syscall.Syscall(syscall.SYS_IOCTL, p.Fd(), uintptr(syscall.TIOCSWINSZ), uintptr(unsafe.Pointer(&ws)))
-
-	tf.vt = vt10x.New(vt10x.WithSize(tf.vtCols, tf.vtRows))
-
-	if err := tf.cmd.Start(); err != nil {
-		_ = p.Close()
-		_ = t.Close()
-		return err
-	}
-	go tf.readLoop()
-	return nil
+func hangUpWithItsTerminal() *syscall.SysProcAttr {
+	return &syscall.SysProcAttr{Setsid: true, Setctty: true}
 }
 
 func (tf *TUITestFramework) readLoop() {
