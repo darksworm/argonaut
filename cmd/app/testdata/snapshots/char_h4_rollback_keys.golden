@@ -240,6 +240,25 @@ cmd: ran
     msg.AppName = "web"
     msg.AppNamespace = &"team-b"
     msg.Success = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc333"
+    msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb222"
+    msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa111"
+    msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.SentRollback.SelectedIdx = 1
+    msg.SentRollback.CurrentRevision = "ccc333"
+    msg.SentRollback.Loading = true
+    msg.SentRollback.Mode = "confirm"
+    msg.SentRollback.DetailOffset = 2
+    msg.SentRollback.ConfirmSelected = 1
 api:
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web"}
 
@@ -637,6 +656,24 @@ cmd: ran
     msg.AppName = "web"
     msg.AppNamespace = &"team-b"
     msg.Success = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc333"
+    msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb222"
+    msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa111"
+    msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.SentRollback.SelectedIdx = 1
+    msg.SentRollback.CurrentRevision = "ccc333"
+    msg.SentRollback.Loading = true
+    msg.SentRollback.Mode = "confirm"
+    msg.SentRollback.DetailOffset = 2
 api:
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web"}
 
@@ -656,6 +693,25 @@ cmd: ran
     msg.AppName = "web"
     msg.AppNamespace = &"team-b"
     msg.Success = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc333"
+    msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb222"
+    msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa111"
+    msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.SentRollback.SelectedIdx = 1
+    msg.SentRollback.CurrentRevision = "ccc333"
+    msg.SentRollback.Loading = true
+    msg.SentRollback.Mode = "confirm"
+    msg.SentRollback.DetailOffset = 2
+    msg.SentRollback.ConfirmSelected = 2
 api:
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web"}
 
@@ -670,6 +726,27 @@ cmd: ran
     msg.AppNamespace = &"team-b"
     msg.Success = true
     msg.Watch = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc333"
+    msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb222"
+    msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa111"
+    msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.SentRollback.SelectedIdx = 1
+    msg.SentRollback.CurrentRevision = "ccc333"
+    msg.SentRollback.Loading = true
+    msg.SentRollback.Mode = "confirm"
+    msg.SentRollback.Prune = true
+    msg.SentRollback.Watch = true
+    msg.SentRollback.DetailOffset = 2
+    msg.SentRollback.ConfirmSelected = 1
 api:
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
 
@@ -682,6 +759,26 @@ cmd: ran
     msg.AppName = "web"
     msg.AppNamespace = &"team-b"
     msg.Success = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc333"
+    msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb222"
+    msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa111"
+    msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.SentRollback.SelectedIdx = 1
+    msg.SentRollback.CurrentRevision = "ccc333"
+    msg.SentRollback.Loading = true
+    msg.SentRollback.Mode = "confirm"
+    msg.SentRollback.Prune = true
+    msg.SentRollback.AutoSyncEnabled = true
+    msg.SentRollback.DetailOffset = 2
 api:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -695,6 +792,24 @@ cmd: ran
     msg.AppName = "web"
     msg.AppNamespace = &"team-a"
     msg.Success = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-a"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc333"
+    msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb222"
+    msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa111"
+    msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.SentRollback.CurrentRevision = "ccc333"
+    msg.SentRollback.Loading = true
+    msg.SentRollback.Mode = "confirm"
+    msg.SentRollback.DetailOffset = 2
+    msg.SentRollback.ConfirmSelected = 1
 api:
   POST /api/v1/applications/web/rollback?appNamespace=team-a body={"appNamespace":"team-a","id":3,"name":"web"}
 
@@ -706,6 +821,24 @@ cmd: ran
   msg model.RollbackExecutedMsg
     msg.AppName = "web"
     msg.Success = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc333"
+    msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb222"
+    msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa111"
+    msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+    msg.SentRollback.SelectedIdx = 1
+    msg.SentRollback.CurrentRevision = "ccc333"
+    msg.SentRollback.Loading = true
+    msg.SentRollback.Mode = "confirm"
+    msg.SentRollback.DetailOffset = 2
+    msg.SentRollback.ConfirmSelected = 1
 api:
   POST /api/v1/applications/web/rollback body={"id":2,"name":"web"}
 

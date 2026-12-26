@@ -1361,14 +1361,15 @@ func (r rollbackExecution) run() tea.Msg {
 		AppNamespace: r.request.AppNamespace,
 		Success:      true,
 		Watch:        r.watchAfter,
+		SentRollback: r.screen,
 	}
 }
 
 func (r rollbackExecution) rollbackFailed(prefix string, err error) tea.Msg {
 	if isAuthenticationError(err.Error()) {
-		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch, AskedRollback: r.screen}
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch, AskedRollback: r.screen, SentRollback: r.screen}
 	}
-	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch}
+	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch, SentRollback: r.screen}
 }
 
 func (m *Model) startRollbackDiffSession(appName string, appNamespace *string, revision string, currentRevision string) tea.Cmd {

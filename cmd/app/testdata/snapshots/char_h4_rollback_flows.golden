@@ -62,6 +62,25 @@ cmd: set
   msg.AppNamespace = &"team-a"
   msg.Success = true
   msg.Watch = true
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-a"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc333"
+  msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb222"
+  msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa111"
+  msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.SentRollback.CurrentRevision = "ccc333"
+  msg.SentRollback.Loading = true
+  msg.SentRollback.Mode = "confirm"
+  msg.SentRollback.Prune = true
+  msg.SentRollback.Watch = true
+  msg.SentRollback.ConfirmSelected = 1
 state:
   ~ state.Mode: "rollback" -> "normal"
   ~ state.Navigation.View: "apps" -> "tree"
@@ -178,6 +197,25 @@ cmd: set
   msg.AppNamespace = &"team-b"
   msg.Success = true
   msg.Watch = true
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-b"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc333"
+  msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb222"
+  msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa111"
+  msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.SentRollback.SelectedIdx = 1
+  msg.SentRollback.CurrentRevision = "ccc333"
+  msg.SentRollback.Loading = true
+  msg.SentRollback.Mode = "confirm"
+  msg.SentRollback.Watch = true
+  msg.SentRollback.LoadSeq = 1
 state:
   ~ state.Mode: "rollback" -> "normal"
   ~ state.Navigation.View: "apps" -> "tree"
@@ -348,6 +386,24 @@ cmd: set
   msg.AppNamespace = &"team-b"
   msg.Success = true
   msg.Watch = true
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-b"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc333"
+  msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb222"
+  msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa111"
+  msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.SentRollback.CurrentRevision = "ccc333"
+  msg.SentRollback.Loading = true
+  msg.SentRollback.Mode = "confirm"
+  msg.SentRollback.Watch = true
+  msg.SentRollback.ConfirmSelected = 1
 state:
   ~ state.Mode: "rollback" -> "normal"
   ~ state.UI.TreeApp.Name: "api" -> "web"
@@ -522,6 +578,23 @@ cmd: set
   msg.AppName = "api"
   msg.AppNamespace = &"argocd"
   msg.Success = true
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "api"
+  msg.SentRollback.AppNamespace = &"argocd"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc333"
+  msg.SentRollback.Rows[0].DeployedAt = &2026-08-03T10:00:00Z
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb222"
+  msg.SentRollback.Rows[1].DeployedAt = &2026-08-02T10:00:00Z
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa111"
+  msg.SentRollback.Rows[2].DeployedAt = &2026-08-01T10:00:00Z
+  msg.SentRollback.CurrentRevision = "ccc333"
+  msg.SentRollback.Loading = true
+  msg.SentRollback.Mode = "confirm"
+  msg.SentRollback.ConfirmSelected = 1
 state:
   ~ state.Mode: "rollback" -> "normal"
   ~ state.Modals.RollbackAppName: &"api" -> nil

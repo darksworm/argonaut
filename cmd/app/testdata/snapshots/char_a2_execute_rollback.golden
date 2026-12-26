@@ -45,6 +45,19 @@ run:
     msg.AppNamespace = &"team-b"
     msg.Success = true
     msg.Watch = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -56,6 +69,19 @@ logs: none
   msg.AppNamespace = &"team-b"
   msg.Success = true
   msg.Watch = true
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-b"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc3333"
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb2222"
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa1111"
+  msg.SentRollback.CurrentRevision = "ccc3333"
+  msg.SentRollback.Mode = "list"
+  msg.SentRollback.Watch = true
 state:
   ~ state.Mode: "rollback" -> "normal"
   ~ state.Navigation.View: "apps" -> "tree"
@@ -104,6 +130,19 @@ run:
     msg.AppNamespace = &"team-a"
     msg.Success = true
     msg.Watch = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-a","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-a body={"appNamespace":"team-a","id":2,"name":"web","prune":true}
@@ -120,6 +159,19 @@ run:
     msg.AppNamespace = &"team-b"
     msg.Success = true
     msg.Watch = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
 tools: none ran
@@ -146,6 +198,7 @@ run:
     msg.AskedRollback.CurrentRevision = "ccc3333"
     msg.AskedRollback.Mode = "list"
     msg.AskedRollback.Watch = true
+    msg.SentRollback = &msg.AskedRollback
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
 tools: none ran
@@ -167,6 +220,7 @@ logs: none
   msg.AskedRollback.CurrentRevision = "ccc3333"
   msg.AskedRollback.Mode = "list"
   msg.AskedRollback.Watch = true
+  msg.SentRollback = &msg.AskedRollback
 state:
   ~ state.Rollback.Error: "" -> "Authentication required: failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
   ~ err: nil -> error(*fmt.wrapError) "failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
@@ -179,6 +233,19 @@ run:
   msg model.ApiErrorMsg
     msg.Message = "Failed to disable auto-sync: failed to disable auto-sync for web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
     msg.SwitchEpoch = 2
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
 tools: none ran
@@ -187,6 +254,19 @@ logs: none
 == msg model.ApiErrorMsg
   msg.Message = "Failed to disable auto-sync: failed to disable auto-sync for web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
   msg.SwitchEpoch = 2
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-b"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc3333"
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb2222"
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa1111"
+  msg.SentRollback.CurrentRevision = "ccc3333"
+  msg.SentRollback.Mode = "list"
+  msg.SentRollback.Watch = true
 state:
   ~ state.Rollback.Error: "" -> "Failed to disable auto-sync: failed to disable auto-sync for web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
 cmd: nil
@@ -211,6 +291,7 @@ run:
     msg.AskedRollback.CurrentRevision = "ccc3333"
     msg.AskedRollback.Mode = "list"
     msg.AskedRollback.Watch = true
+    msg.SentRollback = &msg.AskedRollback
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -233,6 +314,7 @@ logs: none
   msg.AskedRollback.CurrentRevision = "ccc3333"
   msg.AskedRollback.Mode = "list"
   msg.AskedRollback.Watch = true
+  msg.SentRollback = &msg.AskedRollback
 state:
   ~ state.Rollback.Error: "" -> "Authentication required: failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
   ~ err: nil -> error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
@@ -245,6 +327,19 @@ run:
   msg model.ApiErrorMsg
     msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
     msg.SwitchEpoch = 2
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -254,6 +349,19 @@ logs: none
 == msg model.ApiErrorMsg
   msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
   msg.SwitchEpoch = 2
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-b"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc3333"
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb2222"
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa1111"
+  msg.SentRollback.CurrentRevision = "ccc3333"
+  msg.SentRollback.Mode = "list"
+  msg.SentRollback.Watch = true
 state:
   ~ state.Rollback.Error: "" -> "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
 cmd: nil
@@ -278,6 +386,7 @@ run:
     msg.AskedRollback.CurrentRevision = "ccc3333"
     msg.AskedRollback.Mode = "list"
     msg.AskedRollback.Watch = true
+    msg.SentRollback = &msg.AskedRollback
 requests:
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
 tools: none ran
@@ -291,6 +400,19 @@ run:
   msg model.ApiErrorMsg
     msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
     msg.SwitchEpoch = 2
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
 tools: none ran
@@ -307,6 +429,18 @@ run:
     msg.AppNamespace = &"team-b"
     msg.Success = true
     msg.Watch = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -323,6 +457,19 @@ run:
     msg.AppName = "web"
     msg.AppNamespace = &"team-b"
     msg.Success = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -333,6 +480,19 @@ logs: none
   msg.AppName = "web"
   msg.AppNamespace = &"team-b"
   msg.Success = true
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-b"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc3333"
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb2222"
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa1111"
+  msg.SentRollback.CurrentRevision = "ccc3333"
+  msg.SentRollback.Mode = "list"
+  msg.SentRollback.Watch = true
 state:
   ~ state.Mode: "rollback" -> "normal"
   ~ state.Rollback: &model.RollbackState -> nil
@@ -364,6 +524,19 @@ run:
     msg.AppNamespace = &"team-b"
     msg.Success = true
     msg.Watch = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -379,6 +552,19 @@ run:
   msg model.ApiErrorMsg
     msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
     msg.SwitchEpoch = 2
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
+    msg.SentRollback.Watch = true
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -388,6 +574,19 @@ logs: none
 == msg model.ApiErrorMsg
   msg.Message = "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
   msg.SwitchEpoch = 2
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-b"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc3333"
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb2222"
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa1111"
+  msg.SentRollback.CurrentRevision = "ccc3333"
+  msg.SentRollback.Mode = "list"
+  msg.SentRollback.Watch = true
 state: unchanged
 cmd: nil
 
@@ -400,6 +599,18 @@ run:
     msg.AppName = "web"
     msg.AppNamespace = &"team-b"
     msg.Success = true
+    msg.SentRollback = &model.RollbackState
+    msg.SentRollback.AppName = "web"
+    msg.SentRollback.AppNamespace = &"team-b"
+    msg.SentRollback.Rows.len = 3
+    msg.SentRollback.Rows[0].ID = 3
+    msg.SentRollback.Rows[0].Revision = "ccc3333"
+    msg.SentRollback.Rows[1].ID = 2
+    msg.SentRollback.Rows[1].Revision = "bbb2222"
+    msg.SentRollback.Rows[2].ID = 1
+    msg.SentRollback.Rows[2].Revision = "aaa1111"
+    msg.SentRollback.CurrentRevision = "ccc3333"
+    msg.SentRollback.Mode = "list"
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -410,6 +621,18 @@ logs: none
   msg.AppName = "web"
   msg.AppNamespace = &"team-b"
   msg.Success = true
+  msg.SentRollback = &model.RollbackState
+  msg.SentRollback.AppName = "web"
+  msg.SentRollback.AppNamespace = &"team-b"
+  msg.SentRollback.Rows.len = 3
+  msg.SentRollback.Rows[0].ID = 3
+  msg.SentRollback.Rows[0].Revision = "ccc3333"
+  msg.SentRollback.Rows[1].ID = 2
+  msg.SentRollback.Rows[1].Revision = "bbb2222"
+  msg.SentRollback.Rows[2].ID = 1
+  msg.SentRollback.Rows[2].Revision = "aaa1111"
+  msg.SentRollback.CurrentRevision = "ccc3333"
+  msg.SentRollback.Mode = "list"
 state:
   ~ state.Mode: "rollback" -> "normal"
   ~ state.Rollback: &model.RollbackState -> nil
