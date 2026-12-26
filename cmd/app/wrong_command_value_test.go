@@ -1,7 +1,9 @@
 package main
 
 import (
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"charm.land/lipgloss/v2"
 )
@@ -75,5 +77,18 @@ func TestCommandBar_CutsEveryReasonToStayOnOneLine(t *testing.T) {
 				t.Errorf("want 1 line of text between 2 borders, got %d lines", got)
 			}
 		})
+	}
+}
+
+func TestCommandBar_CutsAReasonOnlyBetweenWholeCharacters(t *testing.T) {
+	m, _ := namedTerminateListModel(t)
+	for cols := 40; cols <= 80; cols++ {
+		m.state.Terminal.Cols = cols
+
+		s4Enter(m, "theme "+strings.Repeat("界", 10))
+
+		if bar := m.renderEnhancedCommandBar(); !utf8.ValidString(bar) {
+			t.Errorf("at %d columns the bar holds a part of a character: %q", cols, stripANSI(bar))
+		}
 	}
 }
