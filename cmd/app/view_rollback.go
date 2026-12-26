@@ -212,7 +212,7 @@ func (m *Model) rollbackListBody(frame *paneFrame, bodyWidth int) []string {
 	case rb == nil || rb.Loading:
 		body = append(body, dim.Render("Loading deployment history…"))
 	case rb.Error != "":
-		for _, part := range wrapAnsiToWidth(rb.Error, bodyWidth) {
+		for _, part := range wrapTextLines(rb.Error, bodyWidth) {
 			body = append(body, lipgloss.NewStyle().Foreground(currentPalette.Danger).Render(part))
 		}
 	case len(rb.Rows) == 0:
@@ -413,13 +413,22 @@ func (w *rollbackDetailWriter) deployment(rb *model.RollbackState) {
 }
 
 func (w *rollbackDetailWriter) field(name, value string, style lipgloss.Style) {
-	for i, part := range wrapAnsiToWidth(value, max(1, w.width-rollbackLabelWidth)) {
+	for i, part := range wrapTextLines(value, max(1, w.width-rollbackLabelWidth)) {
 		if i == 0 {
 			w.lines = append(w.lines, w.dim.Render(fmt.Sprintf("%-*s", rollbackLabelWidth, name))+style.Render(part))
 		} else {
 			w.lines = append(w.lines, strings.Repeat(" ", rollbackLabelWidth)+style.Render(part))
 		}
 	}
+}
+
+func wrapTextLines(text string, width int) []string {
+	var lines []string
+	unixText := strings.ReplaceAll(text, "\r\n", "\n")
+	for _, line := range strings.Split(strings.TrimSpace(unixText), "\n") {
+		lines = append(lines, wrapAnsiToWidth(line, width)...)
+	}
+	return lines
 }
 
 func (w *rollbackDetailWriter) initiator(row *model.RollbackRow) {
