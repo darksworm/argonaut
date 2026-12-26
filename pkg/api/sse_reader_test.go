@@ -595,17 +595,15 @@ func BenchmarkAccumulatingSSEReader_MixedSizes(b *testing.B) {
 
 func TestAccumulatingSSEReader_AClosedReaderLeavesItsBufferToALaterOne(t *testing.T) {
 	const readers = 100
-	allocated := 0
-	allocate := bufferPool.New
-	t.Cleanup(func() { bufferPool.New = allocate })
-	bufferPool.New = func() any {
-		allocated++
-		return allocate()
-	}
+	leftByClosedReaders := map[*byte]bool{}
 	for range readers {
-		_ = NewAccumulatingSSEReader(io.NopCloser(strings.NewReader("")), nil).Close()
+		reader := NewAccumulatingSSEReader(io.NopCloser(strings.NewReader("")), nil)
+		buffer := &reader.buffer[0]
+		if leftByClosedReaders[buffer] {
+			return
+		}
+		_ = reader.Close()
+		leftByClosedReaders[buffer] = true
 	}
-	if allocated == readers {
-		t.Errorf("each of %d readers got a new buffer, want closed readers to hand theirs on", readers)
-	}
+	t.Errorf("none of %d readers got the buffer of a reader closed before it", readers)
 }
