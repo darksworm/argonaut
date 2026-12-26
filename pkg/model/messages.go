@@ -384,6 +384,7 @@ type SyncCompletedMsg struct {
 
 type MultiSyncCompletedMsg struct {
 	AppCount    int
+	BusyApps    []AppActionTarget
 	Success     bool
 	SwitchEpoch int
 }

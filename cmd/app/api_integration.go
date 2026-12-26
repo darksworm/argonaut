@@ -862,23 +862,27 @@ type multiAppSync struct {
 func (s multiAppSync) run() tea.Msg {
 	apiService := services.NewArgoApiService(s.server)
 
+	var busy []model.AppActionTarget
 	for _, checkKey := range s.apps {
-		if failed := s.syncApp(apiService, model.CheckedAppTarget(checkKey)); failed != nil {
-			return failed
+		app := model.CheckedAppTarget(checkKey)
+		err := s.syncApp(apiService, app)
+		switch {
+		case err == nil:
+		case api.IsAnotherOperationInProgress(err):
+			busy = append(busy, app)
+		default:
+			return appSyncCall{appName: app.AppName, epoch: s.epoch}.failed("multi-sync", err)
 		}
 	}
 
-	return model.MultiSyncCompletedMsg{AppCount: len(s.apps), Success: true, SwitchEpoch: s.epoch}
+	return model.MultiSyncCompletedMsg{AppCount: len(s.apps), BusyApps: busy, Success: len(busy) == 0, SwitchEpoch: s.epoch}
 }
 
-func (s multiAppSync) syncApp(apiService services.ArgoApiService, app model.AppActionTarget) tea.Msg {
+func (s multiAppSync) syncApp(apiService services.ArgoApiService, app model.AppActionTarget) error {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
-	err := apiService.SyncApplication(ctx, s.server, app.AppName, app.AppNamespace, s.opts)
-	cancel()
-	if err != nil {
-		return appSyncCall{appName: app.AppName, epoch: s.epoch}.failed("multi-sync", err)
-	}
-	return nil
+	defer cancel()
+
+	return apiService.SyncApplication(ctx, s.server, app.AppName, app.AppNamespace, s.opts)
 }
 
 func (m *Model) deleteApplication(req model.AppDeleteRequestMsg) tea.Cmd {
@@ -983,6 +987,9 @@ func (c appSyncCall) run() tea.Msg {
 	err := apiService.SyncApplication(ctx, c.server, c.appName, c.appNamespace, c.opts)
 	if err != nil {
 		cblog.With("component", "api").Error("Sync failed", "app", c.appName, "err", err)
+		if api.IsAnotherOperationInProgress(err) {
+			return c.refusedAsBusy()
+		}
 		return c.failed("sync", err)
 	}
 
