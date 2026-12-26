@@ -3,6 +3,7 @@ package treeview
 import (
 	"fmt"
 	"image/color"
+	"maps"
 	"sort"
 	"strings"
 	"time"
@@ -266,6 +267,9 @@ func (v *TreeView) SetData(tree *api.ResourceTree) {
 }
 
 func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
+	rowsDownToCursor := v.uidsDownToCursor()
+	_, wasShown := v.rootByApp[appName]
+	cursorStaysOnTop := v.selIdx <= 0 && !wasShown
 	v.removeUpsertApp(appName)
 	up := v.buildUpsertNodes(appName, tree)
 	up.linkUpsertParents(tree)
@@ -275,6 +279,66 @@ func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
 	v.expandUpsertKeys(up.appKeys)
 	v.sortUpsertRootsByAppName()
 	v.rebuildOrder()
+	if !cursorStaysOnTop {
+		v.putCursorBack(rowsDownToCursor)
+	}
+	v.dropMarksOfGoneResources()
+}
+
+func (v *TreeView) uidsDownToCursor() []string {
+	rows := max(0, min(v.selIdx+1, len(v.order)))
+	return uidsOfRows(v.order[:rows])
+}
+
+func uidsOfRows(rows []*treeNode) []string {
+	uids := make([]string, len(rows))
+	for i, node := range rows {
+		uids[i] = node.uid
+	}
+	return uids
+}
+
+func (v *TreeView) putCursorBack(rowsDownToCursor []string) {
+	rowsNow := uidsOfRows(v.order)
+	cursor := len(rowsDownToCursor) - 1
+	for row := cursor; row >= 0; row-- {
+		idx, stillShown := rowNowOf(rowsDownToCursor[:row+1], rowsNow)
+		if !stillShown {
+			continue
+		}
+		if row < cursor {
+			idx++
+		}
+		v.SetSelectedIndex(idx)
+		return
+	}
+}
+
+func rowNowOf(rowsDownToIt, rowsNow []string) (int, bool) {
+	uid := rowsDownToIt[len(rowsDownToIt)-1]
+	itsRowsNow := rowsShowing(uid, rowsNow)
+	if len(itsRowsNow) == 0 {
+		return 0, false
+	}
+	itsRowsBefore := rowsShowing(uid, rowsDownToIt)
+	return itsRowsNow[min(len(itsRowsBefore), len(itsRowsNow))-1], true
+}
+
+func rowsShowing(uid string, rows []string) []int {
+	var showing []int
+	for i, rowUID := range rows {
+		if rowUID == uid {
+			showing = append(showing, i)
+		}
+	}
+	return showing
+}
+
+func (v *TreeView) dropMarksOfGoneResources() {
+	maps.DeleteFunc(v.selectedUIDs, func(uid string, _ bool) bool {
+		_, inTree := v.nodesByUID[uid]
+		return !inTree
+	})
 }
 
 type upsertApp struct {
