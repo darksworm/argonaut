@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	stdErrors "errors"
 	"strings"
 
@@ -18,7 +19,7 @@ func diffFailureReason(err error) string {
 	if stdErrors.Is(err, context.DeadlineExceeded) {
 		return "Request timed out"
 	}
-	reason := extractUserFriendlyError(err)
+	reason := printableText(extractUserFriendlyError(err))
 	if answer := plainTextAnswer(err); answer != "" {
 		return reason + ": " + answer
 	}
@@ -30,7 +31,7 @@ func plainTextAnswer(err error) string {
 	if !stdErrors.As(err, &argErr) {
 		return ""
 	}
-	answer := strings.TrimSpace(argErr.Details)
+	answer := printableText(argErr.Details)
 	if hasMarkup(answer) {
 		return ""
 	}
@@ -38,5 +39,15 @@ func plainTextAnswer(err error) string {
 }
 
 func hasMarkup(answer string) bool {
-	return answer != "" && strings.ContainsRune("{[<", rune(answer[0]))
+	return strings.HasPrefix(answer, "<") || isJSONObjectOrList(answer)
+}
+
+func isJSONObjectOrList(answer string) bool {
+	return strings.IndexAny(answer, "{[") == 0 && isJSONUpToItsEnd(answer)
+}
+
+func isJSONUpToItsEnd(answer string) bool {
+	var mistake *json.SyntaxError
+	err := json.Unmarshal([]byte(answer), new(any))
+	return !stdErrors.As(err, &mistake) || mistake.Offset == int64(len(answer))
 }
