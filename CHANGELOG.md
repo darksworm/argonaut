@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.21.1](https://github.com/darksworm/argonaut/compare/v2.21.0...v2.21.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep the keys under Context on the error screen in a fixed order ([#331](https://github.com/darksworm/argonaut/issues/331)) ([7900c61](https://github.com/darksworm/argonaut/commit/7900c61551094cbf00cb5d9360e618b9a4803031))
+
 ## [2.21.0](https://github.com/darksworm/argonaut/compare/v2.20.1...v2.21.0) (2026-12-24)
 
 
