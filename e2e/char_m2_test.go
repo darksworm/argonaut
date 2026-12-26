@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -136,7 +135,7 @@ func m2NullStdinWrapper(t *testing.T, ws, bin string) string {
 		bin = binPath
 	}
 	path := filepath.Join(ws, "m2-null-stdin")
-	body := fmt.Sprintf("#!/bin/sh\nexec setsid -c sh -c 'exec \"$0\" \"$@\" < /dev/null' %q \"$@\"\n", bin)
+	body := fmt.Sprintf("#!/bin/sh\nexec %q \"$@\" < /dev/null\n", bin)
 	if err := os.WriteFile(path, []byte(body), 0o755); err != nil {
 		t.Fatalf("write wrapper: %v", err)
 	}
@@ -572,9 +571,6 @@ func TestChar_M2_TinyTerminalAtLaunch(t *testing.T) {
 
 func TestChar_M2_StdinNotATerminal(t *testing.T) {
 	t.Parallel()
-	if _, err := exec.LookPath("setsid"); err != nil {
-		t.Skip("setsid not installed")
-	}
 	s := m2Start(t, m2Opts{k9s: m2QuickK9s(0), kube: m2SingleContext("cluster-a"), stdinNull: true})
 	_ = s.tf.Send("jK")
 	if !s.tf.WaitForScreen("k9s Error", 10*time.Second) {
