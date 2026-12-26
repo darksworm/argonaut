@@ -1054,7 +1054,7 @@ func (c appRefreshCall) run() tea.Msg {
 	}
 
 	cblog.With("component", "api").Info("Refresh completed", "app", c.appName, "hard", c.hard)
-	return model.RefreshCompletedMsg{AppName: c.appName, Success: true, Hard: c.hard}
+	return model.RefreshCompletedMsg{AppName: c.appName, AppNamespace: c.appNamespace, Success: true, Hard: c.hard}
 }
 
 func (c appRefreshCall) failed(err error) tea.Msg {

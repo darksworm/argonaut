@@ -47,11 +47,12 @@ logs: none
 
 ### success, tree view: tree flash, apps map untouched
 == msg model.RefreshCompletedMsg
-  msg.AppName = "api"
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
   msg.Success = true
 state:
   ~ state.UI.RefreshFlashTree: false -> true
-  ~ statusService.currentStatus: "" -> "Refresh initiated for api"
+  ~ statusService.currentStatus: "" -> "Refresh initiated for web"
   ~ treeView.flashAll: false -> true
 cmd: set
 app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
@@ -60,12 +61,13 @@ logs: none
 
 ### hard, tree view without a tree view model
 == msg model.RefreshCompletedMsg
-  msg.AppName = "api"
+  msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
   msg.Success = true
   msg.Hard = true
 state:
   ~ state.UI.RefreshFlashTree: false -> true
-  ~ statusService.currentStatus: "" -> "Hard refresh initiated for api"
+  ~ statusService.currentStatus: "" -> "Hard refresh initiated for web"
 cmd: set
 app watch cleanups: 0, tree watch cleanups: 0, old tree stream done closed: false
 requests: none

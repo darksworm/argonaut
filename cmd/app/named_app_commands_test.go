@@ -329,3 +329,17 @@ func TestTreeReload_OfAGoneAppWithANamespaceShowsNoSyncSummaryOfTheShownApp(t *t
 		t.Errorf("web in team-b is gone: want no summary of web in team-a, got:\n%s", tree)
 	}
 }
+
+func TestTreeRefresh_FlashesTheTreeOnlyWhenItShowsTheRefreshedApp(t *testing.T) {
+	for command, wantFlash := range map[string]bool{"refresh": true, "refresh team-b/web": true, "refresh team-a/web": false, "refresh api": false} {
+		t.Run(command, func(t *testing.T) {
+			m, _ := treeRowModel(t, []string{"team-b/web"})
+
+			next, _ := m.Update(s4RunCommand(t, m, command))
+
+			if got := next.(*Model).state.UI.RefreshFlashTree; got != wantFlash {
+				t.Errorf("tree of team-b/web: want flash %t, got %t", wantFlash, got)
+			}
+		})
+	}
+}

@@ -20,6 +20,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
@@ -30,6 +31,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
     msg.Hard = true
 api:
@@ -41,6 +43,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
     msg.Success = true
 api:
   GET /api/v1/applications/web?appNamespace=team-b&refresh=true
@@ -51,6 +54,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
     msg.Hard = true
 api:
@@ -104,6 +108,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
@@ -114,6 +119,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
     msg.Hard = true
 api:
@@ -155,6 +161,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
@@ -219,6 +226,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
@@ -229,6 +237,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
     msg.Hard = true
 api:
@@ -240,6 +249,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
@@ -250,6 +260,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
@@ -268,6 +279,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/api?appNamespace=argocd&refresh=true
@@ -278,6 +290,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
     msg.Success = true
     msg.Hard = true
 api:
@@ -289,6 +302,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
@@ -307,6 +321,7 @@ state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
     msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
     msg.Success = true
 api:
   GET /api/v1/applications/worker?appNamespace=argocd&refresh=true
