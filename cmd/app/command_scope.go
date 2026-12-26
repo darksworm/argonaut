@@ -54,7 +54,7 @@ type commandCall struct {
 }
 
 func (m *Model) resolveCommandInput() (call commandCall, ok bool) {
-	raw := m.commandToRun(strings.TrimSpace(m.inputComponents.GetCommandValue()))
+	raw := m.completedCommandInput()
 	if raw == "" {
 		return call, false
 	}
@@ -63,6 +63,10 @@ func (m *Model) resolveCommandInput() (call commandCall, ok bool) {
 		return call, false
 	}
 	return m.parseCommandCall(raw), true
+}
+
+func (m *Model) completedCommandInput() string {
+	return m.commandToRun(strings.TrimSpace(m.inputComponents.GetCommandValue()))
 }
 
 func (m *Model) parseCommandCall(raw string) commandCall {

@@ -362,12 +362,12 @@ func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
 	if availableWidth <= 20 {
 		return ""
 	}
-	reason := truncateWithEllipsis(m.invalidCommandReason(line.typed), availableWidth-lipgloss.Width(" ()"))
+	reason := truncateWithEllipsis(m.invalidCommandReason(m.completedCommandInput()), availableWidth-lipgloss.Width(" ()"))
 	return lipgloss.NewStyle().Foreground(dimColor).Render(" (" + reason + ")")
 }
 
-func (m *Model) invalidCommandReason(typed string) string {
-	parts := strings.Fields(typed)
+func (m *Model) invalidCommandReason(refused string) string {
+	parts := strings.Fields(refused)
 	if len(parts) == 0 {
 		return unknownCommandText
 	}

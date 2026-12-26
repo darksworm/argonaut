@@ -39,7 +39,10 @@ func TestCommandBar_StaysOpenAndShowsTheAllowedFormOfTheCommand(t *testing.T) {
 		"events":              eventsForm,
 		"events nope":         eventsForm,
 		"events on nope":      eventsForm,
+		"eve":                 eventsForm,
+		"event":               eventsForm,
 		"delta-hint":          deltaHintForm,
+		"delta":               deltaHintForm,
 		"delta-hint nope":     deltaHintForm,
 		"delta-hint on extra": deltaHintForm,
 	} {

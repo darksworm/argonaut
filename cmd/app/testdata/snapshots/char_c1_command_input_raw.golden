@@ -26,7 +26,7 @@ in="cluster  " invalid=true width=80
 in="cluster p" invalid=false width=80
 "\x1b[90m> \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m                                                                  "
 in="cluster p" invalid=true width=80
-"\x1b[91m⚠ \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m\x1b[90m (Unknown cluster: p)\x1b[m                                             "
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m\x1b[90m (Unknown cluster: prod)\x1b[m                                          "
 in="cluster prod" invalid=false width=80
 "\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
 in="cluster prod" invalid=true width=80
@@ -34,7 +34,7 @@ in="cluster prod" invalid=true width=80
 in="cluster PROD" invalid=false width=80
 "\x1b[90m> \x1b[mcluster \x1b[96mPROD\x1b[m                                                                  "
 in="cluster PROD" invalid=true width=80
-"\x1b[91m⚠ \x1b[mcluster \x1b[96mPROD\x1b[m\x1b[90m (Unknown cluster: PROD)\x1b[m                                          "
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mPROD\x1b[m\x1b[90m (Unknown cluster: prod)\x1b[m                                          "
 in="cluster prod " invalid=false width=80
 "\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
 in="cluster prod " invalid=true width=80
@@ -106,11 +106,11 @@ in="zzz x" invalid=true width=80
 in="ev" invalid=false width=80
 "\x1b[90m> \x1b[mev\x1b[90ments on|off\x1b[m                                                                 "
 in="ev" invalid=true width=80
-"\x1b[91m⚠ \x1b[mev\x1b[90ments on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+"\x1b[91m⚠ \x1b[mev\x1b[90ments on|off\x1b[m\x1b[90m (use :events on|off [always])\x1b[m                                   "
 in="eve" invalid=false width=80
 "\x1b[90m> \x1b[meve\x1b[90mnts on|off\x1b[m                                                                 "
 in="eve" invalid=true width=80
-"\x1b[91m⚠ \x1b[meve\x1b[90mnts on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+"\x1b[91m⚠ \x1b[meve\x1b[90mnts on|off\x1b[m\x1b[90m (use :events on|off [always])\x1b[m                                   "
 in="events" invalid=false width=80
 "\x1b[90m> \x1b[mevents\x1b[90m on|off\x1b[m                                                                 "
 in="events" invalid=true width=80
@@ -150,7 +150,7 @@ in="EVENTS " invalid=true width=80
 in="Ev" invalid=false width=80
 "\x1b[90m> \x1b[mEv\x1b[90ments on|off\x1b[m                                                                 "
 in="Ev" invalid=true width=80
-"\x1b[91m⚠ \x1b[mEv\x1b[90ments on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+"\x1b[91m⚠ \x1b[mEv\x1b[90ments on|off\x1b[m\x1b[90m (use :events on|off [always])\x1b[m                                   "
 in="sort " invalid=false width=80
 "\x1b[90m> \x1b[msort \x1b[90mhealth\x1b[m                                                                   "
 in="sort " invalid=true width=80
@@ -222,7 +222,7 @@ in=" " invalid=true width=80
 in=" ev" invalid=false width=80
 "\x1b[90m> \x1b[m ev\x1b[90mnts on|off\x1b[m                                                                 "
 in=" ev" invalid=true width=80
-"\x1b[91m⚠ \x1b[m ev\x1b[90mnts on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+"\x1b[91m⚠ \x1b[m ev\x1b[90mnts on|off\x1b[m\x1b[90m (use :events on|off [always])\x1b[m                                   "
 in="cluster\u00a0prod" invalid=false width=80
 "\x1b[90m> \x1b[mcluster\u00a0prod                                                                  "
 in="cluster\u00a0prod" invalid=true width=80
@@ -285,7 +285,7 @@ in="cluster  " invalid=true width=80
 in="cluster p" invalid=false width=80
 "\x1b[90m> \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m                                                                  "
 in="cluster p" invalid=true width=80
-"\x1b[91m⚠ \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m\x1b[90m (Unknown cluster: p)\x1b[m                                             "
+"\x1b[91m⚠ \x1b[mcluster \x1b[91mp\x1b[m\x1b[90mrod\x1b[m\x1b[90m (Unknown cluster: prod)\x1b[m                                          "
 in="cluster prod" invalid=false width=80
 "\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
 in="cluster prod" invalid=true width=80
@@ -293,7 +293,7 @@ in="cluster prod" invalid=true width=80
 in="cluster PROD" invalid=false width=80
 "\x1b[90m> \x1b[mcluster \x1b[96mPROD\x1b[m                                                                  "
 in="cluster PROD" invalid=true width=80
-"\x1b[91m⚠ \x1b[mcluster \x1b[96mPROD\x1b[m\x1b[90m (Unknown cluster: PROD)\x1b[m                                          "
+"\x1b[91m⚠ \x1b[mcluster \x1b[96mPROD\x1b[m\x1b[90m (Unknown cluster: prod)\x1b[m                                          "
 in="cluster prod " invalid=false width=80
 "\x1b[90m> \x1b[mcluster \x1b[96mprod\x1b[m                                                                  "
 in="cluster prod " invalid=true width=80
@@ -365,11 +365,11 @@ in="zzz x" invalid=true width=80
 in="ev" invalid=false width=80
 "\x1b[90m> \x1b[mev\x1b[90ments on|off\x1b[m                                                                 "
 in="ev" invalid=true width=80
-"\x1b[91m⚠ \x1b[mev\x1b[90ments on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+"\x1b[91m⚠ \x1b[mev\x1b[90ments on|off\x1b[m\x1b[90m (use :events on|off [always])\x1b[m                                   "
 in="eve" invalid=false width=80
 "\x1b[90m> \x1b[meve\x1b[90mnts on|off\x1b[m                                                                 "
 in="eve" invalid=true width=80
-"\x1b[91m⚠ \x1b[meve\x1b[90mnts on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+"\x1b[91m⚠ \x1b[meve\x1b[90mnts on|off\x1b[m\x1b[90m (use :events on|off [always])\x1b[m                                   "
 in="events" invalid=false width=80
 "\x1b[90m> \x1b[mevents\x1b[90m on|off\x1b[m                                                                 "
 in="events" invalid=true width=80
@@ -409,7 +409,7 @@ in="EVENTS " invalid=true width=80
 in="Ev" invalid=false width=80
 "\x1b[90m> \x1b[mEv\x1b[90ments on|off\x1b[m                                                                 "
 in="Ev" invalid=true width=80
-"\x1b[91m⚠ \x1b[mEv\x1b[90ments on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+"\x1b[91m⚠ \x1b[mEv\x1b[90ments on|off\x1b[m\x1b[90m (use :events on|off [always])\x1b[m                                   "
 in="sort " invalid=false width=80
 "\x1b[90m> \x1b[msort \x1b[90mhealth\x1b[m                                                                   "
 in="sort " invalid=true width=80
@@ -481,7 +481,7 @@ in=" " invalid=true width=80
 in=" ev" invalid=false width=80
 "\x1b[90m> \x1b[m ev\x1b[90mnts on|off\x1b[m                                                                 "
 in=" ev" invalid=true width=80
-"\x1b[91m⚠ \x1b[m ev\x1b[90mnts on|off\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                    "
+"\x1b[91m⚠ \x1b[m ev\x1b[90mnts on|off\x1b[m\x1b[90m (use :events on|off [always])\x1b[m                                   "
 in="cluster\u00a0prod" invalid=false width=80
 "\x1b[90m> \x1b[mcluster\u00a0prod                                                                  "
 in="cluster\u00a0prod" invalid=true width=80
