@@ -41,7 +41,7 @@ func (m *Model) runTerminateCommand(arg string) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) openNamedAppTerminateConfirm(arg string) tea.Cmd {
-	app, refusal := m.appNamedInCommandOrNotice(arg)
+	app, refusal := m.appNamedInCommand(arg)
 	if refusal != nil {
 		return refusal
 	}

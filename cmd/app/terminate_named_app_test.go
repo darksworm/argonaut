@@ -62,24 +62,18 @@ func TestTerminateCommand_CompletesAPartOfANameLikeTheOtherAppCommands(t *testin
 	}
 }
 
-func TestTerminateCommand_WithANameThatFitsNoAppOrSeveralAppsStopsNothingAndSaysWhy(t *testing.T) {
-	for command, notice := range map[string]string{
-		"terminate nope":       "App not found: nope",
-		"terminate team-c/web": "App not found: team-c/web",
-		"terminate web":        namedAppAmbiguousNotice,
-	} {
-		for start, checked := range map[string][]string{"cursor on a running app": nil, "a running app checked": {"team-a"}} {
-			t.Run(start+", "+command, func(t *testing.T) {
-				m, apiLog := namedTerminateListModel(t, checked...)
+func TestTerminateCommand_WithANameThatFitsSeveralAppsStopsNothingAndSaysWhy(t *testing.T) {
+	for start, checked := range map[string][]string{"cursor on a running app": nil, "a running app checked": {"team-a"}} {
+		t.Run(start, func(t *testing.T) {
+			m, apiLog := namedTerminateListModel(t, checked...)
 
-				s4Enter(m, command)
-				sameNameFeedKeys(t, m, "y")
+			s4Enter(m, "terminate web")
+			sameNameFeedKeys(t, m, "y")
 
-				expectFooterNotice(t, m, notice)
-				if got := apiLog.Requests(); len(got) != 0 {
-					t.Errorf("want no request, got %v", got)
-				}
-			})
-		}
+			expectFooterNotice(t, m, namedAppAmbiguousNotice)
+			if got := apiLog.Requests(); len(got) != 0 {
+				t.Errorf("want no request, got %v", got)
+			}
+		})
 	}
 }

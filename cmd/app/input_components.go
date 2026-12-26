@@ -172,7 +172,7 @@ func (m *Model) validateCommandArgs(canonical string, parts []string) bool {
 	switch canonical {
 	case "cluster", "namespace", "project", "appset":
 		return m.isSuggestedArgument(canonical, arg)
-	case "app", "sync", "syncpolicy", "delete", "diff", "rollback", "resources":
+	case "app", "sync", "syncpolicy", "delete", "diff", "rollback", "resources", "terminate":
 		return len(m.appsNamed(arg)) > 0
 	case "theme":
 		return isThemeName(arg)
@@ -362,7 +362,24 @@ func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
 	if availableWidth <= 20 {
 		return ""
 	}
-	return lipgloss.NewStyle().Foreground(dimColor).Render(" (unknown command, see :help)")
+	reason := m.invalidCommandReason(line.typed, availableWidth-lipgloss.Width(" ()"))
+	return lipgloss.NewStyle().Foreground(dimColor).Render(" (" + reason + ")")
+}
+
+func (m *Model) invalidCommandReason(typed string, maxWidth int) string {
+	if name, ok := m.typedAppName(typed); ok {
+		return truncateWithEllipsis("App not found: "+name, maxWidth)
+	}
+	return "unknown command, see :help"
+}
+
+func (m *Model) typedAppName(typed string) (name string, ok bool) {
+	parts := strings.Fields(typed)
+	if len(parts) < 2 {
+		return "", false
+	}
+	command := m.autocompleteEngine.GetCommandInfo(parts[0])
+	return parts[1], command != nil && command.ArgType == "app"
 }
 
 func (m *Model) handleEnhancedSearchModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {

@@ -74,19 +74,19 @@ in="sync " invalid=true width=80
 in="sync web" invalid=false width=80
 "> sync web                                                                      "
 in="sync web" invalid=true width=80
-"⚠ sync web (unknown command, see :help)                                         "
+"⚠ sync web (App not found: web)                                                 "
 in="sync nope" invalid=false width=80
 "> sync nope                                                                     "
 in="sync nope" invalid=true width=80
-"⚠ sync nope (unknown command, see :help)                                        "
+"⚠ sync nope (App not found: nope)                                               "
 in="s web" invalid=false width=80
 "> s web                                                                         "
 in="s web" invalid=true width=80
-"⚠ s web (unknown command, see :help)                                            "
+"⚠ s web (App not found: web)                                                    "
 in="syncpolicy argocd/web" invalid=false width=80
 "> syncpolicy argocd/web                                                         "
 in="syncpolicy argocd/web" invalid=true width=80
-"⚠ syncpolicy argocd/web (unknown command, see :help)                            "
+"⚠ syncpolicy argocd/web (App not found: argocd/web)                             "
 in="logs" invalid=false width=80
 "> logs                                                                          "
 in="logs" invalid=true width=80
@@ -333,19 +333,19 @@ in="sync " invalid=true width=80
 in="sync web" invalid=false width=80
 "> sync web                                                                      "
 in="sync web" invalid=true width=80
-"⚠ sync web (unknown command, see :help)                                         "
+"⚠ sync web (App not found: web)                                                 "
 in="sync nope" invalid=false width=80
 "> sync nope                                                                     "
 in="sync nope" invalid=true width=80
-"⚠ sync nope (unknown command, see :help)                                        "
+"⚠ sync nope (App not found: nope)                                               "
 in="s web" invalid=false width=80
 "> s web                                                                         "
 in="s web" invalid=true width=80
-"⚠ s web (unknown command, see :help)                                            "
+"⚠ s web (App not found: web)                                                    "
 in="syncpolicy argocd/web" invalid=false width=80
 "> syncpolicy argocd/web                                                         "
 in="syncpolicy argocd/web" invalid=true width=80
-"⚠ syncpolicy argocd/web (unknown command, see :help)                            "
+"⚠ syncpolicy argocd/web (App not found: argocd/web)                             "
 in="logs" invalid=false width=80
 "> logs                                                                          "
 in="logs" invalid=true width=80

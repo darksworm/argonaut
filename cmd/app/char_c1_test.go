@@ -59,7 +59,7 @@ func TestChar_C1_ValidateCommand_Cases(t *testing.T) {
 		{"zzz", false}, {"zzz on", false}, {"event on", false}, {"Events on", true},
 		// commands without an argument accept anything after them
 		{"logs", true}, {"logs x", true}, {"LOGS x y", true}, {"q!", true}, {"..", true}, {"?", true},
-		{"up extra", true}, {"terminate now", true}, {"help me", true}, {"upgrade", true},
+		{"up extra", true}, {"help me", true}, {"upgrade", true},
 		// unchecked arguments
 		{"refresh", true}, {"refresh nosuchapp", true}, {"refresh! x", true}, {"ref web", true},
 		{"context", true}, {"context anything", true}, {"ctx dev extra", true},
@@ -72,6 +72,7 @@ func TestChar_C1_ValidateCommand_Cases(t *testing.T) {
 		{"app web", true}, {"apps WEB", true}, {"sync db", true}, {"s api", true}, {"diff orphan", true},
 		{"d nope", false}, {"rollback web", true}, {"rb x", false}, {"delete api", true}, {"rm nope", false},
 		{"res web", true}, {"r nope", false}, {"application web", true},
+		{"terminate web", true}, {"terminate now", false},
 		// syncpolicy
 		{"syncpolicy web", true}, {"syncpolicy argocd/web", true}, {"syncpolicy TEAM-NS/WEB", true},
 		{"syncpolicy other/web", false}, {"syncpolicy /web", false}, {"syncpolicy nope", false},
