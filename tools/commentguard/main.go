@@ -7,6 +7,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -45,46 +46,66 @@ type report struct {
 	whys     int
 }
 
+type options struct {
+	root     string
+	baseline string
+	against  string
+	tighten  bool
+	seed     bool
+	list     bool
+}
+
 func main() {
-	baselinePath := flag.String("baseline", ".comment-baseline.tsv", "per-file allowance")
-	tighten := flag.Bool("tighten", false, "lower the allowance of each listed file to today's count")
-	seed := flag.Bool("seed", false, "write a first baseline: today's count for every file that no '*' line covers")
-	against := flag.String("against", "", "the baseline of the base branch: no allowance may be higher or new here")
-	list := flag.Bool("list", false, "print every unmarked comment")
-	flag.Parse()
-	root := "."
-	if flag.NArg() > 0 {
-		root = flag.Arg(0)
-	}
-	rep := scanTree(root)
-	base, err := readBaseline(filepath.Join(root, *baselinePath))
+	failed, err := run(os.Stdout, parseOptions())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
-	}
-	if *list {
-		printUnmarked(rep)
-	}
-	if *tighten || *seed {
-		if err := updateBaseline(filepath.Join(root, *baselinePath), base, rep, *seed); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-		return
-	}
-	failed := verdict(rep, base)
-	if *against != "" {
-		before, err := readBaseline(*against)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-		failed += raised(base, before)
 	}
 	if failed > 0 {
 		fmt.Println("\nSay it in a name, a type or a test. See CONTRIBUTING.md, \"Comments\".")
 		os.Exit(1)
 	}
+}
+
+func parseOptions() options {
+	opts := options{root: "."}
+	flag.StringVar(&opts.baseline, "baseline", ".comment-baseline.tsv", "per-file allowance")
+	flag.BoolVar(&opts.tighten, "tighten", false, "lower the allowance of each listed file to today's count")
+	flag.BoolVar(&opts.seed, "seed", false, "write a first baseline: today's count for every file that no '*' line covers")
+	flag.StringVar(&opts.against, "against", "", "the baseline of the base branch: no allowance may be higher or new here")
+	flag.BoolVar(&opts.list, "list", false, "print every unmarked comment")
+	flag.Parse()
+	if flag.NArg() > 0 {
+		opts.root = flag.Arg(0)
+	}
+	return opts
+}
+
+func run(out io.Writer, opts options) (int, error) {
+	rep := scanTree(opts.root)
+	base, err := readBaseline(opts.baselinePath())
+	if err != nil {
+		return 0, err
+	}
+	if opts.list {
+		printUnmarked(out, rep)
+	}
+	if opts.tighten || opts.seed {
+		return 0, opts.updateBaseline(out, base, rep)
+	}
+	failed := verdict(out, rep, base)
+	if opts.against == "" {
+		return failed, nil
+	}
+	before, err := readBaseline(opts.against)
+	if err != nil {
+		return 0, err
+	}
+	return failed + raised(out, base, before), nil
+}
+
+func (o options) baselinePath() string {
+	return filepath.Join(o.root, o.baseline)
 }
 
 func scanTree(root string) report {
@@ -254,68 +275,90 @@ func (b baseline) globbed(file string) bool {
 	return false
 }
 
-func verdict(rep report, base baseline) int {
-	failed := 0
+func verdict(out io.Writer, rep report, base baseline) int {
 	for _, line := range base.invalid {
-		fmt.Printf("baseline: %q is not a valid line. A value is '*' or a number from 0 up.\n", line)
-		failed++
+		fmt.Fprintf(out, "baseline: %q is not a valid line. A value is '*' or a number from 0 up.\n", line)
 	}
-	printInvalid(rep.invalid)
-	failed += len(rep.invalid)
+	printInvalid(out, rep.invalid)
+	failed := len(base.invalid) + len(rep.invalid)
 	for _, file := range sortedFiles(rep.unmarked) {
 		found, allowed := rep.unmarked[file], base.allowed(file)
 		if allowed == unguarded || len(found) <= allowed {
 			continue
 		}
 		failed++
-		if allowed == 0 {
-			for _, c := range found {
-				fmt.Printf("%s:%d: comment: %s\n", c.file, c.line, c.text)
-			}
-			continue
-		}
-		fmt.Printf("%s: %d unmarked comments, the baseline allows %d. New ones: git diff -U0 origin/main -- %s\n", file, len(found), allowed, file)
+		printOverAllowance(out, found, allowed)
 	}
 	if base.whyBudget != unguarded && rep.whys > base.whyBudget {
-		fmt.Printf("%d why-comments, the budget is %d. Raise why-budget in the baseline only if the new one passes the test in CONTRIBUTING.md.\n", rep.whys, base.whyBudget)
+		fmt.Fprintf(out, "%d why-comments, the budget is %d. Raise why-budget in the baseline only if the new one passes the test in CONTRIBUTING.md.\n", rep.whys, base.whyBudget)
 		failed++
 	}
 	return failed
 }
 
-func raised(now, before baseline) int {
+func printOverAllowance(out io.Writer, found []finding, allowed int) {
+	if allowed > 0 {
+		file := found[0].file
+		fmt.Fprintf(out, "%s: %d unmarked comments, the baseline allows %d. New ones: git diff -U0 origin/main -- %s\n", file, len(found), allowed, file)
+		return
+	}
+	for _, c := range found {
+		fmt.Fprintf(out, "%s:%d: comment: %s\n", c.file, c.line, c.text)
+	}
+}
+
+func raised(out io.Writer, now, before baseline) int {
 	if !before.present {
 		return 0
 	}
+	failed := raisedNumbers(out, now, before) + numbersTurnedIntoStars(out, now, before) + newPatterns(out, now, before)
+	printNotices(out, now, before)
+	return failed
+}
+
+func raisedNumbers(out io.Writer, now, before baseline) int {
 	failed := 0
 	for _, file := range sortedNames(numbered(now)) {
 		was := before.allowed(file)
 		if was != unguarded && now.exact[file] > was {
-			fmt.Printf("%s: the baseline allows %d, the base branch allowed %d. An allowance only goes down.\n", file, now.exact[file], was)
+			fmt.Fprintf(out, "%s: the baseline allows %d, the base branch allowed %d. An allowance only goes down.\n", file, now.exact[file], was)
 			failed++
 		}
 	}
+	return failed
+}
+
+func numbersTurnedIntoStars(out io.Writer, now, before baseline) int {
+	failed := 0
 	for _, file := range sortedNames(numbered(before)) {
 		if now.allowed(file) == unguarded {
-			fmt.Printf("%s: the base branch allowed %d, and now the file is on the not-guarded list. A numbered file never moves there.\n", file, before.exact[file])
+			fmt.Fprintf(out, "%s: the base branch allowed %d, and now the file is on the not-guarded list. A numbered file never moves there.\n", file, before.exact[file])
 			failed++
 		}
 	}
+	return failed
+}
+
+func newPatterns(out io.Writer, now, before baseline) int {
+	failed := 0
 	for _, glob := range now.globs {
 		if !slices.Contains(before.globs, glob) {
-			fmt.Printf("%s: a new pattern on the not-guarded list. Only a new file of a refactor slice may be added, by its full name.\n", glob)
+			fmt.Fprintf(out, "%s: a new pattern on the not-guarded list. Only a new file of a refactor slice may be added, by its full name.\n", glob)
 			failed++
 		}
 	}
+	return failed
+}
+
+func printNotices(out io.Writer, now, before baseline) {
 	for _, file := range sortedNames(unguardedFiles(now)) {
 		if _, hadEntry := before.exact[file]; !hadEntry && before.allowed(file) != unguarded {
-			fmt.Printf("notice: %s is new on the not-guarded list; only a file that a refactor slice creates belongs there\n", file)
+			fmt.Fprintf(out, "notice: %s is new on the not-guarded list; only a file that a refactor slice creates belongs there\n", file)
 		}
 	}
 	if now.whyBudget > before.whyBudget {
-		fmt.Printf("notice: why-budget rose from %d to %d; check each new why-comment against CONTRIBUTING.md\n", before.whyBudget, now.whyBudget)
+		fmt.Fprintf(out, "notice: why-budget rose from %d to %d; check each new why-comment against CONTRIBUTING.md\n", before.whyBudget, now.whyBudget)
 	}
-	return failed
 }
 
 func numbered(b baseline) map[string]bool {
@@ -338,25 +381,25 @@ func unguardedFiles(b baseline) map[string]bool {
 	return files
 }
 
-func printUnmarked(rep report) {
+func printUnmarked(out io.Writer, rep report) {
 	for _, file := range sortedFiles(rep.unmarked) {
 		for _, c := range rep.unmarked[file] {
-			fmt.Printf("%s:%d: %s\n", c.file, c.line, c.text)
+			fmt.Fprintf(out, "%s:%d: %s\n", c.file, c.line, c.text)
 		}
 	}
 }
 
-func updateBaseline(path string, base baseline, rep report, seed bool) error {
+func (o options) updateBaseline(out io.Writer, base baseline, rep report) error {
 	if len(rep.invalid) > 0 {
-		printInvalid(rep.invalid)
-		return fmt.Errorf("baseline %s not updated: the %d findings above leave the counts incomplete", path, len(rep.invalid))
+		printInvalid(out, rep.invalid)
+		return fmt.Errorf("baseline %s not updated: the %d findings above leave the counts incomplete", o.baselinePath(), len(rep.invalid))
 	}
-	return writeBaseline(path, base, rep, seed)
+	return writeBaseline(o.baselinePath(), base, rep, o.seed)
 }
 
-func printInvalid(invalid []finding) {
+func printInvalid(out io.Writer, invalid []finding) {
 	for _, bad := range invalid {
-		fmt.Printf("%s:%d: %s\n", bad.file, bad.line, bad.text)
+		fmt.Fprintf(out, "%s:%d: %s\n", bad.file, bad.line, bad.text)
 	}
 }
 
