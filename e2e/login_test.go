@@ -370,7 +370,6 @@ func TestTheSSOKeyLogsInWithSSOAndTheLatestSettings(t *testing.T) {
 func TestCtrlCDuringALoginEndsOnlyArgocd(t *testing.T) {
 	t.Parallel()
 	tf := NewTUITest(t)
-	tf.ctrlCSendsASignal = true
 	t.Cleanup(tf.Cleanup)
 	srv := newLoginServer(t, acceptOnly(newSessionToken))
 	fake := newFakeArgocd(t, `echo 'Password: '; wait_for_release`)
