@@ -3,6 +3,8 @@ package treeview
 import (
 	"maps"
 	"testing"
+
+	"github.com/darksworm/argonaut/pkg/model"
 )
 
 func TestTreeFollow_CursorStaysOnItsResourceWhenARowAboveGoesAway(t *testing.T) {
@@ -81,5 +83,43 @@ func TestTreeFollow_ACursorOnTheFirstRowStaysOnTopWhileMoreAppsLoad(t *testing.T
 
 	if v.SelectedUID != "alpha::__app_root__" || v.SelectedIndex() != 0 {
 		t.Errorf("cursor on row %d %q, want the first row, alpha", v.SelectedIndex(), v.SelectedUID)
+	}
+}
+
+func TestTreeFollow_ACursorOnTheFirstRowFollowsItsAppWhenALiveUpdateReordersTheApps(t *testing.T) {
+	v := p5TwoApps(100, 30)
+	v.SetSort(model.SortConfig{Field: model.SortFieldName, Direction: model.SortDesc})
+	v.SetSelectedIndex(0)
+
+	v.UpsertAppTree("alpha", p5Tree())
+
+	if v.SelectedUID != "demo::__app_root__" || v.SelectedIndex() != p5Index(t, v, "demo::__app_root__") {
+		t.Errorf("cursor on row %d %q, want it to stay on demo", v.SelectedIndex(), v.SelectedUID)
+	}
+}
+
+func TestTreeFollow_CursorStaysOnItsRowOfAResourceWithTwoParents(t *testing.T) {
+	shared := p5Res{uid: "shared", kind: "Pod", name: "shared", parents: []string{"a", "b"}}
+	parentA, parentB := p5Res{uid: "a", kind: "Deployment", name: "a"}, p5Res{uid: "b", kind: "Deployment", name: "b"}
+	aboveBoth := p5Res{uid: "top", kind: "ConfigMap", name: "0"}
+	for _, underB := range []bool{false, true} {
+		v := p5NewView(100, 30)
+		v.UpsertAppTree("demo", p5Tree(aboveBoth, parentA, parentB, shared))
+		cursor := p5Index(t, v, "demo::a") + 1
+		if underB {
+			cursor = p5Index(t, v, "demo::b") + 1
+		}
+		v.SetSelectedIndex(cursor)
+
+		v.UpsertAppTree("demo", p5Tree(aboveBoth, parentA, parentB, shared))
+		if v.SelectedIndex() != cursor {
+			t.Errorf("under b %t: the same tree again moved the cursor from row %d to %d", underB, cursor, v.SelectedIndex())
+		}
+
+		v.SetSelectedIndex(cursor)
+		v.UpsertAppTree("demo", p5Tree(parentA, parentB, shared))
+		if v.SelectedIndex() != cursor-1 || v.SelectedUID != "demo::shared" {
+			t.Errorf("under b %t: a row above is gone, cursor on row %d %q, want row %d", underB, v.SelectedIndex(), v.SelectedUID, cursor-1)
+		}
 	}
 }
