@@ -172,10 +172,8 @@ func (m *Model) validateCommandArgs(canonical string, parts []string) bool {
 	switch canonical {
 	case "cluster", "namespace", "project", "appset":
 		return m.isSuggestedArgument(canonical, arg)
-	case "syncpolicy":
-		return len(m.syncPolicyCommandMatches(arg)) > 0
-	case "app", "delete", "sync", "diff", "rollback", "resources":
-		return m.isAppName(arg)
+	case "app", "sync", "syncpolicy", "delete", "diff", "rollback", "resources":
+		return len(m.appsNamed(arg)) > 0
 	case "theme":
 		return isThemeName(arg)
 	case "sort":
@@ -195,15 +193,6 @@ func (m *Model) isSuggestedArgument(canonical, arg string) bool {
 	for _, s := range all {
 		cand := strings.TrimPrefix(s, ":"+canonical+" ")
 		if strings.EqualFold(cand, arg) {
-			return true
-		}
-	}
-	return false
-}
-
-func (m *Model) isAppName(arg string) bool {
-	for _, a := range m.state.Apps {
-		if strings.EqualFold(a.Name, arg) {
 			return true
 		}
 	}

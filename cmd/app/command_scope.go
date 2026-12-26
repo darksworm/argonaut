@@ -92,10 +92,8 @@ func (m *Model) commandArgExists(call commandCall) bool {
 	switch call.name {
 	case "cluster", "namespace", "project":
 		return m.isSuggestedArgument(call.name, call.arg)
-	case "app", "delete":
-		return m.isAppName(call.arg)
-	case "syncpolicy":
-		return len(m.syncPolicyCommandMatches(call.arg)) > 0
+	case "app", "delete", "syncpolicy":
+		return len(m.appsNamed(call.arg)) > 0
 	}
 	return true
 }
@@ -207,28 +205,33 @@ func (m *Model) runProjectCommand(arg string) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) runAppCommand(arg string) (tea.Model, tea.Cmd) {
+	if arg != "" {
+		return m.showNamedApp(arg)
+	}
 	m.state.Navigation.SelectedIdx = 0
 	m = m.safeChangeView(model.ViewApps)
-	if arg == "" {
-		m.state.Selections.SelectedApps = model.NewStringSet()
-		return m, nil
-	}
-	checkKey := arg
-	if idx := m.appIndexByName(arg); idx >= 0 {
-		m.state.Navigation.SelectedIdx = idx
-		checkKey = m.state.Apps[idx].CheckKey()
-	}
-	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{checkKey})
+	m.state.Selections.SelectedApps = model.NewStringSet()
 	return m, nil
 }
 
-func (m *Model) appIndexByName(name string) int {
-	for i, a := range m.state.Apps {
-		if a.Name == name {
-			return i
+func (m *Model) showNamedApp(arg string) (tea.Model, tea.Cmd) {
+	app, refusal := m.appNamedInCommand(arg)
+	if refusal != nil {
+		return m, refusal
+	}
+	m = m.safeChangeView(model.ViewApps)
+	m.state.Navigation.SelectedIdx = m.visibleAppRow(app)
+	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{app.CheckKey()})
+	return m, nil
+}
+
+func (m *Model) visibleAppRow(app model.App) int {
+	for row, item := range m.getVisibleItemsForCurrentView() {
+		if shown, ok := item.(model.App); ok && shown.CheckKey() == app.CheckKey() {
+			return row
 		}
 	}
-	return -1
+	return 0
 }
 
 func (m *Model) runAppSetCommand(arg string) (tea.Model, tea.Cmd) {

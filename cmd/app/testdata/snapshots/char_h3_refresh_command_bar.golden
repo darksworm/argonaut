@@ -2,13 +2,10 @@
 == key "enter"
 state:
   ~ state.Mode: "command" -> "normal"
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
   ~ inputComponents.commandInput: textinput.Model value="refresh web" focused=true pos=11 -> textinput.Model value="" focused=false pos=0
-cmd: ran
-  msg model.RefreshCompletedMsg
-    msg.AppName = "web"
-    msg.Success = true
-api:
-  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+cmd: set
+api: none
 
 ### :refresh! api
 == key "enter"
@@ -33,5 +30,5 @@ cmd: ran
     msg.AppName = "web"
     msg.Success = true
 api:
-  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=true
 

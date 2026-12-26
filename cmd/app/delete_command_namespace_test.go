@@ -96,11 +96,11 @@ func deleteRequestNamespaces(t *testing.T, log *charAPILog, name string) []strin
 	return namespaces
 }
 
-func TestDeleteCommand_NamedAppStoresArgoCDNamespaceOfFirstNameMatch(t *testing.T) {
+func TestDeleteCommand_NamedAppStoresItsArgoCDNamespace(t *testing.T) {
 	c3IsolateConfig(t)
 	for _, tc := range []struct{ typed, appNamespace string }{
 		{"delete api", "argocd"},
-		{"delete web", "team-a"},
+		{"delete team-b/web", "team-b"},
 	} {
 		m := c3Model()
 		deleteCommandEnter(t, m, tc.typed)

@@ -121,50 +121,38 @@ cmd: ran
 ### apps :delete web
 == key "enter"
 state:
-  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.Mode: "command" -> "normal"
   ~ state.UI.Command: "delete web" -> ""
-  ~ state.Modals.DeleteAppName: nil -> &"web"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
-  ~ state.Modals.DeleteCascade: false -> true
-  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
   ~ inputComponents.commandInput: textinput.Model value="delete web" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
-cmd: nil
+cmd: set
 
 ### apps :delete WEB
 == key "enter"
 state:
-  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.Mode: "command" -> "normal"
   ~ state.UI.Command: "delete WEB" -> ""
-  ~ state.Modals.DeleteAppName: nil -> &"web"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
-  ~ state.Modals.DeleteCascade: false -> true
-  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
   ~ inputComponents.commandInput: textinput.Model value="delete WEB" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
-cmd: nil
+cmd: set
 
 ### apps :delete WEB x
 == key "enter"
 state:
-  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.Mode: "command" -> "normal"
   ~ state.UI.Command: "delete WEB x" -> ""
-  ~ state.Modals.DeleteAppName: nil -> &"WEB"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
-  ~ state.Modals.DeleteCascade: false -> true
-  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
   ~ inputComponents.commandInput: textinput.Model value="delete WEB x" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
-cmd: nil
+cmd: set
 
 ### cursor-web-b :delete web
 == key "enter"
 state:
-  ~ state.Mode: "command" -> "confirm-app-delete"
+  ~ state.Mode: "command" -> "normal"
   ~ state.UI.Command: "delete web" -> ""
-  ~ state.Modals.DeleteAppName: nil -> &"web"
-  ~ state.Modals.DeleteAppNamespace: nil -> &"team-a"
-  ~ state.Modals.DeleteCascade: false -> true
-  ~ state.Modals.DeletePropagationPolicy: "" -> "foreground"
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
   ~ inputComponents.commandInput: textinput.Model value="delete web" focused=true pos=10 -> textinput.Model value="" focused=false pos=0
-cmd: nil
+cmd: set
 
 ### tree :delete api
 == key "enter"

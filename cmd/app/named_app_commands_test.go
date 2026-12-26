@@ -1,0 +1,205 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"testing"
+
+	"github.com/darksworm/argonaut/pkg/autocomplete"
+	"github.com/darksworm/argonaut/pkg/model"
+)
+
+func TestTreeRefresh_WithANameRefreshesTheNamedApp(t *testing.T) {
+	for command, want := range map[string]string{
+		"refresh api":  "GET /api/v1/applications/api?appNamespace=argocd&refresh=true",
+		"refresh! api": "GET /api/v1/applications/api?appNamespace=argocd&refresh=hard",
+	} {
+		t.Run(command, func(t *testing.T) {
+			m, apiLog := treeRowModel(t, []string{"team-b/web"})
+
+			s4RunCommand(t, m, command)
+
+			treeRowRequireOnly(t, treeRowRequests(apiLog, treeRowIsRefresh), want)
+		})
+	}
+}
+
+const namedAppAmbiguousNotice = "Multiple apps named web — pass namespace/name or select one"
+
+func namedAppExpectRefusal(t *testing.T, m *Model, apiLog *charAPILog) {
+	t.Helper()
+	if m.state.UI.FooterNotice != namedAppAmbiguousNotice {
+		t.Errorf("want notice %q, got %q", namedAppAmbiguousNotice, m.state.UI.FooterNotice)
+	}
+	if got := apiLog.Requests(); len(got) != 0 {
+		t.Errorf("want no request, got %v", got)
+	}
+	if m.state.Mode != model.ModeNormal || m.state.Navigation.View != model.ViewApps || m.state.Diff != nil || m.state.Rollback != nil || len(m.state.Selections.SelectedApps) != 0 {
+		t.Errorf("want the app list as before, got mode %s, view %s, diff %+v, rollback %+v, checked %v",
+			m.state.Mode, m.state.Navigation.View, m.state.Diff, m.state.Rollback, m.state.Selections.SelectedApps)
+	}
+}
+
+func TestNamedApp_ANameThatFitsSeveralAppsIsRefused(t *testing.T) {
+	for _, command := range autocomplete.NewAutocompleteEngine().GetAllCommands() {
+		if command.ArgType != "app" {
+			continue
+		}
+		t.Run(command.Command, func(t *testing.T) {
+			m := sameNameListModel(t, "team-b")
+			apiLog := h4API(t, m)
+
+			if cmd := s4Enter(m, command.Command+" web"); cmd != nil {
+				charRunWithTimeout(t, cmd)
+			}
+
+			namedAppExpectRefusal(t, m, apiLog)
+		})
+	}
+}
+
+func TestRefresh_WithoutANameRefreshesTheAppUnderTheCursor(t *testing.T) {
+	for _, appNamespace := range []string{"team-a", "team-b"} {
+		t.Run(appNamespace, func(t *testing.T) {
+			m := sameNameListModel(t, appNamespace)
+			apiLog := h4API(t, m)
+
+			s4RunCommand(t, m, "refresh")
+
+			treeRowRequireOnly(t, treeRowRequests(apiLog, treeRowIsRefresh),
+				"GET /api/v1/applications/web?appNamespace="+appNamespace+"&refresh=true")
+		})
+	}
+}
+
+func TestRefresh_OfACheckedAppThatIsGoneDoesNotRefreshItsNeighbour(t *testing.T) {
+	m := sameNameWatchDeletes(t, sameNameWatchDeletes(t, sameNameCheckedModel(t, ""), ""), "team-a")
+	apiLog := h4API(t, m)
+
+	if got := s4RunCommand(t, m, "refresh"); got != (model.StatusChangeMsg{Status: "App not found: web"}) {
+		t.Errorf("want the status App not found: web, got %#v", got)
+	}
+
+	if got := apiLog.Requests(); len(got) != 0 {
+		t.Errorf("want no request, got %v", got)
+	}
+}
+
+func TestNamedApp_ANamespaceInFrontOfTheNamePicksThatApp(t *testing.T) {
+	requests := map[string]string{
+		"refresh":  "GET /api/v1/applications/web?appNamespace=%s&refresh=true",
+		"refresh!": "GET /api/v1/applications/web?appNamespace=%s&refresh=hard",
+		"diff":     "GET /api/v1/applications/web/managed-resources?appNamespace=%s",
+		"rollback": "GET /api/v1/applications/web?appNamespace=%s",
+	}
+	for command, want := range requests {
+		for _, appNamespace := range []string{"team-a", "team-b"} {
+			t.Run(command+" "+appNamespace+"/web", func(t *testing.T) {
+				m := sameNameListModel(t, "")
+				apiLog := h4API(t, m)
+
+				s4RunCommand(t, m, command+" "+appNamespace+"/web")
+
+				everyRequest := func(charAPIRequest) bool { return true }
+				treeRowRequireOnly(t, treeRowRequests(apiLog, everyRequest), fmt.Sprintf(want, appNamespace))
+			})
+		}
+	}
+}
+
+func TestResourcesCommand_ANamespaceInFrontOfTheNameOpensThatTree(t *testing.T) {
+	for _, appNamespace := range []string{"team-a", "team-b"} {
+		m := sameNameListModel(t, "")
+		h4API(t, m)
+
+		s4RunCommand(t, m, "resources "+appNamespace+"/web")
+
+		if treeApp := m.state.UI.TreeApp; treeApp == nil || treeApp.Name != "web" || appNamespaceOrEmpty(treeApp.AppNamespace) != appNamespace {
+			t.Errorf("want the tree of web in %s, got %+v", appNamespace, treeApp)
+		}
+	}
+}
+
+func TestDeleteCommand_ANamespaceInFrontOfTheNameDeletesThatApp(t *testing.T) {
+	for _, appNamespace := range []string{"team-a", "team-b"} {
+		m := sameNameListModel(t, "")
+		apiLog := h4API(t, m)
+
+		deleteCommandEnter(t, m, "delete "+appNamespace+"/web")
+		sameNameFeedKeys(t, m, "y")
+
+		if got := sameNameOnlyRequestQuery(t, apiLog, a3WebRoute).Get("appNamespace"); got != appNamespace {
+			t.Errorf(":delete %s/web deleted web in %q", appNamespace, got)
+		}
+	}
+}
+
+var namedAppSyncStarts = map[string]func(t *testing.T) (*Model, *charAPILog){
+	"cursor on web": func(t *testing.T) (*Model, *charAPILog) {
+		m := sameNameListModel(t, "team-a")
+		m.state.Apps = append(m.state.Apps, model.App{Name: "api", AppNamespace: charStr("argocd")})
+		return m, h4API(t, m)
+	},
+	"web checked": func(t *testing.T) (*Model, *charAPILog) {
+		m := sameNameCheckedModel(t, "team-a")
+		return m, h4API(t, m)
+	},
+	"tree of web": func(t *testing.T) (*Model, *charAPILog) { return treeRowModel(t, []string{"team-a/web"}) },
+}
+
+func TestSyncCommand_WithANameSyncsTheNamedApp(t *testing.T) {
+	for start, open := range namedAppSyncStarts {
+		for command, want := range map[string]string{
+			"sync api":        "/api/v1/applications/api/sync?appNamespace=argocd",
+			"sync team-b/web": "/api/v1/applications/web/sync?appNamespace=team-b",
+		} {
+			t.Run(start+", "+command, func(t *testing.T) {
+				m, apiLog := open(t)
+				apiLog.answer("POST /api/v1/applications/api/sync", http.StatusOK, "{}")
+				apiLog.answer("POST /api/v1/applications/web/sync", http.StatusOK, "{}")
+
+				s4Enter(m, command)
+				sameNameFeedKeys(t, m, "y")
+
+				treeRowRequireOnly(t, treeRowSyncRequests(apiLog), want)
+			})
+		}
+	}
+}
+
+func namedAppUnderCursor(t *testing.T, m *Model) string {
+	t.Helper()
+	app, ok := m.cursorAppForCommand()
+	if !ok {
+		t.Fatal("the cursor is on no app")
+	}
+	return app.CheckKey()
+}
+
+func TestAppCommand_WithANameChecksThatAppAndPutsTheCursorOnIt(t *testing.T) {
+	for _, app := range []string{"team-a/web", "team-b/web", "argocd/api"} {
+		t.Run(app, func(t *testing.T) {
+			m := sameNameListModel(t, "")
+			m.state.Apps = append(m.state.Apps, model.App{Name: "api", AppNamespace: charStr("argocd")})
+
+			s4Enter(m, "app "+app)
+
+			if got := namedAppUnderCursor(t, m); got != app {
+				t.Errorf("want the cursor on %s, got it on %s", app, got)
+			}
+			if checked := m.state.Selections.SelectedApps; len(checked) != 1 || !checked[app] {
+				t.Errorf("want only %s checked, got %v", app, checked)
+			}
+		})
+	}
+}
+
+func TestAppCommand_WithANameThatFitsOneAppMovesTheCursorToThatApp(t *testing.T) {
+	m := c3Model()
+
+	s4Enter(m, "app worker")
+
+	if got := namedAppUnderCursor(t, m); got != "argocd/worker" {
+		t.Errorf("want the cursor on argocd/worker, got it on %s", got)
+	}
+}

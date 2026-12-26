@@ -40,7 +40,7 @@ func TestR313_SyncPolicyRefusalIsShownInTheFooterAndRecordedAsAStatus(t *testing
 
 func TestR313_SyncPolicyTargetIsQualifiedOnlyWithBothNamespaceAndName(t *testing.T) {
 	for _, arg := range []string{"/web", "team-a/", "/"} {
-		namespace, name, qualified := splitSyncPolicyTarget(arg)
+		namespace, name, qualified := splitNamedApp(arg)
 		if namespace != "" || name != arg || qualified {
 			t.Errorf("%q: got namespace %q, name %q, qualified %t; want the whole text as a bare name", arg, namespace, name, qualified)
 		}

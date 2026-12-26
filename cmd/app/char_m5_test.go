@@ -948,11 +948,11 @@ func TestChar_M5_SyncPolicyCommandMatches(t *testing.T) {
 	}
 	sort.Strings(keys)
 	for _, arg := range keys {
-		if got := m5AppList(m.syncPolicyCommandMatches(arg)); got != cases[arg] {
-			t.Errorf("syncPolicyCommandMatches(%q) = %s, want %s", arg, got, cases[arg])
+		if got := m5AppList(m.appsNamed(arg)); got != cases[arg] {
+			t.Errorf("appsNamed(%q) = %s, want %s", arg, got, cases[arg])
 		}
 	}
-	if got := m.syncPolicyCommandMatches("ghost"); got != nil {
+	if got := m.appsNamed("ghost"); got != nil {
 		t.Errorf("no match returns %#v, want nil", got)
 	}
 }

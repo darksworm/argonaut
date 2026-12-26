@@ -113,12 +113,11 @@ cmd: ran
 ### apps :sync web
 == key "enter"
 state:
-  ~ state.Mode: "command" -> "confirm-sync"
+  ~ state.Mode: "command" -> "normal"
   ~ state.UI.Command: "sync web" -> ""
-  ~ state.Modals.ConfirmTarget: nil -> &"api"
-  ~ state.Modals.ConfirmTargetNamespace: nil -> &"argocd"
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
   ~ inputComponents.commandInput: textinput.Model value="sync web" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
-cmd: nil
+cmd: set
 
 ### apps :sync nope
 == key "enter"

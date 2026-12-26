@@ -45,16 +45,16 @@ cmd: ran
 api:
   GET /api/v1/applications/web?appNamespace=team-b&refresh=true
 
-### tree of the last-listed web, hard, arg worker ignored
+### tree of the last-listed web, hard, arg worker
 == handleRefreshCommand("worker", true)
 state: unchanged
 cmd: ran
   msg model.RefreshCompletedMsg
-    msg.AppName = "web"
+    msg.AppName = "worker"
     msg.Success = true
     msg.Hard = true
 api:
-  GET /api/v1/applications/web?appNamespace=team-b&refresh=hard
+  GET /api/v1/applications/worker?appNamespace=argocd&refresh=hard
 
 ### tree of an app not in the list
 == handleRefreshCommand("", false)
@@ -121,24 +121,17 @@ api:
 
 ### apps view, arg web
 == handleRefreshCommand("web", false)
-state: unchanged
-cmd: ran
-  msg model.RefreshCompletedMsg
-    msg.AppName = "web"
-    msg.Success = true
-api:
-  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+state:
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
+cmd: set
+api: none
 
 ### apps view, arg web, hard, cursor on the last-listed web
 == handleRefreshCommand("web", true)
-state: unchanged
-cmd: ran
-  msg model.RefreshCompletedMsg
-    msg.AppName = "web"
-    msg.Success = true
-    msg.Hard = true
-api:
-  GET /api/v1/applications/web?appNamespace=team-a&refresh=hard
+state:
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
+cmd: set
+api: none
 
 ### apps view, unknown arg
 == handleRefreshCommand("nope", false)
@@ -168,13 +161,10 @@ api:
 
 ### apps view, arg overrides 2 selected
 == handleRefreshCommand("web", false)
-state: unchanged
-cmd: ran
-  msg model.RefreshCompletedMsg
-    msg.AppName = "web"
-    msg.Success = true
-api:
-  GET /api/v1/applications/web?appNamespace=team-a&refresh=true
+state:
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
+cmd: set
+api: none
 
 ### apps view, 2 selected
 == handleRefreshCommand("", false)
@@ -291,7 +281,7 @@ cmd: ran
     msg.Success = true
     msg.Hard = true
 api:
-  GET /api/v1/applications/web?appNamespace=team-a&refresh=hard
+  GET /api/v1/applications/web?appNamespace=team-b&refresh=hard
 
 ### apps view, cursor on the last row
 == handleRefreshCommand("", false)
