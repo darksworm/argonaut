@@ -1,7 +1,7 @@
 === default secure
 fields: baseURL="https://p1.example" token="tok" insecure=false grpcWebRootPath="/grpc"
 http: timeout=0s jar=false checkRedirect=false sameAsCustom=false
-http transport: *http.Transport dial=true tlsHandshake=10s responseHeader=10s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls=<nil>
+http transport: *http.Transport dial=true tlsHandshake=10s responseHeader=0s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls=<nil>
 stream: timeout=0s jar=false checkRedirect=false
 stream transport: *http.Transport dial=true tlsHandshake=10s responseHeader=0s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls=<nil>
 identity: streamSameAsHTTP=false
@@ -9,7 +9,7 @@ identity: streamSameAsHTTP=false
 === default insecure
 fields: baseURL="https://p1.example" token="tok" insecure=true grpcWebRootPath="/grpc"
 http: timeout=0s jar=false checkRedirect=false sameAsCustom=false
-http transport: *http.Transport dial=true tlsHandshake=10s responseHeader=10s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls.insecure=true tls.serverName=""
+http transport: *http.Transport dial=true tlsHandshake=10s responseHeader=0s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls.insecure=true tls.serverName=""
 stream: timeout=0s jar=false checkRedirect=false
 stream transport: *http.Transport dial=true tlsHandshake=10s responseHeader=0s idleConn=30s maxIdle=10 maxIdlePerHost=2 tls.insecure=true tls.serverName=""
 identity: streamSameAsHTTP=false

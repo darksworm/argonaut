@@ -245,7 +245,7 @@ run:
     msg.Error.Severity = "medium"
     msg.Error.Code = "LIST_APPS_FAILED"
     msg.Error.Message = "Failed to list applications"
-    msg.Error.Cause = error(*fmt.wrapError) "failed to list applications: [timeout:REQUEST_TIMEOUT] Request timed out after 0s - server did not respond in time"
+    msg.Error.Cause = error(*fmt.wrapError) "failed to list applications: [timeout:REQUEST_TIMEOUT] Request timed out after 150ms - server did not respond in time"
     msg.Error.Recoverable = true
     msg.Error.UserAction = "Check your ArgoCD server connection and try again"
     msg.Error.Timestamp = <set>

@@ -58,8 +58,8 @@ request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b aut
 call: name="payments" ns="team-b"
 result: null
 error: argonaut cat=api sev=medium code=GET_RESOURCE_TREE_FAILED msg="Failed to load resource tree" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments appNamespace:team-b] ts=true
-  caused by: *fmt.wrapError "failed to get resource tree for application payments: [timeout:REQUEST_TIMEOUT] Request timed out after 0s - server did not respond in time"
-  caused by: argonaut cat=timeout sev=medium code=REQUEST_TIMEOUT msg="Request timed out after 0s - server did not respond in time" details="" recoverable=true action="Check network connection and server status. For slow servers, increase request_timeout in config" ctx=map[method:GET timeout:0s url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
+  caused by: *fmt.wrapError "failed to get resource tree for application payments: [timeout:REQUEST_TIMEOUT] Request timed out after 100ms - server did not respond in time"
+  caused by: argonaut cat=timeout sev=medium code=REQUEST_TIMEOUT msg="Request timed out after 100ms - server did not respond in time" details="" recoverable=true action="Check network connection and server status. For slow servers, increase request_timeout in config" ctx=map[method:GET timeout:100ms url:<srv>/api/v1/applications/payments/resource-tree?appNamespace=team-b] ts=true
 
 == broken json
 request: GET /api/v1/applications/payments/resource-tree?appNamespace=team-b auth="Bearer p7-token" body=""
