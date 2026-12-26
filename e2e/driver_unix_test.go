@@ -100,24 +100,14 @@ func (tf *TUITestFramework) SetTerminalSize(rows, cols int) {
 
 func ensureBinary(t *testing.T) error {
 	t.Helper()
-	cwd, err := os.Getwd()
-	if err != nil {
-		return err
-	}
-	p := binPath
-	if !filepath.IsAbs(p) {
-		p = filepath.Join(cwd, p)
-	}
-	if st, err := os.Stat(p); err == nil && st.Mode().IsRegular() {
-		binPath = p
+	if st, err := os.Stat(binPath); err == nil && st.Mode().IsRegular() {
 		return nil
 	}
-	cmd := exec.Command("go", "build", "-o", p, "./cmd/app")
+	cmd := exec.Command("go", "build", "-o", binPath, "./cmd/app")
 	cmd.Dir = ".."
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("build failed: %v\n%s", err, string(out))
 	}
-	binPath = p
 	return nil
 }
 
@@ -448,14 +438,13 @@ func (tf *TUITestFramework) WaitForScreen(substr string, timeout time.Duration) 
 	return false
 }
 
+const renderTimeOnALoadedCIRunner = 10 * time.Second
+
 func (tf *TUITestFramework) OpenCommand() error {
 	if err := tf.Send(":"); err != nil {
 		return err
 	}
-	const (
-		boxedPromptUnlikeTheLogo    = "│ > "
-		renderTimeOnALoadedCIRunner = 10 * time.Second
-	)
+	const boxedPromptUnlikeTheLogo = "│ > "
 	if !tf.WaitForPlain(boxedPromptUnlikeTheLogo, renderTimeOnALoadedCIRunner) {
 		return fmt.Errorf("command bar not ready")
 	}

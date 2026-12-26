@@ -216,6 +216,7 @@ logs:
   msg.Error.Details = "detail text"
   msg.SwitchEpoch = 2
 state:
+  ~ state.Mode: "normal" -> "error"
   ~ state.Modals.InitialLoading: true -> false
   ~ state.ErrorState: nil -> &model.ErrorState
   + state.ErrorState.Current = &errors.ArgonautError

@@ -351,7 +351,7 @@ func u1ModeCases() []u1ModeCase {
 		{"apps view: diff with content opens the pager", model.ModeNormal, model.ViewApps, loadingDiff(), model.ModeDiff},
 		{"apps view: diff without content", model.ModeNormal, model.ViewApps, &model.DiffState{Title: "web"}, model.ModeDiff},
 		{"apps view: diff without a diff state", model.ModeNormal, model.ViewApps, nil, model.ModeDiff},
-		{"known startup race: normal overwrites an open command bar", model.ModeCommand, model.ViewApps, nil, model.ModeNormal},
+		{"apps view: an open command bar stays open when loading ends", model.ModeCommand, model.ViewApps, nil, model.ModeNormal},
 	}
 }
 

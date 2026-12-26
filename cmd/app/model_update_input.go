@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"charm.land/bubbles/v2/spinner"
@@ -175,6 +176,10 @@ func (m *Model) onSetMode(msg model.SetModeMsg) (tea.Model, tea.Cmd) {
 		"old_mode", oldMode,
 		"new_mode", msg.Mode)
 
+	if m.loadsBehindUnfinishedInput(msg.Mode) {
+		return m, m.loadBehindUnfinishedInput(msg.Mode)
+	}
+
 	if m.state.Navigation.View == model.ViewContexts {
 		if cmd, handled := m.setModeInContextsPicker(msg.Mode, oldMode); handled {
 			return m, cmd
@@ -188,6 +193,18 @@ func (m *Model) onSetMode(msg model.SetModeMsg) (tea.Model, tea.Cmd) {
 	}
 
 	return m, tea.Batch(m.setModeAndOpenDiff(msg.Mode), m.offerLoginOnAuthScreen())
+}
+
+func (m *Model) loadsBehindUnfinishedInput(next model.Mode) bool {
+	loadingStartsOrEnds := next == model.ModeLoading || next == model.ModeNormal
+	return loadingStartsOrEnds && slices.Contains(modesWithUnfinishedInput, m.state.Mode)
+}
+
+func (m *Model) loadBehindUnfinishedInput(next model.Mode) tea.Cmd {
+	if next == model.ModeLoading {
+		return m.startLoadingApplications()
+	}
+	return nil
 }
 
 func (m *Model) setModeInContextsPicker(mode, oldMode model.Mode) (tea.Cmd, bool) {

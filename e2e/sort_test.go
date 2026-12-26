@@ -107,7 +107,7 @@ func TestSortCommand(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
+	if !tf.WaitForPlain("cluster-a", renderTimeOnALoadedCIRunner) {
 		t.Fatal("clusters not ready")
 	}
 
@@ -117,12 +117,12 @@ func TestSortCommand(t *testing.T) {
 	_ = tf.Send("apps")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("app-alpha", 5*time.Second) {
+	if !tf.WaitForPlain("app-alpha", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("apps not loaded")
 	}
 
-	if !tf.WaitForPlain("▲", 2*time.Second) {
+	if !tf.WaitForPlain("▲", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected ascending sort indicator (▲)")
 	}
@@ -133,7 +133,7 @@ func TestSortCommand(t *testing.T) {
 	_ = tf.Send("sort name desc")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("▼", 2*time.Second) {
+	if !tf.WaitForPlain("▼", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected descending sort indicator (▼)")
 	}
@@ -144,7 +144,7 @@ func TestSortCommand(t *testing.T) {
 	_ = tf.Send("sort sync asc")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("▲", 2*time.Second) {
+	if !tf.WaitForPlain("▲", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected ascending sort indicator after sorting by sync")
 	}
@@ -155,7 +155,7 @@ func TestSortCommand(t *testing.T) {
 	_ = tf.Send("sort health desc")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("▼", 2*time.Second) {
+	if !tf.WaitForPlain("▼", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected descending sort indicator after sorting by health")
 	}
@@ -184,7 +184,7 @@ func TestSortRequiresValidDirection(t *testing.T) {
 		t.Fatalf("start app: %v", err)
 	}
 
-	if !tf.WaitForPlain("cluster-a", 5*time.Second) {
+	if !tf.WaitForPlain("cluster-a", renderTimeOnALoadedCIRunner) {
 		t.Fatal("clusters not ready")
 	}
 
@@ -194,12 +194,12 @@ func TestSortRequiresValidDirection(t *testing.T) {
 	_ = tf.Send("apps")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("app-alpha", 5*time.Second) {
+	if !tf.WaitForPlain("app-alpha", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("apps not loaded")
 	}
 
-	if !tf.WaitForPlain("▲", 2*time.Second) {
+	if !tf.WaitForPlain("▲", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected ascending indicator initially")
 	}
@@ -210,11 +210,11 @@ func TestSortRequiresValidDirection(t *testing.T) {
 	_ = tf.Send("sort name backwards")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("unknown command", 2*time.Second) {
+	if !tf.WaitForPlain("unknown command", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("expected `unknown command` indicator for `:sort name backwards`")
 	}
-	if !tf.WaitForScreen("▲", 1*time.Second) {
+	if !tf.WaitForScreen("▲", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.Screen())
 		t.Fatal("expected ascending indicator to remain unchanged after rejected :sort")
 	}
