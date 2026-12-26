@@ -81,8 +81,10 @@ func TestAReconnectOnTheSameAddressNeverRefusesIt(t *testing.T) {
 
 func TestATunnelMayComeBackToAnAddressItLeft(t *testing.T) {
 	srv, requests := countingServer(t, func(http.ResponseWriter, *http.Request) {})
-	MoveTunnel(srv.URL, "http://127.0.0.1:1")
-	MoveTunnel("http://127.0.0.1:1", srv.URL)
+	const inBetween = "http://127.0.0.1:1"
+	t.Cleanup(func() { MoveTunnel("", inBetween) })
+	MoveTunnel(srv.URL, inBetween)
+	MoveTunnel(inBetween, srv.URL)
 	if _, err := NewClient(&model.Server{BaseURL: srv.URL}).Get(context.Background(), "/x"); err != nil {
 		t.Error(err)
 	}

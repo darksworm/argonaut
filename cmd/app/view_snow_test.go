@@ -113,6 +113,17 @@ func TestHeaderWithoutTheLogoHasOneStarInTheBadge(t *testing.T) {
 	}
 }
 
+func TestTheBadgeKeepsItsColoursWithTheStar(t *testing.T) {
+	v9PinTheme(t)
+	for _, rows := range []int{logoOrNarrowHeight, compactHeight} {
+		bareBadge := bannerModelOn(midsummerNoon, 80, rows).renderHeaderBadge().plain
+		starredBadge := strings.Replace(bareBadge, "Argonaut", "* Argonaut", 1)
+		if banner := bannerModelOn(christmasEve, 80, rows).renderBanner(); !strings.Contains(banner, starredBadge) {
+			t.Errorf("80x%d: banner %q does not hold the badge %q", rows, banner, starredBadge)
+		}
+	}
+}
+
 func TestSnowOnlyFillsEmptyCellsOfTheHeader(t *testing.T) {
 	v9PinTheme(t)
 	var everyWidth []int
@@ -140,6 +151,7 @@ func TestBadgeStarNeedsItsOwnCellsAndASpaceBeforeIt(t *testing.T) {
 		left string
 	}{
 		{"compact", compactHeight, " ctx > cls > ns > proj"},
+		{"compact in 2 lines", compactHeight, " ctx > cls"},
 		{"narrow", logoOrNarrowHeight, "Namespace: ns  "},
 	} {
 		for spare := range 6 {
