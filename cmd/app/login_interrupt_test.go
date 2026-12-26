@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -366,4 +367,40 @@ func TestALoginIsRenewedWhenA401AndA403WaitTogether(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestACommandStillRunsWhenItsEndReleasesAWaiting401(t *testing.T) {
+	m := renewableModel(t, prodURL)
+	m, _ = updated(m, testKeyMsg(":"))
+	m, _ = updated(m, model.AuthErrorMsg{Error: rejectedWithStatus(http.StatusUnauthorized), SwitchEpoch: m.switchEpoch})
+	for _, key := range keyPresses(strings.Split("events off", "")...) {
+		m, _ = updated(m, key)
+	}
+	_, cmd := updated(m, testKeyMsg("enter"))
+	messageOfType[model.StatusChangeMsg](t, cmd)
+	messageOfType[model.AuthErrorMsg](t, cmd)
+}
+
+func rollbackAnsweredWith401(t *testing.T, m *Model) tea.Msg {
+	t.Helper()
+	connected := m.state.Server
+	defer func() { m.state.Server = connected }()
+	url, _ := newRejectingServer(t)
+	m.state.Server = &model.Server{BaseURL: url}
+	return sentRollback(t, m)()
+}
+
+func TestA401OfARollbackUnderAnErrorScreenRenewsTheLoginAfterThatScreen(t *testing.T) {
+	m := renewableModel(t, newStatusServer(t, http.StatusOK).URL)
+	fake := putCountingArgocdOnPath(t, saveNewSession(t, m))
+	answer := rollbackAnsweredWith401(t, m)
+	for _, step := range []tea.Msg{
+		model.ApiErrorMsg{Message: "boom", SwitchEpoch: m.switchEpoch}, model.SetModeMsg{Mode: model.ModeError}, answer,
+	} {
+		m = settleLogin(t, m, step)
+	}
+	if got := fake.argsOfCalls(t); m.state.Mode != model.ModeError || len(got) != 0 {
+		t.Fatalf("mode %s and argocd calls %q, want the error screen and no renewal", m.state.Mode, got)
+	}
+	fake.requireOneRenewal(t, m, settleLogin(t, m, testKeyMsg("esc")))
 }
