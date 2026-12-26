@@ -257,6 +257,9 @@ type commandLine struct {
 }
 
 func (m *Model) firstCommandSuggestion(typed string) string {
+	if m.namesListedApp(typed) {
+		return ""
+	}
 	query := typed
 	if !strings.HasPrefix(query, ":") {
 		query = ":" + query
@@ -266,6 +269,15 @@ func (m *Model) firstCommandSuggestion(typed string) string {
 		return ""
 	}
 	return strings.TrimPrefix(suggestions[0], ":")
+}
+
+func (m *Model) namesListedApp(typed string) bool {
+	parts := strings.Fields(typed)
+	if len(parts) != 2 {
+		return false
+	}
+	command := m.autocompleteEngine.GetCommandInfo(parts[0])
+	return command != nil && command.ArgType == "app" && len(m.appsNamed(parts[1])) > 0
 }
 
 func (m *Model) styleCommandInput(typed string) string {
@@ -278,10 +290,6 @@ func (m *Model) styleCommandInput(typed string) string {
 		return typed
 	}
 	arg := parts[1]
-	argStyle := lipgloss.NewStyle().Foreground(outOfSyncColor)
-	if m.isSuggestedArgument(canonical, arg) {
-		argStyle = lipgloss.NewStyle().Foreground(cyanBright)
-	}
 	if !strings.Contains(typed, " ") {
 		return typed
 	}
@@ -289,11 +297,18 @@ func (m *Model) styleCommandInput(typed string) string {
 	if len(parts) > 2 {
 		rest = " " + strings.Join(parts[2:], " ")
 	}
-	inputText := parts[0] + " " + argStyle.Render(arg) + rest
+	inputText := parts[0] + " " + m.commandArgumentStyle(canonical, arg).Render(arg) + rest
 	if strings.HasSuffix(typed, " ") && !strings.HasSuffix(inputText, " ") {
 		inputText += " "
 	}
 	return inputText
+}
+
+func (m *Model) commandArgumentStyle(command, arg string) lipgloss.Style {
+	if m.isSuggestedArgument(command, arg) || m.namesListedApp(command+" "+arg) {
+		return lipgloss.NewStyle().Foreground(cyanBright)
+	}
+	return lipgloss.NewStyle().Foreground(outOfSyncColor)
 }
 
 func (l commandLine) completionHint() string {
@@ -521,16 +536,8 @@ func (m *Model) handleEnhancedEnterSearchMode() (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) commandToRun(typed string) string {
-	query := typed
-	if !strings.HasPrefix(query, ":") {
-		query = ":" + query
-	}
-	sugg := m.autocompleteEngine.GetCommandAutocomplete(query, m.state)
-	if len(sugg) == 0 {
-		return typed
-	}
-	applied := strings.TrimPrefix(sugg[0], ":")
-	if !strings.HasPrefix(strings.ToLower(applied), strings.ToLower(typed)) {
+	applied := m.firstCommandSuggestion(typed)
+	if applied == "" || !strings.HasPrefix(strings.ToLower(applied), strings.ToLower(typed)) {
 		return typed
 	}
 	addsArgument := typed != "" && len(strings.Fields(applied)) > len(strings.Fields(typed))

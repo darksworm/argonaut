@@ -220,9 +220,14 @@ func (m *Model) showNamedApp(arg string) (tea.Model, tea.Cmd) {
 		return m, refusal
 	}
 	m = m.safeChangeView(model.ViewApps)
-	m.state.Navigation.SelectedIdx = m.visibleAppRow(app)
+	var restartWatch tea.Cmd
+	if m.visibleAppRow(app) < 0 {
+		m.state.Selections = *model.NewSelectionState()
+		restartWatch = m.maybeRestartWatchForScope()
+	}
+	m.state.Navigation.SelectedIdx = max(0, m.visibleAppRow(app))
 	m.state.Selections.SelectedApps = model.StringSetFromSlice([]string{app.CheckKey()})
-	return m, nil
+	return m, restartWatch
 }
 
 func (m *Model) visibleAppRow(app model.App) int {
@@ -231,7 +236,7 @@ func (m *Model) visibleAppRow(app model.App) int {
 			return row
 		}
 	}
-	return 0
+	return -1
 }
 
 func (m *Model) runAppSetCommand(arg string) (tea.Model, tea.Cmd) {

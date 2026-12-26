@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"charm.land/lipgloss/v2"
 	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/model"
 )
@@ -229,5 +230,102 @@ func TestAppCommand_WithANameThatFitsOneAppMovesTheCursorToThatApp(t *testing.T)
 
 	if got := namedAppUnderCursor(t, m); got != "argocd/worker" {
 		t.Errorf("want the cursor on argocd/worker, got it on %s", got)
+	}
+}
+
+func namedAppOutsideTheScope(t *testing.T, appNamespaces ...string) (*Model, *charAPILog) {
+	t.Helper()
+	m := sameNameListModel(t, "")
+	m.state.Apps = []model.App{{Name: "web-frontend", Project: charStr("batch"), AppNamespace: charStr("argocd")}}
+	for _, appNamespace := range appNamespaces {
+		m.state.Apps = append(m.state.Apps, model.App{Name: "web", Project: charStr("shop"), AppNamespace: charStr(appNamespace)})
+	}
+	m.state.Index = model.BuildAppIndex(m.state.Apps)
+	m.state.Navigation.SelectedIdx = 0
+	m.state.Selections.ScopeProjects = model.StringSetFromSlice([]string{"batch"})
+	return m, h4API(t, m)
+}
+
+func TestNamedApp_AWholeNameOutsideTheScopeIsNotCompletedToAnotherApp(t *testing.T) {
+	m, apiLog := namedAppOutsideTheScope(t, "argocd")
+
+	s4RunCommand(t, m, "refresh web")
+
+	treeRowRequireOnly(t, treeRowRequests(apiLog, treeRowIsRefresh), "GET /api/v1/applications/web?appNamespace=argocd&refresh=true")
+}
+
+func TestNamedApp_ANameThatFitsSeveralAppsOutsideTheScopeIsRefused(t *testing.T) {
+	for _, command := range autocomplete.NewAutocompleteEngine().GetAllCommands() {
+		if command.ArgType != "app" {
+			continue
+		}
+		t.Run(command.Command, func(t *testing.T) {
+			m, apiLog := namedAppOutsideTheScope(t, "team-a", "team-b")
+
+			if cmd := s4Enter(m, command.Command+" web"); cmd != nil {
+				charRunWithTimeout(t, cmd)
+			}
+
+			namedAppExpectRefusal(t, m, apiLog)
+		})
+	}
+}
+
+func TestAppCommand_ShowsANamedAppThatIsOutsideTheScope(t *testing.T) {
+	m, _ := namedAppOutsideTheScope(t, "argocd")
+
+	s4Enter(m, "app web")
+
+	if got := namedAppUnderCursor(t, m); got != "argocd/web" {
+		t.Errorf("want the cursor on argocd/web, got it on %s", got)
+	}
+}
+
+func TestAppCommand_KeepsTheScopeThatShowsTheNamedApp(t *testing.T) {
+	m, _ := namedAppOutsideTheScope(t, "argocd")
+
+	s4Enter(m, "app web-frontend")
+
+	if !m.state.Selections.HasProject("batch") {
+		t.Errorf("want the scope batch kept, got %v", m.state.Selections.ScopeProjects)
+	}
+}
+
+func TestAppCommand_OutsideTheScopeAlsoWatchesTheAppsOutsideTheOldScope(t *testing.T) {
+	m, _ := namedAppOutsideTheScope(t, "argocd")
+	m.watchScopeProjects = []string{"batch"}
+
+	if restartWatch := s4Enter(m, "app web"); restartWatch == nil {
+		t.Error("want the watch restarted without the scope batch")
+	}
+}
+
+func TestCommandBar_ColoursAQualifiedAppNameAsKnown(t *testing.T) {
+	m := sameNameListModel(t, "")
+	known := lipgloss.NewStyle().Foreground(cyanBright)
+
+	if got, want := m.styleCommandInput("diff team-b/web"), "diff "+known.Render("team-b/web"); got != want {
+		t.Errorf("want %q, got %q", want, got)
+	}
+}
+
+func TestCommandBar_HintsNoLongerNameBehindAWholeName(t *testing.T) {
+	m, _ := namedAppOutsideTheScope(t, "argocd")
+	c3Typed(m, "refresh web")
+
+	if bar := stripANSI(m.renderCommandInputWithAutocomplete(60)); strings.Contains(bar, "frontend") {
+		t.Errorf("enter refreshes web: want no hint for another app, got %q", bar)
+	}
+}
+
+func TestTreeReload_OfAGoneAppWithANamespaceShowsNoSyncSummaryOfTheShownApp(t *testing.T) {
+	m, _ := sameNameTreeOfCheckedApps(t, "team-a")
+	m.state.Apps[m.watchAppIndex("web", charStr("team-a"))].SyncOp = &model.SyncOpSummary{Phase: "Failed", FinishedAt: time.Now()}
+	m = sameNameWatchDeletes(t, m, "team-b")
+
+	next, _ := m.Update(model.ResourceTreeLoadedMsg{AppName: "web", AppNamespace: "team-b", TreeJSON: []byte(`{"nodes":[]}`), SwitchEpoch: m.switchEpoch})
+
+	if tree := stripANSI(next.(*Model).treeView.Render()); strings.Contains(tree, "sync failed") {
+		t.Errorf("web in team-b is gone: want no summary of web in team-a, got:\n%s", tree)
 	}
 }
