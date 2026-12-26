@@ -862,12 +862,14 @@ type multiAppSync struct {
 func (s multiAppSync) run() tea.Msg {
 	apiService := services.NewArgoApiService(s.server)
 
+	started := model.NewStringSet()
 	var busy []model.AppActionTarget
 	for _, checkKey := range s.apps {
 		app := model.CheckedAppTarget(checkKey)
 		err := s.syncApp(apiService, app)
 		switch {
 		case err == nil:
+			started = model.AddToStringSet(started, checkKey)
 		case api.IsAnotherOperationInProgress(err):
 			busy = append(busy, app)
 		default:
@@ -875,7 +877,7 @@ func (s multiAppSync) run() tea.Msg {
 		}
 	}
 
-	return model.MultiSyncCompletedMsg{AppCount: len(s.apps), BusyApps: busy, Success: len(busy) == 0, SwitchEpoch: s.epoch}
+	return model.MultiSyncCompletedMsg{AppCount: len(s.apps), StartedCheckKeys: started, BusyApps: busy, Success: len(busy) == 0, SwitchEpoch: s.epoch}
 }
 
 func (s multiAppSync) syncApp(apiService services.ArgoApiService, app model.AppActionTarget) error {

@@ -383,10 +383,11 @@ type SyncCompletedMsg struct {
 }
 
 type MultiSyncCompletedMsg struct {
-	AppCount    int
-	BusyApps    []AppActionTarget
-	Success     bool
-	SwitchEpoch int
+	AppCount         int
+	StartedCheckKeys map[string]bool
+	BusyApps         []AppActionTarget
+	Success          bool
+	SwitchEpoch      int
 }
 
 type MultiDeleteCompletedMsg struct {

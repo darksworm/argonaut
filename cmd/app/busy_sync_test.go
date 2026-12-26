@@ -52,7 +52,7 @@ func TestSync_OfABusyAppNamesItAndTheWayOut(t *testing.T) {
 
 	shown := shownError(t, m)
 	want := "Message: argocd/api already has a running operation, so its sync did not start. " +
-		"Suggestion: Wait until the operation ends, then sync again. Or stop it: run :terminate on argocd/api."
+		"Suggestion: Wait until the operation ends, then sync again. Or stop it: once its resource tree shows Phase Running, run :terminate on argocd/api."
 	if !strings.Contains(shown, want) {
 		t.Errorf("the error screen shows\n%s\nwant\n%s", shown, want)
 	}
@@ -87,6 +87,43 @@ func TestSync_KeepsOnlyTheBusyAppsCheckedForTerminate(t *testing.T) {
 	if got, want := m.state.Selections.SelectedApps, charCheckSet("api", "worker"); !maps.Equal(got, want) {
 		t.Errorf("checked after the sync: %v, want only the busy apps %v", got, want)
 	}
+}
+
+func TestSync_KeepsTheAppsThatWereCheckedWhileItRan(t *testing.T) {
+	m, _ := syncModel(t, "api")
+	m.state.Selections.SelectedApps = charCheckSet("api", "web")
+
+	m = toggleCheckDuringSync(t, m, "worker")
+
+	if got, want := m.state.Selections.SelectedApps, charCheckSet("api", "worker"); !maps.Equal(got, want) {
+		t.Errorf("checked after the sync: %v, want the busy app and the app checked meanwhile %v", got, want)
+	}
+}
+
+func TestSync_ChecksABusyAppAgainThatWasUncheckedWhileItRan(t *testing.T) {
+	m, _ := syncModel(t, "api", "worker")
+	m.state.Selections.SelectedApps = charCheckSet("api", "web", "worker")
+
+	m = toggleCheckDuringSync(t, m, "worker")
+
+	if got, want := m.state.Selections.SelectedApps, charCheckSet("api", "worker"); !maps.Equal(got, want) {
+		t.Errorf("checked after the sync: %v, want both busy apps for :terminate %v", got, want)
+	}
+}
+
+func toggleCheckDuringSync(t *testing.T, m *Model, app string) *Model {
+	t.Helper()
+	wasChecked := m.state.Selections.SelectedApps[charCheckKey(app)]
+	m.handleKeyMsg(testKeyMsg("s"))
+	_, sync := m.handleKeyMsg(testKeyMsg("y"))
+	m.handleKeyMsg(charKey("esc"))
+	putCursorOn(t, m, app)
+	m.handleKeyMsg(charKey("space"))
+	if m.state.Selections.SelectedApps[charCheckKey(app)] == wasChecked {
+		t.Fatalf("space did not change the check of %s during the sync", app)
+	}
+	m, _ = updated(m, charRunWithTimeout(t, sync))
+	return m
 }
 
 func TestSync_ThatFailsOtherwiseAfterABusyAppShowsThatFailure(t *testing.T) {
@@ -125,10 +162,10 @@ func TestBusyAppsError_CountsBusyAndStartedApps(t *testing.T) {
 	}{
 		"1 busy, 2 started": {[]model.AppActionTarget{web}, 2,
 			"team-b/web already has a running operation, so its sync did not start. The syncs of the other 2 apps started.",
-			"Wait until the operation ends, then sync again. Or stop it: run :terminate on team-b/web."},
+			"Wait until the operation ends, then sync again. Or stop it: once its resource tree shows Phase Running, run :terminate on team-b/web."},
 		"all busy, sorted by name": {[]model.AppActionTarget{web, api}, 0,
 			"These apps already have a running operation, so their sync did not start: api, team-b/web.",
-			"Wait until the operations end, then sync again. Or stop them: run :terminate on the apps that are still checked."},
+			"Wait until the operations end, then sync again. Or stop them: once their resource trees show Phase Running, run :terminate on the apps that are still checked."},
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := busyAppsError(c.busy, c.started)

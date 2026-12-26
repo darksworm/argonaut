@@ -18,17 +18,20 @@ func (c appSyncCall) refusedAsBusy() model.StructuredErrorMsg {
 }
 
 func (m *Model) onMultiSyncWithBusyApps(msg model.MultiSyncCompletedMsg) (tea.Model, tea.Cmd) {
-	m.checkOnly(msg.BusyApps)
-	started := msg.AppCount - len(msg.BusyApps)
-	return m.onStructuredError(model.StructuredErrorMsg{Error: busyAppsError(msg.BusyApps, started), SwitchEpoch: msg.SwitchEpoch})
+	m.uncheckStartedKeepBusy(msg)
+	return m.onStructuredError(model.StructuredErrorMsg{Error: busyAppsError(msg.BusyApps, len(msg.StartedCheckKeys)), SwitchEpoch: msg.SwitchEpoch})
 }
 
-func (m *Model) checkOnly(targets []model.AppActionTarget) {
-	m.state.Selections.SelectedApps = model.NewStringSet()
-	for _, target := range targets {
-		app := model.App{Name: target.AppName, AppNamespace: target.AppNamespace}
-		m.state.Selections.SelectedApps[app.CheckKey()] = true
+func (m *Model) uncheckStartedKeepBusy(msg model.MultiSyncCompletedMsg) {
+	checked := m.state.Selections.SelectedApps
+	for checkKey := range msg.StartedCheckKeys {
+		checked = model.RemoveFromStringSet(checked, checkKey)
 	}
+	for _, busy := range msg.BusyApps {
+		app := model.App{Name: busy.AppName, AppNamespace: busy.AppNamespace}
+		checked = model.AddToStringSet(checked, app.CheckKey())
+	}
+	m.state.Selections.SelectedApps = checked
 }
 
 func busyAppsError(busy []model.AppActionTarget, started int) *apperrors.ArgonautError {
@@ -61,7 +64,7 @@ func startedSyncsMessage(count int) string {
 
 func busyAppsAdvice(names []string) string {
 	if len(names) == 1 {
-		return "Wait until the operation ends, then sync again. Or stop it: run :terminate on " + names[0] + "."
+		return "Wait until the operation ends, then sync again. Or stop it: once its resource tree shows Phase Running, run :terminate on " + names[0] + "."
 	}
-	return "Wait until the operations end, then sync again. Or stop them: run :terminate on the apps that are still checked."
+	return "Wait until the operations end, then sync again. Or stop them: once their resource trees show Phase Running, run :terminate on the apps that are still checked."
 }
