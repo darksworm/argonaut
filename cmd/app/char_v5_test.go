@@ -6,7 +6,6 @@ import (
 	"image/color"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -408,9 +407,7 @@ func TestChar_V5_ErrorView_Legacy(t *testing.T) {
 	v5CheckCases(t, v5Screen{"error", v5Sizes, func(m *Model) string { return m.renderErrorView() }}, v5LegacyCases())
 }
 
-// The context lines come from a map, so their order changes from run to run.
-// Check the set of lines, not their order.
-func TestChar_V5_ErrorView_ContextKeys(t *testing.T) {
+func TestChar_V5_ErrorView_ContextKeysStayInNameOrderOnEachDraw(t *testing.T) {
 	v5PinTheme(t)
 	e := apperrors.ArgonautError{
 		Category: apperrors.ErrorAPI,
@@ -421,7 +418,7 @@ func TestChar_V5_ErrorView_ContextKeys(t *testing.T) {
 		},
 		Timestamp: v5When,
 	}
-	want := []string{"HTTP Status: 504", "app: web", "attempt: 3", "zone: eu"}
+	want := []string{"app: web", "attempt: 3", "HTTP Status: 504", "zone: eu"}
 	for i := 0; i < 20; i++ {
 		m := v5Model(200, 60)
 		v5Structured(e)(m)
@@ -431,8 +428,6 @@ func TestChar_V5_ErrorView_ContextKeys(t *testing.T) {
 	}
 }
 
-// v5ContextLines returns the sorted, trimmed lines between "Context:" and
-// "Time:".
 func v5ContextLines(t *testing.T, out string) []string {
 	t.Helper()
 	plain := stripANSI(out)
@@ -447,7 +442,6 @@ func v5ContextLines(t *testing.T, out string) []string {
 			lines = append(lines, line)
 		}
 	}
-	sort.Strings(lines)
 	return lines
 }
 
