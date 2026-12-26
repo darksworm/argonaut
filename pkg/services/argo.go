@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"sync"
 
@@ -243,7 +244,8 @@ func (s *ArgoApiServiceImpl) GetResourceDiffs(ctx context.Context, server *model
 }
 
 func resourceDiffsError(err error, appName string) error {
-	if argErr, ok := err.(*apperrors.ArgonautError); ok {
+	var argErr *apperrors.ArgonautError
+	if errors.As(err, &argErr) {
 		return argErr.WithContext("operation", "GetManagedResourceDiffs").
 			WithContext("appName", appName)
 	}

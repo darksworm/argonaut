@@ -201,7 +201,7 @@ state:
   + state.Diff.Loading = true
 cmd: ran
   msg model.ApiErrorMsg
-    msg.Message = "Failed to load diffs: [validation:APP_NAME_MISSING] Application name is required"
+    msg.Message = "Failed to load diffs: Application name is required"
     msg.SwitchEpoch = 7
 api: none
 
