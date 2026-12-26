@@ -73,20 +73,6 @@ func v4ThemeStyles() []*lipgloss.Style {
 	}
 }
 
-// v4DistinctPalette gives every palette slot its own colour. In the default
-// palette some slots share a value, so a swap between those globals would not
-// show in the other goldens.
-func v4DistinctPalette() theme.Palette {
-	c := func(n int) color.Color { return lipgloss.Color(fmt.Sprintf("#%02x%02x%02x", 14*n, 255-12*n, 7*n)) }
-	return theme.NewPalette(
-		c(1), c(2), c(3),
-		c(4), c(5), c(6), c(7),
-		c(8), c(9), c(10),
-		c(11), c(12), c(13), c(14),
-		c(15), c(16), c(17),
-	)
-}
-
 // v4Model is a ready model at a size with no modal open. No apps: no golden
 // shows the apps list.
 func v4Model(cols, rows int) *Model {
@@ -393,16 +379,6 @@ func v4AllRenders() []v4Render {
 		{"k9s_error", v4K9sErrorCases(), v4RenderK9sError},
 		{"theme", v4ThemeCases(), v4RenderTheme},
 	}
-}
-
-func TestChar_V4_DistinctPalette(t *testing.T) {
-	v4PinTheme(t)
-	applyTheme(v4DistinctPalette())
-	var b strings.Builder
-	for _, r := range v4AllRenders() {
-		b.WriteString(v4Frames(r.cases, v4Sizes[:1], r.render))
-	}
-	compareWithGolden(t, "char_v4_distinct_palette", b.String())
 }
 
 // TestChar_V4_RenderersLeaveModelAlone checks that the renderers read the

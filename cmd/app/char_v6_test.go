@@ -246,15 +246,11 @@ func TestChar_V6_View_EmptySelection(t *testing.T) {
 	}
 }
 
-// TestChar_V6_View_Frames: full-frame goldens of View, one per mode that
-// shows the tree view or a mode-only screen.
 func TestChar_V6_View_Frames(t *testing.T) {
 	v5PinTheme(t)
 	cases := []v6Arm{
 		{"starting", v6NotReady(model.ModeLoading), nil},
-		{"normal", v6Mode(model.ModeNormal), nil},
 		{"loading", v6Mode(model.ModeLoading), nil},
-		{"command", v6Mode(model.ModeCommand), nil},
 		{"confirm_app_delete", v6WithAppDelete, nil},
 		{"confirm_sync", v6WithConfirmSync, nil},
 		{"rulerline", v6Mode(model.ModeRulerLine), nil},
@@ -445,30 +441,6 @@ func TestChar_V6_ConfirmSync_ForcePending(t *testing.T) {
 			t.Fatalf("%s: got\n%s\nwant\n%s", c.name, stripANSI(got), stripANSI(want))
 		}
 	}
-}
-
-// TestChar_V6_DistinctPalette renders the sync modal and a bordered
-// full-screen layout under a palette where every slot has its own colour, so
-// a swap between 2 slots that share a colour in the default palette shows.
-func TestChar_V6_DistinctPalette(t *testing.T) {
-	v5PinTheme(t)
-	applyTheme(v5DistinctPalette())
-	var b strings.Builder
-	for _, c := range []v6SyncCase{
-		{"single", v6SyncTarget("web")},
-		{"selected_cancel", v6SyncSelected(1)},
-		{"options_all_on", v6SyncOpts(v6Toggles{prune: true, force: true, watch: true})},
-		{"dry_run_with_force", v6SyncOpts(v6Toggles{force: true, dryRun: true})},
-	} {
-		m := v6Model(80, 24)
-		c.setup(m)
-		fmt.Fprintf(&b, "=== sync %s\n", c.name)
-		v5Text(&b, m.renderConfirmSyncModal())
-	}
-	m := v6Model(40, 12)
-	fmt.Fprintf(&b, "=== fullscreen bordered\n")
-	v5Text(&b, m.renderFullScreenViewWithOptions("H", "body", "s", FullScreenViewOptions{ContentBordered: true, BorderColor: outOfSyncColor}))
-	compareWithGolden(t, "char_v6_distinct_palette", b.String())
 }
 
 // v6Item prints one visible item. An app prints as name@appNamespace

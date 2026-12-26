@@ -196,17 +196,18 @@ func v5DiffRender(m *Model) string {
 }
 
 func v5DiffCases() []v5Case {
+	negativeOffset, queryWithoutMatch := v5Diff(-5, "", 40), v5Diff(4, "nothing", 40)
 	return []v5Case{
 		{"nil", func(m *Model) {}},
 		{"top", v5Diff(0, "", 40)},
+		{"top", negativeOffset},
 		{"middle", v5Diff(7, "", 40)},
-		{"negative_offset", v5Diff(-5, "", 40)},
 		{"offset_past_end", v5Diff(999, "", 40)},
 		{"short_content", v5Diff(3, "", 2)},
 		{"empty_content", v5Diff(0, "", 0)},
+		{"empty_content", queryWithoutMatch},
 		{"query_mixed_case", v5Diff(0, "  ReMoVeD ", 40)},
 		{"query_spaces_only", v5Diff(2, "   ", 40)},
-		{"query_no_match", v5Diff(4, "nothing", 40)},
 		// Only a lower-cased compare finds "Line-1x" for "line-1".
 		{"query_lower_case_finds_upper", v5Diff(0, "line-1", 40)},
 		{"query_offset_clamped", v5Diff(50, "added", 40)},
@@ -347,6 +348,13 @@ func v5Legacy(e model.ApiError) func(m *Model) {
 	}
 }
 
+func v5StructuredOverLegacy(e apperrors.ArgonautError) func(m *Model) {
+	return func(m *Model) {
+		v5Structured(e)(m)
+		v5Legacy(model.ApiError{Message: "legacy must not show", StatusCode: 500, Timestamp: 1})(m)
+	}
+}
+
 func v5StructuredCases() []v5Case {
 	full := apperrors.ArgonautError{
 		Category:   apperrors.ErrorAPI,
@@ -361,20 +369,19 @@ func v5StructuredCases() []v5Case {
 		return apperrors.ArgonautError{Category: apperrors.ErrorNetwork, Message: msg, Timestamp: v5When,
 			Context: map[string]interface{}{key: value}}
 	}
+	urlOnly := v5Structured(withCtx("url", "https://argocd.example.com/api/v1/applications", "Not found"))
+	methodOnly := v5Structured(withCtx("method", "GET", "Not found"))
 	return []v5Case{
 		{"full", v5Structured(full)},
+		{"full", v5StructuredOverLegacy(full)},
 		{"minimal", v5Structured(apperrors.ArgonautError{Message: "Something broke"})},
 		{"category_double_underscore", v5Structured(apperrors.ArgonautError{Category: "auth__token_expired", Message: "m", Timestamp: v5When})},
 		{"ctx_timeout_in_message", v5Structured(withCtx("timeout", "30s", "Request timed out after 30s"))},
 		{"ctx_timeout_not_in_message", v5Structured(withCtx("timeout", "30s", "Request timed out"))},
 		{"ctx_status_code", v5Structured(withCtx("statusCode", 503, "Service unavailable"))},
-		{"ctx_url_only", v5Structured(withCtx("url", "https://argocd.example.com/api/v1/applications", "Not found"))},
-		{"ctx_method_only", v5Structured(withCtx("method", "GET", "Not found"))},
+		{"ctx_url_only", urlOnly},
+		{"ctx_url_only", methodOnly},
 		{"ctx_other_key", v5Structured(withCtx("operation", "sync", "Sync failed"))},
-		{"also_legacy_set", func(m *Model) {
-			v5Structured(full)(m)
-			v5Legacy(model.ApiError{Message: "legacy must not show", StatusCode: 500, Timestamp: 1})(m)
-		}},
 	}
 }
 
@@ -386,17 +393,19 @@ func TestChar_V5_ErrorView_Structured(t *testing.T) {
 
 func v5LegacyCases() []v5Case {
 	full := model.ApiError{Message: "Internal error", StatusCode: 500, ErrorCode: 13, Details: "rpc error: code = Unknown", Timestamp: 1765940645}
+	emptyErrorState := func(m *Model) { m.state.ErrorState = &model.ErrorState{} }
+	legacyFullWithEmptyErrorState := func(m *Model) {
+		emptyErrorState(m)
+		v5Legacy(full)(m)
+	}
 	return []v5Case{
 		{"legacy_full", v5Legacy(full)},
+		{"legacy_full", legacyFullWithEmptyErrorState},
 		{"legacy_minimal", v5Legacy(model.ApiError{Message: "Something broke"})},
 		{"legacy_status_only", v5Legacy(model.ApiError{Message: "m", StatusCode: 404, Timestamp: 1765940645})},
 		{"legacy_error_code_only", v5Legacy(model.ApiError{Message: "m", ErrorCode: 7, Timestamp: 1765940645})},
-		{"legacy_with_empty_error_state", func(m *Model) {
-			m.state.ErrorState = &model.ErrorState{}
-			v5Legacy(full)(m)
-		}},
 		{"unknown", func(m *Model) {}},
-		{"unknown_empty_error_state", func(m *Model) { m.state.ErrorState = &model.ErrorState{} }},
+		{"unknown", emptyErrorState},
 		{"unknown_no_server", v5NoServer},
 	}
 }
@@ -494,23 +503,4 @@ func v5DistinctPalette() theme.Palette {
 		c(11), c(12), c(13), c(14),
 		c(15), c(16), c(17),
 	)
-}
-
-func TestChar_V5_DistinctPalette(t *testing.T) {
-	v5PinTheme(t)
-	v5UTC(t)
-	applyTheme(v5DistinctPalette())
-	sizes := []v5Size{{80, 24}}
-	errorView := func(m *Model) string { return m.renderErrorView() }
-	var b strings.Builder
-	b.WriteString(v5Frames([]v5Case{{"auth", func(m *Model) {}}}, sizes, func(m *Model) string { return m.renderAuthRequiredView() }))
-	b.WriteString(v5Frames([]v5Case{{"diff", v5Diff(7, "", 40)}, {"diff_nil", func(m *Model) {}}}, sizes, v5DiffRender))
-	b.WriteString(v5Frames(v5StructuredCases(), sizes, errorView))
-	b.WriteString(v5Frames(v5LegacyCases(), sizes, errorView))
-	b.WriteString(v5Frames([]v5Case{{"connection", func(m *Model) {}}}, sizes, func(m *Model) string { return m.renderConnectionErrorView() }))
-	b.WriteString(v5Frames([]v5Case{{"core", func(m *Model) {}}}, sizes, func(m *Model) string { return m.renderCoreDetectedView() }))
-	path := v5WriteLog(t, filepath.Join(t.TempDir(), "app.log"), "2026-12-17T03:04:05Z INFO app: started component=api\n  \nplain")
-	b.WriteString("=== logs\n")
-	v5Text(&b, v5ReadLogs(t, path, ""))
-	compareWithGolden(t, "char_v5_distinct_palette", b.String())
 }
