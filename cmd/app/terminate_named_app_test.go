@@ -39,6 +39,17 @@ func TestTerminateCommand_WithANameStopsOnlyTheSyncOfThatApp(t *testing.T) {
 	}
 }
 
+func TestTerminateCommand_WithANameLeavesTheChecksAlone(t *testing.T) {
+	m, apiLog := namedTerminateListModel(t, "team-a")
+
+	s4Enter(m, "terminate api")
+	m = sameNameFeedKeys(t, m, "y")
+
+	treeRowRequireOnly(t, treeRowRequests(apiLog, treeRowIsDelete),
+		"DELETE /api/v1/applications/api/operation?appNamespace=argocd")
+	expectChecks(t, m, "web")
+}
+
 func TestTerminateCommand_OfANamedAppWithoutARunningSyncSaysSo(t *testing.T) {
 	m, apiLog := namedTerminateListModel(t)
 	m.state.Apps[m.watchAppIndex("api", charStr("argocd"))].SyncOp = nil
