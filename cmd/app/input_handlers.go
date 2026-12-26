@@ -1297,7 +1297,7 @@ func (m *Model) refreshTreeViewApp(req refreshCommandRequest) tea.Cmd {
 }
 
 func (m *Model) refreshNamedApp(req refreshCommandRequest) tea.Cmd {
-	app, refusal := m.appNamedInCommand(req.arg)
+	app, refusal := m.appNamedInCommandOrNotice(req.arg)
 	if refusal != nil {
 		return refusal
 	}
