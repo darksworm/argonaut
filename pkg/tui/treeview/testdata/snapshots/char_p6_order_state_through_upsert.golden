@@ -1,6 +1,6 @@
 snapshot={selectedUID:demo::svc matchUIDs:[demo::dep demo::rs demo::pod1 demo::pod2 demo::svc] currentUID:demo::svc}
 == selected moves, all matches and the current one survive: after upsert ==
-size=100x30 selIdx=10 SelectedUID="demo::pod2"
+size=100x30 selIdx=11 SelectedUID="demo::svc"
 filter="web" matches=[6 7 8 9 10] currentMatch=4
 sort=nil
 row 0: alpha::__app_root__ expanded=true
@@ -87,7 +87,7 @@ row 5:   demo::cm expanded=true
 
 snapshot={selectedUID:alpha::jpod matchUIDs:[] currentUID:}
 == no matches before: after upsert ==
-size=100x30 selIdx=3 SelectedUID="demo::cm"
+size=100x30 selIdx=2 SelectedUID="demo::__app_root__"
 filter="zzz" matches=nil currentMatch=3
 sort=nil
 row 0: alpha::__app_root__ expanded=true
@@ -101,7 +101,7 @@ row 7:       demo::pod2 expanded=true
 row 8:   demo::svc expanded=true
 
 == no matches before: after restore ==
-size=100x30 selIdx=3 SelectedUID="demo::cm"
+size=100x30 selIdx=2 SelectedUID="demo::__app_root__"
 filter="zzz" matches=nil currentMatch=0
 sort=nil
 row 0: alpha::__app_root__ expanded=true

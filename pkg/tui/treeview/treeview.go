@@ -3,6 +3,7 @@ package treeview
 import (
 	"fmt"
 	"image/color"
+	"maps"
 	"sort"
 	"strings"
 	"time"
@@ -266,6 +267,7 @@ func (v *TreeView) SetData(tree *api.ResourceTree) {
 }
 
 func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
+	rowsDownToCursor := v.uidsDownToCursor()
 	v.removeUpsertApp(appName)
 	up := v.buildUpsertNodes(appName, tree)
 	up.linkUpsertParents(tree)
@@ -275,6 +277,43 @@ func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
 	v.expandUpsertKeys(up.appKeys)
 	v.sortUpsertRootsByAppName()
 	v.rebuildOrder()
+	v.putCursorBack(rowsDownToCursor)
+	v.dropMarksOfGoneResources()
+}
+
+func (v *TreeView) uidsDownToCursor() []string {
+	rows := max(0, min(v.selIdx+1, len(v.order)))
+	uids := make([]string, rows)
+	for i, node := range v.order[:rows] {
+		uids[i] = node.uid
+	}
+	return uids
+}
+
+func (v *TreeView) putCursorBack(rowsDownToCursor []string) {
+	cursor := len(rowsDownToCursor) - 1
+	if cursorWasOnTop := cursor <= 0; cursorWasOnTop {
+		return
+	}
+	indexByUID := v.orderStateIndexByUID()
+	for row := cursor; row >= 0; row-- {
+		idx, stillShown := indexByUID[rowsDownToCursor[row]]
+		if !stillShown {
+			continue
+		}
+		if row < cursor {
+			idx++
+		}
+		v.SetSelectedIndex(idx)
+		return
+	}
+}
+
+func (v *TreeView) dropMarksOfGoneResources() {
+	maps.DeleteFunc(v.selectedUIDs, func(uid string, _ bool) bool {
+		_, inTree := v.nodesByUID[uid]
+		return !inTree
+	})
 }
 
 type upsertApp struct {
