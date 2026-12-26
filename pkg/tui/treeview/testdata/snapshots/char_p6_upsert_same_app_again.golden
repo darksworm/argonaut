@@ -64,7 +64,7 @@ node demo::svc: uid=demo::svc kind="Service" name="web" group="" version="" ns="
   parent=demo::__app_root__ children=[]
 
 == more nodes ==
-size=100x30 selIdx=2 SelectedUID="demo::role"
+size=100x30 selIdx=8 SelectedUID="demo::svc"
 filter="web" matches=[3 4 5] currentMatch=0
 sort=nil
 row 0: demo::__app_root__ expanded=true
@@ -117,7 +117,7 @@ node demo::svc: uid=demo::svc kind="Service" name="web" group="" version="v1" ns
   parent=demo::__app_root__ children=[]
 
 == moved nodes: pod under dep, svc under job ==
-size=100x30 selIdx=3 SelectedUID="demo::role"
+size=100x30 selIdx=4 SelectedUID="demo::cm"
 filter="web" matches=[3 4 5] currentMatch=0
 sort=nil
 row 0: demo::__app_root__ expanded=true
