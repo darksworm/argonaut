@@ -129,8 +129,8 @@ func TestSyncPolicyCommand_ValidateAndDispatch(t *testing.T) {
 	}
 }
 
-func TestSplitSyncPolicyTarget_ExtraSlash(t *testing.T) {
-	ns, name, qualified := splitSyncPolicyTarget("a/b/c")
+func TestSplitNamedApp_ExtraSlash(t *testing.T) {
+	ns, name, qualified := splitNamedApp("a/b/c")
 	if qualified || ns != "" || name != "a/b/c" {
 		t.Fatalf("expected an unqualified argument, got namespace=%q name=%q qualified=%v", ns, name, qualified)
 	}

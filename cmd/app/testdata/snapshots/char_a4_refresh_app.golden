@@ -33,6 +33,7 @@ cmd: set
 run:
   msg model.RefreshCompletedMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
     msg.Success = true
 requests:
   GET /api/v1/applications/web?appNamespace=team-b&refresh=true
@@ -41,6 +42,7 @@ logs:
   INFO Refresh completed component=api app=web hard=false
 == msg model.RefreshCompletedMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
   msg.Success = true
 state:
   - state.UI.RefreshFlashApps = nil
@@ -55,6 +57,7 @@ cmd: set
 run:
   msg model.RefreshCompletedMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
     msg.Success = true
 requests:
   GET /api/v1/applications/web?appNamespace=team-b&refresh=true
@@ -63,6 +66,7 @@ logs:
   INFO Refresh completed component=api app=web hard=false
 == msg model.RefreshCompletedMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
   msg.Success = true
 state:
   - state.UI.RefreshFlashApps = nil
@@ -77,6 +81,7 @@ cmd: set
 run:
   msg model.RefreshCompletedMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
     msg.Success = true
     msg.Hard = true
 requests:
@@ -86,6 +91,7 @@ logs:
   INFO Refresh completed component=api app=web hard=true
 == msg model.RefreshCompletedMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
   msg.Success = true
   msg.Hard = true
 state:
@@ -101,6 +107,7 @@ cmd: set
 run:
   msg model.RefreshCompletedMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-a"
     msg.Success = true
     msg.Hard = true
 requests:
@@ -128,6 +135,7 @@ cmd: set
 run:
   msg model.RefreshCompletedMsg
     msg.AppName = "api"
+    msg.AppNamespace = &""
     msg.Success = true
 requests:
   GET /api/v1/applications/api?refresh=true
@@ -310,6 +318,7 @@ then: state.Server -> nil
 run:
   msg model.RefreshCompletedMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
     msg.Success = true
 requests:
   GET /api/v1/applications/web?appNamespace=team-b&refresh=true
@@ -324,6 +333,7 @@ then: switchEpoch 2 -> 3
 run:
   msg model.RefreshCompletedMsg
     msg.AppName = "web"
+    msg.AppNamespace = &"team-b"
     msg.Success = true
 requests:
   GET /api/v1/applications/web?appNamespace=team-b&refresh=true
@@ -332,6 +342,7 @@ logs:
   INFO Refresh completed component=api app=web hard=false
 == msg model.RefreshCompletedMsg
   msg.AppName = "web"
+  msg.AppNamespace = &"team-b"
   msg.Success = true
 state:
   - state.UI.RefreshFlashApps = nil

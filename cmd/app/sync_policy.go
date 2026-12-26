@@ -1,8 +1,6 @@
 package main
 
 import (
-	"strings"
-
 	tea "charm.land/bubbletea/v2"
 	cblog "github.com/charmbracelet/log"
 	"github.com/darksworm/argonaut/pkg/model"
@@ -20,15 +18,14 @@ func (m *Model) handleSyncPolicyCommand(arg string) (tea.Model, tea.Cmd) {
 	if arg == "" {
 		return m.handleSyncPolicy()
 	}
-	matches := m.syncPolicyCommandMatches(arg)
+	matches := m.appsNamed(arg)
 	switch len(matches) {
 	case 0:
 		return m, m.syncPolicyNotice("Unknown app: " + arg)
 	case 1:
 		return m.openSyncPolicy(matches)
 	default:
-		status := "Multiple apps named " + matches[0].Name + " — pass namespace/name or select one"
-		return m, m.syncPolicyNotice(status)
+		return m, m.refuseAmbiguousAppName(matches[0].Name)
 	}
 }
 
@@ -37,30 +34,6 @@ func (m *Model) syncPolicyNotice(status string) tea.Cmd {
 		m.showFooterNotice(status),
 		func() tea.Msg { return model.StatusChangeMsg{Status: status} },
 	)
-}
-
-func (m *Model) syncPolicyCommandMatches(arg string) []model.App {
-	namespace, name, qualified := splitSyncPolicyTarget(arg)
-	var matches []model.App
-	for i := range m.state.Apps {
-		app := m.state.Apps[i]
-		if !strings.EqualFold(app.Name, name) {
-			continue
-		}
-		if qualified && !strings.EqualFold(appNamespaceOrEmpty(app.AppNamespace), namespace) {
-			continue
-		}
-		matches = append(matches, app)
-	}
-	return matches
-}
-
-func splitSyncPolicyTarget(arg string) (namespace, name string, qualified bool) {
-	namespace, name, ok := strings.Cut(arg, "/")
-	if !ok || namespace == "" || name == "" || strings.Contains(name, "/") {
-		return "", arg, false
-	}
-	return namespace, name, true
 }
 
 func (m *Model) openSyncPolicy(apps []model.App) (tea.Model, tea.Cmd) {

@@ -664,32 +664,6 @@ func TestChar_M5_RetargetOpenPane_StaleFetchIsDropped(t *testing.T) {
 	m5Golden(t, "retarget_stale_fetch", got)
 }
 
-func TestChar_M5_ResolveAppNamespace(t *testing.T) {
-	cases := []struct {
-		name    string
-		treeApp *model.TreeAppInfo
-		app     string
-		want    string
-	}{
-		{"tree app first", &model.TreeAppInfo{Name: "web", AppNamespace: charStr("team-b")}, "web", "team-b"},
-		{"tree app with an empty namespace", &model.TreeAppInfo{Name: "web", AppNamespace: charStr("")}, "web", ""},
-		{"tree app without a namespace scans the list", &model.TreeAppInfo{Name: "web"}, "web", "team-a"},
-		{"other app scans the list", &model.TreeAppInfo{Name: "web", AppNamespace: charStr("team-b")}, "api", "argocd"},
-		{"no tree app, first-listed web", nil, "web", "team-a"},
-		{"listed app without a namespace", nil, "bare", ""},
-		{"unknown app", nil, "ghost", ""},
-		{"name match is exact", nil, "Web", ""},
-	}
-	for _, c := range cases {
-		m := m5Model()
-		m.state.Apps = append(m.state.Apps, model.App{Name: "bare"}, model.App{Name: "bare", AppNamespace: charStr("late")})
-		m.state.UI.TreeApp = c.treeApp
-		if got := m.resolveAppNamespace(c.app); got != c.want {
-			t.Errorf("%s: resolveAppNamespace(%q) = %q, want %q", c.name, c.app, got, c.want)
-		}
-	}
-}
-
 // ---------------------------------------------------------------- sync policy
 
 // m5PolicyModel opens the sync-policy dialog for web (team-a), worker and
@@ -948,11 +922,11 @@ func TestChar_M5_SyncPolicyCommandMatches(t *testing.T) {
 	}
 	sort.Strings(keys)
 	for _, arg := range keys {
-		if got := m5AppList(m.syncPolicyCommandMatches(arg)); got != cases[arg] {
-			t.Errorf("syncPolicyCommandMatches(%q) = %s, want %s", arg, got, cases[arg])
+		if got := m5AppList(m.appsNamed(arg)); got != cases[arg] {
+			t.Errorf("appsNamed(%q) = %s, want %s", arg, got, cases[arg])
 		}
 	}
-	if got := m.syncPolicyCommandMatches("ghost"); got != nil {
+	if got := m.appsNamed("ghost"); got != nil {
 		t.Errorf("no match returns %#v, want nil", got)
 	}
 }

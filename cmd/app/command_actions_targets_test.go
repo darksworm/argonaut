@@ -159,7 +159,7 @@ func TestS4_DiffCommand_AsksForTheNamespaceOfTheTypedApp(t *testing.T) {
 		command, want string
 	}{
 		{0, "diff api", managed + "api/managed-resources?appNamespace=argocd"},
-		{0, "diff API x", managed + "API/managed-resources"},
+		{0, "diff API x", managed + "api/managed-resources?appNamespace=argocd"},
 		{2, "diff", managed + "web/managed-resources?appNamespace=team-b"},
 	} {
 		if got := s4DiffRequest(t, tc.cursor, tc.command); got != tc.want {

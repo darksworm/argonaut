@@ -84,9 +84,9 @@ in="s web" invalid=false width=80
 in="s web" invalid=true width=80
 "\x1b[91m⚠ \x1b[ms \x1b[96mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                            "
 in="syncpolicy argocd/web" invalid=false width=80
-"\x1b[90m> \x1b[msyncpolicy \x1b[91margocd/web\x1b[m                                                         "
+"\x1b[90m> \x1b[msyncpolicy \x1b[96margocd/web\x1b[m                                                         "
 in="syncpolicy argocd/web" invalid=true width=80
-"\x1b[91m⚠ \x1b[msyncpolicy \x1b[91margocd/web\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                            "
+"\x1b[91m⚠ \x1b[msyncpolicy \x1b[96margocd/web\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                            "
 in="logs" invalid=false width=80
 "\x1b[90m> \x1b[mlogs                                                                          "
 in="logs" invalid=true width=80
@@ -331,21 +331,21 @@ in="sync " invalid=false width=80
 in="sync " invalid=true width=80
 "\x1b[91m⚠ \x1b[msync \x1b[90mDB\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                          "
 in="sync web" invalid=false width=80
-"\x1b[90m> \x1b[msync \x1b[91mweb\x1b[m                                                                      "
+"\x1b[90m> \x1b[msync \x1b[96mweb\x1b[m                                                                      "
 in="sync web" invalid=true width=80
-"\x1b[91m⚠ \x1b[msync \x1b[91mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                         "
+"\x1b[91m⚠ \x1b[msync \x1b[96mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                         "
 in="sync nope" invalid=false width=80
 "\x1b[90m> \x1b[msync \x1b[91mnope\x1b[m                                                                     "
 in="sync nope" invalid=true width=80
 "\x1b[91m⚠ \x1b[msync \x1b[91mnope\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                        "
 in="s web" invalid=false width=80
-"\x1b[90m> \x1b[ms \x1b[91mweb\x1b[m                                                                         "
+"\x1b[90m> \x1b[ms \x1b[96mweb\x1b[m                                                                         "
 in="s web" invalid=true width=80
-"\x1b[91m⚠ \x1b[ms \x1b[91mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                            "
+"\x1b[91m⚠ \x1b[ms \x1b[96mweb\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                                            "
 in="syncpolicy argocd/web" invalid=false width=80
-"\x1b[90m> \x1b[msyncpolicy \x1b[91margocd/web\x1b[m                                                         "
+"\x1b[90m> \x1b[msyncpolicy \x1b[96margocd/web\x1b[m                                                         "
 in="syncpolicy argocd/web" invalid=true width=80
-"\x1b[91m⚠ \x1b[msyncpolicy \x1b[91margocd/web\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                            "
+"\x1b[91m⚠ \x1b[msyncpolicy \x1b[96margocd/web\x1b[m\x1b[90m (unknown command, see :help)\x1b[m                            "
 in="logs" invalid=false width=80
 "\x1b[90m> \x1b[mlogs                                                                          "
 in="logs" invalid=true width=80

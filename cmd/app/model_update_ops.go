@@ -249,23 +249,30 @@ func (m *Model) onRefreshCompleted(msg model.RefreshCompletedMsg) (tea.Model, te
 			refreshType = "Hard refresh"
 		}
 		m.statusService.Set(fmt.Sprintf("%s initiated for %s", refreshType, msg.AppName))
-		m.refreshCompletedFlash(msg.AppName)
+		m.refreshCompletedFlash(model.App{Name: msg.AppName, AppNamespace: msg.AppNamespace})
 		return m, refreshCompletedFlashTick()
 	}
 	return m, nil
 }
 
-func (m *Model) refreshCompletedFlash(appName string) {
+func (m *Model) refreshCompletedFlash(app model.App) {
 	if m.state.Navigation.View == model.ViewTree {
-		m.state.UI.RefreshFlashTree = true
-		if m.treeView != nil {
-			m.treeView.SetFlashAll(true)
-		}
-	} else {
-		if m.state.UI.RefreshFlashApps == nil {
-			m.state.UI.RefreshFlashApps = make(map[string]bool)
-		}
-		m.state.UI.RefreshFlashApps[appName] = true
+		m.flashTreeOf(app)
+		return
+	}
+	if m.state.UI.RefreshFlashApps == nil {
+		m.state.UI.RefreshFlashApps = make(map[string]bool)
+	}
+	m.state.UI.RefreshFlashApps[app.Name] = true
+}
+
+func (m *Model) flashTreeOf(app model.App) {
+	if !m.treeShowsApp(app) {
+		return
+	}
+	m.state.UI.RefreshFlashTree = true
+	if m.treeView != nil {
+		m.treeView.SetFlashAll(true)
 	}
 }
 

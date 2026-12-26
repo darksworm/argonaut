@@ -202,6 +202,8 @@ These keys cover most daily work:
 | `Ctrl+D` | Delete the selected app, or the selected resource in the tree |
 | `?` | Show every command and key binding |
 
+A command with `[app]` takes `name` or `namespace/name`, for example `:diff team-a/web`. When several apps have the same name, use `namespace/name`.
+
 If an ApplicationSet or a parent app manages the Application, the next reconcile reverts a sync policy change. The demo ApplicationSets set `ignoreApplicationDifferences` on `/spec/syncPolicy/automated` so those edits stay.
 
 ## ✨ Highlights

@@ -394,10 +394,11 @@ type MultiDeleteCompletedMsg struct {
 }
 
 type RefreshCompletedMsg struct {
-	AppName string
-	Success bool
-	Hard    bool
-	Error   error
+	AppName      string
+	AppNamespace *string
+	Success      bool
+	Hard         bool
+	Error        error
 }
 
 type MultiRefreshCompletedMsg struct {

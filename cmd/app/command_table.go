@@ -15,7 +15,7 @@ var commandHandlers = map[string]commandHandler{
 	"upgrade":    withoutArgs((*Model).runUpgradeCommand),
 	"changelog":  withoutArgs((*Model).runChangelogCommand),
 
-	"sync":       withoutArgs((*Model).runSyncCommand),
+	"sync":       withFirstArg((*Model).runSyncCommand),
 	"syncpolicy": withFirstArg((*Model).handleSyncPolicyCommand),
 	"terminate":  withoutArgs((*Model).handleTerminateOperation),
 	"refresh":    withFirstArg((*Model).runSoftRefreshCommand),

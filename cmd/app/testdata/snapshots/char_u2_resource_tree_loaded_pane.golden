@@ -256,7 +256,6 @@ state:
   ~ treeView.appSync: "" -> "Synced"
   ~ treeView.appMeta.len: 0 -> 1
   ~ treeView.sortConfig: nil -> &model.SortConfig
-  - treeView.syncSummaries = nil
   - treeView.appNamespaces = nil
   ~ treeLoading: true -> false
   + treeView.nodesByUID["web::__app_root__"] = &treeview.treeNode
@@ -289,8 +288,6 @@ state:
   + treeView.appMeta["web"].sync = "Synced"
   + treeView.sortConfig.Field = "health"
   + treeView.sortConfig.Direction = "desc"
-  + treeView.syncSummaries.len = 1
-  + treeView.syncSummaries["web"] = &state.Apps[0].SyncOp
   + treeView.appNamespaces.len = 1
   + treeView.appNamespaces["web"] = ""
 cmd: set
