@@ -552,12 +552,20 @@ func (m *Model) commandToRun(typed string) string {
 }
 
 func (m *Model) handleEnhancedEnterCommandMode() (tea.Model, tea.Cmd) {
+	if m.state.Mode != model.ModeRollback {
+		m.forgetLeftRollbackScreen()
+	}
 	m.state.Mode = model.ModeCommand
 	m.state.UI.Command = ""
 	m.state.UI.CommandInvalid = false
 	m.inputComponents.ClearCommandInput()
 	m.inputComponents.FocusCommandInput()
 	return m, nil
+}
+
+func (m *Model) forgetLeftRollbackScreen() {
+	m.state.Rollback = nil
+	m.state.Modals.RollbackAppName = nil
 }
 
 func (m *Model) handleEventsCommand(args string) (tea.Model, tea.Cmd) {
