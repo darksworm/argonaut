@@ -389,7 +389,7 @@ func requestCanceledError(target requestTarget, err error) *apperrors.ArgonautEr
 }
 
 func networkTimeoutError(target requestTarget, err error) *apperrors.ArgonautError {
-	passed := time.Since(target.started).Round(time.Second).String()
+	passed := time.Since(target.started).Round(100 * time.Millisecond).String()
 	cblog.With("component", "api", "op", "http").Warn("Network timeout",
 		"method", target.method,
 		"url", sanitizeURL(target.url),

@@ -147,7 +147,11 @@ func dialThatTimesOutAfter(limit time.Duration) dialFunc {
 
 func TestRequest_ConnectionThatTimesOutNamesTheTimeItTook(t *testing.T) {
 	setRequestTimeout(t, 30*time.Second)
-	onEachTransport(t, func(t *testing.T) {
-		expectTimeout(t, clientDialling(dialThatTimesOutAfter(5*time.Second)), timeoutFailure{"NETWORK_TIMEOUT", 5 * time.Second})
-	})
+	for _, limit := range []time.Duration{400 * time.Millisecond, 5 * time.Second} {
+		t.Run(limit.String(), func(t *testing.T) {
+			onEachTransport(t, func(t *testing.T) {
+				expectTimeout(t, clientDialling(dialThatTimesOutAfter(limit)), timeoutFailure{"NETWORK_TIMEOUT", limit})
+			})
+		})
+	}
 }

@@ -53,13 +53,24 @@ func TestSlowOperations_KeepTheirOwnMinimumAboveTheConfiguredTimeout(t *testing.
 	for name, c := range map[string]struct {
 		minimum time.Duration
 		run     func() tea.Msg
+		failure []string
 	}{
-		"rollback":      {60 * time.Second, rollbackExecution{server: server, request: model.RollbackRequest{Name: "web"}}.run},
-		"app diff":      {45 * time.Second, appDiffSession{server: server, appName: "web"}.run},
-		"resource diff": {45 * time.Second, resourceDiffSession{server: server, res: ResourceIdentifier{AppName: "web"}}.run},
-		"rollback diff": {45 * time.Second, rollbackDiffSession{server: server, appName: "web", revision: "abc"}.run},
+		"rollback":      {60 * time.Second, rollbackExecution{server: server, request: model.RollbackRequest{Name: "web"}}.run, []string{"Failed to rollback application: ", "timed out after 1m0s"}},
+		"app diff":      {45 * time.Second, appDiffSession{server: server, appName: "web"}.run, []string{"Failed to load diffs: "}},
+		"resource diff": {45 * time.Second, resourceDiffSession{server: server, res: ResourceIdentifier{AppName: "web"}}.run, []string{"Failed to load diffs: "}},
+		"rollback diff": {45 * time.Second, rollbackDiffSession{server: server, appName: "web", revision: "abc"}.run, []string{"Failed to load manifests at abc: ", "timed out after 45s"}},
 	} {
-		t.Run(name, func(t *testing.T) { expectGivesUpAfter(t, c.minimum, c.run) })
+		t.Run(name, func(t *testing.T) {
+			failed, ok := expectGivesUpAfter(t, c.minimum, c.run).(model.ApiErrorMsg)
+			if !ok {
+				t.Fatal("want an ApiErrorMsg")
+			}
+			for _, part := range c.failure {
+				if !strings.Contains(failed.Message, part) {
+					t.Errorf("got %q, want it to say %q", failed.Message, part)
+				}
+			}
+		})
 	}
 }
 
