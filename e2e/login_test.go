@@ -47,10 +47,7 @@ func newLoginServer(t *testing.T, statusForApps func(*http.Request) int) *loginS
 		func(w http.ResponseWriter) {
 			_, _ = w.Write([]byte(`{"nodes":[{"kind":"Service","version":"v1","namespace":"default","name":"web","uid":"service-1"}]}`))
 		}))
-	statusForOpenApp := func(r *http.Request) int { return srv.statusForOpenApp(r) }
-	mux.HandleFunc("/api/v1/applications/demo", loginGuard(statusForOpenApp, func(w http.ResponseWriter) { _, _ = w.Write([]byte(loginDemoApp)) }))
-	mux.HandleFunc("/api/v1/applications/demo/events", loginGuard(statusForOpenApp, func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{"items":[]}`)) }))
-	mux.HandleFunc("/api/v1/applications/demo/rollback", loginGuard(func(r *http.Request) int { return srv.statusForRollback(r) }, func(w http.ResponseWriter) { _, _ = w.Write([]byte("{}")) }))
+	srv.serveTheOpenApp(mux)
 	mux.HandleFunc("/api/v1/stream/applications", loginGuard(statusForApps, func(w http.ResponseWriter) {
 		_, _ = w.Write([]byte(sseEvent(`{"result":{"type":"MODIFIED","application":` + loginDemoApp + `}}`)))
 	}))
@@ -60,6 +57,16 @@ func newLoginServer(t *testing.T, statusForApps func(*http.Request) int) *loginS
 	}))
 	t.Cleanup(srv.Close)
 	return srv
+}
+
+func (srv *loginServer) serveTheOpenApp(mux *http.ServeMux) {
+	statusForOpenApp := func(r *http.Request) int { return srv.statusForOpenApp(r) }
+	mux.HandleFunc("/api/v1/applications/demo", loginGuard(statusForOpenApp, func(w http.ResponseWriter) { _, _ = w.Write([]byte(loginDemoApp)) }))
+	mux.HandleFunc("/api/v1/applications/demo/events", loginGuard(statusForOpenApp, func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{"items":[]}`)) }))
+	mux.HandleFunc("/api/v1/applications/demo/revisions/", loginGuard(statusForOpenApp, func(w http.ResponseWriter) {
+		_, _ = w.Write([]byte(`{"author":"ann","date":"2024-01-15T10:00:00Z","message":"first deployment"}`))
+	}))
+	mux.HandleFunc("/api/v1/applications/demo/rollback", loginGuard(func(r *http.Request) int { return srv.statusForRollback(r) }, func(w http.ResponseWriter) { _, _ = w.Write([]byte("{}")) }))
 }
 
 func loginGuard(statusFor func(*http.Request) int, serve func(http.ResponseWriter)) http.HandlerFunc {
