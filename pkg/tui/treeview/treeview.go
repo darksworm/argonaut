@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"maps"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -221,6 +222,7 @@ func (v *TreeView) SetSort(config model.SortConfig) {
 	if len(v.roots) == 0 {
 		return
 	}
+	rowsBefore, cursor := v.shownRows(), v.selIdx
 	v.sortNodeChildren(v.roots)
 	for _, node := range v.nodesByUID {
 		if len(node.children) > 0 {
@@ -228,6 +230,7 @@ func (v *TreeView) SetSort(config model.SortConfig) {
 		}
 	}
 	v.rebuildOrderPreservingState()
+	v.putCursorBack(rowsBefore, cursor)
 }
 
 func NewTreeView(width, height int) *TreeView {
@@ -267,7 +270,7 @@ func (v *TreeView) SetData(tree *api.ResourceTree) {
 }
 
 func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
-	rowsDownToCursor := v.uidsDownToCursor()
+	rowsBefore, cursor := v.shownRows(), v.selIdx
 	_, wasShown := v.rootByApp[appName]
 	cursorStaysOnTop := v.selIdx <= 0 && !wasShown
 	v.removeUpsertApp(appName)
@@ -280,29 +283,25 @@ func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
 	v.sortUpsertRootsByAppName()
 	v.rebuildOrder()
 	if !cursorStaysOnTop {
-		v.putCursorBack(rowsDownToCursor)
+		v.putCursorBack(rowsBefore, cursor)
 	}
 	v.dropMarksOfGoneResources()
 }
 
-func (v *TreeView) uidsDownToCursor() []string {
-	rows := max(0, min(v.selIdx+1, len(v.order)))
-	return uidsOfRows(v.order[:rows])
+type shownRow struct{ uid, path string }
+
+func (v *TreeView) shownRows() []shownRow {
+	rows := make([]shownRow, 0, len(v.order))
+	v.walkShownRows(func(n *treeNode, path string) {
+		rows = append(rows, shownRow{uid: n.uid, path: path})
+	})
+	return rows
 }
 
-func uidsOfRows(rows []*treeNode) []string {
-	uids := make([]string, len(rows))
-	for i, node := range rows {
-		uids[i] = node.uid
-	}
-	return uids
-}
-
-func (v *TreeView) putCursorBack(rowsDownToCursor []string) {
-	rowsNow := uidsOfRows(v.order)
-	cursor := len(rowsDownToCursor) - 1
-	for row := cursor; row >= 0; row-- {
-		idx, stillShown := rowNowOf(rowsDownToCursor[:row+1], rowsNow)
+func (v *TreeView) putCursorBack(rowsBefore []shownRow, cursor int) {
+	rowsNow := v.shownRows()
+	for row := min(cursor, len(rowsBefore)-1); row >= 0; row-- {
+		idx, stillShown := rowNowOf(rowsBefore[row], rowsBefore, rowsNow)
 		if !stillShown {
 			continue
 		}
@@ -314,20 +313,24 @@ func (v *TreeView) putCursorBack(rowsDownToCursor []string) {
 	}
 }
 
-func rowNowOf(rowsDownToIt, rowsNow []string) (int, bool) {
-	uid := rowsDownToIt[len(rowsDownToIt)-1]
-	itsRowsNow := rowsShowing(uid, rowsNow)
+func rowNowOf(row shownRow, rowsBefore, rowsNow []shownRow) (int, bool) {
+	if idx := slices.Index(rowsNow, row); idx >= 0 {
+		return idx, true
+	}
+	if len(rowsShowing(row.uid, rowsBefore)) > 1 {
+		return 0, false
+	}
+	itsRowsNow := rowsShowing(row.uid, rowsNow)
 	if len(itsRowsNow) == 0 {
 		return 0, false
 	}
-	itsRowsBefore := rowsShowing(uid, rowsDownToIt)
-	return itsRowsNow[min(len(itsRowsBefore), len(itsRowsNow))-1], true
+	return itsRowsNow[0], true
 }
 
-func rowsShowing(uid string, rows []string) []int {
+func rowsShowing(uid string, rows []shownRow) []int {
 	var showing []int
-	for i, rowUID := range rows {
-		if rowUID == uid {
+	for i, row := range rows {
+		if row.uid == uid {
 			showing = append(showing, i)
 		}
 	}
@@ -575,18 +578,7 @@ func (v *TreeView) resortByResourceStatus(appName string) {
 
 func (v *TreeView) rebuildOrder() {
 	v.order = v.order[:0]
-	var walk func(n *treeNode, depth int)
-	walk = func(n *treeNode, depth int) {
-		v.order = append(v.order, n)
-		if v.expanded[n.uid] {
-			for _, c := range n.children {
-				walk(c, depth+1)
-			}
-		}
-	}
-	for _, r := range v.roots {
-		walk(r, 0)
-	}
+	v.walkShownRows(func(n *treeNode, _ string) { v.order = append(v.order, n) })
 	if v.selIdx >= len(v.order) {
 		v.selIdx = max(0, len(v.order)-1)
 	}
@@ -594,6 +586,22 @@ func (v *TreeView) rebuildOrder() {
 		v.SelectedUID = v.order[v.selIdx].uid
 	} else {
 		v.SelectedUID = ""
+	}
+}
+
+func (v *TreeView) walkShownRows(visit func(n *treeNode, path string)) {
+	var walk func(n *treeNode, parentPath string)
+	walk = func(n *treeNode, parentPath string) {
+		path := parentPath + "/" + n.uid
+		visit(n, path)
+		if v.expanded[n.uid] {
+			for _, c := range n.children {
+				walk(c, path)
+			}
+		}
+	}
+	for _, r := range v.roots {
+		walk(r, "")
 	}
 }
 

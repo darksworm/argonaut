@@ -123,3 +123,56 @@ func TestTreeFollow_CursorStaysOnItsRowOfAResourceWithTwoParents(t *testing.T) {
 		}
 	}
 }
+
+func TestTreeFollow_AResourceWithANewParentKeepsTheCursor(t *testing.T) {
+	v := p5NewView(100, 30)
+	a, b := p5Res{uid: "a", kind: "Deployment", name: "a"}, p5Res{uid: "b", kind: "Deployment", name: "b"}
+	v.UpsertAppTree("demo", p5Tree(a, b, p5Res{uid: "pod", kind: "Pod", name: "pod", parents: []string{"a"}}))
+	v.SetSelectedIndex(p5Index(t, v, "demo::pod"))
+
+	v.UpsertAppTree("demo", p5Tree(a, b, p5Res{uid: "pod", kind: "Pod", name: "pod", parents: []string{"b"}}))
+
+	if v.SelectedUID != "demo::pod" || v.SelectedIndex() != p5Index(t, v, "demo::pod") {
+		t.Errorf("cursor on row %d %q, want it to stay on the pod, now under b", v.SelectedIndex(), v.SelectedUID)
+	}
+}
+
+func TestTreeFollow_CursorStaysUnderItsParentWhenACopyOfTheResourceAppearsAbove(t *testing.T) {
+	v := p5NewView(100, 30)
+	a, b := p5Res{uid: "a", kind: "Deployment", name: "a"}, p5Res{uid: "b", kind: "Deployment", name: "b"}
+	x := p5Res{uid: "x", kind: "Pod", name: "x", parents: []string{"a"}}
+	v.UpsertAppTree("demo", p5Tree(a, x, b, p5Res{uid: "shared", kind: "Pod", name: "shared", parents: []string{"b"}}))
+	v.SetSelectedIndex(p5Index(t, v, "demo::shared"))
+
+	v.UpsertAppTree("demo", p5Tree(a, b, p5Res{uid: "shared", kind: "Pod", name: "shared", parents: []string{"a", "b"}}))
+
+	if want := p5Index(t, v, "demo::b") + 1; v.SelectedIndex() != want || v.SelectedUID != "demo::shared" {
+		t.Errorf("cursor on row %d %q, want row %d, shared under b", v.SelectedIndex(), v.SelectedUID, want)
+	}
+}
+
+func TestTreeFollow_CursorGoesToANearRowWhenItsCopyOfTheResourceGoesAway(t *testing.T) {
+	v := p5NewView(100, 30)
+	a, b := p5Res{uid: "a", kind: "Deployment", name: "a"}, p5Res{uid: "b", kind: "Deployment", name: "b"}
+	v.UpsertAppTree("demo", p5Tree(a, b, p5Res{uid: "shared", kind: "Pod", name: "shared", parents: []string{"a", "b"}}))
+	v.SetSelectedIndex(p5Index(t, v, "demo::a") + 1)
+
+	v.UpsertAppTree("demo", p5Tree(b, p5Res{uid: "shared", kind: "Pod", name: "shared", parents: []string{"b"}}))
+
+	if v.SelectedUID != "demo::b" {
+		t.Errorf("cursor on row %d %q, want b, the row below the copy that is gone", v.SelectedIndex(), v.SelectedUID)
+	}
+}
+
+func TestTreeFollow_CursorStaysOnItsCopyOfAResourceWhenTheTreeIsSorted(t *testing.T) {
+	v := p5NewView(100, 30)
+	a, b := p5Res{uid: "a", kind: "Deployment", name: "a"}, p5Res{uid: "b", kind: "Deployment", name: "b"}
+	v.UpsertAppTree("demo", p5Tree(a, b, p5Res{uid: "shared", kind: "Pod", name: "shared", parents: []string{"a", "b"}}))
+	v.SetSelectedIndex(p5Index(t, v, "demo::b") + 1)
+
+	v.SetSort(model.SortConfig{Field: model.SortFieldName, Direction: model.SortDesc})
+
+	if want := p5Index(t, v, "demo::b") + 1; v.SelectedIndex() != want || v.SelectedUID != "demo::shared" {
+		t.Errorf("cursor on row %d %q, want row %d, shared under b", v.SelectedIndex(), v.SelectedUID, want)
+	}
+}
