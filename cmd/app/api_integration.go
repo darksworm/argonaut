@@ -506,7 +506,7 @@ func (s appDiffSession) run() tea.Msg {
 	apiService := services.NewArgoApiService(s.server)
 	diffs, err := apiService.GetResourceDiffs(ctx, s.server, s.appName, s.appNamespace)
 	if err != nil {
-		return model.ApiErrorMsg{Message: "Failed to load diffs: " + err.Error(), SwitchEpoch: s.epoch}
+		return diffLoadFailed(err, s.epoch)
 	}
 
 	normalizedDocs, predictedDocs := appDiffDocs(diffs)
@@ -568,7 +568,7 @@ func (s resourceDiffSession) run() tea.Msg {
 	apiService := services.NewArgoApiService(s.server)
 	diffs, err := apiService.GetResourceDiffs(ctx, s.server, s.res.AppName, s.res.AppNamespace)
 	if err != nil {
-		return model.ApiErrorMsg{Message: "Failed to load diffs: " + err.Error(), SwitchEpoch: s.epoch}
+		return diffLoadFailed(err, s.epoch)
 	}
 
 	targetDiff := findResourceDiffTarget(diffs, s.res)
