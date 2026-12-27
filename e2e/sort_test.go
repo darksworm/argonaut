@@ -144,8 +144,8 @@ func TestSortCommand(t *testing.T) {
 	_ = tf.Send("sort sync asc")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("▲", renderTimeOnALoadedCIRunner) {
-		t.Log(tf.SnapshotPlain())
+	if !tf.WaitForScreen("▲", renderTimeOnALoadedCIRunner) {
+		t.Log(tf.Screen())
 		t.Fatal("expected ascending sort indicator after sorting by sync")
 	}
 
@@ -155,8 +155,8 @@ func TestSortCommand(t *testing.T) {
 	_ = tf.Send("sort health desc")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("▼", renderTimeOnALoadedCIRunner) {
-		t.Log(tf.SnapshotPlain())
+	if !tf.WaitForScreen("▼", renderTimeOnALoadedCIRunner) {
+		t.Log(tf.Screen())
 		t.Fatal("expected descending sort indicator after sorting by health")
 	}
 }
