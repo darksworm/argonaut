@@ -1,3 +1,5 @@
+//go:build unix
+
 package main
 
 import (
@@ -71,8 +73,11 @@ func TestDiffThatCannotLoad_ShowsOnlyTheReasonOfTheServer(t *testing.T) {
 		"500":                                    {http.StatusInternalServerError, a1ArgoError(13, "error getting cached app state"), "error getting cached app state"},
 		"503 in plain text":                      {http.StatusServiceUnavailable, "upstream connect error\n", "ArgoCD server error: upstream connect error"},
 		"503 in plain text with a bracket first": {http.StatusServiceUnavailable, "[upstream] connection refused", "ArgoCD server error: [upstream] connection refused"},
+		"503 in plain text that is just [x":      {http.StatusServiceUnavailable, "[x", "ArgoCD server error: [x"},
 		"502 with an HTML page":                  {http.StatusBadGateway, "<html><h1>502 Bad Gateway</h1></html>", "ArgoCD server error"},
 		"500 with JSON that is cut off":          {http.StatusInternalServerError, "[{\"error\":\"boom\"", "ArgoCD server error"},
+		"500 with JSON cut off in an escape":     {http.StatusInternalServerError, "[{\"error\":\"bo\\", "ArgoCD server error"},
+		"503 in plain text with [1] first":       {http.StatusServiceUnavailable, "[1] connection refused", "ArgoCD server error: [1] connection refused"},
 		"500 with a JSON list":                   {http.StatusInternalServerError, "[1]", "ArgoCD server error"},
 	} {
 		for diff, startDiff := range diffsOfWeb {

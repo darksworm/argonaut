@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	stdErrors "errors"
+	"io"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -43,11 +44,10 @@ func hasMarkup(answer string) bool {
 }
 
 func isJSONObjectOrList(answer string) bool {
-	return strings.IndexAny(answer, "{[") == 0 && isJSONUpToItsEnd(answer)
+	return strings.IndexAny(answer, "{[") == 0 && (json.Valid([]byte(answer)) || isJSONThatIsCutOff(answer))
 }
 
-func isJSONUpToItsEnd(answer string) bool {
-	var mistake *json.SyntaxError
-	err := json.Unmarshal([]byte(answer), new(any))
-	return !stdErrors.As(err, &mistake) || mistake.Offset == int64(len(answer))
+func isJSONThatIsCutOff(answer string) bool {
+	err := json.NewDecoder(strings.NewReader(answer)).Decode(new(any))
+	return stdErrors.Is(err, io.ErrUnexpectedEOF)
 }
