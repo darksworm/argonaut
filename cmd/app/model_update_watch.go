@@ -29,8 +29,9 @@ func (m *Model) onWatchStarted(msg watchStartedMsg) (tea.Model, tea.Cmd) {
 
 	cblog.With("component", "watch").Debug("watchStartedMsg: setting up watch channel forwarding",
 		"generation", m.watchGeneration)
+	restartForNewerScope := m.maybeRestartWatchForScope()
 	go forwarder.run()
-	return m, m.consumeWatchEvents()
+	return m, tea.Batch(m.consumeWatchEvents(), restartForNewerScope)
 }
 
 func (m *Model) watchStartIsStale(msg watchStartedMsg) bool {

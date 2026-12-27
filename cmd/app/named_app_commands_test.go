@@ -7,9 +7,11 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/services"
 )
 
 func TestTreeRefresh_WithANameRefreshesTheNamedApp(t *testing.T) {
@@ -297,6 +299,30 @@ func TestAppCommand_OutsideTheScopeAlsoWatchesTheAppsOutsideTheOldScope(t *testi
 
 	if restartWatch := s4Enter(m, "app web"); restartWatch == nil {
 		t.Error("want the watch restarted without the scope batch")
+	}
+}
+
+func TestAppCommand_OutsideTheScopeReplacesAWatchThatStartsLateWithTheOldScope(t *testing.T) {
+	oldDebounce := watchScopeDebounce
+	watchScopeDebounce = 0
+	t.Cleanup(func() { watchScopeDebounce = oldDebounce })
+	m, _ := namedAppOutsideTheScope(t, "argocd")
+	m.restartWatchWithScope()
+	endedStream := make(chan services.ArgoApiEvent)
+	close(endedStream)
+	lateStart := watchStartedMsg{eventChan: endedStream, scopeProjects: []string{"batch"}, startSequenceNum: m.watchStartSequence}
+	s4Enter(m, "app web")
+
+	_, afterLateStart := m.Update(lateStart)
+
+	commands, _ := charRunWithTimeout(t, afterLateStart).(tea.BatchMsg)
+	for _, command := range commands {
+		if tick, ok := charRunWithTimeout(t, command).(watchScopeDebounceMsg); ok {
+			m.Update(tick)
+		}
+	}
+	if m.watchStartSequence == lateStart.startSequenceNum {
+		t.Error("the watch keeps the old scope batch, want a new one that also covers web")
 	}
 }
 
