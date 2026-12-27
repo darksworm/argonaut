@@ -33,6 +33,26 @@ func (m *Model) openNamedAppSyncConfirm(arg string) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m *Model) runTerminateCommand(arg string) (tea.Model, tea.Cmd) {
+	if arg == "" {
+		return m.handleTerminateOperation()
+	}
+	return m, m.openNamedAppTerminateConfirm(arg)
+}
+
+func (m *Model) openNamedAppTerminateConfirm(arg string) tea.Cmd {
+	app, refusal := m.appNamedInCommand(arg)
+	if refusal != nil {
+		return refusal
+	}
+	running := m.appsWithRunningSync([]model.App{app})
+	if len(running) == 0 {
+		return m.showFooterNotice("No running sync in " + app.Name)
+	}
+	m.openTerminateConfirm(running, 0)
+	return nil
+}
+
 func (m *Model) runDeleteCommand(call commandCall) (tea.Model, tea.Cmd) {
 	if call.arg != "" {
 		return m.openAppDeleteConfirm(call.arg)

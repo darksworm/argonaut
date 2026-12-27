@@ -210,9 +210,9 @@ func TestSortRequiresValidDirection(t *testing.T) {
 	_ = tf.Send("sort name backwards")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("unknown command", renderTimeOnALoadedCIRunner) {
+	if !tf.WaitForPlain("use :sort name|sync|health asc|desc", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.SnapshotPlain())
-		t.Fatal("expected `unknown command` indicator for `:sort name backwards`")
+		t.Fatal("expected the allowed form for `:sort name backwards`")
 	}
 	if !tf.WaitForScreen("▲", renderTimeOnALoadedCIRunner) {
 		t.Log(tf.Screen())

@@ -248,8 +248,8 @@ func TestAppSetCommand_InvalidAppSet(t *testing.T) {
 	_ = tf.Send("appset nonexistent")
 	_ = tf.Enter()
 
-	if !tf.WaitForPlain("unknown command", 3*time.Second) {
+	if !tf.WaitForPlain("Unknown ApplicationSet: nonexistent", 3*time.Second) {
 		t.Log(tf.SnapshotPlain())
-		t.Fatal("expected unknown command indicator for invalid ApplicationSet")
+		t.Fatal("expected the command bar to name the unknown ApplicationSet")
 	}
 }

@@ -36,7 +36,7 @@ var bu1SessionCommands = map[string]bu1Expected{
 var bu1AppActionCommands = map[string]bu1Expected{
 	"sync":       {"api extra", false, func(m *Model) (tea.Model, tea.Cmd) { return m.runSyncCommand("api") }},
 	"syncpolicy": {"api extra", false, func(m *Model) (tea.Model, tea.Cmd) { return m.handleSyncPolicyCommand("api") }},
-	"terminate":  {"", false, func(m *Model) (tea.Model, tea.Cmd) { return m.handleTerminateOperation() }},
+	"terminate":  {"api extra", false, func(m *Model) (tea.Model, tea.Cmd) { return m.runTerminateCommand("api") }},
 	"refresh":    {"api extra", true, func(m *Model) (tea.Model, tea.Cmd) { return m.handleRefreshCommand("api", false) }},
 	"refresh!":   {"api extra", true, func(m *Model) (tea.Model, tea.Cmd) { return m.handleRefreshCommand("api", true) }},
 	"delete":     {"api extra", true, func(m *Model) (tea.Model, tea.Cmd) { return m.runDeleteCommand(bu1Call("delete", "api")) }},

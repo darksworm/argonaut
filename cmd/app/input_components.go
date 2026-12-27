@@ -172,7 +172,7 @@ func (m *Model) validateCommandArgs(canonical string, parts []string) bool {
 	switch canonical {
 	case "cluster", "namespace", "project", "appset":
 		return m.isSuggestedArgument(canonical, arg)
-	case "app", "sync", "syncpolicy", "delete", "diff", "rollback", "resources":
+	case "app", "sync", "syncpolicy", "delete", "diff", "rollback", "resources", "terminate":
 		return len(m.appsNamed(arg)) > 0
 	case "theme":
 		return isThemeName(arg)
@@ -362,7 +362,43 @@ func (m *Model) invalidCommandMessage(line commandLine, maxWidth int) string {
 	if availableWidth <= 20 {
 		return ""
 	}
-	return lipgloss.NewStyle().Foreground(dimColor).Render(" (unknown command, see :help)")
+	reason := truncateWithEllipsis(m.invalidCommandReason(m.completedCommandInput()), availableWidth-lipgloss.Width(" ()"))
+	return lipgloss.NewStyle().Foreground(dimColor).Render(" (" + reason + ")")
+}
+
+func (m *Model) invalidCommandReason(refused string) string {
+	parts := strings.Fields(refused)
+	if len(parts) == 0 {
+		return unknownCommandText
+	}
+	command := m.autocompleteEngine.GetCommandInfo(parts[0])
+	if command == nil {
+		return unknownCommandText
+	}
+	if form, ok := allowedCommandForms[command.Command]; ok {
+		return "use " + form
+	}
+	if unknownValue, ok := unknownValueTexts[command.ArgType]; ok && len(parts) > 1 {
+		return unknownValue + parts[1]
+	}
+	return unknownCommandText
+}
+
+const unknownCommandText = "unknown command, see :help"
+
+var unknownValueTexts = map[string]string{
+	"app":       "App not found: ",
+	"cluster":   "Unknown cluster: ",
+	"namespace": "Unknown namespace: ",
+	"project":   "Unknown project: ",
+	"appset":    "Unknown ApplicationSet: ",
+	"theme":     "Unknown theme: ",
+}
+
+var allowedCommandForms = map[string]string{
+	"sort":       ":sort name|sync|health asc|desc",
+	"events":     ":events on|off [always]",
+	"delta-hint": ":delta-hint on|off",
 }
 
 func (m *Model) handleEnhancedSearchModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
@@ -501,9 +537,9 @@ func (m *Model) handleEnhancedCommandModeKeys(msg tea.KeyMsg) (tea.Model, tea.Cm
 	case "tab":
 		return m.completeCommandInput()
 	case "enter":
-		call, stop, ok := m.resolveCommandInput()
+		call, ok := m.resolveCommandInput()
 		if !ok {
-			return m, stop
+			return m, nil
 		}
 		m.closeCommandBarForRun()
 		return m.dispatchCommandCall(call)

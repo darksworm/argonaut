@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -798,6 +799,9 @@ func truncateWithEllipsis(text string, maxWidth int) string {
 	}
 
 	for i := len(text); i > 0; i-- {
+		if i < len(text) && !utf8.RuneStart(text[i]) {
+			continue
+		}
 		truncated := text[:i]
 		if lipgloss.Width(truncated) <= targetWidth {
 			return truncated + "..."

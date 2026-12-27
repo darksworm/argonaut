@@ -53,20 +53,20 @@ type commandCall struct {
 	allArgs string
 }
 
-func (m *Model) resolveCommandInput() (call commandCall, stop tea.Cmd, ok bool) {
-	raw := m.commandToRun(strings.TrimSpace(m.inputComponents.GetCommandValue()))
+func (m *Model) resolveCommandInput() (call commandCall, ok bool) {
+	raw := m.completedCommandInput()
 	if raw == "" {
-		return call, nil, false
+		return call, false
 	}
 	if !m.validateCommand(raw) {
 		m.state.UI.CommandInvalid = true
-		return call, nil, false
+		return call, false
 	}
-	call = m.parseCommandCall(raw)
-	if call.arg != "" && !m.commandArgExists(call) {
-		return call, commandStatusCmd(unknownArgStatus[call.name] + call.arg), false
-	}
-	return call, nil, true
+	return m.parseCommandCall(raw), true
+}
+
+func (m *Model) completedCommandInput() string {
+	return m.commandToRun(strings.TrimSpace(m.inputComponents.GetCommandValue()))
 }
 
 func (m *Model) parseCommandCall(raw string) commandCall {
@@ -77,25 +77,6 @@ func (m *Model) parseCommandCall(raw string) commandCall {
 		call.allArgs = strings.Join(parts[1:], " ")
 	}
 	return call
-}
-
-var unknownArgStatus = map[string]string{
-	"cluster":    "Unknown cluster: ",
-	"namespace":  "Unknown namespace: ",
-	"project":    "Unknown project: ",
-	"app":        "Unknown app: ",
-	"delete":     "Unknown app: ",
-	"syncpolicy": "Unknown app: ",
-}
-
-func (m *Model) commandArgExists(call commandCall) bool {
-	switch call.name {
-	case "cluster", "namespace", "project":
-		return m.isSuggestedArgument(call.name, call.arg)
-	case "app", "delete", "syncpolicy":
-		return len(m.appsNamed(call.arg)) > 0
-	}
-	return true
 }
 
 func commandStatusCmd(status string) tea.Cmd {
@@ -144,24 +125,20 @@ func (m *Model) runClusterCommand(arg string) (tea.Model, tea.Cmd) {
 		m.state.Selections.ScopeProjects = model.NewStringSet()
 		return m, nil
 	}
-	name, ok := m.scopeArgName("cluster", arg)
-	if !ok {
-		return m, commandStatusCmd("Unknown cluster: " + arg)
-	}
-	m.state.Selections.ScopeClusters = model.StringSetFromSlice([]string{name})
+	m.state.Selections.ScopeClusters = model.StringSetFromSlice([]string{m.scopeArgName("cluster", arg)})
 	m.state.Selections.ScopeNamespaces = model.NewStringSet()
 	m.state.Selections.ScopeProjects = model.NewStringSet()
 	m = m.safeChangeView(model.ViewNamespaces)
 	return m, nil
 }
 
-func (m *Model) scopeArgName(kind, arg string) (string, bool) {
+func (m *Model) scopeArgName(kind, arg string) string {
 	for _, s := range m.autocompleteEngine.GetArgumentSuggestions(kind, "", m.state) {
 		if name := strings.TrimPrefix(s, ":"+kind+" "); strings.EqualFold(name, arg) {
-			return name, true
+			return name
 		}
 	}
-	return arg, false
+	return arg
 }
 
 func (m *Model) runNamespaceCommand(arg string) (tea.Model, tea.Cmd) {
@@ -175,11 +152,7 @@ func (m *Model) runNamespaceCommand(arg string) (tea.Model, tea.Cmd) {
 		m.state.Selections.ScopeProjects = model.NewStringSet()
 		return m, nil
 	}
-	name, ok := m.scopeArgName("namespace", arg)
-	if !ok {
-		return m, commandStatusCmd("Unknown namespace: " + arg)
-	}
-	m.state.Selections.ScopeNamespaces = model.StringSetFromSlice([]string{name})
+	m.state.Selections.ScopeNamespaces = model.StringSetFromSlice([]string{m.scopeArgName("namespace", arg)})
 	m.state.Selections.ScopeProjects = model.NewStringSet()
 	m = m.safeChangeView(model.ViewProjects)
 	return m, nil
@@ -195,11 +168,7 @@ func (m *Model) runProjectCommand(arg string) (tea.Model, tea.Cmd) {
 		m.state.Selections.ScopeProjects = model.NewStringSet()
 		return m, nil
 	}
-	name, ok := m.scopeArgName("project", arg)
-	if !ok {
-		return m, commandStatusCmd("Unknown project: " + arg)
-	}
-	m.state.Selections.ScopeProjects = model.StringSetFromSlice([]string{name})
+	m.state.Selections.ScopeProjects = model.StringSetFromSlice([]string{m.scopeArgName("project", arg)})
 	m = m.safeChangeView(model.ViewApps)
 	return m, nil
 }
@@ -249,11 +218,7 @@ func (m *Model) runAppSetCommand(arg string) (tea.Model, tea.Cmd) {
 		m = m.safeChangeView(model.ViewApplicationSets)
 		return m, nil
 	}
-	name, ok := m.scopeArgName("appset", arg)
-	if !ok {
-		return m, commandStatusCmd("Unknown ApplicationSet: " + arg)
-	}
-	m.state.Selections.ScopeApplicationSets = model.StringSetFromSlice([]string{name})
+	m.state.Selections.ScopeApplicationSets = model.StringSetFromSlice([]string{m.scopeArgName("appset", arg)})
 	m = m.safeChangeView(model.ViewApps)
 	return m, nil
 }

@@ -141,18 +141,16 @@ api: none
 
 ### apps view, unknown arg
 == handleRefreshCommand("nope", false)
-state: unchanged
-cmd: ran
-  msg model.StatusChangeMsg
-    msg.Status = "App not found: nope"
+state:
+  ~ state.UI.FooterNotice: "" -> "App not found: nope"
+cmd: set
 api: none
 
 ### apps view, unknown arg, hard
 == handleRefreshCommand("nope", true)
-state: unchanged
-cmd: ran
-  msg model.StatusChangeMsg
-    msg.Status = "App not found: nope"
+state:
+  ~ state.UI.FooterNotice: "" -> "App not found: nope"
+cmd: set
 api: none
 
 ### projects view, arg worker

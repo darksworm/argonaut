@@ -371,6 +371,28 @@ func TestTreeRefresh_FlashesTheTreeOnlyWhenItShowsTheRefreshedApp(t *testing.T) 
 	}
 }
 
+func TestRefreshCommand_WithAnUnknownNameSaysSoInTheFooter(t *testing.T) {
+	inTree := func(t *testing.T) (*Model, *charAPILog) { return treeRowModel(t, []string{"team-b/web"}) }
+	inList := func(t *testing.T) (*Model, *charAPILog) {
+		m := sameNameListModel(t, "")
+		return m, h4API(t, m)
+	}
+	for place, open := range map[string]func(*testing.T) (*Model, *charAPILog){"app list": inList, "tree": inTree} {
+		for _, command := range []string{"refresh nope", "refresh! nope"} {
+			t.Run(place+", "+command, func(t *testing.T) {
+				m, apiLog := open(t)
+
+				s4Enter(m, command)
+
+				expectFooterNotice(t, m, "App not found: nope")
+				if got := treeRowRequests(apiLog, treeRowIsRefresh); len(got) != 0 {
+					t.Errorf("want no refresh, got %v", got)
+				}
+			})
+		}
+	}
+}
+
 func TestNamedApp_TheDialogNamesTheNamespaceOfTheApp(t *testing.T) {
 	forceSyncDialog := func(m *Model) string {
 		m.state.Modals.ConfirmSyncForcePending = true

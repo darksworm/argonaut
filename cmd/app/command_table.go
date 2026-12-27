@@ -17,7 +17,7 @@ var commandHandlers = map[string]commandHandler{
 
 	"sync":       withFirstArg((*Model).runSyncCommand),
 	"syncpolicy": withFirstArg((*Model).handleSyncPolicyCommand),
-	"terminate":  withoutArgs((*Model).handleTerminateOperation),
+	"terminate":  withFirstArg((*Model).runTerminateCommand),
 	"refresh":    withFirstArg((*Model).runSoftRefreshCommand),
 	"refresh!":   withFirstArg((*Model).runHardRefreshCommand),
 	"delete":     (*Model).runDeleteCommand,
