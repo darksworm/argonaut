@@ -348,6 +348,7 @@ func TestTreeReload_OfAGoneAppWithANamespaceShowsNoSyncSummaryOfTheShownApp(t *t
 	m, _ := sameNameTreeOfCheckedApps(t, "team-a")
 	m.state.Apps[m.watchAppIndex("web", charStr("team-a"))].SyncOp = &model.SyncOpSummary{Phase: "Failed", FinishedAt: time.Now()}
 	m = sameNameWatchDeletes(t, m, "team-b")
+	m.clearTreeApp()
 
 	next, _ := m.Update(model.ResourceTreeLoadedMsg{AppName: "web", AppNamespace: "team-b", TreeJSON: []byte(`{"nodes":[]}`), SwitchEpoch: m.switchEpoch})
 
