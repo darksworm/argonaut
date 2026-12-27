@@ -65,6 +65,40 @@ func TestACommandBegunBeforeTheLoginCheckAnswersStaysOpenWhileTheAppsLoad(t *tes
 	requireOpenCommand(t, m, "ap")
 }
 
+func TestASearchBegunWhileTheFirstAppListLoadsStaysOpen(t *testing.T) {
+	m := startingModel(t)
+	m.state.Mode = model.ModeLoading
+	m = typed(m, "/we")
+
+	m, afterLoad := updated(m, model.AppsLoadedMsg{Apps: charApps()})
+	m, _ = updated(m, messageOfType[model.SetModeMsg](t, afterLoad))
+
+	if m.state.Mode != model.ModeSearch || m.inputComponents.GetSearchValue() != "we" {
+		t.Fatalf("mode %s with search %q, want the search open with %q",
+			m.state.Mode, m.inputComponents.GetSearchValue(), "we")
+	}
+}
+
+func TestARefusedFirstLoadClosesTheEarlyCommandAndShowsWhy(t *testing.T) {
+	for status, want := range map[int]model.Mode{
+		http.StatusUnauthorized: model.ModeAuthRequired,
+		http.StatusForbidden:    model.ModeError,
+	} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			m := typed(startingModel(t), ":ap")
+			m.state.Server.BaseURL = newStatusServer(t, status).URL
+
+			m, load := updated(m, model.SetModeMsg{Mode: model.ModeLoading})
+			requireOpenCommand(t, m, "ap")
+			m = settleLogin(t, m, messagesOf(load)...)
+
+			if m.state.Mode != want {
+				t.Fatalf("mode %s, want %s", m.state.Mode, want)
+			}
+		})
+	}
+}
+
 func TestAFailedFirstLoadShowsItsErrorAfterEarlyTyping(t *testing.T) {
 	loadFailed := model.StructuredErrorMsg{Error: apperrors.New(apperrors.ErrorAPI, "SERVER_ERROR", "Argo CD server error")}
 	for name, typeEarly := range map[string]func(*Model) *Model{
