@@ -369,3 +369,30 @@ func TestTreeRefresh_FlashesTheTreeOnlyWhenItShowsTheRefreshedApp(t *testing.T) 
 		})
 	}
 }
+
+func TestNamedApp_TheDialogNamesTheNamespaceOfTheApp(t *testing.T) {
+	forceSyncDialog := func(m *Model) string {
+		m.state.Modals.ConfirmSyncForcePending = true
+		return m.renderConfirmSyncModal()
+	}
+	for _, c := range []struct {
+		name, command, title string
+		dialog               func(m *Model) string
+	}{
+		{"sync", "sync %s/web", "Sync %s/web?", (*Model).renderConfirmSyncModal},
+		{"force sync", "sync %s/web", "in %s/web.", forceSyncDialog},
+		{"delete", "delete %s/web", "Delete %s/web?", (*Model).renderAppDeleteConfirmModal},
+	} {
+		for _, appNamespace := range []string{"team-a", "team-b"} {
+			t.Run(c.name+" "+appNamespace, func(t *testing.T) {
+				m := sameNameListModel(t, "")
+
+				s4Enter(m, fmt.Sprintf(c.command, appNamespace))
+
+				if dialog := stripANSI(c.dialog(m)); !strings.Contains(dialog, fmt.Sprintf(c.title, appNamespace)) {
+					t.Errorf("want the namespace in the title, got:\n%s", dialog)
+				}
+			})
+		}
+	}
+}
