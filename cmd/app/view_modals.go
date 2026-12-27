@@ -310,7 +310,7 @@ func (m *Model) appDeleteSubject() string {
 	if appName == "__MULTI__" {
 		return fmt.Sprintf("%d application(s)", len(m.state.Selections.SelectedApps))
 	}
-	return appName
+	return qualifiedAppName(model.AppActionTarget{AppName: appName, AppNamespace: m.state.Modals.DeleteAppNamespace})
 }
 
 type confirmModalParts struct {
@@ -620,7 +620,7 @@ func (m *Model) renderTwoButtonConfirm(title string, accent color.Color, confirm
 }
 
 func (m *Model) renderForceSyncConfirm(target string, isMulti bool) string {
-	subject := target
+	subject := m.confirmSyncSubject(target)
 	if isMulti {
 		subject = fmt.Sprintf("%d applications", len(m.state.Selections.SelectedApps))
 	}

@@ -282,12 +282,11 @@ func p13Transport(t *testing.T, hc *http.Client) *http.Transport {
 
 func p13WantTransport(tlsConfig *tls.Config) *http.Transport {
 	return &http.Transport{
-		TLSClientConfig:       tlsConfig,
-		TLSHandshakeTimeout:   10 * time.Second,
-		ResponseHeaderTimeout: 10 * time.Second,
-		IdleConnTimeout:       30 * time.Second,
-		MaxIdleConns:          10,
-		MaxIdleConnsPerHost:   2,
+		TLSClientConfig:     tlsConfig,
+		TLSHandshakeTimeout: 10 * time.Second,
+		IdleConnTimeout:     30 * time.Second,
+		MaxIdleConns:        10,
+		MaxIdleConnsPerHost: 2,
 	}
 }
 

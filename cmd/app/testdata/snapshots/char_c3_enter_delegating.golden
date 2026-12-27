@@ -164,7 +164,6 @@ cmd: nil
 == key "enter"
 state:
   ~ state.Mode: "command" -> "normal"
-  ~ state.Navigation.SelectedIdx: 0 -> 1
   ~ state.Selections.SelectedApps.len: 0 -> 1
   ~ state.UI.Command: "app api" -> ""
   ~ inputComponents.commandInput: textinput.Model value="app api" focused=true pos=7 -> textinput.Model value="" focused=false pos=0

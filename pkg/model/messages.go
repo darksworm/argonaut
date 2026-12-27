@@ -388,9 +388,11 @@ type SyncCompletedMsg struct {
 }
 
 type MultiSyncCompletedMsg struct {
-	AppCount    int
-	Success     bool
-	SwitchEpoch int
+	AppCount         int
+	StartedCheckKeys map[string]bool
+	BusyApps         []AppActionTarget
+	Success          bool
+	SwitchEpoch      int
 }
 
 type MultiDeleteCompletedMsg struct {
@@ -399,10 +401,11 @@ type MultiDeleteCompletedMsg struct {
 }
 
 type RefreshCompletedMsg struct {
-	AppName string
-	Success bool
-	Hard    bool
-	Error   error
+	AppName      string
+	AppNamespace *string
+	Success      bool
+	Hard         bool
+	Error        error
 }
 
 type MultiRefreshCompletedMsg struct {

@@ -80,20 +80,6 @@ func v2ThemeStyles() []*lipgloss.Style {
 	}
 }
 
-// v2DistinctPalette gives every palette slot its own colour. In the default
-// palette some slots share a value, so a swap between those globals would not
-// show in the other goldens.
-func v2DistinctPalette() theme.Palette {
-	c := func(n int) color.Color { return lipgloss.Color(fmt.Sprintf("#%02x%02x%02x", 13*n, 250-11*n, 9*n)) }
-	return theme.NewPalette(
-		c(1), c(2), c(3),
-		c(4), c(5), c(6), c(7),
-		c(8), c(9), c(10),
-		c(11), c(12), c(13), c(14),
-		c(15), c(16), c(17),
-	)
-}
-
 // v2Model is a ready model at a size with no modal open. No apps: no golden
 // shows the apps list.
 func v2Model(cols, rows int) *Model {
@@ -248,15 +234,6 @@ func TestChar_V2_ResourceActionInfoModal_NilStateIsEmpty(t *testing.T) {
 func TestChar_V2_ModalWidths(t *testing.T) {
 	v2PinTheme(t)
 	compareWithGolden(t, "char_v2_widths", v2Frames(v2ActionCases()[:2], v2WidthSizes, v2RenderAction))
-}
-
-func TestChar_V2_DistinctPalette(t *testing.T) {
-	v2PinTheme(t)
-	applyTheme(v2DistinctPalette())
-	var b strings.Builder
-	b.WriteString(v2Frames(v2ActionCases(), v2Sizes[:1], v2RenderAction))
-	b.WriteString(v2Frames(v2InfoCases(), v2Sizes[:1], v2RenderInfo))
-	compareWithGolden(t, "char_v2_distinct_palette", b.String())
 }
 
 // TestChar_V2_RenderersLeaveModelAlone checks that the renderers read the

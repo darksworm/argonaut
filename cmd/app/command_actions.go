@@ -1,8 +1,6 @@
 package main
 
 import (
-	"strings"
-
 	tea "charm.land/bubbletea/v2"
 	cblog "github.com/charmbracelet/log"
 	"github.com/darksworm/argonaut/pkg/model"
@@ -13,12 +11,26 @@ func (m *Model) runLogsCommand() (tea.Model, tea.Cmd) {
 	return m, m.openTextPager("Logs", body)
 }
 
-func (m *Model) runSyncCommand() (tea.Model, tea.Cmd) {
-	if m.state.Navigation.View == model.ViewTree {
+func (m *Model) runSyncCommand(arg string) (tea.Model, tea.Cmd) {
+	switch {
+	case arg != "":
+		return m.openNamedAppSyncConfirm(arg)
+	case m.state.Navigation.View == model.ViewTree:
 		return m.handleResourceSync()
+	default:
+		return m.handleSyncModal()
 	}
-	mdl, cmd := m.handleSyncModal()
-	return mdl, cmd
+}
+
+func (m *Model) openNamedAppSyncConfirm(arg string) (tea.Model, tea.Cmd) {
+	app, refusal := m.appNamedInCommand(arg)
+	if refusal != nil {
+		return m, refusal
+	}
+	m.state.Modals.ConfirmTarget = &app.Name
+	m.state.Modals.ConfirmTargetNamespace = app.AppNamespace
+	m.openSyncConfirmOnYes()
+	return m, nil
 }
 
 func (m *Model) runDeleteCommand(call commandCall) (tea.Model, tea.Cmd) {
@@ -55,17 +67,11 @@ func (m *Model) cursorAppForCommand() (model.App, bool) {
 }
 
 func (m *Model) openAppDeleteConfirm(target string) (tea.Model, tea.Cmd) {
-	var targetApp *model.App
-	for _, app := range m.state.Apps {
-		if strings.EqualFold(app.Name, target) {
-			targetApp = &app
-			break
-		}
+	app, refusal := m.appNamedInCommand(target)
+	if refusal != nil {
+		return m, refusal
 	}
-	if targetApp == nil {
-		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "App not found: " + target} }
-	}
-	return m.openCommandAppDeleteConfirm(target, targetApp.AppNamespace)
+	return m.openCommandAppDeleteConfirm(app.Name, app.AppNamespace)
 }
 
 func (m *Model) openCommandAppDeleteConfirm(name string, appNamespace *string) (tea.Model, tea.Cmd) {
@@ -89,18 +95,22 @@ func (m *Model) openMultiAppDeleteConfirm() (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) runRollbackCommand(call commandCall) (tea.Model, tea.Cmd) {
-	target := call.arg
-	var targetNamespace *string
-	if target == "" {
-		var stop tea.Cmd
-		if target, targetNamespace, stop = m.rollbackTargetInView(); stop != nil {
-			return m, stop
-		}
+	target, targetNamespace, stop := m.rollbackCommandTarget(call.arg)
+	if stop != nil {
+		return m, stop
 	}
 	if target == "" {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for rollback"} }
 	}
 	return m.startRollbackCommandSession(target, targetNamespace)
+}
+
+func (m *Model) rollbackCommandTarget(arg string) (string, *string, tea.Cmd) {
+	if arg == "" {
+		return m.rollbackTargetInView()
+	}
+	app, refusal := m.appNamedInCommand(arg)
+	return app.Name, app.AppNamespace, refusal
 }
 
 func (m *Model) rollbackTargetInView() (string, *string, tea.Cmd) {
@@ -137,24 +147,22 @@ func (m *Model) startRollbackCommandSession(target string, targetNamespace *stri
 }
 
 func (m *Model) runResourcesCommand(call commandCall) (tea.Model, tea.Cmd) {
-	target := call.arg
-	var selectedApp *model.App
-
-	if target == "" {
-		checked := m.checkedAppsForResources()
-		if len(checked) > 1 {
-			return m.openMultiAppResourceTree(checked)
+	if call.arg != "" {
+		app, refusal := m.appNamedInCommand(call.arg)
+		if refusal != nil {
+			return m, refusal
 		}
-		var stop tea.Cmd
-		if target, selectedApp, stop = m.resourcesTargetFromSelection(checked); stop != nil {
-			return m, stop
-		}
+		return m.openSingleAppResourceTree(app)
 	}
-
-	if target == "" {
-		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for resources"} }
+	checked := m.checkedAppsForResources()
+	if len(checked) > 1 {
+		return m.openMultiAppResourceTree(checked)
 	}
-	return m.openSingleAppResourceTree(target, selectedApp)
+	app, stop := m.resourcesTargetFromSelection(checked)
+	if stop != nil {
+		return m, stop
+	}
+	return m.openSingleAppResourceTree(app)
 }
 
 func (m *Model) checkedAppsForResources() []string {
@@ -189,60 +197,38 @@ func (m *Model) openMultiAppResourceTree(checked []string) (tea.Model, tea.Cmd) 
 	return m, tea.Batch(cmds...)
 }
 
-func (m *Model) appForResourceTree(name string) *model.App {
-	for i := range m.state.Apps {
-		if m.state.Apps[i].Name == name {
-			return &m.state.Apps[i]
-		}
-	}
-	return &model.App{Name: name}
-}
-
-func (m *Model) resourcesTargetFromSelection(checked []string) (string, *model.App, tea.Cmd) {
+func (m *Model) resourcesTargetFromSelection(checked []string) (app model.App, stop tea.Cmd) {
 	if len(checked) == 1 {
-		app := m.checkedApp(checked[0])
-		return app.Name, &app, nil
+		return m.checkedApp(checked[0]), nil
 	}
 	if m.state.Navigation.View != model.ViewApps {
-		return "", nil, func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Navigate to apps view first to select an app for resources"}
-		}
+		return model.App{}, commandStatusCmd("Navigate to apps view first to select an app for resources")
 	}
-	if app, ok := m.cursorAppForCommand(); ok {
-		return app.Name, &app, nil
+	app, ok := m.cursorAppForCommand()
+	if !ok || app.Name == "" {
+		return model.App{}, commandStatusCmd("No app selected for resources")
 	}
-	return "", nil, nil
+	return app, nil
 }
 
-func (m *Model) openSingleAppResourceTree(target string, selectedApp *model.App) (tea.Model, tea.Cmd) {
+func (m *Model) openSingleAppResourceTree(app model.App) (tea.Model, tea.Cmd) {
 	m.treeView = m.newTreeView()
 	m.treeNav.Reset()
 	m.state.SaveNavigationState()
-	if selectedApp == nil {
-		selectedApp = m.appForResourceTree(target)
-	}
 	m.cleanupTreeWatchers()
 	m.state.Navigation.View = model.ViewTree
-	m.setTreeApp(*selectedApp)
+	m.setTreeApp(app)
 	m.treeLoading = true
-	return m, tea.Batch(m.startLoadingResourceTree(*selectedApp), m.startWatchingResourceTree(*selectedApp), m.consumeTreeEvent())
+	return m, tea.Batch(m.startLoadingResourceTree(app), m.startWatchingResourceTree(app), m.consumeTreeEvent())
 }
 
 func (m *Model) runDiffCommand(call commandCall) (tea.Model, tea.Cmd) {
-	target := call.arg
-	var targetNamespace *string
-	if target == "" {
-		if m.state.Navigation.View == model.ViewTree {
-			return m.handleResourceDiff()
-		}
-		var stop tea.Cmd
-		if target, targetNamespace, stop = m.diffTargetAtCursor(); stop != nil {
-			return m, stop
-		}
-	} else {
-		if found := m.findAppByNameAndNamespace(target, ""); found != nil {
-			targetNamespace = found.AppNamespace
-		}
+	if call.arg == "" && m.state.Navigation.View == model.ViewTree {
+		return m.handleResourceDiff()
+	}
+	target, targetNamespace, stop := m.diffCommandTarget(call.arg)
+	if stop != nil {
+		return m, stop
 	}
 	if target == "" {
 		return m, func() tea.Msg { return model.StatusChangeMsg{Status: "No app selected for diff"} }
@@ -252,6 +238,14 @@ func (m *Model) runDiffCommand(call commandCall) (tea.Model, tea.Cmd) {
 	}
 	m.state.Diff.Loading = true
 	return m, m.startDiffSession(target, targetNamespace)
+}
+
+func (m *Model) diffCommandTarget(arg string) (string, *string, tea.Cmd) {
+	if arg == "" {
+		return m.diffTargetAtCursor()
+	}
+	app, refusal := m.appNamedInCommand(arg)
+	return app.Name, app.AppNamespace, refusal
 }
 
 func (m *Model) diffTargetAtCursor() (string, *string, tea.Cmd) {
