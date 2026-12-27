@@ -37,10 +37,26 @@ func TestPortForward_KilledTestBinaryLeavesNoProcess(t *testing.T) {
 
 func requireKillLeavesNoProcess(t *testing.T, testBinary *exec.Cmd) {
 	t.Helper()
+	tempDir := t.TempDir()
+	startUntilCleanup(t, testBinary, tempDir)
+	kubectlRuns := func() bool {
+		return strings.Contains(strings.Join(processesNaming(t, tempDir), "\n"), "kubectl port-forward")
+	}
+	started := waitUntil(t, kubectlRuns, 20*time.Second)
+
+	killAndReap(testBinary)
+
+	if !started {
+		t.Fatal("the test binary never started the port-forward")
+	}
+	requireNoProcessNaming(t, tempDir)
+}
+
+func startUntilCleanup(t *testing.T, testBinary *exec.Cmd, tempDir string) {
+	t.Helper()
 	if err := ensureBinary(t); err != nil {
 		t.Fatal(err)
 	}
-	tempDir := t.TempDir()
 	testBinary.Env = append(os.Environ(), "TMPDIR="+tempDir, prebuiltAppEnv+"="+binPath)
 	if _, err := testBinary.StdinPipe(); err != nil {
 		t.Fatal(err)
@@ -48,18 +64,12 @@ func requireKillLeavesNoProcess(t *testing.T, testBinary *exec.Cmd) {
 	if err := testBinary.Start(); err != nil {
 		t.Fatal(err)
 	}
-	kubectlRuns := func() bool {
-		return strings.Contains(strings.Join(processesNaming(t, tempDir), "\n"), "kubectl port-forward")
-	}
-	started := waitUntil(t, kubectlRuns, 20*time.Second)
+	t.Cleanup(func() { killAndReap(testBinary) })
+}
 
+func killAndReap(testBinary *exec.Cmd) {
 	_ = testBinary.Process.Kill()
 	_ = testBinary.Wait()
-
-	if !started {
-		t.Fatal("the test binary never started the port-forward")
-	}
-	requireNoProcessNaming(t, tempDir)
 }
 
 func TestPortForward_RunsUntilItsParentIsGone(t *testing.T) {
