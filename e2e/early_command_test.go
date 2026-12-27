@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"sync"
 	"testing"
+	"time"
 )
 
 func serverHoldingFirstAnswerOf(t *testing.T, heldPath string) (url string, asked <-chan struct{}, answer func()) {
@@ -46,7 +47,7 @@ func TestACommandTypedDuringTheStartRunsOnceTheAppsAreThere(t *testing.T) {
 			t.Parallel()
 			url, asked, answer := serverHoldingFirstAnswerOf(t, heldPath)
 			tf := startedAppWithPatientRequests(t, url)
-			<-asked
+			requireAsked(t, tf, asked)
 
 			if err := tf.OpenCommand(); err != nil {
 				t.Fatal(err)
@@ -59,6 +60,15 @@ func TestACommandTypedDuringTheStartRunsOnceTheAppsAreThere(t *testing.T) {
 
 			requireOnScreen(t, tf, "app-alpha")
 		})
+	}
+}
+
+func requireAsked(t *testing.T, tf *TUITestFramework, asked <-chan struct{}) {
+	t.Helper()
+	select {
+	case <-asked:
+	case <-time.After(renderTimeOnALoadedCIRunner):
+		t.Fatalf("the app never sent the request that the server holds:\n%s", tf.Screen())
 	}
 }
 
