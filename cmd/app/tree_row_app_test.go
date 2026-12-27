@@ -116,7 +116,7 @@ func treeRowLiveUpdates() []treeRowLiveUpdate {
 	for _, loadOrder := range [][]string{{"argocd/api", "team-b/web"}, {"team-b/web", "argocd/api"}} {
 		updates = append(updates,
 			treeRowLiveUpdate{treeRowPlace{loadOrder, "down", "Service api-svc", "argocd/api"}, nil, "Application web", "team-b/web"},
-			treeRowLiveUpdate{treeRowPlace{loadOrder, "down down", "Application web", "team-b/web"}, []string{"api-svc", "api-svc-2"}, "Service api-svc-2", "argocd/api"},
+			treeRowLiveUpdate{treeRowPlace{loadOrder, "down down", "Application web", "team-b/web"}, []string{"api-svc", "api-svc-2"}, "Application web", "team-b/web"},
 		)
 	}
 	return updates
@@ -125,12 +125,7 @@ func treeRowLiveUpdates() []treeRowLiveUpdate {
 func treeRowAfterLiveUpdate(t *testing.T, u treeRowLiveUpdate) (*Model, *charAPILog) {
 	t.Helper()
 	m, apiLog := treeRowModelAt(t, u.treeRowPlace)
-	nodes := make([]string, len(u.apiServices))
-	for i, name := range u.apiServices {
-		nodes[i] = fmt.Sprintf(`{"uid":"%s-uid","version":"v1","kind":"Service","name":"%s","namespace":"shop"}`, name, name)
-	}
-	next, _ := m.Update(model.ResourceTreeStreamMsg{AppName: "api", AppNamespace: "argocd", TreeJSON: []byte(`{"nodes":[` + strings.Join(nodes, ",") + `]}`)})
-	m = next.(*Model)
+	m = treeRowStreamServicesOfAPI(m, u.apiServices...)
 	treeRowRequireCursorOn(t, m, u.rowAfter)
 	return m, apiLog
 }

@@ -381,13 +381,15 @@ func u4Flash(m *Model) {
 func TestChar_U4_RefreshCompleted(t *testing.T) {
 	ok := model.RefreshCompletedMsg{AppName: "api", Success: true}
 	hard := model.RefreshCompletedMsg{AppName: "api", Success: true, Hard: true}
+	okShown := model.RefreshCompletedMsg{AppName: "web", AppNamespace: charStr("team-b"), Success: true}
+	hardShown := model.RefreshCompletedMsg{AppName: "web", AppNamespace: charStr("team-b"), Success: true, Hard: true}
 	cases := []u4Case{
 		{name: "failure: nothing", msg: model.RefreshCompletedMsg{AppName: "api", Error: fmt.Errorf("boom")}},
 		{name: "failure in the tree view: nothing", setup: u4TreeView, msg: model.RefreshCompletedMsg{AppName: "api"}},
 		{name: "success, apps view, no flash map: map made, tick set", msg: ok},
 		{name: "hard, apps view, existing flash map: app added", setup: u4Flash, msg: hard},
-		{name: "success, tree view: tree flash, apps map untouched", setup: u4All(u4TreeView, u4Flash), msg: ok},
-		{name: "hard, tree view without a tree view model", setup: u4All(u4TreeView, u4NoTreeView), msg: hard},
+		{name: "success, tree view: tree flash, apps map untouched", setup: u4All(u4TreeView, u4Flash), msg: okShown},
+		{name: "hard, tree view without a tree view model", setup: u4All(u4TreeView, u4NoTreeView), msg: hardShown},
 		{name: "after a context switch: applied all the same", setup: u4RaisedEpoch, msg: ok},
 	}
 	compareWithGolden(t, "char_u4_refresh_completed", u4Run(t, cases))

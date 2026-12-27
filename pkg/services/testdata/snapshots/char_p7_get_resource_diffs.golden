@@ -30,42 +30,32 @@ error: <nil>
 request: GET /api/v1/applications/payments/managed-resources?appNamespace=team-b auth="Bearer p7-token" body=""
 call: name="payments" ns="team-b"
 result: null
-error: argonaut cat=api sev=medium code=GET_DIFFS_FAILED msg="Failed to get resource diffs" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments] ts=true
-  caused by: *fmt.wrapError "failed to get managed resources: [auth:UNAUTHORIZED] token is expired: {\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}"
-  caused by: argonaut cat=auth sev=medium code=UNAUTHORIZED msg="token is expired" details="{\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}" recoverable=false action="Please run 'argocd login' to authenticate" ctx=map[method:GET path:/api/v1/applications/payments/managed-resources?appNamespace=team-b statusCode:401 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
+error: argonaut cat=auth sev=medium code=UNAUTHORIZED msg="token is expired" details="{\"error\":\"token is expired\",\"code\":16,\"message\":\"token is expired\"}" recoverable=false action="Please run 'argocd login' to authenticate" ctx=map[appName:payments method:GET operation:GetManagedResourceDiffs path:/api/v1/applications/payments/managed-resources?appNamespace=team-b statusCode:401 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
 
 == 403 plain body
 request: GET /api/v1/applications/payments/managed-resources?appNamespace=team-b auth="Bearer p7-token" body=""
 call: name="payments" ns="team-b"
 result: null
-error: argonaut cat=api sev=medium code=GET_DIFFS_FAILED msg="Failed to get resource diffs" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments] ts=true
-  caused by: *fmt.wrapError "failed to get managed resources: [permission:FORBIDDEN] Insufficient permissions for this operation: permission denied"
-  caused by: argonaut cat=permission sev=medium code=FORBIDDEN msg="Insufficient permissions for this operation" details="permission denied" recoverable=false action="Check your ArgoCD user permissions" ctx=map[method:GET path:/api/v1/applications/payments/managed-resources?appNamespace=team-b statusCode:403 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
+error: argonaut cat=permission sev=medium code=FORBIDDEN msg="Insufficient permissions for this operation" details="permission denied" recoverable=false action="Check your ArgoCD user permissions" ctx=map[appName:payments method:GET operation:GetManagedResourceDiffs path:/api/v1/applications/payments/managed-resources?appNamespace=team-b statusCode:403 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
 
 == 404 empty body
 request: GET /api/v1/applications/payments/managed-resources?appNamespace=team-b auth="Bearer p7-token" body=""
 call: name="payments" ns="team-b"
 result: null
-error: argonaut cat=api sev=medium code=GET_DIFFS_FAILED msg="Failed to get resource diffs" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments] ts=true
-  caused by: *fmt.wrapError "failed to get managed resources: [api:NOT_FOUND] Requested resource not found"
-  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:GET path:/api/v1/applications/payments/managed-resources?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
+error: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[appName:payments method:GET operation:GetManagedResourceDiffs path:/api/v1/applications/payments/managed-resources?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
 
 == 500 plain body
 request: GET /api/v1/applications/payments/managed-resources?appNamespace=team-b auth="Bearer p7-token" body=""
 request: GET /api/v1/applications/payments/managed-resources?appNamespace=team-b auth="Bearer p7-token" body=""
 call: name="payments" ns="team-b"
 result: null
-error: argonaut cat=api sev=medium code=GET_DIFFS_FAILED msg="Failed to get resource diffs" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments] ts=true
-  caused by: *fmt.wrapError "failed to get managed resources: [api:SERVER_ERROR] ArgoCD server error: boom"
-  caused by: argonaut cat=api sev=medium code=SERVER_ERROR msg="ArgoCD server error" details="boom" recoverable=true action="Check ArgoCD server status and try again" ctx=map[method:GET path:/api/v1/applications/payments/managed-resources?appNamespace=team-b retryAttempts:2 statusCode:500 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
+error: argonaut cat=api sev=medium code=SERVER_ERROR msg="ArgoCD server error" details="boom" recoverable=true action="Check ArgoCD server status and try again" ctx=map[appName:payments method:GET operation:GetManagedResourceDiffs path:/api/v1/applications/payments/managed-resources?appNamespace=team-b retryAttempts:2 statusCode:500 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
 
 == caller deadline
 request: GET /api/v1/applications/payments/managed-resources?appNamespace=team-b auth="Bearer p7-token" body=""
 call: name="payments" ns="team-b"
 result: null
-error: argonaut cat=api sev=medium code=GET_DIFFS_FAILED msg="Failed to get resource diffs" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments] ts=true
-  caused by: *fmt.wrapError "failed to get managed resources: [timeout:REQUEST_TIMEOUT] Request timed out after 10s - server did not respond in time"
-  caused by: argonaut cat=timeout sev=medium code=REQUEST_TIMEOUT msg="Request timed out after 10s - server did not respond in time" details="" recoverable=true action="Check network connection and server status. For slow servers, increase request_timeout in config" ctx=map[method:GET timeout:10s url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
+error: argonaut cat=timeout sev=medium code=REQUEST_TIMEOUT msg="Request timed out after 10s - server did not respond in time" details="" recoverable=true action="Check network connection and server status. For slow servers, increase request_timeout in config" ctx=map[appName:payments method:GET operation:GetManagedResourceDiffs timeout:10s url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
 
 == broken json
 request: GET /api/v1/applications/payments/managed-resources?appNamespace=team-b auth="Bearer p7-token" body=""
@@ -86,7 +76,5 @@ error: argonaut cat=internal sev=medium code=RETRY_EXHAUSTED msg="All retry atte
 request: GET /api/v1/applications/payments/managed-resources?appNamespace=team-b auth="Bearer p7-token" body=""
 call: name="payments" ns="team-b"
 result: null
-error: argonaut cat=api sev=medium code=GET_DIFFS_FAILED msg="Failed to get resource diffs" details="" recoverable=true action="Check the application exists and try again" ctx=map[appName:payments] ts=true
-  caused by: *fmt.wrapError "failed to get managed resources: [api:NOT_FOUND] Requested resource not found"
-  caused by: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[method:GET path:/api/v1/applications/payments/managed-resources?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
+error: argonaut cat=api sev=medium code=NOT_FOUND msg="Requested resource not found" details="" recoverable=false action="Verify the resource exists and the path is correct" ctx=map[appName:payments method:GET operation:GetManagedResourceDiffs path:/api/v1/applications/payments/managed-resources?appNamespace=team-b statusCode:404 url:<srv>/api/v1/applications/payments/managed-resources?appNamespace=team-b] ts=true
 

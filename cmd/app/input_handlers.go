@@ -1264,15 +1264,14 @@ func (m *Model) handleRefreshCommand(arg string, hard bool) (tea.Model, tea.Cmd)
 		req.refreshType = "hard refresh"
 	}
 
-	if m.state.Navigation.View == model.ViewTree {
+	switch {
+	case arg != "":
+		return m, m.refreshNamedApp(req)
+	case m.state.Navigation.View == model.ViewTree:
 		return m, m.refreshTreeViewApp(req)
+	default:
+		return m, m.refreshSelection(req)
 	}
-
-	target, cmd := m.refreshCommandTarget(req)
-	if cmd != nil {
-		return m, cmd
-	}
-	return m, m.refreshNamedApp(req, target)
 }
 
 type refreshCommandRequest struct {
@@ -1297,40 +1296,25 @@ func (m *Model) refreshTreeViewApp(req refreshCommandRequest) tea.Cmd {
 	return m.refreshSingleApplication(appName, m.shownTreeAppNamespace(appName), req.hard)
 }
 
-func (m *Model) refreshCommandTarget(req refreshCommandRequest) (string, tea.Cmd) {
-	target := req.arg
-	if target == "" {
-		var cmd tea.Cmd
-		if target, cmd = m.refreshTargetFromSelection(req); cmd != nil {
-			return "", cmd
-		}
+func (m *Model) refreshNamedApp(req refreshCommandRequest) tea.Cmd {
+	app, refusal := m.appNamedInCommand(req.arg)
+	if refusal != nil {
+		return refusal
 	}
-
-	if target == "" {
-		return "", func() tea.Msg {
-			return model.StatusChangeMsg{Status: "No app selected for refresh"}
-		}
-	}
-	return target, nil
+	return m.refreshApp(req, app)
 }
 
-func (m *Model) refreshTargetFromSelection(req refreshCommandRequest) (string, tea.Cmd) {
+func (m *Model) refreshSelection(req refreshCommandRequest) tea.Cmd {
 	checked := m.checkedRefreshApps()
-	if len(checked) > 1 {
+	switch len(checked) {
+	case 0:
+		return m.refreshAppUnderTheCursor(req)
+	case 1:
+		return m.refreshCheckedApp(req, checked[0])
+	default:
 		cblog.With("component", req.refreshType).Debug(":refresh command invoked for multi-selection", "count", len(checked), "hard", req.hard)
-		return "", m.refreshMultipleApplications(req.hard)
-	} else if len(checked) == 1 {
-		return m.refreshTargetFromCheck(req, checked[0])
+		return m.refreshMultipleApplications(req.hard)
 	}
-	return m.refreshTargetFromCursor()
-}
-
-func (m *Model) refreshTargetFromCheck(req refreshCommandRequest, checkKey string) (string, tea.Cmd) {
-	target := model.CheckedAppTarget(checkKey)
-	if m.watchAppIndex(target.AppName, target.AppNamespace) < 0 {
-		return checkKey, nil
-	}
-	return "", m.refreshSingleApplication(target.AppName, target.AppNamespace, req.hard)
 }
 
 func (m *Model) checkedRefreshApps() []string {
@@ -1344,41 +1328,29 @@ func (m *Model) checkedRefreshApps() []string {
 	return checked
 }
 
-func (m *Model) refreshTargetFromCursor() (string, tea.Cmd) {
+func (m *Model) refreshAppUnderTheCursor(req refreshCommandRequest) tea.Cmd {
 	if m.state.Navigation.View != model.ViewApps {
-		return "", func() tea.Msg {
-			return model.StatusChangeMsg{Status: "Navigate to apps or tree view to refresh"}
-		}
+		return commandStatusCmd("Navigate to apps or tree view to refresh")
 	}
-
-	items := m.getVisibleItemsForCurrentView()
-	if len(items) > 0 && m.state.Navigation.SelectedIdx < len(items) {
-		if app, ok := items[m.state.Navigation.SelectedIdx].(model.App); ok {
-			return app.Name, nil
-		}
+	app, ok := m.cursorAppForCommand()
+	if !ok || app.Name == "" {
+		return commandStatusCmd("No app selected for refresh")
 	}
-	return "", nil
+	return m.refreshApp(req, app)
 }
 
-func (m *Model) refreshNamedApp(req refreshCommandRequest, target string) tea.Cmd {
-	targetApp := m.findRefreshApp(target)
-	if targetApp == nil {
-		return func() tea.Msg {
-			return model.StatusChangeMsg{Status: "App not found: " + target}
-		}
+func (m *Model) refreshCheckedApp(req refreshCommandRequest, checkKey string) tea.Cmd {
+	target := model.CheckedAppTarget(checkKey)
+	i := m.watchAppIndex(target.AppName, target.AppNamespace)
+	if i < 0 {
+		return commandStatusCmd("App not found: " + checkKey)
 	}
-
-	cblog.With("component", req.refreshType).Debug(":refresh command invoked", "app", target, "hard", req.hard)
-	return m.refreshSingleApplication(targetApp.Name, targetApp.AppNamespace, req.hard)
+	return m.refreshApp(req, m.state.Apps[i])
 }
 
-func (m *Model) findRefreshApp(target string) *model.App {
-	for i := range m.state.Apps {
-		if strings.EqualFold(m.state.Apps[i].Name, target) {
-			return &m.state.Apps[i]
-		}
-	}
-	return nil
+func (m *Model) refreshApp(req refreshCommandRequest, app model.App) tea.Cmd {
+	cblog.With("component", req.refreshType).Debug(":refresh command invoked", "app", app.Name, "hard", req.hard)
+	return m.refreshSingleApplication(app.Name, app.AppNamespace, req.hard)
 }
 
 func (m *Model) handleConfirmResourceSyncKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
