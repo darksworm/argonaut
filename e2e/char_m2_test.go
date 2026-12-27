@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"strings"
 	"syscall"
 	"testing"
@@ -155,6 +156,17 @@ func m2ZombieChildren(pid int) int {
 		}
 	}
 	return zombies
+}
+
+func (s *m2Session) wantOneZombieChildInProc() {
+	s.t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for m2ZombieChildren(s.tf.cmd.Process.Pid) != 1 && time.Now().Before(deadline) {
+		time.Sleep(50 * time.Millisecond)
+	}
+	if n := m2ZombieChildren(s.tf.cmd.Process.Pid); n != 1 {
+		s.t.Fatalf("want the started k9s left unwaited (1 zombie child), got %d", n)
+	}
 }
 
 func (s *m2Session) openTree() {
@@ -582,12 +594,8 @@ func TestChar_M2_StdinNotATerminal(t *testing.T) {
 	if got := s.args(); got != "-c deploy /demo-deploy -n default --context cluster-a" {
 		t.Fatalf("args: %q", got)
 	}
-	deadline := time.Now().Add(10 * time.Second)
-	for m2ZombieChildren(s.tf.cmd.Process.Pid) != 1 && time.Now().Before(deadline) {
-		time.Sleep(50 * time.Millisecond)
-	}
-	if n := m2ZombieChildren(s.tf.cmd.Process.Pid); n != 1 {
-		t.Fatalf("want the started k9s left unwaited (1 zombie child), got %d", n)
+	if runtime.GOOS == "linux" {
+		s.wantOneZombieChildInProc()
 	}
 	_ = s.tf.Enter()
 	if !s.tf.WaitForScreen("Application [demo]", 10*time.Second) {
