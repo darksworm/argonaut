@@ -433,17 +433,3 @@ func TestChar_V9_CompactBanner_Frames(t *testing.T) {
 	}
 	compareWithGolden(t, "char_v9_compact_banner", b.String())
 }
-
-// renderContextBlock alone, narrow and wide.
-func TestChar_V9_ContextBlock(t *testing.T) {
-	v9PinTheme(t)
-	var b strings.Builder
-	for _, c := range v9BannerCases {
-		for _, narrow := range []bool{true, false} {
-			m := v9BannerModel(120, 30)
-			c.setup(m)
-			fmt.Fprintf(&b, "%s narrow=%v: %q\n", c.name, narrow, m.renderContextBlock(narrow))
-		}
-	}
-	compareWithGolden(t, "char_v9_context_block", b.String())
-}

@@ -67,6 +67,9 @@ func (m *Model) onClipboardCopy(msg clipboard.CopyMsg) (tea.Model, tea.Cmd) {
 
 func (m *Model) onResourceTreeStream(msg model.ResourceTreeStreamMsg) (tea.Model, tea.Cmd) {
 	cblog.With("component", "ui").Debug("Processing tree stream message", "app", msg.AppName, "hasData", len(msg.TreeJSON) > 0)
+	if m.treeShowsNamesakeOf(msg.AppName, msg.AppNamespace) {
+		return m, m.consumeTreeEvent()
+	}
 	var retarget tea.Cmd
 	if len(msg.TreeJSON) > 0 && m.treeView != nil && m.state.Navigation.View == model.ViewTree {
 		m.applyStreamedTree(msg)

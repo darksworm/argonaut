@@ -39,7 +39,7 @@ func TestTreeEventsPane_ShowsTheRowUnderTheCursor(t *testing.T) {
 	}
 }
 
-func TestTreeEventsPane_FollowsWhenALiveUpdatePutsAnotherRowUnderTheCursor(t *testing.T) {
+func TestTreeEventsPane_ShowsTheRowUnderTheCursorAfterALiveUpdate(t *testing.T) {
 	for _, update := range treeRowLiveUpdates() {
 		t.Run(update.String(), func(t *testing.T) {
 			m, _ := treeRowAfterLiveUpdate(t, update)

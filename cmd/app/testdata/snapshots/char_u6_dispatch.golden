@@ -280,6 +280,7 @@ state:
   ~ appWatchCleanup: nil -> set
   ~ watchGeneration: 4 -> 5
   - watchScopeProjects = nil
+  ~ scopeVersion: 0 -> 1
   + watchScopeProjects.len = 1
   + watchScopeProjects[0] = "shop"
 cmd: set

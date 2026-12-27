@@ -3,6 +3,8 @@ package treeview
 import (
 	"fmt"
 	"image/color"
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -220,6 +222,7 @@ func (v *TreeView) SetSort(config model.SortConfig) {
 	if len(v.roots) == 0 {
 		return
 	}
+	rowsBefore, cursor := v.shownRows(), v.selIdx
 	v.sortNodeChildren(v.roots)
 	for _, node := range v.nodesByUID {
 		if len(node.children) > 0 {
@@ -227,6 +230,7 @@ func (v *TreeView) SetSort(config model.SortConfig) {
 		}
 	}
 	v.rebuildOrderPreservingState()
+	v.putCursorBack(rowsBefore, cursor)
 }
 
 func NewTreeView(width, height int) *TreeView {
@@ -266,6 +270,9 @@ func (v *TreeView) SetData(tree *api.ResourceTree) {
 }
 
 func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
+	rowsBefore, cursor := v.shownRows(), v.selIdx
+	_, wasShown := v.rootByApp[appName]
+	cursorStaysOnTop := v.selIdx <= 0 && !wasShown
 	v.removeUpsertApp(appName)
 	up := v.buildUpsertNodes(appName, tree)
 	up.linkUpsertParents(tree)
@@ -275,6 +282,66 @@ func (v *TreeView) UpsertAppTree(appName string, tree *api.ResourceTree) {
 	v.expandUpsertKeys(up.appKeys)
 	v.sortUpsertRootsByAppName()
 	v.rebuildOrder()
+	if !cursorStaysOnTop {
+		v.putCursorBack(rowsBefore, cursor)
+	}
+	v.dropMarksOfGoneResources()
+}
+
+type shownRow struct{ uid, path string }
+
+func (v *TreeView) shownRows() []shownRow {
+	rows := make([]shownRow, 0, len(v.order))
+	v.walkShownRows(func(n *treeNode, path string) {
+		rows = append(rows, shownRow{uid: n.uid, path: path})
+	})
+	return rows
+}
+
+func (v *TreeView) putCursorBack(rowsBefore []shownRow, cursor int) {
+	rowsNow := v.shownRows()
+	for row := min(cursor, len(rowsBefore)-1); row >= 0; row-- {
+		idx, stillShown := rowNowOf(rowsBefore[row], rowsBefore, rowsNow)
+		if !stillShown {
+			continue
+		}
+		if row < cursor {
+			idx++
+		}
+		v.SetSelectedIndex(idx)
+		return
+	}
+}
+
+func rowNowOf(row shownRow, rowsBefore, rowsNow []shownRow) (int, bool) {
+	if idx := slices.Index(rowsNow, row); idx >= 0 {
+		return idx, true
+	}
+	if len(rowsShowing(row.uid, rowsBefore)) > 1 {
+		return 0, false
+	}
+	itsRowsNow := rowsShowing(row.uid, rowsNow)
+	if len(itsRowsNow) == 0 {
+		return 0, false
+	}
+	return itsRowsNow[0], true
+}
+
+func rowsShowing(uid string, rows []shownRow) []int {
+	var showing []int
+	for i, row := range rows {
+		if row.uid == uid {
+			showing = append(showing, i)
+		}
+	}
+	return showing
+}
+
+func (v *TreeView) dropMarksOfGoneResources() {
+	maps.DeleteFunc(v.selectedUIDs, func(uid string, _ bool) bool {
+		_, inTree := v.nodesByUID[uid]
+		return !inTree
+	})
 }
 
 type upsertApp struct {
@@ -511,18 +578,7 @@ func (v *TreeView) resortByResourceStatus(appName string) {
 
 func (v *TreeView) rebuildOrder() {
 	v.order = v.order[:0]
-	var walk func(n *treeNode, depth int)
-	walk = func(n *treeNode, depth int) {
-		v.order = append(v.order, n)
-		if v.expanded[n.uid] {
-			for _, c := range n.children {
-				walk(c, depth+1)
-			}
-		}
-	}
-	for _, r := range v.roots {
-		walk(r, 0)
-	}
+	v.walkShownRows(func(n *treeNode, _ string) { v.order = append(v.order, n) })
 	if v.selIdx >= len(v.order) {
 		v.selIdx = max(0, len(v.order)-1)
 	}
@@ -530,6 +586,22 @@ func (v *TreeView) rebuildOrder() {
 		v.SelectedUID = v.order[v.selIdx].uid
 	} else {
 		v.SelectedUID = ""
+	}
+}
+
+func (v *TreeView) walkShownRows(visit func(n *treeNode, path string)) {
+	var walk func(n *treeNode, parentPath string)
+	walk = func(n *treeNode, parentPath string) {
+		path := parentPath + "/" + n.uid
+		visit(n, path)
+		if v.expanded[n.uid] {
+			for _, c := range n.children {
+				walk(c, path)
+			}
+		}
+	}
+	for _, r := range v.roots {
+		walk(r, "")
 	}
 }
 

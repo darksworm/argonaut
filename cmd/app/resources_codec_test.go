@@ -4,7 +4,9 @@ import (
 	"reflect"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/darksworm/argonaut/pkg/api"
+	"github.com/darksworm/argonaut/pkg/model"
 )
 
 func TestResourcesCodec_DecodeReturnsWhatEncodeWasGiven(t *testing.T) {
@@ -33,4 +35,37 @@ func TestResourcesCodec_OnlyMissingOrBrokenJSONIsNotOK(t *testing.T) {
 			t.Errorf("decoding %q reports ok %v, want %v", data, ok, want)
 		}
 	}
+}
+
+func waysResourceStatusesReachTheTree(resourcesJSON string) map[string]func(*Model) tea.Msg {
+	return map[string]func(*Model) tea.Msg{
+		"live update": func(m *Model) tea.Msg {
+			return model.AppsBatchUpdateMsg{SwitchEpoch: m.switchEpoch, Updates: []model.AppUpdatedMsg{
+				{App: m.state.Apps[0], ResourcesJSON: []byte(resourcesJSON)},
+			}}
+		},
+		"loaded tree": func(m *Model) tea.Msg {
+			loaded := treeWithThePod(m)
+			loaded.ResourcesJSON = []byte(resourcesJSON)
+			return loaded
+		},
+	}
+}
+
+func requirePodStatusInTheTree(t *testing.T, resourcesJSON, want string) {
+	t.Helper()
+	for way, msgFor := range waysResourceStatusesReachTheTree(resourcesJSON) {
+		m := buildEventsPaneTestModel()
+		m, _ = updated(m, msgFor(m))
+		m.treeView.SetSelectedIndex(podRowUnderTheApp)
+		if pod, ok := m.treeView.SelectedResourceDetail(); !ok || pod.Status != want {
+			t.Errorf("%s with %s: status %q (resource row %v), want %q", way, resourcesJSON, pod.Status, ok, want)
+		}
+	}
+}
+
+func TestResourcesCodec_AHalfReadableListChangesNoStatusInTheTree(t *testing.T) {
+	const readablePod = `{"kind":"Pod","namespace":"demo","name":"web-1","status":"OutOfSync"}`
+	requirePodStatusInTheTree(t, "["+readablePod+"]", "OutOfSync")
+	requirePodStatusInTheTree(t, "["+readablePod+`,{"kind":7}]`, "")
 }

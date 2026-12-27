@@ -443,7 +443,7 @@ func TestResourceSync_AppNodeFullSync(t *testing.T) {
 
 	_ = tf.Send("s")
 
-	if !tf.WaitForPlain("Sync demo", 2*time.Second) {
+	if !tf.WaitForPlain("Sync argocd/demo?", 2*time.Second) {
 		t.Fatalf("app sync modal not shown\n%s", tf.SnapshotPlain())
 	}
 
