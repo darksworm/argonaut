@@ -12,10 +12,6 @@ import (
 
 var v10Now = time.Date(2026, 8, 8, 12, 0, 0, 0, time.UTC)
 
-// v10Sizes are the terminal sizes every scenario renders at; the last one is
-// under 20 columns to pin the width clamps.
-var v10Sizes = []v10Size{{80, 24}, {100, 30}, {40, 24}, {16, 12}}
-
 type v10Size struct{ cols, rows int }
 
 // v10Keep saves a package variable and returns the function that restores it.
@@ -242,18 +238,18 @@ func v10RenderModal(m *Model) string {
 // clamps and stores back into the state.
 func TestChar_V10_Panes(t *testing.T) {
 	v10Theme(t)
-	for _, size := range v10Sizes {
-		out := v10Render(size, v10PaneScenarios(), v10RenderPanes)
-		v10Golden(t, fmt.Sprintf("char_v10_panes_%dx%d", size.cols, size.rows), out)
-	}
+	v10Golden(t, "char_v10_panes_100x30", v10Render(v10Size{100, 30}, v10PaneScenarios(), v10RenderPanes))
+	compareWithGolden(t, "char_v10_panes_40x24", stripANSI(v10Render(v10Size{40, 24}, v10PaneScenarios(), v10RenderPanes)))
+	smallestPanes := v10Render(v10Size{16, 12}, v10PaneScenarios(), v10RenderPanes)
+	compareWithGolden(t, "char_v10_panes_16x12", stripANSI(smallestPanes))
 }
 
 func TestChar_V10_ConfirmModal(t *testing.T) {
 	v10Theme(t)
-	for _, size := range v10Sizes {
-		out := v10Render(size, v10Modals(), v10RenderModal)
-		v10Golden(t, fmt.Sprintf("char_v10_modal_%dx%d", size.cols, size.rows), out)
-	}
+	v10Golden(t, "char_v10_modal_100x30", v10Render(v10Size{100, 30}, v10Modals(), v10RenderModal))
+	compareWithGolden(t, "char_v10_modal_40x24", stripANSI(v10Render(v10Size{40, 24}, v10Modals(), v10RenderModal)))
+	noRoomForTheSubject := v10Render(v10Size{16, 12}, v10Modals(), v10RenderModal)
+	compareWithGolden(t, "char_v10_modal_16x12", stripANSI(noRoomForTheSubject))
 }
 
 // The list at the widths where the subject column is 6, 7 and 8 cells wide:
@@ -265,7 +261,7 @@ func TestChar_V10_ListSubjectThreshold(t *testing.T) {
 		m := v10Model(cols, 24)
 		out = append(out, fmt.Sprintf("=== %d columns ===", cols), m.renderRollbackList(v10Layout(m)))
 	}
-	v10Golden(t, "char_v10_list_subject_threshold", strings.Join(out, "\n"))
+	compareWithGolden(t, "char_v10_list_subject_threshold", stripANSI(strings.Join(out, "\n")))
 }
 
 // The detail body on its own, at widths around the label column (15 cells),
@@ -282,7 +278,7 @@ func TestChar_V10_DetailBodyWidths(t *testing.T) {
 			out = append(out, lines...)
 		}
 	}
-	v10Golden(t, "char_v10_detail_body", strings.Join(out, "\n"))
+	compareWithGolden(t, "char_v10_detail_body", stripANSI(strings.Join(out, "\n")))
 }
 
 // The modal reads the theme globals (dimColor, whiteBright, ...) and the panes

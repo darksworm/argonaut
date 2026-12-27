@@ -199,6 +199,11 @@ func (m *Model) watchAppIndex(name string, appNamespace *string) int {
 	return -1
 }
 
+func (m *Model) treeShowsNamesakeOf(appName, appNamespace string) bool {
+	treeApp := m.state.UI.TreeApp
+	return treeApp != nil && treeApp.Name == appName && !sameAppNamespace(treeApp.AppNamespace, &appNamespace)
+}
+
 func (m *Model) treeShowsApp(app model.App) bool {
 	if treeApp := m.state.UI.TreeApp; treeApp != nil {
 		return treeApp.Name == app.Name && sameAppNamespace(treeApp.AppNamespace, app.AppNamespace)

@@ -63,6 +63,11 @@ func leaveARollbackScreenThatStillLoads(t *testing.T, tf *TUITestFramework, aske
 	case <-time.After(10 * time.Second):
 		t.Fatalf("the rollback screen did not ask for the history:\n%s", tf.Screen())
 	}
+	leaveTheLoadingRollbackScreen(t, tf)
+}
+
+func leaveTheLoadingRollbackScreen(t *testing.T, tf *TUITestFramework) {
+	t.Helper()
 	if !tf.WaitForScreen(loadingHistory, 10*time.Second) {
 		t.Fatalf("the rollback screen does not load:\n%s", tf.Screen())
 	}

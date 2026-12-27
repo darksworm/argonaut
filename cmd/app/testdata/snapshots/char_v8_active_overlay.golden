@@ -174,7 +174,7 @@ desaturate=true layers=0
 |                                                    |
 | ╭────────────────────────────────────────────────╮ |
 | │                                                │ |
-| │                   Sync web?                    │ |
+| │                Sync team-a/web?                │ |
 | │                                                │ |
 | │    p  Prune     Off                            │ |
 | │    f  Force     Off                            │ |
@@ -217,7 +217,7 @@ desaturate=true layers=0
 |                                                    |
 | ╭────────────────────────────────────────────────╮ |
 | │                                                │ |
-| │                   Sync web?                    │ |
+| │                Sync team-a/web?                │ |
 | │                                                │ |
 | │    p  Prune     Off                            │ |
 | │    f  Force     Off                            │ |
@@ -453,7 +453,7 @@ desaturate=true layers=0
 |                                                    |
 | ╭────────────────────────────────────────────────╮ |
 | │                                                │ |
-| │                  Delete web?                   │ |
+| │               Delete team-a/web?               │ |
 | │                                                │ |
 | │                   Delete (y)                   │ |
 | │                                                │ |

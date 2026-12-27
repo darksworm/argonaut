@@ -111,9 +111,8 @@ cmd: ran
 state:
   ~ state.Mode: "command" -> "normal"
   ~ state.UI.Command: "diff web" -> ""
-  ~ state.Diff: nil -> &model.DiffState
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
   ~ inputComponents.commandInput: textinput.Model value="diff web" focused=true pos=8 -> textinput.Model value="" focused=false pos=0
-  + state.Diff.Loading = true
 cmd: set
 
 ### tree :d api

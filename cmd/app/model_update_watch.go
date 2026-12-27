@@ -29,8 +29,9 @@ func (m *Model) onWatchStarted(msg watchStartedMsg) (tea.Model, tea.Cmd) {
 
 	cblog.With("component", "watch").Debug("watchStartedMsg: setting up watch channel forwarding",
 		"generation", m.watchGeneration)
+	restartForNewerScope := m.maybeRestartWatchForScope()
 	go forwarder.run()
-	return m, m.consumeWatchEvents()
+	return m, tea.Batch(m.consumeWatchEvents(), restartForNewerScope)
 }
 
 func (m *Model) watchStartIsStale(msg watchStartedMsg) bool {
@@ -274,7 +275,7 @@ func (m *Model) onStatusChange(msg model.StatusChangeMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) onResourceTreeLoaded(msg model.ResourceTreeLoadedMsg) (tea.Model, tea.Cmd) {
-	if msg.SwitchEpoch != m.switchEpoch {
+	if msg.SwitchEpoch != m.switchEpoch || m.treeShowsNamesakeOf(msg.AppName, msg.AppNamespace) {
 		return m, nil
 	}
 	if m.treeView != nil && len(msg.TreeJSON) > 0 {
@@ -301,18 +302,22 @@ func (m *Model) applyTreeLoaded(msg model.ResourceTreeLoadedMsg) {
 }
 
 func (m *Model) updateTreeLoadedView(msg model.ResourceTreeLoadedMsg, tree *api.ResourceTree) {
-	appNamespace := msg.AppNamespace
-	if appNamespace == "" && m.watchAppIndex(msg.AppName, nil) < 0 {
-		appNamespace = m.resolveAppNamespace(msg.AppName)
-	}
+	loadedApp := m.loadedTreeAppIndex(msg)
 	m.treeView.SetAppMeta(msg.AppName, msg.Health, msg.Sync)
 	m.treeView.SetAppNamespace(msg.AppName, msg.AppNamespace)
 	m.treeView.UpsertAppTree(msg.AppName, tree)
-	if app := m.findAppByNameAndNamespace(msg.AppName, appNamespace); app != nil {
-		m.treeView.SetAppSyncSummary(msg.AppName, app.SyncOp)
+	if loadedApp >= 0 {
+		m.treeView.SetAppSyncSummary(msg.AppName, m.state.Apps[loadedApp].SyncOp)
 	}
 	m.applyTreeLoadedResourceStatuses(msg)
 	m.treeView.SetSort(m.state.UI.Sort)
+}
+
+func (m *Model) loadedTreeAppIndex(msg model.ResourceTreeLoadedMsg) int {
+	if i := m.watchAppIndex(msg.AppName, &msg.AppNamespace); i >= 0 || msg.AppNamespace != "" {
+		return i
+	}
+	return m.watchAppIndex(msg.AppName, m.shownTreeAppNamespace(msg.AppName))
 }
 
 func (m *Model) applyTreeLoadedResourceStatuses(msg model.ResourceTreeLoadedMsg) {

@@ -14,6 +14,7 @@ state:
   ~ watchCleanup: nil -> set
   ~ watchGeneration: 4 -> 5
   - watchScopeProjects = nil
+  ~ scopeVersion: 0 -> 1
   + watchScopeProjects.len = 2
   + watchScopeProjects[0] = "shop"
   + watchScopeProjects[1] = "batch"
@@ -31,6 +32,7 @@ stream ended: true
 upstream cleanup calls: 0
 logs:
   DEBU watchStartedMsg: setting up watch channel forwarding component=watch generation=5
+  INFO maybeRestartWatchForScope: scope changed, scheduling restart component=watch current="[shop batch]" new=[]
   DEBU watchStartedMsg: goroutine started component=watch
   DEBU watchStartedMsg: forwarding event component=watch event_number=1 type=app-updated
   DEBU watchStartedMsg: forwarding event component=watch event_number=2 type=app-deleted
