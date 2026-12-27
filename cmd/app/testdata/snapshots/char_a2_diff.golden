@@ -329,7 +329,7 @@ state: unchanged
 cmd: set
 run:
   msg model.ApiErrorMsg
-    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.Message = "Failed to load diffs: invalid session: token is expired"
     msg.SwitchEpoch = 2
 requests:
   GET /api/v1/applications/web/managed-resources?appNamespace=team-b
@@ -337,11 +337,11 @@ tools: none ran
 temp files left: none
 logs: none
 == msg model.ApiErrorMsg
-  msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  msg.Message = "Failed to load diffs: invalid session: token is expired"
   msg.SwitchEpoch = 2
 state:
   ~ state.CurrentError: nil -> &model.ApiError
-  + state.CurrentError.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  + state.CurrentError.Message = "Failed to load diffs: invalid session: token is expired"
   + state.CurrentError.Timestamp = <set>
 cmd: set
 
@@ -350,7 +350,7 @@ state: unchanged
 cmd: set
 run:
   msg model.ApiErrorMsg
-    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.Message = "Failed to load diffs: permission denied"
     msg.SwitchEpoch = 2
 requests:
   GET /api/v1/applications/web/managed-resources?appNamespace=team-b
@@ -363,7 +363,7 @@ state: unchanged
 cmd: set
 run:
   msg model.ApiErrorMsg
-    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.Message = "Failed to load diffs: internal error"
     msg.SwitchEpoch = 2
 requests:
   GET /api/v1/applications/web/managed-resources?appNamespace=team-b
@@ -378,7 +378,7 @@ cmd: set
 then: switchEpoch 2 -> 3
 run:
   msg model.ApiErrorMsg
-    msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+    msg.Message = "Failed to load diffs: internal error"
     msg.SwitchEpoch = 2
 requests:
   GET /api/v1/applications/web/managed-resources?appNamespace=team-b
@@ -387,7 +387,7 @@ tools: none ran
 temp files left: none
 logs: none
 == msg model.ApiErrorMsg
-  msg.Message = "Failed to load diffs: [api:GET_DIFFS_FAILED] Failed to get resource diffs"
+  msg.Message = "Failed to load diffs: internal error"
   msg.SwitchEpoch = 2
 state: unchanged
 cmd: nil

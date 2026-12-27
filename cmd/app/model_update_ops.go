@@ -175,6 +175,9 @@ func (m *Model) onMultiSyncCompleted(msg model.MultiSyncCompletedMsg) (tea.Model
 	if msg.SwitchEpoch != m.switchEpoch {
 		return m, nil
 	}
+	if len(msg.BusyApps) > 0 {
+		return m.onMultiSyncWithBusyApps(msg)
+	}
 	if msg.Success {
 		m.statusService.Set(fmt.Sprintf("Sync initiated for %d app(s)", msg.AppCount))
 		cmd, opened := m.multiSyncOpenTree()

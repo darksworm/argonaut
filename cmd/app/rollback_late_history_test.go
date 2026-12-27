@@ -125,7 +125,7 @@ func TestTheHistoryLoadsBehindAnErrorScreen(t *testing.T) {
 	requireHistoryListed(t, m)
 }
 
-func TestAScreenThatTheCommandBarBringsBackDoesNotLoadForever(t *testing.T) {
+func TestTheCommandBarLeavesAScreenThatThePagerClosedClosed(t *testing.T) {
 	m := renewableModel(t, newHistoryServer(t, http.StatusOK).URL)
 	_, loadHistory := m.openRollback("web", nil)
 	m, _ = updated(m, pagerDoneMsg{})
@@ -135,10 +135,9 @@ func TestAScreenThatTheCommandBarBringsBackDoesNotLoadForever(t *testing.T) {
 	m, _ = updated(m, loadHistory())
 	m, _ = updated(m, testKeyMsg(":"))
 	m = afterEsc(m)
-	if m.state.Mode != model.ModeRollback {
-		t.Fatalf("mode %s, want the rollback screen back", m.state.Mode)
+	if m.state.Mode != model.ModeNormal {
+		t.Errorf("mode %s, want the screen that the pager left open", m.state.Mode)
 	}
-	requireHistoryListed(t, m)
 }
 
 func requireErrorScreen(t *testing.T, m *Model, failed tea.Msg) {

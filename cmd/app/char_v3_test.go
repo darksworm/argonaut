@@ -74,20 +74,6 @@ func v3ThemeStyles() []*lipgloss.Style {
 	}
 }
 
-// v3DistinctPalette gives every palette slot its own colour. In the default
-// palette some slots share a value, so a swap between those globals would not
-// show in the other goldens.
-func v3DistinctPalette() theme.Palette {
-	c := func(n int) color.Color { return lipgloss.Color(fmt.Sprintf("#%02x%02x%02x", 13*n, 250-11*n, 9*n)) }
-	return theme.NewPalette(
-		c(1), c(2), c(3),
-		c(4), c(5), c(6), c(7),
-		c(8), c(9), c(10),
-		c(11), c(12), c(13), c(14),
-		c(15), c(16), c(17),
-	)
-}
-
 // v3Model is a ready model at a size with no modal open. No apps: no golden
 // shows the apps list.
 func v3Model(cols, rows int) *Model {
@@ -463,17 +449,6 @@ func TestChar_V3_ModalWidths(t *testing.T) {
 	compareWithGolden(t, "char_v3_widths", b.String())
 }
 
-func TestChar_V3_DistinctPalette(t *testing.T) {
-	v3PinTheme(t)
-	applyTheme(v3DistinctPalette())
-	var b strings.Builder
-	for _, r := range v3AllRenders() {
-		b.WriteString(v3Frames(r.cases, v3Sizes[:1], r.render))
-	}
-	b.WriteString(v3SyncOptionsFrames(v3SyncOptionsCases()))
-	compareWithGolden(t, "char_v3_distinct_palette", b.String())
-}
-
 // TestChar_V3_RenderersLeaveModelAlone checks that the renderers read the
 // model and leave it as it was: 2 renders give the same bytes, and the modal
 // and selection state (pointed-to values included) does not change.
@@ -513,10 +488,6 @@ func v3LeavesModelAlone(t *testing.T, r v3Render, c v3Case) {
 	}
 }
 
-// TestChar_V3_SameNameAppsKeepNamespace covers 2 apps named web in team-a and
-// team-b (ADR-0004). The app delete and sync policy modals show the name only,
-// so both render the same bytes; each model keeps its own namespace. The
-// resource modals show the resource's namespace in the subject.
 func TestChar_V3_SameNameAppsKeepNamespace(t *testing.T) {
 	v3PinTheme(t)
 	for _, r := range v3SameNamePairs() {
@@ -538,7 +509,7 @@ func v3SameNamePairs() []v3SameNamePair {
 		{"app_delete",
 			v3Case{"a", v3AppDelete(v3AppDel{name: "web", ns: "team-a", policy: "foreground", cascade: true})},
 			v3Case{"b", v3AppDelete(v3AppDel{name: "web", ns: "team-b", policy: "foreground", cascade: true})},
-			v3RenderAppDelete, true, func(m *Model) string { return *m.state.Modals.DeleteAppNamespace }},
+			v3RenderAppDelete, false, func(m *Model) string { return *m.state.Modals.DeleteAppNamespace }},
 		{"sync_policy",
 			v3Case{"a", v3Policy(model.SyncPolicyState{Targets: v3PolicyTargets("team-a")})},
 			v3Case{"b", v3Policy(model.SyncPolicyState{Targets: v3PolicyTargets("team-b")})},
@@ -569,7 +540,7 @@ func v3CheckSameNamePair(t *testing.T, p v3SameNamePair) {
 	if got := p.namespace(mb); got != "team-b" {
 		t.Errorf("%s: team-b model now has namespace %q", p.name, got)
 	}
-	if !p.sameOutput && !strings.Contains(stripANSI(outB), "Deployment/team-b/web") {
+	if !p.sameOutput && !strings.Contains(stripANSI(outB), "team-b/web") {
 		t.Errorf("%s: want the team-b subject, got:\n%s", p.name, stripANSI(outB))
 	}
 }

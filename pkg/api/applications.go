@@ -1110,6 +1110,15 @@ func IsNoOperationInProgress(err error) bool {
 	return err != nil && strings.Contains(err.Error(), "No operation is in progress")
 }
 
+func IsAnotherOperationInProgress(err error) bool {
+	for ; err != nil; err = errors.Unwrap(err) {
+		if strings.Contains(err.Error(), "another operation is already in progress") {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *ApplicationService) GetApplicationManifests(ctx context.Context, name string, revision string, appNamespace *string) ([]string, error) {
 	endpoint := fmt.Sprintf("/api/v1/applications/%s/manifests?revision=%s", url.PathEscape(name), url.QueryEscape(revision))
 	if appNamespace != nil && *appNamespace != "" {

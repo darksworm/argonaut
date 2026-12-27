@@ -45,6 +45,8 @@ noise) echo "Forwarding from [::1]:$arg -> 8080"; echo "Forwarding from 127.0.0.
 hang) read -r -u 4 _ ;;
 exit) exit 0 ;;
 error) echo "error: unable to forward port" >&2; exit 1 ;;
+chatty) echo "Forwarding from 127.0.0.1:$arg -> 8080"; for ((i=0; i<10000; i++)); do echo "Handling connection for $arg"; done; : > "$d/wrote-all"; read -r -u 4 _ ;;
+longstderr) echo "Forwarding from 127.0.0.1:$arg -> 8080"; printf '%%0200000d\n' 0 >&2; : > "$d/wrote-all"; read -r -u 4 _ ;;
 toolong) printf '%%070000d' 0; read -r -u 4 _ ;;
 esac
 `

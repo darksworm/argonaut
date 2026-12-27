@@ -18,6 +18,7 @@ func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.
 	if msg.Error != nil {
 		m.structuredErrorReport(msg.Error)
 	}
+	loadingApps := m.state.Mode == model.ModeLoading || m.state.Modals.InitialLoading
 	m.structuredErrorClearLoading()
 	if opensAuthScreen(msg.Error) {
 		m.stopTreeWatch()
@@ -25,7 +26,7 @@ func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.
 			return m, cmd
 		}
 	}
-	m.structuredErrorSwitchMode(msg.Error)
+	m.structuredErrorSwitchMode(msg.Error, loadingApps)
 	return m, m.offerLoginOnAuthScreen()
 }
 
@@ -58,13 +59,13 @@ func (m *Model) structuredErrorClearLoading() {
 	m.state.Modals.InitialLoading = false
 }
 
-func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
+func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError, loadingApps bool) {
 	if err == nil || m.state.Navigation.View == model.ViewContexts {
 		return
 	}
 	if opensAuthScreen(err) {
 		m.state.Mode = model.ModeAuthRequired
-	} else if m.state.Mode == model.ModeLoading {
+	} else if loadingApps {
 		m.state.Mode = model.ModeError
 	}
 	if err.Severity == apperrors.SeverityHigh {
@@ -75,6 +76,10 @@ func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
 func (m *Model) onApiError(msg model.ApiErrorMsg) (tea.Model, tea.Cmd) {
 	if msg.SwitchEpoch != m.switchEpoch || m.isHistoryErrorOfAnEarlierRollback(msg) {
 		return m, nil
+	}
+	if m.leftRollbackScreen(msg.SentRollback) && m.rollbackCoversPane() {
+		m.apiErrorReport(msg)
+		return m, m.reportFailureOfALeftRollback(msg.SentRollback, msg.EffectOnAutoSync)
 	}
 	m.cleanupAppWatcher()
 	if m.state.Mode == model.ModeAuthRequired {
@@ -250,13 +255,22 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 		m.authErrorShowInRollback(msg.Error)
 		return m, m.reloadPaneAfterRollback()
 	}
+	notice := m.reportFailureOfALeftRollback(msg.SentRollback, msg.EffectOnAutoSync)
 	if m.renewalWouldInterrupt() {
-		return m, m.holdAuthError(msg)
+		msg.SentRollback = nil
+		return m, tea.Batch(notice, m.holdAuthError(msg))
 	}
 
 	m.reportAuthError(msg.Error)
 	m.stopTreeWatch()
-	return m, m.renewLoginOrAsk(tokenRejected(msg.Error))
+	return m, tea.Batch(notice, m.renewLoginOrAsk(tokenRejected(msg.Error)))
+}
+
+func (m *Model) reportFailureOfALeftRollback(sent *model.RollbackState, effectOnAutoSync string) tea.Cmd {
+	if !m.leftRollbackScreen(sent) {
+		return nil
+	}
+	return m.reportRollbackOfALeftScreen("Rollback failed for " + sentRollbackApp(sent) + effectOnAutoSync)
 }
 
 func (m *Model) answersOpenRollback(msg model.AuthErrorMsg) bool {

@@ -10,12 +10,13 @@ import (
 	tea "charm.land/bubbletea/v2"
 	cblog "github.com/charmbracelet/log"
 	"github.com/darksworm/argonaut/pkg/api"
+	appcontext "github.com/darksworm/argonaut/pkg/context"
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
 const (
 	runningPhase            = "Running"
-	terminateRequestTimeout = 30 * time.Second
+	terminateMinimumTimeout = 30 * time.Second
 	maxFailureReasons       = 3
 )
 
@@ -110,7 +111,7 @@ func (b terminateBatch) terminate(target model.AppActionTarget) error {
 	}
 	cblog.With("component", "terminate").Info("Terminating operation", "app", target.AppName)
 
-	ctx, cancel := context.WithTimeout(context.Background(), terminateRequestTimeout)
+	ctx, cancel := appcontext.WithMinAPITimeout(context.Background(), terminateMinimumTimeout)
 	defer cancel()
 
 	err := api.NewApplicationService(b.server).TerminateOperation(ctx, target.AppName, target.AppNamespace)

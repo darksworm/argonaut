@@ -50,7 +50,7 @@ func TestDeleteFunctionality_FullFlow(t *testing.T) {
 		t.Fatalf("send Ctrl+D: %v", err)
 	}
 
-	if !tf.WaitForPlain("Delete demo?", 2*time.Second) {
+	if !tf.WaitForPlain("Delete argocd/demo?", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("delete confirmation modal not shown")
 	}
@@ -122,7 +122,7 @@ func TestDeleteFunctionality_CancelWithNonYKey(t *testing.T) {
 		t.Fatalf("send Ctrl+D: %v", err)
 	}
 
-	if !tf.WaitForPlain("Delete demo?", 2*time.Second) {
+	if !tf.WaitForPlain("Delete argocd/demo?", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("delete confirmation modal not shown")
 	}
@@ -132,7 +132,7 @@ func TestDeleteFunctionality_CancelWithNonYKey(t *testing.T) {
 	}
 	if !waitUntil(t, func() bool {
 		s := tf.SnapshotPlain()
-		return strings.Contains(s, "Delete demo?") && strings.Contains(s, "demo")
+		return strings.Contains(s, "Delete argocd/demo?") && strings.Contains(s, "demo")
 	}, 1*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("delete modal should still be visible (and demo still listed) after typing 'n'")
@@ -201,7 +201,7 @@ func TestDeleteFunctionality_NotInAppsView(t *testing.T) {
 	if err := tf.Send("\x04"); err != nil {
 		t.Fatalf("send Ctrl+D in apps view: %v", err)
 	}
-	if !tf.WaitForPlain("Delete demo?", 2*time.Second) {
+	if !tf.WaitForPlain("Delete argocd/demo?", 2*time.Second) {
 		t.Log(tf.SnapshotPlain())
 		t.Fatal("Ctrl+D in apps view should open the delete confirmation — Ctrl+D may be globally broken")
 	}

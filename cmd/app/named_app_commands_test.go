@@ -7,9 +7,11 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/darksworm/argonaut/pkg/autocomplete"
 	"github.com/darksworm/argonaut/pkg/model"
+	"github.com/darksworm/argonaut/pkg/services"
 )
 
 func TestTreeRefresh_WithANameRefreshesTheNamedApp(t *testing.T) {
@@ -300,6 +302,30 @@ func TestAppCommand_OutsideTheScopeAlsoWatchesTheAppsOutsideTheOldScope(t *testi
 	}
 }
 
+func TestAppCommand_OutsideTheScopeReplacesAWatchThatStartsLateWithTheOldScope(t *testing.T) {
+	oldDebounce := watchScopeDebounce
+	watchScopeDebounce = 0
+	t.Cleanup(func() { watchScopeDebounce = oldDebounce })
+	m, _ := namedAppOutsideTheScope(t, "argocd")
+	m.restartWatchWithScope()
+	endedStream := make(chan services.ArgoApiEvent)
+	close(endedStream)
+	lateStart := watchStartedMsg{eventChan: endedStream, scopeProjects: []string{"batch"}, startSequenceNum: m.watchStartSequence}
+	s4Enter(m, "app web")
+
+	_, afterLateStart := m.Update(lateStart)
+
+	commands, _ := charRunWithTimeout(t, afterLateStart).(tea.BatchMsg)
+	for _, command := range commands {
+		if tick, ok := charRunWithTimeout(t, command).(watchScopeDebounceMsg); ok {
+			m.Update(tick)
+		}
+	}
+	if m.watchStartSequence == lateStart.startSequenceNum {
+		t.Error("the watch keeps the old scope batch, want a new one that also covers web")
+	}
+}
+
 func TestCommandBar_ColoursAQualifiedAppNameAsKnown(t *testing.T) {
 	m := sameNameListModel(t, "")
 	known := lipgloss.NewStyle().Foreground(cyanBright)
@@ -322,6 +348,7 @@ func TestTreeReload_OfAGoneAppWithANamespaceShowsNoSyncSummaryOfTheShownApp(t *t
 	m, _ := sameNameTreeOfCheckedApps(t, "team-a")
 	m.state.Apps[m.watchAppIndex("web", charStr("team-a"))].SyncOp = &model.SyncOpSummary{Phase: "Failed", FinishedAt: time.Now()}
 	m = sameNameWatchDeletes(t, m, "team-b")
+	m.clearTreeApp()
 
 	next, _ := m.Update(model.ResourceTreeLoadedMsg{AppName: "web", AppNamespace: "team-b", TreeJSON: []byte(`{"nodes":[]}`), SwitchEpoch: m.switchEpoch})
 
@@ -360,6 +387,33 @@ func TestRefreshCommand_WithAnUnknownNameSaysSoInTheFooter(t *testing.T) {
 				expectFooterNotice(t, m, "App not found: nope")
 				if got := treeRowRequests(apiLog, treeRowIsRefresh); len(got) != 0 {
 					t.Errorf("want no refresh, got %v", got)
+				}
+			})
+		}
+	}
+}
+
+func TestNamedApp_TheDialogNamesTheNamespaceOfTheApp(t *testing.T) {
+	forceSyncDialog := func(m *Model) string {
+		m.state.Modals.ConfirmSyncForcePending = true
+		return m.renderConfirmSyncModal()
+	}
+	for _, c := range []struct {
+		name, command, title string
+		dialog               func(m *Model) string
+	}{
+		{"sync", "sync %s/web", "Sync %s/web?", (*Model).renderConfirmSyncModal},
+		{"force sync", "sync %s/web", "in %s/web.", forceSyncDialog},
+		{"delete", "delete %s/web", "Delete %s/web?", (*Model).renderAppDeleteConfirmModal},
+	} {
+		for _, appNamespace := range []string{"team-a", "team-b"} {
+			t.Run(c.name+" "+appNamespace, func(t *testing.T) {
+				m := sameNameListModel(t, "")
+
+				s4Enter(m, fmt.Sprintf(c.command, appNamespace))
+
+				if dialog := stripANSI(c.dialog(m)); !strings.Contains(dialog, fmt.Sprintf(c.title, appNamespace)) {
+					t.Errorf("want the namespace in the title, got:\n%s", dialog)
 				}
 			})
 		}

@@ -506,7 +506,7 @@ func (s appDiffSession) run() tea.Msg {
 	apiService := services.NewArgoApiService(s.server)
 	diffs, err := apiService.GetResourceDiffs(ctx, s.server, s.appName, s.appNamespace)
 	if err != nil {
-		return model.ApiErrorMsg{Message: "Failed to load diffs: " + err.Error(), SwitchEpoch: s.epoch}
+		return diffLoadFailed(err, s.epoch)
 	}
 
 	normalizedDocs, predictedDocs := appDiffDocs(diffs)
@@ -568,7 +568,7 @@ func (s resourceDiffSession) run() tea.Msg {
 	apiService := services.NewArgoApiService(s.server)
 	diffs, err := apiService.GetResourceDiffs(ctx, s.server, s.res.AppName, s.res.AppNamespace)
 	if err != nil {
-		return model.ApiErrorMsg{Message: "Failed to load diffs: " + err.Error(), SwitchEpoch: s.epoch}
+		return diffLoadFailed(err, s.epoch)
 	}
 
 	targetDiff := findResourceDiffTarget(diffs, s.res)
@@ -862,23 +862,29 @@ type multiAppSync struct {
 func (s multiAppSync) run() tea.Msg {
 	apiService := services.NewArgoApiService(s.server)
 
+	started := model.NewStringSet()
+	var busy []model.AppActionTarget
 	for _, checkKey := range s.apps {
-		if failed := s.syncApp(apiService, model.CheckedAppTarget(checkKey)); failed != nil {
-			return failed
+		app := model.CheckedAppTarget(checkKey)
+		err := s.syncApp(apiService, app)
+		switch {
+		case err == nil:
+			started = model.AddToStringSet(started, checkKey)
+		case api.IsAnotherOperationInProgress(err):
+			busy = append(busy, app)
+		default:
+			return appSyncCall{appName: app.AppName, epoch: s.epoch}.failed("multi-sync", err)
 		}
 	}
 
-	return model.MultiSyncCompletedMsg{AppCount: len(s.apps), Success: true, SwitchEpoch: s.epoch}
+	return model.MultiSyncCompletedMsg{AppCount: len(s.apps), StartedCheckKeys: started, BusyApps: busy, Success: len(busy) == 0, SwitchEpoch: s.epoch}
 }
 
-func (s multiAppSync) syncApp(apiService services.ArgoApiService, app model.AppActionTarget) tea.Msg {
+func (s multiAppSync) syncApp(apiService services.ArgoApiService, app model.AppActionTarget) error {
 	ctx, cancel := appcontext.WithAPITimeout(context.Background())
-	err := apiService.SyncApplication(ctx, s.server, app.AppName, app.AppNamespace, s.opts)
-	cancel()
-	if err != nil {
-		return appSyncCall{appName: app.AppName, epoch: s.epoch}.failed("multi-sync", err)
-	}
-	return nil
+	defer cancel()
+
+	return apiService.SyncApplication(ctx, s.server, app.AppName, app.AppNamespace, s.opts)
 }
 
 func (m *Model) deleteApplication(req model.AppDeleteRequestMsg) tea.Cmd {
@@ -983,6 +989,9 @@ func (c appSyncCall) run() tea.Msg {
 	err := apiService.SyncApplication(ctx, c.server, c.appName, c.appNamespace, c.opts)
 	if err != nil {
 		cblog.With("component", "api").Error("Sync failed", "app", c.appName, "err", err)
+		if api.IsAnotherOperationInProgress(err) {
+			return c.refusedAsBusy()
+		}
 		return c.failed("sync", err)
 	}
 
@@ -1347,13 +1356,13 @@ func (r rollbackExecution) run() tea.Msg {
 
 	if r.disableAutoSync {
 		if err := apiService.DisableAutoSync(ctx, r.server, r.request.Name, r.request.AppNamespace); err != nil {
-			return r.rollbackFailed("Failed to disable auto-sync: ", err)
+			return r.rollbackFailed("Failed to disable auto-sync: ", ": auto-sync could not be turned off", err)
 		}
 	}
 
 	err := apiService.RollbackApplication(ctx, r.server, r.request)
 	if err != nil {
-		return r.rollbackFailed("Failed to rollback application: ", err)
+		return r.rollbackFailed("Failed to rollback application: ", r.effectOnAutoSync(), err)
 	}
 
 	return model.RollbackExecutedMsg{
@@ -1361,14 +1370,22 @@ func (r rollbackExecution) run() tea.Msg {
 		AppNamespace: r.request.AppNamespace,
 		Success:      true,
 		Watch:        r.watchAfter,
+		SentRollback: r.screen,
 	}
 }
 
-func (r rollbackExecution) rollbackFailed(prefix string, err error) tea.Msg {
-	if isAuthenticationError(err.Error()) {
-		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch, AskedRollback: r.screen}
+func (r rollbackExecution) effectOnAutoSync() string {
+	if r.disableAutoSync {
+		return ", auto-sync is now off"
 	}
-	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch}
+	return ""
+}
+
+func (r rollbackExecution) rollbackFailed(prefix, effectOnAutoSync string, err error) tea.Msg {
+	if isAuthenticationError(err.Error()) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch, AskedRollback: r.screen, SentRollback: r.screen, EffectOnAutoSync: effectOnAutoSync}
+	}
+	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch, SentRollback: r.screen, EffectOnAutoSync: effectOnAutoSync}
 }
 
 func (m *Model) startRollbackDiffSession(appName string, appNamespace *string, revision string, currentRevision string) tea.Cmd {

@@ -677,7 +677,7 @@ func (m *Model) confirmSyncSubject(target string) string {
 	if target == "__MULTI__" {
 		return fmt.Sprintf("%d application(s)", len(m.state.Selections.SelectedApps))
 	}
-	return target
+	return qualifiedAppName(model.AppActionTarget{AppName: target, AppNamespace: m.state.Modals.ConfirmTargetNamespace})
 }
 
 func confirmSyncTitle(subject string) string {

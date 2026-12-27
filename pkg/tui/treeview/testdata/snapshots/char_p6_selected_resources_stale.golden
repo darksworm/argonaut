@@ -2,5 +2,6 @@
 selIdx=5 nil=false len=1
   {AppName:demo Group: Version:v1 Kind:Pod Namespace:prod Name:web-6d4-a UID: Status: Health:Progressing HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
 == pod gone after an upsert ==
-selIdx=2 nil=true len=0
-HasSelection=true SelectionCount=1
+selIdx=2 nil=false len=1
+  {AppName:demo Group: Version: Kind:Service Namespace:prod Name:web UID: Status: Health: HealthMessage: CreatedAt:0001-01-01 00:00:00 +0000 UTC} missing=false
+HasSelection=false SelectionCount=0

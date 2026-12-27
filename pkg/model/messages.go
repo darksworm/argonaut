@@ -289,6 +289,9 @@ type AuthErrorMsg struct {
 	Error         error
 	SwitchEpoch   int
 	AskedRollback *RollbackState
+	SentRollback  *RollbackState
+
+	EffectOnAutoSync string
 }
 
 type ApiErrorMsg struct {
@@ -299,6 +302,8 @@ type ApiErrorMsg struct {
 	SwitchEpoch int
 
 	RollbackHistoryOf *RollbackState
+	SentRollback      *RollbackState
+	EffectOnAutoSync  string
 }
 
 type StructuredErrorMsg struct {
@@ -383,9 +388,11 @@ type SyncCompletedMsg struct {
 }
 
 type MultiSyncCompletedMsg struct {
-	AppCount    int
-	Success     bool
-	SwitchEpoch int
+	AppCount         int
+	StartedCheckKeys map[string]bool
+	BusyApps         []AppActionTarget
+	Success          bool
+	SwitchEpoch      int
 }
 
 type MultiDeleteCompletedMsg struct {
@@ -440,6 +447,7 @@ type RollbackExecutedMsg struct {
 	AppNamespace *string
 	Success      bool
 	Watch        bool
+	SentRollback *RollbackState
 }
 
 type ResourceTreeLoadedMsg struct {
