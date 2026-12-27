@@ -7,18 +7,6 @@ import (
 	"github.com/darksworm/argonaut/pkg/model"
 )
 
-func (m *Model) resolveAppNamespace(appName string) string {
-	if treeApp := m.state.UI.TreeApp; treeApp != nil && treeApp.Name == appName && treeApp.AppNamespace != nil {
-		return *treeApp.AppNamespace
-	}
-	for i := range m.state.Apps {
-		if m.state.Apps[i].Name == appName {
-			return appNamespaceOrEmpty(m.state.Apps[i].AppNamespace)
-		}
-	}
-	return ""
-}
-
 func appNamespaceOrEmpty(ns *string) string {
 	if ns != nil {
 		return *ns

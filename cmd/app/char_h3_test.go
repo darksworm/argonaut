@@ -100,7 +100,13 @@ func h3Direct(t *testing.T, m *Model, c h3Call) string {
 	t.Helper()
 	r := charStepResult{head: "== " + c.head + "\n", before: charDump(m), m: m}
 	r.next, r.cmd = c.run()
-	return charBlock(t, r, charCmd(t, r.cmd, true))
+	return charBlock(t, r, h3Cmd(t, m, r.cmd))
+}
+
+func h3Cmd(t *testing.T, m *Model, cmd tea.Cmd) string {
+	t.Helper()
+	startsTheNoticeTimer := m.state.UI.FooterNotice != ""
+	return charCmd(t, cmd, !startsTheNoticeTimer)
 }
 
 func h3Key(t *testing.T, m *Model, key string) string {
@@ -108,7 +114,7 @@ func h3Key(t *testing.T, m *Model, key string) string {
 	m.state.Navigation.LastEscPressed = 0
 	r := charStepResult{head: fmt.Sprintf("== key %q\n", key), before: charDump(m), m: m}
 	r.next, r.cmd = m.handleKeyMsg(charKey(key))
-	return charBlock(t, r, charCmd(t, r.cmd, true))
+	return charBlock(t, r, h3Cmd(t, m, r.cmd))
 }
 
 func h3Keys(t *testing.T, m *Model, keys ...string) string {
@@ -579,7 +585,7 @@ var h3RefreshCases = []h3RefreshCase{
 	{"tree of api", h3TreeOf("api", charStr("argocd")), "", false},
 	{"tree of api, hard", h3TreeOf("api", charStr("argocd")), "", true},
 	{"tree of the last-listed web", h3TreeOf("web", charStr("team-b")), "", false},
-	{"tree of the last-listed web, hard, arg worker ignored", h3TreeOf("web", charStr("team-b")), "worker", true},
+	{"tree of the last-listed web, hard, arg worker", h3TreeOf("web", charStr("team-b")), "worker", true},
 	{"tree of an app not in the list", h3TreeOf("ghost", charStr("argocd")), "", false},
 	{"tree of a name that differs in case", h3TreeOf("API", nil), "", false},
 	{"apps view, arg api", h3NoSetup, "api", false},

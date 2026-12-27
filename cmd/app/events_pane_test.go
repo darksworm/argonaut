@@ -744,7 +744,7 @@ func TestEventsCommand_Off_ClosesPaneAndStopsAutoOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	teaModel, _ = m.Update(model.ResourceTreeLoadedMsg{
-		AppName: "test-app", Health: "Healthy", Sync: "Synced",
+		AppName: "test-app", AppNamespace: "test-namespace", Health: "Healthy", Sync: "Synced",
 		TreeJSON: treeJSON, SwitchEpoch: m.switchEpoch,
 	})
 	if teaModel.(*Model).state.Events != nil {
@@ -1044,7 +1044,7 @@ func TestResourceTreeLoaded_AutoOpensThePane(t *testing.T) {
 	}
 
 	teaModel, cmd := m.Update(model.ResourceTreeLoadedMsg{
-		AppName: "test-app", Health: "Healthy", Sync: "Synced",
+		AppName: "test-app", AppNamespace: "test-namespace", Health: "Healthy", Sync: "Synced",
 		TreeJSON: treeJSON, SwitchEpoch: m.switchEpoch,
 	})
 	mm := teaModel.(*Model)
@@ -1074,7 +1074,7 @@ func TestResourceTreeLoaded_AutoOpenDisabled_KeepsPaneClosed(t *testing.T) {
 	}
 
 	teaModel, _ := m.Update(model.ResourceTreeLoadedMsg{
-		AppName: "test-app", Health: "Healthy", Sync: "Synced",
+		AppName: "test-app", AppNamespace: "test-namespace", Health: "Healthy", Sync: "Synced",
 		TreeJSON: treeJSON, SwitchEpoch: m.switchEpoch,
 	})
 	mm := teaModel.(*Model)
@@ -1096,7 +1096,7 @@ func TestResourceTreeLoaded_PaneAlreadyOpen_IsLeftAlone(t *testing.T) {
 	}
 
 	teaModel, _ := m.Update(model.ResourceTreeLoadedMsg{
-		AppName: "test-app", Health: "Healthy", Sync: "Synced",
+		AppName: "test-app", AppNamespace: "test-namespace", Health: "Healthy", Sync: "Synced",
 		TreeJSON: treeJSON, SwitchEpoch: m.switchEpoch,
 	})
 	mm := teaModel.(*Model)
@@ -1145,11 +1145,12 @@ func TestResourceTreeLoaded_SyncSummary_DisambiguatesAppByNamespace(t *testing.T
 	}
 
 	teaModel, _ := m.Update(model.ResourceTreeLoadedMsg{
-		AppName:     "my-app",
-		Health:      "Healthy",
-		Sync:        "Synced",
-		TreeJSON:    treeJSON,
-		SwitchEpoch: m.switchEpoch,
+		AppName:      "my-app",
+		AppNamespace: "team-a",
+		Health:       "Healthy",
+		Sync:         "Synced",
+		TreeJSON:     treeJSON,
+		SwitchEpoch:  m.switchEpoch,
 	})
 	mm := teaModel.(*Model)
 
@@ -1176,11 +1177,12 @@ func TestResourceTreeLoaded_SetsSyncSummaryFromAppList(t *testing.T) {
 	}
 
 	teaModel, _ := m.Update(model.ResourceTreeLoadedMsg{
-		AppName:     "test-app",
-		Health:      "Healthy",
-		Sync:        "Synced",
-		TreeJSON:    treeJSON,
-		SwitchEpoch: m.switchEpoch,
+		AppName:      "test-app",
+		AppNamespace: "test-namespace",
+		Health:       "Healthy",
+		Sync:         "Synced",
+		TreeJSON:     treeJSON,
+		SwitchEpoch:  m.switchEpoch,
 	})
 	mm := teaModel.(*Model)
 

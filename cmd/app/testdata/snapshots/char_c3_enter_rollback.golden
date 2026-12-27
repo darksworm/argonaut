@@ -258,33 +258,11 @@ requests:
 ### apps :rollback web
 == key "enter"
 state:
-  ~ state.Mode: "command" -> "rollback"
+  ~ state.Mode: "command" -> "normal"
   ~ state.UI.Command: "rollback web" -> ""
-  ~ state.Modals.RollbackAppName: nil -> &"web"
-  ~ state.Rollback: nil -> &model.RollbackState
+  ~ state.UI.FooterNotice: "" -> "Multiple apps named web — pass namespace/name or select one"
   ~ inputComponents.commandInput: textinput.Model value="rollback web" focused=true pos=12 -> textinput.Model value="" focused=false pos=0
-  + state.Rollback.AppName = "web"
-  + state.Rollback.Loading = true
-  + state.Rollback.Mode = "list"
-cmd: ran
-  msg model.RollbackHistoryLoadedMsg
-    msg.AppName = "web"
-    msg.Rows.len = 2
-    msg.Rows[0].ID = 2
-    msg.Rows[0].Revision = "bbb222"
-    msg.Rows[0].DeployedAt = &2026-01-02T00:00:00Z
-    msg.Rows[1].ID = 1
-    msg.Rows[1].Revision = "aaa111"
-    msg.Rows[1].DeployedAt = &2026-01-01T00:00:00Z
-    msg.CurrentRevision = "bbb222"
-    msg.SwitchEpoch = 3
-    msg.AskedRollback = &model.RollbackState
-    msg.AskedRollback.AppName = "web"
-    msg.AskedRollback.Loading = true
-    msg.AskedRollback.Mode = "list"
-
-requests:
-  GET /api/v1/applications/web
+cmd: set
 
 ### tree :rb api
 == key "enter"
@@ -295,11 +273,13 @@ state:
   ~ state.Rollback: nil -> &model.RollbackState
   ~ inputComponents.commandInput: textinput.Model value="rb api" focused=true pos=6 -> textinput.Model value="" focused=false pos=0
   + state.Rollback.AppName = "api"
+  + state.Rollback.AppNamespace = &"argocd"
   + state.Rollback.Loading = true
   + state.Rollback.Mode = "list"
 cmd: ran
   msg model.RollbackHistoryLoadedMsg
     msg.AppName = "api"
+    msg.AppNamespace = &"argocd"
     msg.Rows.len = 2
     msg.Rows[0].ID = 2
     msg.Rows[0].Revision = "bbb222"
@@ -311,11 +291,12 @@ cmd: ran
     msg.SwitchEpoch = 3
     msg.AskedRollback = &model.RollbackState
     msg.AskedRollback.AppName = "api"
+    msg.AskedRollback.AppNamespace = &"argocd"
     msg.AskedRollback.Loading = true
     msg.AskedRollback.Mode = "list"
 
 requests:
-  GET /api/v1/applications/api
+  GET /api/v1/applications/api?appNamespace=argocd
 
 ### apps :rollback WORKER
 == key "enter"
@@ -326,11 +307,13 @@ state:
   ~ state.Rollback: nil -> &model.RollbackState
   ~ inputComponents.commandInput: textinput.Model value="rollback WORKER" focused=true pos=15 -> textinput.Model value="" focused=false pos=0
   + state.Rollback.AppName = "worker"
+  + state.Rollback.AppNamespace = &"argocd"
   + state.Rollback.Loading = true
   + state.Rollback.Mode = "list"
 cmd: ran
   msg model.RollbackHistoryLoadedMsg
     msg.AppName = "worker"
+    msg.AppNamespace = &"argocd"
     msg.Rows.len = 2
     msg.Rows[0].ID = 2
     msg.Rows[0].Revision = "bbb222"
@@ -342,11 +325,12 @@ cmd: ran
     msg.SwitchEpoch = 3
     msg.AskedRollback = &model.RollbackState
     msg.AskedRollback.AppName = "worker"
+    msg.AskedRollback.AppNamespace = &"argocd"
     msg.AskedRollback.Loading = true
     msg.AskedRollback.Mode = "list"
 
 requests:
-  GET /api/v1/applications/worker
+  GET /api/v1/applications/worker?appNamespace=argocd
 
 ### apps :rollback nope
 == key "enter"

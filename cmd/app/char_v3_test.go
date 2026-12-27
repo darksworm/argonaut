@@ -488,10 +488,6 @@ func v3LeavesModelAlone(t *testing.T, r v3Render, c v3Case) {
 	}
 }
 
-// TestChar_V3_SameNameAppsKeepNamespace covers 2 apps named web in team-a and
-// team-b (ADR-0004). The app delete and sync policy modals show the name only,
-// so both render the same bytes; each model keeps its own namespace. The
-// resource modals show the resource's namespace in the subject.
 func TestChar_V3_SameNameAppsKeepNamespace(t *testing.T) {
 	v3PinTheme(t)
 	for _, r := range v3SameNamePairs() {
@@ -513,7 +509,7 @@ func v3SameNamePairs() []v3SameNamePair {
 		{"app_delete",
 			v3Case{"a", v3AppDelete(v3AppDel{name: "web", ns: "team-a", policy: "foreground", cascade: true})},
 			v3Case{"b", v3AppDelete(v3AppDel{name: "web", ns: "team-b", policy: "foreground", cascade: true})},
-			v3RenderAppDelete, true, func(m *Model) string { return *m.state.Modals.DeleteAppNamespace }},
+			v3RenderAppDelete, false, func(m *Model) string { return *m.state.Modals.DeleteAppNamespace }},
 		{"sync_policy",
 			v3Case{"a", v3Policy(model.SyncPolicyState{Targets: v3PolicyTargets("team-a")})},
 			v3Case{"b", v3Policy(model.SyncPolicyState{Targets: v3PolicyTargets("team-b")})},
@@ -544,7 +540,7 @@ func v3CheckSameNamePair(t *testing.T, p v3SameNamePair) {
 	if got := p.namespace(mb); got != "team-b" {
 		t.Errorf("%s: team-b model now has namespace %q", p.name, got)
 	}
-	if !p.sameOutput && !strings.Contains(stripANSI(outB), "Deployment/team-b/web") {
+	if !p.sameOutput && !strings.Contains(stripANSI(outB), "team-b/web") {
 		t.Errorf("%s: want the team-b subject, got:\n%s", p.name, stripANSI(outB))
 	}
 }
