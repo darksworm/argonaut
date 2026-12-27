@@ -62,6 +62,8 @@ cmd: set
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -69,6 +71,8 @@ requests:
 logs: none
 == msg model.MultiSyncCompletedMsg
   msg.AppCount = 1
+  msg.StartedCheckKeys.len = 1
+  msg.StartedCheckKeys["argocd/api"] = true
   msg.Success = true
   msg.SwitchEpoch = 2
 state:
@@ -83,6 +87,8 @@ cmd: set
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -95,6 +101,8 @@ cmd: set
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -107,6 +115,8 @@ cmd: set
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -119,6 +129,8 @@ cmd: set
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -131,6 +143,10 @@ cmd: set
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 3
+    msg.StartedCheckKeys.len = 3
+    msg.StartedCheckKeys["argocd/api"] = true
+    msg.StartedCheckKeys["argocd/worker"] = true
+    msg.StartedCheckKeys["team-a/web"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests, sorted:
@@ -146,6 +162,8 @@ cmd: set
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -153,6 +171,8 @@ requests:
 logs: none
 == msg model.MultiSyncCompletedMsg
   msg.AppCount = 1
+  msg.StartedCheckKeys.len = 1
+  msg.StartedCheckKeys["argocd/api"] = true
   msg.Success = true
   msg.SwitchEpoch = 2
 state:
@@ -167,6 +187,8 @@ cmd: set
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["team-a/web"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -307,6 +329,8 @@ then: selection -> worker
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -320,6 +344,8 @@ then: state.Server -> nil
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -333,6 +359,8 @@ then: switchEpoch 2 -> 3
 run:
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 1
+    msg.StartedCheckKeys.len = 1
+    msg.StartedCheckKeys["argocd/api"] = true
     msg.Success = true
     msg.SwitchEpoch = 2
 requests:
@@ -340,6 +368,8 @@ requests:
 logs: none
 == msg model.MultiSyncCompletedMsg
   msg.AppCount = 1
+  msg.StartedCheckKeys.len = 1
+  msg.StartedCheckKeys["argocd/api"] = true
   msg.Success = true
   msg.SwitchEpoch = 2
 state: unchanged

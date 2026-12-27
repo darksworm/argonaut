@@ -273,6 +273,9 @@ state:
 cmd: ran
   msg model.MultiSyncCompletedMsg
     msg.AppCount = 2
+    msg.StartedCheckKeys.len = 2
+    msg.StartedCheckKeys["argocd/api"] = true
+    msg.StartedCheckKeys["argocd/worker"] = true
     msg.Success = true
 api:
   POST /api/v1/applications/api/sync?appNamespace=argocd body={"appNamespace":"argocd","dryRun":false,"prune":true}
