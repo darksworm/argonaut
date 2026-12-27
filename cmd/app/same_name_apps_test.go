@@ -659,3 +659,52 @@ func TestCheckedApps_OfTheSameNameDoNotShareOneTree(t *testing.T) {
 		})
 	}
 }
+
+const sameNameOtherTreeJSON = `{"nodes":[{"uid":"old-uid","version":"v1","kind":"Service","name":"old-svc","namespace":"web"}]}`
+
+func TestTreeStream_OfTheOtherAppWithTheSameNameStaysOutOfTheOpenTree(t *testing.T) {
+	m := sameNameTreeModel(&model.TreeAppInfo{Name: "web", AppNamespace: charStr("team-b")})
+	m.treeLoading = true
+	m.treeStream = make(chan model.ResourceTreeStreamMsg, 1)
+	m.treeStream <- model.ResourceTreeStreamMsg{AppName: "web", AppNamespace: "team-b"}
+
+	_, nextEvent := m.Update(model.ResourceTreeStreamMsg{AppName: "web", AppNamespace: "team-a", TreeJSON: []byte(sameNameOtherTreeJSON)})
+
+	if tree := stripANSI(m.treeView.Render()); strings.Contains(tree, "old-svc") {
+		t.Errorf("the tree of web in team-b took the rows of web in team-a:\n%s", tree)
+	}
+	if !m.treeLoading {
+		t.Error("the tree of web in team-b is still loading, want its spinner kept")
+	}
+	if event, ok := charRunWithTimeout(t, nextEvent).(model.ResourceTreeStreamMsg); !ok || event.AppNamespace != "team-b" {
+		t.Errorf("want the next live update read, got %+v", event)
+	}
+}
+
+func TestTreeLoad_OfTheOtherAppWithTheSameNameStaysOutOfTheOpenTree(t *testing.T) {
+	m := sameNameTreeModel(&model.TreeAppInfo{Name: "web", AppNamespace: charStr("team-b")})
+	m.treeLoading = true
+
+	m.Update(model.ResourceTreeLoadedMsg{AppName: "web", AppNamespace: "team-a", TreeJSON: []byte(sameNameOtherTreeJSON), SwitchEpoch: m.switchEpoch})
+
+	if tree := stripANSI(m.treeView.Render()); strings.Contains(tree, "old-svc") {
+		t.Errorf("the tree of web in team-b took the rows of web in team-a:\n%s", tree)
+	}
+	if !m.treeLoading {
+		t.Error("the tree of web in team-b is still loading, want its spinner kept")
+	}
+}
+
+func TestTreeLoad_OfTheOpenAppWithoutANamespaceIsShown(t *testing.T) {
+	for name, treeAppNamespace := range map[string]*string{"no namespace": nil, "an empty namespace": charStr("")} {
+		t.Run(name, func(t *testing.T) {
+			m := sameNameTreeModel(&model.TreeAppInfo{Name: "web", AppNamespace: treeAppNamespace})
+
+			m.Update(model.ResourceTreeLoadedMsg{AppName: "web", TreeJSON: []byte(sameNameOtherTreeJSON), SwitchEpoch: m.switchEpoch})
+
+			if tree := stripANSI(m.treeView.Render()); !strings.Contains(tree, "old-svc") {
+				t.Errorf("want the loaded rows, got:\n%s", tree)
+			}
+		})
+	}
+}

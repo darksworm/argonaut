@@ -275,7 +275,7 @@ func (m *Model) onStatusChange(msg model.StatusChangeMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) onResourceTreeLoaded(msg model.ResourceTreeLoadedMsg) (tea.Model, tea.Cmd) {
-	if msg.SwitchEpoch != m.switchEpoch {
+	if msg.SwitchEpoch != m.switchEpoch || m.treeShowsNamesakeOf(msg.AppName, msg.AppNamespace) {
 		return m, nil
 	}
 	if m.treeView != nil && len(msg.TreeJSON) > 0 {
