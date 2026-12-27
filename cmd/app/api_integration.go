@@ -1347,13 +1347,13 @@ func (r rollbackExecution) run() tea.Msg {
 
 	if r.disableAutoSync {
 		if err := apiService.DisableAutoSync(ctx, r.server, r.request.Name, r.request.AppNamespace); err != nil {
-			return r.rollbackFailed("Failed to disable auto-sync: ", err)
+			return r.rollbackFailed("Failed to disable auto-sync: ", ": auto-sync could not be turned off", err)
 		}
 	}
 
 	err := apiService.RollbackApplication(ctx, r.server, r.request)
 	if err != nil {
-		return r.rollbackFailed("Failed to rollback application: ", err)
+		return r.rollbackFailed("Failed to rollback application: ", r.effectOnAutoSync(), err)
 	}
 
 	return model.RollbackExecutedMsg{
@@ -1365,11 +1365,18 @@ func (r rollbackExecution) run() tea.Msg {
 	}
 }
 
-func (r rollbackExecution) rollbackFailed(prefix string, err error) tea.Msg {
-	if isAuthenticationError(err.Error()) {
-		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch, AskedRollback: r.screen, SentRollback: r.screen}
+func (r rollbackExecution) effectOnAutoSync() string {
+	if r.disableAutoSync {
+		return ", auto-sync is now off"
 	}
-	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch, SentRollback: r.screen}
+	return ""
+}
+
+func (r rollbackExecution) rollbackFailed(prefix, effectOnAutoSync string, err error) tea.Msg {
+	if isAuthenticationError(err.Error()) {
+		return model.AuthErrorMsg{Error: err, SwitchEpoch: r.epoch, AskedRollback: r.screen, SentRollback: r.screen, EffectOnAutoSync: effectOnAutoSync}
+	}
+	return model.ApiErrorMsg{Message: prefix + err.Error(), SwitchEpoch: r.epoch, SentRollback: r.screen, EffectOnAutoSync: effectOnAutoSync}
 }
 
 func (m *Model) startRollbackDiffSession(appName string, appNamespace *string, revision string, currentRevision string) tea.Cmd {

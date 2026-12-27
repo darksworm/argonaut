@@ -290,6 +290,8 @@ type AuthErrorMsg struct {
 	SwitchEpoch   int
 	AskedRollback *RollbackState
 	SentRollback  *RollbackState
+
+	EffectOnAutoSync string
 }
 
 type ApiErrorMsg struct {
@@ -301,6 +303,7 @@ type ApiErrorMsg struct {
 
 	RollbackHistoryOf *RollbackState
 	SentRollback      *RollbackState
+	EffectOnAutoSync  string
 }
 
 type StructuredErrorMsg struct {

@@ -4,9 +4,12 @@ package main
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"strconv"
+	"strings"
 	"testing"
+	"testing/synctest"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/darksworm/argonaut/pkg/model"
@@ -60,7 +63,13 @@ type lateResult struct {
 func requireOnlyANotice(t *testing.T, m *Model, late lateResult) {
 	t.Helper()
 	open, before := m.state.Rollback, charDump(m)
-	m, _ = updated(m, late.msg)
+	synctest.Test(t, func(t *testing.T) {
+		var after tea.Cmd
+		m, after = updated(m, late.msg)
+		if got, want := messagesOf(after), []tea.Msg{clearFooterNoticeMsg{notice: late.notice}}; !reflect.DeepEqual(got, want) {
+			t.Errorf("the late %T is followed by %#v, want only %#v", late.msg, got, want)
+		}
+	})
 	if m.state.Rollback != open {
 		t.Errorf("rollback screen %+v, want %+v", m.state.Rollback, open)
 	}
@@ -173,5 +182,41 @@ func TestAHeldLoginErrorNamesTheFailedRollbackOnlyOnce(t *testing.T) {
 	m, _ = updated(m, messageOfType[model.AuthErrorMsg](t, release))
 	if got := m.state.UI.FooterNotice; got != "" {
 		t.Errorf("status line %q a second time", got)
+	}
+}
+
+func newServerRejectingRollback(t *testing.T, status int, alsoAutoSync bool) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if alsoAutoSync || strings.HasSuffix(r.URL.Path, "/rollback") {
+			w.WriteHeader(status)
+		}
+		_, _ = w.Write([]byte("{}"))
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func TestAFailedRollbackOfALeftScreenNamesWhatHappenedToAutoSync(t *testing.T) {
+	for name, status := range map[string]int{"404": http.StatusNotFound, "403": http.StatusForbidden} {
+		for notice, autoSyncRejected := range map[string]bool{
+			"Rollback failed for team-a/web: auto-sync could not be turned off": true,
+			"Rollback failed for team-a/web, auto-sync is now off":              false,
+		} {
+			t.Run(name+", "+notice, func(t *testing.T) {
+				m := renewableModel(t, newServerRejectingRollback(t, status, autoSyncRejected).URL)
+				loadedRollbackScreen(m)
+				m.state.Rollback.AppNamespace = charStr("team-a")
+				m.state.Rollback.AutoSyncEnabled = true
+				m.state.Rollback.Mode = "confirm"
+				m, send := updated(m, testKeyMsg("y"))
+				m = afterEsc(m)
+				loadedRollbackScreen(m)
+				m, _ = updated(m, send())
+				if got := m.state.UI.FooterNotice; got != notice {
+					t.Errorf("status line %q, want %q", got, notice)
+				}
+			})
+		}
 	}
 }

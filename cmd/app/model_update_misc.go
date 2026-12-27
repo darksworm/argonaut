@@ -44,7 +44,7 @@ func (m *Model) onRollbackMetadataError(msg model.RollbackMetadataErrorMsg) (tea
 
 func (m *Model) onRollbackExecuted(msg model.RollbackExecutedMsg) (tea.Model, tea.Cmd) {
 	if m.leftRollbackScreen(msg.SentRollback) {
-		return m, m.reportRollbackOfALeftScreen("Rollback initiated for ", msg.SentRollback)
+		return m, m.reportRollbackOfALeftScreen("Rollback initiated for " + sentRollbackApp(msg.SentRollback))
 	}
 	if msg.Success {
 		m.statusService.Set(fmt.Sprintf("Rollback initiated for %s", msg.AppName))
@@ -62,10 +62,13 @@ func (m *Model) leftRollbackScreen(sent *model.RollbackState) bool {
 	return sent != nil && sent != m.state.Rollback
 }
 
-func (m *Model) reportRollbackOfALeftScreen(result string, sent *model.RollbackState) tea.Cmd {
-	status := result + qualifiedAppName(model.AppActionTarget{AppName: sent.AppName, AppNamespace: sent.AppNamespace})
+func (m *Model) reportRollbackOfALeftScreen(status string) tea.Cmd {
 	m.statusService.Set(status)
 	return m.showFooterNotice(status)
+}
+
+func sentRollbackApp(sent *model.RollbackState) string {
+	return qualifiedAppName(model.AppActionTarget{AppName: sent.AppName, AppNamespace: sent.AppNamespace})
 }
 
 func (m *Model) rollbackResultCloseSession() {

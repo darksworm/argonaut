@@ -199,6 +199,7 @@ run:
     msg.AskedRollback.Mode = "list"
     msg.AskedRollback.Watch = true
     msg.SentRollback = &msg.AskedRollback
+    msg.EffectOnAutoSync = ": auto-sync could not be turned off"
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
 tools: none ran
@@ -221,6 +222,7 @@ logs: none
   msg.AskedRollback.Mode = "list"
   msg.AskedRollback.Watch = true
   msg.SentRollback = &msg.AskedRollback
+  msg.EffectOnAutoSync = ": auto-sync could not be turned off"
 state:
   ~ state.Rollback.Error: "" -> "Authentication required: failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
   ~ err: nil -> error(*fmt.wrapError) "failed to disable auto-sync for web: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
@@ -246,6 +248,7 @@ run:
     msg.SentRollback.CurrentRevision = "ccc3333"
     msg.SentRollback.Mode = "list"
     msg.SentRollback.Watch = true
+    msg.EffectOnAutoSync = ": auto-sync could not be turned off"
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
 tools: none ran
@@ -267,6 +270,7 @@ logs: none
   msg.SentRollback.CurrentRevision = "ccc3333"
   msg.SentRollback.Mode = "list"
   msg.SentRollback.Watch = true
+  msg.EffectOnAutoSync = ": auto-sync could not be turned off"
 state:
   ~ state.Rollback.Error: "" -> "Failed to disable auto-sync: failed to disable auto-sync for web: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
 cmd: nil
@@ -292,6 +296,7 @@ run:
     msg.AskedRollback.Mode = "list"
     msg.AskedRollback.Watch = true
     msg.SentRollback = &msg.AskedRollback
+    msg.EffectOnAutoSync = ", auto-sync is now off"
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -315,6 +320,7 @@ logs: none
   msg.AskedRollback.Mode = "list"
   msg.AskedRollback.Watch = true
   msg.SentRollback = &msg.AskedRollback
+  msg.EffectOnAutoSync = ", auto-sync is now off"
 state:
   ~ state.Rollback.Error: "" -> "Authentication required: failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
   ~ err: nil -> error(*fmt.wrapError) "failed to rollback application web to deployment 2: [auth:UNAUTHORIZED] invalid session: token is expired: {\"error\":\"invalid session: token is expired\",\"code\":16,\"message\":\"invalid session: token is expired\"}"
@@ -340,6 +346,7 @@ run:
     msg.SentRollback.CurrentRevision = "ccc3333"
     msg.SentRollback.Mode = "list"
     msg.SentRollback.Watch = true
+    msg.EffectOnAutoSync = ", auto-sync is now off"
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -362,6 +369,7 @@ logs: none
   msg.SentRollback.CurrentRevision = "ccc3333"
   msg.SentRollback.Mode = "list"
   msg.SentRollback.Watch = true
+  msg.EffectOnAutoSync = ", auto-sync is now off"
 state:
   ~ state.Rollback.Error: "" -> "Failed to rollback application: failed to rollback application web to deployment 2: [api:SERVER_ERROR] internal error: {\"error\":\"internal error\",\"code\":13,\"message\":\"internal error\"}"
 cmd: nil
@@ -565,6 +573,7 @@ run:
     msg.SentRollback.CurrentRevision = "ccc3333"
     msg.SentRollback.Mode = "list"
     msg.SentRollback.Watch = true
+    msg.EffectOnAutoSync = ", auto-sync is now off"
 requests:
   PATCH /api/v1/applications/web body={"appNamespace":"team-b","name":"web","patch":"{\"spec\":{\"syncPolicy\":{\"automated\":null}}}","patchType":"merge"}
   POST /api/v1/applications/web/rollback?appNamespace=team-b body={"appNamespace":"team-b","id":2,"name":"web","prune":true}
@@ -587,6 +596,7 @@ logs: none
   msg.SentRollback.CurrentRevision = "ccc3333"
   msg.SentRollback.Mode = "list"
   msg.SentRollback.Watch = true
+  msg.EffectOnAutoSync = ", auto-sync is now off"
 state: unchanged
 cmd: nil
 

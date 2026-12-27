@@ -78,7 +78,7 @@ func (m *Model) onApiError(msg model.ApiErrorMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.leftRollbackScreen(msg.SentRollback) && m.rollbackCoversPane() {
 		m.apiErrorReport(msg)
-		return m, m.reportFailureOfALeftRollback(msg.SentRollback)
+		return m, m.reportFailureOfALeftRollback(msg.SentRollback, msg.EffectOnAutoSync)
 	}
 	m.cleanupAppWatcher()
 	if m.state.Mode == model.ModeAuthRequired {
@@ -254,7 +254,7 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 		m.authErrorShowInRollback(msg.Error)
 		return m, m.reloadPaneAfterRollback()
 	}
-	notice := m.reportFailureOfALeftRollback(msg.SentRollback)
+	notice := m.reportFailureOfALeftRollback(msg.SentRollback, msg.EffectOnAutoSync)
 	if m.renewalWouldInterrupt() {
 		msg.SentRollback = nil
 		return m, tea.Batch(notice, m.holdAuthError(msg))
@@ -265,11 +265,11 @@ func (m *Model) onAuthError(msg model.AuthErrorMsg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(notice, m.renewLoginOrAsk(tokenRejected(msg.Error)))
 }
 
-func (m *Model) reportFailureOfALeftRollback(sent *model.RollbackState) tea.Cmd {
+func (m *Model) reportFailureOfALeftRollback(sent *model.RollbackState, effectOnAutoSync string) tea.Cmd {
 	if !m.leftRollbackScreen(sent) {
 		return nil
 	}
-	return m.reportRollbackOfALeftScreen("Rollback failed for ", sent)
+	return m.reportRollbackOfALeftScreen("Rollback failed for " + sentRollbackApp(sent) + effectOnAutoSync)
 }
 
 func (m *Model) answersOpenRollback(msg model.AuthErrorMsg) bool {
