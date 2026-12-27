@@ -262,6 +262,7 @@ func logPortForwardStderr(stderr io.Reader) {
 	for scanner.Scan() {
 		cblog.With("component", "portforward").Debug("kubectl stderr", "line", scanner.Text())
 	}
+	discardUntilClosed(stderr)
 }
 
 func (m *Manager) waitForPortForwardPort(ctx context.Context, stdout io.Reader) (int, error) {
@@ -290,6 +291,7 @@ func scanPortForwardPort(stdout io.Reader, portCh chan<- int, errCh chan<- error
 
 		if port, ok := parsePortForwardLine(line); ok {
 			portCh <- port
+			discardUntilClosed(stdout)
 			return
 		}
 	}
@@ -298,6 +300,10 @@ func scanPortForwardPort(stdout io.Reader, portCh chan<- int, errCh chan<- error
 	} else {
 		errCh <- fmt.Errorf("kubectl port-forward exited without providing port")
 	}
+}
+
+func discardUntilClosed(output io.Reader) {
+	_, _ = io.Copy(io.Discard, output)
 }
 
 func parsePortForwardLine(line string) (int, bool) {

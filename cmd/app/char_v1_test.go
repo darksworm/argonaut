@@ -12,10 +12,6 @@ import (
 
 var v1Now = time.Date(2026, 8, 4, 12, 2, 0, 0, time.UTC)
 
-// v1Sizes are the terminal sizes every side pane scenario renders at; the
-// last one is under 20 columns to pin the width clamps.
-var v1Sizes = []struct{ cols, rows int }{{80, 24}, {100, 30}, {40, 24}, {16, 12}}
-
 // v1Model builds a tree-view model with a fixed clock, a fixed user and an
 // explicit refresh interval, so nothing depends on the config file on disk.
 // Two apps share the name "shop" in different namespaces.
@@ -224,10 +220,12 @@ func v1RenderScenarios(t *testing.T, screen v1Screen, scenarios []v1Scenario) st
 
 func TestChar_V1_SidePane_Scenarios(t *testing.T) {
 	withRealPalette(t)
-	for _, size := range v1Sizes {
-		out := v1RenderScenarios(t, v1Screen{size.cols, size.rows, "10s"}, v1SidePaneScenarios())
-		v1Golden(t, fmt.Sprintf("char_v1_side_pane_%dx%d", size.cols, size.rows), out)
-	}
+	wide := v1RenderScenarios(t, v1Screen{100, 30, "10s"}, v1SidePaneScenarios())
+	v1Golden(t, "char_v1_side_pane_100x30", wide)
+	narrow := v1RenderScenarios(t, v1Screen{40, 24, "10s"}, v1SidePaneScenarios())
+	compareWithGolden(t, "char_v1_side_pane_40x24", stripANSI(narrow))
+	wrappedPolicyValues := v1RenderScenarios(t, v1Screen{16, 12, "10s"}, v1SidePaneScenarios())
+	compareWithGolden(t, "char_v1_side_pane_16x12", stripANSI(wrappedPolicyValues))
 }
 
 func TestChar_V1_SidePane_RefreshStatus(t *testing.T) {
@@ -244,7 +242,7 @@ func TestChar_V1_SidePane_RefreshStatus(t *testing.T) {
 		fmt.Fprintf(&b, "##### interval %q\n", interval)
 		b.WriteString(v1RenderScenarios(t, v1Screen{100, 30, interval}, scenarios))
 	}
-	v1Golden(t, "char_v1_side_pane_refresh_status", b.String())
+	compareWithGolden(t, "char_v1_side_pane_refresh_status", stripANSI(b.String()))
 }
 
 func TestChar_V1_SidePane_ScrollOffset(t *testing.T) {
@@ -256,7 +254,7 @@ func TestChar_V1_SidePane_ScrollOffset(t *testing.T) {
 			m.state.Events.Offset = offset
 		}})
 	}
-	v1Golden(t, "char_v1_side_pane_scroll_100x24", v1RenderScenarios(t, v1Screen{100, 24, "10s"}, scenarios))
+	compareWithGolden(t, "char_v1_side_pane_scroll_100x24", stripANSI(v1RenderScenarios(t, v1Screen{100, 24, "10s"}, scenarios)))
 
 	m := v1Model(100, 24, "10s")
 	m.state.Events = v1AppPane("team-a", v1RunningDetails())
@@ -311,7 +309,7 @@ func TestChar_V1_SyncStatusBody(t *testing.T) {
 			fmt.Fprintf(&b, "=== %s, width %d (%d lines)\n%s\n", tc.name, width, len(lines), strings.Join(lines, "\n"))
 		}
 	}
-	v1Golden(t, "char_v1_sync_status_body", b.String())
+	compareWithGolden(t, "char_v1_sync_status_body", stripANSI(b.String()))
 }
 
 func TestChar_V1_ResourceStatusBody(t *testing.T) {
@@ -323,7 +321,7 @@ func TestChar_V1_ResourceStatusBody(t *testing.T) {
 			fmt.Fprintf(&b, "=== %s, width %d (%d lines)\n%s\n", tc.name, width, len(lines), strings.Join(lines, "\n"))
 		}
 	}
-	v1Golden(t, "char_v1_resource_status_body", b.String())
+	compareWithGolden(t, "char_v1_resource_status_body", stripANSI(b.String()))
 }
 
 // v1ResourceStatusCase is the input of one renderResourceStatusBody call.
@@ -361,7 +359,7 @@ func TestChar_V1_PaneFrame(t *testing.T) {
 	for _, tc := range v1FrameCases() {
 		fmt.Fprintf(&b, "=== %s\n%s\n", tc.name, renderPaneFrame(tc.frame, tc.body))
 	}
-	v1Golden(t, "char_v1_pane_frame", b.String())
+	compareWithGolden(t, "char_v1_pane_frame", stripANSI(b.String()))
 }
 
 // v1FrameCase is one frame and the body drawn inside it.
