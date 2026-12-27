@@ -18,6 +18,7 @@ func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.
 	if msg.Error != nil {
 		m.structuredErrorReport(msg.Error)
 	}
+	loadingApps := m.state.Mode == model.ModeLoading || m.state.Modals.InitialLoading
 	m.structuredErrorClearLoading()
 	if opensAuthScreen(msg.Error) {
 		m.stopTreeWatch()
@@ -25,7 +26,7 @@ func (m *Model) onStructuredError(msg model.StructuredErrorMsg) (tea.Model, tea.
 			return m, cmd
 		}
 	}
-	m.structuredErrorSwitchMode(msg.Error)
+	m.structuredErrorSwitchMode(msg.Error, loadingApps)
 	return m, m.offerLoginOnAuthScreen()
 }
 
@@ -58,13 +59,13 @@ func (m *Model) structuredErrorClearLoading() {
 	m.state.Modals.InitialLoading = false
 }
 
-func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError) {
+func (m *Model) structuredErrorSwitchMode(err *apperrors.ArgonautError, loadingApps bool) {
 	if err == nil || m.state.Navigation.View == model.ViewContexts {
 		return
 	}
 	if opensAuthScreen(err) {
 		m.state.Mode = model.ModeAuthRequired
-	} else if m.state.Mode == model.ModeLoading {
+	} else if loadingApps {
 		m.state.Mode = model.ModeError
 	}
 	if err.Severity == apperrors.SeverityHigh {

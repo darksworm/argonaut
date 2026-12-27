@@ -119,11 +119,10 @@ cmd: nil
 logs:
   INFO SetModeMsg received component=model old_mode=normal new_mode=diff
 
-### known startup race: normal overwrites an open command bar
+### apps view: an open command bar stays open when loading ends
 == msg model.SetModeMsg
   msg.Mode = "normal"
-state:
-  ~ state.Mode: "command" -> "normal"
+state: unchanged
 cmd: nil
 logs:
   INFO SetModeMsg received component=model old_mode=command new_mode=normal
