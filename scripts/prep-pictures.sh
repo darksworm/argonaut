@@ -37,6 +37,7 @@ sync_the_apps() {
   for app in "${apps_that_sync_themselves[@]}"; do
     argocd app set "$app" --sync-policy automated
   done
+  argocd app set rollout-bluegreen --sync-policy none
 }
 
 pause_the_canary_halfway() {
