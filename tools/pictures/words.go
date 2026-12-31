@@ -13,9 +13,9 @@ var differsInEachRecording = []struct {
 	stands  string
 }{
 	{regexp.MustCompile(`\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?Z?`), "<date>"},
-	{regexp.MustCompile(`\b((\d+(\.\d+)?(ms|s|m|h|d))+|\d+ (second|minute|hour|day)s? ago)\b`), "<age>"},
 	{regexp.MustCompile(`-[4-9bcdf]{8,10}\b(-[a-z0-9]{0,5})?…?`), "-<random>"},
 	{regexp.MustCompile(`\b[0-9a-f]{7,40}\b`), "<commit>"},
+	{regexp.MustCompile(`\b((\d+(\.\d+)?(ms|s|m|h|d))+|\d+ (second|minute|hour|day)s? ago)\b`), "<age>"},
 	{regexp.MustCompile(`\bx\d+ ·`), "x<count> ·"},
 	{regexp.MustCompile(`[⠁-⣿]`), "<spinner>"},
 }
