@@ -126,9 +126,11 @@ difference, close the pull request by hand.
 | `events_pane.tape` | `argonaut_events.gif`: tree and events pane |
 | `themes.tape` | `argonaut_themes.gif`: theme picker |
 
-A new tape needs no other change: `make pictures` takes all tapes in the
-folder. Give it an `Output <name>_screens.txt` line, with the `<name>` of its
-picture `argonaut_<name>`. The tests in `tools/pictures` check this.
+`make pictures` takes all tapes in the folder. A tape that uses the
+`history-demo` app also needs its name in `TAPES_WITH_HISTORY` in the
+`Makefile`. Give a new tape an `Output <name>_screens.txt` line, with the
+`<name>` of its picture `argonaut_<name>`. The tests in `tools/pictures`
+check this.
 
 - **Order:** `rollback.tape` and `demo.tape` need the `history-demo` app, so they
   come last. In the other tapes, that app would move the rows. `demo.tape` is
@@ -142,9 +144,13 @@ picture `argonaut_<name>`. The tests in `tools/pictures` check this.
 - Run vhs from the repo root. The tapes use relative paths, because the vhs
   parser refuses some absolute ones.
 
-To record only 1 tape on a cluster that is ready:
+To record only 1 tape on a cluster that is ready, run this from the repo root.
+The first command removes old raw pictures, because `quantize.py` would rewrite
+their pictures too:
 
 ```sh
+rm -f ./*_raw.png
+go build -o ./argonaut-demo ./cmd/app
 go run ./tools/pictures record help
 python3 assets/tapes/quantize.py
 ```
