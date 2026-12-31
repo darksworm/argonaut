@@ -230,19 +230,21 @@ exit %d
 const m2LingeringK9s = `#!/usr/bin/env bash
 printf '%s' "$*" > ARGS
 printf '\033[2J\033[H'
-printf 'M2 mock k9s %s\n' "$(stty size)"
 last=$(stty size)
+printf 'M2 mock k9s %s\n' "$last"
 while :; do
 	now=$(stty size)
 	if [ "$now" != "$last" ]; then
 		printf '\033[HM2 size %s\n' "$now"
 		last=$now
 	fi
-	if IFS= read -r -t 0.05 line; then
+	if read -t 0 && IFS= read -r line; then
 		printf '\033[HM2 got [%s] at %s\n' "$line" "$now"
 		if [ "$line" = q ]; then
 			exit 0
 		fi
+	else
+		sleep 0.05
 	fi
 done
 `
