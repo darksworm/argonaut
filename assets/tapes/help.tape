@@ -1,6 +1,7 @@
 # Captures the :help modal as a still frame (help_raw.png).
 # Quantize it before committing: see assets/README.md
 Output screenshot_discard.gif
+Output help_screens.txt
 
 Set FontSize 20
 Set Width 1440

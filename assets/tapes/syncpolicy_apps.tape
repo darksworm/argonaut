@@ -2,6 +2,7 @@
 # Selects one manual app and one auto-sync app, so the popup shows Mixed.
 # Prep and post-processing: see assets/README.md
 Output screenshot_discard.gif
+Output syncpolicy_apps_screens.txt
 
 Set FontSize 20
 Set Width 1440
@@ -15,6 +16,8 @@ Type "./argonaut-demo"
 Enter
 Wait+Screen@30s /Ready/
 Sleep 500ms
+Type "j"
+Sleep 300ms
 Type " "
 Sleep 300ms
 Type "j"

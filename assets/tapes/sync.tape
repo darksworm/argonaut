@@ -1,6 +1,7 @@
 # Captures the sync confirmation modal (sync_raw.png).
 # Prep and post-processing: see assets/README.md
 Output screenshot_discard.gif
+Output sync_screens.txt
 
 Set FontSize 20
 Set Width 1440

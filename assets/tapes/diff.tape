@@ -1,6 +1,7 @@
 # Captures the diff pager on an OutOfSync app (diff_raw.png).
 # Prep and post-processing: see assets/README.md
 Output screenshot_discard.gif
+Output diff_screens.txt
 
 Set FontSize 20
 Set Width 1440
