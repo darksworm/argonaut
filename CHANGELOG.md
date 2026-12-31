@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.21.1](https://github.com/darksworm/argonaut/compare/v2.21.0...v2.21.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep a command typed before the first app list arrives ([#337](https://github.com/darksworm/argonaut/issues/337)) ([6b2a1b4](https://github.com/darksworm/argonaut/commit/6b2a1b47f20e1a3de8b19a23b24d399139dc84db))
+* keep a finished rollback from closing a newer rollback screen ([#335](https://github.com/darksworm/argonaut/issues/335)) ([c30d343](https://github.com/darksworm/argonaut/commit/c30d343e7e7a1a5a777016a741e7f866dedfbcdf))
+* keep the keys under Context on the error screen in a fixed order ([#331](https://github.com/darksworm/argonaut/issues/331)) ([7900c61](https://github.com/darksworm/argonaut/commit/7900c61551094cbf00cb5d9360e618b9a4803031))
+* keep the port-forward working after many connections ([#346](https://github.com/darksworm/argonaut/issues/346)) ([90390a6](https://github.com/darksworm/argonaut/commit/90390a6a1aae0556c19d8cc0a93937368618ef20))
+* keep the rollback screen where and at the height the user expects ([#336](https://github.com/darksworm/argonaut/issues/336)) ([92991b6](https://github.com/darksworm/argonaut/commit/92991b6c43b2710153d4838c02b9b99fb92249ed))
+* keep the tree cursor and the check marks on their resources ([#334](https://github.com/darksworm/argonaut/issues/334)) ([95a4573](https://github.com/darksworm/argonaut/commit/95a457300176231bb91075564d179c3859f8b87e))
+* let a request take as long as its configured timeout ([#338](https://github.com/darksworm/argonaut/issues/338)) ([658e3a6](https://github.com/darksworm/argonaut/commit/658e3a6418a0c176f3bd4f97126ae3284f0b2fe8))
+* make a command with an app name act on that app ([#341](https://github.com/darksworm/argonaut/issues/341)) ([3c2153e](https://github.com/darksworm/argonaut/commit/3c2153e9c88ec53b92eee8877b883b10f4893ec3))
+* say in plain words that a sync met a running operation ([#343](https://github.com/darksworm/argonaut/issues/343)) ([f0e939f](https://github.com/darksworm/argonaut/commit/f0e939ff5cf3ffb54451a3287082d31510c2dc24))
+* say which value is wrong when a known command gets one ([#345](https://github.com/darksworm/argonaut/issues/345)) ([9b5d4e2](https://github.com/darksworm/argonaut/commit/9b5d4e21c9f30d6844607cd657d4ad386a0762ce))
+* show why a diff could not load ([#344](https://github.com/darksworm/argonaut/issues/344)) ([a485a46](https://github.com/darksworm/argonaut/commit/a485a46675613beec3dbebff175bcec9284a57cd))
+
 ## [2.21.0](https://github.com/darksworm/argonaut/compare/v2.20.1...v2.21.0) (2026-12-24)
 
 
