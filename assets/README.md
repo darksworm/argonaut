@@ -54,8 +54,16 @@ them count as changed.
 
 ## The workflow
 
-`.github/workflows/pictures.yml` starts when a push to main changes a golden
-file (`*.golden`), because then the look of the app has probably changed.
+`.github/workflows/pictures.yml` starts in 2 ways:
+
+- **By itself:** when a push to main changes a golden file (`*.golden`),
+  because then the look of the app has probably changed.
+- **By hand:** on GitHub, open "Actions", choose `pictures`, click "Run
+  workflow" and keep the branch `main`. `gh workflow run pictures.yml` does the
+  same. It records all pictures, also when no golden file changed. On another
+  branch, the run skips both jobs: it records nothing and proposes nothing.
+
+What a run does:
 
 - **No picture really changed:** the run ends green and opens no pull request.
 - **A picture changed:** the run opens a pull request to main, from the branch
