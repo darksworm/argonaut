@@ -35,6 +35,30 @@ func isNavigationKey(msg tea.KeyMsg) bool {
 	}
 }
 
+type pendingMotion struct {
+	count int
+}
+
+const largestMotionCount = 99999
+
+func (p *pendingMotion) addDigit(key string) bool {
+	if len(key) != 1 || key[0] < '0' || key[0] > '9' {
+		return false
+	}
+	if key == "0" && p.count == 0 {
+		return false
+	}
+	p.count = min(p.count*10+int(key[0]-'0'), largestMotionCount)
+	return true
+}
+
+func (m *Model) motionCountKey(key string) bool {
+	if m.state.Mode != model.ModeNormal {
+		return false
+	}
+	return m.motion.addDigit(key)
+}
+
 func (m *Model) treeNavigatorContext() *NavigatorContext {
 	if m.treeView == nil {
 		return &NavigatorContext{SupportsNavigation: false}
@@ -180,7 +204,7 @@ func (m *Model) executeNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Mo
 	if msg.String() == "g" && !m.doubleGPressed() {
 		return m, nil
 	}
-	changed := moveListNavigator(ctx.Navigator, msg.String())
+	changed := moveListNavigator(ctx.Navigator, msg.String(), m.motion.count)
 
 	if ctx.OnNavigate != nil {
 		ctx.OnNavigate(changed)
@@ -202,22 +226,40 @@ func (m *Model) doubleGPressed() bool {
 	return false
 }
 
-func moveListNavigator(nav *listnav.ListNavigator, key string) bool {
+func moveListNavigator(nav *listnav.ListNavigator, key string, count int) bool {
+	repeat := max(1, count)
 	switch key {
 	case "up", "k":
-		return nav.MoveUp()
+		return nav.MoveBy(-repeat)
 	case "down", "j":
-		return nav.MoveDown()
+		return nav.MoveBy(repeat)
 	case "pgup":
-		return nav.PageUp()
+		return turnPages(nav.PageUp, repeat)
 	case "pgdown":
-		return nav.PageDown()
+		return turnPages(nav.PageDown, repeat)
 	case "g":
 		return nav.GoToTop()
 	case "G":
-		return nav.GoToBottom()
+		return goToRowOrBottom(nav, count)
 	}
 	return false
+}
+
+func goToRowOrBottom(nav *listnav.ListNavigator, row int) bool {
+	if row == 0 {
+		return nav.GoToBottom()
+	}
+	before := nav.Cursor()
+	nav.SetCursor(row - 1)
+	return nav.Cursor() != before
+}
+
+func turnPages(turnPage func() bool, pages int) bool {
+	changed := false
+	for page := 0; page < pages; page++ {
+		changed = turnPage() || changed
+	}
+	return changed
 }
 
 func (m *Model) executeDirectOffsetNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Model, tea.Cmd) {

@@ -1939,6 +1939,11 @@ func (m *Model) escapeDebounced(msg tea.KeyMsg) bool {
 }
 
 func (m *Model) routeNavigationKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
+	if m.motionCountKey(msg.String()) {
+		return m, nil, true
+	}
+	motion := m.motion
+	m.motion = pendingMotion{}
 	if !isNavigationKey(msg) {
 		return m, nil, false
 	}
@@ -1946,7 +1951,10 @@ func (m *Model) routeNavigationKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	if !ctx.SupportsNavigation {
 		return m, nil, false
 	}
-	return keyHandled(m.executeNavigation(ctx, msg))
+	m.motion = motion
+	next, cmd := m.executeNavigation(ctx, msg)
+	m.motion = pendingMotion{}
+	return next, cmd, true
 }
 
 func keyHandled(next tea.Model, cmd tea.Cmd) (tea.Model, tea.Cmd, bool) {

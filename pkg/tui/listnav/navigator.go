@@ -169,3 +169,14 @@ func (n *ListNavigator) ensureCursorVisible() {
 	}
 	n.clampScrollOffset()
 }
+
+func (n *ListNavigator) MoveBy(rows int) bool {
+	if n.itemCount == 0 {
+		return false
+	}
+	oldCursor := n.cursor
+	n.cursor += rows
+	n.clampCursor()
+	n.ensureCursorVisible()
+	return n.cursor != oldCursor
+}

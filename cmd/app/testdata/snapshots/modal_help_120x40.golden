@@ -3,7 +3,7 @@
  │ GENERAL      : command • / search • ? help                                                                         │ 
  │                                                                                                                    │ 
  │ NAVIGATION   j/k up/down •  Space  select •  Enter  drill down •  Esc  clear/up                                    │ 
- │               PgUp / PgDn  page up/down                                                                            │ 
+ │               PgUp / PgDn  page up/down • gg/G first/last • 5j 5 rows down • 12G row 12                            │ 
  │                                                                                                                    │ 
  │ VIEWS        :cls|:clusters • :ns|:namespaces • :proj|:projects • :apps                                            │ 
  │              :appsets|:applicationsets • :theme • :logs                                                            │ 

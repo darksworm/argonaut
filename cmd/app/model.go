@@ -99,6 +99,7 @@ type Model struct {
 
 	listNav     *listnav.ListNavigator
 	treeNav     *listnav.ListNavigator
+	motion      pendingMotion
 	themeNav    *listnav.ListNavigator
 	rollbackNav *listnav.ListNavigator
 

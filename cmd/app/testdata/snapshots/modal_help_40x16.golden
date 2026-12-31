@@ -7,10 +7,10 @@
  │      Enter  drill down             │ 
  │      Esc  clear/up                 │ 
  │    PgUp / PgDn  page up/down       │ 
+ │     gg/G first/last                │ 
+ │     5j 5 rows down • 12G row 12    │ 
  │                                    │ 
  │ VIEWS                              │ 
- │   :cls|:clusters • :ns|:namespaces │ 
- │     :proj|:projects • :apps        │ 
  │ Press ?, q or Esc to close ↓       │ 
  ╰────────────────────────────────────╯ 
  <apps>                     Ready • 0/0 
