@@ -52,6 +52,10 @@ func (p *pendingMotion) addDigit(key string) bool {
 	return true
 }
 
+func (m *Model) waitsForSecondG(key string) bool {
+	return key == "g" && m.state.Navigation.LastGPressed > 0
+}
+
 func (m *Model) motionCountKey(key string) bool {
 	if m.state.Mode != model.ModeNormal {
 		return false
@@ -227,6 +231,9 @@ func (m *Model) doubleGPressed() bool {
 }
 
 func moveListNavigator(nav *listnav.ListNavigator, key string, count int) bool {
+	if count > 0 && (key == "g" || key == "G") {
+		return goToRow(nav, count)
+	}
 	repeat := max(1, count)
 	switch key {
 	case "up", "k":
@@ -240,15 +247,12 @@ func moveListNavigator(nav *listnav.ListNavigator, key string, count int) bool {
 	case "g":
 		return nav.GoToTop()
 	case "G":
-		return goToRowOrBottom(nav, count)
+		return nav.GoToBottom()
 	}
 	return false
 }
 
-func goToRowOrBottom(nav *listnav.ListNavigator, row int) bool {
-	if row == 0 {
-		return nav.GoToBottom()
-	}
+func goToRow(nav *listnav.ListNavigator, row int) bool {
 	before := nav.Cursor()
 	nav.SetCursor(row - 1)
 	return nav.Cursor() != before

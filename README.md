@@ -191,7 +191,7 @@ These keys cover most daily work:
 | Key | Action |
 |-----|--------|
 | `j` / `k` | Move up and down. A count repeats the move: `5j` |
-| `gg` / `G` | First and last row. `12G` goes to row 12 |
+| `gg` / `G` | First and last row. `12G` or `12gg` goes to row 12 |
 | `Enter` | Drill down (cluster → namespace → project → app → resources) |
 | `Esc` | Go back up, or clear the current filter |
 | `/` | Search |

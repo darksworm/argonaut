@@ -1953,7 +1953,9 @@ func (m *Model) routeNavigationKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	}
 	m.motion = motion
 	next, cmd := m.executeNavigation(ctx, msg)
-	m.motion = pendingMotion{}
+	if !m.waitsForSecondG(msg.String()) {
+		m.motion = pendingMotion{}
+	}
 	return next, cmd, true
 }
 

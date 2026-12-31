@@ -74,6 +74,18 @@ func TestMotionCount_ACountBeforeGGoesToThatRow(t *testing.T) {
 	motionCountCheck(t, []string{"G"}, motionCountRows-1)
 }
 
+func TestMotionCount_ACountBeforeGGGoesToThatRowAsBeforeG(t *testing.T) {
+	motionCountCheck(t, []string{"5", "g", "g"}, 4)
+	motionCountCheck(t, []string{"4", "2", "g", "g"}, 41)
+	motionCountCheck(t, []string{"9", "9", "9", "g", "g"}, motionCountRows-1)
+	motionCountCheck(t, []string{"G", "g", "g"}, 0)
+}
+
+func TestMotionCount_ACountBeforeGGServesThatJumpOnly(t *testing.T) {
+	motionCountCheck(t, []string{"5", "g", "g", "j"}, 5)
+	motionCountCheck(t, []string{"5", "g", "g", "g", "g"}, 0)
+}
+
 func TestMotionCount_ACountRepeatsAPageTurn(t *testing.T) {
 	for name, v := range motionCountViews {
 		twice, counted := v.start(), v.start()
