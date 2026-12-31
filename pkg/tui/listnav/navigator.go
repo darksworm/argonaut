@@ -39,25 +39,22 @@ func (n *ListNavigator) SetViewportHeight(h int) {
 }
 
 func (n *ListNavigator) MoveUp() bool {
-	if n.cursor <= 0 {
-		return false
-	}
-	n.cursor--
-	if n.cursor < n.scrollOffset {
-		n.scrollOffset = n.cursor
-	}
-	return true
+	return n.MoveBy(-1)
 }
 
 func (n *ListNavigator) MoveDown() bool {
-	if n.itemCount == 0 || n.cursor >= n.itemCount-1 {
+	return n.MoveBy(1)
+}
+
+func (n *ListNavigator) MoveBy(rows int) bool {
+	if n.itemCount == 0 {
 		return false
 	}
-	n.cursor++
-	if n.cursor >= n.scrollOffset+n.viewportHeight {
-		n.scrollOffset = n.cursor - n.viewportHeight + 1
-	}
-	return true
+	oldCursor := n.cursor
+	n.cursor += rows
+	n.clampCursor()
+	n.ensureCursorVisible()
+	return n.cursor != oldCursor
 }
 
 func (n *ListNavigator) PageUp() bool {
@@ -168,15 +165,4 @@ func (n *ListNavigator) ensureCursorVisible() {
 		n.scrollOffset = n.cursor - n.viewportHeight + 1
 	}
 	n.clampScrollOffset()
-}
-
-func (n *ListNavigator) MoveBy(rows int) bool {
-	if n.itemCount == 0 {
-		return false
-	}
-	oldCursor := n.cursor
-	n.cursor += rows
-	n.clampCursor()
-	n.ensureCursorVisible()
-	return n.cursor != oldCursor
 }

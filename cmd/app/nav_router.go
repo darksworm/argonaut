@@ -42,15 +42,27 @@ type pendingMotion struct {
 
 const largestMotionCount = 99999
 
-func (p *pendingMotion) addDigit(key string) bool {
+func (p *pendingMotion) takesDigit(key string) bool {
 	if len(key) != 1 || key[0] < '0' || key[0] > '9' {
 		return false
 	}
-	if key == "0" && p.count == 0 {
-		return false
-	}
+	return key != "0" || p.count > 0
+}
+
+func (p *pendingMotion) addDigit(key string) {
 	p.count = min(p.count*10+int(key[0]-'0'), largestMotionCount)
-	return true
+}
+
+var modesOfOtherCountedLists = map[model.Mode]bool{
+	model.ModeTheme:    true,
+	model.ModeRollback: true,
+}
+
+func (m *Model) countsMoves() bool {
+	if m.state.Mode == model.ModeNormal {
+		return true
+	}
+	return modesOfOtherCountedLists[m.state.Mode] && m.getNavigatorContext().SupportsNavigation
 }
 
 func (m *Model) waitsForSecondG(key string) bool {
@@ -61,10 +73,11 @@ func (m *Model) motionCountKey(key string) bool {
 	if m.motion.servesUnfinishedGG && key != "g" {
 		m.motion = pendingMotion{}
 	}
-	if m.state.Mode != model.ModeNormal {
+	if !m.motion.takesDigit(key) || !m.countsMoves() {
 		return false
 	}
-	return m.motion.addDigit(key)
+	m.motion.addDigit(key)
+	return true
 }
 
 func (m *Model) treeNavigatorContext() *NavigatorContext {
