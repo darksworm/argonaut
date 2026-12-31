@@ -1,0 +1,63 @@
+>
+_____ __
+/ _ \_______ ____ ____ ____ _____ __ ___/ |_
+/ /_\ \_ __ \/ ___\ / _ \ / \\__ \ | | \ __\
+Context: localhost:8080 / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Server: localhost:8080 \____|__ /__| \___ / \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7 \/ /_____/ \/ \/ dev
+▲NAME SYNC HEALTH AUTO-SYNC
+app-of-apps ^ OutOfSync ? Missing Off
+rollout-bluegreen ^ OutOfSync V Healthy Off
+rollout-canary ^ OutOfSync ? Suspended V Enabled
+test-dev V Synced V Healthy V Enabled
+test-prod V Synced V Healthy V Enabled
+test-staging ^ OutOfSync ? Missing Off
+<apps> Ready • 1/6
+> theme
+____ ____ _____ __ ___/ |_
+\ / _ \ / \\__ \ | | \ __\
+Context: localhost:8080
+Select Theme
+> <_> ) | \/ __ \| | /| |
+Server: localhost:8080
+/ \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7
+▲ more themes above
+\/ \/ dev
+grayscale-lowchroma
+gruvbox
+▲NAME
+gruvbox-dark
+SYNC HEALTH AUTO-SYNC
+app-of-apps
+gruvbox-light
+OfSync ? Missing Off
+rollout-bluegreen
+high-contrast
+OfSync V Healthy Off
+rollout-canary
+inherit-terminal
+OfSync ? Suspended V Enabled
+test-dev
+monokai
+Synced V Healthy V Enabled
+test-prod
+nord
+test-staging
+one-dark
+one-light
+onehalf-light
+oxocarbon
+solarized-dark
+solarized-light
+► tokyo-night
+▼ more themes below
+► solarized-light
+tokyo-night
+► solarized-dark
+► oxocarbon
+► onehalf-light
+► one-light
+► one-dark
+► nord
+► monokai

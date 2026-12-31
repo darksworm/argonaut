@@ -1,0 +1,31 @@
+>
+_____ __
+/ _ \_______ ____ ____ ____ _____ __ ___/ |_
+/ /_\ \_ __ \/ ___\ / _ \ / \\__ \ | | \ __\
+Context: localhost:8080 / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Server: localhost:8080 \____|__ /__| \___ / \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7 \/ /_____/ \/ \/ dev
+Deployment history history-demo
+#12 <commit> feat: initial web deployment <age> ago by you current
+#11 <commit> refactor: tune replica count down <age> ago by you
+#10 <commit> feat: enable feature banner <age> ago by you
+#9 <commit> chore: rotate motd for release r9 <age> ago by you
+#8 <commit> fix: scale up after load spike (#108) <age> ago by you
+#7 <commit> feat: expose web through a service <age> ago by you
+#6 <commit> feat: initial web deployment <age> ago by you
+#5 <commit> refactor: tune replica count down <age> ago by you
+#4 <commit> feat: enable feature banner <age> ago by you
+#3 <commit> chore: rotate motd for release r3 <age> ago by you
+▼ more below
+#12 <commit>
+deployed <age> ago
+DEPLOYMENT
+Deployed <age> ago · <date>
+Time to deploy <age>
+Initiated by you
+Active for <age> — still active
+COMMIT <commit>
+Author Argonaut Demo <demo@argonaut.local>
+Date <age> ago · <date>
+feat: initial web deployment
+<apps:history-demo> enter: select • d: diff • u/i: scroll • esc: close • Ready • 1/13

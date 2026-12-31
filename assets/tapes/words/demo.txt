@@ -1,0 +1,305 @@
+>
+_____ __
+/ _ \_______ ____ ____ ____ _____ __ ___/ |_
+/ /_\ \_ __ \/ ___\ / _ \ / \\__ \ | | \ __\
+Context: localhost:8080 / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Server: localhost:8080 \____|__ /__| \___ / \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7 \/ /_____/ \/ \/ dev
+▲NAME SYNC HEALTH AUTO-SYNC
+app-of-apps ^ OutOfSync ? Missing Off
+history-demo V Synced V Healthy Off
+rollout-bluegreen ^ OutOfSync V Healthy Off
+rollout-canary ^ OutOfSync ? Suspended V Enabled
+test-dev V Synced V Healthy V Enabled
+test-prod V Synced V Healthy V Enabled
+test-staging ^ OutOfSync ? Missing Off
+<apps> Ready • 1/7
+Search > canary
+<apps> Ready • 1/1
+<apps:canary> Ready • 1/1
+Δ rollout-canary: Live ⟶ Desired
+• 13: spec:
+13
+targetPort: 80
+14
+selector:
+15
+app: canary-demo
+16
+rollouts-pod-template-hash: <commit>
+17
+18
+---
+19
+apiVersion: v1
+• 30: spec:
+31
+30
+32
+33
+34
+35
+36
+37
+apiVersion: argoproj.io/v1alpha1
+• 63: spec:
+65
+63
+66
+spec:
+64
+67
+containers:
+:
+rollout-canary utOfSync ? Suspended V Enabled
+Sync argocd/rollout-canary?
+p Prune Off
+f Force Off
+d Dry run Off
+w Watch On
+Sync Cancel
+> resources rollout-canary
+Context: localhost:8080 / _ \_______ ____ ____ ____ _____ __ ___/ |_
+Server: localhost:8080 / /_\ \_ __ \/ ___\ / _ \ / \\__ \ | | \ __\
+Namespace: argonaut-demo / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Project: default \____|__ /__| \___ / \____/|___| (____ /____/ |__|
+Application rollout-canary
+⟳ updated <age> ago
+Application [rollout-canary] (Suspended, OutOfSync) · ✔ synced <age> ago
+Namespace [argonaut-demo] (Synced)
+Operation Sync
+Rollout [argonaut-demo/canary-demo] (Suspended, OutOfSync)
+Phase Succeeded
+ReplicaSet [argonaut-demo/canary-demo-<random>] (Healthy)
+Started <age>
+Pod [argonaut-demo/canary-demo-<random>] (Healthy)
+Duration <age>
+Revision <commit>
+Initiated by you
+Message successfully synced (all tasks run)
+RESULT
+Service [argonaut-demo/canary-demo-canary] (Healthy, OutOfSync)
+✔ Namespace argonaut-demo/argonaut-demo Synced
+Service [argonaut-demo/canary-demo-stable] (Healthy, OutOfSync)
+namespace/argonaut-demo serverside-applied
+✔ Service argonaut-demo/canary-demo-stable Synced
+service/canary-demo-stable serverside-applied
+✔ Service argonaut-demo/canary-demo-canary Synced
+service/canary-demo-canary serverside-applied
+✔ Rollout argonaut-demo/canary-demo Synced
+rollout.argoproj.io/canary-demo serverside-applied
+EVENTS
+ResourceUpdated x<count> · <age> ago
+Updated health status: Progressing -> Suspended (Caused by argoproj
+.io/Rollout:argonaut-demo/canary-demo)
+▼ more below
+<tree> u/i: scroll events • Ready • 1/12
+Namespace argonaut-demo
+⟳ <age>
+Sync Synced
+Age <age>
+Loading events…
+<tree> u/i: scroll events • Ready • 2/12
+No events.
+Rollout canary-demo
+Health Suspended
+Sync OutOfSync
+Message CanaryPauseStep
+Last sync Synced
+<tree> u/i: scroll events • Ready • 3/12
+SwitchService x<count> · <age> ago
+Switched selector for service 'canary-demo-canary' from '<commit>
+' to '<commit>'
+RolloutStepCompleted x<count> · <age> ago
+Rollout step 1/6 completed (setWeight: 20)
+RolloutPaused x<count> · <age> ago
+Rollout is paused (CanaryPauseStep)
+RolloutUpdated x<count> · <age> ago
+Rollout updated to revision 2
+NewReplicaSetCreated x<count> · <age> ago
+Rollout [argonaut-demo/canary-d
+ReplicaSet [argonaut-demo/c
+Pod [argonaut-demo/cana
+Actions on Rollout/argonaut-demo/canary-demo
+serverside-applied
+abort pause promote-full
+restart resume skip-current-step
+x<count> · <age> ago
+Service [argonaut-demo/canary-d
+type to select • Enter run
+anary-demo-canary' from '<commit>
+<tree> Ready • 3/12
+Esc clear • Enter run
+Namespace [argonaut-demo]
+Rollout [argonaut-demo/canary-demo] (Progressing)
+ReplicaSet [argonaut-demo/canary-demo-<random>] (Progressing)
+Pod [argonaut-demo/canary-demo-<random>] (Progressing)
+Service [argonaut-demo/canary-demo-canary] (Healthy)
+Service [argonaut-demo/canary-demo-stable] (Healthy)
+Rollout step 2/6 completed (pause)
+ScalingReplicaSet x<count> · <age> ago
+Scaled down ReplicaSet canary-demo-<random> (revision 1) from 4 t
+o 2
+Scaled up ReplicaSet canary-demo-<random> (revision 2) from 1 to
+2
+<tree> u/i: scroll events • Ready • 3/11
+rollout-canary ^ OutOfSync . Progressing V Enabled
+Search > history-demo
+<apps:history-demo> Ready • 1/1
+Deployment history history-demo
+#12 <commit> <age> ago by you current
+#11 <commit> <age> ago by you
+#10 <commit> <age> ago by you
+#9 <commit> <age> ago by you
+#8 <commit> <age> ago by you
+#7 <commit> <age> ago by you
+#6 <commit> <age> ago by you
+#5 <commit> <age> ago by you
+#4 <commit> <age> ago by you
+#3 <commit> <age> ago by you
+#12 <commit>
+deployed <age> ago
+DEPLOYMENT
+Deployed <age> ago · <date>
+Time to deploy <age>
+Active for <age> — still active
+COMMIT <commit>
+Loading commit metadata…
+SOURCE
+<apps:history-demo> enter: select • d: diff • u/i: scroll • esc: close • Ready • 1/13
+#11 <commit> refactor: tune replica count down <age> ago by you
+#10 <commit> feat: enable feature banner <age> ago by you
+#9 <commit> chore: rotate motd for release r9 <age> ago by you
+#8 <commit> fix: scale up after load spike (#108) <age> ago by you
+#7 <commit> feat: expose web through a service <age> ago by you
+#5 <commit> refactor: tune replica count down <age> ago by you
+#3 <commit> chore: rotate motd for release r3 <age> ago by you
+#12 <commit> feat: initial web deployment <age> ago by you current
+#6 <commit> feat: initial web deployment <age> ago by you
+#4 <commit> feat: enable feature banner <age> ago by you
+Author Argonaut Demo <demo@argonaut.local>
+Date <age> ago · <date>
+#11 <commit>
+Active for <age>
+<apps:history-demo> enter: select • d: diff • u/i: scroll • esc: close • Ready • 2/13
+#11 <commit> refactor: tune replica count do
+#10 <commit> feat: enable feature banner
+#9 <commit> chore: rotate motd for release
+#8 <commit> fix: scale up after load spike
+Rollback history-demo?
+#7 <commit> feat: expose web through a serv
+#6 <commit> feat: initial web deployment
+<commit> (current) → <commit> (<age> ago)
+#5 <commit> refactor: tune replica count do
+refactor: tune replica count down
+#4 <commit> feat: enable feature banner
+#3 <commit> chore: rotate motd for release
+Rollback (y) Cancel
+p: Prune Off • w: Watch On
+<apps:history-demo> p: prune • w: watch • h/l: choose • enter: confirm • esc: back • Ready • 2/13
+Namespace: history-demo / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+(no resources)
+<spinner> Loading resources...
+<tree> e: events • Ready
+Application history-demo
+Application [history-demo] (Healthy, Synced) · ✔ synced <age> ago
+Deployment [history-demo/web] (Healthy, Synced)
+Loading sync status…
+ReplicaSet [history-demo/web-<random>] (Healthy)
+Pod [history-demo/web-<random>] (Healthy)
+SYNC POLICY
+Auto-Sync Off
+Prune Off
+Self heal Off
+Service [history-demo/web] (Healthy, Synced)
+ConfigMap [history-demo/web-config] (Synced)
+<tree> u/i: scroll events • Ready • 1/16
+Deployment [history-demo/web] (Healthy, OutOfSync)
+Pod [history-demo/web-<random>] (Progressing)
+✔ ConfigMap history-demo/web-config Synced
+configmap/web-config configured
+✔ Service history-demo/web Synced
+service/web unchanged
+✔ Deployment history-demo/web Synced
+deployment.apps/web configured
+ConfigMap [history-demo/web-config] (OutOfSync)
+Updated sync status: Synced -> OutOfSync
+OperationCompleted x<count> · <age> ago
+Sync operation to <commit> succeeded
+<tree> u/i: scroll events • Ready • 1/19
+Loading deployment history…
+Deployment
+Nothing to show.
+<apps:history-demo> enter: select • d: diff • u/i: scroll • esc: close • Ready • 0/0
+#13 <commit> refactor: tune replica count down <age> ago by you current
+#12 <commit> feat: initial web deployment <age> ago by you
+#13 <commit>
+<apps:history-demo> enter: select • d: diff • u/i: scroll • esc: close • Ready • 1/14
+history-demo ^ OutOfSync V Healthy Off
+> theme
+Context: localhost:8080
+| \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Server: localhost:8080
+___|__ /__| \___ / \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7
+Select Theme
+\/ /_____/ \/ \/ dev
+catppuccin-latte
+▲NAME
+catppuccin-mocha
+SYNC HEALTH AUTO-SYNC
+app-of-apps
+colorblind-safe
+^ OutOfSync ? Missing Off
+history-demo
+dracula
+^ OutOfSync V Healthy Off
+rollout-bluegreen
+grayscale-lowchroma
+rollout-canary
+gruvbox
+^ OutOfSync . Progressing V Enabled
+test-dev
+gruvbox-dark
+V Synced V Healthy V Enabled
+test-prod
+gruvbox-light
+test-staging
+high-contrast
+inherit-terminal
+monokai
+nord
+one-dark
+one-light
+onehalf-light
+oxocarbon
+solarized-dark
+solarized-light
+► tokyo-night
+tokyo-storm
+► solarized-light
+tokyo-night
+^ OutOfSync ? Suspended V Enabled
+► solarized-dark
+► oxocarbon
+► onehalf-light
+GENERAL : command • / search • ? help
+NAVIGATION j/k up/down • Space select • Enter drill down • Esc clear/up
+PgUp / PgDn page up/down
+VIEWS :cls|:clusters • :ns|:namespaces • :proj|:projects • :apps
+:appsets|:applicationsets • :theme • :logs
+:context|:contexts|:ctx|:argocd [name]
+APPS VIEW s sync • t terminate • R rollback • r resources • d diff
+K open in k9s • Ctrl+S sync policy • Ctrl+D delete • c confirm prune
+:diff [app] • :sync [app] • :syncpolicy [app] • :rollback [app] • :delete [app]
+:refresh [app] • :refresh! [app] (hard) • :terminate [app]
+:sort health|sync asc|desc
+:resources [app] • :up • :all
+TREE VIEW / filter • n/N next/prev match • d diff • K open in k9s
+Space select • s sync • a actions (Rollouts) • Ctrl+D delete
+e toggle events • t terminate • u / i or ⇧↓ / ⇧↑ scroll events
+Ctrl+S sync policy • c confirm prune
+:refresh|:refresh! • :up
+COMMANDS :events on|off [always] • :q (to exit, google how to exit vim)
+diffs: delta • :delta-hint on|off
+Press ?, q or Esc to close
