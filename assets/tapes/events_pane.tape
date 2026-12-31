@@ -1,6 +1,7 @@
 # Records the resource tree + events pane walking down to a pod.
 # Prep and post-processing: see assets/README.md
 Output assets/argonaut_events.gif
+Output events_screens.txt
 
 Set FontSize 20
 Set Width 1440

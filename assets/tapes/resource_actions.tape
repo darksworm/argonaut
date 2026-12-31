@@ -1,6 +1,7 @@
 # Captures the resource actions modal on a Rollout (resource_actions_raw.png).
 # Prep and post-processing: see assets/README.md
 Output screenshot_discard.gif
+Output resource_actions_screens.txt
 
 Set FontSize 20
 Set Width 1440

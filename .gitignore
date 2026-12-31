@@ -102,4 +102,5 @@ e2e/test-snapshots/*.screen
 # screenshot recording by-products (assets/README.md)
 /argonaut-demo
 /*_raw.png
+/*_screens.txt
 /screenshot_discard.gif

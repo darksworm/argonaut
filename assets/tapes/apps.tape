@@ -1,6 +1,7 @@
 # Captures the live apps list (apps_raw.png).
 # Prep and post-processing: see assets/README.md
 Output screenshot_discard.gif
+Output apps_screens.txt
 
 Set FontSize 20
 Set Width 1440

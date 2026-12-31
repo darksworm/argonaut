@@ -1,6 +1,7 @@
 # Records the :theme picker previewing themes over the apps view.
 # Prep and post-processing: see assets/README.md
 Output assets/argonaut_themes.gif
+Output themes_screens.txt
 
 Set FontSize 20
 Set Width 1440

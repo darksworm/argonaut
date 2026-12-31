@@ -1,0 +1,189 @@
+                                                            _____                                            __
+ Context: localhost:8080                                   /  _  \_______  ____   ____   ____ _____   __ ___/  |_
+ Server:  localhost:18080                                 /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\
+ Namespace: argonaut-demo                                /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |
+ Project: default                                        \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|
+ ArgoCD: v3.6.7+abc                                              \/     /_____/             \/     \/          dev
+
+ ╭─────────────────────────────────────────────────────────────╮╭─ ReplicaSet bluegreen-dem… ─ ⟳ updated 0s ago ─╮
+ │ Application [rollout-bluegreen] (Healthy, Synced) · ✔ sync… ││                                                │
+ │ ├── Namespace [argonaut-demo/argonaut-demo] (Healthy)       ││ Health        Healthy                          │
+ │ ├── Rollout [argonaut-demo/bluegreen-demo] (Healthy)        ││ Age           2m                               │
+ │ │   └── ReplicaSet [argonaut-demo/bluegreen-demo-595d8d78b… ││                                                │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-k… ││ EVENTS                                         │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-m… ││ SuccessfulCreate                   x1 · 2m ago │
+ │ │       └── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-x… ││   Created pod: bluegreen-demo-595d8d78b6-krnmc │
+ │ ├── Service [argonaut-demo/bluegreen-demo-active] (Healthy) ││                                                │
+ │ └── Service [argonaut-demo/bluegreen-demo-preview] (Health… ││ SuccessfulCreate                   x1 · 2m ago │
+ │                                                             ││   Created pod: bluegreen-demo-595d8d78b6-mvzz4 │
+ │                                                             ││                                                │
+ │                                                             ││ SuccessfulCreate                   x1 · 2m ago │
+ │                                                             ││   Created pod: bluegreen-demo-595d8d78b6-x8mtr │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ ╰─────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
+ <tree>                                                                           u/i: scroll events • Ready • 4/9
+────────────────────────────────────────────────────────────────────────────────
+                                                            _____                                            __
+ Context: localhost:8080                                   /  _  \_______  ____   ____   ____ _____   __ ___/  |_
+ Server:  localhost:18080                                 /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\
+ Namespace: argonaut-demo                                /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |
+ Project: default                                        \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|
+ ArgoCD: v3.6.7+abc                                              \/     /_____/             \/     \/          dev
+
+ ╭─────────────────────────────────────────────────────────────╮╭─ Pod bluegreen-demo-595d8d78b6-krnmc ── ⟳ 10s ─╮
+ │ Application [rollout-bluegreen] (Healthy, Synced) · ✔ sync… ││                                                │
+ │ ├── Namespace [argonaut-demo/argonaut-demo] (Healthy)       ││ Health        Healthy                          │
+ │ ├── Rollout [argonaut-demo/bluegreen-demo] (Healthy)        ││ Age           2m                               │
+ │ │   └── ReplicaSet [argonaut-demo/bluegreen-demo-595d8d78b… ││                                                │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-k… ││ EVENTS                                         │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-m… ││ Loading events…                                │
+ │ │       └── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-x… ││                                                │
+ │ ├── Service [argonaut-demo/bluegreen-demo-active] (Healthy) ││                                                │
+ │ └── Service [argonaut-demo/bluegreen-demo-preview] (Health… ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ ╰─────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
+ <tree>                                                                           u/i: scroll events • Ready • 5/9
+────────────────────────────────────────────────────────────────────────────────
+                                                            _____                                            __
+ Context: localhost:8080                                   /  _  \_______  ____   ____   ____ _____   __ ___/  |_
+ Server:  localhost:18080                                 /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\
+ Namespace: argonaut-demo                                /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |
+ Project: default                                        \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|
+ ArgoCD: v3.6.7+abc                                              \/     /_____/             \/     \/          dev
+
+ ╭─────────────────────────────────────────────────────────────╮╭─ Pod bluegreen-demo-595d8… ─ ⟳ updated 0s ago ─╮
+ │ Application [rollout-bluegreen] (Healthy, Synced) · ✔ sync… ││                                                │
+ │ ├── Namespace [argonaut-demo/argonaut-demo] (Healthy)       ││ Health        Healthy                          │
+ │ ├── Rollout [argonaut-demo/bluegreen-demo] (Healthy)        ││ Age           2m                               │
+ │ │   └── ReplicaSet [argonaut-demo/bluegreen-demo-595d8d78b… ││                                                │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-k… ││ EVENTS                                         │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-m… ││ Started                            x1 · 2m ago │
+ │ │       └── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-x… ││   Started container nginx                      │
+ │ ├── Service [argonaut-demo/bluegreen-demo-active] (Healthy) ││                                                │
+ │ └── Service [argonaut-demo/bluegreen-demo-preview] (Health… ││ Created                            x1 · 2m ago │
+ │                                                             ││   Created container: nginx                     │
+ │                                                             ││                                                │
+ │                                                             ││ Pulled                             x1 · 2m ago │
+ │                                                             ││   Container image "nginx:1.25" already present │
+ │                                                             ││    on machine                                  │
+ │                                                             ││                                                │
+ │                                                             ││ Scheduled                          x1 · 2m ago │
+ ╰─────────────────────────────────────────────────────────────╯╰───────────────────────────────── ▼ more below ─╯
+ <tree>                                                                           u/i: scroll events • Ready • 5/9
+────────────────────────────────────────────────────────────────────────────────
+                                                            _____                                            __
+ Context: localhost:8080                                   /  _  \_______  ____   ____   ____ _____   __ ___/  |_
+ Server:  localhost:18080                                 /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\
+ Namespace: argonaut-demo                                /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |
+ Project: default                                        \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|
+ ArgoCD: v3.6.7+abc                                              \/     /_____/             \/     \/          dev
+
+ ╭─────────────────────────────────────────────────────────────╮╭─ Pod bluegreen-demo-595d8d78b6-mvzz4 ── ⟳ 10s ─╮
+ │ Application [rollout-bluegreen] (Healthy, Synced) · ✔ sync… ││                                                │
+ │ ├── Namespace [argonaut-demo/argonaut-demo] (Healthy)       ││ Health        Healthy                          │
+ │ ├── Rollout [argonaut-demo/bluegreen-demo] (Healthy)        ││ Age           2m                               │
+ │ │   └── ReplicaSet [argonaut-demo/bluegreen-demo-595d8d78b… ││                                                │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-k… ││ EVENTS                                         │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-m… ││ Loading events…                                │
+ │ │       └── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-x… ││                                                │
+ │ ├── Service [argonaut-demo/bluegreen-demo-active] (Healthy) ││                                                │
+ │ └── Service [argonaut-demo/bluegreen-demo-preview] (Health… ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ ╰─────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
+ <tree>                                                                           u/i: scroll events • Ready • 6/9
+────────────────────────────────────────────────────────────────────────────────
+                                                            _____                                            __
+ Context: localhost:8080                                   /  _  \_______  ____   ____   ____ _____   __ ___/  |_
+ Server:  localhost:18080                                 /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\
+ Namespace: argonaut-demo                                /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |
+ Project: default                                        \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|
+ ArgoCD: v3.6.7+abc                                              \/     /_____/             \/     \/          dev
+
+ ╭─────────────────────────────────────────────────────────────╮╭─ Pod bluegreen-demo-595d8… ─ ⟳ updated 0s ago ─╮
+ │ Application [rollout-bluegreen] (Healthy, Synced) · ✔ sync… ││                                                │
+ │ ├── Namespace [argonaut-demo/argonaut-demo] (Healthy)       ││ Health        Healthy                          │
+ │ ├── Rollout [argonaut-demo/bluegreen-demo] (Healthy)        ││ Age           2m                               │
+ │ │   └── ReplicaSet [argonaut-demo/bluegreen-demo-595d8d78b… ││                                                │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-k… ││ EVENTS                                         │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-m… ││ Started                            x1 · 2m ago │
+ │ │       └── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-x… ││   Started container nginx                      │
+ │ ├── Service [argonaut-demo/bluegreen-demo-active] (Healthy) ││                                                │
+ │ └── Service [argonaut-demo/bluegreen-demo-preview] (Health… ││ Created                            x1 · 2m ago │
+ │                                                             ││   Created container: nginx                     │
+ │                                                             ││                                                │
+ │                                                             ││ Pulled                             x1 · 2m ago │
+ │                                                             ││   Container image "nginx:1.25" already present │
+ │                                                             ││    on machine                                  │
+ │                                                             ││                                                │
+ │                                                             ││ Scheduled                          x1 · 2m ago │
+ ╰─────────────────────────────────────────────────────────────╯╰───────────────────────────────── ▼ more below ─╯
+ <tree>                                                                           u/i: scroll events • Ready • 6/9
+────────────────────────────────────────────────────────────────────────────────
+                                                            _____                                            __
+ Context: localhost:8080                                   /  _  \_______  ____   ____   ____ _____   __ ___/  |_
+ Server:  localhost:18080                                 /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\
+ Namespace: argonaut-demo                                /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |
+ Project: default                                        \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|
+ ArgoCD: v3.6.7+abc                                              \/     /_____/             \/     \/          dev
+
+ ╭─────────────────────────────────────────────────────────────╮╭─ Pod bluegreen-demo-595d8d78b6-x8mtr ── ⟳ 10s ─╮
+ │ Application [rollout-bluegreen] (Healthy, Synced) · ✔ sync… ││                                                │
+ │ ├── Namespace [argonaut-demo/argonaut-demo] (Healthy)       ││ Health        Healthy                          │
+ │ ├── Rollout [argonaut-demo/bluegreen-demo] (Healthy)        ││ Age           2m                               │
+ │ │   └── ReplicaSet [argonaut-demo/bluegreen-demo-595d8d78b… ││                                                │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-k… ││ EVENTS                                         │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-m… ││ Loading events…                                │
+ │ │       └── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-x… ││                                                │
+ │ ├── Service [argonaut-demo/bluegreen-demo-active] (Healthy) ││                                                │
+ │ └── Service [argonaut-demo/bluegreen-demo-preview] (Health… ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ │                                                             ││                                                │
+ ╰─────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
+ <tree>                                                                           u/i: scroll events • Ready • 7/9
+────────────────────────────────────────────────────────────────────────────────
+                                                            _____                                            __
+ Context: localhost:8080                                   /  _  \_______  ____   ____   ____ _____   __ ___/  |_
+ Server:  localhost:18080                                 /  /_\  \_  __ \/ ___\ /  _ \ /    \\__  \ |  |  \   __\
+ Namespace: argonaut-demo                                /    |    \  | \/ /_/  >  <_> )   |  \/ __ \|  |  /|  |
+ Project: default                                        \____|__  /__|  \___  / \____/|___|  (____  /____/ |__|
+ ArgoCD: v3.6.7+abc                                              \/     /_____/             \/     \/          dev
+
+ ╭─────────────────────────────────────────────────────────────╮╭─ Pod bluegreen-demo-595d8… ─ ⟳ updated 1s ago ─╮
+ │ Application [rollout-bluegreen] (Healthy, Synced) · ✔ sync… ││                                                │
+ │ ├── Namespace [argonaut-demo/argonaut-demo] (Healthy)       ││ Health        Healthy                          │
+ │ ├── Rollout [argonaut-demo/bluegreen-demo] (Healthy)        ││ Age           2m                               │
+ │ │   └── ReplicaSet [argonaut-demo/bluegreen-demo-595d8d78b… ││                                                │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-k… ││ EVENTS                                         │
+ │ │       ├── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-m… ││ Started                            x1 · 2m ago │
+ │ │       └── Pod [argonaut-demo/bluegreen-demo-595d8d78b6-x… ││   Started container nginx                      │
+ │ ├── Service [argonaut-demo/bluegreen-demo-active] (Healthy) ││                                                │
+ │ └── Service [argonaut-demo/bluegreen-demo-preview] (Health… ││ Pulled                             x1 · 2m ago │
+ │                                                             ││   Container image "nginx:1.25" already present │
+ │                                                             ││    on machine                                  │
+ │                                                             ││                                                │
+ │                                                             ││ Created                            x1 · 2m ago │
+ │                                                             ││   Created container: nginx                     │
+ │                                                             ││                                                │
+ │                                                             ││ Scheduled                          x1 · 2m ago │
+ ╰─────────────────────────────────────────────────────────────╯╰───────────────────────────────── ▼ more below ─╯
+ <tree>                                                                           u/i: scroll events • Ready • 7/9
+────────────────────────────────────────────────────────────────────────────────

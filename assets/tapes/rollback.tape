@@ -2,6 +2,7 @@
 # Needs the seeded history app: `make argocd-history`.
 # Prep and post-processing: see assets/README.md
 Output screenshot_discard.gif
+Output rollback_screens.txt
 
 Set FontSize 20
 Set Width 1440
