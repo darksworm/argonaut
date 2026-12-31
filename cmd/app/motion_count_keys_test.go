@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/darksworm/argonaut/pkg/api"
 	"github.com/darksworm/argonaut/pkg/model"
@@ -84,6 +85,25 @@ func TestMotionCount_ACountBeforeGGGoesToThatRowAsBeforeG(t *testing.T) {
 func TestMotionCount_ACountBeforeGGServesThatJumpOnly(t *testing.T) {
 	motionCountCheck(t, []string{"5", "g", "g", "j"}, 5)
 	motionCountCheck(t, []string{"5", "g", "g", "g", "g"}, 0)
+}
+
+func TestMotionCount_AnUnfinishedGGTakesItsCountWithIt(t *testing.T) {
+	motionCountCheck(t, []string{"5", "g", "j"}, 1)
+	motionCountCheck(t, []string{"5", "g", "3", "j"}, 3)
+	motionCountCheck(t, []string{"5", "g", "G"}, motionCountRows-1)
+}
+
+func TestMotionCount_AnEscapeInsideTheDebounceWindowStillForgetsTheCount(t *testing.T) {
+	for name, v := range motionCountViews {
+		m := v.start()
+		m.state.Navigation.LastEscPressed = time.Now().UnixMilli()
+
+		motionCountPress(m, "5", "esc", "j")
+
+		if v.cursor(m) != 1 || m.state.Navigation.View != v.start().state.Navigation.View {
+			t.Errorf("%s: cursor on row %d in view %s, want row 1 in the same view", name, v.cursor(m), m.state.Navigation.View)
+		}
+	}
 }
 
 func TestMotionCount_ACountRepeatsAPageTurn(t *testing.T) {

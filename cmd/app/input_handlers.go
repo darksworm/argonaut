@@ -1904,6 +1904,9 @@ func (m *Model) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	}
 
+	if msg.String() == "esc" {
+		m.motion = pendingMotion{}
+	}
 	if m.escapeDebounced(msg) {
 		return m, nil
 	}
@@ -1953,8 +1956,9 @@ func (m *Model) routeNavigationKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	}
 	m.motion = motion
 	next, cmd := m.executeNavigation(ctx, msg)
-	if !m.waitsForSecondG(msg.String()) {
-		m.motion = pendingMotion{}
+	m.motion = pendingMotion{}
+	if m.waitsForSecondG(msg.String()) {
+		m.motion = pendingMotion{count: motion.count, servesUnfinishedGG: true}
 	}
 	return next, cmd, true
 }

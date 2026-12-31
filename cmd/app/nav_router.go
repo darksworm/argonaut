@@ -36,7 +36,8 @@ func isNavigationKey(msg tea.KeyMsg) bool {
 }
 
 type pendingMotion struct {
-	count int
+	count              int
+	servesUnfinishedGG bool
 }
 
 const largestMotionCount = 99999
@@ -57,6 +58,9 @@ func (m *Model) waitsForSecondG(key string) bool {
 }
 
 func (m *Model) motionCountKey(key string) bool {
+	if m.motion.servesUnfinishedGG && key != "g" {
+		m.motion = pendingMotion{}
+	}
 	if m.state.Mode != model.ModeNormal {
 		return false
 	}
