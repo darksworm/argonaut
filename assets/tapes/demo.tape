@@ -2,6 +2,7 @@
 # events → run a Rollouts action → roll back the history app → themes → help.
 # Prep and post-processing: see assets/README.md
 Output assets/argonaut_demo.gif
+Output demo_screens.txt
 
 Set FontSize 20
 # wider than the stills so the two-pane views (tree + events, history +

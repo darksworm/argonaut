@@ -1,5 +1,5 @@
 
-.PHONY: dev test unit e2e real-e2e goldens char-goldens \
+.PHONY: dev test unit e2e real-e2e goldens char-goldens pictures \
 	k3d-start k3d-stop k3d-restart k3d-delete \
 	argocd-up argocd-down argocd-restart \
 	argocd-portforward argocd-portforward-stop \
@@ -57,6 +57,28 @@ char-goldens:
 		exit 1; \
 	fi
 	UPDATE_GOLDEN=1 go test ./cmd/... ./pkg/... -run '$(value RUN)' -count=1
+
+# --- README pictures ---
+
+# Record the README pictures again and keep only those that really changed.
+# The tapes with history come last: the demo changes the cluster it runs on.
+# See assets/README.md.
+include assets/tapes/versions.env
+TAPES_WITH_HISTORY := rollback demo
+TAPES_WITHOUT_HISTORY := $(filter-out $(TAPES_WITH_HISTORY),$(basename $(notdir $(wildcard assets/tapes/*.tape))))
+
+pictures: export ARGOCD_VERSION := $(ARGOCD_VERSION)
+pictures: export ROLLOUTS_VERSION := $(ROLLOUTS_VERSION)
+pictures:
+	rm -f ./*_raw.png ./*_screens.txt
+	$(MAKE) --no-print-directory argocd-up
+	./scripts/prep-pictures.sh
+	go build -o ./argonaut-demo ./cmd/app
+	go run ./tools/pictures record $(TAPES_WITHOUT_HISTORY)
+	$(MAKE) --no-print-directory argocd-history HISTORY_DEPTH=13
+	go run ./tools/pictures record $(TAPES_WITH_HISTORY)
+	python3 assets/tapes/quantize.py
+	go run ./tools/pictures keep-real-changes
 
 # --- k3d cluster management ---
 
