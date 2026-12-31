@@ -28,6 +28,7 @@ type workflow struct {
 	Permissions map[string]string
 	Jobs        map[string]struct {
 		If          string
+		Needs       string
 		Permissions map[string]string
 		Steps       []struct{ With map[string]string }
 	}
@@ -148,13 +149,32 @@ func TestMergingThePicturesDoesNotStartTheWorkflowAgain(t *testing.T) {
 	}
 }
 
-func TestOnlyAPushToMainStartsTheWorkflow(t *testing.T) {
+func TestOnlyAPushToMainOrAStartByHandWithoutInputsStartsTheWorkflow(t *testing.T) {
 	var parsed struct{ On map[string]any }
 	if err := yaml.Unmarshal([]byte(repoFile(t, picturesWorkflow)), &parsed); err != nil {
 		t.Fatal(err)
 	}
-	if len(parsed.On) != 1 || !slices.Equal(readWorkflow(t).On.Push.Branches, []string{"main"}) {
+	if inputs, offered := parsed.On["workflow_dispatch"]; !offered || inputs != nil {
+		t.Errorf("start by hand offered: %t, inputs: %v", offered, inputs)
+	}
+	if len(parsed.On) != 2 || !slices.Equal(readWorkflow(t).On.Push.Branches, []string{"main"}) {
 		t.Errorf("the workflow starts on %v", parsed.On)
+	}
+}
+
+func TestNoStepNeedsDataThatOnlyAPushHas(t *testing.T) {
+	if found := regexp.MustCompile(`github\.event\b[.\w]*`).FindAllString(repoFile(t, picturesWorkflow), -1); found != nil {
+		t.Errorf("a start by hand has no %v", found)
+	}
+}
+
+func TestAStartByHandOnAnotherBranchThanMainRunsNoJob(t *testing.T) {
+	const mainOfARepositoryThatRecords = "github.ref == 'refs/heads/main' && (github.repository == 'darksworm/argonaut' || vars.RECORD_PICTURES == 'true')"
+	if got := readWorkflow(t).Jobs["record"].If; got != mainOfARepositoryThatRecords {
+		t.Errorf("record runs if %q, want %q", got, mainOfARepositoryThatRecords)
+	}
+	if got := readWorkflow(t).Jobs["open-pull-request"].Needs; got != "record" {
+		t.Errorf("open-pull-request needs %q, so it can run without a recording", got)
 	}
 }
 
