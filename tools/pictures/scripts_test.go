@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -36,6 +37,32 @@ func TestThePreparationBringsTheDemoAppsIntoTheStateOfTheTapes(t *testing.T) {
 		kubectl + "-n argonaut-demo delete pods -l app=bluegreen-demo",
 		"argocd app wait rollout-bluegreen --health --timeout 180",
 	})
+}
+
+func TestTheSetupOfTheDemoClusterDownloadsTheManifestsOfTheWantedVersions(t *testing.T) {
+	for name, setup := range map[string]struct {
+		argocdVersion, rolloutsVersion string
+		want                           []string
+	}{
+		"without fixed versions": {"", "", []string{
+			"https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
+			"https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml",
+		}},
+		"with fixed versions": {"v3.6.7", "v1.11.0", []string{
+			"https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml",
+			"https://github.com/argoproj/argo-rollouts/releases/download/v1.11.0/install.yaml",
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("ARGOCD_VERSION", setup.argocdVersion)
+			t.Setenv("ROLLOUTS_VERSION", setup.rolloutsVersion)
+			assertCalls(t, addressesIn(callsOfScript(t, "argocd/setup-fixed.sh", "k3d", "kubectl")), setup.want)
+		})
+	}
+}
+
+func addressesIn(calls []string) []string {
+	return regexp.MustCompile(`https://\S+`).FindAllString(strings.Join(calls, "\n"), -1)
 }
 
 func callsOfScript(t *testing.T, script string, standIns ...string) []string {
