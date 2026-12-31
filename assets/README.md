@@ -20,8 +20,9 @@ This is the only command you need. The `pictures` workflow runs the same one. It
 2. brings the demo apps into the state that the tapes expect
    (`scripts/prep-pictures.sh`)
 3. builds the app
-4. records each tape, and tries a tape up to 3 times when vhs says
-   `recording failed`
+4. records each tape. When vhs says `recording failed`, it tries the tape up
+   to 3 times. `demo.tape` gets only 1 try, because it changes the cluster: it
+   resumes the canary and rolls back `history-demo`.
 5. compresses the pictures
 6. puts each picture back that did not really change
 

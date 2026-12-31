@@ -81,6 +81,16 @@ func TestATapeIsNotTriedForEver(t *testing.T) {
 	}
 }
 
+func TestTheTapeThatChangesTheClusterIsTriedOnlyOnce(t *testing.T) {
+	root := rootWithProgram(t, "vhs", vhsThatAlwaysFails)
+	if err := recordTapes(root, []string{"demo"}); err == nil || !strings.Contains(err.Error(), "demo") {
+		t.Errorf("want an error that names the tape, got %v", err)
+	}
+	if got := strings.Count(callsOf(t, root, "vhs"), "\n"); got != 1 {
+		t.Errorf("vhs ran %d times, want 1", got)
+	}
+}
+
 func TestAMistakeInATapeIsNotTriedAgain(t *testing.T) {
 	root := rootWithProgram(t, "vhs", vhsThatFindsAMistakeInTheTape)
 	if err := recordTapes(root, []string{"apps"}); err == nil {

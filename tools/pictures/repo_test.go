@@ -63,7 +63,7 @@ func TestEachPictureWithLiveDataHasATape(t *testing.T) {
 
 func TestMakePicturesRecordsEachTapeOnceAndTheDemoThatChangesTheClusterLast(t *testing.T) {
 	recorded := tapesRecordedBy(stepsOfMakePictures(t))
-	if len(recorded) == 0 || recorded[len(recorded)-1] != "demo" {
+	if len(recorded) == 0 || recorded[len(recorded)-1] != tapeThatChangesTheCluster {
 		t.Errorf("recorded in this order: %v", recorded)
 	}
 	slices.Sort(recorded)

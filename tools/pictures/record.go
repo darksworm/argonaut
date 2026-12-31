@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	recordingTries  = 3
-	recordingFailed = "recording failed"
+	recordingTries            = 3
+	recordingFailed           = "recording failed"
+	tapeThatChangesTheCluster = "demo"
 )
 
 var pauseBeforeTheNextTry = 2 * time.Second
@@ -19,7 +20,7 @@ var pauseBeforeTheNextTry = 2 * time.Second
 func recordTapes(root string, tapes []string) error {
 	for _, tape := range tapes {
 		path := "assets/tapes/" + tape + ".tape"
-		if err := recordTape(root, path); err != nil {
+		if err := recordTape(root, path, triesFor(tape)); err != nil {
 			return fmt.Errorf("%s: %w", tape, err)
 		}
 		if err := compressGifOf(root, path); err != nil {
@@ -29,9 +30,16 @@ func recordTapes(root string, tapes []string) error {
 	return nil
 }
 
-func recordTape(root, tape string) error {
+func triesFor(tape string) int {
+	if tape == tapeThatChangesTheCluster {
+		return 1
+	}
+	return recordingTries
+}
+
+func recordTape(root, tape string, tries int) error {
 	var err error
-	for range recordingTries {
+	for range tries {
 		var output []byte
 		output, err = runVisibly(root, "vhs", tape)
 		if err == nil || !bytes.Contains(output, []byte(recordingFailed)) {
@@ -39,7 +47,7 @@ func recordTape(root, tape string) error {
 		}
 		time.Sleep(pauseBeforeTheNextTry)
 	}
-	return fmt.Errorf("failed %d times: %w", recordingTries, err)
+	return fmt.Errorf("gave up after try %d: %w", tries, err)
 }
 
 func runVisibly(root, program string, args ...string) ([]byte, error) {
