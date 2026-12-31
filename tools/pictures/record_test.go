@@ -2,9 +2,12 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 const vhsThatFailsTwice = `#!/bin/sh
@@ -32,6 +35,40 @@ func TestATapeIsTriedAgainWhenTheRecordingFails(t *testing.T) {
 	if got, want := callsOf(t, root, "vhs"), strings.Repeat("assets/tapes/apps.tape\n", 3); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
+}
+
+const programThatFillsBothStreamsAtOnce = `#!/bin/sh
+yes out | head -n 20000 &
+yes err | head -n 20000 >&2
+wait
+`
+
+func TestTheTwoStreamsOfAProgramNeverWriteAtTheSameMoment(t *testing.T) {
+	root := rootWithProgram(t, "vhs", programThatFillsBothStreamsAtOnce)
+	var screen slowScreen
+
+	output, err := runShowing(&screen, exec.Command(root+"/bin/vhs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if screen.overlapped.Load() {
+		t.Error("2 writes at the same moment can lose the words 'recording failed'")
+	}
+	if got, want := len(output), 2*20000*len("out\n"); got != want {
+		t.Errorf("got %d bytes, want %d", got, want)
+	}
+}
+
+type slowScreen struct{ busy, overlapped atomic.Bool }
+
+func (s *slowScreen) Write(text []byte) (int, error) {
+	if !s.busy.CompareAndSwap(false, true) {
+		s.overlapped.Store(true)
+	}
+	time.Sleep(5 * time.Millisecond)
+	s.busy.Store(false)
+	return len(text), nil
 }
 
 func TestATapeIsNotTriedForEver(t *testing.T) {
@@ -78,6 +115,20 @@ func TestAGifIsCompressedWithOnePaletteForAllFrames(t *testing.T) {
 	}
 	if small, _ := os.ReadFile(filepath.Join(root, "assets/argonaut_events.gif")); string(small) != "small\n" {
 		t.Errorf("the GIF holds %q", small)
+	}
+}
+
+func TestAGifWithManyThemesKeepsAllItsColours(t *testing.T) {
+	root := rootWithProgram(t, "vhs", vhsThatDrawsAGif)
+	writeIn(t, root+"/bin/ffmpeg", ffmpegThatWritesItsLastArgument)
+	writeIn(t, root+"/assets/tapes/themes.tape", "Output assets/argonaut_themes.gif\n")
+
+	if err := recordTapes(root, []string{"themes"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := callsOf(t, root, "ffmpeg"); !strings.Contains(got, "palettegen=max_colors=256[p]") {
+		t.Errorf("ffmpeg got %s", got)
 	}
 }
 

@@ -43,11 +43,15 @@ func recordTape(root, tape string) error {
 }
 
 func runVisibly(root, program string, args ...string) ([]byte, error) {
-	var output bytes.Buffer
 	command := exec.Command(program, args...)
 	command.Dir = root
-	command.Stdout = io.MultiWriter(os.Stdout, &output)
-	command.Stderr = io.MultiWriter(os.Stderr, &output)
+	return runShowing(os.Stdout, command)
+}
+
+func runShowing(screen io.Writer, command *exec.Cmd) ([]byte, error) {
+	var output bytes.Buffer
+	command.Stdout = io.MultiWriter(screen, &output)
+	command.Stderr = command.Stdout
 	err := command.Run()
 	return output.Bytes(), err
 }

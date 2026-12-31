@@ -62,16 +62,7 @@ func TestEachPictureWithLiveDataHasATape(t *testing.T) {
 }
 
 func TestMakePicturesRecordsEachTapeOnceAndTheDemoThatChangesTheClusterLast(t *testing.T) {
-	command := exec.Command("make", "-n", "pictures")
-	command.Dir = repoRoot
-	steps, err := command.CombinedOutput()
-	if err != nil {
-		t.Fatalf("%v\n%s", err, steps)
-	}
-	var recorded []string
-	for _, step := range regexp.MustCompile(`(?m)^go run ./tools/pictures record (.+)$`).FindAllSubmatch(steps, -1) {
-		recorded = append(recorded, strings.Fields(string(step[1]))...)
-	}
+	recorded := tapesRecordedBy(stepsOfMakePictures(t))
 	if len(recorded) == 0 || recorded[len(recorded)-1] != "demo" {
 		t.Errorf("recorded in this order: %v", recorded)
 	}
@@ -79,6 +70,50 @@ func TestMakePicturesRecordsEachTapeOnceAndTheDemoThatChangesTheClusterLast(t *t
 	if want := tapeNames(t); !slices.Equal(recorded, want) {
 		t.Errorf("recorded %v, want %v", recorded, want)
 	}
+}
+
+func TestOnlyTheTapesThatShowTheHistoryAppComeAfterIt(t *testing.T) {
+	steps := stepsOfMakePictures(t)
+	seeded := slices.Index(steps, "./scripts/seed-history.sh")
+	if seeded < 0 {
+		t.Fatal("make pictures does not seed the history app")
+	}
+	withHistory := tapesRecordedBy(steps[seeded:])
+	for _, name := range tapeNames(t) {
+		showsHistory := strings.Contains(repoFile(t, "assets/tapes/"+name+".tape"), `Type "/history-demo"`)
+		if slices.Contains(withHistory, name) != showsHistory {
+			t.Errorf("%s: shows the history app: %t, recorded after it: %t", name, showsHistory, !showsHistory)
+		}
+	}
+}
+
+func TestMakePicturesEndsWithSmallStillsAndOnlyRealChanges(t *testing.T) {
+	steps := stepsOfMakePictures(t)
+	want := []string{"python3 assets/tapes/quantize.py", "go run ./tools/pictures keep-real-changes"}
+	if got := steps[max(0, len(steps)-2):]; !slices.Equal(got, want) {
+		t.Errorf("the last steps are %q, want %q", got, want)
+	}
+}
+
+func stepsOfMakePictures(t *testing.T) []string {
+	t.Helper()
+	command := exec.Command("make", "-n", "--no-print-directory", "pictures")
+	command.Dir = repoRoot
+	steps, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v\n%s", err, steps)
+	}
+	return strings.Split(strings.TrimSpace(string(steps)), "\n")
+}
+
+func tapesRecordedBy(steps []string) []string {
+	var tapes []string
+	for _, step := range steps {
+		if names, isRecording := strings.CutPrefix(step, "go run ./tools/pictures record "); isRecording {
+			tapes = append(tapes, strings.Fields(names)...)
+		}
+	}
+	return tapes
 }
 
 func tapeNames(t *testing.T) []string {
@@ -160,6 +195,12 @@ func TestThePullRequestHoldsPicturesAndTheirWordsAndNothingElse(t *testing.T) {
 		if anyFilterMatches(filters, file) {
 			t.Errorf("%s could get into the pull request", file)
 		}
+	}
+}
+
+func TestWithoutAChangedPictureNoPullRequestIsOpened(t *testing.T) {
+	if got, want := readWorkflow(t).Jobs["open-pull-request"].If, "needs.record.outputs.changed == 'true'"; got != want {
+		t.Errorf("open-pull-request runs if %q, want %q", got, want)
 	}
 }
 

@@ -29,8 +29,9 @@ It takes about 15 minutes. It uses the `argocd-demo` cluster on your machine:
 the `history-demo` app and the canary Rollout there start from scratch.
 
 You need Docker, Go, `make`, `git`, `less` and the tools below. On Linux
-(x86_64), this script installs them in a folder of your choice, with fixed
-versions and checksums from `tapes/versions.env`. It puts the 2 fonts in
+(x86_64), a script installs those tools in a folder of your choice, with fixed
+versions and checksums from `tapes/versions.env`. The script itself needs
+`curl`, `unzip` and Python 3.12 to 3.14 with `pip`. It puts the 2 fonts in
 `~/.local/share/fonts/argonaut-pictures`:
 
 ```sh
