@@ -30,7 +30,7 @@ fi
 
 # Always apply to ensure latest version
 # Use --server-side to avoid the 262KB annotation limit on large CRDs (applicationsets.argoproj.io)
-kubectl -n argocd apply --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl -n argocd apply --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION:-stable}/manifests/install.yaml
 
 # 3) Wait for ArgoCD to be ready
 echo "Waiting for ArgoCD to be ready..."
@@ -43,7 +43,7 @@ else
     echo "Installing argo-rollouts controller..."
     kubectl create ns argo-rollouts
 fi
-kubectl -n argo-rollouts apply --server-side --force-conflicts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+kubectl -n argo-rollouts apply --server-side --force-conflicts -f "https://github.com/argoproj/argo-rollouts/releases/${ROLLOUTS_VERSION:+download/}${ROLLOUTS_VERSION:-latest/download}/install.yaml"
 echo "Waiting for argo-rollouts controller to be ready..."
 kubectl -n argo-rollouts rollout status deploy/argo-rollouts --timeout=180s
 
