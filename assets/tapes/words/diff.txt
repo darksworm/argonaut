@@ -1,0 +1,33 @@
+>
+Δ rollout-bluegreen: Live ⟶ Desired
+• 2: apiVersion: v1
+2
+kind: Namespace
+3
+metadata:
+4
+annotations:
+5
+argocd.argoproj.io/tracking-id: rollout-ca↵
+argocd.argoproj.io/tracking-id: rollout-blu↵
+nary:/Namespace:argonaut-demo/argonaut-demo
+egreen:/Namespace:argonaut-demo/argonaut-demo
+6
+labels:
+7
+kubernetes.io/metadata.name: argonaut-demo
+8
+name: argonaut-demo
+• 26: spec:
+26
+targetPort: 80
+27
+selector:
+28
+app: bluegreen-demo
+29
+rollouts-pod-template-hash: <commit>
+30
+31
+---
+:

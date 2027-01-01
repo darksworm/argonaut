@@ -1,0 +1,24 @@
+>
+_____ __
+/ _ \_______ ____ ____ ____ _____ __ ___/ |_
+/ /_\ \_ __ \/ ___\ / _ \ / \\__ \ | | \ __\
+Context: localhost:8080 / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Server: localhost:8080 \____|__ /__| \___ / \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7 \/ /_____/ \/ \/ dev
+▲NAME
+HEALTH AUTO-SYNC
+app-of-apps
+? Missing Off
+rollout-bluegreen
+Delete 2 application(s)?
+V Healthy Off
+rollout-canary
+? Suspended V Enabled
+test-dev
+Delete (y)
+V Healthy V Enabled
+test-prod
+test-staging
+c: Cascade On (all resources deleted)
+p: Policy foreground (wait for cleanup)
+<apps> Ready • 3/6

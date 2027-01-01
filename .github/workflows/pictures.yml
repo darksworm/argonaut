@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '**.golden'
+  workflow_dispatch:
 
 concurrency:
   group: pictures
@@ -15,7 +16,7 @@ permissions: {}
 jobs:
   record:
     # A fork that wants to try this sets the repository variable RECORD_PICTURES to true.
-    if: github.repository == 'darksworm/argonaut' || vars.RECORD_PICTURES == 'true'
+    if: github.ref == 'refs/heads/main' && (github.repository == 'darksworm/argonaut' || vars.RECORD_PICTURES == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -98,7 +99,7 @@ jobs:
           body: |
             ## Summary
 
-            A golden file changed on main, so the `pictures` workflow recorded the README pictures again with `make pictures`. This pull request holds only the pictures whose size, words or colors changed.
+            The `pictures` workflow recorded the README pictures again with `make pictures`, after a golden file changed on main or after a start by hand. This pull request holds only the pictures whose size, words or colors changed.
 
             ## Evidence
 
