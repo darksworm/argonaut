@@ -4,6 +4,8 @@
  │ NAVIGATION   j/k up/down •  Space  select              │ 
  │                 Enter  drill down •  Esc  clear/up     │ 
  │               PgUp / PgDn  page up/down                │ 
+ │                gg/G first/last • 5j 5 rows down        │ 
+ │                12G row 12                              │ 
  │                                                        │ 
  │ VIEWS        :cls|:clusters • :ns|:namespaces          │ 
  │                :proj|:projects • :apps                 │ 
@@ -17,8 +19,6 @@
  │                 Ctrl+D  delete •  c  confirm prune     │ 
  │              :diff [app] • :sync [app]                 │ 
  │                :syncpolicy [app] • :rollback [app]     │ 
- │                :delete [app]                           │ 
- │              :refresh [app] • :refresh! [app] (hard)   │ 
- │ Press ?, q or Esc to close • 1-20/39                   │ 
+ │ Press ?, q or Esc to close • 1-20/41                   │ 
  ╰────────────────────────────────────────────────────────╯ 
  <apps>                                         Ready • 0/0 

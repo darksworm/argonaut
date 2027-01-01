@@ -35,6 +35,51 @@ func isNavigationKey(msg tea.KeyMsg) bool {
 	}
 }
 
+type pendingMotion struct {
+	count              int
+	servesUnfinishedGG bool
+}
+
+const largestMotionCount = 99999
+
+func (p *pendingMotion) takesDigit(key string) bool {
+	if len(key) != 1 || key[0] < '0' || key[0] > '9' {
+		return false
+	}
+	return key != "0" || p.count > 0
+}
+
+func (p *pendingMotion) addDigit(key string) {
+	p.count = min(p.count*10+int(key[0]-'0'), largestMotionCount)
+}
+
+var modesOfOtherCountedLists = map[model.Mode]bool{
+	model.ModeTheme:    true,
+	model.ModeRollback: true,
+}
+
+func (m *Model) countsMoves() bool {
+	if m.state.Mode == model.ModeNormal {
+		return true
+	}
+	return modesOfOtherCountedLists[m.state.Mode] && m.getNavigatorContext().SupportsNavigation
+}
+
+func (m *Model) waitsForSecondG(key string) bool {
+	return key == "g" && m.state.Navigation.LastGPressed > 0
+}
+
+func (m *Model) motionCountKey(key string) bool {
+	if m.motion.servesUnfinishedGG && key != "g" {
+		m.motion = pendingMotion{}
+	}
+	if !m.motion.takesDigit(key) || !m.countsMoves() {
+		return false
+	}
+	m.motion.addDigit(key)
+	return true
+}
+
 func (m *Model) treeNavigatorContext() *NavigatorContext {
 	if m.treeView == nil {
 		return &NavigatorContext{SupportsNavigation: false}
@@ -180,7 +225,7 @@ func (m *Model) executeNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Mo
 	if msg.String() == "g" && !m.doubleGPressed() {
 		return m, nil
 	}
-	changed := moveListNavigator(ctx.Navigator, msg.String())
+	changed := moveListNavigator(ctx.Navigator, msg.String(), m.motion.count)
 
 	if ctx.OnNavigate != nil {
 		ctx.OnNavigate(changed)
@@ -202,22 +247,40 @@ func (m *Model) doubleGPressed() bool {
 	return false
 }
 
-func moveListNavigator(nav *listnav.ListNavigator, key string) bool {
+func moveListNavigator(nav *listnav.ListNavigator, key string, count int) bool {
+	if count > 0 && (key == "g" || key == "G") {
+		return goToRow(nav, count)
+	}
+	repeat := max(1, count)
 	switch key {
 	case "up", "k":
-		return nav.MoveUp()
+		return nav.MoveBy(-repeat)
 	case "down", "j":
-		return nav.MoveDown()
+		return nav.MoveBy(repeat)
 	case "pgup":
-		return nav.PageUp()
+		return turnPages(nav.PageUp, repeat)
 	case "pgdown":
-		return nav.PageDown()
+		return turnPages(nav.PageDown, repeat)
 	case "g":
 		return nav.GoToTop()
 	case "G":
 		return nav.GoToBottom()
 	}
 	return false
+}
+
+func goToRow(nav *listnav.ListNavigator, row int) bool {
+	before := nav.Cursor()
+	nav.SetCursor(row - 1)
+	return nav.Cursor() != before
+}
+
+func turnPages(turnPage func() bool, pages int) bool {
+	changed := false
+	for page := 0; page < pages; page++ {
+		changed = turnPage() || changed
+	}
+	return changed
 }
 
 func (m *Model) executeDirectOffsetNavigation(ctx *NavigatorContext, msg tea.KeyMsg) (tea.Model, tea.Cmd) {

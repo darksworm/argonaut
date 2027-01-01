@@ -250,7 +250,7 @@ func helpNavigationSection() helpSection {
 	k, c := helpKeycap, helpMono
 	return helpSection{title: "NAVIGATION", rows: [][]string{
 		{c("j/k") + " up/down", k("Space") + " select", k("Enter") + " drill down", k("Esc") + " clear/up"},
-		{k("PgUp") + "/" + k("PgDn") + " page up/down"},
+		{k("PgUp") + "/" + k("PgDn") + " page up/down", c("gg") + "/" + c("G") + " first/last", c("5j") + " 5 rows down", c("12G") + " row 12"},
 	}}
 }
 

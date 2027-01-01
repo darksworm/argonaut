@@ -1904,6 +1904,10 @@ func (m *Model) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, func() tea.Msg { return model.QuitMsg{} }
 	}
 
+	if msg.String() == "esc" && m.motion != (pendingMotion{}) {
+		m.motion = pendingMotion{}
+		return m, nil
+	}
 	if m.escapeDebounced(msg) {
 		return m, nil
 	}
@@ -1939,6 +1943,11 @@ func (m *Model) escapeDebounced(msg tea.KeyMsg) bool {
 }
 
 func (m *Model) routeNavigationKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
+	if m.motionCountKey(msg.String()) {
+		return m, nil, true
+	}
+	motion := m.motion
+	m.motion = pendingMotion{}
 	if !isNavigationKey(msg) {
 		return m, nil, false
 	}
@@ -1946,7 +1955,13 @@ func (m *Model) routeNavigationKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	if !ctx.SupportsNavigation {
 		return m, nil, false
 	}
-	return keyHandled(m.executeNavigation(ctx, msg))
+	m.motion = motion
+	next, cmd := m.executeNavigation(ctx, msg)
+	m.motion = pendingMotion{}
+	if motion.count > 0 && !motion.servesUnfinishedGG && m.waitsForSecondG(msg.String()) {
+		m.motion = pendingMotion{count: motion.count, servesUnfinishedGG: true}
+	}
+	return next, cmd, true
 }
 
 func keyHandled(next tea.Model, cmd tea.Cmd) (tea.Model, tea.Cmd, bool) {
