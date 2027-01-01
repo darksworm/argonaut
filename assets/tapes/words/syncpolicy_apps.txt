@@ -1,0 +1,25 @@
+>
+_____ __
+/ _ \_______ ____ ____ ____ _____ __ ___/ |_
+/ /_\ \_ __ \/ ___\ / _ \ / \\__ \ | | \ __\
+Context: localhost:8080 / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Server: localhost:8080 \____|__ /__| \___ / \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7 \/ /_____/ \/ \/ dev
+▲NAME
+HEALTH AUTO-SYNC
+app-of-apps
+Sync policy 2 application(s)?
+? Missing Off
+rollout-bluegreen
+V Healthy Off
+rollout-canary
+a Auto-sync Mixed
+? Suspended V Enabled
+test-dev
+p Prune Off
+V Healthy V Enabled
+test-prod
+s Self heal Off
+test-staging
+Save Cancel
+<apps> Ready • 3/6
