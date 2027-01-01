@@ -1,0 +1,30 @@
+>
+_____ __
+Context: localhost:8080 / _ \_______ ____ ____ ____ _____ __ ___/ |_
+Server: localhost:8080 / /_\ \_ __ \/ ___\ / _ \ / \\__ \ | | \ __\
+Namespace: argonaut-demo / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Project: default \____|__ /__| \___ / \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7 \/ /_____/ \/ \/ dev
+⟳ updated <age> ago
+Application [rollout-cana
+Namespace [argonaut-d
+Actions on Rollout/argonaut-demo/canary-demo
+ed
+Rollout [argonaut-dem
+nc
+ReplicaSet [argon
+abort pause
+Pod [argonaut
+promote-full restart
+auseStep
+resume skip-current-step
+/canary-demo serverside-a
+type to select • Enter run
+Service [argonaut-dem x<count> · <age> ago
+Service [argonaut-demo/canary-demo-stable] (Healthy, O…
+Switched selector for service 'canary-demo-c
+anary' from '<commit>' to '<commit>'
+RolloutStepCompleted x<count> · <age> ago
+Rollout step 1/6 completed (setWeight: 20)
+▼ more below
+<tree> Ready • 3/12

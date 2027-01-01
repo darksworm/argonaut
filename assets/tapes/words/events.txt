@@ -1,0 +1,71 @@
+>
+_____ __
+Context: localhost:8080 / _ \_______ ____ ____ ____ _____ __ ___/ |_
+Server: localhost:8080 / /_\ \_ __ \/ ___\ / _ \ / \\__ \ | | \ __\
+Namespace: argonaut-demo / | \ | \/ /_/ > <_> ) | \/ __ \| | /| |
+Project: default \____|__ /__| \___ / \____/|___| (____ /____/ |__|
+ArgoCD: v3.6.7 \/ /_____/ \/ \/ dev
+Application rollout-blue…
+⟳ updated <age> ago
+Application [rollout-bluegreen] (Healthy, OutOfSync) · ✔ s…
+Namespace [argonaut-demo] (OutOfSync)
+Operation Sync
+Rollout [argonaut-demo/bluegreen-demo] (Healthy, Synce…
+Phase Succeeded
+ReplicaSet [argonaut-demo/bluegreen-demo-<random>
+Started <age>
+Pod [argonaut-demo/bluegreen-demo-<random>
+Duration <age>
+Revision <commit>
+Initiated by you
+Service [argonaut-demo/bluegreen-demo-active] (Healthy…
+Message successfully synced (all tasks r
+Service [argonaut-demo/bluegreen-demo-preview] (Health…
+un)
+RESULT
+✔ Namespace argonaut-demo/argonaut-… Synced
+namespace/argonaut-demo serverside-applied
+✔ Service argonaut-demo/bluegreen… Synced
+service/bluegreen-demo-preview serverside-ap
+plied
+▼ more below
+<tree> u/i: scroll events • Ready • 1/9
+Namespace argonaut-demo
+⟳ <age>
+Sync OutOfSync
+Age <age>
+EVENTS
+Loading events…
+<tree> u/i: scroll events • Ready • 2/9
+No events.
+Rollout bluegreen-demo
+Health Healthy
+Sync Synced
+Last sync Synced
+rollout.argoproj.io/bluegreen-demo serversid
+e-applied
+<tree> u/i: scroll events • Ready • 3/9
+SwitchService x<count> · <age> ago
+Switched selector for service 'bluegreen-dem
+o-active' from '' to '<commit>'
+RolloutAddedToInformer x<count> · <age> ago
+Rollout resource added to informer: argonaut
+-demo/bluegreen-demo
+ReplicaSet bluegreen-demo-<random>
+<tree> u/i: scroll events • Ready • 4/9
+ReplicaSet bluegreen-dem…
+SuccessfulCreate x<count> · <age> ago
+Created pod: bluegreen-demo-<random>
+Pod bluegreen-demo-<random>
+<tree> u/i: scroll events • Ready • 5/9
+Pod bluegreen-demo-595d8…
+Started x<count> · <age> ago
+Container started
+Pulled x<count> · <age> ago
+Container image "nginx:1.25" already present
+on machine and can be accessed by the pod
+Created x<count> · <age> ago
+Container created
+Scheduled x<count> · <age> ago
+<tree> u/i: scroll events • Ready • 6/9
+<tree> u/i: scroll events • Ready • 7/9
